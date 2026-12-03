@@ -55,15 +55,18 @@ func Section(root, lang, title string) (string, error) {
 		}
 		if r.State == "template" {
 			fix = "fixtures/" + lang + "/" + gen.ID(r)
-			src, err := os.ReadFile(filepath.Join(root, fix, "fixture.go"))
-			if err != nil {
-				return "", err
+			// The D()/T counts read the Go fixture; other languages have none yet.
+			if lang == "go" {
+				src, err := os.ReadFile(filepath.Join(root, fix, "fixture.go"))
+				if err != nil {
+					return "", err
+				}
+				nd, nt, err := gen.Count(src)
+				if err != nil {
+					return "", fmt.Errorf("%s: %w", fix, err)
+				}
+				d, t = fmt.Sprint(nd), fmt.Sprint(nt)
 			}
-			nd, nt, err := gen.Count(src)
-			if err != nil {
-				return "", fmt.Errorf("%s: %w", fix, err)
-			}
-			d, t = fmt.Sprint(nd), fmt.Sprint(nt)
 		}
 		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %d |\n",
 			cell(r.Kind), cell(r.Variant), r.Split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
