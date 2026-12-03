@@ -87,7 +87,16 @@ func run(args []string, stdout, stderr *os.File) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	if errs := table.Validate(rows, kinds); len(errs) > 0 {
+	errs := table.Validate(rows, kinds)
+	if *lang == "dart" {
+		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", *lang, "operators.txt"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		errs = append(errs, table.ValidateOperators(rows, ops)...)
+	}
+	if len(errs) > 0 {
 		for _, e := range errs {
 			fmt.Fprintln(stderr, e)
 		}

@@ -64,3 +64,30 @@ func TestCommittedTable(t *testing.T) {
 		t.Error(e)
 	}
 }
+
+func TestValidateOperators(t *testing.T) {
+	ops, err := ParseOperators([]byte("BinaryExpression +\nBinaryExpression ??\nAssignmentExpression ??=\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := func(k, v string) Row { r := row(k, v, "todo", ""); r.Split = "machine"; return r }
+	rows := []Row{m("BinaryExpression", "plus"), m("BinaryExpression", "question-question"), m("AssignmentExpression", "question-question-eq"),
+		row("AssignmentExpression", "assign", "todo", "hand rows are not checked")}
+	if got := ValidateOperators(rows, ops); got != nil {
+		t.Errorf("ok case: %v", got)
+	}
+	got := ValidateOperators(append(rows[1:], m("BinaryExpression", "minus")), ops)
+	want := []string{
+		"BinaryExpression#minus: machine row names an operator that is not in operators.txt",
+		`BinaryExpression#plus: operator "+" has no machine row`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v want %v", got, want)
+	}
+	if _, err := ParseOperators([]byte("BinaryExpression\n")); err == nil {
+		t.Error("bad line accepted")
+	}
+	if _, err := OperatorVariant("$"); err == nil {
+		t.Error("unnamed symbol accepted")
+	}
+}
