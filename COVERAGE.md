@@ -87,7 +87,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Dart
 
-219 rows: 0 template, 187 todo, 32 n/a. Grammar rows: 219, trap rows: 0.
+220 rows: 0 template, 188 todo, 32 n/a. Grammar rows: 220, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -190,7 +190,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | FunctionReference | - | hand | grammar | todo |  |  |  | 0 |
 | FunctionTypeAlias | - | hand | grammar | todo |  |  |  | 0 |
 | FunctionTypedFormalParameterSuffix | - | hand | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
-| GenericFunctionType | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
+| GenericFunctionType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | GenericTypeAlias | - | hand | grammar | todo |  |  |  | 0 |
 | GuardedPattern | - | hand | grammar | todo |  |  |  | 0 |
 | HideCombinator | - | hand | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
@@ -200,7 +200,8 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | IfStatement | if | hand | grammar | todo |  |  |  | 0 |
 | ImplementsClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ImplicitCallReference | - | hand | grammar | todo |  |  |  | 0 |
-| ImportDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
+| ImportDirective | deferred | hand | grammar | todo |  |  |  | 0 |
+| ImportDirective | plain | hand | grammar | n/a: a plain import only wires libraries together at compile time; the deferred form is the other variant |  |  |  | 0 |
 | ImportPrefixReference | - | hand | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
 | IndexExpression | - | hand | grammar | todo |  |  |  | 0 |
 | InstanceCreationExpression | - | hand | grammar | todo |  |  |  | 0 |
@@ -233,7 +234,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | MixinOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | NameWithTypeParameters | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
 | NamedArgument | - | hand | grammar | todo |  |  |  | 0 |
-| NamedType | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
+| NamedType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NativeFunctionBody | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NullAssertPattern | - | hand | grammar | todo |  |  |  | 0 |
@@ -262,10 +263,10 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | RecordLiteral | - | hand | grammar | todo |  |  |  | 0 |
 | RecordLiteralNamedField | - | hand | grammar | todo |  |  |  | 0 |
 | RecordPattern | - | hand | grammar | todo |  |  |  | 0 |
-| RecordTypeAnnotation | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
-| RecordTypeAnnotationNamedField | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
-| RecordTypeAnnotationNamedFields | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
-| RecordTypeAnnotationPositionalField | - | hand | grammar | n/a: a type annotation; types are erased from control flow, calls and value flow |  |  |  | 0 |
+| RecordTypeAnnotation | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationNamedField | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationNamedFields | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationPositionalField | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RedirectingConstructorInvocation | - | hand | grammar | todo |  |  |  | 0 |
 | RegularFormalParameter | - | hand | grammar | todo |  |  |  | 0 |
 | RelationalPattern | - | hand | grammar | todo |  |  |  | 0 |
