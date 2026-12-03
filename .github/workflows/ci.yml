@@ -120,8 +120,15 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Vet
+        run: go vet ./...
+
+      # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). The truth take is split out so the two times show apart.
       - name: Test
-        run: go test ./...
+        run: go test -gcflags=all=-l ./harness/... ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
+
+      - name: Test the committed truth
+        run: go test -gcflags=all=-l ./harness/truth -run '^TestTakeTwiceMatchesCommitted$'
 
       # `git add -N` makes files that were generated but never committed show in `git diff`.
       # check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
