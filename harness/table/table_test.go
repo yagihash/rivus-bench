@@ -26,6 +26,8 @@ func TestValidate(t *testing.T) {
 		{"n/a hard", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "Hard.")}, []string{`B: n/a reason "Hard." is not a reason`}},
 		{"duplicate", append([]Row{row("A", "-", "todo", "")}, ok...), []string{"A: duplicate row"}},
 		{"same kind different variants", append([]Row{row("A", "x", "todo", "meaning")}, row("A", "y", "todo", ""), row("B", "-", "todo", "")), nil},
+		{"unsplit and variant rows", []Row{row("A", "-", "todo", "x"), row("A", "y", "todo", "x"), row("B", "-", "todo", "")},
+			[]string{"A: has both an unsplit - row and variant rows"}},
 		{"hand split without reason", []Row{row("A", "x", "todo", ""), row("A", "y", "todo", ""), row("B", "-", "todo", "")},
 			[]string{"A: hand split has no reason on any of its rows"}},
 		{"bad enums", []Row{{Kind: "A", Variant: "-", Split: "x", Source: "y", State: "z"}, row("B", "-", "todo", "")},
@@ -48,6 +50,17 @@ func TestValidate(t *testing.T) {
 func TestParseRejectsUnknownField(t *testing.T) {
 	if _, err := Parse([]byte(`[{"kind":"A","bogus":1}]`)); err == nil {
 		t.Error("want error for unknown field")
+	}
+}
+
+func TestParseRejectsTrailingContent(t *testing.T) {
+	for _, in := range []string{`[] []`, `[] x`, `[]{}`} {
+		if _, err := Parse([]byte(in)); err == nil {
+			t.Errorf("want error for %q", in)
+		}
+	}
+	if _, err := Parse([]byte("[]\n")); err != nil {
+		t.Error(err)
 	}
 }
 
