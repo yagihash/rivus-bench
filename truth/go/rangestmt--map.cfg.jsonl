@@ -1,1 +1,1 @@
-{"fixture":"rangestmt--map","func":"fixture.go:9:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,10,9]},{"d":[[false,true]],"end":"return","marks":[1,10,20,9]},{"d":[[false,false]],"end":"return","marks":[1,10,20,30,9]}]}
+{"fixture":"rangestmt--map","func":"fixture.go:8:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,10,9]},{"d":[[false,true]],"end":"return","marks":[1,10,20,9]},{"d":[[false,false]],"end":"return","marks":[1,10,20,30,9]}]}
