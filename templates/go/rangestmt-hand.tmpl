@@ -1,0 +1,170 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- if eq .Variant "chan"}}
+
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 2)
+	ch <- 1
+	ch <- 2
+	close(ch)
+	for v := range ch {
+		rt.T(10 + v)
+		if rt.D() {
+			rt.T(3)
+			continue
+		}
+		rt.T(4)
+		if rt.D() {
+			rt.T(5)
+			break
+		}
+		rt.T(6)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "func-iterator"}}
+
+func fixture() {
+	rt.T(1)
+	for v := range numbers {
+		rt.T(10 + v)
+		if rt.D() {
+			rt.T(3)
+			break
+		}
+		rt.T(4)
+	}
+	rt.T(9)
+}
+
+func numbers(yield func(int) bool) {
+	rt.T(20)
+	for i := 1; i <= 2; i++ {
+		rt.T(21)
+		if !yield(i) {
+			rt.T(22)
+			return
+		}
+		rt.T(23)
+	}
+	rt.T(24)
+}
+{{- else if eq .Variant "loopvar-closure"}}
+
+// Each iteration has its own i and v (Go 1.22); the body can change v, which the
+// closure of the same iteration sees.
+func fixture() {
+	rt.T(1)
+	var fs []func()
+	for i, v := range []int{1, 2} {
+		fs = append(fs, func() {
+			rt.T(10 + i + v)
+		})
+		if rt.D() {
+			v += 5
+		}
+	}
+	for _, f := range fs {
+		f()
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "func-return"}}
+
+func fixture() {
+	rt.T(1)
+	for v := range numbers {
+		rt.T(10 + v)
+		if rt.D() {
+			rt.T(3)
+			return
+		}
+		rt.T(4)
+	}
+	rt.T(9)
+}
+
+func numbers(yield func(int) bool) {
+	rt.T(20)
+	for i := 1; i <= 2; i++ {
+		rt.T(21)
+		if !yield(i) {
+			rt.T(22)
+			return
+		}
+		rt.T(23)
+	}
+	rt.T(24)
+}
+{{- else if eq .Variant "func-continue"}}
+
+func fixture() {
+	rt.T(1)
+	for v := range numbers {
+		rt.T(10 + v)
+		if rt.D() {
+			rt.T(3)
+			continue
+		}
+		rt.T(4)
+	}
+	rt.T(9)
+}
+
+func numbers(yield func(int) bool) {
+	rt.T(20)
+	for i := 1; i <= 2; i++ {
+		rt.T(21)
+		if !yield(i) {
+			rt.T(22)
+			return
+		}
+		rt.T(23)
+	}
+	rt.T(24)
+}
+{{- else if eq .Variant "func-panic"}}
+
+// The panic in the body unwinds through yield and the iterator's defer; the defer in
+// the body belongs to fixture and runs when it exits.
+func fixture() {
+	rt.T(1)
+	defer func() {
+		rt.T(6)
+		if rt.D() {
+			recover()
+		}
+	}()
+	for v := range numbers {
+		rt.T(10 + v)
+		defer note(v)
+		if rt.D() {
+			panic("boom")
+		}
+		rt.T(4)
+	}
+	rt.T(9)
+}
+
+func note(n int) {
+	rt.T(30 + n)
+}
+
+func numbers(yield func(int) bool) {
+	rt.T(20)
+	defer func() {
+		rt.T(25)
+	}()
+	for i := 1; i <= 2; i++ {
+		rt.T(21)
+		if !yield(i) {
+			rt.T(22)
+			return
+		}
+		rt.T(23)
+	}
+	rt.T(24)
+}
+{{- end}}
