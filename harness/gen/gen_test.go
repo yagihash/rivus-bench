@@ -75,6 +75,30 @@ func TestCheckDLimit(t *testing.T) {
 	}
 }
 
+func TestCheckDThroughHelpers(t *testing.T) {
+	helper := "func h() bool {\n\treturn rt.D()\n}\n\n"
+	twice := head + helper + "func fixture() {\n\tif h() {\n\t}\n\tif h() {\n\t}\n}\n" // 2
+	if errs := Check([]byte(twice)); len(errs) != 0 {
+		t.Fatalf("%v", errs)
+	}
+	four := head + helper + "func fixture() {\n\tfor n := 0; n < 2; n++ {\n\t\tif h() {\n\t\t}\n\t\tif h() {\n\t\t}\n\t}\n}\n" // 4
+	if errs := Check([]byte(four)); len(errs) != 0 {
+		t.Fatalf("%v", errs)
+	}
+	bad := head + helper + "func fixture() {\n\tfor n := 0; n < 2; n++ {\n\t\tif h() {\n\t\t}\n\t\tif h() {\n\t\t}\n\t\tif h() {\n\t\t}\n\t\tif h() {\n\t\t}\n\t}\n}\n" // 8
+	if errs := Check([]byte(bad)); len(errs) != 1 || !strings.Contains(errs[0], "8 rt.D() calls") {
+		t.Fatalf("%v", errs)
+	}
+}
+
+func TestCheckDRecursion(t *testing.T) {
+	src := head + "func a() bool {\n\treturn b() && rt.D()\n}\n\nfunc b() bool {\n\treturn a()\n}\n\nfunc fixture() {\n\tif a() {\n\t}\n}\n"
+	errs := Check([]byte(src))
+	if len(errs) == 0 || !strings.Contains(errs[0], "recursion") {
+		t.Fatalf("%v", errs)
+	}
+}
+
 func TestCheckOneCallPerLine(t *testing.T) {
 	src := head + "func f() int { return 1 }\n\nfunc fixture() {\n\trt.T(1); rt.T(2)\n\t_ = f() + f()\n\t_ = f()\n\tif rt.D() {\n\t}\n}\n"
 	errs := Check([]byte(src))
