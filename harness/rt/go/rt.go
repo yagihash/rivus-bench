@@ -1,0 +1,185 @@
+// Package rt is the runtime of the generated Go fixtures and their driver
+// (docs/DESIGN.md §2.1, §2.2, §2.4). Stdlib only.
+package rt
+
+import (
+	"errors"
+	"fmt"
+	"reflect"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// MaxD is the number of D() calls above which a run is aborted with an error.
+const MaxD = 8
+
+// End values of a run.
+const (
+	EndReturn = "return"
+	EndPanic  = "panic"
+)
+
+var (
+	marks []int
+	seq   []bool
+	cur   int
+	count int
+)
+
+// T appends a mark to the current run.
+func T(n int) { marks = append(marks, n) }
+
+// D returns the next decision: seq[cur] if cur < len(seq), else false.
+func D() bool {
+	r := false
+	if cur < len(seq) {
+		r = seq[cur]
+	}
+	cur++
+	count++
+	return r
+}
+
+// Run is one execution of a fixture.
+type Run struct {
+	Marks    []int
+	End      string
+	Answered []bool // the decision sequence the run really answered
+}
+
+// RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
+func RunSeq(prefix []bool, f func()) (Run, error) {
+	marks, seq, cur, count = nil, prefix, 0, 0
+	end := EndReturn
+	func() {
+		defer func() {
+			if recover() != nil {
+				end = EndPanic
+			}
+		}()
+		f()
+	}()
+	if count > MaxD {
+		return Run{}, fmt.Errorf("rt: %d D() calls in one run (limit %d)", count, MaxD)
+	}
+	answered := make([]bool, count)
+	copy(answered, prefix)
+	m := marks
+	if m == nil {
+		m = []int{}
+	}
+	return Run{Marks: m, End: end, Answered: answered}, nil
+}
+
+// ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.
+func ParseSeq(s string) ([]bool, error) {
+	out := []bool{}
+	if s == "" {
+		return out, nil
+	}
+	for _, p := range strings.Split(s, ",") {
+		switch strings.TrimSpace(p) {
+		case "1":
+			out = append(out, true)
+		case "0":
+			out = append(out, false)
+		default:
+			return nil, fmt.Errorf("rt: bad decision %q in sequence %q", p, s)
+		}
+	}
+	return out, nil
+}
+
+// Explore walks the decision tree depth first (§2.1) and returns every run.
+// The all-false run comes first and is run again last; the results must be equal.
+func Explore(f func()) ([]Run, error) {
+	var runs []Run
+	var walk func(prefix []bool) error
+	walk = func(prefix []bool) error {
+		r, err := RunSeq(prefix, f)
+		if err != nil {
+			return err
+		}
+		runs = append(runs, r)
+		for i := len(prefix); i < len(r.Answered); i++ {
+			child := append(append([]bool{}, r.Answered[:i]...), true)
+			if err := walk(child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk([]bool{}); err != nil {
+		return nil, err
+	}
+	again, err := RunSeq([]bool{}, f)
+	if err != nil {
+		return nil, err
+	}
+	if !reflect.DeepEqual(runs[0], again) {
+		return nil, errors.New("rt: isolation check failed: the all-false run differs between first and last (state leaks between runs; mark the fixture fresh_process)")
+	}
+	return runs, nil
+}
+
+// CFGRun is one merged execution in the cfg truth (key: marks + end).
+type CFGRun struct {
+	D     [][]bool // sorted decision sequences
+	End   string
+	Marks []int
+}
+
+// Merge merges runs with the same marks and end; runs are sorted by (marks, end).
+func Merge(runs []Run) []CFGRun {
+	idx := map[string]int{}
+	var out []CFGRun
+	for _, r := range runs {
+		k := fmt.Sprint(r.Marks, r.End)
+		i, ok := idx[k]
+		if !ok {
+			i = len(out)
+			idx[k] = i
+			out = append(out, CFGRun{End: r.End, Marks: r.Marks})
+		}
+		out[i].D = append(out[i].D, r.Answered)
+	}
+	for _, c := range out {
+		sort.Slice(c.D, func(a, b int) bool { return lessSeq(c.D[a], c.D[b]) })
+	}
+	sort.Slice(out, func(a, b int) bool {
+		if c := cmpInts(out[a].Marks, out[b].Marks); c != 0 {
+			return c < 0
+		}
+		return out[a].End < out[b].End
+	})
+	return out
+}
+
+func cmpInts(a, b []int) int {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		if a[i] != b[i] {
+			return a[i] - b[i]
+		}
+	}
+	return len(a) - len(b)
+}
+
+// lessSeq orders false before true, shorter before longer on a common prefix.
+func lessSeq(a, b []bool) bool {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		if a[i] != b[i] {
+			return !a[i]
+		}
+	}
+	return len(a) < len(b)
+}
+
+// FormatSeq renders a sequence as "1,0,1" (the --seq form).
+func FormatSeq(s []bool) string {
+	p := make([]string, len(s))
+	for i, b := range s {
+		p[i] = strconv.Itoa(map[bool]int{false: 0, true: 1}[b])
+	}
+	return strings.Join(p, ",")
+}
