@@ -87,7 +87,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Dart
 
-220 rows: 0 template, 188 todo, 32 n/a. Grammar rows: 220, trap rows: 0.
+222 rows: 3 template, 187 todo, 32 n/a. Grammar rows: 222, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -197,7 +197,9 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | IfElement | case | hand | grammar | todo |  |  |  | 0 |
 | IfElement | if | hand | grammar | todo |  |  |  | 0 |
 | IfStatement | case | hand | grammar | todo |  |  |  | 0 |
-| IfStatement | if | hand | grammar | todo |  |  |  | 0 |
+| IfStatement | chain | hand | grammar | template | fixtures/dart/ifstatement--chain | 2 | 5 | 0 |
+| IfStatement | else | hand | grammar | template | fixtures/dart/ifstatement--else | 1 | 4 | 0 |
+| IfStatement | if | hand | grammar | template | fixtures/dart/ifstatement--if | 1 | 3 | 0 |
 | ImplementsClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ImplicitCallReference | - | hand | grammar | todo |  |  |  | 0 |
 | ImportDirective | deferred | hand | grammar | todo |  |  |  | 0 |

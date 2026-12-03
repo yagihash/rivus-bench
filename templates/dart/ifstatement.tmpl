@@ -1,0 +1,26 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Variant "if"}}
+  if (d()) {
+    t(2);
+  }
+{{- else if eq .Variant "else"}}
+  if (d()) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Variant "chain"}}
+  if (d()) {
+    t(2);
+  } else if (d()) {
+    t(3);
+  } else {
+    t(4);
+  }
+{{- end}}
+  t(9);
+}
