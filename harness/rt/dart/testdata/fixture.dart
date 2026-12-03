@@ -41,5 +41,18 @@ Future<void> main(List<String> args) {
       body();
     });
   }
+  if (args.contains('--late')) {
+    // Unawaited work that outlives its run: its records must be rejected, not leak.
+    return runDriver(args, () {
+      Timer.run(() => t(7));
+      Timer.run(() => d());
+      fixture();
+    });
+  }
+  if (args.contains('--late-error')) {
+    return runDriver(args, () {
+      Timer.run(() => throw StateError('late'));
+    });
+  }
   return runDriver(args, fixture);
 }

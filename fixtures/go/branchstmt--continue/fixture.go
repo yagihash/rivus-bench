@@ -11,11 +11,6 @@ func fixture() {rt.P("fixture.go:5:6 fixture")
 			continue
 		}
 		rt.T(4)
-		if rt.D() {
-			rt.T(5)
-			break
-		}
-		rt.T(6)
 	}
 	rt.T(9)
 }

@@ -87,6 +87,9 @@ func TestValidateOperators(t *testing.T) {
 	if _, err := ParseOperators([]byte("BinaryExpression\n")); err == nil {
 		t.Error("bad line accepted")
 	}
+	if v, err := OperatorVariant("break:label"); err != nil || v != "break-label" {
+		t.Errorf("break:label: %q %v", v, err)
+	}
 	if _, err := OperatorVariant("$"); err == nil {
 		t.Error("unnamed symbol accepted")
 	}

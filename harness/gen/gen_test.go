@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -87,14 +89,80 @@ func TestRenderParseError(t *testing.T) {
 	}
 }
 
+func TestInsertProbesClosuresAndRangeFunc(t *testing.T) {
+	src := head + `func seq(yield func(int) bool) {
+	yield(1)
+}
+
+func fixture() {
+	defer func() {
+		func() {
+			rt.T(1)
+		}()
+	}()
+	for range seq {
+		rt.T(2)
+	}
+	for range 2 {
+		rt.T(3)
+	}
+}
+`
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	for _, w := range []string{
+		`rt.P("fixture.go:9:6 fixture")`, `rt.P("fixture.go:10:8 func-lit")`,
+		`rt.P("fixture.go:11:3 func-lit")`, `rt.P("fixture.go:15:2 range-body")`,
+	} {
+		if !strings.Contains(string(out), w) {
+			t.Errorf("missing %s in\n%s", w, out)
+		}
+	}
+	if n := strings.Count(string(out), "rt.P("); n != 5 { // seq, fixture, 2 literals, 1 range body (none for range 2)
+		t.Errorf("%d probes, want 5", n)
+	}
+	if u := Unprobed(out); len(u) != 0 {
+		t.Errorf("unprobed after InsertProbes: %v", u)
+	}
+	if u := Unprobed([]byte(src)); len(u) != 5 {
+		t.Errorf("Unprobed on the bare source = %v, want 5 entries", u)
+	}
+}
+
+func TestRangeUnknownTypeIsAnError(t *testing.T) {
+	_, errs := InsertProbes([]byte(head + "func fixture() {\n\tfor range other.Seq() {\n\t}\n}\n"))
+	if len(errs) != 1 || !strings.Contains(errs[0], "type of the range expression is unknown") {
+		t.Fatalf("%v", errs)
+	}
+}
+
+// Every function in the committed Go fixtures has a probe: nothing is silently left out.
+func TestCommittedFixturesAreFullyProbed(t *testing.T) {
+	files, _ := filepath.Glob("../../fixtures/go/*/fixture.go")
+	if len(files) == 0 {
+		t.Fatal("no committed Go fixtures found")
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if u := Unprobed(src); len(u) > 0 {
+			t.Errorf("%s: %v", f, u)
+		}
+	}
+}
+
 func TestInsertProbesMarksDefer(t *testing.T) {
 	src := head + "func g() {\n}\n\nfunc fixture() {\n\tdefer g()\n\tdefer func() {\n\t}()\n}\n"
 	out, errs := InsertProbes([]byte(src))
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	if n := strings.Count(string(out), "defer rt.S("); n != 1 || !strings.Contains(string(out), "\tdefer g(); defer rt.S(") {
-		t.Errorf("want one marker after defer g() and none after the closure:\n%s", out)
+	if n := strings.Count(string(out), "defer rt.S("); n != 2 || !strings.Contains(string(out), "\tdefer g(); defer rt.S(") {
+		t.Errorf("want a marker after each defer statement:\n%s", out)
 	}
 	if errs := Check(out); len(errs) != 0 {
 		t.Errorf("the marker must not count as a call on the line: %v", errs)
