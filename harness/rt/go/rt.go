@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -30,13 +31,18 @@ const (
 
 var (
 	marks []int
+	lines []int // lines[i] is the fixture line of the T call that made marks[i]
 	seq   []bool
 	cur   int
 	count int
 )
 
-// T appends a mark to the current run.
-func T(n int) { marks = append(marks, n) }
+// T appends a mark to the current run, with the line of the call (the generated
+// fixture's own line; the harness maps it to the enclosing function, §2.4).
+func T(n int) {
+	_, _, line, _ := runtime.Caller(1)
+	marks, lines = append(marks, n), append(lines, line)
+}
 
 // D returns the next decision: seq[cur] if cur < len(seq), else false.
 func D() bool {
@@ -52,6 +58,7 @@ func D() bool {
 // Run is one execution of a fixture.
 type Run struct {
 	Marks    []int
+	Lines    []int  // Lines[i]: the line of the T call that made Marks[i]
 	Calls    []Call // deduplicated, in the order first observed
 	End      string
 	Answered []bool // the decision sequence the run really answered
@@ -59,7 +66,7 @@ type Run struct {
 
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
-	marks, seq, cur, count = nil, prefix, 0, 0
+	marks, lines, seq, cur, count = nil, nil, prefix, 0, 0
 	calls, callSet, pending = nil, nil, deferStmt{}
 	end := EndReturn
 	func() {
@@ -75,15 +82,15 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	}
 	answered := make([]bool, count)
 	copy(answered, prefix)
-	m := marks
+	m, l := marks, lines
 	if m == nil {
-		m = []int{}
+		m, l = []int{}, []int{}
 	}
 	cs := calls
 	if cs == nil {
 		cs = []Call{}
 	}
-	return Run{Marks: m, Calls: cs, End: end, Answered: answered}, nil
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.

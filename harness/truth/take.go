@@ -32,6 +32,7 @@ type driverOut struct {
 			Stmt     int    `json:"stmt"`
 		} `json:"calls"`
 		End   string `json:"end"`
+		Lines []int  `json:"lines"`
 		Marks []int  `json:"marks"`
 	} `json:"runs"`
 }
@@ -49,7 +50,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	}
 	var runs []rt.Run
 	for _, r := range o.Runs {
-		run := rt.Run{Marks: r.Marks, End: r.End, Answered: r.Answered}
+		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered}
 		for _, c := range r.Calls {
 			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt})
 		}
@@ -143,18 +144,41 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 	calls = []byte(strings.Join(lines, ""))
 	type cfgRun struct {
 		D     [][]bool `json:"d"`
-		End   string   `json:"end"`
+		End   string   `json:"end,omitempty"`
 		Marks []int    `json:"marks"`
 	}
-	var cr []cfgRun
-	for _, m := range rt.Merge(runs) {
-		if m.Marks == nil {
-			m.Marks = []int{}
+	conv := func(ms []rt.CFGRun, withEnd bool) []cfgRun {
+		var cr []cfgRun
+		for _, m := range ms {
+			if m.Marks == nil {
+				m.Marks = []int{}
+			}
+			c := cfgRun{D: m.D, Marks: m.Marks}
+			if withEnd {
+				c.End = m.End
+			}
+			cr = append(cr, c)
 		}
-		cr = append(cr, cfgRun{m.D, m.End, m.Marks})
+		return cr
 	}
-	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cr})
-	return cfg, calls, err
+	// the whole run, then one line per function (§2.4)
+	whole, err := Canon(map[string]any{"fixture": id, "func": entry, "runs": conv(rt.Merge(runs), true), "scope": "run"})
+	if err != nil {
+		return nil, nil, err
+	}
+	cfg = whole
+	proj, err := Projections([]byte(src), runs)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", id, err)
+	}
+	for _, fid := range sortedIDs(proj) {
+		b, err := Canon(map[string]any{"fixture": id, "func": fid, "runs": conv(proj[fid], false), "scope": "func"})
+		if err != nil {
+			return nil, nil, err
+		}
+		cfg = append(cfg, b...)
+	}
+	return cfg, calls, nil
 }
 
 var goLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
