@@ -1,6 +1,8 @@
 package rt
 
 import (
+	"errors"
+	"fmt"
 	"path"
 	"regexp"
 	"runtime"
@@ -60,6 +62,9 @@ func SetFixtureFile(name string) { fixtureFile = name }
 func P(callee string) {
 	var pcs [256]uintptr
 	n := runtime.Callers(2, pcs[:]) // skip runtime.Callers and P: the first frame is the callee
+	if n == len(pcs) {
+		fail(errDeepStack)
+	}
 	frames := runtime.CallersFrames(pcs[:n])
 	frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
@@ -67,7 +72,8 @@ func P(callee string) {
 		if n == pending.depth+1 { // called by the frame whose deferred calls are running
 			c.Stmt = pending.line
 			pending = deferStmt{}
-		} else if n <= pending.depth { // that frame is gone
+		} else if n <= pending.depth { // that frame is gone: the marker was never consumed
+			fail(errUnusedDefer(pending.line))
 			pending = deferStmt{}
 		}
 	}
@@ -110,6 +116,21 @@ type deferStmt struct{ line, depth int }
 
 var pending deferStmt
 
+// runErr is the first error the probes found in this run; RunSeq returns it.
+var runErr error
+
+func fail(err error) {
+	if runErr == nil {
+		runErr = err
+	}
+}
+
+func errUnusedDefer(line int) error {
+	return fmt.Errorf("rt: the defer statement at line %d was not followed by a call of a fixture function (a deferred callee must be a fixture function)", line)
+}
+
+var errDeepStack = errors.New("rt: call stack deeper than the 256-entry probe buffer")
+
 // S marks a defer statement. The generator writes "defer rt.S(<line>)" right after
 // each "defer f(...)" of a fixture, so it runs just before f when the function
 // exits (deferred calls run last in, first out, also while a panic unwinds). The
@@ -118,7 +139,14 @@ var pending deferStmt
 // The marker itself is a deferred call, so it must not change how f is called.
 func S(line int) {
 	var pcs [256]uintptr
-	pending = deferStmt{line, runtime.Callers(2, pcs[:])}
+	n := runtime.Callers(2, pcs[:])
+	if n == len(pcs) {
+		fail(errDeepStack)
+	}
+	if pending.line != 0 {
+		fail(errUnusedDefer(pending.line)) // overwritten before its callee ran
+	}
+	pending = deferStmt{line, n}
 }
 
 var suffixRe = regexp.MustCompile(`(\.func\d+(\.\d+)*|\.gowrap\d+|\.deferwrap\d+|-fm)+$`)
