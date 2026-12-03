@@ -37,6 +37,21 @@ func fixture() {
 		}
 		rt.T(6)
 	}
+{{- else if eq .Variant "loopvar-closure"}}
+	// Each iteration has its own i (Go 1.22). The i++ in the body changes the copy that
+	// the closure of this iteration captured, so the closure sees it.
+	var fs []func()
+	for i := 0; i < 3; i++ {
+		fs = append(fs, func() {
+			rt.T(10 + i)
+		})
+		if rt.D() {
+			i++
+		}
+	}
+	for _, f := range fs {
+		f()
+	}
 {{- end}}
 	rt.T(9)
 }

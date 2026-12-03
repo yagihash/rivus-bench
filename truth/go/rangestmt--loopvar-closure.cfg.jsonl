@@ -1,0 +1,1 @@
+{"fixture":"rangestmt--loopvar-closure","func":"fixture.go:7:6 fixture","runs":[{"d":[[false,false]],"end":"return","marks":[1,11,13,9]},{"d":[[false,true]],"end":"return","marks":[1,11,18,9]},{"d":[[true,false]],"end":"return","marks":[1,16,13,9]},{"d":[[true,true]],"end":"return","marks":[1,16,18,9]}]}
