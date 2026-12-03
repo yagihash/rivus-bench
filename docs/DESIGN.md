@@ -150,7 +150,7 @@ The requirement is: call site position → called function, **including implicit
 
 Per fixture function: the set of mark sequences over all explored decision sequences. A decision sequence that cannot happen (`d()` answers beyond the last call) is not part of the truth because the walk only extends sequences when a `d()` call was made. Executions that have the same marks **and** the same end (`return`, `panic`, `throw`) are merged into one; executions with the same marks but different ends stay apart (key: marks + end). The decision sequences of the merged runs are kept in `d`, sorted.
 
-`assert` (Dart): truth is taken with `--enable-asserts` (the analyzer-style view, where `assert` is a branch to a throw); both modes are recorded when they differ: `modes: {asserts: [...], no_asserts: [...]}`. Decision (recommended): asserts on is the *primary* truth, and the row records both.
+`assert` (Dart): truth is taken with `--enable-asserts` (the analyzer-style view, where `assert` is a branch to a throw); both modes are recorded when they differ: `modes: {asserts: [...], no_asserts: [...]}`. Decision (recommended): asserts on is the *primary* truth, and the row records both. Shape as implemented (`harness take-truth -lang dart`): the cfg line always has `runs` from the asserts-enabled run (the primary truth); only when the merged runs of the two modes differ it also has `"modes":{"asserts":[runs],"no_asserts":[runs]}`, each a `runs` array as in §3. A calls line seen in one mode only has `"modes":["asserts"]` or `["no_asserts"]`. `_meta.json` has `"asserts":"enabled"`. Each fixture is compiled once (`dart compile kernel`) and the kernel file is run in both modes (and once per sequence for `fresh_process` rows).
 
 ## 3. The truth format
 
