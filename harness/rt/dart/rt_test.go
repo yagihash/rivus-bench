@@ -1,0 +1,103 @@
+package dart
+
+import (
+	"bytes"
+	"encoding/json"
+	"os/exec"
+	"reflect"
+	"testing"
+)
+
+type out struct {
+	Mode string `json:"mode"`
+	Runs []struct {
+		Answered []bool `json:"answered"`
+		Calls    []struct {
+			Callee   string `json:"callee"`
+			File     string `json:"file"`
+			Line     int    `json:"line"`
+			Col      int    `json:"col"`
+			Via      string `json:"via"`
+			ViaEntry string `json:"via_entry"`
+		} `json:"calls"`
+		End   string `json:"end"`
+		Marks []int  `json:"marks"`
+	} `json:"runs"`
+}
+
+func run(t *testing.T, args ...string) (string, out) {
+	t.Helper()
+	cmd := exec.Command("dart", append([]string{"run", "testdata/fixture.dart"}, args...)...)
+	var so, se bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &so, &se
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("dart run: %v: %s", err, se.String())
+	}
+	var o out
+	if err := json.Unmarshal(so.Bytes(), &o); err != nil {
+		t.Fatalf("output: %v: %s", err, so.String())
+	}
+	return so.String(), o
+}
+
+func TestDriver(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("dart is not on PATH")
+	}
+	raw, o := run(t)
+	if raw2, _ := run(t); raw != raw2 {
+		t.Fatalf("output differs between two runs:\n%s\n%s", raw, raw2)
+	}
+	if o.Mode != "explore" || len(o.Runs) != 4 {
+		t.Fatalf("mode %q, %d runs", o.Mode, len(o.Runs))
+	}
+	type key struct {
+		ans   string
+		end   string
+		marks string
+	}
+	var got []key
+	for _, r := range o.Runs {
+		m, _ := json.Marshal(r.Marks)
+		a, _ := json.Marshal(r.Answered)
+		got = append(got, key{string(a), r.End, string(m)})
+	}
+	want := []key{
+		{"[false,false]", "return", "[1,3,4]"},
+		{"[true,false]", "return", "[1,2,4]"},
+		{"[true,true]", "throw", "[1,2]"},
+		{"[false,true]", "throw", "[1,3]"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v\nwant %v", got, want)
+	}
+	cs := o.Runs[0].Calls
+	if len(cs) != 2 {
+		t.Fatalf("calls %+v", cs)
+	}
+	// Direct call: the site is the fixture line and column of `add(1)`.
+	if c := cs[0]; c.File != "fixture.dart" || c.Line != 25 || c.Col != 3 || c.Via != "" {
+		t.Errorf("add: %+v", c)
+	}
+	// Comparator called by List.sort: the site is the sort call in the fixture.
+	if c := cs[1]; c.Line != 27 || c.Col != 5 || c.Via != "std" || c.ViaEntry != "ListBase.sort" {
+		t.Errorf("cmp: %+v", c)
+	}
+}
+
+func TestAsyncAndSeq(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("dart is not on PATH")
+	}
+	_, o := run(t, "--async")
+	if len(o.Runs) != 4 || !reflect.DeepEqual(o.Runs[0].Marks, []int{9, 1, 3, 4}) {
+		t.Fatalf("async: %+v", o.Runs)
+	}
+	if c := o.Runs[0].Calls[0]; c.Callee != "fixture.dart:11:3 later" || c.Line != 40 {
+		t.Errorf("later: %+v", c)
+	}
+	_, o = run(t, "--seq", "1,1")
+	if o.Mode != "seq" || len(o.Runs) != 1 || o.Runs[0].End != "throw" || !reflect.DeepEqual(o.Runs[0].Marks, []int{1, 2}) {
+		t.Fatalf("seq: %+v", o)
+	}
+}
