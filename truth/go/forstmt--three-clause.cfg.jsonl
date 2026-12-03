@@ -1,0 +1,1 @@
+{"fixture":"forstmt--three-clause","func":"fixture.go:5:6 fixture","runs":[{"d":[[true,true]],"end":"return","marks":[1,2,2,9]},{"d":[[true,false]],"end":"return","marks":[1,2,9]},{"d":[[false]],"end":"return","marks":[1,9]}]}
