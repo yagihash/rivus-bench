@@ -77,7 +77,7 @@ func TestResolveFailures(t *testing.T) {
 		want  string
 	}{
 		"observed implicit call not listed":       {nil, []Edge{{Line: 13, Callee: "x T.String", Via: "std"}}, "no construct"},
-		"observed call without a call expression": {nil, []Edge{{Line: 15, Callee: "x y"}}, "no construct"},
+		"observed call without a call expression": {nil, []Edge{{Line: 14, Callee: "x y"}}, "no construct"},
 		"listed implicit call not observed":       {[]string{"tostring"}, []Edge{{Line: 12, Callee: "x g"}}, "listed but not observed"},
 		"unknown kind":                            {[]string{"nope"}, nil, "unknown kind"},
 		"several candidates":                      {nil, []Edge{{Line: 16, Callee: "x g"}}, "2 candidate"},
@@ -113,17 +113,61 @@ func TestWalk(t *testing.T) {
 	}
 }
 
-func TestFixtureLines(t *testing.T) {
-	runs := []rt.Run{
-		{Marks: []int{1}, End: "return", Answered: []bool{false}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
-		{Marks: []int{1}, End: "return", Answered: []bool{true}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
+// probedSrc: f calls g twice (a loop would do the same); g holds a function literal.
+const probedSrc = `package main
+
+func f() {rt.P("fixture.go:3:6 f")
+	rt.T(1)
+	g()
+	rt.T(2)
+	g()
+}
+
+func g() {rt.P("fixture.go:10:6 g")
+	rt.T(10)
+	h := func() {rt.P("fixture.go:12:7 func-lit")
+		rt.T(11)
 	}
-	cfg, calls, err := Fixture("k--v", src, rowOf(), runs)
+	h()
+}
+`
+
+func TestFixtureLines(t *testing.T) {
+	calls := []rt.Call{{Callee: "fixture.go:3:6 f"}, {File: "fixture.go", Line: 5, Callee: "fixture.go:10:6 g"}, {File: "fixture.go", Line: 7, Callee: "fixture.go:10:6 g"}, {File: "fixture.go", Line: 15, Callee: "fixture.go:12:7 func-lit"}}
+	run := func(d bool) rt.Run {
+		return rt.Run{Marks: []int{1, 10, 11, 2, 10, 11}, Lines: []int{4, 11, 13, 6, 11, 13}, End: "return", Answered: []bool{d}, Calls: calls}
+	}
+	cfg, _, err := Fixture("k--v", probedSrc, table.Row{}, []rt.Run{run(false), run(true)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `{"fixture":"k--v","func":"fixture.go:5:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1]}]}` + "\n"; string(cfg) != want {
-		t.Errorf("cfg %s", cfg)
+	want := `{"fixture":"k--v","func":"fixture.go:3:6 f","runs":[{"d":[[false],[true]],"end":"return","marks":[1,10,11,2,10,11]}],"scope":"run"}
+{"fixture":"k--v","func":"fixture.go:10:6 g","runs":[{"d":[[false],[true]],"marks":[10,10]}],"scope":"func"}
+{"fixture":"k--v","func":"fixture.go:12:7 func-lit","runs":[{"d":[[false],[true]],"marks":[11,11]}],"scope":"func"}
+{"fixture":"k--v","func":"fixture.go:3:6 f","runs":[{"d":[[false],[true]],"marks":[1,2]}],"scope":"func"}
+`
+	if string(cfg) != want {
+		t.Errorf("cfg\n%s", cfg)
+	}
+	// a mark whose function the run did not call is an error
+	bad := run(false)
+	bad.Calls = calls[:1]
+	if _, err := Projections([]byte(probedSrc), []rt.Run{bad}); err == nil {
+		t.Error("mark of a function that was not called: want an error")
+	}
+	// a mark on the line that opens a body cannot be told apart
+	if _, err := funcOfLine([]funcSpan{{"x", 3, 8}}, 3); err == nil {
+		t.Error("mark on a brace line: want an error")
+	}
+}
+
+func TestCallsOfFixture(t *testing.T) {
+	runs := []rt.Run{
+		{Marks: []int{}, Lines: []int{}, End: "return", Answered: []bool{false}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
+	}
+	_, calls, err := Fixture("k--v", src, rowOf(), runs)
+	if err != nil {
+		t.Fatal(err)
 	}
 	if want := `{"callee":"fixture.go:9:6 g","fixture":"k--v","implicit":false,"site":"fixture.go:12:2"}` + "\n"; string(calls) != want {
 		t.Errorf("calls %s", calls)

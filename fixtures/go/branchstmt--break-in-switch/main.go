@@ -2,11 +2,11 @@
 //
 // The driver of one fixture. It writes one JSON document and a newline to stdout:
 //
-//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic","marks":[1,2]}]}
+//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic","lines":[12,14],"marks":[1,2]}]}
 //
 // "explore" (the default) walks every decision sequence in one process (rt.Explore);
 // the runs come in walk order, the all-false run first. "seq" (-seq 1,0,1, for
-// fresh_process rows) is one run of that sequence (rt.RunSeq). "answered" is the
+// fresh_process rows) is one run of that sequence (rt.RunSeq). "lines" are the fixture lines of the rt.T calls, parallel to "marks". "answered" is the
 // sequence the run really answered; "calls" are the (site line, callee) edges the probe
 // rt.P saw, with "file" "" and "line" 0 for the call from the driver itself.
 // On an error nothing is written to stdout; the message goes to stderr, exit status 1.
@@ -34,6 +34,7 @@ type jsonRun struct {
 	Answered []bool     `json:"answered"`
 	Calls    []jsonCall `json:"calls"`
 	End      string `json:"end"`
+	Lines    []int  `json:"lines"`
 	Marks    []int  `json:"marks"`
 }
 
@@ -68,7 +69,7 @@ func main() {
 		for _, c := range r.Calls {
 			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.ViaEntry, c.Stmt})
 		}
-		out.Runs = append(out.Runs, jsonRun{r.Answered, cs, r.End, r.Marks})
+		out.Runs = append(out.Runs, jsonRun{r.Answered, cs, r.End, r.Lines, r.Marks})
 	}
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))

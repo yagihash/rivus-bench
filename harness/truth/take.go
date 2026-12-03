@@ -33,6 +33,7 @@ type driverOut struct {
 			Stmt     int    `json:"stmt"`
 		} `json:"calls"`
 		End   string `json:"end"`
+		Lines []int  `json:"lines"`
 		Marks []int  `json:"marks"`
 	} `json:"runs"`
 }
@@ -50,7 +51,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	}
 	var runs []rt.Run
 	for _, r := range o.Runs {
-		run := rt.Run{Marks: r.Marks, End: r.End, Answered: r.Answered}
+		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered}
 		for _, c := range r.Calls {
 			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt})
 		}
@@ -126,8 +127,31 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 	if err != nil {
 		return nil, nil, err
 	}
-	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs)})
-	return cfg, calls, err
+	// the whole run, then one line per function (§2.4)
+	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs), "scope": "run"})
+	if err != nil {
+		return nil, nil, err
+	}
+	proj, err := Projections([]byte(src), runs)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", id, err)
+	}
+	type projRun struct {
+		D     [][]bool `json:"d"`
+		Marks []int    `json:"marks"`
+	}
+	for _, fid := range sortedIDs(proj) {
+		var pr []projRun
+		for _, m := range proj[fid] {
+			pr = append(pr, projRun{m.D, m.Marks})
+		}
+		b, err := Canon(map[string]any{"fixture": id, "func": fid, "runs": pr, "scope": "func"})
+		if err != nil {
+			return nil, nil, err
+		}
+		cfg = append(cfg, b...)
+	}
+	return cfg, calls, nil
 }
 
 type cfgRun struct {

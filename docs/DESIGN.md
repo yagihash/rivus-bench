@@ -148,7 +148,13 @@ The requirement is: call site position → called function, **including implicit
 
 ### 2.4 Control flow (CFG) truth
 
-Per fixture function: the set of mark sequences over all explored decision sequences. A decision sequence that cannot happen (`d()` answers beyond the last call) is not part of the truth because the walk only extends sequences when a `d()` call was made. Executions that have the same marks **and** the same end (`return`, `panic`, `throw`) are merged into one; executions with the same marks but different ends stay apart (key: marks + end). The decision sequences of the merged runs are kept in `d`, sorted.
+The set of mark sequences over all explored decision sequences, for the whole run and per function. A decision sequence that cannot happen (`d()` answers beyond the last call) is not part of the truth because the walk only extends sequences when a `d()` call was made. Executions that have the same marks **and** the same end (`return`, `panic`, `throw`) are merged into one; executions with the same marks but different ends stay apart (key: marks + end). The decision sequences of the merged runs are kept in `d`, sorted.
+
+**Which function a mark is in.** Marks carry no function information in their number: a mark number says nothing about where it is, and nothing in the harness tells functions apart by ranges of numbers (a template may compute a number, `rt.T(10 + n)`). The function of a mark is a fact of the source, taken exactly: the runtime records, with each mark, the fixture line of the `rt.T` call (Go: `runtime.Caller`), and the harness maps that line to the **innermost function body that holds it**. A function body is a block whose first statement is the `rt.P("<id>")` probe (§2.3), and `<id>` is the function id of the calls truth (`name`, `"<pos> func-lit"`, `"<pos> range-body"`). A mark on the line that opens or closes a body is an error (the templates keep every `rt.T` on a line of its own), and so is a mark whose function was not called in that run (the calls log of the run is the check).
+
+**Projected sequences.** The *whole-run* sequence is as before: all marks of the run in order, the marks of called functions included. The *projected* sequence of a function `F` in a run is the marks of `F` only, in the order they were made; a function that was called in the run but made no mark has the empty sequence, and a function that was not called in the run has none for that run. Projected sequences are collected per function over all runs and deduplicated as a set, with the decision sequences that produced each kept in `d`. They are not keyed by `end` (a run's end is the end of the whole run, not of one function).
+
+**Several activations.** A projected sequence is per *run*, not per activation: when `F` is activated several times in one run (calls in a loop, recursion), its marks of all activations are joined in the order they were made, so a recursive call's marks sit inside the outer activation's marks as they happened. This is the choice made; it keeps the projection a pure function of the whole-run sequence and the mark-to-function map. Where activations must be told apart, a fixture calls the function from separate functions (each has its own projection), or the activations are separate runs of the decision walk.
 
 `assert` (Dart): truth is taken with `--enable-asserts` (the analyzer-style view, where `assert` is a branch to a throw); both modes are recorded when they differ: `modes: {asserts: [...], no_asserts: [...]}`. Decision (recommended): asserts on is the *primary* truth, and the row records both. Shape as implemented (`harness take-truth -lang dart`): the cfg line always has `runs` from the asserts-enabled run (the primary truth); only when the merged runs of the two modes differ it also has `"modes":{"asserts":[runs],"no_asserts":[runs]}`, each a `runs` array as in §3. A calls line seen in one mode only has `"modes":["asserts"]` or `["no_asserts"]`. `_meta.json` has `"asserts":"enabled"`. Each fixture is compiled once (`dart compile kernel`) and the kernel file is run in both modes (and once per sequence for `fresh_process` rows).
 
@@ -173,13 +179,14 @@ truth/<lang>/_meta.json
 
 `lang_version` is the Go `go` line, the Dart SDK lower bound, or the Rust edition (§0.1). There is no `goos`/`goarch`: the truth must not depend on the platform; the committed truth is made on CI (linux/amd64) and a diff on another platform is a bug in a fixture.
 
-**`*.cfg.jsonl`** — one line per function observed, with an array of run objects (one per distinct execution, key: marks + end):
+**`*.cfg.jsonl`** — first one line with `"scope":"run"` (the whole run, started at the fixture's entry function `func`), then one line with `"scope":"func"` for each function called in some run, sorted by function id (§2.4). Each has an array of run objects:
 
 ```json
-{"fixture":"typeswitchstmt--basic","func":"fixture.go:12:6 f","runs":[{"d":[[false]],"end":"return","marks":[1,2,5]},{"d":[[true]],"end":"return","marks":[1,3,5]}]}
+{"fixture":"typeswitchstmt--basic","func":"fixture.go:12:6 f","runs":[{"d":[[false]],"end":"return","marks":[1,2,5]},{"d":[[true]],"end":"return","marks":[1,3,5]}],"scope":"run"}
+{"fixture":"typeswitchstmt--basic","func":"fixture.go:12:6 f","runs":[{"d":[[false]],"marks":[1,2]},{"d":[[true]],"marks":[1,3]}],"scope":"func"}
 ```
 
-`marks` is the sequence of marks, `end` the way the run ended (`return`, `panic`, `throw`), `d` the decision sequences that produced this execution (for debugging; sorted, not part of the comparison). Runs are sorted by `(marks, end)`.
+`func` is a function id as in the calls truth. In the `run` line, `marks` is the whole-run sequence of marks (marks of called functions included), `end` the way the run ended (`return`, `panic`, `throw`), and runs are one per distinct execution (key: marks + end), sorted by `(marks, end)`. In a `func` line, `marks` is the projected sequence of that function (§2.4), runs are one per distinct projected sequence, sorted by `marks`, and there is no `end`. `d` is the decision sequences that produced the run (for debugging; sorted, not part of the comparison).
 
 **`*.calls.jsonl`** — one line per distinct `(site, callee, implicit, stmt)`:
 
