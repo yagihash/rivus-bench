@@ -63,8 +63,8 @@ func TestCheckDLimit(t *testing.T) {
 	if errs := Check([]byte(ok)); len(errs) != 0 {
 		t.Fatalf("%v", errs)
 	}
-	bad := strings.Replace(ok, "\tif rt.D() {\n\t}\n", "\tif rt.D() {\n\t}\n\tif rt.D() {\n\t}\n", 1) // 7
-	if errs := Check([]byte(bad)); len(errs) != 1 || !strings.Contains(errs[0], "7 rt.D() calls") {
+	bad := strings.Replace(ok, "\tif rt.D() {\n\t}\n", "\tif rt.D() {\n\t}\n\tif rt.D() {\n\t}\n", -1) // 8
+	if errs := Check([]byte(bad)); len(errs) != 1 || !strings.Contains(errs[0], "8 rt.D() calls") {
 		t.Fatalf("%v", errs)
 	}
 	nested := head + "func fixture() {\n\tfor n := 0; n < 2; n++ {\n\t\tfor m := 0; m < 2 && rt.D(); m++ {\n\t\t}\n\t}\n}\n" // 4
