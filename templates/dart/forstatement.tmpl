@@ -1,0 +1,63 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "ForStatement"}}
+{{- if eq .Variant "for-3"}}
+  for (var n = 0; n < 2 && d(); n++) {
+    t(2);
+  }
+{{- else if eq .Variant "for-empty"}}
+  // No init, condition or update: only the break leaves.
+  var n = 0;
+  for (;;) {
+    t(2);
+    if (n >= 2 || d()) {
+      t(3);
+      break;
+    }
+    t(4);
+    n++;
+  }
+{{- else if eq .Variant "for-in"}}
+  for (var x in [1, 2]) {
+    t(2);
+    if (d()) {
+      t(3);
+    }
+  }
+{{- end}}
+{{- else if eq .Kind "ForPartsWithDeclarations"}}
+  // Two variables and two updates; the loop ends when they meet or d() is false.
+  for (var i = 0, j = 4; i < j - 2 && d(); i++, j--) {
+    t(2);
+  }
+{{- else if eq .Kind "ForPartsWithExpression"}}
+  int n;
+  for (n = 0; n < 2 && d(); n++) {
+    t(2);
+  }
+  t(3 + n);
+{{- else if eq .Kind "ForEachPartsWithDeclaration"}}
+  final xs = [1, 2];
+  for (final x in xs) {
+    t(2);
+    if (d()) {
+      t(3);
+      break;
+    }
+    t(4);
+  }
+{{- else if eq .Kind "ForEachPartsWithIdentifier"}}
+  int x = 0;
+  for (x in [1, 2]) {
+    t(2);
+    if (d()) {
+      t(3);
+    }
+  }
+  t(4 + x);
+{{- end}}
+  t(9);
+}

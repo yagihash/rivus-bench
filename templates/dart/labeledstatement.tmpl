@@ -1,0 +1,42 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "LabeledStatement"}}
+  var n = 0;
+  again:
+  while (n < 2) {
+    n++;
+    t(2);
+    if (d()) {
+      continue again;
+    }
+    t(3);
+    if (d()) {
+      break again;
+    }
+    t(4);
+  }
+{{- else}}
+  // A label on a do-while and one on a for-in, each left by a labeled break.
+  first:
+  do {
+    t(2);
+    for (var x in [1, 2]) {
+      t(3);
+      if (d()) {
+        break first;
+      }
+    }
+  } while (false);
+  second:
+  for (var x in [1, 2]) {
+    t(4);
+    if (d()) {
+      break second;
+    }
+  }
+{{- end}}
+  t(9);
+}
