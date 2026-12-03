@@ -1,0 +1,116 @@
+package rt
+
+import (
+	"path"
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+)
+
+// Call is one observed (site, callee) edge of a run (docs/DESIGN.md §2.3).
+//
+// File and Line are the call site in the fixture; Go gives no column (the
+// harness restores it from the AST later). A call with no fixture frame on the
+// stack has File "" and Line 0 (see P).
+type Call struct {
+	File     string
+	Line     int
+	Callee   string // "<file>:<line>:<col> Name", as given to P
+	Via      string // "std" when the immediate caller is not the fixture, else ""
+	ViaEntry string // the std function the fixture called, normalized; "" without Via
+}
+
+// Site is "file:line", or "" when the call had no fixture frame.
+func (c Call) Site() string {
+	if c.File == "" {
+		return ""
+	}
+	return c.File + ":" + strconv.Itoa(c.Line)
+}
+
+var (
+	fixtureFile = "fixture.go"
+	calls       []Call
+	callSet     map[Call]bool
+)
+
+// SetFixtureFile sets the base name of the fixture file (default "fixture.go").
+func SetFixtureFile(name string) { fixtureFile = name }
+
+// P is the call probe: the generated fixture calls it as the first statement
+// of every function it defines, with the callee id "<file>:<line>:<col> Name".
+//
+// It walks the stack, skipping P and the callee's frame.
+//   - The immediate caller is in the fixture file: the site is that frame's line.
+//   - Otherwise it walks up to the first fixture frame, which is the site, and
+//     records Via "std" and ViaEntry, the frame just below the fixture frame
+//     (the function the fixture called). Frames of package runtime between the
+//     callee and the fixture frame (runtime.deferreturn, runtime.gopanic, ...)
+//     are the runtime driving the call, not a std function the fixture called:
+//     if there is nothing else in between, the call is direct (no Via) and the
+//     site is the line the runtime reports. If the frame right above the callee
+//     is such a runtime frame, the runtime made the call, so there is no Via
+//     even when std frames lie above it (a deferred call run because a std
+//     function panicked: the site is the fixture line that called that function).
+//   - No fixture frame at all (the driver calls the fixture's entry function,
+//     or a goroutine starts): the call is recorded with File "" and Line 0.
+func P(callee string) {
+	var pcs [256]uintptr
+	n := runtime.Callers(2, pcs[:]) // skip runtime.Callers and P: the first frame is the callee
+	frames := runtime.CallersFrames(pcs[:n])
+	frames.Next() // the callee's own frame
+	c := Call{Callee: callee}
+	prev := ""       // the function of the frame just below the current one
+	first := true    // the frame right above the callee
+	driven := false  // the runtime made the call (defer/panic handling): never via
+	between := false // a non-runtime, non-fixture frame lies between callee and fixture
+	for {
+		f, more := frames.Next()
+		if path.Base(f.File) == fixtureFile {
+			c.File, c.Line = fixtureFile, f.Line
+			if between && !driven {
+				c.Via, c.ViaEntry = "std", normalize(prev)
+			}
+			break
+		}
+		if first {
+			driven = strings.HasPrefix(f.Function, "runtime.")
+			first = false
+		}
+		if !strings.HasPrefix(f.Function, "runtime.") {
+			between = true
+		}
+		prev = f.Function
+		if !more {
+			break
+		}
+	}
+	if callSet == nil {
+		callSet = map[Call]bool{}
+	}
+	if !callSet[c] {
+		callSet[c] = true
+		calls = append(calls, c)
+	}
+}
+
+var suffixRe = regexp.MustCompile(`(\.func\d+(\.\d+)*|\.gowrap\d+|\.deferwrap\d+|-fm)+$`)
+
+// normalize drops type arguments and the closure/wrapper suffixes (§2.3):
+// "slices.SortFunc[go.shape.[]int,...]" -> "slices.SortFunc", "a.F.func1" -> "a.F".
+func normalize(name string) string {
+	var b strings.Builder
+	depth := 0
+	for _, r := range name {
+		switch {
+		case r == '[':
+			depth++
+		case r == ']':
+			depth--
+		case depth == 0:
+			b.WriteRune(r)
+		}
+	}
+	return suffixRe.ReplaceAllString(b.String(), "")
+}

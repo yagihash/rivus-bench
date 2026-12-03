@@ -1,5 +1,13 @@
 // Package rt is the runtime of the generated Go fixtures and their driver
-// (docs/DESIGN.md §2.1, §2.2, §2.4). Stdlib only.
+// (docs/DESIGN.md §2.1, §2.2, §2.3, §2.4). Stdlib only.
+//
+// The call probe P reads the stack, so fixtures and tests that use it must be
+// built with inlining off, including the standard library:
+//
+//	go test -gcflags=all=-l ./...
+//
+// Otherwise frames of inlined functions (the callee, or std functions such as
+// fmt.Println) may be missing and the sites and via_entry values change.
 package rt
 
 import (
@@ -44,6 +52,7 @@ func D() bool {
 // Run is one execution of a fixture.
 type Run struct {
 	Marks    []int
+	Calls    []Call // deduplicated, in the order first observed
 	End      string
 	Answered []bool // the decision sequence the run really answered
 }
@@ -51,6 +60,7 @@ type Run struct {
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, seq, cur, count = nil, prefix, 0, 0
+	calls, callSet = nil, nil
 	end := EndReturn
 	func() {
 		defer func() {
@@ -69,7 +79,11 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if m == nil {
 		m = []int{}
 	}
-	return Run{Marks: m, End: end, Answered: answered}, nil
+	cs := calls
+	if cs == nil {
+		cs = []Call{}
+	}
+	return Run{Marks: m, Calls: cs, End: end, Answered: answered}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.
@@ -118,7 +132,7 @@ func Explore(f func()) ([]Run, error) {
 		return nil, err
 	}
 	if !reflect.DeepEqual(runs[0], again) {
-		return nil, errors.New("rt: isolation check failed: the all-false run differs between first and last (state leaks between runs; mark the fixture fresh_process)")
+		return nil, errors.New("rt: isolation check failed: the all-false run differs between first and last (state leaks between runs, in marks or calls; mark the fixture fresh_process)")
 	}
 	return runs, nil
 }
