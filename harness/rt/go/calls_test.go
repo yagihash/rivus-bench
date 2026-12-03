@@ -1,0 +1,176 @@
+package rt_test
+
+import (
+	"fmt"
+	"io"
+	"reflect"
+	"runtime"
+	"slices"
+	"sort"
+	"strings"
+	"testing"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+// This file plays the fixture file. Run with -gcflags=all=-l (see package rt).
+func init() { rt.SetFixtureFile("calls_test.go") }
+
+// here returns the line of its caller.
+func here() int { _, _, l, _ := runtime.Caller(1); return l }
+
+func run(t *testing.T, f func()) rt.Run {
+	t.Helper()
+	r, err := rt.RunSeq(nil, f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func callee(name string) string { return "calls_test.go:1:1 " + name }
+
+func direct() { rt.P(callee("direct")) }
+
+func TestDirect(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		ln = here() + 1
+		direct()
+		direct() // same site again is a new line; the same line twice is deduplicated below
+		for i := 0; i < 2; i++ {
+			direct()
+		}
+	})
+	if len(r.Calls) != 3 {
+		t.Fatalf("%+v", r.Calls)
+	}
+	want := rt.Call{File: "calls_test.go", Line: ln, Callee: callee("direct")}
+	if r.Calls[0] != want || r.Calls[0].Site() != fmt.Sprintf("calls_test.go:%d", ln) {
+		t.Fatalf("%+v", r.Calls[0])
+	}
+	// The loop body is one site, run twice: one record.
+	if r.Calls[2].Line != ln+3 || r.Calls[2].Via != "" {
+		t.Fatalf("%+v", r.Calls[2])
+	}
+}
+
+func deferred() { rt.P(callee("deferred")) }
+
+var deferAt, braceAt int
+
+func withDefer() {
+	deferAt = here() + 1
+	defer deferred()
+	_ = 1
+	braceAt = here() + 1
+} // the runtime reports this line for a deferred call run on return
+
+func TestDeferred(t *testing.T) {
+	r := run(t, withDefer)
+	if len(r.Calls) != 1 {
+		t.Fatalf("%+v", r.Calls)
+	}
+	c := r.Calls[0]
+	if c.Callee != callee("deferred") || c.Via != "" || c.ViaEntry != "" || c.File != "calls_test.go" {
+		t.Fatalf("%+v", c)
+	}
+	// Recorded as the runtime reports it: the line of the closing brace.
+	if c.Line != braceAt {
+		t.Fatalf("line %d, closing brace %d, defer %d", c.Line, braceAt, deferAt)
+	}
+}
+
+type S struct{}
+
+func (S) String() string { rt.P(callee("S.String")); return "s" }
+
+func TestStringer(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		ln = here() + 1
+		fmt.Fprintln(io.Discard, S{})
+	})
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("S.String"), Via: "std", ViaEntry: "fmt.Fprintln"}}
+	if !reflect.DeepEqual(r.Calls, want) {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestPrintln(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		ln = here() + 1
+		fmt.Println(S{})
+	})
+	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "fmt.Println" || r.Calls[0].Line != ln || r.Calls[0].Via != "std" {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestSortSlice(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		xs := []int{2, 1}
+		ln = here() + 1
+		sort.Slice(xs, func(i, j int) bool { rt.P(callee("less")); return xs[i] < xs[j] })
+	})
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std", ViaEntry: "sort.Slice"}}
+	if !reflect.DeepEqual(r.Calls, want) {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestSlicesSortFunc(t *testing.T) {
+	r := run(t, func() {
+		xs := []string{"b", "a"}
+		slices.SortFunc(xs, func(a, b string) int { rt.P(callee("cmp")); return strings.Compare(a, b) })
+	})
+	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "slices.SortFunc" {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestNoFixtureFrame(t *testing.T) {
+	r := run(t, func() {
+		done := make(chan struct{})
+		go func() { defer close(done); rt.P(callee("g")) }()
+		<-done
+	})
+	want := []rt.Call{{Callee: callee("g")}}
+	if !reflect.DeepEqual(r.Calls, want) || r.Calls[0].Site() != "" {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestCallsClearedBetweenRuns(t *testing.T) {
+	run(t, direct)
+	r := run(t, func() {})
+	if len(r.Calls) != 0 || r.Calls == nil {
+		t.Fatalf("%#v", r.Calls)
+	}
+}
+
+func TestIsolationLeakCalls(t *testing.T) {
+	n := 0
+	_, err := rt.Explore(func() {
+		n++
+		if n == 1 {
+			direct()
+		}
+	})
+	if err == nil || !strings.Contains(err.Error(), "isolation") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestExploreCalls(t *testing.T) {
+	runs, err := rt.Explore(func() {
+		if rt.D() {
+			direct()
+		}
+	})
+	if err != nil || len(runs) != 2 || len(runs[0].Calls) != 0 || len(runs[1].Calls) != 1 {
+		t.Fatalf("%+v %v", runs, err)
+	}
+}
