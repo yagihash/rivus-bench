@@ -1,0 +1,155 @@
+// Package table loads and validates the coverage table (templates/<lang>/table.json)
+// against the syntax kinds the toolchain lists (grammar/<lang>/kinds.txt).
+package table
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+)
+
+// Row is one row of the table: a kind, or one split of a kind.
+type Row struct {
+	Kind          string   `json:"kind"`
+	Variant       string   `json:"variant"` // "-" when the kind is not split
+	Split         string   `json:"split"`   // machine | hand
+	Source        string   `json:"source"`  // grammar | trap
+	State         string   `json:"state"`   // template | todo | n/a
+	Reason        string   `json:"reason"`
+	Template      string   `json:"template"`
+	ImplicitCalls []string `json:"implicit_calls"`
+	FreshProcess  bool     `json:"fresh_process"`
+}
+
+// ID is the row's name in messages: kind or kind#variant.
+func (r Row) ID() string {
+	if r.Variant == "-" {
+		return r.Kind
+	}
+	return r.Kind + "#" + r.Variant
+}
+
+// weakReasons are reasons that say nothing (DESIGN.md §5); "hard" is not a reason.
+var weakReasons = map[string]bool{"hard": true, "complex": true, "difficult": true}
+
+// Parse decodes a table; unknown fields are an error.
+func Parse(data []byte) ([]Row, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	var rows []Row
+	if err := dec.Decode(&rows); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// Load reads a table file.
+func Load(path string) ([]Row, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := Parse(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return rows, nil
+}
+
+// ParseKinds reads the lines of a kinds.txt.
+func ParseKinds(data []byte) []string {
+	var kinds []string
+	for _, l := range strings.Split(string(data), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			kinds = append(kinds, l)
+		}
+	}
+	return kinds
+}
+
+// LoadKinds reads a kinds.txt file.
+func LoadKinds(path string) ([]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return ParseKinds(data), nil
+}
+
+// Validate checks the table against the listed kinds and returns every problem, sorted.
+func Validate(rows []Row, kinds []string) []string {
+	var errs []string
+	listed := map[string]bool{}
+	for _, k := range kinds {
+		listed[k] = true
+	}
+	seen := map[string]bool{}
+	grammar := map[string]bool{}
+	handKind := map[string]bool{}   // kinds with a hand-split variant row
+	handReason := map[string]bool{} // ... of which some row gives the reason
+	for _, r := range rows {
+		id := r.ID()
+		bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
+		if r.Kind == "" || r.Variant == "" {
+			bad("empty kind or variant (use - for no variant)")
+		}
+		if seen[id] {
+			bad("duplicate row")
+		}
+		seen[id] = true
+		if !oneOf(r.Split, "machine", "hand") {
+			bad("unknown split %q", r.Split)
+		}
+		if !oneOf(r.Source, "grammar", "trap") {
+			bad("unknown source %q", r.Source)
+		}
+		if !oneOf(r.State, "template", "todo", "n/a") {
+			bad("unknown state %q", r.State)
+		}
+		if r.Source == "grammar" {
+			grammar[r.Kind] = true
+			if !listed[r.Kind] {
+				bad("kind is not in kinds.txt")
+			}
+		}
+		if r.State == "n/a" {
+			t := strings.ToLower(strings.Trim(strings.TrimSpace(r.Reason), ".!"))
+			switch {
+			case t == "":
+				bad("n/a without a reason")
+			case weakReasons[t]:
+				bad("n/a reason %q is not a reason", r.Reason)
+			}
+		}
+		if r.Split == "hand" && r.Variant != "-" {
+			handKind[r.Kind] = true
+			if strings.TrimSpace(r.Reason) != "" {
+				handReason[r.Kind] = true
+			}
+		}
+	}
+	for _, k := range kinds {
+		if !grammar[k] {
+			errs = append(errs, k+": listed kind has no source=grammar row")
+		}
+	}
+	for k := range handKind {
+		if !handReason[k] {
+			errs = append(errs, k+": hand split has no reason on any of its rows")
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+func oneOf(s string, set ...string) bool {
+	for _, v := range set {
+		if s == v {
+			return true
+		}
+	}
+	return false
+}
