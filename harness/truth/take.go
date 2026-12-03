@@ -1,0 +1,301 @@
+package truth
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+// driverOut is what a fixture's driver prints (harness/gen/driver.tmpl).
+type driverOut struct {
+	Mode string `json:"mode"`
+	Runs []struct {
+		Answered []bool `json:"answered"`
+		Calls    []struct {
+			Callee   string `json:"callee"`
+			File     string `json:"file"`
+			Line     int    `json:"line"`
+			Via      string `json:"via"`
+			ViaEntry string `json:"via_entry"`
+		} `json:"calls"`
+		End   string `json:"end"`
+		Marks []int  `json:"marks"`
+	} `json:"runs"`
+}
+
+func drive(bin string, args ...string) ([]rt.Run, error) {
+	var stdout, stderr bytes.Buffer
+	cmd := exec.Command(bin, args...)
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("driver %v: %w: %s", args, err, strings.TrimSpace(stderr.String()))
+	}
+	var o driverOut
+	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
+		return nil, fmt.Errorf("driver output: %w", err)
+	}
+	var runs []rt.Run
+	for _, r := range o.Runs {
+		run := rt.Run{Marks: r.Marks, End: r.End, Answered: r.Answered}
+		for _, c := range r.Calls {
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry})
+		}
+		runs = append(runs, run)
+	}
+	return runs, nil
+}
+
+// Walk walks the decision tree like rt.Explore, one run per call of run (the
+// fresh_process path: one process per sequence).
+func Walk(run func(prefix []bool) (rt.Run, error)) ([]rt.Run, error) {
+	var runs []rt.Run
+	var walk func(prefix []bool) error
+	walk = func(prefix []bool) error {
+		r, err := run(prefix)
+		if err != nil {
+			return err
+		}
+		runs = append(runs, r)
+		for i := len(prefix); i < len(r.Answered); i++ {
+			if err := walk(append(append([]bool{}, r.Answered[:i]...), true)); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return runs, walk([]bool{})
+}
+
+func explore(bin string, fresh bool) ([]rt.Run, error) {
+	if !fresh {
+		return drive(bin)
+	}
+	return Walk(func(p []bool) (rt.Run, error) {
+		rs, err := drive(bin, "-seq", rt.FormatSeq(p))
+		if err != nil || len(rs) != 1 {
+			return rt.Run{}, fmt.Errorf("-seq %q: %v (%d runs)", rt.FormatSeq(p), err, len(rs))
+		}
+		return rs[0], nil
+	})
+}
+
+// Fixture builds the lines of one fixture's cfg and calls truth from its runs.
+func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []byte, err error) {
+	type key struct{ site, callee, via, entry string }
+	seen := map[key]bool{}
+	var edges []Edge
+	entry := ""
+	for _, r := range runs {
+		for _, c := range r.Calls {
+			if c.File == "" { // called by the driver: the fixture's entry function
+				entry = c.Callee
+				continue
+			}
+			k := key{c.Site(), c.Callee, c.Via, c.ViaEntry}
+			if !seen[k] {
+				seen[k] = true
+				edges = append(edges, Edge{c.Line, c.Callee, c.Via, c.ViaEntry})
+			}
+		}
+	}
+	if entry == "" {
+		return nil, nil, fmt.Errorf("%s: the driver called no fixture function", id)
+	}
+	res, err := Resolve([]byte(src), row.ImplicitCalls, edges)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", id, err)
+	}
+	var lines []string
+	for _, r := range res {
+		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("fixture.go:%d:%d", r.Line, r.Col)}
+		if r.Kind != "" {
+			m["kind"] = r.Kind
+		}
+		if r.Via != "" {
+			m["via"], m["via_entry"] = r.Via, r.ViaEntry
+		}
+		b, err := Canon(m)
+		if err != nil {
+			return nil, nil, err
+		}
+		lines = append(lines, string(b))
+	}
+	sort.Strings(lines)
+	calls = []byte(strings.Join(lines, ""))
+	type cfgRun struct {
+		D     [][]bool `json:"d"`
+		End   string   `json:"end"`
+		Marks []int    `json:"marks"`
+	}
+	var cr []cfgRun
+	for _, m := range rt.Merge(runs) {
+		if m.Marks == nil {
+			m.Marks = []int{}
+		}
+		cr = append(cr, cfgRun{m.D, m.End, m.Marks})
+	}
+	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cr})
+	return cfg, calls, err
+}
+
+var goLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
+
+// Meta is truth/go/_meta.json.
+func Meta(root string) ([]byte, error) {
+	mod, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		return nil, err
+	}
+	m := goLine.FindSubmatch(mod)
+	if m == nil {
+		return nil, fmt.Errorf("go.mod has no go line")
+	}
+	ver, err := exec.Command("go", "env", "GOVERSION").Output()
+	if err != nil {
+		return nil, err
+	}
+	return Canon(map[string]any{"asserts": nil, "k_loop_bound": gen.K, "lang": "go", "lang_version": "go" + string(m[1]),
+		"max_d": gen.MaxD, "schema": 1, "toolchain": strings.TrimSpace(string(ver))})
+}
+
+// Take builds and runs every fixture under fixtures/go and returns the truth files
+// (name relative to truth/go -> content).
+func Take(root string) (map[string][]byte, error) {
+	rows, err := table.Load(filepath.Join(root, "templates", "go", "table.json"))
+	if err != nil {
+		return nil, err
+	}
+	byID := map[string]table.Row{}
+	for _, r := range rows {
+		if r.State == "template" {
+			byID[gen.ID(r)] = r
+		}
+	}
+	ents, err := os.ReadDir(filepath.Join(root, "fixtures", "go"))
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, e := range ents {
+		if e.IsDir() {
+			ids = append(ids, e.Name())
+		}
+	}
+	tmp, err := os.MkdirTemp("", "take-truth-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(tmp)
+	type out struct{ cfg, calls []byte }
+	outs := make([]out, len(ids))
+	errs := make([]error, len(ids))
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, runtime.NumCPU()) // bounded workers
+	for i, id := range ids {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			row, ok := byID[id]
+			if !ok {
+				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
+				return
+			}
+			bin := filepath.Join(tmp, id)
+			cmd := exec.Command("go", "build", "-gcflags=all=-l", "-o", bin, "./fixtures/go/"+id)
+			cmd.Dir = root
+			if b, err := cmd.CombinedOutput(); err != nil {
+				errs[i] = fmt.Errorf("%s: build: %w\n%s", id, err, b)
+				return
+			}
+			runs, err := explore(bin, row.FreshProcess)
+			if err != nil {
+				errs[i] = fmt.Errorf("%s: %w", id, err)
+				return
+			}
+			src, err := os.ReadFile(filepath.Join(root, "fixtures", "go", id, "fixture.go"))
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			outs[i].cfg, outs[i].calls, errs[i] = Fixture(id, string(src), row, runs)
+		}()
+	}
+	wg.Wait()
+	files := map[string][]byte{}
+	var msgs []string
+	for i, id := range ids {
+		if errs[i] != nil {
+			msgs = append(msgs, errs[i].Error())
+			continue
+		}
+		files[id+".cfg.jsonl"], files[id+".calls.jsonl"] = outs[i].cfg, outs[i].calls
+	}
+	if len(msgs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
+	}
+	if files["_meta.json"], err = Meta(root); err != nil {
+		return nil, err
+	}
+	return files, nil
+}
+
+// Write writes the files to truth/go and removes the cfg/calls files of fixtures that
+// no longer exist.
+func Write(root string, files map[string][]byte) error {
+	dir := filepath.Join(root, "truth", "go")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		n := e.Name()
+		if files[n] == nil && (strings.HasSuffix(n, ".cfg.jsonl") || strings.HasSuffix(n, ".calls.jsonl")) {
+			if err := os.Remove(filepath.Join(dir, n)); err != nil {
+				return err
+			}
+		}
+	}
+	for n, b := range files {
+		if err := os.WriteFile(filepath.Join(dir, n), b, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Same reports the first name whose content differs between two takes.
+func Same(a, b map[string][]byte) error {
+	var names []string
+	for n := range a {
+		names = append(names, n)
+	}
+	for n := range b {
+		if _, ok := a[n]; !ok {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		if !bytes.Equal(a[n], b[n]) {
+			return fmt.Errorf("determinism: %s differs between two takes", n)
+		}
+	}
+	return nil
+}

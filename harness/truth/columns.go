@@ -1,0 +1,122 @@
+package truth
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"sort"
+)
+
+// Edge is one observed (site, callee) of a fixture; Line is the site's line.
+type Edge struct {
+	Line     int
+	Callee   string
+	Via      string
+	ViaEntry string
+}
+
+// Resolved is an Edge with the site's real column and its classification (§2.3).
+type Resolved struct {
+	Edge
+	Col      int
+	Implicit bool
+	Kind     string // the row's implicit-call kind; "" for an explicit call
+}
+
+// constructs says which node is the site of an implicit call of a kind listed in a
+// row's implicit_calls. A kind is added here together with the template that needs it.
+var constructs = map[string]func(ast.Node) bool{
+	"tostring": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
+	"yield":    func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+}
+
+func isRT(c *ast.CallExpr) bool {
+	s, ok := c.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	x, ok := s.X.(*ast.Ident)
+	return ok && x.Name == "rt"
+}
+
+// Resolve restores the column of every edge from the fixture source and classifies it.
+//
+// An edge is explicit when the immediate caller is the fixture (no via) and its line
+// holds exactly one call expression (rt.* not counted); its column is that call's
+// start. Every other edge is implicit: its line must hold exactly one construct of a
+// kind in kinds, and its column is that construct's start. Zero or several candidates
+// fail, so does a listed kind that no edge uses (§2.3, checked both ways).
+func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "fixture.go", src, parser.SkipObjectResolution)
+	if err != nil {
+		return nil, err
+	}
+	for _, k := range kinds {
+		if constructs[k] == nil {
+			return nil, fmt.Errorf("implicit_calls: unknown kind %q", k)
+		}
+	}
+	byLine := map[int][]ast.Node{}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.CallExpr:
+			if isRT(x) {
+				return true
+			}
+		case *ast.RangeStmt:
+		default:
+			return true
+		}
+		l := fset.Position(n.Pos()).Line
+		byLine[l] = append(byLine[l], n)
+		return true
+	})
+	var out []Resolved
+	used := map[string]bool{}
+	for _, e := range edges {
+		r := Resolved{Edge: e}
+		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, e.Line)
+		var cand []ast.Node
+		if e.Via == "" {
+			for _, n := range byLine[e.Line] {
+				if _, ok := n.(*ast.CallExpr); ok {
+					cand = append(cand, n)
+				}
+			}
+		}
+		if len(cand) == 0 {
+			r.Implicit = true
+			var ks []string
+			for _, k := range kinds {
+				for _, n := range byLine[e.Line] {
+					if constructs[k](n) {
+						cand, ks = append(cand, n), append(ks, k)
+					}
+				}
+			}
+			if len(cand) == 1 {
+				r.Kind = ks[0]
+				used[r.Kind] = true
+			} else if len(cand) == 0 {
+				return nil, fmt.Errorf("%s: an observed implicit call with no construct of a listed implicit_calls kind %v on its line", at, kinds)
+			}
+		}
+		if len(cand) != 1 {
+			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
+		}
+		r.Col = fset.Position(cand[0].Pos()).Column
+		out = append(out, r)
+	}
+	var missing []string
+	for _, k := range kinds {
+		if !used[k] {
+			missing = append(missing, k)
+		}
+	}
+	if sort.Strings(missing); len(missing) > 0 {
+		return nil, fmt.Errorf("implicit_calls %v listed but not observed", missing)
+	}
+	return out, nil
+}

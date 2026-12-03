@@ -2,6 +2,7 @@
 //
 //	harness check-grammar -lang go [-root .]
 //	harness generate -lang go [-root .]
+//	harness take-truth -lang go [-root .] [-twice=true]
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
 func main() {
@@ -19,20 +21,42 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
-	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate") {
-		fmt.Fprintln(stderr, "usage: harness check-grammar|generate -lang <go|dart|rust> [-root dir]")
+	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "take-truth") {
+		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth -lang <go|dart|rust> [-root dir]")
 		return 2
 	}
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
+	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
 	if *lang == "" {
 		fmt.Fprintln(stderr, args[0]+": -lang is required")
 		return 2
+	}
+	if args[0] == "take-truth" {
+		if *lang != "go" {
+			fmt.Fprintln(stderr, "take-truth: only -lang go is supported")
+			return 2
+		}
+		files, err := truth.Take(*root)
+		if err == nil && *twice {
+			var again map[string][]byte
+			if again, err = truth.Take(*root); err == nil {
+				err = truth.Same(files, again)
+			}
+		}
+		if err == nil {
+			err = truth.Write(*root, files)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "take-truth go:", err)
+			return 1
+		}
+		return 0
 	}
 	if args[0] == "generate" {
 		if *lang != "go" {
