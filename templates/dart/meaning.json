@@ -27,5 +27,23 @@
       {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
       {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "TryStatement#catch", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "body": ["int x;", "final c = {COND};", "final u = {U};", "try {", "  x = {A};", "  if (c >= 0 && d()) {", "    throw {B};", "  }", "} catch (e) {", "  x = {C};", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "try-assign", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "catch-assign", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "try-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "TryStatement#on-catch", "slots": ["A", "T", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "} catch (e) {", "  x = e as int;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "thrown-param", "from": "T", "to": "SINK", "via": "throw", "implicit": false},
+      {"id": "thrown-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "thrown-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]
