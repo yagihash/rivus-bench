@@ -1,0 +1,6 @@
+name: rivus_bench_dart_fixtures
+description: Generated Dart fixtures of rivus-bench. They use only the SDK.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0

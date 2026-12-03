@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-73 rows: 24 template, 37 todo, 12 n/a. Grammar rows: 73, trap rows: 0.
+88 rows: 40 template, 37 todo, 11 n/a. Grammar rows: 88, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -19,18 +19,28 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BasicLit | - | hand | grammar | todo |  |  |  | 0 |
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | label | hand | grammar | template | fixtures/go/branchstmt--label | 2 | 9 | 0 |
-| BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
+| BranchStmt | break | machine | grammar | template | fixtures/go/branchstmt--break | 2 | 5 | 0 |
+| BranchStmt | break-in-switch | hand | grammar | template | fixtures/go/branchstmt--break-in-switch | 2 | 7 | 0 |
+| BranchStmt | break-label | machine | grammar | template | fixtures/go/branchstmt--break-label | 2 | 9 | 0 |
+| BranchStmt | continue | machine | grammar | template | fixtures/go/branchstmt--continue | 2 | 5 | 0 |
+| BranchStmt | continue-label | machine | grammar | template | fixtures/go/branchstmt--continue-label | 1 | 6 | 0 |
+| BranchStmt | fallthrough | machine | grammar | template | fixtures/go/branchstmt--fallthrough | 2 | 5 | 0 |
+| BranchStmt | goto-label | machine | grammar | template | fixtures/go/branchstmt--goto-label | 2 | 5 | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
+| CaseClause | expression | hand | grammar | template | fixtures/go/caseclause--expression | 3 | 5 | 0 |
+| CaseClause | type | hand | grammar | template | fixtures/go/caseclause--type | 4 | 6 | 0 |
 | ChanType | - | hand | grammar | todo |  |  |  | 0 |
 | CommClause | - | hand | grammar | todo |  |  |  | 0 |
 | Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentGroup | - | hand | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
 | CompositeLit | - | hand | grammar | todo |  |  |  | 0 |
 | DeclStmt | - | hand | grammar | todo |  |  |  | 0 |
+| DeferStmt | args | hand | grammar | template | fixtures/go/deferstmt--args | 1 | 4 | 1 |
 | DeferStmt | basic | hand | grammar | template | fixtures/go/deferstmt--basic | 2 | 7 | 1 |
+| DeferStmt | loop | hand | grammar | template | fixtures/go/deferstmt--loop | 1 | 4 | 1 |
+| DeferStmt | named-result | hand | grammar | template | fixtures/go/deferstmt--named-result | 1 | 5 | 1 |
 | DeferStmt | panic | hand | grammar | template | fixtures/go/deferstmt--panic | 2 | 4 | 1 |
+| DeferStmt | recover-indirect | hand | grammar | template | fixtures/go/deferstmt--recover-indirect | 1 | 5 | 1 |
 | Directive | - | hand | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
 | Ellipsis | - | hand | grammar | todo |  |  |  | 0 |
 | EmptyStmt | - | hand | grammar | todo |  |  |  | 0 |
@@ -40,6 +50,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
 | ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
 | ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
+| ForStmt | loopvar-closure | hand | grammar | template | fixtures/go/forstmt--loopvar-closure | 1 | 3 | 0 |
 | ForStmt | three-clause | hand | grammar | template | fixtures/go/forstmt--three-clause | 1 | 3 | 0 |
 | FuncDecl | - | hand | grammar | todo |  |  |  | 0 |
 | FuncLit | - | hand | grammar | todo |  |  |  | 0 |
@@ -65,8 +76,12 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | RangeStmt | array | hand | grammar | template | fixtures/go/rangestmt--array | 2 | 5 | 0 |
 | RangeStmt | array-pointer | hand | grammar | template | fixtures/go/rangestmt--array-pointer | 2 | 5 | 0 |
 | RangeStmt | chan | hand | grammar | template | fixtures/go/rangestmt--chan | 2 | 7 | 0 |
+| RangeStmt | func-continue | hand | grammar | template | fixtures/go/rangestmt--func-continue | 1 | 10 | 1 |
 | RangeStmt | func-iterator | hand | grammar | template | fixtures/go/rangestmt--func-iterator | 1 | 10 | 1 |
+| RangeStmt | func-panic | hand | grammar | template | fixtures/go/rangestmt--func-panic | 2 | 12 | 2 |
+| RangeStmt | func-return | hand | grammar | template | fixtures/go/rangestmt--func-return | 1 | 10 | 1 |
 | RangeStmt | int | hand | grammar | template | fixtures/go/rangestmt--int | 2 | 5 | 0 |
+| RangeStmt | loopvar-closure | hand | grammar | template | fixtures/go/rangestmt--loopvar-closure | 1 | 3 | 0 |
 | RangeStmt | map | hand | grammar | template | fixtures/go/rangestmt--map | 2 | 5 | 0 |
 | RangeStmt | slice | hand | grammar | template | fixtures/go/rangestmt--slice | 2 | 5 | 0 |
 | RangeStmt | string | hand | grammar | template | fixtures/go/rangestmt--string | 2 | 5 | 0 |
@@ -87,7 +102,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Dart
 
-262 rows: 3 template, 227 todo, 32 n/a. Grammar rows: 262, trap rows: 0.
+262 rows: 3 template, 234 todo, 25 n/a. Grammar rows: 262, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -194,7 +209,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | ExportDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ExpressionFunctionBody | - | hand | grammar | todo |  |  |  | 0 |
 | ExpressionStatement | - | hand | grammar | todo |  |  |  | 0 |
-| ExtendsClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| ExtendsClause | - | hand | grammar | todo |  |  |  | 0 |
 | ExtensionDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | ExtensionOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ExtensionOverride | - | hand | grammar | todo |  |  |  | 0 |
@@ -267,8 +282,8 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | MethodInvocation | method | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | null-aware | hand | grammar | todo |  |  |  | 0 |
 | MixinDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| MixinOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| NameWithTypeParameters | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| MixinOnClause | - | hand | grammar | todo |  |  |  | 0 |
+| NameWithTypeParameters | - | hand | grammar | todo |  |  |  | 0 |
 | NamedArgument | - | hand | grammar | todo |  |  |  | 0 |
 | NamedType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
@@ -341,15 +356,15 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | ThrowExpression | - | hand | grammar | todo |  |  |  | 0 |
 | TopLevelVariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | TryStatement | - | hand | grammar | todo |  |  |  | 0 |
-| TypeArgumentList | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| TypeArgumentList | - | hand | grammar | todo |  |  |  | 0 |
 | TypeLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| TypeParameter | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
-| TypeParameterList | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| TypeParameter | - | hand | grammar | todo |  |  |  | 0 |
+| TypeParameterList | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclarationList | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
 | WhenClause | - | hand | grammar | todo |  |  |  | 0 |
 | WhileStatement | - | hand | grammar | todo |  |  |  | 0 |
 | WildcardPattern | - | hand | grammar | todo |  |  |  | 0 |
-| WithClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| WithClause | - | hand | grammar | todo |  |  |  | 0 |
 | YieldStatement | - | hand | grammar | todo |  |  |  | 0 |

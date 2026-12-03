@@ -110,7 +110,7 @@ func dartEdges(runs []rt.Run) (edges []dartEdge, entry string) {
 				entry = c.Callee
 				continue
 			}
-			e := dartEdge{Edge{c.Line, c.Callee, c.Via, c.ViaEntry}, c.Col}
+			e := dartEdge{Edge{Line: c.Line, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry}, c.Col}
 			if !seen[e.key()] {
 				seen[e.key()] = true
 				edges = append(edges, e)

@@ -19,22 +19,46 @@ import 'dart:io';
 /// The number of d() calls above which a run is aborted with an error.
 const int maxD = 8;
 
-List<int> _marks = [];
-List<bool> _seq = [];
-int _cur = 0;
-int _count = 0;
-List<Map<String, Object>> _calls = [];
-Set<String> _callSet = {};
+/// The state of one run. It is reached through a zone value, so a callback that
+/// outlives its run (an unawaited future, a timer) still writes to its own run, finds
+/// it ended and is reported instead of leaking into the next run.
+class _Run {
+  final int id;
+  final List<bool> seq;
+  final marks = <int>[];
+  final calls = <Map<String, Object>>[];
+  final callSet = <String>{};
+  int cur = 0, count = 0;
+  bool ended = false;
+  _Run(this.id, this.seq);
+}
+
+int _runIds = 0;
+final Set<String> _late = {};
 String _fixtureFile = 'fixture.dart';
 
+/// The run the caller belongs to; null (and a recorded problem) if that run has
+/// ended. Outside any run it is an error.
+_Run? _current(String what) {
+  final r = Zone.current[#rivusBenchRun];
+  if (r is! _Run) throw StateError('rt: $what called outside a run');
+  if (r.ended) {
+    _late.add('$what called after run ${r.id} ended');
+    return null;
+  }
+  return r;
+}
+
 /// Appends a mark to the current run.
-void t(int n) => _marks.add(n);
+void t(int n) => _current('t($n)')?.marks.add(n);
 
 /// The next decision: seq[cur] if cur < seq.length, else false.
 bool d() {
-  final r = _cur < _seq.length ? _seq[_cur] : false;
-  _cur++;
-  _count++;
+  final run = _current('d()');
+  if (run == null) return false;
+  final r = run.cur < run.seq.length ? run.seq[run.cur] : false;
+  run.cur++;
+  run.count++;
   return r;
 }
 
@@ -87,6 +111,8 @@ String normalize(String name) {
 /// (the function the fixture called). With no fixture frame at all (the driver
 /// calls the entry) the call is recorded with file "" and line/col 0.
 void p(String callee) {
+  final run = _current('p($callee)');
+  if (run == null) return;
   final fr = _parse(StackTrace.current.toString());
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
   if (fr.length > 2 && fr[2].inFixture) {
@@ -105,17 +131,13 @@ void p(String callee) {
       }
     }
   }
-  if (_callSet.add(jsonEncode(c))) _calls.add(c);
+  if (run.callSet.add(jsonEncode(c))) run.calls.add(c);
 }
 
-/// One execution: marks, calls, end and the sequence really answered.
+/// One execution: marks, calls, end and the sequence really answered. A record
+/// that arrives after the run ended is not added to anything; [checkLate] fails on it.
 Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() f) async {
-  _marks = [];
-  _seq = prefix;
-  _cur = 0;
-  _count = 0;
-  _calls = [];
-  _callSet = {};
+  final run = _Run(++_runIds, prefix);
   final done = Completer<String>();
   void finish(String e) {
     if (!done.isCompleted) done.complete(e);
@@ -128,13 +150,30 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
     } catch (_) {
       finish('throw');
     }
-  }, (e, s) => finish('throw'));
+  }, (e, s) {
+    if (run.ended) {
+      _late.add('uncaught error after run ${run.id} ended: $e');
+    } else {
+      finish('throw');
+    }
+  }, zoneValues: {#rivusBenchRun: run});
   final end = await done.future;
-  if (_count > maxD) {
-    throw StateError('rt: $_count d() calls in one run (limit $maxD)');
+  run.ended = true;
+  if (run.count > maxD) {
+    throw StateError('rt: ${run.count} d() calls in one run (limit $maxD)');
   }
-  final answered = List<bool>.generate(_count, (i) => i < prefix.length ? prefix[i] : false);
-  return {'answered': answered, 'calls': _calls, 'end': end, 'marks': _marks};
+  final answered = List<bool>.generate(run.count, (i) => i < prefix.length ? prefix[i] : false);
+  return {'answered': answered, 'calls': run.calls, 'end': end, 'marks': run.marks};
+}
+
+/// Fails if something was recorded after its run ended. It lets the event loop
+/// turn once first, so that zero-delay timers of the last run have fired.
+Future<void> checkLate() async {
+  await Future<void>.delayed(Duration.zero);
+  if (_late.isNotEmpty) {
+    throw StateError('rt: records arrived after their run ended (a future, timer or stream outlived '
+        'the fixture; await it): ${_late.take(5).join('; ')}');
+  }
 }
 
 /// Parses "--seq" values such as "1,0,1"; the empty string is the empty sequence.
@@ -165,6 +204,7 @@ Future<List<Map<String, Object>>> explore(FutureOr<void> Function() f) async {
   }
 
   await walk([]);
+  await checkLate();
   final again = await runSeq([], f);
   if (jsonEncode(runs[0]) != jsonEncode(again)) {
     throw StateError('rt: isolation check failed: the all-false run differs between first and last '
@@ -187,6 +227,7 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
     } else {
       runs = await explore(entry);
     }
+    await checkLate();
     stdout.writeln(jsonEncode({'mode': mode, 'runs': runs}));
   } catch (e) {
     stderr.writeln(e);

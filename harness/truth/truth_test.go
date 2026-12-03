@@ -64,8 +64,8 @@ func TestResolveImplicit(t *testing.T) {
 		t.Errorf("got %+v", r)
 	}
 	// the construct must be on the line: the range statement of line 14
-	got, err = Resolve([]byte(src), []string{"yield"}, []Edge{{Line: 14, Callee: "x y"}})
-	if err != nil || got[0].Col != 2 || got[0].Kind != "yield" {
+	got, err = Resolve([]byte(src), []string{"range-func"}, []Edge{{Line: 14, Callee: "x y"}})
+	if err != nil || got[0].Col != 2 || got[0].Kind != "range-func" {
 		t.Errorf("got %+v, %v", got, err)
 	}
 }
@@ -173,7 +173,7 @@ func f() {
 func TestResolveDefer(t *testing.T) {
 	// the panic call, the return statement and the closing brace are the sites of a deferred call
 	for line, col := range map[int]int{7: 3, 10: 3, 13: 1} {
-		got, err := Resolve([]byte(deferSrc), []string{"defer"}, []Edge{{Line: line, Callee: "x g"}})
+		got, err := Resolve([]byte(deferSrc), []string{"defer"}, []Edge{{Line: line, Callee: "x g", Stmt: 4}})
 		if err != nil || got[0].Col != col || !got[0].Implicit || got[0].Kind != "defer" {
 			t.Errorf("line %d: got %+v, %v", line, got, err)
 		}
@@ -182,11 +182,41 @@ func TestResolveDefer(t *testing.T) {
 	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 4, Callee: "x h"}}); err == nil {
 		t.Error("want an error: line 4 calls g, not h")
 	}
-	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 7, Callee: "x g"}}); err == nil {
+	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 7, Callee: "x g", Stmt: 4}}); err == nil {
 		t.Error("want an error: an unlisted implicit call")
 	}
 	// a direct call through a function variable stays explicit
 	if got, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 12, Callee: "x g"}}); err != nil || got[0].Implicit || got[0].Col != 2 {
 		t.Errorf("fn(): got %+v, %v", got, err)
+	}
+}
+
+// Regression: a deferred call is told from an explicit one by the stmt the probe saw.
+const sameLineSrc = `package main
+
+func f() int {
+	fn := g
+	defer g(); return fn()
+}
+
+func h() {
+	defer g(); g()
+}
+`
+
+func TestResolveDeferredAndExplicitOnOneLine(t *testing.T) {
+	// `return fn()` is a call through a variable: explicit; the deferred g is implicit at the return
+	edges := []Edge{{Line: 5, Callee: "x g"}, {Line: 5, Callee: "x g", Stmt: 5}}
+	got, err := Resolve([]byte(sameLineSrc), []string{"defer"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Implicit || got[0].Col != 20 || !got[1].Implicit || got[1].Col != 13 || got[1].Kind != "defer" || got[1].StmtCol != 2 {
+		t.Errorf("got %+v", got)
+	}
+	// `defer g(); g()` (the deferred call runs at the closing brace): the defer statement's own call is not the explicit call of the line
+	got, err = Resolve([]byte(sameLineSrc), []string{"defer"}, []Edge{{Line: 9, Callee: "x g"}, {Line: 10, Callee: "x g", Stmt: 9}})
+	if err != nil || got[0].Implicit || got[0].Col != 13 || !got[1].Implicit || got[1].StmtCol != 2 {
+		t.Errorf("got %+v, %v", got, err)
 	}
 }

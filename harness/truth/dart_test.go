@@ -20,8 +20,8 @@ const dartSrc = `void f() {
 
 func TestResolveDartExplicitAndFailures(t *testing.T) {
 	edges := []dartEdge{
-		{Edge{2, "fixture.dart:9:6 g", "", ""}, 3},
-		{Edge{4, "fixture.dart:9:6 T.b", "", ""}, 5},
+		{Edge{Line: 2, Callee: "fixture.dart:9:6 g", Via: "", ViaEntry: ""}, 3},
+		{Edge{Line: 4, Callee: "fixture.dart:9:6 T.b", Via: "", ViaEntry: ""}, 5},
 	}
 	res, err := ResolveDart([]byte(dartSrc), nil, edges)
 	if err != nil {
@@ -31,7 +31,7 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 		t.Fatalf("%+v", res)
 	}
 	// an implicit call needs a listed kind, and a listed kind needs an observed call
-	if _, err := ResolveDart([]byte(dartSrc), nil, []dartEdge{{Edge{3, "fixture.dart:9:6 toString", "std", "String.toString"}, 11}}); err == nil {
+	if _, err := ResolveDart([]byte(dartSrc), nil, []dartEdge{{Edge{Line: 3, Callee: "fixture.dart:9:6 toString", Via: "std", ViaEntry: "String.toString"}, 11}}); err == nil {
 		t.Error("an implicit call with no listed kind passed")
 	}
 	if _, err := ResolveDart([]byte(dartSrc), []string{"nope"}, nil); err == nil {
@@ -42,7 +42,7 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 	if _, err := ResolveDart([]byte(dartSrc), []string{"t-getter"}, nil); err == nil {
 		t.Error("a listed kind that is not observed passed")
 	}
-	res, err = ResolveDart([]byte(dartSrc), []string{"t-getter"}, []dartEdge{{Edge{3, "fixture.dart:9:6 T.toString", "std", "StringBuffer.write"}, 11}})
+	res, err = ResolveDart([]byte(dartSrc), []string{"t-getter"}, []dartEdge{{Edge{Line: 3, Callee: "fixture.dart:9:6 T.toString", Via: "std", ViaEntry: "StringBuffer.write"}, 11}})
 	if err != nil || !res[0].Implicit || res[0].Kind != "t-getter" || res[0].Col != 11 {
 		t.Fatalf("%+v %v", res, err)
 	}

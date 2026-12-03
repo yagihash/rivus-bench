@@ -30,6 +30,7 @@ type driverOut struct {
 			Col      int    `json:"col"`
 			Via      string `json:"via"`
 			ViaEntry string `json:"via_entry"`
+			Stmt     int    `json:"stmt"`
 		} `json:"calls"`
 		End   string `json:"end"`
 		Marks []int  `json:"marks"`
@@ -51,7 +52,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	for _, r := range o.Runs {
 		run := rt.Run{Marks: r.Marks, End: r.End, Answered: r.Answered}
 		for _, c := range r.Calls {
-			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry})
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt})
 		}
 		runs = append(runs, run)
 	}
@@ -94,7 +95,10 @@ func explore(bin string, fresh bool) ([]rt.Run, error) {
 
 // Fixture builds the lines of one fixture's cfg and calls truth from its runs.
 func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []byte, err error) {
-	type key struct{ site, callee, via, entry string }
+	type key struct {
+		site, callee, via, entry string
+		stmt                     int // an explicit call and a deferred one of the same line stay two edges
+	}
 	seen := map[key]bool{}
 	var edges []Edge
 	entry := ""
@@ -104,10 +108,10 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 				entry = c.Callee
 				continue
 			}
-			k := key{c.Site(), c.Callee, c.Via, c.ViaEntry}
+			k := key{c.Site(), c.Callee, c.Via, c.ViaEntry, c.Stmt}
 			if !seen[k] {
 				seen[k] = true
-				edges = append(edges, Edge{c.Line, c.Callee, c.Via, c.ViaEntry})
+				edges = append(edges, Edge{c.Line, c.Callee, c.Via, c.ViaEntry, c.Stmt})
 			}
 		}
 	}
@@ -152,6 +156,9 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("%s:%d:%d", file, r.Line, r.Col)}
 		if r.Kind != "" {
 			m["kind"] = r.Kind
+		}
+		if r.Stmt != 0 {
+			m["stmt"] = fmt.Sprintf("%s:%d:%d", file, r.Stmt, r.StmtCol)
 		}
 		if r.Via != "" {
 			m["via"], m["via_entry"] = r.Via, r.ViaEntry

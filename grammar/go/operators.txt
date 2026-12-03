@@ -1,0 +1,6 @@
+BranchStmt break
+BranchStmt break:label
+BranchStmt continue
+BranchStmt continue:label
+BranchStmt fallthrough
+BranchStmt goto:label
