@@ -1,0 +1,119 @@
+package rt
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestStraightLine(t *testing.T) {
+	runs, err := Explore(func() { T(1); T(2) })
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("runs=%v err=%v", runs, err)
+	}
+	if !reflect.DeepEqual(runs[0].Marks, []int{1, 2}) || runs[0].End != EndReturn {
+		t.Fatalf("%+v", runs[0])
+	}
+}
+
+func TestIf(t *testing.T) {
+	runs, err := Explore(func() {
+		T(1)
+		if D() {
+			T(2)
+		} else {
+			T(3)
+		}
+		T(4)
+	})
+	if err != nil || len(runs) != 2 {
+		t.Fatalf("runs=%v err=%v", runs, err)
+	}
+	m := Merge(runs)
+	want := []CFGRun{
+		{D: [][]bool{{true}}, End: "return", Marks: []int{1, 2, 4}},
+		{D: [][]bool{{false}}, End: "return", Marks: []int{1, 3, 4}},
+	}
+	if !reflect.DeepEqual(m, want) {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestBoundedLoop(t *testing.T) {
+	runs, err := Explore(func() {
+		for n := 0; n < 2 && D(); n++ {
+			T(1)
+		}
+		T(9)
+	})
+	if err != nil || len(runs) != 3 {
+		t.Fatalf("runs=%v err=%v", runs, err)
+	}
+	m := Merge(runs)
+	if len(m) != 3 || len(m[0].Marks) != 3 || len(m[2].Marks) != 1 {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestPanic(t *testing.T) {
+	runs, err := Explore(func() {
+		T(1)
+		if D() {
+			panic("x")
+		}
+		T(2)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := Merge(runs)
+	if len(m) != 2 || m[0].End != EndPanic || m[1].End != EndReturn {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestMergeSameMarks(t *testing.T) {
+	runs, _ := Explore(func() { D(); T(1) })
+	m := Merge(runs)
+	if len(m) != 1 || len(m[0].D) != 2 || m[0].D[0][0] {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestIsolationLeak(t *testing.T) {
+	leak := 0
+	_, err := Explore(func() { leak++; T(leak) })
+	if err == nil || !strings.Contains(err.Error(), "isolation") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestTooManyDecisions(t *testing.T) {
+	_, err := Explore(func() {
+		for i := 0; i < MaxD+1; i++ {
+			D()
+		}
+	})
+	if err == nil || !strings.Contains(err.Error(), "D() calls") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestSeq(t *testing.T) {
+	s, err := ParseSeq("1,0,1")
+	if err != nil || !reflect.DeepEqual(s, []bool{true, false, true}) || FormatSeq(s) != "1,0,1" {
+		t.Fatalf("%v %v", s, err)
+	}
+	if _, err := ParseSeq("1,x"); err == nil {
+		t.Fatal("want error")
+	}
+	r, err := RunSeq(s, func() {
+		T(1)
+		if D() && !D() && D() {
+			T(2)
+		}
+	})
+	if err != nil || !reflect.DeepEqual(r.Marks, []int{1, 2}) {
+		t.Fatalf("%+v %v", r, err)
+	}
+}
