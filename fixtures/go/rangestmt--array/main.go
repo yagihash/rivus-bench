@@ -27,6 +27,7 @@ type jsonCall struct {
 	Line     int    `json:"line"`
 	Via      string `json:"via,omitempty"`
 	ViaEntry string `json:"via_entry,omitempty"`
+	Stmt     int    `json:"stmt,omitempty"`
 }
 
 type jsonRun struct {
@@ -65,7 +66,7 @@ func main() {
 	for _, r := range runs {
 		cs := []jsonCall{}
 		for _, c := range r.Calls {
-			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.ViaEntry})
+			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.ViaEntry, c.Stmt})
 		}
 		out.Runs = append(out.Runs, jsonRun{r.Answered, cs, r.End, r.Marks})
 	}

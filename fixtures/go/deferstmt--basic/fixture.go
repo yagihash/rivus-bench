@@ -4,12 +4,12 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 func fixture() {rt.P("fixture.go:5:6 fixture")
 	rt.T(1)
-	defer note(1)
+	defer note(1); defer rt.S(7)
 	defer func() {
 		rt.T(5)
 	}()
 	if rt.D() {
-		defer other()
+		defer other(); defer rt.S(12)
 	}
 	rt.T(2)
 	if rt.D() {

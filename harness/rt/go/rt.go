@@ -60,7 +60,7 @@ type Run struct {
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, seq, cur, count = nil, prefix, 0, 0
-	calls, callSet = nil, nil
+	calls, callSet, pending = nil, nil, deferStmt{}
 	end := EndReturn
 	func() {
 		defer func() {

@@ -94,7 +94,8 @@ func funcName(d *ast.FuncDecl) string {
 // InsertProbes writes rt.P("fixture.go:<line>:<col> <Name>"); right after the opening
 // brace of every function declaration. The text goes on the brace's line, so no line
 // moves; the brace has to end its line so that no column moves either. Positions come
-// from the source before the insertion. Output is not gofmt-ed.
+// from the source before the insertion. It also writes "; defer rt.S(<line>)" after
+// each defer statement (see rt.S). Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) {
 	fset, f, err := parse(src)
 	if err != nil {
@@ -119,9 +120,20 @@ func InsertProbes(src []byte) ([]byte, []string) {
 		}
 		all = append(all, ins{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, funcName(fd)))})
 	}
+	// rt.S marks each defer statement of a named call (a function literal is not a probed
+	// callee); the text goes on the statement's line after it
+	ast.Inspect(f, func(n ast.Node) bool {
+		if d, ok := n.(*ast.DeferStmt); ok {
+			if _, lit := d.Call.Fun.(*ast.FuncLit); !lit {
+				all = append(all, ins{fset.Position(d.End()).Offset, fmt.Sprintf("; defer rt.S(%d)", fset.Position(d.Pos()).Line)})
+			}
+		}
+		return true
+	})
+	sort.SliceStable(all, func(a, b int) bool { return all[a].off < all[b].off })
 	var out bytes.Buffer
 	last := 0
-	for _, i := range all { // declarations are in source order
+	for _, i := range all {
 		out.Write(src[last:i.off])
 		out.WriteString(i.text)
 		last = i.off
@@ -170,7 +182,7 @@ func Check(src []byte) []string {
 			case *ast.CallExpr:
 				if isRT(x, "D") {
 					d += mult
-				} else if !isRT(x, "T", "P") {
+				} else if !isRT(x, "T", "P", "S") {
 					perLine[fset.Position(x.Pos()).Line]++
 				}
 			}

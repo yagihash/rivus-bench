@@ -86,3 +86,17 @@ func TestRenderParseError(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestInsertProbesMarksDefer(t *testing.T) {
+	src := head + "func g() {\n}\n\nfunc fixture() {\n\tdefer g()\n\tdefer func() {\n\t}()\n}\n"
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "defer rt.S("); n != 1 || !strings.Contains(string(out), "\tdefer g(); defer rt.S(") {
+		t.Errorf("want one marker after defer g() and none after the closure:\n%s", out)
+	}
+	if errs := Check(out); len(errs) != 0 {
+		t.Errorf("the marker must not count as a call on the line: %v", errs)
+	}
+}
