@@ -284,28 +284,61 @@ func Check(src []byte) []string {
 	}
 	var errs []string
 	perLine := map[int]int{}
+	funcs := map[string]*ast.FuncDecl{}
+	for _, decl := range f.Decls {
+		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Recv == nil && fd.Body != nil {
+			funcs[fd.Name.Name] = fd
+		}
+	}
+	// count returns the rt.D() calls of one call of a fixture function: its own sites plus,
+	// for each call of another fixture function, that function's count, each multiplied by K
+	// per loop around it. Function literals count where they are written (the templates call
+	// them at most where defined); methods are not followed (the templates have none).
+	var count func(name string, stack []string) int
+	count = func(name string, stack []string) int {
+		for _, s := range stack {
+			if s == name {
+				if reachesD(funcs, name, map[string]bool{}) {
+					errs = append(errs, fmt.Sprintf("%s: recursion through %s calls rt.D(), which cannot be bounded statically", file, name))
+				}
+				return 0
+			}
+		}
+		stack = append(stack, name)
+		d := 0
+		var walk func(n ast.Node, mult int)
+		walk = func(n ast.Node, mult int) {
+			ast.Inspect(n, func(x ast.Node) bool {
+				switch x := x.(type) {
+				case *ast.ForStmt, *ast.RangeStmt:
+					if x != n {
+						walk(x, mult*K) // a loop: its whole subtree counts K times more
+						return false
+					}
+				case *ast.CallExpr:
+					if isRT(x, "D") {
+						d += mult
+					} else if id, ok := x.Fun.(*ast.Ident); ok && funcs[id.Name] != nil {
+						d += mult * count(id.Name, stack)
+					}
+				}
+				return true
+			})
+		}
+		walk(funcs[name].Body, 1)
+		return d
+	}
 	d := 0
-	var walk func(n ast.Node, mult int)
-	walk = func(n ast.Node, mult int) {
-		ast.Inspect(n, func(x ast.Node) bool {
-			switch x := x.(type) {
-			case *ast.ForStmt, *ast.RangeStmt:
-				if x != n {
-					walk(x, mult*K) // a loop: its whole subtree counts K times more
-					return false
-				}
-			case *ast.CallExpr:
-				if isRT(x, "D") {
-					d += mult
-				} else if !isRT(x, "T", "P", "S") {
-					perLine[fset.Position(x.Pos()).Line]++
-				}
+	if funcs["fixture"] != nil {
+		d = count("fixture", nil)
+	}
+	for _, decl := range f.Decls {
+		ast.Inspect(decl, func(x ast.Node) bool {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "S") {
+				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true
 		})
-	}
-	for _, decl := range f.Decls {
-		walk(decl, 1)
 	}
 	if d > MaxD {
 		errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls per run counting loops %d times (limit %d)", file, d, K, MaxD))
@@ -321,6 +354,26 @@ func Check(src []byte) []string {
 		errs = append(errs, fmt.Sprintf("%s:%d: %d call expressions on one line (at most one besides rt.T/rt.D/rt.P)", file, l, perLine[l]))
 	}
 	return errs
+}
+
+// reachesD reports whether the fixture function name calls rt.D() itself or through another fixture function.
+func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool) bool {
+	if seen[name] {
+		return false
+	}
+	seen[name] = true
+	found := false
+	ast.Inspect(funcs[name].Body, func(x ast.Node) bool {
+		if c, ok := x.(*ast.CallExpr); ok && !found {
+			if isRT(c, "D") {
+				found = true
+			} else if id, ok := c.Fun.(*ast.Ident); ok && funcs[id.Name] != nil {
+				found = reachesD(funcs, id.Name, seen)
+			}
+		}
+		return !found
+	})
+	return found
 }
 
 // build checks and probes one rendered template and returns the files of its fixture directory.
