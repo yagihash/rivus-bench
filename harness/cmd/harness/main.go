@@ -2,7 +2,7 @@
 //
 //	harness check-grammar -lang go [-root .]
 //	harness generate -lang go|dart [-root .]
-//	harness take-truth -lang go [-root .] [-twice=true]
+//	harness take-truth -lang go|dart [-root .] [-twice=true]
 package main
 
 import (
@@ -39,22 +39,27 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 2
 	}
 	if args[0] == "take-truth" {
-		if *lang != "go" {
-			fmt.Fprintln(stderr, "take-truth: only -lang go is supported")
+		take := truth.Take
+		switch *lang {
+		case "go":
+		case "dart":
+			take = truth.TakeDart
+		default:
+			fmt.Fprintln(stderr, "take-truth: only -lang go and dart are supported")
 			return 2
 		}
-		files, err := truth.Take(*root)
+		files, err := take(*root)
 		if err == nil && *twice {
 			var again map[string][]byte
-			if again, err = truth.Take(*root); err == nil {
+			if again, err = take(*root); err == nil {
 				err = truth.Same(files, again)
 			}
 		}
 		if err == nil {
-			err = truth.Write(*root, files)
+			err = truth.WriteLang(*root, *lang, files)
 		}
 		if err != nil {
-			fmt.Fprintln(stderr, "take-truth go:", err)
+			fmt.Fprintln(stderr, "take-truth "+*lang+":", err)
 			return 1
 		}
 		return 0
@@ -88,7 +93,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 1
 	}
 	errs := table.Validate(rows, kinds)
-	if *lang == "dart" {
+	if *lang == "dart" || *lang == "go" {
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", *lang, "operators.txt"))
 		if err != nil {
 			fmt.Fprintln(stderr, err)

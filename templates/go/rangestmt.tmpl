@@ -2,59 +2,6 @@ package main
 
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
-{{- if or (eq .Variant "chan") (eq .Variant "func-iterator")}}
-{{- if eq .Variant "chan"}}
-
-func fixture() {
-	rt.T(1)
-	ch := make(chan int, 2)
-	ch <- 1
-	ch <- 2
-	close(ch)
-	for v := range ch {
-		rt.T(10 + v)
-		if rt.D() {
-			rt.T(3)
-			continue
-		}
-		rt.T(4)
-		if rt.D() {
-			rt.T(5)
-			break
-		}
-		rt.T(6)
-	}
-	rt.T(9)
-}
-{{- else if eq .Variant "func-iterator"}}
-
-func fixture() {
-	rt.T(1)
-	for v := range numbers {
-		rt.T(10 + v)
-		if rt.D() {
-			rt.T(3)
-			break
-		}
-		rt.T(4)
-	}
-	rt.T(9)
-}
-
-func numbers(yield func(int) bool) {
-	rt.T(20)
-	for i := 1; i <= 2; i++ {
-		rt.T(21)
-		if !yield(i) {
-			rt.T(22)
-			return
-		}
-		rt.T(23)
-	}
-	rt.T(24)
-}
-{{- end}}
-{{- else}}
 // Every variant ranges over a value of K=2 elements (the map: see below). The body marks
 // the iteration (10+i for the iteration at index i) and asks two decisions: the first
 // can `continue`, the second can `break`, so both iterations and an early exit are
@@ -95,4 +42,3 @@ func fixture() {
 	}
 	rt.T(9)
 }
-{{- end}}

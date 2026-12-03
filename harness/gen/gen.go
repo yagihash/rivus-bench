@@ -9,6 +9,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
 	"sort"
@@ -91,43 +92,169 @@ func funcName(d *ast.FuncDecl) string {
 	}
 }
 
+type failImporter struct{}
+
+func (failImporter) Import(path string) (*types.Package, error) {
+	return nil, fmt.Errorf("imports are not resolved here: %s", path)
+}
+
+// rangeFuncs returns the range statements that range over a function (Go 1.23 iterators),
+// whose body is a synthesized function the iterator calls. The fixture is type-checked
+// with every import left unresolved: a range expression whose type that leaves unknown
+// is an error, so a loop is never skipped silently.
+func rangeFuncs(fset *token.FileSet, f *ast.File) (map[*ast.RangeStmt]bool, []string) {
+	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
+	conf := types.Config{Importer: failImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
+	conf.Check("main", fset, []*ast.File{f}, info)
+	out := map[*ast.RangeStmt]bool{}
+	var errs []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		if rs, ok := n.(*ast.RangeStmt); ok {
+			t := info.TypeOf(rs.X)
+			if t == nil || t == types.Typ[types.Invalid] {
+				p := fset.Position(rs.Pos())
+				errs = append(errs, fmt.Sprintf("%s:%d:%d: the type of the range expression is unknown (only the fixture's own declarations are type-checked)", file, p.Line, p.Column))
+			} else if _, ok := t.Underlying().(*types.Signature); ok {
+				out[rs] = true
+			}
+		}
+		return true
+	})
+	return out, errs
+}
+
+// probeSite is a function body that needs a probe: the position that names it, its
+// name and the body.
+type probeSite struct {
+	pos  token.Pos
+	name string
+	body *ast.BlockStmt
+}
+
+// sites lists the bodies of the function literals and the range-over-func loops inside
+// n, in source order, with their ids: "func-lit" for a function literal and
+// "range-body" for a range-over-func loop body (the position in front makes them
+// unique, §3).
+func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
+	ast.Inspect(n, func(x ast.Node) bool {
+		var body *ast.BlockStmt
+		var id string
+		switch x := x.(type) {
+		case *ast.FuncLit:
+			id = "func-lit"
+			body = x.Body
+		case *ast.RangeStmt:
+			if !rf[x] {
+				return true
+			}
+			id = "range-body"
+			body = x.Body
+		default:
+			return true
+		}
+		*out = append(*out, probeSite{x.Pos(), id, body})
+		sites(body, rf, out) // the body's own literals; the range statement's other parts have none that matter here
+		return false
+	})
+}
+
 // InsertProbes writes rt.P("fixture.go:<line>:<col> <Name>"); right after the opening
-// brace of every function declaration. The text goes on the brace's line, so no line
-// moves; the brace has to end its line so that no column moves either. Positions come
-// from the source before the insertion. Output is not gofmt-ed.
+// brace of every function declaration, function literal and range-over-func loop body.
+// The text goes on the brace's line, so no line moves; the brace has to end its line so
+// that no column moves either. Positions come from the source before the insertion.
+// It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
+// Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) {
 	fset, f, err := parse(src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
-	var errs []string
-	type ins struct {
+	rf, errs := rangeFuncs(fset, f)
+	var all []probeSite
+	for _, d := range f.Decls {
+		switch d := d.(type) {
+		case *ast.FuncDecl:
+			if d.Body == nil {
+				continue
+			}
+			all = append(all, probeSite{d.Name.Pos(), funcName(d), d.Body})
+			sites(d.Body, rf, &all)
+		case *ast.GenDecl:
+			sites(d, rf, &all)
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].body.Lbrace < all[j].body.Lbrace })
+	type edit struct {
 		off  int
 		text string
 	}
-	var all []ins
-	for _, d := range f.Decls {
-		fd, ok := d.(*ast.FuncDecl)
-		if !ok || fd.Body == nil {
-			continue
-		}
-		p := fset.Position(fd.Name.Pos())
-		lb := fset.Position(fd.Body.Lbrace)
+	var edits []edit
+	for _, s := range all {
+		p := fset.Position(s.pos)
+		lb := fset.Position(s.body.Lbrace)
 		if rest := src[lb.Offset+1:]; len(rest) > 0 && rest[0] != '\n' && !bytes.HasPrefix(rest, []byte("\r\n")) {
-			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, funcName(fd)))
+			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		all = append(all, ins{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, funcName(fd)))})
+		edits = append(edits, edit{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))})
 	}
+	// rt.S marks each defer statement; its text goes on the statement's line after it
+	ast.Inspect(f, func(n ast.Node) bool {
+		if d, ok := n.(*ast.DeferStmt); ok {
+			edits = append(edits, edit{fset.Position(d.End()).Offset, fmt.Sprintf("; defer rt.S(%d)", fset.Position(d.Pos()).Line)})
+		}
+		return true
+	})
+	sort.SliceStable(edits, func(i, j int) bool { return edits[i].off < edits[j].off })
 	var out bytes.Buffer
 	last := 0
-	for _, i := range all { // declarations are in source order
-		out.Write(src[last:i.off])
-		out.WriteString(i.text)
-		last = i.off
+	for _, e := range edits {
+		out.Write(src[last:e.off])
+		out.WriteString(e.text)
+		last = e.off
 	}
 	out.Write(src[last:])
 	return out.Bytes(), errs
+}
+
+// Unprobed lists the function declarations, function literals and range-over-func loop
+// bodies of a generated fixture whose first statement is not an rt.P probe.
+func Unprobed(src []byte) []string {
+	fset, f, err := parse(src)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	rf, errs := rangeFuncs(fset, f)
+	probed := func(b *ast.BlockStmt) bool {
+		if len(b.List) == 0 {
+			return false
+		}
+		e, ok := b.List[0].(*ast.ExprStmt)
+		if !ok {
+			return false
+		}
+		c, ok := e.X.(*ast.CallExpr)
+		return ok && isRT(c, "P")
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		var b *ast.BlockStmt
+		switch x := n.(type) {
+		case *ast.FuncDecl:
+			b = x.Body
+		case *ast.FuncLit:
+			b = x.Body
+		case *ast.RangeStmt:
+			if rf[x] {
+				b = x.Body
+			}
+		}
+		if b != nil && !probed(b) {
+			p := fset.Position(n.Pos())
+			errs = append(errs, fmt.Sprintf("%s:%d:%d: function without a probe", file, p.Line, p.Column))
+		}
+		return true
+	})
+	return errs
 }
 
 func isRT(c *ast.CallExpr, names ...string) bool {
@@ -157,28 +284,61 @@ func Check(src []byte) []string {
 	}
 	var errs []string
 	perLine := map[int]int{}
+	funcs := map[string]*ast.FuncDecl{}
+	for _, decl := range f.Decls {
+		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Recv == nil && fd.Body != nil {
+			funcs[fd.Name.Name] = fd
+		}
+	}
+	// count returns the rt.D() calls of one call of a fixture function: its own sites plus,
+	// for each call of another fixture function, that function's count, each multiplied by K
+	// per loop around it. Function literals count where they are written (the templates call
+	// them at most where defined); methods are not followed (the templates have none).
+	var count func(name string, stack []string) int
+	count = func(name string, stack []string) int {
+		for _, s := range stack {
+			if s == name {
+				if reachesD(funcs, name, map[string]bool{}) {
+					errs = append(errs, fmt.Sprintf("%s: recursion through %s calls rt.D(), which cannot be bounded statically", file, name))
+				}
+				return 0
+			}
+		}
+		stack = append(stack, name)
+		d := 0
+		var walk func(n ast.Node, mult int)
+		walk = func(n ast.Node, mult int) {
+			ast.Inspect(n, func(x ast.Node) bool {
+				switch x := x.(type) {
+				case *ast.ForStmt, *ast.RangeStmt:
+					if x != n {
+						walk(x, mult*K) // a loop: its whole subtree counts K times more
+						return false
+					}
+				case *ast.CallExpr:
+					if isRT(x, "D") {
+						d += mult
+					} else if id, ok := x.Fun.(*ast.Ident); ok && funcs[id.Name] != nil {
+						d += mult * count(id.Name, stack)
+					}
+				}
+				return true
+			})
+		}
+		walk(funcs[name].Body, 1)
+		return d
+	}
 	d := 0
-	var walk func(n ast.Node, mult int)
-	walk = func(n ast.Node, mult int) {
-		ast.Inspect(n, func(x ast.Node) bool {
-			switch x := x.(type) {
-			case *ast.ForStmt, *ast.RangeStmt:
-				if x != n {
-					walk(x, mult*K) // a loop: its whole subtree counts K times more
-					return false
-				}
-			case *ast.CallExpr:
-				if isRT(x, "D") {
-					d += mult
-				} else if !isRT(x, "T", "P") {
-					perLine[fset.Position(x.Pos()).Line]++
-				}
+	if funcs["fixture"] != nil {
+		d = count("fixture", nil)
+	}
+	for _, decl := range f.Decls {
+		ast.Inspect(decl, func(x ast.Node) bool {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "S") {
+				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true
 		})
-	}
-	for _, decl := range f.Decls {
-		walk(decl, 1)
 	}
 	if d > MaxD {
 		errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls per run counting loops %d times (limit %d)", file, d, K, MaxD))
@@ -194,6 +354,26 @@ func Check(src []byte) []string {
 		errs = append(errs, fmt.Sprintf("%s:%d: %d call expressions on one line (at most one besides rt.T/rt.D/rt.P)", file, l, perLine[l]))
 	}
 	return errs
+}
+
+// reachesD reports whether the fixture function name calls rt.D() itself or through another fixture function.
+func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool) bool {
+	if seen[name] {
+		return false
+	}
+	seen[name] = true
+	found := false
+	ast.Inspect(funcs[name].Body, func(x ast.Node) bool {
+		if c, ok := x.(*ast.CallExpr); ok && !found {
+			if isRT(c, "D") {
+				found = true
+			} else if id, ok := c.Fun.(*ast.Ident); ok && funcs[id.Name] != nil {
+				found = reachesD(funcs, id.Name, seen)
+			}
+		}
+		return !found
+	})
+	return found
 }
 
 // build checks and probes one rendered template and returns the files of its fixture directory.
@@ -217,6 +397,16 @@ func Generate(root, lang string) []string {
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
 	want := map[string]bool{}
+	if lang == "dart" {
+		// The fixtures use only the SDK; the constraint pins the language version (§0.1).
+		err := os.MkdirAll(out, 0o755)
+		if err == nil {
+			err = os.WriteFile(filepath.Join(out, "pubspec.yaml"), []byte(dartPubspec), 0o644)
+		}
+		if err != nil {
+			errs = append(errs, err.Error())
+		}
+	}
 	for _, r := range rows {
 		if r.State != "template" {
 			continue

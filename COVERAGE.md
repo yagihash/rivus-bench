@@ -7,100 +7,116 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-73 rows: 24 template, 37 todo, 12 n/a. Grammar rows: 73, trap rows: 0.
+Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
-| ArrayType | - | hand | grammar | todo |  |  |  | 0 |
-| AssignStmt | - | hand | grammar | todo |  |  |  | 0 |
-| BadDecl | - | hand | grammar | n/a: a placeholder the parser emits for a declaration it could not parse; fixtures must be valid programs |  |  |  | 0 |
-| BadExpr | - | hand | grammar | n/a: a placeholder the parser emits for an expression it could not parse; fixtures must be valid programs |  |  |  | 0 |
-| BadStmt | - | hand | grammar | n/a: a placeholder the parser emits for a statement it could not parse; fixtures must be valid programs |  |  |  | 0 |
-| BasicLit | - | hand | grammar | todo |  |  |  | 0 |
-| BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
-| BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | label | hand | grammar | template | fixtures/go/branchstmt--label | 2 | 9 | 0 |
-| BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
-| CallExpr | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
-| ChanType | - | hand | grammar | todo |  |  |  | 0 |
-| CommClause | - | hand | grammar | todo |  |  |  | 0 |
-| Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
-| CommentGroup | - | hand | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
-| CompositeLit | - | hand | grammar | todo |  |  |  | 0 |
-| DeclStmt | - | hand | grammar | todo |  |  |  | 0 |
+| ArrayType | - | - | grammar | todo |  |  |  | 0 |
+| AssignStmt | - | - | grammar | todo |  |  |  | 0 |
+| BadDecl | - | - | grammar | n/a: a placeholder the parser emits for a declaration it could not parse; fixtures must be valid programs |  |  |  | 0 |
+| BadExpr | - | - | grammar | n/a: a placeholder the parser emits for an expression it could not parse; fixtures must be valid programs |  |  |  | 0 |
+| BadStmt | - | - | grammar | n/a: a placeholder the parser emits for a statement it could not parse; fixtures must be valid programs |  |  |  | 0 |
+| BasicLit | - | - | grammar | todo |  |  |  | 0 |
+| BinaryExpr | - | - | grammar | todo |  |  |  | 0 |
+| BlockStmt | - | - | grammar | todo |  |  |  | 0 |
+| BranchStmt | break | machine | grammar | template | fixtures/go/branchstmt--break | 2 | 5 | 0 |
+| BranchStmt | break-in-switch | hand | grammar | template | fixtures/go/branchstmt--break-in-switch | 2 | 7 | 0 |
+| BranchStmt | break-label | machine | grammar | template | fixtures/go/branchstmt--break-label | 2 | 9 | 0 |
+| BranchStmt | continue | machine | grammar | template | fixtures/go/branchstmt--continue | 2 | 5 | 0 |
+| BranchStmt | continue-label | machine | grammar | template | fixtures/go/branchstmt--continue-label | 1 | 6 | 0 |
+| BranchStmt | fallthrough | machine | grammar | template | fixtures/go/branchstmt--fallthrough | 2 | 5 | 0 |
+| BranchStmt | goto-label | machine | grammar | template | fixtures/go/branchstmt--goto-label | 2 | 5 | 0 |
+| CallExpr | - | - | grammar | todo |  |  |  | 0 |
+| CaseClause | expression | hand | grammar | template | fixtures/go/caseclause--expression | 3 | 5 | 0 |
+| CaseClause | type | hand | grammar | template | fixtures/go/caseclause--type | 4 | 6 | 0 |
+| ChanType | - | - | grammar | todo |  |  |  | 0 |
+| CommClause | - | - | grammar | todo |  |  |  | 0 |
+| Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
+| CommentGroup | - | - | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
+| CompositeLit | - | - | grammar | todo |  |  |  | 0 |
+| DeclStmt | - | - | grammar | todo |  |  |  | 0 |
+| DeferStmt | args | hand | grammar | template | fixtures/go/deferstmt--args | 1 | 4 | 1 |
 | DeferStmt | basic | hand | grammar | template | fixtures/go/deferstmt--basic | 2 | 7 | 1 |
+| DeferStmt | loop | hand | grammar | template | fixtures/go/deferstmt--loop | 1 | 4 | 1 |
+| DeferStmt | named-result | hand | grammar | template | fixtures/go/deferstmt--named-result | 1 | 5 | 1 |
 | DeferStmt | panic | hand | grammar | template | fixtures/go/deferstmt--panic | 2 | 4 | 1 |
-| Directive | - | hand | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
-| Ellipsis | - | hand | grammar | todo |  |  |  | 0 |
-| EmptyStmt | - | hand | grammar | todo |  |  |  | 0 |
-| ExprStmt | - | hand | grammar | todo |  |  |  | 0 |
-| Field | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
-| FieldList | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
-| File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
+| DeferStmt | recover-indirect | hand | grammar | template | fixtures/go/deferstmt--recover-indirect | 1 | 5 | 1 |
+| Directive | - | - | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
+| Ellipsis | - | - | grammar | todo |  |  |  | 0 |
+| EmptyStmt | - | - | grammar | todo |  |  |  | 0 |
+| ExprStmt | - | - | grammar | todo |  |  |  | 0 |
+| Field | - | - | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
+| FieldList | - | - | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
+| File | - | - | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
+| ForStmt | bare | hand | grammar | template | fixtures/go/forstmt--bare | 1 | 5 | 0 |
 | ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
 | ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
+| ForStmt | loopvar-closure | hand | grammar | template | fixtures/go/forstmt--loopvar-closure | 1 | 3 | 0 |
 | ForStmt | three-clause | hand | grammar | template | fixtures/go/forstmt--three-clause | 1 | 3 | 0 |
-| FuncDecl | - | hand | grammar | todo |  |  |  | 0 |
-| FuncLit | - | hand | grammar | todo |  |  |  | 0 |
-| FuncType | - | hand | grammar | todo |  |  |  | 0 |
-| GenDecl | - | hand | grammar | todo |  |  |  | 0 |
-| GoStmt | - | hand | grammar | todo |  |  |  | 0 |
-| Ident | - | hand | grammar | todo |  |  |  | 0 |
+| FuncDecl | - | - | grammar | todo |  |  |  | 0 |
+| FuncLit | - | - | grammar | todo |  |  |  | 0 |
+| FuncType | - | - | grammar | todo |  |  |  | 0 |
+| GenDecl | - | - | grammar | todo |  |  |  | 0 |
+| GoStmt | - | - | grammar | todo |  |  |  | 0 |
+| Ident | - | - | grammar | todo |  |  |  | 0 |
 | IfStmt | chain | hand | grammar | template | fixtures/go/ifstmt--chain | 2 | 5 | 0 |
 | IfStmt | else | hand | grammar | template | fixtures/go/ifstmt--else | 1 | 4 | 0 |
 | IfStmt | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 3 | 0 |
 | IfStmt | init | hand | grammar | template | fixtures/go/ifstmt--init | 1 | 4 | 0 |
-| ImportSpec | - | hand | grammar | todo |  |  |  | 0 |
-| IncDecStmt | - | hand | grammar | todo |  |  |  | 0 |
-| IndexExpr | - | hand | grammar | todo |  |  |  | 0 |
-| IndexListExpr | - | hand | grammar | todo |  |  |  | 0 |
-| InterfaceType | - | hand | grammar | todo |  |  |  | 0 |
-| KeyValueExpr | - | hand | grammar | todo |  |  |  | 0 |
-| LabeledStmt | - | hand | grammar | template | fixtures/go/labeledstmt | 2 | 5 | 0 |
-| MapType | - | hand | grammar | todo |  |  |  | 0 |
-| Object | - | hand | grammar | n/a: a legacy name-resolution record of go/ast, not a syntax node written in source |  |  |  | 0 |
-| Package | - | hand | grammar | n/a: a set of files produced by the loader, not syntax a user writes |  |  |  | 0 |
-| ParenExpr | - | hand | grammar | todo |  |  |  | 0 |
+| ImportSpec | - | - | grammar | todo |  |  |  | 0 |
+| IncDecStmt | - | - | grammar | todo |  |  |  | 0 |
+| IndexExpr | - | - | grammar | todo |  |  |  | 0 |
+| IndexListExpr | - | - | grammar | todo |  |  |  | 0 |
+| InterfaceType | - | - | grammar | todo |  |  |  | 0 |
+| KeyValueExpr | - | - | grammar | todo |  |  |  | 0 |
+| LabeledStmt | - | - | grammar | template | fixtures/go/labeledstmt | 2 | 5 | 0 |
+| MapType | - | - | grammar | todo |  |  |  | 0 |
+| Object | - | - | grammar | n/a: a legacy name-resolution record of go/ast, not a syntax node written in source |  |  |  | 0 |
+| Package | - | - | grammar | n/a: a set of files produced by the loader, not syntax a user writes |  |  |  | 0 |
+| ParenExpr | - | - | grammar | todo |  |  |  | 0 |
 | RangeStmt | array | hand | grammar | template | fixtures/go/rangestmt--array | 2 | 5 | 0 |
 | RangeStmt | array-pointer | hand | grammar | template | fixtures/go/rangestmt--array-pointer | 2 | 5 | 0 |
 | RangeStmt | chan | hand | grammar | template | fixtures/go/rangestmt--chan | 2 | 7 | 0 |
+| RangeStmt | func-continue | hand | grammar | template | fixtures/go/rangestmt--func-continue | 1 | 10 | 1 |
 | RangeStmt | func-iterator | hand | grammar | template | fixtures/go/rangestmt--func-iterator | 1 | 10 | 1 |
+| RangeStmt | func-panic | hand | grammar | template | fixtures/go/rangestmt--func-panic | 2 | 12 | 2 |
+| RangeStmt | func-return | hand | grammar | template | fixtures/go/rangestmt--func-return | 1 | 10 | 1 |
 | RangeStmt | int | hand | grammar | template | fixtures/go/rangestmt--int | 2 | 5 | 0 |
+| RangeStmt | loopvar-closure | hand | grammar | template | fixtures/go/rangestmt--loopvar-closure | 1 | 3 | 0 |
 | RangeStmt | map | hand | grammar | template | fixtures/go/rangestmt--map | 2 | 5 | 0 |
 | RangeStmt | slice | hand | grammar | template | fixtures/go/rangestmt--slice | 2 | 5 | 0 |
 | RangeStmt | string | hand | grammar | template | fixtures/go/rangestmt--string | 2 | 5 | 0 |
-| ReturnStmt | - | hand | grammar | template | fixtures/go/returnstmt | 3 | 4 | 0 |
-| SelectStmt | - | hand | grammar | todo |  |  |  | 0 |
-| SelectorExpr | - | hand | grammar | todo |  |  |  | 0 |
-| SendStmt | - | hand | grammar | todo |  |  |  | 0 |
-| SliceExpr | - | hand | grammar | todo |  |  |  | 0 |
-| StarExpr | - | hand | grammar | todo |  |  |  | 0 |
-| StructType | - | hand | grammar | todo |  |  |  | 0 |
+| ReturnStmt | - | - | grammar | template | fixtures/go/returnstmt | 3 | 4 | 0 |
+| SelectStmt | - | - | grammar | todo |  |  |  | 0 |
+| SelectorExpr | - | - | grammar | todo |  |  |  | 0 |
+| SendStmt | - | - | grammar | todo |  |  |  | 0 |
+| SliceExpr | - | - | grammar | todo |  |  |  | 0 |
+| StarExpr | - | - | grammar | todo |  |  |  | 0 |
+| StructType | - | - | grammar | todo |  |  |  | 0 |
 | SwitchStmt | tag | hand | grammar | template | fixtures/go/switchstmt--tag | 3 | 5 | 0 |
 | SwitchStmt | tagless | hand | grammar | template | fixtures/go/switchstmt--tagless | 1 | 7 | 0 |
-| TypeAssertExpr | - | hand | grammar | todo |  |  |  | 0 |
-| TypeSpec | - | hand | grammar | todo |  |  |  | 0 |
-| TypeSwitchStmt | - | hand | grammar | template | fixtures/go/typeswitchstmt | 4 | 6 | 0 |
-| UnaryExpr | - | hand | grammar | todo |  |  |  | 0 |
-| ValueSpec | - | hand | grammar | todo |  |  |  | 0 |
+| TypeAssertExpr | - | - | grammar | todo |  |  |  | 0 |
+| TypeSpec | - | - | grammar | todo |  |  |  | 0 |
+| TypeSwitchStmt | - | - | grammar | template | fixtures/go/typeswitchstmt | 4 | 6 | 0 |
+| UnaryExpr | - | - | grammar | todo |  |  |  | 0 |
+| ValueSpec | - | - | grammar | todo |  |  |  | 0 |
 
 ## Dart
 
-262 rows: 3 template, 234 todo, 25 n/a. Grammar rows: 262, trap rows: 0.
+Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
-| AdjacentStrings | - | hand | grammar | todo |  |  |  | 0 |
-| Annotation | - | hand | grammar | n/a: metadata attached to a declaration; not executed by the program |  |  |  | 0 |
-| AnonymousBlockBody | - | hand | grammar | todo |  |  |  | 0 |
-| AnonymousExpressionBody | - | hand | grammar | todo |  |  |  | 0 |
-| AnonymousMethodInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| ArgumentList | - | hand | grammar | todo |  |  |  | 0 |
-| AsExpression | - | hand | grammar | todo |  |  |  | 0 |
-| AssertInitializer | - | hand | grammar | todo |  |  |  | 0 |
-| AssertStatement | - | hand | grammar | todo |  |  |  | 0 |
-| AssignedVariablePattern | - | hand | grammar | todo |  |  |  | 0 |
+| AdjacentStrings | - | - | grammar | todo |  |  |  | 0 |
+| Annotation | - | - | grammar | n/a: metadata attached to a declaration; not executed by the program |  |  |  | 0 |
+| AnonymousBlockBody | - | - | grammar | todo |  |  |  | 0 |
+| AnonymousExpressionBody | - | - | grammar | todo |  |  |  | 0 |
+| AnonymousMethodInvocation | - | - | grammar | todo |  |  |  | 0 |
+| ArgumentList | - | - | grammar | todo |  |  |  | 0 |
+| AsExpression | - | - | grammar | todo |  |  |  | 0 |
+| AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
+| AssertStatement | - | - | grammar | todo |  |  |  | 0 |
+| AssignedVariablePattern | - | - | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | amp-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | assign | hand | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | bar-eq | machine | grammar | todo |  |  |  | 0 |
@@ -121,7 +137,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | AssignmentExpression | slash-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | star-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | tilde-slash-eq | machine | grammar | todo |  |  |  | 0 |
-| AwaitExpression | - | hand | grammar | todo |  |  |  | 0 |
+| AwaitExpression | - | - | grammar | todo |  |  |  | 0 |
 | BinaryExpression | amp | machine | grammar | todo |  |  |  | 0 |
 | BinaryExpression | amp-amp | machine | grammar | todo |  |  |  | 0 |
 | BinaryExpression | bang-eq | machine | grammar | todo |  |  |  | 0 |
@@ -143,119 +159,119 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BinaryExpression | slash | machine | grammar | todo |  |  |  | 0 |
 | BinaryExpression | star | machine | grammar | todo |  |  |  | 0 |
 | BinaryExpression | tilde-slash | machine | grammar | todo |  |  |  | 0 |
-| Block | - | hand | grammar | todo |  |  |  | 0 |
-| BlockClassBody | - | hand | grammar | todo |  |  |  | 0 |
-| BlockEnumBody | - | hand | grammar | todo |  |  |  | 0 |
+| Block | - | - | grammar | todo |  |  |  | 0 |
+| BlockClassBody | - | - | grammar | todo |  |  |  | 0 |
+| BlockEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync-star | hand | grammar | todo |  |  |  | 0 |
-| BooleanLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| BreakStatement | - | hand | grammar | todo |  |  |  | 0 |
-| CascadeExpression | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | todo |  |  |  | 0 |
-| CastPattern | - | hand | grammar | todo |  |  |  | 0 |
-| CatchClause | - | hand | grammar | todo |  |  |  | 0 |
-| CatchClauseParameter | - | hand | grammar | todo |  |  |  | 0 |
-| ClassDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| ClassTypeAlias | - | hand | grammar | todo |  |  |  | 0 |
-| Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
-| CommentReference | - | hand | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
-| CompilationUnit | - | hand | grammar | todo |  |  |  | 0 |
-| ConditionalExpression | - | hand | grammar | todo |  |  |  | 0 |
-| Configuration | - | hand | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| ConstantPattern | - | hand | grammar | todo |  |  |  | 0 |
+| BooleanLiteral | - | - | grammar | todo |  |  |  | 0 |
+| BreakStatement | - | - | grammar | todo |  |  |  | 0 |
+| CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
+| CaseClause | - | - | grammar | todo |  |  |  | 0 |
+| CastPattern | - | - | grammar | todo |  |  |  | 0 |
+| CatchClause | - | - | grammar | todo |  |  |  | 0 |
+| CatchClauseParameter | - | - | grammar | todo |  |  |  | 0 |
+| ClassDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ClassTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
+| CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
+| CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
+| ConditionalExpression | - | - | grammar | todo |  |  |  | 0 |
+| Configuration | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
+| ConstantPattern | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | const | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | factory | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | generative | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | initializer-list | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | redirecting-factory | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | super-parameters | hand | grammar | todo |  |  |  | 0 |
-| ConstructorFieldInitializer | - | hand | grammar | todo |  |  |  | 0 |
-| ConstructorName | - | hand | grammar | todo |  |  |  | 0 |
-| ConstructorReference | - | hand | grammar | todo |  |  |  | 0 |
-| ConstructorSelector | - | hand | grammar | todo |  |  |  | 0 |
-| ContinueStatement | - | hand | grammar | todo |  |  |  | 0 |
-| DeclaredIdentifier | - | hand | grammar | todo |  |  |  | 0 |
-| DeclaredVariablePattern | - | hand | grammar | todo |  |  |  | 0 |
-| DoStatement | - | hand | grammar | todo |  |  |  | 0 |
-| DotShorthandConstructorInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| DotShorthandInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| DotShorthandPropertyAccess | - | hand | grammar | todo |  |  |  | 0 |
-| DottedName | - | hand | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| DoubleLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| EmptyClassBody | - | hand | grammar | todo |  |  |  | 0 |
-| EmptyEnumBody | - | hand | grammar | todo |  |  |  | 0 |
-| EmptyFunctionBody | - | hand | grammar | todo |  |  |  | 0 |
-| EmptyStatement | - | hand | grammar | todo |  |  |  | 0 |
-| EnumConstantArguments | - | hand | grammar | todo |  |  |  | 0 |
-| EnumConstantDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| EnumDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| ExportDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| ExpressionFunctionBody | - | hand | grammar | todo |  |  |  | 0 |
-| ExpressionStatement | - | hand | grammar | todo |  |  |  | 0 |
-| ExtendsClause | - | hand | grammar | todo |  |  |  | 0 |
-| ExtensionDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| ExtensionOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| ExtensionOverride | - | hand | grammar | todo |  |  |  | 0 |
-| ExtensionTypeDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| FieldDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| FieldFormalParameter | - | hand | grammar | todo |  |  |  | 0 |
-| ForEachPartsWithDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| ForEachPartsWithIdentifier | - | hand | grammar | todo |  |  |  | 0 |
-| ForEachPartsWithPattern | - | hand | grammar | todo |  |  |  | 0 |
+| ConstructorFieldInitializer | - | - | grammar | todo |  |  |  | 0 |
+| ConstructorName | - | - | grammar | todo |  |  |  | 0 |
+| ConstructorReference | - | - | grammar | todo |  |  |  | 0 |
+| ConstructorSelector | - | - | grammar | todo |  |  |  | 0 |
+| ContinueStatement | - | - | grammar | todo |  |  |  | 0 |
+| DeclaredIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| DeclaredVariablePattern | - | - | grammar | todo |  |  |  | 0 |
+| DoStatement | - | - | grammar | todo |  |  |  | 0 |
+| DotShorthandConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
+| DotShorthandInvocation | - | - | grammar | todo |  |  |  | 0 |
+| DotShorthandPropertyAccess | - | - | grammar | todo |  |  |  | 0 |
+| DottedName | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
+| DoubleLiteral | - | - | grammar | todo |  |  |  | 0 |
+| EmptyClassBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyEnumBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyFunctionBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyStatement | - | - | grammar | todo |  |  |  | 0 |
+| EnumConstantArguments | - | - | grammar | todo |  |  |  | 0 |
+| EnumConstantDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| EnumDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ExportDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
+| ExpressionFunctionBody | - | - | grammar | todo |  |  |  | 0 |
+| ExpressionStatement | - | - | grammar | todo |  |  |  | 0 |
+| ExtendsClause | - | - | grammar | todo |  |  |  | 0 |
+| ExtensionDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ExtensionOnClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| ExtensionOverride | - | - | grammar | todo |  |  |  | 0 |
+| ExtensionTypeDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| FieldDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
+| ForEachPartsWithDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ForEachPartsWithIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| ForEachPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
 | ForElement | await-for | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-3 | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-in | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
-| ForPartsWithDeclarations | - | hand | grammar | todo |  |  |  | 0 |
-| ForPartsWithExpression | - | hand | grammar | todo |  |  |  | 0 |
-| ForPartsWithPattern | - | hand | grammar | todo |  |  |  | 0 |
+| ForPartsWithDeclarations | - | - | grammar | todo |  |  |  | 0 |
+| ForPartsWithExpression | - | - | grammar | todo |  |  |  | 0 |
+| ForPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
 | ForStatement | await-for | hand | grammar | todo |  |  |  | 0 |
 | ForStatement | for-3 | hand | grammar | todo |  |  |  | 0 |
 | ForStatement | for-in | hand | grammar | todo |  |  |  | 0 |
 | ForStatement | for-pattern | hand | grammar | todo |  |  |  | 0 |
-| FormalParameterDefaultClause | - | hand | grammar | todo |  |  |  | 0 |
-| FormalParameterList | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionExpression | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionExpressionInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionReference | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionTypeAlias | - | hand | grammar | todo |  |  |  | 0 |
-| FunctionTypedFormalParameterSuffix | - | hand | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
-| GenericFunctionType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| GenericTypeAlias | - | hand | grammar | todo |  |  |  | 0 |
-| GuardedPattern | - | hand | grammar | todo |  |  |  | 0 |
-| HideCombinator | - | hand | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
+| FormalParameterDefaultClause | - | - | grammar | todo |  |  |  | 0 |
+| FormalParameterList | - | - | grammar | todo |  |  |  | 0 |
+| FunctionDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| FunctionDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
+| FunctionExpression | - | - | grammar | todo |  |  |  | 0 |
+| FunctionExpressionInvocation | - | - | grammar | todo |  |  |  | 0 |
+| FunctionReference | - | - | grammar | todo |  |  |  | 0 |
+| FunctionTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| FunctionTypedFormalParameterSuffix | - | - | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
+| GenericFunctionType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| GenericTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| GuardedPattern | - | - | grammar | todo |  |  |  | 0 |
+| HideCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | IfElement | case | hand | grammar | todo |  |  |  | 0 |
 | IfElement | if | hand | grammar | todo |  |  |  | 0 |
 | IfStatement | case | hand | grammar | todo |  |  |  | 0 |
 | IfStatement | chain | hand | grammar | template | fixtures/dart/ifstatement--chain | 2 | 5 | 0 |
 | IfStatement | else | hand | grammar | template | fixtures/dart/ifstatement--else | 1 | 4 | 0 |
 | IfStatement | if | hand | grammar | template | fixtures/dart/ifstatement--if | 1 | 3 | 0 |
-| ImplementsClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| ImplicitCallReference | - | hand | grammar | todo |  |  |  | 0 |
+| ImplementsClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| ImplicitCallReference | - | - | grammar | todo |  |  |  | 0 |
 | ImportDirective | deferred | hand | grammar | todo |  |  |  | 0 |
 | ImportDirective | plain | hand | grammar | n/a: a plain import only wires libraries together at compile time; the deferred form is the other variant |  |  |  | 0 |
-| ImportPrefixReference | - | hand | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
-| IndexExpression | - | hand | grammar | todo |  |  |  | 0 |
-| InstanceCreationExpression | - | hand | grammar | todo |  |  |  | 0 |
-| IntegerLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| InterpolationExpression | - | hand | grammar | todo |  |  |  | 0 |
-| InterpolationString | - | hand | grammar | todo |  |  |  | 0 |
-| IsExpression | - | hand | grammar | todo |  |  |  | 0 |
-| Label | - | hand | grammar | todo |  |  |  | 0 |
-| LabelReference | - | hand | grammar | todo |  |  |  | 0 |
-| LabeledStatement | - | hand | grammar | todo |  |  |  | 0 |
-| LibraryDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| ListLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| ListPattern | - | hand | grammar | todo |  |  |  | 0 |
-| LogicalAndPattern | - | hand | grammar | todo |  |  |  | 0 |
-| LogicalOrPattern | - | hand | grammar | todo |  |  |  | 0 |
-| MapLiteralEntry | - | hand | grammar | todo |  |  |  | 0 |
-| MapPattern | - | hand | grammar | todo |  |  |  | 0 |
-| MapPatternEntry | - | hand | grammar | todo |  |  |  | 0 |
+| ImportPrefixReference | - | - | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
+| IndexExpression | - | - | grammar | todo |  |  |  | 0 |
+| InstanceCreationExpression | - | - | grammar | todo |  |  |  | 0 |
+| IntegerLiteral | - | - | grammar | todo |  |  |  | 0 |
+| InterpolationExpression | - | - | grammar | todo |  |  |  | 0 |
+| InterpolationString | - | - | grammar | todo |  |  |  | 0 |
+| IsExpression | - | - | grammar | todo |  |  |  | 0 |
+| Label | - | - | grammar | todo |  |  |  | 0 |
+| LabelReference | - | - | grammar | todo |  |  |  | 0 |
+| LabeledStatement | - | - | grammar | todo |  |  |  | 0 |
+| LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
+| ListLiteral | - | - | grammar | todo |  |  |  | 0 |
+| ListPattern | - | - | grammar | todo |  |  |  | 0 |
+| LogicalAndPattern | - | - | grammar | todo |  |  |  | 0 |
+| LogicalOrPattern | - | - | grammar | todo |  |  |  | 0 |
+| MapLiteralEntry | - | - | grammar | todo |  |  |  | 0 |
+| MapPattern | - | - | grammar | todo |  |  |  | 0 |
+| MapPatternEntry | - | - | grammar | todo |  |  |  | 0 |
 | MethodDeclaration | getter | hand | grammar | todo |  |  |  | 0 |
 | MethodDeclaration | method | hand | grammar | todo |  |  |  | 0 |
 | MethodDeclaration | operator | hand | grammar | todo |  |  |  | 0 |
@@ -266,27 +282,27 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | MethodInvocation | implicit-call | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | method | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | null-aware | hand | grammar | todo |  |  |  | 0 |
-| MixinDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| MixinOnClause | - | hand | grammar | todo |  |  |  | 0 |
-| NameWithTypeParameters | - | hand | grammar | todo |  |  |  | 0 |
-| NamedArgument | - | hand | grammar | todo |  |  |  | 0 |
-| NamedType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| NativeClause | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
-| NativeFunctionBody | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
-| NullAssertPattern | - | hand | grammar | todo |  |  |  | 0 |
-| NullAwareElement | - | hand | grammar | todo |  |  |  | 0 |
-| NullCheckPattern | - | hand | grammar | todo |  |  |  | 0 |
-| NullLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| ObjectPattern | - | hand | grammar | todo |  |  |  | 0 |
-| ParenthesizedExpression | - | hand | grammar | todo |  |  |  | 0 |
-| ParenthesizedPattern | - | hand | grammar | todo |  |  |  | 0 |
-| PartDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| PartOfDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| PatternAssignment | - | hand | grammar | todo |  |  |  | 0 |
-| PatternField | - | hand | grammar | todo |  |  |  | 0 |
-| PatternFieldName | - | hand | grammar | todo |  |  |  | 0 |
-| PatternVariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| PatternVariableDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
+| MixinDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| MixinOnClause | - | - | grammar | todo |  |  |  | 0 |
+| NameWithTypeParameters | - | - | grammar | todo |  |  |  | 0 |
+| NamedArgument | - | - | grammar | todo |  |  |  | 0 |
+| NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| NativeClause | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
+| NativeFunctionBody | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
+| NullAssertPattern | - | - | grammar | todo |  |  |  | 0 |
+| NullAwareElement | - | - | grammar | todo |  |  |  | 0 |
+| NullCheckPattern | - | - | grammar | todo |  |  |  | 0 |
+| NullLiteral | - | - | grammar | todo |  |  |  | 0 |
+| ObjectPattern | - | - | grammar | todo |  |  |  | 0 |
+| ParenthesizedExpression | - | - | grammar | todo |  |  |  | 0 |
+| ParenthesizedPattern | - | - | grammar | todo |  |  |  | 0 |
+| PartDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
+| PartOfDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
+| PatternAssignment | - | - | grammar | todo |  |  |  | 0 |
+| PatternField | - | - | grammar | todo |  |  |  | 0 |
+| PatternFieldName | - | - | grammar | todo |  |  |  | 0 |
+| PatternVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| PatternVariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
 | PostfixExpression | bang | machine | grammar | todo |  |  |  | 0 |
 | PostfixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
 | PostfixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
@@ -295,61 +311,61 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | PrefixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
 | PrefixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
 | PrefixExpression | tilde | machine | grammar | todo |  |  |  | 0 |
-| PrefixedIdentifier | - | hand | grammar | todo |  |  |  | 0 |
-| PrimaryConstructorBody | - | hand | grammar | todo |  |  |  | 0 |
-| PrimaryConstructorDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| PrimaryConstructorName | - | hand | grammar | todo |  |  |  | 0 |
+| PrefixedIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| PrimaryConstructorBody | - | - | grammar | todo |  |  |  | 0 |
+| PrimaryConstructorDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| PrimaryConstructorName | - | - | grammar | todo |  |  |  | 0 |
 | PropertyAccess | getter | hand | grammar | todo |  |  |  | 0 |
 | PropertyAccess | null-aware | hand | grammar | todo |  |  |  | 0 |
 | PropertyAccess | setter | hand | grammar | todo |  |  |  | 0 |
-| RecordLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| RecordLiteralNamedField | - | hand | grammar | todo |  |  |  | 0 |
-| RecordPattern | - | hand | grammar | todo |  |  |  | 0 |
-| RecordTypeAnnotation | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| RecordTypeAnnotationNamedField | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| RecordTypeAnnotationNamedFields | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| RecordTypeAnnotationPositionalField | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| RedirectingConstructorInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| RegularFormalParameter | - | hand | grammar | todo |  |  |  | 0 |
-| RelationalPattern | - | hand | grammar | todo |  |  |  | 0 |
-| RestPatternElement | - | hand | grammar | todo |  |  |  | 0 |
-| RethrowExpression | - | hand | grammar | todo |  |  |  | 0 |
-| ReturnStatement | - | hand | grammar | todo |  |  |  | 0 |
-| ScriptTag | - | hand | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
-| SetOrMapLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| ShowCombinator | - | hand | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| SimpleIdentifier | - | hand | grammar | todo |  |  |  | 0 |
-| SimpleStringLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| SpreadElement | - | hand | grammar | todo |  |  |  | 0 |
-| StringInterpolation | - | hand | grammar | todo |  |  |  | 0 |
-| SuperConstructorInvocation | - | hand | grammar | todo |  |  |  | 0 |
-| SuperExpression | - | hand | grammar | todo |  |  |  | 0 |
-| SuperFormalParameter | - | hand | grammar | todo |  |  |  | 0 |
+| RecordLiteral | - | - | grammar | todo |  |  |  | 0 |
+| RecordLiteralNamedField | - | - | grammar | todo |  |  |  | 0 |
+| RecordPattern | - | - | grammar | todo |  |  |  | 0 |
+| RecordTypeAnnotation | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationNamedField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationNamedFields | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RecordTypeAnnotationPositionalField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
+| RedirectingConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
+| RegularFormalParameter | - | - | grammar | todo |  |  |  | 0 |
+| RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
+| RestPatternElement | - | - | grammar | todo |  |  |  | 0 |
+| RethrowExpression | - | - | grammar | todo |  |  |  | 0 |
+| ReturnStatement | - | - | grammar | todo |  |  |  | 0 |
+| ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
+| SetOrMapLiteral | - | - | grammar | todo |  |  |  | 0 |
+| ShowCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
+| SimpleIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| SimpleStringLiteral | - | - | grammar | todo |  |  |  | 0 |
+| SpreadElement | - | - | grammar | todo |  |  |  | 0 |
+| StringInterpolation | - | - | grammar | todo |  |  |  | 0 |
+| SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
+| SuperExpression | - | - | grammar | todo |  |  |  | 0 |
+| SuperFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | SwitchCase | basic | hand | grammar | todo |  |  |  | 0 |
 | SwitchCase | continue-label | hand | grammar | todo |  |  |  | 0 |
-| SwitchDefault | - | hand | grammar | todo |  |  |  | 0 |
+| SwitchDefault | - | - | grammar | todo |  |  |  | 0 |
 | SwitchExpression | basic | hand | grammar | todo |  |  |  | 0 |
 | SwitchExpression | guard | hand | grammar | todo |  |  |  | 0 |
-| SwitchExpressionCase | - | hand | grammar | todo |  |  |  | 0 |
+| SwitchExpressionCase | - | - | grammar | todo |  |  |  | 0 |
 | SwitchPatternCase | basic | hand | grammar | todo |  |  |  | 0 |
 | SwitchPatternCase | guard | hand | grammar | todo |  |  |  | 0 |
 | SwitchStatement | continue-label | hand | grammar | todo |  |  |  | 0 |
 | SwitchStatement | old-style | hand | grammar | todo |  |  |  | 0 |
 | SwitchStatement | pattern | hand | grammar | todo |  |  |  | 0 |
-| SymbolLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| ThisExpression | - | hand | grammar | todo |  |  |  | 0 |
-| ThrowExpression | - | hand | grammar | todo |  |  |  | 0 |
-| TopLevelVariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| TryStatement | - | hand | grammar | todo |  |  |  | 0 |
-| TypeArgumentList | - | hand | grammar | todo |  |  |  | 0 |
-| TypeLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| TypeParameter | - | hand | grammar | todo |  |  |  | 0 |
-| TypeParameterList | - | hand | grammar | todo |  |  |  | 0 |
-| VariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| VariableDeclarationList | - | hand | grammar | todo |  |  |  | 0 |
-| VariableDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
-| WhenClause | - | hand | grammar | todo |  |  |  | 0 |
-| WhileStatement | - | hand | grammar | todo |  |  |  | 0 |
-| WildcardPattern | - | hand | grammar | todo |  |  |  | 0 |
-| WithClause | - | hand | grammar | todo |  |  |  | 0 |
-| YieldStatement | - | hand | grammar | todo |  |  |  | 0 |
+| SymbolLiteral | - | - | grammar | todo |  |  |  | 0 |
+| ThisExpression | - | - | grammar | todo |  |  |  | 0 |
+| ThrowExpression | - | - | grammar | todo |  |  |  | 0 |
+| TopLevelVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| TryStatement | - | - | grammar | todo |  |  |  | 0 |
+| TypeArgumentList | - | - | grammar | todo |  |  |  | 0 |
+| TypeLiteral | - | - | grammar | todo |  |  |  | 0 |
+| TypeParameter | - | - | grammar | todo |  |  |  | 0 |
+| TypeParameterList | - | - | grammar | todo |  |  |  | 0 |
+| VariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| VariableDeclarationList | - | - | grammar | todo |  |  |  | 0 |
+| VariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
+| WhenClause | - | - | grammar | todo |  |  |  | 0 |
+| WhileStatement | - | - | grammar | todo |  |  |  | 0 |
+| WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
+| WithClause | - | - | grammar | todo |  |  |  | 0 |
+| YieldStatement | - | - | grammar | todo |  |  |  | 0 |

@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestStraightLine(t *testing.T) {
@@ -49,9 +50,20 @@ func TestBoundedLoop(t *testing.T) {
 	if err != nil || len(runs) != 3 {
 		t.Fatalf("runs=%v err=%v", runs, err)
 	}
-	m := Merge(runs)
-	if len(m) != 3 || len(m[0].Marks) != 3 || len(m[2].Marks) != 1 {
+	want := []CFGRun{
+		{D: [][]bool{{true, true}}, End: "return", Marks: []int{1, 1, 9}},
+		{D: [][]bool{{true, false}}, End: "return", Marks: []int{1, 9}},
+		{D: [][]bool{{false}}, End: "return", Marks: []int{9}},
+	}
+	if m := Merge(runs); !reflect.DeepEqual(m, want) {
 		t.Fatalf("%+v", m)
+	}
+}
+
+func TestRunSeqLongPrefix(t *testing.T) {
+	r, err := RunSeq([]bool{true, false, true, true}, func() { D(); T(1) })
+	if err != nil || !reflect.DeepEqual(r.Answered, []bool{true}) {
+		t.Fatalf("%+v %v", r, err)
 	}
 }
 
@@ -115,5 +127,24 @@ func TestSeq(t *testing.T) {
 	})
 	if err != nil || !reflect.DeepEqual(r.Marks, []int{1, 2}) {
 		t.Fatalf("%+v %v", r, err)
+	}
+}
+
+func TestUnboundedLoop(t *testing.T) {
+	done := make(chan error, 1)
+	go func() {
+		_, err := RunSeq(nil, func() {
+			for !D() {
+			}
+		})
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil || !strings.Contains(err.Error(), "D() calls") {
+			t.Fatalf("err=%v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("hang")
 	}
 }

@@ -1,7 +1,7 @@
 package main
 
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
-{{if eq .Variant "tag"}}
+{{if or (eq .Variant "tag") (eq .Variant "expression")}}
 // pick answers 1, 2, 3 or 4 from three decisions.
 func pick() int {
 	if rt.D() {

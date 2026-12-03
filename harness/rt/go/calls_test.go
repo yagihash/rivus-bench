@@ -82,6 +82,35 @@ func TestDeferred(t *testing.T) {
 	}
 }
 
+func direct2() int { rt.P(callee("direct")); return 1 }
+
+var stmtAt int
+
+// The deferred call and the explicit one run at the same line (the return): only the
+// deferred one takes the line of its defer statement.
+func deferAndReturnCall() int {
+	fn := direct2
+	stmtAt = here() + 1
+	defer direct2()
+	defer rt.S(stmtAt)
+	return fn()
+}
+
+func TestDeferredSameLineAsExplicit(t *testing.T) {
+	r := run(t, func() { deferAndReturnCall() })
+	if len(r.Calls) != 2 {
+		t.Fatalf("want an explicit and a deferred edge: %+v", r.Calls)
+	}
+	var stmts []int
+	for _, c := range r.Calls {
+		stmts = append(stmts, c.Stmt)
+	}
+	sort.Ints(stmts)
+	if stmts[0] != 0 || stmts[1] != stmtAt || r.Calls[0].Line != r.Calls[1].Line {
+		t.Errorf("stmt line %d: %+v", stmtAt, r.Calls)
+	}
+}
+
 type S struct{}
 
 func (S) String() string { rt.P(callee("S.String")); return "s" }
@@ -190,5 +219,80 @@ func TestDeferAfterStdPanic(t *testing.T) {
 	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("recovers")}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func TestDeferStdFunction(t *testing.T) {
+	line := 0
+	_, err := rt.RunSeq(nil, func() {
+		line = here() + 1
+		defer fmt.Sprint()
+		defer rt.S(line)
+	})
+	if err == nil || !strings.Contains(err.Error(), "deferred callee must be a fixture function") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestDeferOverwritten(t *testing.T) {
+	_, err := rt.RunSeq(nil, func() {
+		defer rt.S(1)
+		defer rt.S(2)
+		defer direct()
+	})
+	if err == nil || !strings.Contains(err.Error(), "deferred callee") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func recurse(n int) {
+	if n > 0 {
+		recurse(n - 1)
+		return
+	}
+	rt.P(callee("recurse"))
+}
+
+func TestDeepStack(t *testing.T) {
+	_, err := rt.RunSeq(nil, func() { recurse(1000) })
+	if err == nil || !strings.Contains(err.Error(), "256") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+// A callee called through reflect is a std call: a runtime.call* trampoline above
+// the callee must not be taken for the runtime driving a defer or panic.
+func TestReflectCall(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		fn := reflect.ValueOf(direct)
+		ln = here() + 1
+		fn.Call(nil)
+	})
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("direct"), Via: "std", ViaEntry: "reflect.Value.Call"}}
+	if !reflect.DeepEqual(r.Calls, want) {
+		t.Fatalf("%+v", r.Calls)
+	}
+}
+
+func deferredArg(x int) { rt.P(callee("deferredArg")) }
+
+var argStmtAt, argBraceAt int
+
+func withDeferArg() {
+	x := 1
+	argStmtAt = here() + 1
+	defer deferredArg(x)
+	defer rt.S(argStmtAt)
+	argBraceAt = here() + 1
+} // closing brace
+
+// Go may wrap `defer f(x)` in a .deferwrapN closure; the call is still the
+// runtime's, recorded at the closing brace with the line of the defer statement.
+func TestDeferWithArgument(t *testing.T) {
+	r := run(t, withDeferArg)
+	want := []rt.Call{{File: "calls_test.go", Line: argBraceAt, Callee: callee("deferredArg"), Stmt: argStmtAt}}
+	if !reflect.DeepEqual(r.Calls, want) {
+		t.Fatalf("%+v want %+v", r.Calls, want)
 	}
 }

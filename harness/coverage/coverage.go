@@ -47,8 +47,10 @@ func Section(root, lang, title string) (string, error) {
 	sources := map[string]int{}
 	var body strings.Builder
 	for _, r := range rows {
-		states[r.State]++
 		sources[r.Source]++
+		if r.Source == "grammar" {
+			states[r.State]++
+		}
 		state, fix, d, t := r.State, "", "", ""
 		if r.State == "n/a" {
 			state = "n/a: " + r.Reason
@@ -73,12 +75,16 @@ func Section(root, lang, title string) (string, error) {
 				d, t = fmt.Sprint(nd), fmt.Sprint(nt)
 			}
 		}
+		split := r.Split
+		if r.Variant == "-" {
+			split = "-"
+		}
 		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %d |\n",
-			cell(r.Kind), cell(r.Variant), r.Split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
+			cell(r.Kind), cell(r.Variant), split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
-	fmt.Fprintf(&b, "%d rows: %d template, %d todo, %d n/a. Grammar rows: %d, trap rows: %d.\n\n",
-		len(rows), states["template"], states["todo"], states["n/a"], sources["grammar"], sources["trap"])
+	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d todo, %d n/a). Trap rows: %d.\n\n",
+		sources["grammar"], states["template"], states["todo"], states["n/a"], sources["trap"])
 	b.WriteString("| kind | variant | split | source | state | fixture | D() | T | implicit |\n")
 	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
 	b.WriteString(body.String())
