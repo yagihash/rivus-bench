@@ -43,14 +43,22 @@ var symbolNames = map[rune]string{
 }
 
 // OperatorVariant is the variant of the machine row of an operator lexeme.
+// A lexeme of letters (a keyword such as Go's `break`) stands for itself, and a
+// `:` separates parts: `break:label` is "break-label".
 func OperatorVariant(lexeme string) (string, error) {
 	var parts []string
-	for _, c := range lexeme {
-		n, ok := symbolNames[c]
-		if !ok {
-			return "", fmt.Errorf("operator %q: no name for %q in symbolNames", lexeme, c)
+	for _, seg := range strings.Split(lexeme, ":") {
+		if seg != "" && strings.Trim(seg, "abcdefghijklmnopqrstuvwxyz") == "" {
+			parts = append(parts, seg)
+			continue
 		}
-		parts = append(parts, n)
+		for _, c := range seg {
+			n, ok := symbolNames[c]
+			if !ok {
+				return "", fmt.Errorf("operator %q: no name for %q in symbolNames", lexeme, c)
+			}
+			parts = append(parts, n)
+		}
 	}
 	return strings.Join(parts, "-"), nil
 }

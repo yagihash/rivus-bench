@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-73 rows: 24 template, 37 todo, 12 n/a. Grammar rows: 73, trap rows: 0.
+78 rows: 30 template, 37 todo, 11 n/a. Grammar rows: 78, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -19,10 +19,15 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BasicLit | - | hand | grammar | todo |  |  |  | 0 |
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | label | hand | grammar | template | fixtures/go/branchstmt--label | 2 | 9 | 0 |
-| BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
+| BranchStmt | break | machine | grammar | template | fixtures/go/branchstmt--break | 2 | 5 | 0 |
+| BranchStmt | break-label | machine | grammar | template | fixtures/go/branchstmt--break-label | 2 | 9 | 0 |
+| BranchStmt | continue | machine | grammar | template | fixtures/go/branchstmt--continue | 2 | 5 | 0 |
+| BranchStmt | continue-label | machine | grammar | template | fixtures/go/branchstmt--continue-label | 1 | 6 | 0 |
+| BranchStmt | fallthrough | machine | grammar | template | fixtures/go/branchstmt--fallthrough | 2 | 5 | 0 |
+| BranchStmt | goto-label | machine | grammar | template | fixtures/go/branchstmt--goto-label | 2 | 5 | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
+| CaseClause | expression | hand | grammar | template | fixtures/go/caseclause--expression | 3 | 5 | 0 |
+| CaseClause | type | hand | grammar | template | fixtures/go/caseclause--type | 4 | 6 | 0 |
 | ChanType | - | hand | grammar | todo |  |  |  | 0 |
 | CommClause | - | hand | grammar | todo |  |  |  | 0 |
 | Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |

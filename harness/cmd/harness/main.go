@@ -88,7 +88,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 1
 	}
 	errs := table.Validate(rows, kinds)
-	if *lang == "dart" {
+	if *lang == "dart" || *lang == "go" {
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", *lang, "operators.txt"))
 		if err != nil {
 			fmt.Fprintln(stderr, err)
