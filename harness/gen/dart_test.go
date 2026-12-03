@@ -4,6 +4,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 func TestFillProbes(t *testing.T) {
@@ -130,5 +132,22 @@ func TestPubspecMatchesGrammar(t *testing.T) {
 	}
 	if !strings.Contains(string(g), "sdk: "+DartSDK) {
 		t.Errorf("DartSDK %s differs from grammar/dart/pubspec.yaml", DartSDK)
+	}
+}
+
+func TestVariants(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "COND", "U", "SINK"}, Control: "U", Body: []string{"var x = {A};", "if ({COND} > 0) {", "  x = 1;", "}", "{SINK}(x);"},
+		Flows: []table.Flow{{ID: "a-b", From: "A", To: "SINK", Via: "assign"}}}
+	vs := Variants(m)
+	if len(vs) != 2 || !strings.Contains(vs[0], "void flow_a_b() {\n  @@PROBE flow_a_b|flow_a_b@@\n  var x = source();\n  if (0 > 0) {") ||
+		!strings.Contains(vs[0], "  sink(x);\n}\n") || !strings.HasPrefix(vs[1], "void ctrl_1() {") {
+		t.Errorf("variants: %q", vs)
+	}
+	_, errs := buildDart([]byte("void fixture() {\n  "+probe("fixture")+"\n}\n"), vs)
+	if len(errs) != 0 {
+		t.Errorf("buildDart: %v", errs)
+	}
+	if d, _, _ := CountDart([]byte("if (d()) {}\n" + FlowMarker + "\nif (d()) {}\n")); d != 1 {
+		t.Errorf("CountDart counted %d d() sites past the marker", d)
 	}
 }

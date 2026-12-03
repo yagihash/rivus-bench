@@ -234,3 +234,9 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
     exit(1);
   }
 }
+
+/// The source of the value-flow variants (§4): a value the table follows to sink.
+int source() => 1;
+
+/// The sink of the value-flow variants.
+void sink(int v) {}

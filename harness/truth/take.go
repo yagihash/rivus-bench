@@ -268,6 +268,22 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			byID[gen.ID(r)] = r
 		}
 	}
+	meanings, err := table.LoadMeaning(filepath.Join(root, "templates", l.Name, "meaning.json"))
+	if err != nil {
+		return nil, err
+	}
+	meaning := map[string]table.Meaning{} // by fixture id
+	for _, m := range meanings {
+		found := false
+		for _, r := range rows {
+			if r.ID() == m.Row && r.State == "template" {
+				meaning[gen.ID(r)], found = m, true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("meaning table: row %s is not a template row of the table", m.Row)
+		}
+	}
 	ents, err := os.ReadDir(filepath.Join(root, "fixtures", l.Name))
 	if err != nil {
 		return nil, err
@@ -283,7 +299,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(tmp)
-	type out struct{ cfg, calls []byte }
+	type out struct{ cfg, calls, flow []byte }
 	outs := make([]out, len(ids))
 	errs := make([]error, len(ids))
 	var wg sync.WaitGroup
@@ -318,7 +334,11 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 				errs[i] = err
 				return
 			}
-			outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs)
+			if outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs); errs[i] == nil {
+				if m, ok := meaning[id]; ok {
+					outs[i].flow, errs[i] = FlowLines(id, l.File, string(src), m)
+				}
+			}
 		}()
 	}
 	wg.Wait()
@@ -330,6 +350,9 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			continue
 		}
 		files[id+".cfg.jsonl"], files[id+".calls.jsonl"] = outs[i].cfg, outs[i].calls
+		if outs[i].flow != nil {
+			files[id+".flow.jsonl"] = outs[i].flow
+		}
 	}
 	if len(msgs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
@@ -340,7 +363,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	return files, nil
 }
 
-// WriteLang writes the files to truth/<lang> and removes the cfg/calls files of
+// WriteLang writes the files to truth/<lang> and removes the cfg/calls/flow files of
 // fixtures that no longer exist.
 func WriteLang(root, lang string, files map[string][]byte) error {
 	dir := filepath.Join(root, "truth", lang)
@@ -353,7 +376,7 @@ func WriteLang(root, lang string, files map[string][]byte) error {
 	}
 	for _, e := range ents {
 		n := e.Name()
-		if files[n] == nil && (strings.HasSuffix(n, ".cfg.jsonl") || strings.HasSuffix(n, ".calls.jsonl")) {
+		if files[n] == nil && (strings.HasSuffix(n, ".cfg.jsonl") || strings.HasSuffix(n, ".calls.jsonl") || strings.HasSuffix(n, ".flow.jsonl")) {
 			if err := os.Remove(filepath.Join(dir, n)); err != nil {
 				return err
 			}

@@ -12,3 +12,101 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_chain_then() {
+  p('fixture.dart:18:6 flow_chain_then');
+  int x;
+  final c = 0;
+  final c2 = 0;
+  final u = 0;
+  if (c >= 0 && d()) {
+    x = source();
+  } else if (c2 >= 0 && d()) {
+    x = 0;
+  } else {
+    x = 0;
+  }
+  sink(x);
+}
+
+void flow_chain_elseif() {
+  p('fixture.dart:34:6 flow_chain_elseif');
+  int x;
+  final c = 0;
+  final c2 = 0;
+  final u = 0;
+  if (c >= 0 && d()) {
+    x = 0;
+  } else if (c2 >= 0 && d()) {
+    x = source();
+  } else {
+    x = 0;
+  }
+  sink(x);
+}
+
+void flow_chain_else() {
+  p('fixture.dart:50:6 flow_chain_else');
+  int x;
+  final c = 0;
+  final c2 = 0;
+  final u = 0;
+  if (c >= 0 && d()) {
+    x = 0;
+  } else if (c2 >= 0 && d()) {
+    x = 0;
+  } else {
+    x = source();
+  }
+  sink(x);
+}
+
+void flow_chain_cond() {
+  p('fixture.dart:66:6 flow_chain_cond');
+  int x;
+  final c = source();
+  final c2 = 0;
+  final u = 0;
+  if (c >= 0 && d()) {
+    x = 0;
+  } else if (c2 >= 0 && d()) {
+    x = 0;
+  } else {
+    x = 0;
+  }
+  sink(x);
+}
+
+void flow_chain_cond2() {
+  p('fixture.dart:82:6 flow_chain_cond2');
+  int x;
+  final c = 0;
+  final c2 = source();
+  final u = 0;
+  if (c >= 0 && d()) {
+    x = 0;
+  } else if (c2 >= 0 && d()) {
+    x = 0;
+  } else {
+    x = 0;
+  }
+  sink(x);
+}
+
+void ctrl_1() {
+  p('fixture.dart:98:6 ctrl_1');
+  int x;
+  final c = 0;
+  final c2 = 0;
+  final u = source();
+  if (c >= 0 && d()) {
+    x = 0;
+  } else if (c2 >= 0 && d()) {
+    x = 0;
+  } else {
+    x = 0;
+  }
+  sink(x);
+}

@@ -377,9 +377,9 @@ func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool)
 }
 
 // build checks and probes one rendered template and returns the files of its fixture directory.
-func build(lang string, src []byte) (map[string][]byte, []string) {
+func build(lang string, src []byte, variants []string) (map[string][]byte, []string) {
 	if lang == "dart" {
-		return buildDart(src)
+		return buildDart(src, variants)
 	}
 	problems := Check(src)
 	probed, perrs := InsertProbes(src)
@@ -393,6 +393,14 @@ func Generate(root, lang string) []string {
 	rows, err := table.Load(filepath.Join(root, "templates", lang, "table.json"))
 	if err != nil {
 		return []string{err.Error()}
+	}
+	meanings, err := table.LoadMeaning(filepath.Join(root, "templates", lang, "meaning.json"))
+	if err != nil {
+		return []string{err.Error()}
+	}
+	variants := map[string][]string{}
+	for _, m := range meanings {
+		variants[m.Row] = Variants(m)
 	}
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
@@ -432,7 +440,7 @@ func Generate(root, lang string) []string {
 			bad(err.Error())
 			continue
 		}
-		files, problems := build(lang, src)
+		files, problems := build(lang, src, variants[r.ID()])
 		for _, p := range problems {
 			bad(p)
 		}

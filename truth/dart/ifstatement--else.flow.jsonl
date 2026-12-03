@@ -1,0 +1,4 @@
+{"fixture":"ifstatement--else","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:59:13"}
+{"fixture":"ifstatement--else","flow":true,"func":"flow_else_cond","id":"else-cond","implicit":true,"sink":"fixture.dart:52:3","source":"fixture.dart:45:13"}
+{"fixture":"ifstatement--else","flow":true,"func":"flow_else_else","id":"else-else","implicit":false,"sink":"fixture.dart:39:3","source":"fixture.dart:37:9"}
+{"fixture":"ifstatement--else","flow":true,"func":"flow_else_then","id":"else-then","implicit":false,"sink":"fixture.dart:26:3","source":"fixture.dart:22:9"}
