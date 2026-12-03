@@ -6,12 +6,12 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 // nil and the panic goes on; only the first deferred function (run last) recovers.
 func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
-	defer func() {rt.P("fixture.go:9:8 fixture.func1")
+	defer func() {rt.P("fixture.go:9:8 func-lit")
 		if recover() != nil {
 			rt.T(7)
 		}
 	}()
-	defer func() {rt.P("fixture.go:14:8 fixture.func2")
+	defer func() {rt.P("fixture.go:14:8 func-lit")
 		rt.T(5)
 		if tryRecover() != nil {
 			rt.T(6)

@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:5:6 fixture")
 	// the closure of this iteration captured, so the closure sees it.
 	var fs []func()
 	for i := 0; i < 3; i++ {
-		fs = append(fs, func() {rt.P("fixture.go:11:19 fixture.func1")
+		fs = append(fs, func() {rt.P("fixture.go:11:19 func-lit")
 			rt.T(10 + i)
 		})
 		if rt.D() {

@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	var fs []func()
 	for i, v := range []int{1, 2} {
-		fs = append(fs, func() {rt.P("fixture.go:11:19 fixture.func1")
+		fs = append(fs, func() {rt.P("fixture.go:11:19 func-lit")
 			rt.T(10 + i + v)
 		})
 		if rt.D() {

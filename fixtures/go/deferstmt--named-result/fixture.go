@@ -11,7 +11,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 
 func result() (n int) {rt.P("fixture.go:12:6 result")
 	rt.T(1)
-	defer func() {rt.P("fixture.go:14:8 result.func1")
+	defer func() {rt.P("fixture.go:14:8 func-lit")
 		n *= 2
 		rt.T(5)
 	}()
