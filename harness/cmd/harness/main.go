@@ -39,15 +39,12 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 2
 	}
 	if args[0] == "take-truth" {
-		take := truth.Take
-		switch *lang {
-		case "go":
-		case "dart":
-			take = truth.TakeDart
-		default:
+		l, ok := truth.Langs[*lang]
+		if !ok {
 			fmt.Fprintln(stderr, "take-truth: only -lang go and dart are supported")
 			return 2
 		}
+		take := func(root string) (map[string][]byte, error) { return truth.Take(root, l) }
 		files, err := take(*root)
 		if err == nil && *twice {
 			var again map[string][]byte

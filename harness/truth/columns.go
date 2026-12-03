@@ -12,6 +12,7 @@ import (
 // Edge is one observed (site, callee) of a fixture; Line is the site's line.
 type Edge struct {
 	Line     int
+	Col      int // the site's column when the driver reports it (Dart), else 0
 	Callee   string
 	Via      string
 	ViaEntry string
@@ -20,8 +21,7 @@ type Edge struct {
 
 // Resolved is an Edge with the site's real column and its classification (§2.3).
 type Resolved struct {
-	Edge
-	Col      int
+	Edge         // Col is the site's real column
 	StmtCol  int // column of that defer statement
 	Implicit bool
 	Kind     string // the row's implicit-call kind; "" for an explicit call

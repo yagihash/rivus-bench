@@ -137,7 +137,7 @@ func TestFixtureLines(t *testing.T) {
 	run := func(d bool) rt.Run {
 		return rt.Run{Marks: []int{1, 10, 11, 2, 10, 11}, Lines: []int{4, 11, 13, 6, 11, 13}, End: "return", Answered: []bool{d}, Calls: calls}
 	}
-	cfg, _, err := Fixture("k--v", probedSrc, table.Row{}, []rt.Run{run(false), run(true)})
+	cfg, _, err := Fixture(GoLang, "k--v", probedSrc, table.Row{}, [][]rt.Run{{run(false), run(true)}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestCallsOfFixture(t *testing.T) {
 	runs := []rt.Run{
 		{Marks: []int{}, Lines: []int{}, End: "return", Answered: []bool{false}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
 	}
-	_, calls, err := Fixture("k--v", src, rowOf(), runs)
+	_, calls, err := Fixture(GoLang, "k--v", src, rowOf(), [][]rt.Run{runs})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,11 +178,11 @@ func TestCallsOfFixture(t *testing.T) {
 // committed truth/go. It builds the fixtures, so it needs the go tool.
 func TestTakeTwiceMatchesCommitted(t *testing.T) {
 	root := filepath.Join("..", "..")
-	a, err := Take(root)
+	a, err := Take(root, GoLang)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := Take(root)
+	b, err := Take(root, GoLang)
 	if err != nil {
 		t.Fatal(err)
 	}
