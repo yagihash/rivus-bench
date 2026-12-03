@@ -9,6 +9,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
 	"sort"
@@ -91,43 +92,158 @@ func funcName(d *ast.FuncDecl) string {
 	}
 }
 
+type failImporter struct{}
+
+func (failImporter) Import(path string) (*types.Package, error) {
+	return nil, fmt.Errorf("imports are not resolved here: %s", path)
+}
+
+// rangeFuncs returns the range statements that range over a function (Go 1.23 iterators),
+// whose body is a synthesized function the iterator calls. The fixture is type-checked
+// with every import left unresolved: a range expression whose type that leaves unknown
+// is an error, so a loop is never skipped silently.
+func rangeFuncs(fset *token.FileSet, f *ast.File) (map[*ast.RangeStmt]bool, []string) {
+	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
+	conf := types.Config{Importer: failImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
+	conf.Check("main", fset, []*ast.File{f}, info)
+	out := map[*ast.RangeStmt]bool{}
+	var errs []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		if rs, ok := n.(*ast.RangeStmt); ok {
+			t := info.TypeOf(rs.X)
+			if t == nil || t == types.Typ[types.Invalid] {
+				p := fset.Position(rs.Pos())
+				errs = append(errs, fmt.Sprintf("%s:%d:%d: the type of the range expression is unknown (only the fixture's own declarations are type-checked)", file, p.Line, p.Column))
+			} else if _, ok := t.Underlying().(*types.Signature); ok {
+				out[rs] = true
+			}
+		}
+		return true
+	})
+	return out, errs
+}
+
+// probeSite is a function body that needs a probe: the position that names it, its
+// name and the body.
+type probeSite struct {
+	pos  token.Pos
+	name string
+	body *ast.BlockStmt
+}
+
+// sites lists the bodies of the function literals and the range-over-func loops inside
+// n, in source order, with their ids: <enclosing>.func<N> for the N-th literal of a
+// declaration, <enclosing>.range<N> for the N-th range-over-func body, and
+// <parent>.<N> / <parent>.range<N> for those nested in a literal (§3).
+func sites(n ast.Node, name string, nested bool, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
+	lit, rng := 0, 0
+	ast.Inspect(n, func(x ast.Node) bool {
+		var body *ast.BlockStmt
+		var id string
+		switch x := x.(type) {
+		case *ast.FuncLit:
+			lit++
+			id = fmt.Sprintf("%s.func%d", name, lit)
+			if nested {
+				id = fmt.Sprintf("%s.%d", name, lit)
+			}
+			body = x.Body
+		case *ast.RangeStmt:
+			if !rf[x] {
+				return true
+			}
+			rng++
+			id = fmt.Sprintf("%s.range%d", name, rng)
+			body = x.Body
+		default:
+			return true
+		}
+		*out = append(*out, probeSite{x.Pos(), id, body})
+		sites(body, id, true, rf, out) // the body's own literals; the range statement's other parts have none that matter here
+		return false
+	})
+}
+
 // InsertProbes writes rt.P("fixture.go:<line>:<col> <Name>"); right after the opening
-// brace of every function declaration. The text goes on the brace's line, so no line
-// moves; the brace has to end its line so that no column moves either. Positions come
-// from the source before the insertion. Output is not gofmt-ed.
+// brace of every function declaration, function literal and range-over-func loop body.
+// The text goes on the brace's line, so no line moves; the brace has to end its line so
+// that no column moves either. Positions come from the source before the insertion.
+// Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) {
 	fset, f, err := parse(src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
-	var errs []string
-	type ins struct {
-		off  int
-		text string
-	}
-	var all []ins
+	rf, errs := rangeFuncs(fset, f)
+	var all []probeSite
 	for _, d := range f.Decls {
-		fd, ok := d.(*ast.FuncDecl)
-		if !ok || fd.Body == nil {
-			continue
+		switch d := d.(type) {
+		case *ast.FuncDecl:
+			if d.Body == nil {
+				continue
+			}
+			all = append(all, probeSite{d.Name.Pos(), funcName(d), d.Body})
+			sites(d.Body, funcName(d), false, rf, &all)
+		case *ast.GenDecl:
+			sites(d, "glob", false, rf, &all)
 		}
-		p := fset.Position(fd.Name.Pos())
-		lb := fset.Position(fd.Body.Lbrace)
-		if rest := src[lb.Offset+1:]; len(rest) > 0 && rest[0] != '\n' && !bytes.HasPrefix(rest, []byte("\r\n")) {
-			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, funcName(fd)))
-			continue
-		}
-		all = append(all, ins{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, funcName(fd)))})
 	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].body.Lbrace < all[j].body.Lbrace })
 	var out bytes.Buffer
 	last := 0
-	for _, i := range all { // declarations are in source order
-		out.Write(src[last:i.off])
-		out.WriteString(i.text)
-		last = i.off
+	for _, s := range all {
+		p := fset.Position(s.pos)
+		lb := fset.Position(s.body.Lbrace)
+		if rest := src[lb.Offset+1:]; len(rest) > 0 && rest[0] != '\n' && !bytes.HasPrefix(rest, []byte("\r\n")) {
+			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
+			continue
+		}
+		out.Write(src[last : lb.Offset+1])
+		fmt.Fprintf(&out, "rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))
+		last = lb.Offset + 1
 	}
 	out.Write(src[last:])
 	return out.Bytes(), errs
+}
+
+// Unprobed lists the function declarations, function literals and range-over-func loop
+// bodies of a generated fixture whose first statement is not an rt.P probe.
+func Unprobed(src []byte) []string {
+	fset, f, err := parse(src)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	rf, errs := rangeFuncs(fset, f)
+	probed := func(b *ast.BlockStmt) bool {
+		if len(b.List) == 0 {
+			return false
+		}
+		e, ok := b.List[0].(*ast.ExprStmt)
+		if !ok {
+			return false
+		}
+		c, ok := e.X.(*ast.CallExpr)
+		return ok && isRT(c, "P")
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		var b *ast.BlockStmt
+		switch x := n.(type) {
+		case *ast.FuncDecl:
+			b = x.Body
+		case *ast.FuncLit:
+			b = x.Body
+		case *ast.RangeStmt:
+			if rf[x] {
+				b = x.Body
+			}
+		}
+		if b != nil && !probed(b) {
+			p := fset.Position(n.Pos())
+			errs = append(errs, fmt.Sprintf("%s:%d:%d: function without a probe", file, p.Line, p.Column))
+		}
+		return true
+	})
+	return errs
 }
 
 func isRT(c *ast.CallExpr, names ...string) bool {

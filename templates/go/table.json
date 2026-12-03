@@ -57,7 +57,7 @@
   {"kind": "RangeStmt", "variant": "map", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "rangestmt.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "RangeStmt", "variant": "chan", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "rangestmt.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "RangeStmt", "variant": "int", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "rangestmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "RangeStmt", "variant": "func-iterator", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "rangestmt.tmpl", "implicit_calls": ["yield"], "fresh_process": false},
+  {"kind": "RangeStmt", "variant": "func-iterator", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "rangestmt.tmpl", "implicit_calls": ["range-func"], "fresh_process": false},
   {"kind": "ReturnStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "returnstmt.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "SelectStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "SelectorExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
