@@ -25,7 +25,13 @@ import (
 // added here together with the template that needs it (like `constructs` for Go).
 type dartConstruct func(text string, e Edge) bool
 
-var dartConstructs = map[string]dartConstruct{}
+var dartConstructs = map[string]dartConstruct{
+	// std-callback: a function of the fixture that the SDK calls (List.forEach, List.sort's
+	// comparator); the site is the call of the SDK function in the fixture.
+	"std-callback": func(text string, e Edge) bool { return e.Via == "std" && sdkCallRe.MatchString(text) },
+}
+
+var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
 // calleeName is the last word of a callee id "file:line:col T.m": the name written at
 // a call.
@@ -34,11 +40,19 @@ func calleeName(callee string) string {
 	return n[strings.LastIndex(n, ".")+1:]
 }
 
+// exprCallRe is the start of a call of an expression: the site of a call of a closure or a
+// tear-off in a variable or a parameter is the "(" of its arguments (`f(1)`, `f<T>(1)`,
+// `(() {...})()`), and the callee expression may be in front of it.
+var exprCallRe = regexp.MustCompile(`^(?:[\w$]+(?:\s*\.\s*[\w$]+)*\s*)?(?:<[^>()]*>)?\s*\(`)
+
 // explicitCall reports whether text, the source from a site on, is a call of the callee:
-// [qualifier.]name[<type args>](
+// [qualifier.]name[<type args>]( by its name, or a call of an expression that holds a
+// function (a closure or a tear-off in a variable or a parameter, `(expr)(`). The call()
+// method of an object is not that: it stays implicit. An edge with a via never gets here.
 func explicitCall(text, callee string) bool {
-	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(calleeName(callee)) + `\s*(?:<[^>()]*>)?\s*\(`)
-	return re.MatchString(text)
+	name := calleeName(callee)
+	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(name) + `\s*(?:<[^>()]*>)?\s*\(`)
+	return re.MatchString(text) || name != "call" && exprCallRe.MatchString(text)
 }
 
 // ResolveDart classifies the observed edges (§2.3, checked both ways). An edge is

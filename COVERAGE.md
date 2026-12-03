@@ -103,16 +103,16 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
+Grammar rows: 266 (33 template, 206 todo, 27 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
 | AdjacentStrings | - | - | grammar | todo |  |  |  | 0 |
 | Annotation | - | - | grammar | n/a: metadata attached to a declaration; not executed by the program |  |  |  | 0 |
-| AnonymousBlockBody | - | - | grammar | todo |  |  |  | 0 |
-| AnonymousExpressionBody | - | - | grammar | todo |  |  |  | 0 |
+| AnonymousBlockBody | - | - | grammar | n/a: anonymous methods (`e.{...}`, `e.(x) {...}`) are behind the `anonymous-methods` experiment in Dart 3.14, so a fixture of the stable language cannot use them |  |  |  | 0 |
+| AnonymousExpressionBody | - | - | grammar | n/a: anonymous methods (`e.=> ...`, `e.(x) => ...`) are behind the `anonymous-methods` experiment in Dart 3.14, so a fixture of the stable language cannot use them |  |  |  | 0 |
 | AnonymousMethodInvocation | - | - | grammar | todo |  |  |  | 0 |
-| ArgumentList | - | - | grammar | todo |  |  |  | 0 |
+| ArgumentList | - | - | grammar | template | fixtures/dart/argumentlist | 1 | 5 | 0 |
 | AsExpression | - | - | grammar | todo |  |  |  | 0 |
 | AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
 | AssertStatement | - | - | grammar | todo |  |  |  | 0 |
@@ -164,7 +164,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | BlockEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
-| BlockFunctionBody | sync | hand | grammar | todo |  |  |  | 0 |
+| BlockFunctionBody | sync | hand | grammar | template | fixtures/dart/blockfunctionbody--sync | 1 | 4 | 0 |
 | BlockFunctionBody | sync-star | hand | grammar | todo |  |  |  | 0 |
 | BooleanLiteral | - | - | grammar | todo |  |  |  | 0 |
 | BreakStatement | labeled | hand | grammar | template | fixtures/dart/breakstatement--labeled | 1 | 6 | 0 |
@@ -211,7 +211,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | EnumConstantDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | EnumDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | ExportDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| ExpressionFunctionBody | - | - | grammar | todo |  |  |  | 0 |
+| ExpressionFunctionBody | - | - | grammar | template | fixtures/dart/expressionfunctionbody | 1 | 2 | 0 |
 | ExpressionStatement | - | - | grammar | todo |  |  |  | 0 |
 | ExtendsClause | - | - | grammar | todo |  |  |  | 0 |
 | ExtensionDeclaration | - | - | grammar | todo |  |  |  | 0 |
@@ -235,13 +235,13 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | ForStatement | for-empty | hand | grammar | template | fixtures/dart/forstatement--for-empty | 1 | 5 | 0 |
 | ForStatement | for-in | hand | grammar | template | fixtures/dart/forstatement--for-in | 1 | 4 | 0 |
 | ForStatement | for-pattern | hand | grammar | todo |  |  |  | 0 |
-| FormalParameterDefaultClause | - | - | grammar | todo |  |  |  | 0 |
-| FormalParameterList | - | - | grammar | todo |  |  |  | 0 |
-| FunctionDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| FunctionDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
-| FunctionExpression | - | - | grammar | todo |  |  |  | 0 |
-| FunctionExpressionInvocation | - | - | grammar | todo |  |  |  | 0 |
-| FunctionReference | - | - | grammar | todo |  |  |  | 0 |
+| FormalParameterDefaultClause | - | - | grammar | template | fixtures/dart/formalparameterdefaultclause | 1 | 5 | 0 |
+| FormalParameterList | - | - | grammar | template | fixtures/dart/formalparameterlist | 1 | 5 | 0 |
+| FunctionDeclaration | - | - | grammar | template | fixtures/dart/functiondeclaration | 1 | 4 | 0 |
+| FunctionDeclarationStatement | - | - | grammar | template | fixtures/dart/functiondeclarationstatement | 1 | 4 | 0 |
+| FunctionExpression | - | - | grammar | template | fixtures/dart/functionexpression | 1 | 6 | 1 |
+| FunctionExpressionInvocation | - | - | grammar | template | fixtures/dart/functionexpressioninvocation | 1 | 3 | 0 |
+| FunctionReference | - | - | grammar | template | fixtures/dart/functionreference | 1 | 5 | 1 |
 | FunctionTypeAlias | - | - | grammar | todo |  |  |  | 0 |
 | FunctionTypedFormalParameterSuffix | - | - | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
 | GenericFunctionType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
@@ -282,14 +282,14 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | MethodDeclaration | setter | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | call-object | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | cascade | hand | grammar | todo |  |  |  | 0 |
-| MethodInvocation | function | hand | grammar | todo |  |  |  | 0 |
+| MethodInvocation | function | hand | grammar | template | fixtures/dart/methodinvocation--function | 1 | 3 | 0 |
 | MethodInvocation | implicit-call | hand | grammar | todo |  |  |  | 0 |
-| MethodInvocation | method | hand | grammar | todo |  |  |  | 0 |
+| MethodInvocation | method | hand | grammar | template | fixtures/dart/methodinvocation--method | 1 | 4 | 0 |
 | MethodInvocation | null-aware | hand | grammar | todo |  |  |  | 0 |
 | MixinDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | MixinOnClause | - | - | grammar | todo |  |  |  | 0 |
 | NameWithTypeParameters | - | - | grammar | todo |  |  |  | 0 |
-| NamedArgument | - | - | grammar | todo |  |  |  | 0 |
+| NamedArgument | - | - | grammar | template | fixtures/dart/namedargument | 1 | 5 | 0 |
 | NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NativeFunctionBody | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
@@ -330,7 +330,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | RecordTypeAnnotationNamedFields | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationPositionalField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RedirectingConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
-| RegularFormalParameter | - | - | grammar | todo |  |  |  | 0 |
+| RegularFormalParameter | - | - | grammar | template | fixtures/dart/regularformalparameter | 1 | 5 | 0 |
 | RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
 | RestPatternElement | - | - | grammar | todo |  |  |  | 0 |
 | RethrowExpression | - | - | grammar | todo |  |  |  | 0 |

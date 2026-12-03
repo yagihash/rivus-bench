@@ -1,0 +1,4 @@
+{"fixture":"methodinvocation--method","func":"fixture.dart:20:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,2,9]},{"d":[[true]],"end":"return","marks":[1,2,3,2,9]}],"scope":"run"}
+{"fixture":"methodinvocation--method","func":"fixture.dart:13:8 Counter.reset","runs":[{"d":[[true]],"marks":[3]}],"scope":"func"}
+{"fixture":"methodinvocation--method","func":"fixture.dart:20:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"methodinvocation--method","func":"fixture.dart:6:7 Counter.bump","runs":[{"d":[[false],[true]],"marks":[2,2]}],"scope":"func"}

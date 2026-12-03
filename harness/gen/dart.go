@@ -28,6 +28,21 @@ func probe(name string, token ...string) string {
 
 var probeRe = regexp.MustCompile(`^(\s*)@@PROBE (.*)\|(.*)@@$`)
 
+// eprobe is the template function {{eprobe "name" "token"}} for a function whose body is an
+// expression (`=>`), which has no statement position for a probe. It stands in the
+// expression, as the first element of a record: `=> ({{eprobe "f" "f"}}, x + 1).$2`. The
+// generator replaces it by p('fixture.dart:<line>:<col> name'), where line:col is the first
+// whole-word occurrence of the token before it on the same line.
+func eprobe(name string, token ...string) string {
+	t := name[strings.LastIndex(name, ".")+1:]
+	if len(token) > 0 {
+		t = token[0]
+	}
+	return "@@EPROBE " + name + "|" + t + "@@"
+}
+
+var eprobeRe = regexp.MustCompile(`@@EPROBE ([^|@]*)\|([^@]*)@@`)
+
 func isIdent(b byte) bool {
 	return b == '_' || b == '$' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9'
 }
@@ -71,8 +86,8 @@ var (
 
 // FillProbes replaces every probe placeholder line. It fails on a function-like line
 // (named function, method, getter, constructor, closure) ending in "{" that is not followed
-// by a placeholder, and on every function written with "=>": an expression body has no
-// statement position for a probe, so the fixture must use a block body.
+// by a placeholder, and on every function written with "=>" that has no expression probe
+// (eprobe): an expression body has no statement position for a probe.
 func FillProbes(src []byte) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
 	var errs []string
@@ -95,11 +110,28 @@ func FillProbes(src []byte) ([]byte, []string) {
 				}
 			}
 		}
+		if m == nil && strings.Contains(l, "@@EPROBE") {
+			loc := eprobeRe.FindStringSubmatchIndex(l)
+			if loc == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
+				bad(i, "bad expression probe: %q", tl)
+				continue
+			}
+			name, tok := l[loc[2]:loc[3]], l[loc[4]:loc[5]]
+			before := l[:loc[0]]
+			if k := findWord(before, tok); k < 0 || strings.ContainsAny(name, "'\\$\n") || name == "" || tok == "" {
+				bad(i, "%q not found before the expression probe of %q: %q", tok, name, tl)
+			} else if strings.ContainsFunc(before, func(r rune) bool { return r > 127 }) {
+				bad(i, "the line of an expression probe must be ASCII (columns are counted in bytes)")
+			} else {
+				lines[i] = before + fmt.Sprintf("p('%s:%d:%d %s')", dartFile, i+1, k+1, name) + l[loc[1]:]
+			}
+			continue
+		}
 		if m == nil {
 			if strings.Contains(l, "@@PROBE") {
 				bad(i, "a probe must stand alone on its line")
 			} else if !inSwitchExpr && arrowRe.MatchString(cl) {
-				bad(i, "function with an expression body (=>) cannot carry a probe, write a block body: %q", tl)
+				bad(i, "function with an expression body (=>) without an expression probe ({{eprobe}}): %q", tl)
 			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
 				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
 			}

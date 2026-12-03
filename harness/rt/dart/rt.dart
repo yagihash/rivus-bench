@@ -121,9 +121,11 @@ String normalize(String name) {
 /// frame above it, with via "std" and via_entry the frame just below that
 /// (the function the fixture called). With no fixture frame at all (the driver
 /// calls the entry) the call is recorded with file "" and line/col 0.
-void p(String callee) {
+/// It returns 0, so that a function with an expression body can call it inside a record,
+/// `=> (p('...'), x + 1).$2`.
+int p(String callee) {
   final run = _current('p($callee)');
-  if (run == null) return;
+  if (run == null) return 0;
   final fr = _parse(StackTrace.current.toString());
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
   if (fr.length > 2 && fr[2].inFixture) {
@@ -143,6 +145,7 @@ void p(String callee) {
     }
   }
   if (run.callSet.add(jsonEncode(c))) run.calls.add(c);
+  return 0;
 }
 
 /// One execution: marks, calls, end and the sequence really answered. A record

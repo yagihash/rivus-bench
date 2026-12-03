@@ -27,5 +27,12 @@
       {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
       {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "FunctionDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["int pass(int v) {", "  @@PROBE pass|pass@@", "  return v;", "}", "final a = {A};", "final u = {U};", "final r = pass(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "fn-arg-return", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
   }
 ]
