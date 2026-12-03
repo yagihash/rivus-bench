@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-72 rows: 11 template, 50 todo, 11 n/a. Grammar rows: 72, trap rows: 0.
+72 rows: 13 template, 48 todo, 11 n/a. Grammar rows: 72, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -64,8 +64,8 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | ParenExpr | - | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | array | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | array-pointer | hand | grammar | todo |  |  |  | 0 |
-| RangeStmt | chan | hand | grammar | todo |  |  |  | 0 |
-| RangeStmt | func-iterator | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | chan | hand | grammar | template | fixtures/go/rangestmt--chan | 2 | 7 | 0 |
+| RangeStmt | func-iterator | hand | grammar | template | fixtures/go/rangestmt--func-iterator | 1 | 10 | 1 |
 | RangeStmt | int | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | map | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | slice | hand | grammar | todo |  |  |  | 0 |

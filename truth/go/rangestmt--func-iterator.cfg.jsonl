@@ -1,0 +1,1 @@
+{"fixture":"rangestmt--func-iterator","func":"fixture.go:5:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,20,21,11,3,22,9]},{"d":[[false,true]],"end":"return","marks":[1,20,21,11,4,23,21,12,3,22,9]},{"d":[[false,false]],"end":"return","marks":[1,20,21,11,4,23,21,12,4,23,24,9]}]}
