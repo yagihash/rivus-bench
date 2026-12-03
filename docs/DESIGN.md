@@ -90,11 +90,12 @@ Language-specific runtime files (`harness/rt/<lang>`, generated once from a temp
 explore(prefix = []):
     run fixture() with d() answering prefix[i] for i < len(prefix), and false afterwards
     record the marks, the calls and the number of d() calls n actually made
+    answered = prefix padded with false up to length n    # what the run really answered
     for i in len(prefix) .. n-1:           # decisions answered by default
-        explore(prefix[:i] + [true])
+        explore(answered[:i] + [true])
 ```
 
-This is a depth-first walk of the decision tree; every leaf is one run. The default answer is `false`, so the walk always terminates if every loop is bounded. The depth bound is set in the template, not in the runtime: a loop template reads `for n := 0; n < 2 && d(); n++`, so each loop iterates at most twice (the bound `K=2` is a constant in the table). The limit for one fixture is **6 `d()` calls** per run; the generator checks it statically on the template and the driver also aborts with an error above 8. The exploring in-process approach avoids a process start for each of up to 2^6 sequences (a Dart VM start is ~0.3 s; 64 × 300 fixtures would be ~100 minutes).
+(Example: `prefix = []`, `n = 3` gives `answered = [F,F,F]` and the children `[T]`, `[F,T]`, `[F,F,T]`.) This is a depth-first walk of the decision tree; every leaf is one run. The default answer is `false`, so the walk always terminates if every loop is bounded. The depth bound is set in the template, not in the runtime: a loop template reads `for n := 0; n < 2 && d(); n++`, so each loop iterates at most twice (the bound `K=2` is a constant in the table). The limit for one fixture is **6 `d()` calls** per run; the generator checks it statically on the template and the driver also aborts with an error above 8. The exploring in-process approach avoids a process start for each of up to 2^6 sequences (a Dart VM start is ~0.3 s; 64 × 300 fixtures would be ~100 minutes).
 
 **Isolation.** Between runs the driver clears the marks and the call log. Fixtures that depend on process-level state (Go `init` order, package-level initialization, Dart `late` top-level / static initializers, Rust `static` lazy state) set `fresh_process: true` in the table and the driver is started per sequence for them (given as `--seq 1,0,1` instead of the in-process walk). The number of such fixtures is small; the cost is bounded.
 
@@ -117,6 +118,8 @@ The requirement is: call site position → called function, **including implicit
 - **Go**: `runtime.Caller(2)` inside `rt.P` gives the caller file and **line** (Go does not report columns). The generator puts at most one call per source line in the fixtures, so the line is enough; the truth stores the line and a `col` of 0 and the harness then re-derives the column from the AST (using the `go/ast` position of the one call or the implicit-call construct on that line). `defer`red calls and method values called by the runtime report the line of the function exit/closing brace (Go sets that for deferred calls on return), and range-over-func yield calls report the loop line. These are recorded as the runtime reports them and tagged `implicit` (the harness checks that no call expression on the reported line names the callee).
 - **Dart**: `StackTrace.current` parsed with a regular expression: Dart stack frames contain `file:line:col`, both for explicit and implicit calls (`late` initializer, getter, `toString()` in interpolation, `call()`, `async` resumption points). The probe in an `async` function reports the resumption frame; the truth contains the entry call only.
 - **Rust**: `std::backtrace::Backtrace::force_capture()` (stable) with debug info. Frames give symbol and `file:line:col` in debug builds. Frames for `drop_in_place`, `core::ops::deref::Deref::deref` etc. show the implicit call; the harness takes the first frame that belongs to the fixture crate as the call site (so `Drop::drop` called from compiler glue is attributed to the fixture line that ends the scope; closures called by `Iterator::map` inside std are attributed to the std frame and tagged `via: "std"`, with the last fixture frame as the `site`). `#[track_caller]` is *not* used: it does not apply to the implicit calls.
+
+**Calls made from inside the standard library (all three languages).** The probe does not take the immediate caller when that frame is outside the fixture (`fmt` calling `String()`, `sort` calling `Less`, `errors` calling `Is`/`Unwrap`, `slices.SortFunc` calling a closure; Dart `List.sort` comparators, `Iterable.map`, `Future.then` callbacks run from `dart:core`/`dart:async`; Rust as above). It walks up the stack to the **first frame whose file is the fixture file** and uses that as the `site`, and the record gets `via: "std"`. Go uses `runtime.Callers` + `runtime.CallersFrames` for this (not `runtime.Caller(2)`), Dart parses all frames of `StackTrace.current`. If the immediate caller is already in the fixture, `via` is absent. Positions in the truth are therefore always fixture positions, never GOROOT/SDK paths.
 
 **Classifying implicit.** A call is `implicit: true` when the call-site position holds no call expression for that callee: the harness checks with the language's parser (Go: `go/ast`; Dart and Rust: the position must not be the start of a call/method-call node — the harness gets this from the row's template metadata, which says which construct produces the implicit call, rather than parsing again). For the first goal the classification comes from the **template row**: each row lists `implicit_calls: [...]` that the template is built to trigger, and the harness **fails** if the run does not observe each of them (this is the "truth is taken by running" check: it is a test of the template, not a written truth).
 
@@ -161,9 +164,10 @@ truth/<lang>/_meta.json
 
 ```json
 {"callee":"fixture.go:20:6 g","implicit":true,"kind":"defer","site":"fixture.go:14:2"}
+{"callee":"fixture.go:30:6 T.String","implicit":true,"kind":"tostring","site":"fixture.go:41:2","via":"std"}
 ```
 
-`kind` is the template's tag for an implicit call (`defer`, `drop`, `deref`, `tostring`, `getter`, `late-init`, `from-conv`, `yield`, …), absent for explicit calls. Positions are `file:line:col` relative to the fixture file; col is `0` where the language cannot give it (Go).
+`kind` is the template's tag for an implicit call (`defer`, `drop`, `deref`, `tostring`, `getter`, `late-init`, `from-conv`, `yield`, …), absent for explicit calls. `via` is `"std"` when the immediate caller is in the standard library and `site` is the nearest fixture frame (§2.3), absent otherwise. Positions are `file:line:col` relative to the fixture file; col is `0` where the language cannot give it (Go).
 
 **`*.flow.jsonl`** — value flow, generated from the meaning table (§4): one line per `(source, sink)` pair of the fixture:
 
