@@ -1,0 +1,23 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+// The deferred call note(x) takes x when the defer statement runs (1); the closure reads
+// x when the function exits (2 or 3).
+func fixture() {rt.P("fixture.go:7:6 fixture")
+	rt.T(1)
+	x := 1
+	defer note(x)
+	defer func() {rt.P("fixture.go:11:8 fixture.func1")
+		rt.T(10 + x)
+	}()
+	x = 2
+	if rt.D() {
+		x = 3
+	}
+	rt.T(2)
+}
+
+func note(n int) {rt.P("fixture.go:21:6 note")
+	rt.T(10 + n)
+}

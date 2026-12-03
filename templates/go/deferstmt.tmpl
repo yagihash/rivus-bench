@@ -48,4 +48,93 @@ func fixture() {
 func note(n int) {
 	rt.T(10 + n)
 }
+{{- else if eq .Variant "args"}}
+
+// The deferred call note(x) takes x when the defer statement runs (1); the closure reads
+// x when the function exits (2 or 3).
+func fixture() {
+	rt.T(1)
+	x := 1
+	defer note(x)
+	defer func() {
+		rt.T(10 + x)
+	}()
+	x = 2
+	if rt.D() {
+		x = 3
+	}
+	rt.T(2)
+}
+
+func note(n int) {
+	rt.T(10 + n)
+}
+{{- else if eq .Variant "named-result"}}
+
+// return 3 sets n to 3, then the deferred closure doubles it: the caller sees 6, or 8
+// after the return 4 path. The mark 10+r shows the value the caller got.
+func fixture() {
+	r := result()
+	rt.T(10 + r)
+}
+
+func result() (n int) {
+	rt.T(1)
+	defer func() {
+		n *= 2
+		rt.T(5)
+	}()
+	n = 1
+	if rt.D() {
+		rt.T(2)
+		return 3
+	}
+	rt.T(3)
+	return 4
+}
+{{- else if eq .Variant "loop"}}
+
+// One call is deferred per iteration with that iteration's i; they run in reverse order
+// at the function exit, after rt.T(9).
+func fixture() {
+	rt.T(1)
+	for i := 0; i < 3; i++ {
+		rt.T(2)
+		defer note(i)
+		if rt.D() {
+			break
+		}
+	}
+	rt.T(9)
+}
+
+func note(n int) {
+	rt.T(10 + n)
+}
+{{- else if eq .Variant "recover-indirect"}}
+
+// The recover in tryRecover is not called directly by a deferred function, so it returns
+// nil and the panic goes on; only the first deferred function (run last) recovers.
+func fixture() {
+	rt.T(1)
+	defer func() {
+		if recover() != nil {
+			rt.T(7)
+		}
+	}()
+	defer func() {
+		rt.T(5)
+		if tryRecover() != nil {
+			rt.T(6)
+		}
+	}()
+	if rt.D() {
+		panic("boom")
+	}
+	rt.T(2)
+}
+
+func tryRecover() any {
+	return recover()
+}
 {{- end}}
