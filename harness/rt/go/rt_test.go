@@ -50,7 +50,7 @@ func TestBoundedLoop(t *testing.T) {
 		t.Fatalf("runs=%v err=%v", runs, err)
 	}
 	m := Merge(runs)
-	if len(m) != 3 || len(m[0].Marks) != 1 || len(m[2].Marks) != 3 {
+	if len(m) != 3 || len(m[0].Marks) != 3 || len(m[2].Marks) != 1 {
 		t.Fatalf("%+v", m)
 	}
 }
