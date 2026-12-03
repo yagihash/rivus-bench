@@ -264,3 +264,23 @@ func Generate(root, lang string) []string {
 	sort.Strings(errs)
 	return errs
 }
+
+// Count returns the static number of rt.D() call sites and rt.T marks of a fixture
+// (each site once, loops not multiplied; COVERAGE.md shows them).
+func Count(src []byte) (d, t int, err error) {
+	_, f, err := parse(src)
+	if err != nil {
+		return 0, 0, err
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		if c, ok := n.(*ast.CallExpr); ok {
+			if isRT(c, "D") {
+				d++
+			} else if isRT(c, "T") {
+				t++
+			}
+		}
+		return true
+	})
+	return d, t, nil
+}

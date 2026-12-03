@@ -1,0 +1,7 @@
+[
+  {"kind": "IfStmt", "variant": "if", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstmt.tmpl", "implicit_calls": ["a|b"], "fresh_process": false},
+  {"kind": "BadExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a parser placeholder | not a program", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStmt", "variant": "else", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "fmt String", "variant": "-", "split": "hand", "source": "trap", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]
