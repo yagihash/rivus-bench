@@ -1,0 +1,42 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "infinite"}}
+	for n := 0; ; n++ {
+		rt.T(2)
+		if n >= 2 || rt.D() {
+			rt.T(3)
+			break
+		}
+		rt.T(4)
+	}
+{{- else if eq .Variant "cond"}}
+	n := 0
+	for n < 2 && rt.D() {
+		rt.T(2)
+		n++
+	}
+{{- else if eq .Variant "three-clause"}}
+	for n := 0; n < 2 && rt.D(); n++ {
+		rt.T(2)
+	}
+{{- else if eq .Variant "nolabel"}}
+	for n := 0; n < 2 && rt.D(); n++ {
+		rt.T(2)
+		if rt.D() {
+			rt.T(3)
+			continue
+		}
+		rt.T(4)
+		if rt.D() {
+			rt.T(5)
+			break
+		}
+		rt.T(6)
+	}
+{{- end}}
+	rt.T(9)
+}

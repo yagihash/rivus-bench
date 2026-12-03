@@ -1,0 +1,1 @@
+{"fixture":"returnstmt","func":"fixture.go:5:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,101,2,9]},{"d":[[false,true]],"end":"return","marks":[1,102,9]},{"d":[[false,false,true]],"end":"return","marks":[1,103,9]},{"d":[[false,false,false]],"end":"return","marks":[1,104,2,9]}]}
