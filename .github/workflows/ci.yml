@@ -101,11 +101,54 @@ jobs:
       - name: Check that grammar/dart is up to date
         run: git diff --exit-code grammar/dart/
 
+  # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      # `git add -N` makes files that were generated but never committed show in `git diff`.
+      # check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
+      - name: Check the grammar
+        run: |
+          go run ./grammar/go > grammar/go/kinds.txt
+          git add -N grammar/go/
+          git diff --exit-code grammar/go/
+          go run ./harness/cmd/harness check-grammar -lang go
+
+      - name: Check the fixtures
+        run: |
+          go run ./harness/cmd/harness generate -lang go
+          git add -N fixtures/ COVERAGE.md
+          git diff --exit-code fixtures/ COVERAGE.md
+
+      - name: Check the truth
+        run: |
+          go run ./harness/cmd/harness take-truth -lang go -twice
+          git add -N truth/
+          git diff --exit-code truth/
+
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, dart]
+    needs: [changes, check-actions-security, dart, go]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
