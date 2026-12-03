@@ -56,8 +56,11 @@ const DartSDK = "^3.14.0"
 const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dart fixtures of rivus-bench. They use only the SDK.\npublish_to: none\n\nenvironment:\n  sdk: " + DartSDK + "\n"
 
 var (
-	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:else\s+)?(?:if|for|while|switch|catch|on|else|do|try|finally)\b`)
-	declRe = regexp.MustCompile(`^(?:[\w<>?,.\[\] ]+\s+)?(?:[\w.$]+\s*\([^()]*\)\s*(?:async\*?|sync\*)?|get\s+[\w$]+)\s*\{$`)
+	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:[A-Za-z_]\w*\s*:\s*)?(?:else\s+)?(?:if|for|await\s+for|while|switch|catch|on|else|do|try|finally)\b`)
+	// switchRe matches a line that opens the body of a switch, as a statement or an expression
+	// (`final v = switch (o) {`, `return switch (o) {`).
+	switchRe = regexp.MustCompile(`\bswitch\s*\(.*\)\s*\{$`)
+	declRe   = regexp.MustCompile(`^(?:[\w<>?,.\[\] ]+\s+)?(?:[\w.$]+\s*\([^()]*\)\s*(?:async\*?|sync\*)?|get\s+[\w$]+)\s*\{$`)
 	// fnRe matches the end of a function-like body opener that declRe does not: a closure
 	// `(a, b) {`, `x.sort((a, b) {`, `(a) async {`, a constructor `A() : x = 1 {` or the last
 	// line of a parameter list `) {`.
@@ -76,16 +79,28 @@ func FillProbes(src []byte) ([]byte, []string) {
 	bad := func(i int, f string, a ...any) {
 		errs = append(errs, fmt.Sprintf("%s:%d: %s", dartFile, i+1, fmt.Sprintf(f, a...)))
 	}
+	var exprSwitch []bool // one entry per open brace: is it the body of a switch expression?
 	for i, l := range lines {
 		tl := strings.TrimSpace(l)
 		m := probeRe.FindStringSubmatch(l)
+		cl := strings.TrimSpace(code(l))
+		inSwitchExpr := len(exprSwitch) > 0 && exprSwitch[len(exprSwitch)-1] // its arms `pattern => value` are not functions
+		for k := 0; k < len(cl); k++ {
+			switch cl[k] {
+			case '{':
+				exprSwitch = append(exprSwitch, switchRe.MatchString(cl) && k == strings.LastIndex(cl, "{") && !strings.HasPrefix(strings.TrimLeft(cl, "} "), "switch"))
+			case '}':
+				if len(exprSwitch) > 0 {
+					exprSwitch = exprSwitch[:len(exprSwitch)-1]
+				}
+			}
+		}
 		if m == nil {
-			cl := strings.TrimSpace(code(l))
 			if strings.Contains(l, "@@PROBE") {
 				bad(i, "a probe must stand alone on its line")
-			} else if arrowRe.MatchString(cl) {
+			} else if !inSwitchExpr && arrowRe.MatchString(cl) {
 				bad(i, "function with an expression body (=>) cannot carry a probe, write a block body: %q", tl)
-			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
+			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
 				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
 			}
 			continue
@@ -131,7 +146,8 @@ var (
 func code(l string) string { return lineCmtRe.ReplaceAllString(strRe.ReplaceAllString(l, "''"), "") }
 
 var (
-	loopRe    = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?(?:for|while|do)\b`)
+	loopRe    = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?(?:await\s+for|for|while|do)\b`)
+	doRe      = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?do\b`)
 	doWhileRe = regexp.MustCompile(`^while\b.*;$`)
 )
 
@@ -151,15 +167,16 @@ func braceMult(loops int) int {
 func CheckDart(src []byte) []string {
 	var errs []string
 	d := 0
-	var stack []bool // one entry per open brace: is it the body of a loop (a do-block included)?
+	var stack []byte // one entry per open brace: 'd' a do body, 'l' another loop body, 0 any other block
 	loops := 0
 	var wasDo bool
 	pop := func() {
 		if len(stack) == 0 {
 			return
 		}
-		wasDo = stack[len(stack)-1]
-		if wasDo {
+		k := stack[len(stack)-1]
+		wasDo = k == 'd'
+		if k != 0 {
 			loops--
 		}
 		stack = stack[:len(stack)-1]
@@ -186,11 +203,15 @@ func CheckDart(src []byte) []string {
 		for k := 0; k < len(rest); k++ {
 			switch rest[k] {
 			case '{':
-				isLoop := loop && !tail && k == lastOpen && strings.HasSuffix(rest, "{")
-				if isLoop {
+				var kind byte
+				if loop && !tail && k == lastOpen && strings.HasSuffix(rest, "{") {
+					kind = 'l'
+					if doRe.MatchString(rest) {
+						kind = 'd'
+					}
 					loops++
 				}
-				stack = append(stack, isLoop)
+				stack = append(stack, kind)
 			case '}':
 				pop()
 			}

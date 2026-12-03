@@ -51,6 +51,21 @@ func TestFillProbesErrors(t *testing.T) {
 	if _, errs := FillProbes([]byte(cl)); len(errs) != 0 {
 		t.Errorf("%v", errs)
 	}
+	// Not functions: switch-expression arms, switch expressions, labeled and await-for loops.
+	for name, src := range map[string]string{
+		"object pattern":  "String f(Object o) {\n" + probe("f") + "\n  return switch (o) {\n    Foo() => 'a',\n    (1, 2) => 'b',\n    _ => 'c'\n  };\n}\n",
+		"assigned switch": "void f(Object o) {\n" + probe("f") + "\n  final v = switch (o) {\n    1 => 2,\n    _ => 3\n  };\n}\n",
+		"labeled loop":    "void f() {\n" + probe("f") + "\n  outer: for (;;) {\n    break outer;\n  }\n}\n",
+		"await for":       "Future<void> f(Stream<int> s) async {\n" + probe("f") + "\n  await for (final x in s) {\n    t(x);\n  }\n}\n",
+	} {
+		if _, errs := FillProbes([]byte(src)); len(errs) != 0 {
+			t.Errorf("%s: %v", name, errs)
+		}
+	}
+	// ... but an arrow after a switch expression is still a function.
+	if _, errs := FillProbes([]byte("int f(Object o) {\n" + probe("f") + "\n  final v = switch (o) {\n    _ => 1\n  };\n  return v;\n}\nint g() => 1;\n")); len(errs) != 1 {
+		t.Errorf("%v", errs)
+	}
 	ok := "void f() {\n" + probe("f") + "\n  if (d()) {\n  } else if (d()) {\n  }\n}\n"
 	if _, errs := FillProbes([]byte(ok)); len(errs) != 0 {
 		t.Errorf("%v", errs)
@@ -86,6 +101,10 @@ func TestCheckDartLoops(t *testing.T) {
 	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  } else {\n    if (d()) {}\n  }\n  if (d()) {}\n}\n", "")
 	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  }\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\n", "")
 	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  }\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "d() calls per run")
+	has("await for (final x in s) {\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n}\n", "")
+	has("await for (final x in s) {\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n}\n", "8 d()")
+	// `} while (d());` after a for body is not a do-while tail
+	has("for (;;) {\n  t(1);\n}\nwhile (d());\n", "loop body must be a block")
 	// the loop header and a do-while condition run once per iteration
 	has("for (var i = 0; d(); i++) {\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "d() calls per run")
 	has("do {\n  t(1);\n} while (d());\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "")
