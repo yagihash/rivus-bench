@@ -49,7 +49,10 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //     callee and the fixture frame (runtime.deferreturn, runtime.gopanic, ...)
 //     are the runtime driving the call, not a std function the fixture called:
 //     if there is nothing else in between, the call is direct (no Via) and the
-//     site is the line the runtime reports.
+//     site is the line the runtime reports. If the frame right above the callee
+//     is such a runtime frame, the runtime made the call, so there is no Via
+//     even when std frames lie above it (a deferred call run because a std
+//     function panicked: the site is the fixture line that called that function).
 //   - No fixture frame at all (the driver calls the fixture's entry function,
 //     or a goroutine starts): the call is recorded with File "" and Line 0.
 func P(callee string) {
@@ -59,15 +62,21 @@ func P(callee string) {
 	frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
 	prev := ""       // the function of the frame just below the current one
+	first := true    // the frame right above the callee
+	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
 	for {
 		f, more := frames.Next()
 		if path.Base(f.File) == fixtureFile {
 			c.File, c.Line = fixtureFile, f.Line
-			if between {
+			if between && !driven {
 				c.Via, c.ViaEntry = "std", normalize(prev)
 			}
 			break
+		}
+		if first {
+			driven = strings.HasPrefix(f.Function, "runtime.")
+			first = false
 		}
 		if !strings.HasPrefix(f.Function, "runtime.") {
 			between = true

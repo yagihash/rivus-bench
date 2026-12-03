@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"reflect"
+	"regexp"
 	"runtime"
 	"slices"
 	"sort"
@@ -172,5 +173,22 @@ func TestExploreCalls(t *testing.T) {
 	})
 	if err != nil || len(runs) != 2 || len(runs[0].Calls) != 0 || len(runs[1].Calls) != 1 {
 		t.Fatalf("%+v %v", runs, err)
+	}
+}
+
+func recovers() { rt.P(callee("recovers")); recover() }
+
+// A deferred call run because a std function panicked is made by the runtime:
+// no via, the site is the line that called the std function.
+func TestDeferAfterStdPanic(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		defer recovers()
+		ln = here() + 1
+		regexp.MustCompile("(")
+	})
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("recovers")}}
+	if !reflect.DeepEqual(r.Calls, want) {
+		t.Fatalf("%+v", r.Calls)
 	}
 }
