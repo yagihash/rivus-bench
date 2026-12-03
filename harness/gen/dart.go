@@ -236,15 +236,30 @@ func CheckDart(src []byte) []string {
 	return errs
 }
 
-func buildDart(src []byte) (map[string][]byte, []string) {
+func buildDart(src []byte, variants []string) (map[string][]byte, []string) {
 	problems := CheckDart(src)
-	probed, perrs := FillProbes(src)
+	full := string(src)
+	for _, v := range variants {
+		// each variant is checked alone: the d() limit of §2.1 counts one run, and a run reaches one variant
+		name := v[len("void "):strings.Index(v, "(")]
+		for _, p := range CheckDart([]byte(v)) {
+			problems = append(problems, name+": "+p)
+		}
+		if d, _, _ := CountDart([]byte(v)); d > MaxDVariant {
+			problems = append(problems, fmt.Sprintf("%s: %d d() sites (limit %d per variant)", name, d, MaxDVariant))
+		}
+	}
+	if len(variants) > 0 {
+		full += "\n" + FlowMarker + "\n\n" + strings.Join(variants, "\n")
+	}
+	probed, perrs := FillProbes([]byte(full))
 	return map[string][]byte{dartFile: probed, "main.dart": driverDart}, append(problems, perrs...)
 }
 
 // CountDart returns the static number of d() sites and t() marks of a Dart fixture.
 func CountDart(src []byte) (d, t int, err error) {
-	for _, l := range strings.Split(string(src), "\n") {
+	text, _, _ := strings.Cut(string(src), FlowMarker) // the variants are not part of the row's run
+	for _, l := range strings.Split(text, "\n") {
 		l = code(l)
 		d += len(dRe.FindAllString(l, -1))
 		t += len(tRe.FindAllString(l, -1))
