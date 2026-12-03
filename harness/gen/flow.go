@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/table"
@@ -13,13 +14,13 @@ const FlowMarker = "// --- value-flow variants (templates/<lang>/meaning.json) -
 const MaxDVariant = 3
 
 // variant renders one function of a meaning entry: source() at slot from ("" for none),
-// sink at SINK, 0 in the other slots. The probe line is filled in by FillProbes.
+// sink at SINK, in the other slots the constant 10*(i+1) of the slot's position i in Slots. The probe line is filled in by FillProbes.
 func variant(m table.Meaning, name, from string) string {
 	var b strings.Builder
 	b.WriteString("void " + name + "() {\n  @@PROBE " + name + "|" + name + "@@\n")
 	for _, l := range m.Body {
-		for _, s := range m.Slots {
-			v := "0"
+		for i, s := range m.Slots {
+			v := strconv.Itoa(10 * (i + 1)) // its own constant, so that a branch changes what the sink sees
 			if s == from {
 				v = "source()"
 			} else if s == "SINK" {

@@ -235,8 +235,10 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
   }
 }
 
-/// The source of the value-flow variants (§4): a value the table follows to sink.
-int source() => 1;
+/// The source of the value-flow variants (§4): a value the table follows to sink. It is
+/// negative, unlike the constants of the other slots (10, 20, ...), so that a condition
+/// `c >= 0` is true for a constant and false for the source.
+int source() => -1;
 
 /// The sink of the value-flow variants.
 void sink(int v) {}
