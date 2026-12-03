@@ -7,12 +7,12 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-5 rows: 1 template, 3 todo, 1 n/a. Grammar rows: 4, trap rows: 1.
+Grammar rows: 4 (1 template, 2 todo, 1 n/a). Trap rows: 1.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
-| BadExpr | - | hand | grammar | n/a: a parser placeholder \| not a program |  |  |  | 0 |
-| BasicLit | - | hand | grammar | todo |  |  |  | 0 |
+| BadExpr | - | - | grammar | n/a: a parser placeholder \| not a program |  |  |  | 0 |
+| BasicLit | - | - | grammar | todo |  |  |  | 0 |
 | IfStmt | else | hand | grammar | todo |  |  |  | 0 |
 | IfStmt | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 2 | 1 |
-| fmt String | - | hand | trap | todo |  |  |  | 0 |
+| fmt String | - | - | trap | todo |  |  |  | 0 |
