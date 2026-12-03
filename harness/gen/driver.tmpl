@@ -2,13 +2,13 @@
 //
 // The driver of one fixture. It writes one JSON document and a newline to stdout:
 //
-//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"end":"return"|"panic","marks":[1,2]}]}
+//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic","marks":[1,2]}]}
 //
 // "explore" (the default) walks every decision sequence in one process (rt.Explore);
 // the runs come in walk order, the all-false run first. "seq" (-seq 1,0,1, for
 // fresh_process rows) is one run of that sequence (rt.RunSeq). "answered" is the
-// sequence the run really answered. The calls of the runs are not in the output yet:
-// the call probe rt.P is not merged (see harness/rt/go/probe_stub.go).
+// sequence the run really answered; "calls" are the (site line, callee) edges the probe
+// rt.P saw, with "file" "" and "line" 0 for the call from the driver itself.
 // On an error nothing is written to stdout; the message goes to stderr, exit status 1.
 package main
 
@@ -21,8 +21,17 @@ import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 )
 
+type jsonCall struct {
+	Callee   string `json:"callee"`
+	File     string `json:"file"`
+	Line     int    `json:"line"`
+	Via      string `json:"via,omitempty"`
+	ViaEntry string `json:"via_entry,omitempty"`
+}
+
 type jsonRun struct {
-	Answered []bool `json:"answered"`
+	Answered []bool     `json:"answered"`
+	Calls    []jsonCall `json:"calls"`
 	End      string `json:"end"`
 	Marks    []int  `json:"marks"`
 }
@@ -54,7 +63,11 @@ func main() {
 		Runs []jsonRun `json:"runs"`
 	}{mode, []jsonRun{}}
 	for _, r := range runs {
-		out.Runs = append(out.Runs, jsonRun{r.Answered, r.End, r.Marks})
+		cs := []jsonCall{}
+		for _, c := range r.Calls {
+			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.ViaEntry})
+		}
+		out.Runs = append(out.Runs, jsonRun{r.Answered, cs, r.End, r.Marks})
 	}
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))

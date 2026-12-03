@@ -1,0 +1,156 @@
+package truth
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+const src = `package main
+
+import "fmt"
+
+type T struct{}
+
+func (T) String() string {
+	return "t"
+}
+
+func f() {
+	g()
+	fmt.Println(T{})
+	for range it {
+	}
+	g(); g()
+}
+`
+
+func TestCanon(t *testing.T) {
+	type s struct {
+		Z int            `json:"z"`
+		A string         `json:"a"`
+		M map[string]any `json:"m"`
+	}
+	b, err := Canon(s{1, "<&>", map[string]any{"y": []int{1}, "b": nil}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"a":"<&>","m":{"b":null,"y":[1]},"z":1}` + "\n"; string(b) != want {
+		t.Errorf("got %q want %q", b, want)
+	}
+}
+
+func TestResolveExplicitColumn(t *testing.T) {
+	got, err := Resolve([]byte(src), nil, []Edge{{Line: 12, Callee: "x g"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Col != 2 || got[0].Implicit {
+		t.Errorf("got %+v", got[0])
+	}
+}
+
+func TestResolveImplicit(t *testing.T) {
+	edge := Edge{Line: 13, Callee: "x T.String", Via: "std", ViaEntry: "fmt.Println"}
+	got, err := Resolve([]byte(src), []string{"tostring"}, []Edge{edge})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := got[0]; r.Col != 2 || !r.Implicit || r.Kind != "tostring" {
+		t.Errorf("got %+v", r)
+	}
+	// the construct must be on the line: the range statement of line 14
+	got, err = Resolve([]byte(src), []string{"yield"}, []Edge{{Line: 14, Callee: "x y"}})
+	if err != nil || got[0].Col != 2 || got[0].Kind != "yield" {
+		t.Errorf("got %+v, %v", got, err)
+	}
+}
+
+func TestResolveFailures(t *testing.T) {
+	for name, c := range map[string]struct {
+		kinds []string
+		edges []Edge
+		want  string
+	}{
+		"observed implicit call not listed":       {nil, []Edge{{Line: 13, Callee: "x T.String", Via: "std"}}, "no construct"},
+		"observed call without a call expression": {nil, []Edge{{Line: 15, Callee: "x y"}}, "no construct"},
+		"listed implicit call not observed":       {[]string{"tostring"}, []Edge{{Line: 12, Callee: "x g"}}, "listed but not observed"},
+		"unknown kind":                            {[]string{"nope"}, nil, "unknown kind"},
+		"several candidates":                      {nil, []Edge{{Line: 16, Callee: "x g"}}, "2 candidate"},
+	} {
+		_, err := Resolve([]byte(src), c.kinds, c.edges)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want %q", name, err, c.want)
+		}
+	}
+}
+
+func TestWalk(t *testing.T) {
+	// two decisions: the second is asked only when the first is false
+	run := func(p []bool) (rt.Run, error) {
+		n := 1
+		if len(p) == 0 || !p[0] {
+			n = 2
+		}
+		a := make([]bool, n)
+		copy(a, p)
+		return rt.Run{Answered: a}, nil
+	}
+	runs, err := Walk(run)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, r := range runs {
+		got = append(got, rt.FormatSeq(r.Answered))
+	}
+	if g := strings.Join(got, ";"); g != "0,0;1;0,1" {
+		t.Errorf("got %s", g)
+	}
+}
+
+func TestFixtureLines(t *testing.T) {
+	runs := []rt.Run{
+		{Marks: []int{1}, End: "return", Answered: []bool{false}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
+		{Marks: []int{1}, End: "return", Answered: []bool{true}, Calls: []rt.Call{{Callee: "fixture.go:5:6 fixture"}, {File: "fixture.go", Line: 12, Callee: "fixture.go:9:6 g"}}},
+	}
+	cfg, calls, err := Fixture("k--v", src, rowOf(), runs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"fixture":"k--v","func":"fixture.go:5:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1]}]}` + "\n"; string(cfg) != want {
+		t.Errorf("cfg %s", cfg)
+	}
+	if want := `{"callee":"fixture.go:9:6 g","fixture":"k--v","implicit":false,"site":"fixture.go:12:2"}` + "\n"; string(calls) != want {
+		t.Errorf("calls %s", calls)
+	}
+}
+
+// TestTakeTwiceMatchesCommitted takes the truth twice (Same) and compares it with the
+// committed truth/go. It builds the fixtures, so it needs the go tool.
+func TestTakeTwiceMatchesCommitted(t *testing.T) {
+	root := filepath.Join("..", "..")
+	a, err := Take(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Take(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Same(a, b); err != nil {
+		t.Fatal(err)
+	}
+	for n, want := range a {
+		got, err := os.ReadFile(filepath.Join(root, "truth", "go", n))
+		if err != nil || string(got) != string(want) {
+			t.Errorf("%s: committed truth differs (err %v)", n, err)
+		}
+	}
+}
+
+func rowOf() table.Row { return table.Row{} }
