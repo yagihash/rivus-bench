@@ -105,6 +105,7 @@ var DartLang = Lang{
 	Build:   dartBuild,
 	Run:     dartRun,
 	Resolve: ResolveDart,
+	Spans:   DartProjections,
 	Meta:    dartMeta,
 }
 
@@ -175,4 +176,60 @@ func dartRun(dill, mode string, fresh bool) ([]rt.Run, error) {
 		}
 		return rs[0], nil
 	})
+}
+
+var dartProbeRe = regexp.MustCompile(`^\s*p\('([^']*)'\);`)
+
+// dartFuncSpans lists the functions of a Dart fixture: a block whose first line is the
+// probe p('<id>') is a function body (declaration, closure, §2.3). Strings and comments
+// are stripped as the generator does (gen.Code), and the braces are matched from the
+// probe's line: the block is the innermost one open there.
+func dartFuncSpans(src []byte) ([]funcSpan, error) {
+	type open struct {
+		line int
+		id   string
+	}
+	var stack []open
+	var out []funcSpan
+	prev := "" // the previous line with code: it opens the block of a probe
+	for i, l := range strings.Split(string(src), "\n") {
+		line := i + 1
+		if m := dartProbeRe.FindStringSubmatch(l); m != nil {
+			if len(stack) == 0 || stack[len(stack)-1].id != "" || !strings.HasSuffix(prev, "{") {
+				return nil, fmt.Errorf("fixture.dart:%d: probe %s is not the first statement of a block", line, m[1])
+			}
+			stack[len(stack)-1].id = m[1]
+		}
+		if c := strings.TrimSpace(gen.Code(l)); c != "" {
+			prev = c
+		}
+		for _, c := range gen.Code(l) {
+			switch c {
+			case '{':
+				stack = append(stack, open{line: line})
+			case '}':
+				if len(stack) == 0 {
+					return nil, fmt.Errorf("fixture.dart:%d: unmatched }", line)
+				}
+				b := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				if b.id != "" {
+					out = append(out, funcSpan{b.id, b.line, line})
+				}
+			}
+		}
+	}
+	if len(stack) > 0 {
+		return nil, fmt.Errorf("fixture.dart: unmatched {")
+	}
+	return out, nil
+}
+
+// DartProjections is Projections for a Dart fixture (§2.4).
+func DartProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) {
+	spans, err := dartFuncSpans(src)
+	if err != nil {
+		return nil, err
+	}
+	return project(spans, runs)
 }

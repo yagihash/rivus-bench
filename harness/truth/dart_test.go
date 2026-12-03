@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -49,24 +50,31 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 }
 
 func dartRuns(marks []int, end string, ans ...bool) rt.Run {
-	return rt.Run{Marks: marks, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}}
+	lines := make([]int, len(marks))
+	for i := range lines {
+		lines[i] = 3 // inside f
+	}
+	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}}
 }
+
+const dartFSrc = "void f() {\n  p('fixture.dart:1:6 f');\n  t(1);\n}\n"
 
 func TestDartFixtureModes(t *testing.T) {
 	a := []rt.Run{dartRuns([]int{1}, "throw", false), dartRuns([]int{1, 2}, "return", true)}
-	cfg, _, err := Fixture(DartLang, "x--y", "", table.Row{}, [][]rt.Run{a, a})
+	cfg, _, err := Fixture(DartLang, "x--y", dartFSrc, table.Row{}, [][]rt.Run{a, a})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(string(cfg), "modes") {
 		t.Errorf("equal modes recorded as modes: %s", cfg)
 	}
-	b := []rt.Run{{Marks: []int{1, 2}, End: "return", Answered: []bool{}, Calls: a[0].Calls}}
-	cfg, _, err = Fixture(DartLang, "x--y", "", table.Row{}, [][]rt.Run{a, b})
+	b := []rt.Run{{Marks: []int{1, 2}, Lines: []int{3, 3}, End: "return", Answered: []bool{}, Calls: a[0].Calls}}
+	cfg, _, err = Fixture(DartLang, "x--y", dartFSrc, table.Row{}, [][]rt.Run{a, b})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"fixture":"x--y","func":"fixture.dart:1:6 f","modes":{"asserts":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"no_asserts":[{"d":[[]],"end":"return","marks":[1,2]}]},"runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}]}` + "\n"
+	want := `{"fixture":"x--y","func":"fixture.dart:1:6 f","modes":{"asserts":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"no_asserts":[{"d":[[]],"end":"return","marks":[1,2]}]},"runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"scope":"run"}
+{"fixture":"x--y","func":"fixture.dart:1:6 f","runs":[{"d":[[false]],"marks":[1]},{"d":[[true]],"marks":[1,2]}],"scope":"func"}` + "\n"
 	if string(cfg) != want {
 		t.Errorf("got  %s\nwant %s", cfg, want)
 	}
@@ -130,5 +138,52 @@ func TestTakeDartMatchesCommitted(t *testing.T) {
 		if err != nil || string(got) != string(want) {
 			t.Errorf("%s: committed truth differs (err %v)", n, err)
 		}
+	}
+}
+
+// dartProbed has a helper and a closure; a brace in a string and a comment must not count.
+const dartProbed = `void f() {
+  p('fixture.dart:1:6 f');
+  t(1);
+  var s = '}{ \${1}'; // {
+  g(1);
+  var h = () {
+    p('fixture.dart:6:11 f');
+    t(2);
+  };
+  h();
+  t(3);
+}
+
+void g(int x) {
+  p('fixture.dart:13:6 g');
+  t(10);
+}
+`
+
+func TestDartProjections(t *testing.T) {
+	spans, err := dartFuncSpans([]byte(dartProbed))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spans) != 3 {
+		t.Fatalf("%+v", spans)
+	}
+	calls := []rt.Call{{Callee: "fixture.dart:1:6 f"}, {File: "fixture.dart", Line: 5, Callee: "fixture.dart:13:6 g"}, {File: "fixture.dart", Line: 10, Callee: "fixture.dart:6:11 f"}}
+	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls}
+	proj, err := DartProjections([]byte(dartProbed), []rt.Run{run})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string][]int{}
+	for id, rs := range proj {
+		got[id] = rs[0].Marks
+	}
+	want := map[string][]int{"fixture.dart:1:6 f": {1, 3}, "fixture.dart:13:6 g": {10}, "fixture.dart:6:11 f": {2}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v want %v", got, want)
+	}
+	if _, err := dartFuncSpans([]byte("void f() {\n  t(1);\n  p('x');\n}\n")); err == nil {
+		t.Error("a probe that is not first: want an error")
 	}
 }

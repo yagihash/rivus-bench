@@ -93,6 +93,12 @@ func Projections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) {
 	if err != nil {
 		return nil, err
 	}
+	return project(spans, runs)
+}
+
+// project is Projections once the bodies of the fixture are known; the languages differ
+// in finding them only.
+func project(spans []funcSpan, runs []rt.Run) (map[string][]rt.CFGRun, error) {
 	per := map[string][]rt.Run{}
 	for _, r := range runs {
 		if len(r.Lines) != len(r.Marks) {
