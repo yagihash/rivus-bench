@@ -1,11 +1,14 @@
 // Prints the syntax kinds of the pinned `analyzer` package: the `visitXxx`
-// methods of `abstract class AstVisitor<R>`, as `Xxx`, sorted, one per line.
+// methods of `abstract class AstVisitor<R>`, as `Xxx`, sorted, one per line, on
+// stdout. It also writes operators.txt (see operators.dart) next to where it runs.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+
+import 'operators.dart';
 
 const _package = 'analyzer';
 const _start = 'package:analyzer/dart/ast/visitor.dart';
@@ -32,6 +35,7 @@ void main() {
     if (name.startsWith('visit')) kinds.add(name.substring('visit'.length));
   }
   stdout.write(([...kinds]..sort()).map((k) => '$k\n').join());
+  File('operators.txt').writeAsStringSync(listOperators());
 }
 
 /// Package name -> lib directory, from the package config `dart pub get` wrote.
