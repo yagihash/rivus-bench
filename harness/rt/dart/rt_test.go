@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os/exec"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -99,5 +100,23 @@ func TestAsyncAndSeq(t *testing.T) {
 	_, o = run(t, "--seq", "1,1")
 	if o.Mode != "seq" || len(o.Runs) != 1 || o.Runs[0].End != "throw" || !reflect.DeepEqual(o.Runs[0].Marks, []int{1, 2}) {
 		t.Fatalf("seq: %+v", o)
+	}
+}
+
+func TestLateRecords(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("dart is not on PATH")
+	}
+	for _, flag := range []string{"--late", "--late-error"} {
+		for _, extra := range [][]string{nil, {"--seq", "0,0"}} {
+			cmd := exec.Command("dart", append([]string{"run", "testdata/fixture.dart", flag}, extra...)...)
+			var so, se bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &so, &se
+			if err := cmd.Run(); err == nil {
+				t.Errorf("%s %v: want a failure, got %s", flag, extra, so.String())
+			} else if !strings.Contains(se.String(), "after their run ended") || so.Len() != 0 {
+				t.Errorf("%s %v: stdout %q stderr %q", flag, extra, so.String(), se.String())
+			}
+		}
 	}
 }

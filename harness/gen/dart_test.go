@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"os"
 	"strings"
 	"testing"
 )
@@ -31,10 +32,24 @@ func TestFillProbesErrors(t *testing.T) {
 		"not alone":        "void f() {\n  x(); " + probe("f") + "\n}\n",
 		"missing probe":    "void f() {\n  g();\n}\n",
 		"missing in class": "class A {\n  int get x {\n    return 1;\n  }\n}\n",
+		"arrow function":   "int f(int a) => a + 1;\n",
+		"arrow getter":     "class A {\n  int get x => 1;\n}\n",
+		"arrow async":      "Future<int> f() async => 1;\n",
+		"arrow closure":    "void f() {\n" + probe("f") + "\n  var g = (int a) => a;\n}\n",
+		"closure":          "void f() {\n" + probe("f") + "\n  var g = (int a) {\n    return a;\n  };\n}\n",
+		"closure arg":      "void f() {\n" + probe("f") + "\n  l.sort((a, b) {\n    return a - b;\n  });\n}\n",
+		"async closure":    "void f() {\n" + probe("f") + "\n  g(() async {\n    return;\n  });\n}\n",
+		"constructor":      "class A {\n  A(int x) : y = x {\n    z();\n  }\n}\n",
+		"setter":           "class A {\n  set x(int v) {\n    z();\n  }\n}\n",
 	} {
 		if _, errs := FillProbes([]byte(src)); len(errs) == 0 {
 			t.Errorf("%s: want an error", name)
 		}
+	}
+	// A probed closure and getter are fine; so is "=>" in a string or comment.
+	cl := "void f() {\n" + probe("f") + "\n  l.sort((a, b) {\n" + probe("cmp", "(") + "\n    return a - b; // (x) => y\n  });\n  s('=> a');\n}\n"
+	if _, errs := FillProbes([]byte(cl)); len(errs) != 0 {
+		t.Errorf("%v", errs)
 	}
 	ok := "void f() {\n" + probe("f") + "\n  if (d()) {\n  } else if (d()) {\n  }\n}\n"
 	if _, errs := FillProbes([]byte(ok)); len(errs) != 0 {
@@ -54,9 +69,47 @@ func TestCheckDart(t *testing.T) {
 	}
 }
 
+func TestCheckDartLoops(t *testing.T) {
+	has := func(src, want string) {
+		t.Helper()
+		errs := CheckDart([]byte(src))
+		if want == "" && len(errs) != 0 || want != "" && (len(errs) != 1 || !strings.Contains(errs[0], want)) {
+			t.Errorf("%q: %v (want %q)", src, errs, want)
+		}
+	}
+	// 3 sites in a loop count 6; a 4th outside makes 7.
+	has("for (var i = 0; i < 2; i++) {\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n}\n", "")
+	has("if (d()) {}\nfor (var i = 0; i < 2; i++) {\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n}\n", "7 d()")
+	// nesting multiplies, and a block inside a loop is still in it
+	has("for (;;) {\n  while (x) {\n    if (d()) {}\n  }\n}\n", "")
+	has("for (;;) {\n  while (x) {\n    if (d()) {}\n    if (d()) {}\n  }\n}\n", "8 d()")
+	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  } else {\n    if (d()) {}\n  }\n  if (d()) {}\n}\n", "")
+	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  }\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\n", "")
+	has("for (;;) {\n  if (x) {\n    if (d()) {}\n  }\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "d() calls per run")
+	// the loop header and a do-while condition run once per iteration
+	has("for (var i = 0; d(); i++) {\n  if (d()) {}\n}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "d() calls per run")
+	has("do {\n  t(1);\n} while (d());\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "")
+	has("do {\n  t(1);\n} while (d());\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "d() calls per run")
+	has("outer: for (;;) {\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n  if (d()) {}\n}\n", "d() calls per run")
+	has("for (;;) { if (d()) {} }\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "")
+	// braces in strings and comments do not count; a brace-less loop body is rejected
+	has("for (;;) {\n  s('}');\n}\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\nif (d()) {}\n", "")
+	has("for (;;)\n  t(1);\n", "loop body must be a block")
+}
+
 func TestCountDart(t *testing.T) {
 	d, m, _ := CountDart([]byte("t(1);\nif (d()) { t(2); } // d() t(3)\n"))
 	if d != 1 || m != 2 {
 		t.Errorf("d=%d t=%d", d, m)
+	}
+}
+
+func TestPubspecMatchesGrammar(t *testing.T) {
+	g, err := os.ReadFile("../../grammar/dart/pubspec.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(g), "sdk: "+DartSDK) {
+		t.Errorf("DartSDK %s differs from grammar/dart/pubspec.yaml", DartSDK)
 	}
 }

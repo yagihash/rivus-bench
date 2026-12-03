@@ -217,6 +217,16 @@ func Generate(root, lang string) []string {
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
 	want := map[string]bool{}
+	if lang == "dart" {
+		// The fixtures use only the SDK; the constraint pins the language version (§0.1).
+		err := os.MkdirAll(out, 0o755)
+		if err == nil {
+			err = os.WriteFile(filepath.Join(out, "pubspec.yaml"), []byte(dartPubspec), 0o644)
+		}
+		if err != nil {
+			errs = append(errs, err.Error())
+		}
+	}
 	for _, r := range rows {
 		if r.State != "template" {
 			continue

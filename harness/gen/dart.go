@@ -50,13 +50,26 @@ func findWord(line, tok string) int {
 	return -1
 }
 
+// DartSDK is the SDK constraint of fixtures/dart/pubspec.yaml, which pins the Dart language version (§0.1).
+const DartSDK = "^3.14.0"
+
+const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dart fixtures of rivus-bench. They use only the SDK.\npublish_to: none\n\nenvironment:\n  sdk: " + DartSDK + "\n"
+
 var (
 	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:else\s+)?(?:if|for|while|switch|catch|on|else|do|try|finally)\b`)
 	declRe = regexp.MustCompile(`^(?:[\w<>?,.\[\] ]+\s+)?(?:[\w.$]+\s*\([^()]*\)\s*(?:async\*?|sync\*)?|get\s+[\w$]+)\s*\{$`)
+	// fnRe matches the end of a function-like body opener that declRe does not: a closure
+	// `(a, b) {`, `x.sort((a, b) {`, `(a) async {`, a constructor `A() : x = 1 {` or the last
+	// line of a parameter list `) {`.
+	fnRe = regexp.MustCompile(`\)\s*(?::[^{]*)?(?:async\*?|sync\*)?\s*\{$`)
+	// arrowRe matches a function whose body is an expression: `(…) =>`, `(…) async =>`, `get x =>`.
+	arrowRe = regexp.MustCompile(`\)\s*(?:async\s*)?=>|\bget\s+[\w$]+\s*=>`)
 )
 
-// FillProbes replaces every probe placeholder line. It also fails on a line that looks
-// like a named function declaration ending in "{" and is not followed by a placeholder.
+// FillProbes replaces every probe placeholder line. It fails on a function-like line
+// (named function, method, getter, constructor, closure) ending in "{" that is not followed
+// by a placeholder, and on every function written with "=>": an expression body has no
+// statement position for a probe, so the fixture must use a block body.
 func FillProbes(src []byte) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
 	var errs []string
@@ -67,10 +80,13 @@ func FillProbes(src []byte) ([]byte, []string) {
 		tl := strings.TrimSpace(l)
 		m := probeRe.FindStringSubmatch(l)
 		if m == nil {
+			cl := strings.TrimSpace(code(l))
 			if strings.Contains(l, "@@PROBE") {
 				bad(i, "a probe must stand alone on its line")
-			} else if declRe.MatchString(tl) && !ctrlRe.MatchString(tl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
-				bad(i, "function declaration without a probe on the next line")
+			} else if arrowRe.MatchString(cl) {
+				bad(i, "function with an expression body (=>) cannot carry a probe, write a block body: %q", tl)
+			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
+				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
 			}
 			continue
 		}
@@ -114,15 +130,71 @@ var (
 // code returns a line without string literals and the // comment.
 func code(l string) string { return lineCmtRe.ReplaceAllString(strRe.ReplaceAllString(l, "''"), "") }
 
+var (
+	loopRe    = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?(?:for|while|do)\b`)
+	doWhileRe = regexp.MustCompile(`^while\b.*;$`)
+)
+
+// braceMult is K^n for n loops.
+func braceMult(loops int) int {
+	m := 1
+	for ; loops > 0; loops-- {
+		m *= K
+	}
+	return m
+}
+
 // CheckDart returns the textual problems of a rendered Dart template: more than MaxD
-// d() sites (loops are not multiplied: the text has no loop structure) and more than one
+// d() sites per run (each counted K times for every loop around it, like the Go checker;
+// loop nesting is tracked by braces, so a loop body must be a block), and more than one
 // call-looking token on a line besides t/d/p, if/for/while/switch/catch and assert.
 func CheckDart(src []byte) []string {
 	var errs []string
 	d := 0
+	var stack []bool // one entry per open brace: is it the body of a loop (a do-block included)?
+	loops := 0
+	var wasDo bool
+	pop := func() {
+		if len(stack) == 0 {
+			return
+		}
+		wasDo = stack[len(stack)-1]
+		if wasDo {
+			loops--
+		}
+		stack = stack[:len(stack)-1]
+	}
 	for i, l := range strings.Split(string(src), "\n") {
 		l = code(l)
-		d += len(dRe.FindAllString(l, -1))
+		rest := strings.TrimSpace(l)
+		wasDo = false
+		for strings.HasPrefix(rest, "}") {
+			pop()
+			rest = strings.TrimSpace(rest[1:])
+		}
+		loop := loopRe.MatchString(rest)
+		tail := wasDo && doWhileRe.MatchString(rest) // `} while (d());` closes a do-while, its condition runs once per iteration
+		if loop && !tail && !strings.Contains(rest, "{") {
+			errs = append(errs, fmt.Sprintf("%s:%d: a loop body must be a block ({ on the loop line)", dartFile, i+1))
+		}
+		mult := braceMult(loops)
+		if (loop && !tail) || tail {
+			mult *= K
+		}
+		d += mult * len(dRe.FindAllString(l, -1))
+		lastOpen := strings.LastIndex(rest, "{")
+		for k := 0; k < len(rest); k++ {
+			switch rest[k] {
+			case '{':
+				isLoop := loop && !tail && k == lastOpen && strings.HasSuffix(rest, "{")
+				if isLoop {
+					loops++
+				}
+				stack = append(stack, isLoop)
+			case '}':
+				pop()
+			}
+		}
 		n := 0
 		for _, m := range callRe.FindAllStringSubmatch(l, -1) {
 			if !notACall[m[1]] {
@@ -134,7 +206,7 @@ func CheckDart(src []byte) []string {
 		}
 	}
 	if d > MaxD {
-		errs = append(errs, fmt.Sprintf("%s: %d d() call sites (limit %d)", dartFile, d, MaxD))
+		errs = append(errs, fmt.Sprintf("%s: %d d() calls per run counting loops %d times (limit %d)", dartFile, d, K, MaxD))
 	}
 	sort.Strings(errs)
 	return errs
