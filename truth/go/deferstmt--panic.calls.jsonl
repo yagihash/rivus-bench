@@ -1,0 +1,2 @@
+{"callee":"fixture.go:20:6 note","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:15:3"}
+{"callee":"fixture.go:20:6 note","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:18:1"}
