@@ -154,3 +154,33 @@ func TestTakeTwiceMatchesCommitted(t *testing.T) {
 }
 
 func rowOf() table.Row { return table.Row{} }
+
+const deferSrc = `package main
+
+func f() {
+	defer g()
+	if x {
+		panic("p")
+	}
+	if y {
+		return
+	}
+}
+`
+
+func TestResolveDefer(t *testing.T) {
+	// the panic call, the return statement and the closing brace are the sites of a deferred call
+	for line, col := range map[int]int{6: 3, 9: 3, 11: 1} {
+		got, err := Resolve([]byte(deferSrc), []string{"defer"}, []Edge{{Line: line, Callee: "x g"}})
+		if err != nil || got[0].Col != col || !got[0].Implicit || got[0].Kind != "defer" {
+			t.Errorf("line %d: got %+v, %v", line, got, err)
+		}
+	}
+	// a call to another function on the line is not the deferred call's site
+	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 4, Callee: "x h"}}); err == nil {
+		t.Error("want an error: line 4 calls g, not h")
+	}
+	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 6, Callee: "x g"}}); err == nil {
+		t.Error("want an error: an unlisted implicit call")
+	}
+}

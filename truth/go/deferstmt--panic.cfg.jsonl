@@ -1,0 +1,1 @@
+{"fixture":"deferstmt--panic","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,false],[false,true]],"end":"return","marks":[1,2,5,11]},{"d":[[true,false]],"end":"panic","marks":[1,5,11]},{"d":[[true,true]],"end":"return","marks":[1,5,11]}]}

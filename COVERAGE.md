@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-71 rows: 4 template, 56 todo, 11 n/a. Grammar rows: 71, trap rows: 0.
+72 rows: 7 template, 54 todo, 11 n/a. Grammar rows: 72, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -29,7 +29,8 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | CommentGroup | - | hand | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
 | CompositeLit | - | hand | grammar | todo |  |  |  | 0 |
 | DeclStmt | - | hand | grammar | todo |  |  |  | 0 |
-| DeferStmt | - | hand | grammar | todo |  |  |  | 0 |
+| DeferStmt | basic | hand | grammar | template | fixtures/go/deferstmt--basic | 2 | 7 | 1 |
+| DeferStmt | panic | hand | grammar | template | fixtures/go/deferstmt--panic | 2 | 4 | 1 |
 | Directive | - | hand | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
 | Ellipsis | - | hand | grammar | todo |  |  |  | 0 |
 | EmptyStmt | - | hand | grammar | todo |  |  |  | 0 |
@@ -69,7 +70,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | RangeStmt | map | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | slice | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | string | hand | grammar | todo |  |  |  | 0 |
-| ReturnStmt | - | hand | grammar | todo |  |  |  | 0 |
+| ReturnStmt | - | hand | grammar | template | fixtures/go/returnstmt | 3 | 4 | 0 |
 | SelectStmt | - | hand | grammar | todo |  |  |  | 0 |
 | SelectorExpr | - | hand | grammar | todo |  |  |  | 0 |
 | SendStmt | - | hand | grammar | todo |  |  |  | 0 |
