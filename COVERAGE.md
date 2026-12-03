@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-71 rows: 4 template, 56 todo, 11 n/a. Grammar rows: 71, trap rows: 0.
+71 rows: 6 template, 54 todo, 11 n/a. Grammar rows: 71, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BasicLit | - | hand | grammar | todo |  |  |  | 0 |
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | label | hand | grammar | todo |  |  |  | 0 |
+| BranchStmt | label | hand | grammar | template | fixtures/go/branchstmt--label | 2 | 9 | 0 |
 | BranchStmt | nolabel | hand | grammar | todo |  |  |  | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
 | CaseClause | - | hand | grammar | todo |  |  |  | 0 |
@@ -56,7 +56,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | IndexListExpr | - | hand | grammar | todo |  |  |  | 0 |
 | InterfaceType | - | hand | grammar | todo |  |  |  | 0 |
 | KeyValueExpr | - | hand | grammar | todo |  |  |  | 0 |
-| LabeledStmt | - | hand | grammar | todo |  |  |  | 0 |
+| LabeledStmt | - | hand | grammar | template | fixtures/go/labeledstmt | 2 | 5 | 0 |
 | MapType | - | hand | grammar | todo |  |  |  | 0 |
 | Object | - | hand | grammar | n/a: a legacy name-resolution record of go/ast, not a syntax node written in source |  |  |  | 0 |
 | Package | - | hand | grammar | n/a: a set of files produced by the loader, not syntax a user writes |  |  |  | 0 |
