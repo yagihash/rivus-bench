@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/yagihash/rivus-bench/harness/coverage"
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
@@ -44,6 +45,10 @@ func run(args []string, stdout, stderr *os.File) int {
 				fmt.Fprintln(stderr, e)
 			}
 			fmt.Fprintf(stderr, "generate %s: %d problem(s)\n", *lang, len(errs))
+			return 1
+		}
+		if err := coverage.Write(*root); err != nil {
+			fmt.Fprintln(stderr, err)
 			return 1
 		}
 		return 0
