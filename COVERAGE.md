@@ -87,7 +87,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Dart
 
-220 rows: 0 template, 188 todo, 32 n/a. Grammar rows: 220, trap rows: 0.
+260 rows: 0 template, 228 todo, 32 n/a. Grammar rows: 260, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -101,14 +101,48 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | AssertInitializer | - | hand | grammar | todo |  |  |  | 0 |
 | AssertStatement | - | hand | grammar | todo |  |  |  | 0 |
 | AssignedVariablePattern | - | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | amp-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | assign | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | bar-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | caret-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | compound | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | gt-gt-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | gt-gt-gt-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | index | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | lt-lt-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | minus-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | null-assign | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | percent-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | plus-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | property | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | question-question-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | setter | hand | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | slash-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | star-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | tilde-slash-eq | machine | grammar | todo |  |  |  | 0 |
 | AwaitExpression | - | hand | grammar | todo |  |  |  | 0 |
-| BinaryExpression | - | hand | grammar | todo |  |  |  | 0 |
+| BinaryExpression | amp | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | amp-amp | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | bang-eq | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | bar | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | bar-bar | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | caret | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | eq-eq | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | gt | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | gt-eq | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | gt-gt | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | gt-gt-gt | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | lt | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | lt-eq | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | lt-lt | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | minus | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | percent | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | plus | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | question-question | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | slash | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | star | machine | grammar | todo |  |  |  | 0 |
+| BinaryExpression | tilde-slash | machine | grammar | todo |  |  |  | 0 |
 | Block | - | hand | grammar | todo |  |  |  | 0 |
 | BlockClassBody | - | hand | grammar | todo |  |  |  | 0 |
 | BlockEnumBody | - | hand | grammar | todo |  |  |  | 0 |
@@ -251,8 +285,14 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | PatternFieldName | - | hand | grammar | todo |  |  |  | 0 |
 | PatternVariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | PatternVariableDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
-| PostfixExpression | - | hand | grammar | todo |  |  |  | 0 |
-| PrefixExpression | - | hand | grammar | todo |  |  |  | 0 |
+| PostfixExpression | bang | machine | grammar | todo |  |  |  | 0 |
+| PostfixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
+| PostfixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
+| PrefixExpression | bang | machine | grammar | todo |  |  |  | 0 |
+| PrefixExpression | minus | machine | grammar | todo |  |  |  | 0 |
+| PrefixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
+| PrefixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
+| PrefixExpression | tilde | machine | grammar | todo |  |  |  | 0 |
 | PrefixedIdentifier | - | hand | grammar | todo |  |  |  | 0 |
 | PrimaryConstructorBody | - | hand | grammar | todo |  |  |  | 0 |
 | PrimaryConstructorDeclaration | - | hand | grammar | todo |  |  |  | 0 |
