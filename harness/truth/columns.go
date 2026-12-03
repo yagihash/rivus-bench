@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"sort"
+	"strings"
 )
 
 // Edge is one observed (site, callee) of a fixture; Line is the site's line.
@@ -29,6 +30,41 @@ type Resolved struct {
 var constructs = map[string]func(ast.Node) bool{
 	"tostring": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
 	"yield":    func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+	// the runtime runs deferred calls where the function exits: a return statement, the
+	// closing brace of a function declaration, or the panic call that starts unwinding
+	"defer": func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.ReturnStmt, *closeBrace:
+			return true
+		case *ast.CallExpr:
+			id, ok := x.Fun.(*ast.Ident)
+			return ok && id.Name == "panic"
+		}
+		return false
+	},
+}
+
+// closeBrace is the closing brace of a function declaration, as a node of its own.
+type closeBrace struct{ pos token.Pos }
+
+func (c *closeBrace) Pos() token.Pos { return c.pos }
+func (c *closeBrace) End() token.Pos { return c.pos + 1 }
+
+// calls reports whether the call expression calls the function named name (the last
+// word of a callee id "file:line:col Name", or its method part).
+func calls(c *ast.CallExpr, callee string) bool {
+	name := callee[strings.LastIndex(callee, " ")+1:]
+	name = name[strings.LastIndex(name, ".")+1:]
+	switch f := c.Fun.(type) {
+	case *ast.Ident:
+		if f.Obj != nil && f.Obj.Kind != ast.Fun {
+			return true // a function variable: its name says nothing about the callee
+		}
+		return f.Name == name
+	case *ast.SelectorExpr:
+		return f.Sel.Name == name
+	}
+	return true // a call through a value (f(), a closure): the name says nothing
 }
 
 func isRT(c *ast.CallExpr) bool {
@@ -43,13 +79,13 @@ func isRT(c *ast.CallExpr) bool {
 // Resolve restores the column of every edge from the fixture source and classifies it.
 //
 // An edge is explicit when the immediate caller is the fixture (no via) and its line
-// holds exactly one call expression (rt.* not counted); its column is that call's
+// holds exactly one call expression of that callee's name (rt.* not counted); its column is that call's
 // start. Every other edge is implicit: its line must hold exactly one construct of a
 // kind in kinds, and its column is that construct's start. Zero or several candidates
 // fail, so does a listed kind that no edge uses (§2.3, checked both ways).
 func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "fixture.go", src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, "fixture.go", src, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +101,14 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if isRT(x) {
 				return true
 			}
-		case *ast.RangeStmt:
+		case *ast.RangeStmt, *ast.ReturnStmt:
+		case *ast.FuncDecl:
+			if x.Body != nil {
+				cb := &closeBrace{x.Body.Rbrace}
+				l := fset.Position(cb.Pos()).Line
+				byLine[l] = append(byLine[l], cb)
+			}
+			return true
 		default:
 			return true
 		}
@@ -81,7 +124,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		var cand []ast.Node
 		if e.Via == "" {
 			for _, n := range byLine[e.Line] {
-				if _, ok := n.(*ast.CallExpr); ok {
+				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee) {
 					cand = append(cand, n)
 				}
 			}

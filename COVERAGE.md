@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-71 rows: 10 template, 50 todo, 11 n/a. Grammar rows: 71, trap rows: 0.
+73 rows: 14 template, 47 todo, 12 n/a. Grammar rows: 73, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -20,16 +20,17 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
 | BranchStmt | label | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | nolabel | hand | grammar | todo |  |  |  | 0 |
+| BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | todo |  |  |  | 0 |
+| CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
 | ChanType | - | hand | grammar | todo |  |  |  | 0 |
 | CommClause | - | hand | grammar | todo |  |  |  | 0 |
 | Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentGroup | - | hand | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
 | CompositeLit | - | hand | grammar | todo |  |  |  | 0 |
 | DeclStmt | - | hand | grammar | todo |  |  |  | 0 |
-| DeferStmt | - | hand | grammar | todo |  |  |  | 0 |
+| DeferStmt | basic | hand | grammar | template | fixtures/go/deferstmt--basic | 2 | 7 | 1 |
+| DeferStmt | panic | hand | grammar | template | fixtures/go/deferstmt--panic | 2 | 4 | 1 |
 | Directive | - | hand | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
 | Ellipsis | - | hand | grammar | todo |  |  |  | 0 |
 | EmptyStmt | - | hand | grammar | todo |  |  |  | 0 |
@@ -37,9 +38,9 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | Field | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | FieldList | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
-| ForStmt | cond | hand | grammar | todo |  |  |  | 0 |
-| ForStmt | infinite | hand | grammar | todo |  |  |  | 0 |
-| ForStmt | three-clause | hand | grammar | todo |  |  |  | 0 |
+| ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
+| ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
+| ForStmt | three-clause | hand | grammar | template | fixtures/go/forstmt--three-clause | 1 | 3 | 0 |
 | FuncDecl | - | hand | grammar | todo |  |  |  | 0 |
 | FuncLit | - | hand | grammar | todo |  |  |  | 0 |
 | FuncType | - | hand | grammar | todo |  |  |  | 0 |
@@ -61,24 +62,25 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | Object | - | hand | grammar | n/a: a legacy name-resolution record of go/ast, not a syntax node written in source |  |  |  | 0 |
 | Package | - | hand | grammar | n/a: a set of files produced by the loader, not syntax a user writes |  |  |  | 0 |
 | ParenExpr | - | hand | grammar | todo |  |  |  | 0 |
-| RangeStmt | array | hand | grammar | template | fixtures/go/rangestmt--array | 2 | 5 | 0 |
-| RangeStmt | array-pointer | hand | grammar | template | fixtures/go/rangestmt--array-pointer | 2 | 5 | 0 |
+| RangeStmt | array | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | array-pointer | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | chan | hand | grammar | todo |  |  |  | 0 |
 | RangeStmt | func-iterator | hand | grammar | todo |  |  |  | 0 |
-| RangeStmt | int | hand | grammar | template | fixtures/go/rangestmt--int | 2 | 5 | 0 |
-| RangeStmt | map | hand | grammar | template | fixtures/go/rangestmt--map | 2 | 5 | 0 |
-| RangeStmt | slice | hand | grammar | template | fixtures/go/rangestmt--slice | 2 | 5 | 0 |
-| RangeStmt | string | hand | grammar | template | fixtures/go/rangestmt--string | 2 | 5 | 0 |
-| ReturnStmt | - | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | int | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | map | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | slice | hand | grammar | todo |  |  |  | 0 |
+| RangeStmt | string | hand | grammar | todo |  |  |  | 0 |
+| ReturnStmt | - | hand | grammar | template | fixtures/go/returnstmt | 3 | 4 | 0 |
 | SelectStmt | - | hand | grammar | todo |  |  |  | 0 |
 | SelectorExpr | - | hand | grammar | todo |  |  |  | 0 |
 | SendStmt | - | hand | grammar | todo |  |  |  | 0 |
 | SliceExpr | - | hand | grammar | todo |  |  |  | 0 |
 | StarExpr | - | hand | grammar | todo |  |  |  | 0 |
 | StructType | - | hand | grammar | todo |  |  |  | 0 |
-| SwitchStmt | - | hand | grammar | todo |  |  |  | 0 |
+| SwitchStmt | tag | hand | grammar | template | fixtures/go/switchstmt--tag | 3 | 5 | 0 |
+| SwitchStmt | tagless | hand | grammar | template | fixtures/go/switchstmt--tagless | 1 | 7 | 0 |
 | TypeAssertExpr | - | hand | grammar | todo |  |  |  | 0 |
 | TypeSpec | - | hand | grammar | todo |  |  |  | 0 |
-| TypeSwitchStmt | - | hand | grammar | todo |  |  |  | 0 |
+| TypeSwitchStmt | - | hand | grammar | template | fixtures/go/typeswitchstmt | 4 | 6 | 0 |
 | UnaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | ValueSpec | - | hand | grammar | todo |  |  |  | 0 |
