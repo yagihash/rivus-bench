@@ -14,7 +14,7 @@ func result() (n int) {rt.P("fixture.go:12:6 result")
 	defer func() {rt.P("fixture.go:14:8 func-lit")
 		n *= 2
 		rt.T(5)
-	}()
+	}(); defer rt.S(14)
 	n = 1
 	if rt.D() {
 		rt.T(2)

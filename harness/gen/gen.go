@@ -162,6 +162,7 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 // brace of every function declaration, function literal and range-over-func loop body.
 // The text goes on the brace's line, so no line moves; the brace has to end its line so
 // that no column moves either. Positions come from the source before the insertion.
+// It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
 // Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) {
 	fset, f, err := parse(src)
@@ -183,8 +184,11 @@ func InsertProbes(src []byte) ([]byte, []string) {
 		}
 	}
 	sort.SliceStable(all, func(i, j int) bool { return all[i].body.Lbrace < all[j].body.Lbrace })
-	var out bytes.Buffer
-	last := 0
+	type edit struct {
+		off  int
+		text string
+	}
+	var edits []edit
 	for _, s := range all {
 		p := fset.Position(s.pos)
 		lb := fset.Position(s.body.Lbrace)
@@ -192,9 +196,22 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		out.Write(src[last : lb.Offset+1])
-		fmt.Fprintf(&out, "rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))
-		last = lb.Offset + 1
+		edits = append(edits, edit{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))})
+	}
+	// rt.S marks each defer statement; its text goes on the statement's line after it
+	ast.Inspect(f, func(n ast.Node) bool {
+		if d, ok := n.(*ast.DeferStmt); ok {
+			edits = append(edits, edit{fset.Position(d.End()).Offset, fmt.Sprintf("; defer rt.S(%d)", fset.Position(d.Pos()).Line)})
+		}
+		return true
+	})
+	sort.SliceStable(edits, func(i, j int) bool { return edits[i].off < edits[j].off })
+	var out bytes.Buffer
+	last := 0
+	for _, e := range edits {
+		out.Write(src[last:e.off])
+		out.WriteString(e.text)
+		last = e.off
 	}
 	out.Write(src[last:])
 	return out.Bytes(), errs
@@ -280,7 +297,7 @@ func Check(src []byte) []string {
 			case *ast.CallExpr:
 				if isRT(x, "D") {
 					d += mult
-				} else if !isRT(x, "T", "P") {
+				} else if !isRT(x, "T", "P", "S") {
 					perLine[fset.Position(x.Pos()).Line]++
 				}
 			}

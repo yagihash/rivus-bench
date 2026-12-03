@@ -1,6 +1,6 @@
-{"callee":"fixture.go:22:6 note","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3"}
-{"callee":"fixture.go:22:6 note","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1"}
-{"callee":"fixture.go:26:6 other","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3"}
-{"callee":"fixture.go:26:6 other","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1"}
-{"callee":"fixture.go:8:8 func-lit","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3"}
-{"callee":"fixture.go:8:8 func-lit","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1"}
+{"callee":"fixture.go:22:6 note","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3","stmt":"fixture.go:7:2"}
+{"callee":"fixture.go:22:6 note","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1","stmt":"fixture.go:7:2"}
+{"callee":"fixture.go:26:6 other","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3","stmt":"fixture.go:12:3"}
+{"callee":"fixture.go:26:6 other","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1","stmt":"fixture.go:12:3"}
+{"callee":"fixture.go:8:8 func-lit","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:17:3","stmt":"fixture.go:8:2"}
+{"callee":"fixture.go:8:8 func-lit","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:20:1","stmt":"fixture.go:8:2"}

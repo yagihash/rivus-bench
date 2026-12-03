@@ -15,12 +15,14 @@ type Edge struct {
 	Callee   string
 	Via      string
 	ViaEntry string
+	Stmt     int // line of the defer statement that registered a deferred call, else 0
 }
 
 // Resolved is an Edge with the site's real column and its classification (§2.3).
 type Resolved struct {
 	Edge
 	Col      int
+	StmtCol  int // column of that defer statement
 	Implicit bool
 	Kind     string // the row's implicit-call kind; "" for an explicit call
 }
@@ -95,10 +97,19 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 	}
 	byLine := map[int][]ast.Node{}
+	deferred := map[*ast.CallExpr]bool{}
+	defers := map[int][]*ast.DeferStmt{}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.DeferStmt:
+			if !isRT(x.Call) { // not the generator's marker rt.S
+				deferred[x.Call] = true // it runs at the exit, so the line holds no such call
+				l := fset.Position(x.Pos()).Line
+				defers[l] = append(defers[l], x)
+			}
+			return true
 		case *ast.CallExpr:
-			if isRT(x) {
+			if isRT(x) || deferred[x] {
 				return true
 			}
 		case *ast.RangeStmt, *ast.ReturnStmt:
@@ -122,7 +133,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		r := Resolved{Edge: e}
 		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, e.Line)
 		var cand []ast.Node
-		if e.Via == "" {
+		if e.Via == "" && e.Stmt == 0 {
 			for _, n := range byLine[e.Line] {
 				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee) {
 					cand = append(cand, n)
@@ -133,6 +144,9 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
+				if (k == "defer") != (e.Stmt != 0) {
+					continue // only a deferred call is the "defer" kind, and every one has its statement
+				}
 				for _, n := range byLine[e.Line] {
 					if constructs[k](n) {
 						cand, ks = append(cand, n), append(ks, k)
@@ -150,6 +164,12 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Col = fset.Position(cand[0].Pos()).Column
+		if e.Stmt != 0 {
+			if len(defers[e.Stmt]) != 1 {
+				return nil, fmt.Errorf("%s: %d defer statements on line %d, need exactly one", at, len(defers[e.Stmt]), e.Stmt)
+			}
+			r.StmtCol = fset.Position(defers[e.Stmt][0].Pos()).Column
+		}
 		out = append(out, r)
 	}
 	var missing []string

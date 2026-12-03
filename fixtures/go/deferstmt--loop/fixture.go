@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	for i := 0; i < 3; i++ {
 		rt.T(2)
-		defer note(i)
+		defer note(i); defer rt.S(11)
 		if rt.D() {
 			break
 		}

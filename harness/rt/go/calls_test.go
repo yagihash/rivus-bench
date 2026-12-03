@@ -82,6 +82,35 @@ func TestDeferred(t *testing.T) {
 	}
 }
 
+func direct2() int { rt.P(callee("direct")); return 1 }
+
+var stmtAt int
+
+// The deferred call and the explicit one run at the same line (the return): only the
+// deferred one takes the line of its defer statement.
+func deferAndReturnCall() int {
+	fn := direct2
+	stmtAt = here() + 1
+	defer direct2()
+	defer rt.S(stmtAt)
+	return fn()
+}
+
+func TestDeferredSameLineAsExplicit(t *testing.T) {
+	r := run(t, func() { deferAndReturnCall() })
+	if len(r.Calls) != 2 {
+		t.Fatalf("want an explicit and a deferred edge: %+v", r.Calls)
+	}
+	var stmts []int
+	for _, c := range r.Calls {
+		stmts = append(stmts, c.Stmt)
+	}
+	sort.Ints(stmts)
+	if stmts[0] != 0 || stmts[1] != stmtAt || r.Calls[0].Line != r.Calls[1].Line {
+		t.Errorf("stmt line %d: %+v", stmtAt, r.Calls)
+	}
+}
+
 type S struct{}
 
 func (S) String() string { rt.P(callee("S.String")); return "s" }

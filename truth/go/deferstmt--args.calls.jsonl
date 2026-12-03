@@ -1,2 +1,2 @@
-{"callee":"fixture.go:11:8 func-lit","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1"}
-{"callee":"fixture.go:21:6 note","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1"}
+{"callee":"fixture.go:11:8 func-lit","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1","stmt":"fixture.go:11:2"}
+{"callee":"fixture.go:21:6 note","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1","stmt":"fixture.go:10:2"}

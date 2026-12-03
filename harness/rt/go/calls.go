@@ -19,6 +19,7 @@ type Call struct {
 	Callee   string // "<file>:<line>:<col> Name", as given to P
 	Via      string // "std" when the immediate caller is not the fixture, else ""
 	ViaEntry string // the std function the fixture called, normalized; "" without Via
+	Stmt     int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 
 // Site is "file:line", or "" when the call had no fixture frame.
@@ -61,6 +62,14 @@ func P(callee string) {
 	frames := runtime.CallersFrames(pcs[:n])
 	frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
+	if pending.line != 0 {
+		if n == pending.depth+1 { // called by the frame whose deferred calls are running
+			c.Stmt = pending.line
+			pending = deferStmt{}
+		} else if n <= pending.depth { // that frame is gone
+			pending = deferStmt{}
+		}
+	}
 	prev := ""       // the function of the frame just below the current one
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
@@ -93,6 +102,22 @@ func P(callee string) {
 		callSet[c] = true
 		calls = append(calls, c)
 	}
+}
+
+// deferStmt is the defer statement whose deferred call is about to run.
+type deferStmt struct{ line, depth int }
+
+var pending deferStmt
+
+// S marks a defer statement. The generator writes "defer rt.S(<line>)" right after
+// each "defer f(...)" of a fixture, so it runs just before f when the function
+// exits (deferred calls run last in, first out, also while a panic unwinds). The
+// next probe called by the same frame is then that deferred call and takes the
+// line as Stmt; an explicit call of the same function on the same line does not.
+// The marker itself is a deferred call, so it must not change how f is called.
+func S(line int) {
+	var pcs [256]uintptr
+	pending = deferStmt{line, runtime.Callers(2, pcs[:])}
 }
 
 var suffixRe = regexp.MustCompile(`(\.func\d+(\.\d+)*|\.gowrap\d+|\.deferwrap\d+|-fm)+$`)

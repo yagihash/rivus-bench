@@ -11,10 +11,10 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 		if rt.D() {
 			recover()
 		}
-	}()
+	}(); defer rt.S(9)
 	for v := range numbers {rt.P("fixture.go:15:2 range-body")
 		rt.T(10 + v)
-		defer note(v)
+		defer note(v); defer rt.S(17)
 		if rt.D() {
 			panic("boom")
 		}
@@ -31,7 +31,7 @@ func numbers(yield func(int) bool) {rt.P("fixture.go:30:6 numbers")
 	rt.T(20)
 	defer func() {rt.P("fixture.go:32:8 func-lit")
 		rt.T(25)
-	}()
+	}(); defer rt.S(32)
 	for i := 1; i <= 2; i++ {
 		rt.T(21)
 		if !yield(i) {

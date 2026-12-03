@@ -7,10 +7,10 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	x := 1
-	defer note(x)
+	defer note(x); defer rt.S(10)
 	defer func() {rt.P("fixture.go:11:8 func-lit")
 		rt.T(10 + x)
-	}()
+	}(); defer rt.S(11)
 	x = 2
 	if rt.D() {
 		x = 3
