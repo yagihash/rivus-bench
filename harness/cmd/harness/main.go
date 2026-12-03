@@ -1,6 +1,7 @@
 // Command harness is the single entry point of the benchmark tooling.
 //
 //	harness check-grammar -lang go [-root .]
+//	harness generate -lang go [-root .]
 package main
 
 import (
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -17,11 +19,11 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
-	if len(args) == 0 || args[0] != "check-grammar" {
-		fmt.Fprintln(stderr, "usage: harness check-grammar -lang <go|dart|rust> [-root dir]")
+	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate") {
+		fmt.Fprintln(stderr, "usage: harness check-grammar|generate -lang <go|dart|rust> [-root dir]")
 		return 2
 	}
-	fs := flag.NewFlagSet("check-grammar", flag.ContinueOnError)
+	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
@@ -29,8 +31,22 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 2
 	}
 	if *lang == "" {
-		fmt.Fprintln(stderr, "check-grammar: -lang is required")
+		fmt.Fprintln(stderr, args[0]+": -lang is required")
 		return 2
+	}
+	if args[0] == "generate" {
+		if *lang != "go" {
+			fmt.Fprintln(stderr, "generate: only -lang go is supported")
+			return 2
+		}
+		if errs := gen.Generate(*root, *lang); len(errs) > 0 {
+			for _, e := range errs {
+				fmt.Fprintln(stderr, e)
+			}
+			fmt.Fprintf(stderr, "generate %s: %d problem(s)\n", *lang, len(errs))
+			return 1
+		}
+		return 0
 	}
 	rows, err := table.Load(filepath.Join(*root, "templates", *lang, "table.json"))
 	if err != nil {

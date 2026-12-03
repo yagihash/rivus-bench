@@ -1,0 +1,33 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "if"}}
+	if rt.D() {
+		rt.T(2)
+	}
+{{- else if eq .Variant "else"}}
+	if rt.D() {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- else if eq .Variant "chain"}}
+	if rt.D() {
+		rt.T(2)
+	} else if rt.D() {
+		rt.T(3)
+	} else {
+		rt.T(4)
+	}
+{{- else if eq .Variant "init"}}
+	if v := rt.D(); v {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- end}}
+	rt.T(9)
+}
