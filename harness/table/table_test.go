@@ -1,0 +1,66 @@
+package table
+
+import (
+	"reflect"
+	"testing"
+)
+
+func row(kind, variant, state, reason string) Row {
+	return Row{Kind: kind, Variant: variant, Split: "hand", Source: "grammar", State: state, Reason: reason}
+}
+
+func TestValidate(t *testing.T) {
+	kinds := []string{"A", "B"}
+	ok := []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "not syntax")}
+	tests := []struct {
+		name string
+		rows []Row
+		want []string
+	}{
+		{"ok", ok, nil},
+		{"missing kind", ok[:1], []string{"B: listed kind has no source=grammar row"}},
+		{"trap row does not cover", []Row{row("A", "-", "todo", ""), {Kind: "B", Variant: "-", Split: "hand", Source: "trap", State: "todo"}},
+			[]string{"B: listed kind has no source=grammar row"}},
+		{"unlisted kind", append([]Row{row("Z", "-", "todo", "")}, ok...), []string{"Z: kind is not in kinds.txt"}},
+		{"n/a no reason", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", " ")}, []string{"B: n/a without a reason"}},
+		{"n/a hard", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "Hard.")}, []string{`B: n/a reason "Hard." is not a reason`}},
+		{"duplicate", append([]Row{row("A", "-", "todo", "")}, ok...), []string{"A: duplicate row"}},
+		{"same kind different variants", append([]Row{row("A", "x", "todo", "meaning")}, row("A", "y", "todo", ""), row("B", "-", "todo", "")), nil},
+		{"hand split without reason", []Row{row("A", "x", "todo", ""), row("A", "y", "todo", ""), row("B", "-", "todo", "")},
+			[]string{"A: hand split has no reason on any of its rows"}},
+		{"bad enums", []Row{{Kind: "A", Variant: "-", Split: "x", Source: "y", State: "z"}, row("B", "-", "todo", "")},
+			[]string{"A: listed kind has no source=grammar row", `A: unknown source "y"`, `A: unknown split "x"`, `A: unknown state "z"`}},
+		{"empty variant", []Row{row("A", "", "todo", ""), row("B", "-", "todo", "")},
+			[]string{"A#: empty kind or variant (use - for no variant)", "A: hand split has no reason on any of its rows"}},
+		{"all problems sorted", []Row{row("Z", "-", "n/a", ""), row("Y", "-", "todo", "")},
+			[]string{"A: listed kind has no source=grammar row", "B: listed kind has no source=grammar row", "Y: kind is not in kinds.txt", "Z: kind is not in kinds.txt", "Z: n/a without a reason"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := Validate(tc.rows, kinds)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("got %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseRejectsUnknownField(t *testing.T) {
+	if _, err := Parse([]byte(`[{"kind":"A","bogus":1}]`)); err == nil {
+		t.Error("want error for unknown field")
+	}
+}
+
+func TestCommittedTable(t *testing.T) {
+	rows, err := Load("../../templates/go/table.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds, err := LoadKinds("../../grammar/go/kinds.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range Validate(rows, kinds) {
+		t.Error(e)
+	}
+}
