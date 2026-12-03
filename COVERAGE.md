@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-88 rows: 40 template, 37 todo, 11 n/a. Grammar rows: 88, trap rows: 0.
+89 rows: 41 template, 37 todo, 11 n/a. Grammar rows: 89, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -48,6 +48,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | Field | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | FieldList | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
+| ForStmt | bare | hand | grammar | template | fixtures/go/forstmt--bare | 1 | 5 | 0 |
 | ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
 | ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
 | ForStmt | loopvar-closure | hand | grammar | template | fixtures/go/forstmt--loopvar-closure | 1 | 3 | 0 |
