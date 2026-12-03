@@ -1,0 +1,3 @@
+{"callee":"fixture.go:6:6 cond","fixture":"switchstmt--tagless","implicit":false,"site":"fixture.go:14:7"}
+{"callee":"fixture.go:6:6 cond","fixture":"switchstmt--tagless","implicit":false,"site":"fixture.go:17:7"}
+{"callee":"fixture.go:6:6 cond","fixture":"switchstmt--tagless","implicit":false,"site":"fixture.go:19:7"}

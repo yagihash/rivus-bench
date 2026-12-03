@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-72 rows: 11 template, 50 todo, 11 n/a. Grammar rows: 72, trap rows: 0.
+73 rows: 14 template, 47 todo, 12 n/a. Grammar rows: 73, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BranchStmt | label | hand | grammar | todo |  |  |  | 0 |
 | BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
-| CaseClause | - | hand | grammar | todo |  |  |  | 0 |
+| CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
 | ChanType | - | hand | grammar | todo |  |  |  | 0 |
 | CommClause | - | hand | grammar | todo |  |  |  | 0 |
 | Comment | - | hand | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
@@ -77,9 +77,10 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | SliceExpr | - | hand | grammar | todo |  |  |  | 0 |
 | StarExpr | - | hand | grammar | todo |  |  |  | 0 |
 | StructType | - | hand | grammar | todo |  |  |  | 0 |
-| SwitchStmt | - | hand | grammar | todo |  |  |  | 0 |
+| SwitchStmt | tag | hand | grammar | template | fixtures/go/switchstmt--tag | 3 | 5 | 0 |
+| SwitchStmt | tagless | hand | grammar | template | fixtures/go/switchstmt--tagless | 1 | 7 | 0 |
 | TypeAssertExpr | - | hand | grammar | todo |  |  |  | 0 |
 | TypeSpec | - | hand | grammar | todo |  |  |  | 0 |
-| TypeSwitchStmt | - | hand | grammar | todo |  |  |  | 0 |
+| TypeSwitchStmt | - | hand | grammar | template | fixtures/go/typeswitchstmt | 4 | 6 | 0 |
 | UnaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | ValueSpec | - | hand | grammar | todo |  |  |  | 0 |
