@@ -1,0 +1,72 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "BreakStatement"}}
+{{- if eq .Variant "unlabeled"}}
+  var n = 0;
+  while (n < 2 && d()) {
+    t(2);
+    if (d()) {
+      t(3);
+      break;
+    }
+    t(4);
+    n++;
+  }
+{{- else if eq .Variant "labeled"}}
+  outer:
+  for (var i = 0; i < 2; i++) {
+    t(2);
+    for (var j = 0; j < 2; j++) {
+      t(3);
+      if (d()) {
+        break outer;
+      }
+      t(4);
+    }
+    t(5);
+  }
+{{- end}}
+{{- else if eq .Kind "ContinueStatement"}}
+{{- if eq .Variant "unlabeled"}}
+  for (var x in [1, 2]) {
+    t(2);
+    if (d()) {
+      t(3);
+      continue;
+    }
+    t(4);
+  }
+{{- else if eq .Variant "labeled"}}
+  var i = 0;
+  outer:
+  while (i < 2) {
+    i++;
+    t(2);
+    for (var j = 0; j < 2; j++) {
+      t(3);
+      if (d()) {
+        continue outer;
+      }
+      t(4);
+    }
+    t(5);
+  }
+{{- else if eq .Variant "do-while"}}
+  // continue in a do-while goes to the condition, not to the top of the body.
+  var n = 0;
+  do {
+    n++;
+    t(2);
+    if (d()) {
+      t(3);
+      continue;
+    }
+    t(4);
+  } while (n < 2 && d());
+{{- end}}
+{{- end}}
+  t(9);
+}

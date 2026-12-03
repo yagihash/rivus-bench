@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
+Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -167,7 +167,8 @@ Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 | BlockFunctionBody | sync | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync-star | hand | grammar | todo |  |  |  | 0 |
 | BooleanLiteral | - | - | grammar | todo |  |  |  | 0 |
-| BreakStatement | - | - | grammar | todo |  |  |  | 0 |
+| BreakStatement | labeled | hand | grammar | template | fixtures/dart/breakstatement--labeled | 1 | 6 | 0 |
+| BreakStatement | unlabeled | hand | grammar | template | fixtures/dart/breakstatement--unlabeled | 2 | 5 | 0 |
 | CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
 | CaseClause | - | - | grammar | todo |  |  |  | 0 |
 | CastPattern | - | - | grammar | todo |  |  |  | 0 |
@@ -191,10 +192,12 @@ Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 | ConstructorName | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorReference | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorSelector | - | - | grammar | todo |  |  |  | 0 |
-| ContinueStatement | - | - | grammar | todo |  |  |  | 0 |
+| ContinueStatement | do-while | hand | grammar | template | fixtures/dart/continuestatement--do-while | 2 | 5 | 0 |
+| ContinueStatement | labeled | hand | grammar | template | fixtures/dart/continuestatement--labeled | 1 | 6 | 0 |
+| ContinueStatement | unlabeled | hand | grammar | template | fixtures/dart/continuestatement--unlabeled | 1 | 5 | 0 |
 | DeclaredIdentifier | - | - | grammar | todo |  |  |  | 0 |
 | DeclaredVariablePattern | - | - | grammar | todo |  |  |  | 0 |
-| DoStatement | - | - | grammar | todo |  |  |  | 0 |
+| DoStatement | - | - | grammar | template | fixtures/dart/dostatement | 1 | 3 | 0 |
 | DotShorthandConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
 | DotShorthandInvocation | - | - | grammar | todo |  |  |  | 0 |
 | DotShorthandPropertyAccess | - | - | grammar | todo |  |  |  | 0 |
@@ -217,19 +220,20 @@ Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 | ExtensionTypeDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | FieldDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
-| ForEachPartsWithDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| ForEachPartsWithIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
+| ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
 | ForEachPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
 | ForElement | await-for | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-3 | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-in | hand | grammar | todo |  |  |  | 0 |
 | ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
-| ForPartsWithDeclarations | - | - | grammar | todo |  |  |  | 0 |
-| ForPartsWithExpression | - | - | grammar | todo |  |  |  | 0 |
+| ForPartsWithDeclarations | - | - | grammar | template | fixtures/dart/forpartswithdeclarations | 1 | 3 | 0 |
+| ForPartsWithExpression | - | - | grammar | template | fixtures/dart/forpartswithexpression | 1 | 4 | 0 |
 | ForPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
 | ForStatement | await-for | hand | grammar | todo |  |  |  | 0 |
-| ForStatement | for-3 | hand | grammar | todo |  |  |  | 0 |
-| ForStatement | for-in | hand | grammar | todo |  |  |  | 0 |
+| ForStatement | for-3 | hand | grammar | template | fixtures/dart/forstatement--for-3 | 1 | 3 | 0 |
+| ForStatement | for-empty | hand | grammar | template | fixtures/dart/forstatement--for-empty | 1 | 5 | 0 |
+| ForStatement | for-in | hand | grammar | template | fixtures/dart/forstatement--for-in | 1 | 4 | 0 |
 | ForStatement | for-pattern | hand | grammar | todo |  |  |  | 0 |
 | FormalParameterDefaultClause | - | - | grammar | todo |  |  |  | 0 |
 | FormalParameterList | - | - | grammar | todo |  |  |  | 0 |
@@ -261,9 +265,9 @@ Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 | InterpolationExpression | - | - | grammar | todo |  |  |  | 0 |
 | InterpolationString | - | - | grammar | todo |  |  |  | 0 |
 | IsExpression | - | - | grammar | todo |  |  |  | 0 |
-| Label | - | - | grammar | todo |  |  |  | 0 |
+| Label | - | - | grammar | template | fixtures/dart/label | 2 | 5 | 0 |
 | LabelReference | - | - | grammar | todo |  |  |  | 0 |
-| LabeledStatement | - | - | grammar | todo |  |  |  | 0 |
+| LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ListLiteral | - | - | grammar | todo |  |  |  | 0 |
 | ListPattern | - | - | grammar | todo |  |  |  | 0 |
@@ -365,7 +369,7 @@ Grammar rows: 262 (3 template, 234 todo, 25 n/a). Trap rows: 0.
 | VariableDeclarationList | - | - | grammar | todo |  |  |  | 0 |
 | VariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
 | WhenClause | - | - | grammar | todo |  |  |  | 0 |
-| WhileStatement | - | - | grammar | todo |  |  |  | 0 |
+| WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
 | WithClause | - | - | grammar | todo |  |  |  | 0 |
 | YieldStatement | - | - | grammar | todo |  |  |  | 0 |
