@@ -57,6 +57,9 @@ func calls(c *ast.CallExpr, callee string) bool {
 	name = name[strings.LastIndex(name, ".")+1:]
 	switch f := c.Fun.(type) {
 	case *ast.Ident:
+		if f.Obj != nil && f.Obj.Kind != ast.Fun {
+			return true // a function variable: its name says nothing about the callee
+		}
 		return f.Name == name
 	case *ast.SelectorExpr:
 		return f.Sel.Name == name
@@ -82,7 +85,7 @@ func isRT(c *ast.CallExpr) bool {
 // fail, so does a listed kind that no edge uses (§2.3, checked both ways).
 func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "fixture.go", src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, "fixture.go", src, 0)
 	if err != nil {
 		return nil, err
 	}

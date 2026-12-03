@@ -159,18 +159,20 @@ const deferSrc = `package main
 
 func f() {
 	defer g()
+	fn := g
 	if x {
 		panic("p")
 	}
 	if y {
 		return
 	}
+	fn()
 }
 `
 
 func TestResolveDefer(t *testing.T) {
 	// the panic call, the return statement and the closing brace are the sites of a deferred call
-	for line, col := range map[int]int{6: 3, 9: 3, 11: 1} {
+	for line, col := range map[int]int{7: 3, 10: 3, 13: 1} {
 		got, err := Resolve([]byte(deferSrc), []string{"defer"}, []Edge{{Line: line, Callee: "x g"}})
 		if err != nil || got[0].Col != col || !got[0].Implicit || got[0].Kind != "defer" {
 			t.Errorf("line %d: got %+v, %v", line, got, err)
@@ -180,7 +182,11 @@ func TestResolveDefer(t *testing.T) {
 	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 4, Callee: "x h"}}); err == nil {
 		t.Error("want an error: line 4 calls g, not h")
 	}
-	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 6, Callee: "x g"}}); err == nil {
+	if _, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 7, Callee: "x g"}}); err == nil {
 		t.Error("want an error: an unlisted implicit call")
+	}
+	// a direct call through a function variable stays explicit
+	if got, err := Resolve([]byte(deferSrc), nil, []Edge{{Line: 12, Callee: "x g"}}); err != nil || got[0].Implicit || got[0].Col != 2 {
+		t.Errorf("fn(): got %+v, %v", got, err)
 	}
 }

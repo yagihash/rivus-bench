@@ -1,0 +1,9 @@
+name: rivus_bench_dart_grammar
+description: Lists the syntax node kinds of the Dart analyzer (dev-time tool of rivus-bench).
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  analyzer: ^14.7.0
