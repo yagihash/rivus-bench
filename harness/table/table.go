@@ -5,7 +5,9 @@ package table
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strings"
@@ -42,6 +44,9 @@ func Parse(data []byte) ([]Row, error) {
 	var rows []Row
 	if err := dec.Decode(&rows); err != nil {
 		return nil, err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("unexpected content after the table array")
 	}
 	return rows, nil
 }
@@ -90,7 +95,15 @@ func Validate(rows []Row, kinds []string) []string {
 	grammar := map[string]bool{}
 	handKind := map[string]bool{}   // kinds with a hand-split variant row
 	handReason := map[string]bool{} // ... of which some row gives the reason
+	unsplit := map[string]bool{}    // kinds with a - row
+	count := map[string]int{}       // rows per kind
 	for _, r := range rows {
+		if !seen[r.ID()] {
+			count[r.Kind]++
+		}
+		if r.Variant == "-" {
+			unsplit[r.Kind] = true
+		}
 		id := r.ID()
 		bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
 		if r.Kind == "" || r.Variant == "" {
@@ -129,6 +142,11 @@ func Validate(rows []Row, kinds []string) []string {
 			if strings.TrimSpace(r.Reason) != "" {
 				handReason[r.Kind] = true
 			}
+		}
+	}
+	for k := range unsplit {
+		if count[k] > 1 {
+			errs = append(errs, k+": has both an unsplit - row and variant rows")
 		}
 	}
 	for _, k := range kinds {
