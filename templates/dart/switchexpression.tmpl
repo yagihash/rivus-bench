@@ -1,0 +1,31 @@
+import '../../../harness/rt/dart/rt.dart';
+
+int arm(int n) {
+  {{probe "arm"}}
+  t(n);
+  return n;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Variant "guard"}}
+  // The guard of the first case can fail; the next case is then tried.
+  final v = d() ? 7 : 2;
+  final r = switch (v) {
+    > 1 when d() => arm(2),
+    > 1 => arm(3),
+    _ => arm(4),
+  };
+  t(r + 10);
+{{- else}}
+  final v = d() ? 1 : (d() ? 2 : 3);
+  final r = switch (v) {
+    1 => arm(2),
+    2 => arm(3),
+    _ => arm(4),
+  };
+  t(r + 10);
+{{- end}}
+  t(9);
+}
