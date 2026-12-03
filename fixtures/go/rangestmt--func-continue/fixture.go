@@ -4,7 +4,7 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 func fixture() {rt.P("fixture.go:5:6 fixture")
 	rt.T(1)
-	for v := range numbers {rt.P("fixture.go:7:2 fixture.range1")
+	for v := range numbers {rt.P("fixture.go:7:2 range-body")
 		rt.T(10 + v)
 		if rt.D() {
 			rt.T(3)

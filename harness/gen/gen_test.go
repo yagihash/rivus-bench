@@ -113,8 +113,8 @@ func fixture() {
 		t.Fatal(errs)
 	}
 	for _, w := range []string{
-		`rt.P("fixture.go:9:6 fixture")`, `rt.P("fixture.go:10:8 fixture.func1")`,
-		`rt.P("fixture.go:11:3 fixture.func1.1")`, `rt.P("fixture.go:15:2 fixture.range1")`,
+		`rt.P("fixture.go:9:6 fixture")`, `rt.P("fixture.go:10:8 func-lit")`,
+		`rt.P("fixture.go:11:3 func-lit")`, `rt.P("fixture.go:15:2 range-body")`,
 	} {
 		if !strings.Contains(string(out), w) {
 			t.Errorf("missing %s in\n%s", w, out)

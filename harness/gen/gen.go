@@ -132,34 +132,28 @@ type probeSite struct {
 }
 
 // sites lists the bodies of the function literals and the range-over-func loops inside
-// n, in source order, with their ids: <enclosing>.func<N> for the N-th literal of a
-// declaration, <enclosing>.range<N> for the N-th range-over-func body, and
-// <parent>.<N> / <parent>.range<N> for those nested in a literal (§3).
-func sites(n ast.Node, name string, nested bool, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
-	lit, rng := 0, 0
+// n, in source order, with their ids: "func-lit" for a function literal and
+// "range-body" for a range-over-func loop body (the position in front makes them
+// unique, §3).
+func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 	ast.Inspect(n, func(x ast.Node) bool {
 		var body *ast.BlockStmt
 		var id string
 		switch x := x.(type) {
 		case *ast.FuncLit:
-			lit++
-			id = fmt.Sprintf("%s.func%d", name, lit)
-			if nested {
-				id = fmt.Sprintf("%s.%d", name, lit)
-			}
+			id = "func-lit"
 			body = x.Body
 		case *ast.RangeStmt:
 			if !rf[x] {
 				return true
 			}
-			rng++
-			id = fmt.Sprintf("%s.range%d", name, rng)
+			id = "range-body"
 			body = x.Body
 		default:
 			return true
 		}
 		*out = append(*out, probeSite{x.Pos(), id, body})
-		sites(body, id, true, rf, out) // the body's own literals; the range statement's other parts have none that matter here
+		sites(body, rf, out) // the body's own literals; the range statement's other parts have none that matter here
 		return false
 	})
 }
@@ -183,9 +177,9 @@ func InsertProbes(src []byte) ([]byte, []string) {
 				continue
 			}
 			all = append(all, probeSite{d.Name.Pos(), funcName(d), d.Body})
-			sites(d.Body, funcName(d), false, rf, &all)
+			sites(d.Body, rf, &all)
 		case *ast.GenDecl:
-			sites(d, "glob", false, rf, &all)
+			sites(d, rf, &all)
 		}
 	}
 	sort.SliceStable(all, func(i, j int) bool { return all[i].body.Lbrace < all[j].body.Lbrace })

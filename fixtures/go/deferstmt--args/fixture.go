@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	x := 1
 	defer note(x)
-	defer func() {rt.P("fixture.go:11:8 fixture.func1")
+	defer func() {rt.P("fixture.go:11:8 func-lit")
 		rt.T(10 + x)
 	}()
 	x = 2

@@ -188,9 +188,9 @@ truth/<lang>/_meta.json
 {"callee":"fixture.go:30:6 T.String","fixture":"basiclit--stringer","implicit":true,"kind":"tostring","site":"fixture.go:41:2","via":"std","via_entry":"fmt.Println"}
 ```
 
-`kind` is the template's tag for an implicit call (`defer`, `drop`, `deref`, `tostring`, `getter`, `late-init`, `from-conv`, `range-func`, …), absent for explicit calls. `via` is `"std"` when the immediate caller is in the standard library and `site` is the nearest fixture frame (§2.3); `via_entry` is the std function the fixture called; both absent otherwise. Only edges whose callee is defined in the fixture are lines (§2.3). Positions are `file:line:col` relative to the fixture file, always with a real column (Go: restored from the AST).
+**Callee ids (Go).** `<pos> <name>`, where `<name>` is the function's name (`g`, `T.String`) for a declaration. A function literal has `<pos> func-lit` (`<pos>` is the `func` keyword), and the body of a range-over-func loop has `<pos> range-body` (`<pos>` is the `for` keyword of the loop). The position makes each id unique; there are no `func1`/`range1` counters. The edge to a range-over-func body has the `yield(...)` call as its site.
 
-**Callee ids of Go closures.** A function literal is `fixture.go:<line>:<col> <Enclosing>.func<N>` (position of the `func` keyword; `N` counts the literals of the enclosing declaration in source order, a literal nested in a literal is `<parent>.<N>`, a literal outside any function is enclosed by `glob`). The synthesized body of a range-over-func loop is `fixture.go:<line>:<col> <Enclosing>.range<N>` (position of `for`); its edge has the `yield(...)` call as its site.
+`kind` is the template's tag for an implicit call (`defer`, `drop`, `deref`, `tostring`, `getter`, `late-init`, `from-conv`, `range-func`, …), absent for explicit calls. `via` is `"std"` when the immediate caller is in the standard library and `site` is the nearest fixture frame (§2.3); `via_entry` is the std function the fixture called; both absent otherwise. Only edges whose callee is defined in the fixture are lines (§2.3). Positions are `file:line:col` relative to the fixture file, always with a real column (Go: restored from the AST).
 
 **`*.flow.jsonl`** — value flow, generated from the meaning table (§4): one line per `(source, sink)` pair, i.e. per variant function (`func`) in the fixture file:
 
