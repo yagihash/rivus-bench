@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-72 rows: 7 template, 53 todo, 12 n/a. Grammar rows: 72, trap rows: 0.
+72 rows: 11 template, 49 todo, 12 n/a. Grammar rows: 72, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
 | BranchStmt | label | hand | grammar | todo |  |  |  | 0 |
-| BranchStmt | nolabel | hand | grammar | todo |  |  |  | 0 |
+| BranchStmt | nolabel | hand | grammar | template | fixtures/go/branchstmt--nolabel | 3 | 7 | 0 |
 | CallExpr | - | hand | grammar | todo |  |  |  | 0 |
 | CaseClause | - | hand | grammar | n/a: a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures |  |  |  | 0 |
 | ChanType | - | hand | grammar | todo |  |  |  | 0 |
@@ -37,9 +37,9 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | Field | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | FieldList | - | hand | grammar | n/a: a part of other kinds (struct types, signatures); covered by the kinds that contain it |  |  |  | 0 |
 | File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
-| ForStmt | cond | hand | grammar | todo |  |  |  | 0 |
-| ForStmt | infinite | hand | grammar | todo |  |  |  | 0 |
-| ForStmt | three-clause | hand | grammar | todo |  |  |  | 0 |
+| ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
+| ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
+| ForStmt | three-clause | hand | grammar | template | fixtures/go/forstmt--three-clause | 1 | 3 | 0 |
 | FuncDecl | - | hand | grammar | todo |  |  |  | 0 |
 | FuncLit | - | hand | grammar | todo |  |  |  | 0 |
 | FuncType | - | hand | grammar | todo |  |  |  | 0 |

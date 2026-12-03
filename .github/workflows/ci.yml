@@ -67,11 +67,44 @@ jobs:
 
       - uses: yagihash/actions/check-actions-security@9f208d1c7c8bdccc9fb897307a18b15375ee5000 # v0.2.0
 
+  # Stage 2: only the Dart lister runs here. It rewrites grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the job fails
+  # when that differs from what is committed, so kinds.txt cannot be edited by hand or left stale after a bump.
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - run: dart pub get
+        working-directory: grammar/dart
+
+      - run: dart run bin/list_kinds.dart > kinds.txt
+        working-directory: grammar/dart
+
+      - name: Check that grammar/dart is up to date
+        run: git diff --exit-code grammar/dart/
+
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security]
+    needs: [changes, check-actions-security, dart]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
