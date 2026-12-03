@@ -82,6 +82,21 @@ again:
 	default:
 		rt.T(4)
 	}
+{{- else if eq .Variant "break-in-switch"}}
+	for i := 0; i < 2; i++ {
+		rt.T(2)
+		switch {
+		case rt.D():
+			rt.T(3)
+			if rt.D() {
+				break // ends the switch only; the loop goes on
+			}
+			rt.T(4)
+		default:
+			rt.T(5)
+		}
+		rt.T(6)
+	}
 {{- end}}
 	rt.T(9)
 }

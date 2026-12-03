@@ -7,7 +7,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-78 rows: 30 template, 37 todo, 11 n/a. Grammar rows: 78, trap rows: 0.
+88 rows: 40 template, 37 todo, 11 n/a. Grammar rows: 88, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -20,6 +20,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | BinaryExpr | - | hand | grammar | todo |  |  |  | 0 |
 | BlockStmt | - | hand | grammar | todo |  |  |  | 0 |
 | BranchStmt | break | machine | grammar | template | fixtures/go/branchstmt--break | 2 | 5 | 0 |
+| BranchStmt | break-in-switch | hand | grammar | template | fixtures/go/branchstmt--break-in-switch | 2 | 7 | 0 |
 | BranchStmt | break-label | machine | grammar | template | fixtures/go/branchstmt--break-label | 2 | 9 | 0 |
 | BranchStmt | continue | machine | grammar | template | fixtures/go/branchstmt--continue | 2 | 5 | 0 |
 | BranchStmt | continue-label | machine | grammar | template | fixtures/go/branchstmt--continue-label | 1 | 6 | 0 |
@@ -34,8 +35,12 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | CommentGroup | - | hand | grammar | n/a: a container of comments; not executable syntax |  |  |  | 0 |
 | CompositeLit | - | hand | grammar | todo |  |  |  | 0 |
 | DeclStmt | - | hand | grammar | todo |  |  |  | 0 |
+| DeferStmt | args | hand | grammar | template | fixtures/go/deferstmt--args | 1 | 4 | 1 |
 | DeferStmt | basic | hand | grammar | template | fixtures/go/deferstmt--basic | 2 | 7 | 1 |
+| DeferStmt | loop | hand | grammar | template | fixtures/go/deferstmt--loop | 1 | 4 | 1 |
+| DeferStmt | named-result | hand | grammar | template | fixtures/go/deferstmt--named-result | 1 | 5 | 1 |
 | DeferStmt | panic | hand | grammar | template | fixtures/go/deferstmt--panic | 2 | 4 | 1 |
+| DeferStmt | recover-indirect | hand | grammar | template | fixtures/go/deferstmt--recover-indirect | 1 | 5 | 1 |
 | Directive | - | hand | grammar | n/a: a //go: directive is a comment-level compiler instruction, not an executable statement or expression |  |  |  | 0 |
 | Ellipsis | - | hand | grammar | todo |  |  |  | 0 |
 | EmptyStmt | - | hand | grammar | todo |  |  |  | 0 |
@@ -45,6 +50,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | File | - | hand | grammar | n/a: the whole-file container; its contents are covered by the declaration kinds it holds |  |  |  | 0 |
 | ForStmt | cond | hand | grammar | template | fixtures/go/forstmt--cond | 1 | 3 | 0 |
 | ForStmt | infinite | hand | grammar | template | fixtures/go/forstmt--infinite | 1 | 5 | 0 |
+| ForStmt | loopvar-closure | hand | grammar | template | fixtures/go/forstmt--loopvar-closure | 1 | 3 | 0 |
 | ForStmt | three-clause | hand | grammar | template | fixtures/go/forstmt--three-clause | 1 | 3 | 0 |
 | FuncDecl | - | hand | grammar | todo |  |  |  | 0 |
 | FuncLit | - | hand | grammar | todo |  |  |  | 0 |
@@ -70,8 +76,12 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | RangeStmt | array | hand | grammar | template | fixtures/go/rangestmt--array | 2 | 5 | 0 |
 | RangeStmt | array-pointer | hand | grammar | template | fixtures/go/rangestmt--array-pointer | 2 | 5 | 0 |
 | RangeStmt | chan | hand | grammar | template | fixtures/go/rangestmt--chan | 2 | 7 | 0 |
+| RangeStmt | func-continue | hand | grammar | template | fixtures/go/rangestmt--func-continue | 1 | 10 | 1 |
 | RangeStmt | func-iterator | hand | grammar | template | fixtures/go/rangestmt--func-iterator | 1 | 10 | 1 |
+| RangeStmt | func-panic | hand | grammar | template | fixtures/go/rangestmt--func-panic | 2 | 12 | 2 |
+| RangeStmt | func-return | hand | grammar | template | fixtures/go/rangestmt--func-return | 1 | 10 | 1 |
 | RangeStmt | int | hand | grammar | template | fixtures/go/rangestmt--int | 2 | 5 | 0 |
+| RangeStmt | loopvar-closure | hand | grammar | template | fixtures/go/rangestmt--loopvar-closure | 1 | 3 | 0 |
 | RangeStmt | map | hand | grammar | template | fixtures/go/rangestmt--map | 2 | 5 | 0 |
 | RangeStmt | slice | hand | grammar | template | fixtures/go/rangestmt--slice | 2 | 5 | 0 |
 | RangeStmt | string | hand | grammar | template | fixtures/go/rangestmt--string | 2 | 5 | 0 |

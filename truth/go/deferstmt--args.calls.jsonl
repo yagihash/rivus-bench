@@ -1,0 +1,2 @@
+{"callee":"fixture.go:11:8 fixture.func1","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1"}
+{"callee":"fixture.go:21:6 note","fixture":"deferstmt--args","implicit":true,"kind":"defer","site":"fixture.go:19:1"}

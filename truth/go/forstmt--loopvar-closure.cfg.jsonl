@@ -1,0 +1,1 @@
+{"fixture":"forstmt--loopvar-closure","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,false,false]],"end":"return","marks":[1,10,11,12,9]},{"d":[[false,false,true]],"end":"return","marks":[1,10,11,13,9]},{"d":[[false,true]],"end":"return","marks":[1,10,12,9]},{"d":[[true,false]],"end":"return","marks":[1,11,12,9]},{"d":[[true,true]],"end":"return","marks":[1,11,13,9]}]}
