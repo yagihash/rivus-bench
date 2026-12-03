@@ -209,7 +209,7 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 T.call"}}); err == nil {
 		t.Error("the call() of an object was made explicit")
 	}
-	cb := Edge{Line: 6, Col: 11, Callee: "fixture.dart:3:5 cmp", Via: "std", ViaEntry: "ListBase.sort"}
+	cb := Edge{Line: 6, Col: 6, Callee: "fixture.dart:3:5 cmp", Via: "std", ViaEntry: "ListBase.sort"}
 	if _, err := ResolveDart([]byte(src), nil, []Edge{cb}); err == nil {
 		t.Error("a call with a via was made explicit")
 	}
