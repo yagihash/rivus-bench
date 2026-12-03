@@ -87,7 +87,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Dart
 
-262 rows: 3 template, 227 todo, 32 n/a. Grammar rows: 262, trap rows: 0.
+262 rows: 3 template, 234 todo, 25 n/a. Grammar rows: 262, trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -194,7 +194,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | ExportDirective | - | hand | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ExpressionFunctionBody | - | hand | grammar | todo |  |  |  | 0 |
 | ExpressionStatement | - | hand | grammar | todo |  |  |  | 0 |
-| ExtendsClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| ExtendsClause | - | hand | grammar | todo |  |  |  | 0 |
 | ExtensionDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | ExtensionOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ExtensionOverride | - | hand | grammar | todo |  |  |  | 0 |
@@ -267,8 +267,8 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | MethodInvocation | method | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | null-aware | hand | grammar | todo |  |  |  | 0 |
 | MixinDeclaration | - | hand | grammar | todo |  |  |  | 0 |
-| MixinOnClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| NameWithTypeParameters | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| MixinOnClause | - | hand | grammar | todo |  |  |  | 0 |
+| NameWithTypeParameters | - | hand | grammar | todo |  |  |  | 0 |
 | NamedArgument | - | hand | grammar | todo |  |  |  | 0 |
 | NamedType | - | hand | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | hand | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
@@ -341,15 +341,15 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 | ThrowExpression | - | hand | grammar | todo |  |  |  | 0 |
 | TopLevelVariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | TryStatement | - | hand | grammar | todo |  |  |  | 0 |
-| TypeArgumentList | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| TypeArgumentList | - | hand | grammar | todo |  |  |  | 0 |
 | TypeLiteral | - | hand | grammar | todo |  |  |  | 0 |
-| TypeParameter | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
-| TypeParameterList | - | hand | grammar | n/a: a type argument or type parameter list; it is not executed and has no control flow, calls or value flow of its own |  |  |  | 0 |
+| TypeParameter | - | hand | grammar | todo |  |  |  | 0 |
+| TypeParameterList | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclaration | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclarationList | - | hand | grammar | todo |  |  |  | 0 |
 | VariableDeclarationStatement | - | hand | grammar | todo |  |  |  | 0 |
 | WhenClause | - | hand | grammar | todo |  |  |  | 0 |
 | WhileStatement | - | hand | grammar | todo |  |  |  | 0 |
 | WildcardPattern | - | hand | grammar | todo |  |  |  | 0 |
-| WithClause | - | hand | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
+| WithClause | - | hand | grammar | todo |  |  |  | 0 |
 | YieldStatement | - | hand | grammar | todo |  |  |  | 0 |
