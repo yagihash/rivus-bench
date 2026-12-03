@@ -28,3 +28,32 @@ Assume the variable steps grow linearly with the fixture count (x13.75 from 24) 
 `go test ./...` is the number to watch: the measured 44 s is mostly a cold compile of the harness and its tests (fixed cost), so the true projection is lower, but it cannot be separated from one measurement. Re-measure when the fixture count has roughly doubled; if `go test` dominates, run the fixture packages with `-gcflags=all=-l` as §6 assumes or split them from the harness tests. The §6 estimate (~2.5 min) is therefore not contradicted, and the 10-minute budget holds in the projection of the other steps with a wide margin.
 
 The committed truth (taken on macOS) was identical to what CI made: no diff on linux/amd64.
+
+## Measured again with the split steps (run 47212505185 of PR #44)
+
+The `go` job now has `go vet ./...`, `go test -gcflags=all=-l` without the truth take, and the truth take (`TestTakeTwiceMatchesCommitted`) as separate steps. Size: 40 Go fixtures, 81 truth files. Step times from `gh run view --json jobs`; the build cache was warm.
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout, `setup-go` | 10 s |
+| `go vet ./...` | 3 s |
+| `go test`, all but the truth take | 7 s |
+| `go test`, committed-truth take (`-run TestTakeTwiceMatchesCommitted`) | 10 s |
+| lister + `check-grammar`, `generate` + diff | 1 s |
+| `take-truth -twice` + diff | 9 s |
+| post steps | 3 s |
+| **job total** | **43 s** |
+
+### Projection to ~330 fixtures, per-fixture part only
+
+Only the steps that scale with the fixture count are multiplied (x8.25 from 40, so +7.25 times the measured time); the fixed part (setup, sensor, post steps, harness tests, about 20 s) is kept as measured. All three steps contain some fixed cost, so these are upper bounds.
+
+| Step | Measured | Projected |
+|---|---|---|
+| `go vet ./...` | 3 s | ~25 s |
+| committed-truth take | 10 s | ~1.4 min |
+| `take-truth -twice` + diff | 9 s | ~1.2 min |
+| rest (fixed) | ~21 s | ~21 s |
+| **job total** | 43 s | **~3.4 min** |
+
+This is a little above the §6 estimate (~2.5 min) and well inside the 10-minute budget. The two truth takes do the same work (compile, run twice): if time matters, the second one could be dropped, since the test already compares with the committed truth.
