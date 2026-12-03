@@ -19,9 +19,9 @@ const dartSrc = `void f() {
 `
 
 func TestResolveDartExplicitAndFailures(t *testing.T) {
-	edges := []dartEdge{
-		{Edge{Line: 2, Callee: "fixture.dart:9:6 g", Via: "", ViaEntry: ""}, 3},
-		{Edge{Line: 4, Callee: "fixture.dart:9:6 T.b", Via: "", ViaEntry: ""}, 5},
+	edges := []Edge{
+		{Line: 2, Callee: "fixture.dart:9:6 g", Col: 3},
+		{Line: 4, Callee: "fixture.dart:9:6 T.b", Col: 5},
 	}
 	res, err := ResolveDart([]byte(dartSrc), nil, edges)
 	if err != nil {
@@ -31,7 +31,7 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 		t.Fatalf("%+v", res)
 	}
 	// an implicit call needs a listed kind, and a listed kind needs an observed call
-	if _, err := ResolveDart([]byte(dartSrc), nil, []dartEdge{{Edge{Line: 3, Callee: "fixture.dart:9:6 toString", Via: "std", ViaEntry: "String.toString"}, 11}}); err == nil {
+	if _, err := ResolveDart([]byte(dartSrc), nil, []Edge{{Line: 3, Callee: "fixture.dart:9:6 toString", Via: "std", ViaEntry: "String.toString", Col: 11}}); err == nil {
 		t.Error("an implicit call with no listed kind passed")
 	}
 	if _, err := ResolveDart([]byte(dartSrc), []string{"nope"}, nil); err == nil {
@@ -42,7 +42,7 @@ func TestResolveDartExplicitAndFailures(t *testing.T) {
 	if _, err := ResolveDart([]byte(dartSrc), []string{"t-getter"}, nil); err == nil {
 		t.Error("a listed kind that is not observed passed")
 	}
-	res, err = ResolveDart([]byte(dartSrc), []string{"t-getter"}, []dartEdge{{Edge{Line: 3, Callee: "fixture.dart:9:6 T.toString", Via: "std", ViaEntry: "StringBuffer.write"}, 11}})
+	res, err = ResolveDart([]byte(dartSrc), []string{"t-getter"}, []Edge{{Line: 3, Callee: "fixture.dart:9:6 T.toString", Via: "std", ViaEntry: "StringBuffer.write", Col: 11}})
 	if err != nil || !res[0].Implicit || res[0].Kind != "t-getter" || res[0].Col != 11 {
 		t.Fatalf("%+v %v", res, err)
 	}
@@ -54,7 +54,7 @@ func dartRuns(marks []int, end string, ans ...bool) rt.Run {
 
 func TestDartFixtureModes(t *testing.T) {
 	a := []rt.Run{dartRuns([]int{1}, "throw", false), dartRuns([]int{1, 2}, "return", true)}
-	cfg, _, err := DartFixture("x--y", "", table.Row{}, a, a)
+	cfg, _, err := Fixture(DartLang, "x--y", "", table.Row{}, [][]rt.Run{a, a})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestDartFixtureModes(t *testing.T) {
 		t.Errorf("equal modes recorded as modes: %s", cfg)
 	}
 	b := []rt.Run{{Marks: []int{1, 2}, End: "return", Answered: []bool{}, Calls: a[0].Calls}}
-	cfg, _, err = DartFixture("x--y", "", table.Row{}, a, b)
+	cfg, _, err = Fixture(DartLang, "x--y", "", table.Row{}, [][]rt.Run{a, b})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestTakeDartAssert(t *testing.T) {
 	put("templates/dart/table.json", `[{"kind":"AssertStatement","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[],"fresh_process":true}]`)
 	put("fixtures/dart/assertstatement/fixture.dart", "import '../../../harness/rt/dart/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n")
 	put("fixtures/dart/assertstatement/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
-	files, err := TakeDart(root)
+	files, err := Take(root, DartLang)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,11 +114,11 @@ func TestTakeDartMatchesCommitted(t *testing.T) {
 		t.Skip("dart is not on PATH")
 	}
 	root := filepath.Join("..", "..")
-	a, err := TakeDart(root)
+	a, err := Take(root, DartLang)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := TakeDart(root)
+	b, err := Take(root, DartLang)
 	if err != nil {
 		t.Fatal(err)
 	}

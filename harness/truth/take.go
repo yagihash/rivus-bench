@@ -7,7 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
+	"reflect"
 	"runtime"
 	"sort"
 	"strings"
@@ -81,58 +81,102 @@ func Walk(run func(prefix []bool) (rt.Run, error)) ([]rt.Run, error) {
 	return runs, walk([]bool{})
 }
 
-func explore(bin string, fresh bool) ([]rt.Run, error) {
-	if !fresh {
-		return drive(bin)
-	}
-	return Walk(func(p []bool) (rt.Run, error) {
-		rs, err := drive(bin, "-seq", rt.FormatSeq(p))
-		if err != nil || len(rs) != 1 {
-			return rt.Run{}, fmt.Errorf("-seq %q: %v (%d runs)", rt.FormatSeq(p), err, len(rs))
-		}
-		return rs[0], nil
-	})
+// Lang is the part of the truth flow that differs between languages; Take and Fixture
+// are the rest.
+type Lang struct {
+	Name, File string // truth/<Name>, fixtures/<Name>/<id>/<File>
+	// Modes name the ways one fixture is run (Dart: with and without asserts). The first
+	// is the primary truth; the others show only where they differ from it.
+	Modes   []string
+	Build   func(root, id, tmp string) (artifact string, err error)
+	Run     func(artifact, mode string, fresh bool) ([]rt.Run, error)
+	Resolve func(src []byte, kinds []string, edges []Edge) ([]Resolved, error)
+	// Spans, if not nil, adds the whole-run and per-function lines to the cfg (§2.4).
+	Spans func(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error)
+	Meta  func(root string) ([]byte, error)
 }
 
-// Fixture builds the lines of one fixture's cfg and calls truth from its runs.
-func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []byte, err error) {
-	type key struct {
-		site, callee, via, entry string
-		stmt                     int // an explicit call and a deferred one of the same line stay two edges
-	}
-	seen := map[key]bool{}
-	var edges []Edge
-	entry := ""
+// Langs are the languages whose truth can be taken, by name.
+var Langs = map[string]Lang{"go": GoLang, "dart": DartLang}
+
+// edgesOf merges the calls of runs into edges, in first-seen order, and returns the
+// fixture's entry function.
+func edgesOf(runs []rt.Run) (edges []Edge, entry string) {
+	seen := map[Edge]bool{}
 	for _, r := range runs {
 		for _, c := range r.Calls {
 			if c.File == "" { // called by the driver: the fixture's entry function
 				entry = c.Callee
 				continue
 			}
-			k := key{c.Site(), c.Callee, c.Via, c.ViaEntry, c.Stmt}
-			if !seen[k] {
-				seen[k] = true
-				edges = append(edges, Edge{c.Line, c.Callee, c.Via, c.ViaEntry, c.Stmt})
+			e := Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt}
+			if !seen[e] { // an explicit call and a deferred one of the same line stay two edges (Stmt)
+				seen[e] = true
+				edges = append(edges, e)
 			}
 		}
 	}
-	if entry == "" {
-		return nil, nil, fmt.Errorf("%s: the driver called no fixture function", id)
+	return
+}
+
+// Fixture builds the cfg and calls lines of one fixture from its runs, one set per
+// mode of l. A calls line seen in some modes only carries "modes": those modes, and
+// when the cfg runs differ between modes the cfg line carries "modes": {mode: runs}
+// (§2.4, §3).
+func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls []byte, err error) {
+	var union []Edge
+	in := make([]map[Edge]bool, len(runs))
+	entry := ""
+	for i, rs := range runs {
+		es, e := edgesOf(rs)
+		if e == "" || (entry != "" && e != entry) {
+			return nil, nil, fmt.Errorf("%s: the driver called no fixture function (or a different one in mode %s)", id, l.Modes[i])
+		}
+		entry, in[i] = e, map[Edge]bool{}
+		for _, e := range es {
+			if !in[i][e] && !contains(union, e) {
+				union = append(union, e)
+			}
+			in[i][e] = true
+		}
 	}
-	res, err := Resolve([]byte(src), row.ImplicitCalls, edges)
+	// resolve the union once, so that a kind seen in one mode only still counts
+	res, err := l.Resolve([]byte(src), row.ImplicitCalls, union)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", id, err)
 	}
-	calls, err = callLines(id, "fixture.go", res, nil)
+	calls, err = callLines(id, l.File, res, func(i int) map[string]any {
+		var ms []string
+		for j, m := range l.Modes {
+			if in[j][union[i]] {
+				ms = append(ms, m)
+			}
+		}
+		if len(ms) == len(l.Modes) {
+			return nil
+		}
+		return map[string]any{"modes": ms}
+	})
 	if err != nil {
 		return nil, nil, err
 	}
-	// the whole run, then one line per function (§2.4)
-	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs), "scope": "run"})
-	if err != nil {
-		return nil, nil, err
+	m := map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs[0])}
+	if l.Spans != nil {
+		m["scope"] = "run" // the whole run, then one line per function (§2.4)
 	}
-	proj, err := Projections([]byte(src), runs)
+	diff := false
+	byMode := map[string]any{}
+	for i, mode := range l.Modes {
+		byMode[mode] = cfgRuns(runs[i])
+		diff = diff || !reflect.DeepEqual(cfgRuns(runs[i]), cfgRuns(runs[0]))
+	}
+	if diff {
+		m["modes"] = byMode
+	}
+	if cfg, err = Canon(m); err != nil || l.Spans == nil {
+		return cfg, calls, err
+	}
+	proj, err := l.Spans([]byte(src), runs[0])
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", id, err)
 	}
@@ -152,6 +196,15 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 		cfg = append(cfg, b...)
 	}
 	return cfg, calls, nil
+}
+
+func contains(es []Edge, e Edge) bool {
+	for _, x := range es {
+		if x == e {
+			return true
+		}
+	}
+	return false
 }
 
 type cfgRun struct {
@@ -202,30 +255,10 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 	return []byte(strings.Join(lines, "")), nil
 }
 
-var goLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
-
-// Meta is truth/go/_meta.json.
-func Meta(root string) ([]byte, error) {
-	mod, err := os.ReadFile(filepath.Join(root, "go.mod"))
-	if err != nil {
-		return nil, err
-	}
-	m := goLine.FindSubmatch(mod)
-	if m == nil {
-		return nil, fmt.Errorf("go.mod has no go line")
-	}
-	ver, err := exec.Command("go", "env", "GOVERSION").Output()
-	if err != nil {
-		return nil, err
-	}
-	return Canon(map[string]any{"asserts": nil, "k_loop_bound": gen.K, "lang": "go", "lang_version": "go" + string(m[1]),
-		"max_d": gen.MaxD, "schema": 1, "toolchain": strings.TrimSpace(string(ver))})
-}
-
-// Take builds and runs every fixture under fixtures/go and returns the truth files
-// (name relative to truth/go -> content).
-func Take(root string) (map[string][]byte, error) {
-	rows, err := table.Load(filepath.Join(root, "templates", "go", "table.json"))
+// Take builds and runs every fixture under fixtures/<lang> and returns the truth files
+// (name relative to truth/<lang> -> content).
+func Take(root string, l Lang) (map[string][]byte, error) {
+	rows, err := table.Load(filepath.Join(root, "templates", l.Name, "table.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -235,7 +268,7 @@ func Take(root string) (map[string][]byte, error) {
 			byID[gen.ID(r)] = r
 		}
 	}
-	ents, err := os.ReadDir(filepath.Join(root, "fixtures", "go"))
+	ents, err := os.ReadDir(filepath.Join(root, "fixtures", l.Name))
 	if err != nil {
 		return nil, err
 	}
@@ -266,24 +299,26 @@ func Take(root string) (map[string][]byte, error) {
 				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
 				return
 			}
-			bin := filepath.Join(tmp, id)
-			cmd := exec.Command("go", "build", "-gcflags=all=-l", "-o", bin, "./fixtures/go/"+id)
-			cmd.Dir = root
-			if b, err := cmd.CombinedOutput(); err != nil {
-				errs[i] = fmt.Errorf("%s: build: %w\n%s", id, err, b)
-				return
-			}
-			runs, err := explore(bin, row.FreshProcess)
+			art, err := l.Build(root, id, tmp)
 			if err != nil {
 				errs[i] = fmt.Errorf("%s: %w", id, err)
 				return
 			}
-			src, err := os.ReadFile(filepath.Join(root, "fixtures", "go", id, "fixture.go"))
+			var runs [][]rt.Run
+			for _, mode := range l.Modes {
+				rs, err := l.Run(art, mode, row.FreshProcess)
+				if err != nil {
+					errs[i] = fmt.Errorf("%s (%s): %w", id, mode, err)
+					return
+				}
+				runs = append(runs, rs)
+			}
+			src, err := os.ReadFile(filepath.Join(root, "fixtures", l.Name, id, l.File))
 			if err != nil {
 				errs[i] = err
 				return
 			}
-			outs[i].cfg, outs[i].calls, errs[i] = Fixture(id, string(src), row, runs)
+			outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs)
 		}()
 	}
 	wg.Wait()
@@ -299,17 +334,14 @@ func Take(root string) (map[string][]byte, error) {
 	if len(msgs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
 	}
-	if files["_meta.json"], err = Meta(root); err != nil {
+	if files["_meta.json"], err = l.Meta(root); err != nil {
 		return nil, err
 	}
 	return files, nil
 }
 
-// Write writes the files to truth/go and removes the cfg/calls files of fixtures that
-// no longer exist.
-func Write(root string, files map[string][]byte) error { return WriteLang(root, "go", files) }
-
-// WriteLang is Write for truth/<lang>.
+// WriteLang writes the files to truth/<lang> and removes the cfg/calls files of
+// fixtures that no longer exist.
 func WriteLang(root, lang string, files map[string][]byte) error {
 	dir := filepath.Join(root, "truth", lang)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
