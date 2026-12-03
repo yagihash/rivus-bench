@@ -23,20 +23,6 @@ func fixture() {
 	for n := 0; n < 2 && rt.D(); n++ {
 		rt.T(2)
 	}
-{{- else if eq .Variant "nolabel"}}
-	for n := 0; n < 2 && rt.D(); n++ {
-		rt.T(2)
-		if rt.D() {
-			rt.T(3)
-			continue
-		}
-		rt.T(4)
-		if rt.D() {
-			rt.T(5)
-			break
-		}
-		rt.T(6)
-	}
 {{- else if eq .Variant "loopvar-closure"}}
 	// Each iteration has its own i (Go 1.22). The i++ in the body changes the copy that
 	// the closure of this iteration captured, so the closure sees it.
