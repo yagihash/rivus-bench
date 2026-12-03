@@ -16,6 +16,7 @@ import (
 type Call struct {
 	File     string
 	Line     int
+	Col      int    // only the Dart driver reports a column; 0 here
 	Callee   string // "<file>:<line>:<col> Name", as given to P
 	Via      string // "std" when the immediate caller is not the fixture, else ""
 	ViaEntry string // the std function the fixture called, normalized; "" without Via

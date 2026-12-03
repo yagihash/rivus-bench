@@ -27,6 +27,7 @@ type driverOut struct {
 			Callee   string `json:"callee"`
 			File     string `json:"file"`
 			Line     int    `json:"line"`
+			Col      int    `json:"col"`
 			Via      string `json:"via"`
 			ViaEntry string `json:"via_entry"`
 		} `json:"calls"`
@@ -50,7 +51,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	for _, r := range o.Runs {
 		run := rt.Run{Marks: r.Marks, End: r.End, Answered: r.Answered}
 		for _, c := range r.Calls {
-			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry})
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry})
 		}
 		runs = append(runs, run)
 	}
@@ -117,28 +118,22 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", id, err)
 	}
-	var lines []string
-	for _, r := range res {
-		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("fixture.go:%d:%d", r.Line, r.Col)}
-		if r.Kind != "" {
-			m["kind"] = r.Kind
-		}
-		if r.Via != "" {
-			m["via"], m["via_entry"] = r.Via, r.ViaEntry
-		}
-		b, err := Canon(m)
-		if err != nil {
-			return nil, nil, err
-		}
-		lines = append(lines, string(b))
+	calls, err = callLines(id, "fixture.go", res, nil)
+	if err != nil {
+		return nil, nil, err
 	}
-	sort.Strings(lines)
-	calls = []byte(strings.Join(lines, ""))
-	type cfgRun struct {
-		D     [][]bool `json:"d"`
-		End   string   `json:"end"`
-		Marks []int    `json:"marks"`
-	}
+	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs)})
+	return cfg, calls, err
+}
+
+type cfgRun struct {
+	D     [][]bool `json:"d"`
+	End   string   `json:"end"`
+	Marks []int    `json:"marks"`
+}
+
+// cfgRuns merges the runs by (marks, end) (§2.4).
+func cfgRuns(runs []rt.Run) []cfgRun {
 	var cr []cfgRun
 	for _, m := range rt.Merge(runs) {
 		if m.Marks == nil {
@@ -146,8 +141,34 @@ func Fixture(id, src string, row table.Row, runs []rt.Run) (cfg []byte, calls []
 		}
 		cr = append(cr, cfgRun{m.D, m.End, m.Marks})
 	}
-	cfg, err = Canon(map[string]any{"fixture": id, "func": entry, "runs": cr})
-	return cfg, calls, err
+	return cr
+}
+
+// callLines renders the resolved edges as the sorted lines of a calls file. extra, if
+// not nil, adds fields to the line of edge i (the Dart "modes" of §3).
+func callLines(id, file string, res []Resolved, extra func(i int) map[string]any) ([]byte, error) {
+	var lines []string
+	for i, r := range res {
+		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("%s:%d:%d", file, r.Line, r.Col)}
+		if r.Kind != "" {
+			m["kind"] = r.Kind
+		}
+		if r.Via != "" {
+			m["via"], m["via_entry"] = r.Via, r.ViaEntry
+		}
+		if extra != nil {
+			for k, v := range extra(i) {
+				m[k] = v
+			}
+		}
+		b, err := Canon(m)
+		if err != nil {
+			return nil, err
+		}
+		lines = append(lines, string(b))
+	}
+	sort.Strings(lines)
+	return []byte(strings.Join(lines, "")), nil
 }
 
 var goLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
@@ -255,8 +276,11 @@ func Take(root string) (map[string][]byte, error) {
 
 // Write writes the files to truth/go and removes the cfg/calls files of fixtures that
 // no longer exist.
-func Write(root string, files map[string][]byte) error {
-	dir := filepath.Join(root, "truth", "go")
+func Write(root string, files map[string][]byte) error { return WriteLang(root, "go", files) }
+
+// WriteLang is Write for truth/<lang>.
+func WriteLang(root, lang string, files map[string][]byte) error {
+	dir := filepath.Join(root, "truth", lang)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
