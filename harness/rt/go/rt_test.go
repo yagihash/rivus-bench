@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestStraightLine(t *testing.T) {
@@ -115,5 +116,24 @@ func TestSeq(t *testing.T) {
 	})
 	if err != nil || !reflect.DeepEqual(r.Marks, []int{1, 2}) {
 		t.Fatalf("%+v %v", r, err)
+	}
+}
+
+func TestUnboundedLoop(t *testing.T) {
+	done := make(chan error, 1)
+	go func() {
+		_, err := RunSeq(nil, func() {
+			for !D() {
+			}
+		})
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil || !strings.Contains(err.Error(), "D() calls") {
+			t.Fatalf("err=%v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("hang")
 	}
 }

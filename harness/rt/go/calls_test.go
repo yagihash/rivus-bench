@@ -221,3 +221,41 @@ func TestDeferAfterStdPanic(t *testing.T) {
 		t.Fatalf("%+v", r.Calls)
 	}
 }
+
+func TestDeferStdFunction(t *testing.T) {
+	line := 0
+	_, err := rt.RunSeq(nil, func() {
+		line = here() + 1
+		defer fmt.Sprint()
+		defer rt.S(line)
+	})
+	if err == nil || !strings.Contains(err.Error(), "deferred callee must be a fixture function") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func TestDeferOverwritten(t *testing.T) {
+	_, err := rt.RunSeq(nil, func() {
+		defer rt.S(1)
+		defer rt.S(2)
+		defer direct()
+	})
+	if err == nil || !strings.Contains(err.Error(), "deferred callee") {
+		t.Fatalf("err=%v", err)
+	}
+}
+
+func recurse(n int) {
+	if n > 0 {
+		recurse(n - 1)
+		return
+	}
+	rt.P(callee("recurse"))
+}
+
+func TestDeepStack(t *testing.T) {
+	_, err := rt.RunSeq(nil, func() { recurse(1000) })
+	if err == nil || !strings.Contains(err.Error(), "256") {
+		t.Fatalf("err=%v", err)
+	}
+}

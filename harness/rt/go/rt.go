@@ -44,6 +44,9 @@ func T(n int) {
 	marks, lines = append(marks, n), append(lines, line)
 }
 
+// tooManyD is the panic value D() aborts a run with.
+type tooManyD struct{}
+
 // D returns the next decision: seq[cur] if cur < len(seq), else false.
 func D() bool {
 	r := false
@@ -52,6 +55,9 @@ func D() bool {
 	}
 	cur++
 	count++
+	if count > MaxD {
+		panic(tooManyD{}) // an unbounded loop on D() must fail, not hang; RunSeq recovers it
+	}
 	return r
 }
 
@@ -67,18 +73,26 @@ type Run struct {
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, lines, seq, cur, count = nil, nil, prefix, 0, 0
-	calls, callSet, pending = nil, nil, deferStmt{}
+	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
 	end := EndReturn
 	func() {
 		defer func() {
-			if recover() != nil {
-				end = EndPanic
+			if v := recover(); v != nil {
+				if _, ok := v.(tooManyD); !ok {
+					end = EndPanic
+				}
 			}
 		}()
 		f()
 	}()
 	if count > MaxD {
 		return Run{}, fmt.Errorf("rt: %d D() calls in one run (limit %d)", count, MaxD)
+	}
+	if runErr != nil {
+		return Run{}, runErr
+	}
+	if pending.line != 0 {
+		return Run{}, errUnusedDefer(pending.line)
 	}
 	answered := make([]bool, count)
 	copy(answered, prefix)
@@ -200,7 +214,11 @@ func lessSeq(a, b []bool) bool {
 func FormatSeq(s []bool) string {
 	p := make([]string, len(s))
 	for i, b := range s {
-		p[i] = strconv.Itoa(map[bool]int{false: 0, true: 1}[b])
+		x := 0
+		if b {
+			x = 1
+		}
+		p[i] = strconv.Itoa(x)
 	}
 	return strings.Join(p, ",")
 }
