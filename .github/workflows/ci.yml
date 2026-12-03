@@ -123,21 +123,25 @@ jobs:
       - name: Test
         run: go test ./...
 
+      # `git add -N` makes files that were generated but never committed show in `git diff`.
       # check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
       - name: Check the grammar
         run: |
           go run ./grammar/go > grammar/go/kinds.txt
+          git add -N grammar/go/
           git diff --exit-code grammar/go/
           go run ./harness/cmd/harness check-grammar -lang go
 
       - name: Check the fixtures
         run: |
           go run ./harness/cmd/harness generate -lang go
+          git add -N fixtures/ COVERAGE.md
           git diff --exit-code fixtures/ COVERAGE.md
 
       - name: Check the truth
         run: |
           go run ./harness/cmd/harness take-truth -lang go -twice
+          git add -N truth/
           git diff --exit-code truth/
 
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
