@@ -10,7 +10,7 @@
   {"kind": "BranchStmt", "variant": "label", "split": "hand", "source": "grammar", "state": "todo", "reason": "a label changes the jump target", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "BranchStmt", "variant": "nolabel", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "CallExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "CaseClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CaseClause", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a part of SwitchStmt/TypeSwitchStmt: its expression and type lists, fallthrough and default are covered by their fixtures", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "ChanType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "CommClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "Comment", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a comment is not executable syntax; it has no control flow, calls or value flow", "template": "", "implicit_calls": [], "fresh_process": false},
@@ -64,10 +64,11 @@
   {"kind": "SliceExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "StarExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "StructType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "SwitchStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchStmt", "variant": "tag", "split": "hand", "source": "grammar", "state": "template", "reason": "a switch differs in having a tag (with init, fallthrough, a multi-value case) or none (the case expressions are evaluated in order until one is true)", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchStmt", "variant": "tagless", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "TypeAssertExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "TypeSpec", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "TypeSwitchStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TypeSwitchStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "typeswitchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "UnaryExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "ValueSpec", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
