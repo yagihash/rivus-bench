@@ -1,7 +1,7 @@
 // Command harness is the single entry point of the benchmark tooling.
 //
 //	harness check-grammar -lang go [-root .]
-//	harness generate -lang go [-root .]
+//	harness generate -lang go|dart [-root .]
 //	harness take-truth -lang go [-root .] [-twice=true]
 package main
 
@@ -60,8 +60,8 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 0
 	}
 	if args[0] == "generate" {
-		if *lang != "go" {
-			fmt.Fprintln(stderr, "generate: only -lang go is supported")
+		if *lang != "go" && *lang != "dart" {
+			fmt.Fprintln(stderr, "generate: only -lang go and dart are supported")
 			return 2
 		}
 		if errs := gen.Generate(*root, *lang); len(errs) > 0 {

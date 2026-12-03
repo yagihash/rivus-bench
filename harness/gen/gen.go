@@ -49,7 +49,7 @@ func norm(s string) string {
 
 // Render renders one template for a row. The data are Kind, Variant and K.
 func Render(name, text string, r table.Row) ([]byte, error) {
-	t, err := template.New(name).Option("missingkey=error").Parse(text)
+	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe}).Parse(text)
 	if err != nil {
 		return nil, fmt.Errorf("%s: template does not parse: %w", name, err)
 	}
@@ -196,14 +196,24 @@ func Check(src []byte) []string {
 	return errs
 }
 
-// Generate writes fixtures/<lang>/<id>/{fixture.go,main.go} for every template row and
-// removes the directories of fixtures that no longer exist. All problems are returned.
+// build checks and probes one rendered template and returns the files of its fixture directory.
+func build(lang string, src []byte) (map[string][]byte, []string) {
+	if lang == "dart" {
+		return buildDart(src)
+	}
+	problems := Check(src)
+	probed, perrs := InsertProbes(src)
+	driver, _ := driverFS.ReadFile("driver.tmpl")
+	return map[string][]byte{"fixture.go": probed, "main.go": driver}, append(problems, perrs...)
+}
+
+// Generate writes fixtures/<lang>/<id>/{fixture.go,main.go} (Dart: fixture.dart, main.dart)
+// for every template row and removes the directories of fixtures that no longer exist. All problems are returned.
 func Generate(root, lang string) []string {
 	rows, err := table.Load(filepath.Join(root, "templates", lang, "table.json"))
 	if err != nil {
 		return []string{err.Error()}
 	}
-	driver, _ := driverFS.ReadFile("driver.tmpl")
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
 	want := map[string]bool{}
@@ -232,9 +242,7 @@ func Generate(root, lang string) []string {
 			bad(err.Error())
 			continue
 		}
-		problems := Check(src)
-		probed, perrs := InsertProbes(src)
-		problems = append(problems, perrs...)
+		files, problems := build(lang, src)
 		for _, p := range problems {
 			bad(p)
 		}
@@ -246,7 +254,7 @@ func Generate(root, lang string) []string {
 			bad(err.Error())
 			continue
 		}
-		for name, data := range map[string][]byte{"fixture.go": probed, "main.go": driver} {
+		for name, data := range files {
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 				bad(err.Error())
 			}
