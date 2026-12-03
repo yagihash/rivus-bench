@@ -145,6 +145,9 @@ var (
 // code returns a line without string literals and the // comment.
 func code(l string) string { return lineCmtRe.ReplaceAllString(strRe.ReplaceAllString(l, "''"), "") }
 
+// Code is code for the other packages: a line without strings and its // comment.
+func Code(l string) string { return code(l) }
+
 var (
 	loopRe    = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?(?:await\s+for|for|while|do)\b`)
 	doRe      = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?do\b`)

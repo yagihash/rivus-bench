@@ -8,7 +8,9 @@
 // It writes one JSON document and a newline to stdout, the same shape as the
 // Go driver (harness/gen/driver.tmpl), and calls also carry "col":
 //
-//   {"mode":"explore"|"seq","runs":[{"answered":[..],"calls":[..],"end":"return"|"throw","marks":[..]}]}
+//   {"mode":"explore"|"seq","runs":[{"answered":[..],"calls":[..],"end":"return"|"throw","lines":[..],"marks":[..]}]}
+//
+// "lines" are the fixture lines of the t() calls, parallel to "marks".
 //
 // "--seq 1,0,1" runs that one sequence (for fresh_process rows). On an error
 // nothing is written to stdout; the message goes to stderr, exit status 1.
@@ -26,6 +28,7 @@ class _Run {
   final int id;
   final List<bool> seq;
   final marks = <int>[];
+  final lines = <int>[];
   final calls = <Map<String, Object>>[];
   final callSet = <String>{};
   int cur = 0, count = 0;
@@ -49,8 +52,16 @@ _Run? _current(String what) {
   return r;
 }
 
-/// Appends a mark to the current run.
-void t(int n) => _current('t($n)')?.marks.add(n);
+/// Appends a mark to the current run, with the fixture line of the t() call: the first
+/// fixture frame of the stack (the caller; a closure's own frame is that closure).
+void t(int n) {
+  final run = _current('t($n)');
+  if (run == null) return;
+  final fr = _parse(StackTrace.current.toString()).where((f) => f.inFixture);
+  if (fr.isEmpty) throw StateError('rt: t($n) called from outside the fixture');
+  run.marks.add(n);
+  run.lines.add(fr.first.line);
+}
 
 /// The next decision: seq[cur] if cur < seq.length, else false.
 bool d() {
@@ -163,7 +174,7 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
     throw StateError('rt: ${run.count} d() calls in one run (limit $maxD)');
   }
   final answered = List<bool>.generate(run.count, (i) => i < prefix.length ? prefix[i] : false);
-  return {'answered': answered, 'calls': run.calls, 'end': end, 'marks': run.marks};
+  return {'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks};
 }
 
 /// Fails if something was recorded after its run ended. It lets the event loop
