@@ -64,8 +64,8 @@ func TestResolveImplicit(t *testing.T) {
 		t.Errorf("got %+v", r)
 	}
 	// the construct must be on the line: the range statement of line 14
-	got, err = Resolve([]byte(src), []string{"yield"}, []Edge{{Line: 14, Callee: "x y"}})
-	if err != nil || got[0].Col != 2 || got[0].Kind != "yield" {
+	got, err = Resolve([]byte(src), []string{"range-func"}, []Edge{{Line: 14, Callee: "x y"}})
+	if err != nil || got[0].Col != 2 || got[0].Kind != "range-func" {
 		t.Errorf("got %+v, %v", got, err)
 	}
 }

@@ -28,8 +28,8 @@ type Resolved struct {
 // constructs says which node is the site of an implicit call of a kind listed in a
 // row's implicit_calls. A kind is added here together with the template that needs it.
 var constructs = map[string]func(ast.Node) bool{
-	"tostring": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
-	"yield":    func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+	"tostring":   func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
+	"range-func": func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
 	// the runtime runs deferred calls where the function exits: a return statement, the
 	// closing brace of a function declaration, or the panic call that starts unwinding
 	"defer": func(n ast.Node) bool {

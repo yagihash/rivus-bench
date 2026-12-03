@@ -1,2 +1,4 @@
 {"callee":"fixture.go:20:6 note","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:15:3"}
 {"callee":"fixture.go:20:6 note","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:18:1"}
+{"callee":"fixture.go:8:8 fixture.func1","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:15:3"}
+{"callee":"fixture.go:8:8 fixture.func1","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"fixture.go:18:1"}
