@@ -66,3 +66,46 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	rt.T(100 + n)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowAdder interface{ add(n int) int }
+
+type flowImpl struct{ base int }
+
+func (a flowImpl) add(n int) int {rt.P("fixture.go:76:19 flowImpl.add")
+	return a.base + n
+}
+
+func flow_iface_receiver() {rt.P("fixture.go:80:6 flow_iface_receiver")
+	var s flowAdder = flowImpl{base: source()}
+	n := 20
+	u := 30
+	_ = u
+	r := s.add(n)
+	sink(r)
+}
+
+func flow_iface_arg() {rt.P("fixture.go:89:6 flow_iface_arg")
+	var s flowAdder = flowImpl{base: 10}
+	n := source()
+	u := 30
+	_ = u
+	r := s.add(n)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:98:6 ctrl_1")
+	var s flowAdder = flowImpl{base: 10}
+	n := 20
+	u := source()
+	_ = u
+	r := s.add(n)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_iface_receiver": flow_iface_receiver,
+	"flow_iface_arg": flow_iface_arg,
+	"ctrl_1": ctrl_1,
+}

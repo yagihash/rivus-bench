@@ -68,3 +68,42 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	rt.T(100 + b)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowSub(a, b int) int {rt.P("fixture.go:74:6 flowSub")
+	return a - b
+}
+
+func flow_call_first() {rt.P("fixture.go:78:6 flow_call_first")
+	x := source()
+	y := 20
+	u := 30
+	_ = u
+	r := flowSub(x, y)
+	sink(r)
+}
+
+func flow_call_second() {rt.P("fixture.go:87:6 flow_call_second")
+	x := 10
+	y := source()
+	u := 30
+	_ = u
+	r := flowSub(x, y)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:96:6 ctrl_1")
+	x := 10
+	y := 20
+	u := source()
+	_ = u
+	r := flowSub(x, y)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_call_first": flow_call_first,
+	"flow_call_second": flow_call_second,
+	"ctrl_1": ctrl_1,
+}

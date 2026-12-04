@@ -1,0 +1,11 @@
+[
+  {
+    "row": "ReturnStmt", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["func flowPick(a, b int) (r int) {", "\tr = a", "\tif rt.D() {", "\t\treturn b", "\t}", "\treturn", "}"],
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := flowPick(x, y)", "sink(r)"],
+    "flows": [
+      {"id": "return-named", "from": "A", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "return-value", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  }
+]

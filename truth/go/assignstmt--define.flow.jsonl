@@ -1,0 +1,4 @@
+{"fixture":"assignstmt--define","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:94:2","source":"fixture.go:83:8"}
+{"fixture":"assignstmt--define","flow":true,"func":"flow_define_old","id":"define-old","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:26:7"}
+{"fixture":"assignstmt--define","flow":true,"func":"flow_define_outer","id":"define-outer","implicit":false,"sink":"fixture.go:76:2","source":"fixture.go:63:7"}
+{"fixture":"assignstmt--define","flow":true,"func":"flow_define_store","id":"define-store","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:50:13"}

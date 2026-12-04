@@ -70,3 +70,47 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	rt.T(10 + cap(t))
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_builtin_append() {rt.P("fixture.go:76:6 flow_builtin_append")
+	a := source()
+	b := 20
+	u := 30
+	_ = u
+	s := append([]int{}, a)
+	t := make([]int, 1)
+	copy(t, s)
+	m := min(t[0], b)
+	sink(m)
+}
+
+func flow_builtin_min() {rt.P("fixture.go:88:6 flow_builtin_min")
+	a := 10
+	b := source()
+	u := 30
+	_ = u
+	s := append([]int{}, a)
+	t := make([]int, 1)
+	copy(t, s)
+	m := min(t[0], b)
+	sink(m)
+}
+
+func ctrl_1() {rt.P("fixture.go:100:6 ctrl_1")
+	a := 10
+	b := 20
+	u := source()
+	_ = u
+	s := append([]int{}, a)
+	t := make([]int, 1)
+	copy(t, s)
+	m := min(t[0], b)
+	sink(m)
+}
+
+var flowVariants = map[string]func(){
+	"flow_builtin_append": flow_builtin_append,
+	"flow_builtin_min": flow_builtin_min,
+	"ctrl_1": ctrl_1,
+}

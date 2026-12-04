@@ -32,3 +32,47 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 		rt.T(3)
 	}
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_comma_ok_value() {rt.P("fixture.go:38:6 flow_comma_ok_value")
+	m := map[int]int{0: source()}
+	k := 20 & 1
+	u := 30
+	_ = u
+	v, ok := m[k]
+	if !ok {
+		v = -5
+	}
+	sink(v)
+}
+
+func flow_comma_ok_key() {rt.P("fixture.go:50:6 flow_comma_ok_key")
+	m := map[int]int{0: 10}
+	k := source() & 1
+	u := 30
+	_ = u
+	v, ok := m[k]
+	if !ok {
+		v = -5
+	}
+	sink(v)
+}
+
+func ctrl_1() {rt.P("fixture.go:62:6 ctrl_1")
+	m := map[int]int{0: 10}
+	k := 20 & 1
+	u := source()
+	_ = u
+	v, ok := m[k]
+	if !ok {
+		v = -5
+	}
+	sink(v)
+}
+
+var flowVariants = map[string]func(){
+	"flow_comma_ok_value": flow_comma_ok_value,
+	"flow_comma_ok_key": flow_comma_ok_key,
+	"ctrl_1": ctrl_1,
+}

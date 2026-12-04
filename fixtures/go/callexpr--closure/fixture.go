@@ -75,3 +75,47 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	rt.T(100 + x)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_closure_capture() {rt.P("fixture.go:81:6 flow_closure_capture")
+	k := source()
+	f := func(n int) int {rt.P("fixture.go:83:7 func-lit")
+		return n + k
+	}
+	n := 20
+	u := 30
+	_ = u
+	r := f(n)
+	sink(r)
+}
+
+func flow_closure_arg() {rt.P("fixture.go:93:6 flow_closure_arg")
+	k := 10
+	f := func(n int) int {rt.P("fixture.go:95:7 func-lit")
+		return n + k
+	}
+	n := source()
+	u := 30
+	_ = u
+	r := f(n)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:105:6 ctrl_1")
+	k := 10
+	f := func(n int) int {rt.P("fixture.go:107:7 func-lit")
+		return n + k
+	}
+	n := 20
+	u := source()
+	_ = u
+	r := f(n)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_closure_capture": flow_closure_capture,
+	"flow_closure_arg": flow_closure_arg,
+	"ctrl_1": ctrl_1,
+}
