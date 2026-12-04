@@ -103,70 +103,70 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
+Grammar rows: 273 (98 template, 150 todo, 25 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
-| AdjacentStrings | - | - | grammar | todo |  |  |  | 0 |
+| AdjacentStrings | - | - | grammar | template | fixtures/dart/adjacentstrings | 0 | 2 | 0 |
 | Annotation | - | - | grammar | n/a: metadata attached to a declaration; not executed by the program |  |  |  | 0 |
 | AnonymousBlockBody | - | - | grammar | todo |  |  |  | 0 |
 | AnonymousExpressionBody | - | - | grammar | todo |  |  |  | 0 |
 | AnonymousMethodInvocation | - | - | grammar | todo |  |  |  | 0 |
 | ArgumentList | - | - | grammar | todo |  |  |  | 0 |
-| AsExpression | - | - | grammar | todo |  |  |  | 0 |
+| AsExpression | - | - | grammar | template | fixtures/dart/asexpression | 1 | 4 | 0 |
 | AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
 | AssertStatement | - | - | grammar | template | fixtures/dart/assertstatement | 2 | 5 | 0 |
 | AssignedVariablePattern | - | - | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | amp-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | assign | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | bar-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | caret-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | compound | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | gt-gt-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | gt-gt-gt-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | index | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | lt-lt-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | minus-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | null-assign | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | percent-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | plus-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | property | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | question-question-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | amp-eq | machine | grammar | template | fixtures/dart/assignmentexpression--amp-eq | 1 | 3 | 0 |
+| AssignmentExpression | assign | hand | grammar | template | fixtures/dart/assignmentexpression--assign | 1 | 3 | 0 |
+| AssignmentExpression | bar-eq | machine | grammar | template | fixtures/dart/assignmentexpression--bar-eq | 1 | 3 | 0 |
+| AssignmentExpression | caret-eq | machine | grammar | template | fixtures/dart/assignmentexpression--caret-eq | 1 | 3 | 0 |
+| AssignmentExpression | compound | hand | grammar | template | fixtures/dart/assignmentexpression--compound | 1 | 3 | 0 |
+| AssignmentExpression | eq | machine | grammar | template | fixtures/dart/assignmentexpression--eq | 1 | 3 | 0 |
+| AssignmentExpression | gt-gt-eq | machine | grammar | template | fixtures/dart/assignmentexpression--gt-gt-eq | 1 | 3 | 0 |
+| AssignmentExpression | gt-gt-gt-eq | machine | grammar | template | fixtures/dart/assignmentexpression--gt-gt-gt-eq | 1 | 3 | 0 |
+| AssignmentExpression | index | hand | grammar | template | fixtures/dart/assignmentexpression--index | 1 | 4 | 0 |
+| AssignmentExpression | lt-lt-eq | machine | grammar | template | fixtures/dart/assignmentexpression--lt-lt-eq | 1 | 3 | 0 |
+| AssignmentExpression | minus-eq | machine | grammar | template | fixtures/dart/assignmentexpression--minus-eq | 1 | 3 | 0 |
+| AssignmentExpression | null-assign | hand | grammar | template | fixtures/dart/assignmentexpression--null-assign | 2 | 3 | 0 |
+| AssignmentExpression | percent-eq | machine | grammar | template | fixtures/dart/assignmentexpression--percent-eq | 1 | 3 | 0 |
+| AssignmentExpression | plus-eq | machine | grammar | template | fixtures/dart/assignmentexpression--plus-eq | 1 | 3 | 0 |
+| AssignmentExpression | property | hand | grammar | template | fixtures/dart/assignmentexpression--property | 1 | 4 | 0 |
+| AssignmentExpression | question-question-eq | machine | grammar | template | fixtures/dart/assignmentexpression--question-question-eq | 2 | 3 | 0 |
 | AssignmentExpression | setter | hand | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | slash-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | star-eq | machine | grammar | todo |  |  |  | 0 |
-| AssignmentExpression | tilde-slash-eq | machine | grammar | todo |  |  |  | 0 |
+| AssignmentExpression | slash-eq | machine | grammar | template | fixtures/dart/assignmentexpression--slash-eq | 1 | 3 | 0 |
+| AssignmentExpression | star-eq | machine | grammar | template | fixtures/dart/assignmentexpression--star-eq | 1 | 3 | 0 |
+| AssignmentExpression | tilde-slash-eq | machine | grammar | template | fixtures/dart/assignmentexpression--tilde-slash-eq | 1 | 3 | 0 |
 | AwaitExpression | - | - | grammar | todo |  |  |  | 0 |
-| BinaryExpression | amp | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | amp-amp | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | bang-eq | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | bar | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | bar-bar | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | caret | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | eq-eq | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | gt | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | gt-eq | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | gt-gt | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | gt-gt-gt | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | lt | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | lt-eq | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | lt-lt | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | minus | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | percent | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | plus | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | question-question | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | slash | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | star | machine | grammar | todo |  |  |  | 0 |
-| BinaryExpression | tilde-slash | machine | grammar | todo |  |  |  | 0 |
-| Block | - | - | grammar | todo |  |  |  | 0 |
+| BinaryExpression | amp | machine | grammar | template | fixtures/dart/binaryexpression--amp | 3 | 4 | 0 |
+| BinaryExpression | amp-amp | machine | grammar | template | fixtures/dart/binaryexpression--amp-amp | 2 | 4 | 0 |
+| BinaryExpression | bang-eq | machine | grammar | template | fixtures/dart/binaryexpression--bang-eq | 1 | 4 | 0 |
+| BinaryExpression | bar | machine | grammar | template | fixtures/dart/binaryexpression--bar | 3 | 4 | 0 |
+| BinaryExpression | bar-bar | machine | grammar | template | fixtures/dart/binaryexpression--bar-bar | 2 | 4 | 0 |
+| BinaryExpression | caret | machine | grammar | template | fixtures/dart/binaryexpression--caret | 3 | 4 | 0 |
+| BinaryExpression | eq-eq | machine | grammar | template | fixtures/dart/binaryexpression--eq-eq | 1 | 4 | 0 |
+| BinaryExpression | gt | machine | grammar | template | fixtures/dart/binaryexpression--gt | 1 | 4 | 0 |
+| BinaryExpression | gt-eq | machine | grammar | template | fixtures/dart/binaryexpression--gt-eq | 1 | 4 | 0 |
+| BinaryExpression | gt-gt | machine | grammar | template | fixtures/dart/binaryexpression--gt-gt | 1 | 3 | 0 |
+| BinaryExpression | gt-gt-gt | machine | grammar | template | fixtures/dart/binaryexpression--gt-gt-gt | 1 | 3 | 0 |
+| BinaryExpression | lt | machine | grammar | template | fixtures/dart/binaryexpression--lt | 1 | 4 | 0 |
+| BinaryExpression | lt-eq | machine | grammar | template | fixtures/dart/binaryexpression--lt-eq | 1 | 4 | 0 |
+| BinaryExpression | lt-lt | machine | grammar | template | fixtures/dart/binaryexpression--lt-lt | 1 | 3 | 0 |
+| BinaryExpression | minus | machine | grammar | template | fixtures/dart/binaryexpression--minus | 1 | 3 | 0 |
+| BinaryExpression | percent | machine | grammar | template | fixtures/dart/binaryexpression--percent | 1 | 3 | 0 |
+| BinaryExpression | plus | machine | grammar | template | fixtures/dart/binaryexpression--plus | 1 | 3 | 0 |
+| BinaryExpression | question-question | machine | grammar | template | fixtures/dart/binaryexpression--question-question | 2 | 3 | 0 |
+| BinaryExpression | slash | machine | grammar | template | fixtures/dart/binaryexpression--slash | 1 | 3 | 0 |
+| BinaryExpression | star | machine | grammar | template | fixtures/dart/binaryexpression--star | 1 | 3 | 0 |
+| BinaryExpression | tilde-slash | machine | grammar | template | fixtures/dart/binaryexpression--tilde-slash | 1 | 3 | 0 |
+| Block | - | - | grammar | template | fixtures/dart/block | 0 | 3 | 0 |
 | BlockClassBody | - | - | grammar | todo |  |  |  | 0 |
 | BlockEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync-star | hand | grammar | todo |  |  |  | 0 |
-| BooleanLiteral | - | - | grammar | todo |  |  |  | 0 |
+| BooleanLiteral | - | - | grammar | template | fixtures/dart/booleanliteral | 0 | 2 | 0 |
 | BreakStatement | labeled | hand | grammar | template | fixtures/dart/breakstatement--labeled | 1 | 6 | 0 |
 | BreakStatement | unlabeled | hand | grammar | template | fixtures/dart/breakstatement--unlabeled | 2 | 5 | 0 |
 | CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
@@ -202,17 +202,17 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | DotShorthandInvocation | - | - | grammar | todo |  |  |  | 0 |
 | DotShorthandPropertyAccess | - | - | grammar | todo |  |  |  | 0 |
 | DottedName | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| DoubleLiteral | - | - | grammar | todo |  |  |  | 0 |
+| DoubleLiteral | - | - | grammar | template | fixtures/dart/doubleliteral | 0 | 2 | 0 |
 | EmptyClassBody | - | - | grammar | todo |  |  |  | 0 |
 | EmptyEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | EmptyFunctionBody | - | - | grammar | todo |  |  |  | 0 |
-| EmptyStatement | - | - | grammar | todo |  |  |  | 0 |
+| EmptyStatement | - | - | grammar | template | fixtures/dart/emptystatement | 0 | 2 | 0 |
 | EnumConstantArguments | - | - | grammar | todo |  |  |  | 0 |
 | EnumConstantDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | EnumDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | ExportDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ExpressionFunctionBody | - | - | grammar | todo |  |  |  | 0 |
-| ExpressionStatement | - | - | grammar | todo |  |  |  | 0 |
+| ExpressionStatement | - | - | grammar | template | fixtures/dart/expressionstatement | 1 | 2 | 0 |
 | ExtendsClause | - | - | grammar | todo |  |  |  | 0 |
 | ExtensionDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | ExtensionOnClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
@@ -261,10 +261,10 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | ImportPrefixReference | - | - | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
 | IndexExpression | - | - | grammar | todo |  |  |  | 0 |
 | InstanceCreationExpression | - | - | grammar | todo |  |  |  | 0 |
-| IntegerLiteral | - | - | grammar | todo |  |  |  | 0 |
+| IntegerLiteral | - | - | grammar | template | fixtures/dart/integerliteral | 0 | 2 | 0 |
 | InterpolationExpression | - | - | grammar | todo |  |  |  | 0 |
 | InterpolationString | - | - | grammar | todo |  |  |  | 0 |
-| IsExpression | - | - | grammar | todo |  |  |  | 0 |
+| IsExpression | - | - | grammar | template | fixtures/dart/isexpression | 1 | 4 | 0 |
 | Label | - | - | grammar | template | fixtures/dart/label | 2 | 5 | 0 |
 | LabelReference | - | - | grammar | todo |  |  |  | 0 |
 | LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
@@ -296,9 +296,9 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | NullAssertPattern | - | - | grammar | todo |  |  |  | 0 |
 | NullAwareElement | - | - | grammar | todo |  |  |  | 0 |
 | NullCheckPattern | - | - | grammar | todo |  |  |  | 0 |
-| NullLiteral | - | - | grammar | todo |  |  |  | 0 |
+| NullLiteral | - | - | grammar | template | fixtures/dart/nullliteral | 0 | 2 | 0 |
 | ObjectPattern | - | - | grammar | todo |  |  |  | 0 |
-| ParenthesizedExpression | - | - | grammar | todo |  |  |  | 0 |
+| ParenthesizedExpression | - | - | grammar | template | fixtures/dart/parenthesizedexpression | 1 | 2 | 0 |
 | ParenthesizedPattern | - | - | grammar | todo |  |  |  | 0 |
 | PartDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | PartOfDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
@@ -307,14 +307,14 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | PatternFieldName | - | - | grammar | todo |  |  |  | 0 |
 | PatternVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | PatternVariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
-| PostfixExpression | bang | machine | grammar | todo |  |  |  | 0 |
-| PostfixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
-| PostfixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
-| PrefixExpression | bang | machine | grammar | todo |  |  |  | 0 |
-| PrefixExpression | minus | machine | grammar | todo |  |  |  | 0 |
-| PrefixExpression | minus-minus | machine | grammar | todo |  |  |  | 0 |
-| PrefixExpression | plus-plus | machine | grammar | todo |  |  |  | 0 |
-| PrefixExpression | tilde | machine | grammar | todo |  |  |  | 0 |
+| PostfixExpression | bang | machine | grammar | template | fixtures/dart/postfixexpression--bang | 1 | 3 | 0 |
+| PostfixExpression | minus-minus | machine | grammar | template | fixtures/dart/postfixexpression--minus-minus | 1 | 3 | 0 |
+| PostfixExpression | plus-plus | machine | grammar | template | fixtures/dart/postfixexpression--plus-plus | 1 | 3 | 0 |
+| PrefixExpression | bang | machine | grammar | template | fixtures/dart/prefixexpression--bang | 1 | 3 | 0 |
+| PrefixExpression | minus | machine | grammar | template | fixtures/dart/prefixexpression--minus | 1 | 3 | 0 |
+| PrefixExpression | minus-minus | machine | grammar | template | fixtures/dart/prefixexpression--minus-minus | 1 | 3 | 0 |
+| PrefixExpression | plus-plus | machine | grammar | template | fixtures/dart/prefixexpression--plus-plus | 1 | 3 | 0 |
+| PrefixExpression | tilde | machine | grammar | template | fixtures/dart/prefixexpression--tilde | 1 | 3 | 0 |
 | PrefixedIdentifier | - | - | grammar | todo |  |  |  | 0 |
 | PrimaryConstructorBody | - | - | grammar | todo |  |  |  | 0 |
 | PrimaryConstructorDeclaration | - | - | grammar | todo |  |  |  | 0 |
@@ -338,8 +338,8 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
 | SetOrMapLiteral | - | - | grammar | todo |  |  |  | 0 |
 | ShowCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| SimpleIdentifier | - | - | grammar | todo |  |  |  | 0 |
-| SimpleStringLiteral | - | - | grammar | todo |  |  |  | 0 |
+| SimpleIdentifier | - | - | grammar | template | fixtures/dart/simpleidentifier | 0 | 2 | 0 |
+| SimpleStringLiteral | - | - | grammar | template | fixtures/dart/simplestringliteral | 0 | 2 | 0 |
 | SpreadElement | - | - | grammar | todo |  |  |  | 0 |
 | StringInterpolation | - | - | grammar | todo |  |  |  | 0 |
 | SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
@@ -356,12 +356,12 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | SwitchStatement | continue-label | hand | grammar | todo |  |  |  | 0 |
 | SwitchStatement | old-style | hand | grammar | todo |  |  |  | 0 |
 | SwitchStatement | pattern | hand | grammar | todo |  |  |  | 0 |
-| SymbolLiteral | - | - | grammar | todo |  |  |  | 0 |
+| SymbolLiteral | - | - | grammar | template | fixtures/dart/symbolliteral | 0 | 2 | 0 |
 | ThisExpression | - | - | grammar | todo |  |  |  | 0 |
 | ThrowExpression | expression | hand | grammar | template | fixtures/dart/throwexpression--expression | 1 | 4 | 0 |
 | ThrowExpression | statement | hand | grammar | template | fixtures/dart/throwexpression--statement | 0 | 4 | 0 |
 | ThrowExpression | uncaught | hand | grammar | template | fixtures/dart/throwexpression--uncaught | 1 | 4 | 0 |
-| TopLevelVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| TopLevelVariableDeclaration | - | - | grammar | template | fixtures/dart/toplevelvariabledeclaration | 0 | 5 | 0 |
 | TryStatement | catch | hand | grammar | template | fixtures/dart/trystatement--catch | 1 | 5 | 0 |
 | TryStatement | catch-finally | hand | grammar | template | fixtures/dart/trystatement--catch-finally | 2 | 7 | 0 |
 | TryStatement | finally | hand | grammar | template | fixtures/dart/trystatement--finally | 1 | 5 | 0 |
@@ -372,9 +372,9 @@ Grammar rows: 273 (32 template, 216 todo, 25 n/a). Trap rows: 0.
 | TypeLiteral | - | - | grammar | todo |  |  |  | 0 |
 | TypeParameter | - | - | grammar | todo |  |  |  | 0 |
 | TypeParameterList | - | - | grammar | todo |  |  |  | 0 |
-| VariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| VariableDeclarationList | - | - | grammar | todo |  |  |  | 0 |
-| VariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
+| VariableDeclaration | - | - | grammar | template | fixtures/dart/variabledeclaration | 0 | 2 | 0 |
+| VariableDeclarationList | - | - | grammar | template | fixtures/dart/variabledeclarationlist | 0 | 2 | 0 |
+| VariableDeclarationStatement | - | - | grammar | template | fixtures/dart/variabledeclarationstatement | 0 | 2 | 0 |
 | WhenClause | - | - | grammar | todo |  |  |  | 0 |
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | todo |  |  |  | 0 |

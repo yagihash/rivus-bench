@@ -63,6 +63,25 @@ func OperatorVariant(lexeme string) (string, error) {
 	return strings.Join(parts, "-"), nil
 }
 
+// OperatorLexeme is the inverse of OperatorVariant for the symbol operators of Dart:
+// "question-question-eq" is "??=". Letter keywords are not handled.
+func OperatorLexeme(variant string) (string, error) {
+	var b strings.Builder
+	for _, part := range strings.Split(variant, "-") {
+		found := false
+		for c, n := range symbolNames {
+			if n == part {
+				b.WriteRune(c)
+				found = true
+			}
+		}
+		if !found {
+			return "", fmt.Errorf("variant %q: %q is not a symbol name", variant, part)
+		}
+	}
+	return b.String(), nil
+}
+
 // ValidateOperators checks that every listed operator has a `split: machine` row
 // (kind, variant = OperatorVariant) and that no machine row names an unlisted one.
 func ValidateOperators(rows []Row, ops []Operator) []string {
