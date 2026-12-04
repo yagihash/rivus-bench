@@ -1,0 +1,42 @@
+[
+  {
+    "row": "DeferStmt#basic", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowRun(p *int, v int) {", "    \tdefer flowStore(p, v)", "    }"],
+    "body": ["x := 0", "a := {A}", "u := {U}", "_ = u", "flowRun(&x, a)", "sink(x)"],
+    "flows": [
+      {"id": "defer-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "DeferStmt#args", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowArgs(p *int, x, y int) {", "    \tdefer flowStore(p, x)", "    \tx = y", "    }"],
+    "body": ["x := 0", "a := {A}", "b := {B}", "flowArgs(&x, a, b)", "sink(x)"],
+    "flows": [
+      {"id": "defer-args-at-statement", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "DeferStmt#named-result", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowNamed(a int) (r int) {", "\tdefer func() {", "\t\tr += a", "\t}()", "\treturn 0", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowNamed(a)", "sink(r)"],
+    "flows": [
+      {"id": "defer-result", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "DeferStmt#panic", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowRecover(a int) (r int) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.(int)", "\t}()", "\tpanic(a)", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowRecover(a)", "sink(r)"],
+    "flows": [
+      {"id": "panic-value", "from": "A", "to": "SINK", "via": "recover", "implicit": false}
+    ]
+  },
+  {
+    "row": "DeferStmt#loop", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowLoop(p *int, xs [2]int) {", "    \tfor i := 0; i < 2; i++ {", "    \t\tdefer flowStore(p, xs[i])", "    \t}", "    }"],
+    "body": ["x := 0", "a := {A}", "b := {B}", "flowLoop(&x, [2]int{a, b})", "sink(x)"],
+    "flows": [
+      {"id": "defer-lifo", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  }
+]

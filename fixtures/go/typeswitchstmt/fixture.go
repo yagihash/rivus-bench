@@ -37,3 +37,40 @@ func fixture() {rt.P("fixture.go:22:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_switch_bound() {rt.P("fixture.go:43:6 flow_switch_bound")
+	x := source()
+	u := 20
+	_ = u
+	var i any = x
+	r := 0
+	switch v := i.(type) {
+	case string:
+		r = len(v)
+	case int:
+		r = v
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:58:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	var i any = x
+	r := 0
+	switch v := i.(type) {
+	case string:
+		r = len(v)
+	case int:
+		r = v
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_switch_bound": flow_switch_bound,
+	"ctrl_1": ctrl_1,
+}

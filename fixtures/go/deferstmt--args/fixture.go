@@ -21,3 +21,35 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 func note(n int) {rt.P("fixture.go:21:6 note")
 	rt.T(10 + n)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowStore(p *int, v int) {rt.P("fixture.go:27:6 flowStore")
+	*p = v
+}
+
+    func flowArgs(p *int, x, y int) {rt.P("fixture.go:31:10 flowArgs")
+    	defer flowStore(p, x); defer rt.S(32)
+    	x = y
+    }
+
+func flow_defer_args_at_statement() {rt.P("fixture.go:36:6 flow_defer_args_at_statement")
+	x := 0
+	a := source()
+	b := 20
+	flowArgs(&x, a, b)
+	sink(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
+	x := 0
+	a := 10
+	b := source()
+	flowArgs(&x, a, b)
+	sink(x)
+}
+
+var flowVariants = map[string]func(){
+	"flow_defer_args_at_statement": flow_defer_args_at_statement,
+	"ctrl_1": ctrl_1,
+}

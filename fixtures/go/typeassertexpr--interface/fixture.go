@@ -32,3 +32,44 @@ func fixture() {rt.P("fixture.go:18:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowGetter interface{ get() int }
+
+type flowG struct{ n int }
+
+func (g flowG) get() int {rt.P("fixture.go:42:16 flowG.get")
+	return g.n
+}
+
+func flow_assert_interface() {rt.P("fixture.go:46:6 flow_assert_interface")
+	x := source()
+	u := 20
+	_ = u
+	var i any = flowG{n: x}
+	s, ok := i.(flowGetter)
+	r := -5
+	if ok {
+		r = s.get()
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:59:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	var i any = flowG{n: x}
+	s, ok := i.(flowGetter)
+	r := -5
+	if ok {
+		r = s.get()
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_assert_interface": flow_assert_interface,
+	"ctrl_1": ctrl_1,
+}

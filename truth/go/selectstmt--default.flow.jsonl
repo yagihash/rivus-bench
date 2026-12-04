@@ -1,0 +1,2 @@
+{"fixture":"selectstmt--default","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:57:2","source":"fixture.go:45:7"}
+{"fixture":"selectstmt--default","flow":true,"func":"flow_select_default","id":"select-default","implicit":false,"sink":"fixture.go:39:2","source":"fixture.go:26:7"}

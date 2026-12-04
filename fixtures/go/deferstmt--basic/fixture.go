@@ -26,3 +26,36 @@ func note(n int) {rt.P("fixture.go:22:6 note")
 func other() {rt.P("fixture.go:26:6 other")
 	rt.T(20)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowStore(p *int, v int) {rt.P("fixture.go:32:6 flowStore")
+	*p = v
+}
+
+    func flowRun(p *int, v int) {rt.P("fixture.go:36:10 flowRun")
+    	defer flowStore(p, v); defer rt.S(37)
+    }
+
+func flow_defer_call() {rt.P("fixture.go:40:6 flow_defer_call")
+	x := 0
+	a := source()
+	u := 20
+	_ = u
+	flowRun(&x, a)
+	sink(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:49:6 ctrl_1")
+	x := 0
+	a := 10
+	u := source()
+	_ = u
+	flowRun(&x, a)
+	sink(x)
+}
+
+var flowVariants = map[string]func(){
+	"flow_defer_call": flow_defer_call,
+	"ctrl_1": ctrl_1,
+}

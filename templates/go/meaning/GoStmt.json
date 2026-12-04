@@ -1,0 +1,25 @@
+[
+  {
+    "row": "GoStmt#basic", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowSend(ch chan int, v int) {", "\tch <- v", "}"],
+    "body": ["ch := make(chan int)", "a := {A}", "u := {U}", "_ = u", "go flowSend(ch, a)", "r := <-ch", "sink(r)"],
+    "flows": [
+      {"id": "go-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "GoStmt#closure", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["ch := make(chan int)", "a := {A}", "u := {U}", "_ = u", "go func() {", "\tch <- a", "}()", "r := <-ch", "sink(r)"],
+    "flows": [
+      {"id": "go-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "GoStmt#args", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["func flowSend(ch chan int, v int) {", "\tch <- v", "}"],
+    "body": ["ch := make(chan int)", "a := {A}", "go flowSend(ch, a)", "a = {B}", "r := <-ch", "sink(r)"],
+    "flows": [
+      {"id": "go-args-at-statement", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  }
+]

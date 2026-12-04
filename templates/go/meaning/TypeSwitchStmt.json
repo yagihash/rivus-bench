@@ -1,0 +1,9 @@
+[
+  {
+    "row": "TypeSwitchStmt", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "var i any = x", "r := 0", "switch v := i.(type) {", "case string:", "\tr = len(v)", "case int:", "\tr = v", "}", "sink(r)"],
+    "flows": [
+      {"id": "switch-bound", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+    ]
+  }
+]
