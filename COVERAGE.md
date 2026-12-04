@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 274 (164 template, 82 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 275 (172 template, 75 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -137,7 +137,7 @@ Grammar rows: 274 (164 template, 82 todo, 28 n/a). Trap rows: 0.
 | AssignmentExpression | slash-eq | machine | grammar | template | fixtures/dart/assignmentexpression--slash-eq | 1 | 3 | 0 |
 | AssignmentExpression | star-eq | machine | grammar | template | fixtures/dart/assignmentexpression--star-eq | 1 | 3 | 0 |
 | AssignmentExpression | tilde-slash-eq | machine | grammar | template | fixtures/dart/assignmentexpression--tilde-slash-eq | 1 | 3 | 0 |
-| AwaitExpression | - | - | grammar | todo |  |  |  | 0 |
+| AwaitExpression | - | - | grammar | template | fixtures/dart/awaitexpression | 2 | 6 | 0 |
 | BinaryExpression | amp | machine | grammar | template | fixtures/dart/binaryexpression--amp | 3 | 4 | 0 |
 | BinaryExpression | amp-amp | machine | grammar | template | fixtures/dart/binaryexpression--amp-amp | 2 | 4 | 0 |
 | BinaryExpression | bang-eq | machine | grammar | template | fixtures/dart/binaryexpression--bang-eq | 1 | 4 | 0 |
@@ -162,10 +162,10 @@ Grammar rows: 274 (164 template, 82 todo, 28 n/a). Trap rows: 0.
 | Block | - | - | grammar | template | fixtures/dart/block | 0 | 3 | 0 |
 | BlockClassBody | - | - | grammar | template | fixtures/dart/blockclassbody | 1 | 3 | 0 |
 | BlockEnumBody | - | - | grammar | template | fixtures/dart/blockenumbody | 2 | 6 | 1 |
-| BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
-| BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
+| BlockFunctionBody | async | hand | grammar | template | fixtures/dart/blockfunctionbody--async | 1 | 6 | 0 |
+| BlockFunctionBody | async-star | hand | grammar | template | fixtures/dart/blockfunctionbody--async-star | 1 | 6 | 1 |
 | BlockFunctionBody | sync | hand | grammar | template | fixtures/dart/blockfunctionbody--sync | 1 | 4 | 0 |
-| BlockFunctionBody | sync-star | hand | grammar | todo |  |  |  | 0 |
+| BlockFunctionBody | sync-star | hand | grammar | template | fixtures/dart/blockfunctionbody--sync-star | 1 | 7 | 1 |
 | BooleanLiteral | - | - | grammar | template | fixtures/dart/booleanliteral | 0 | 2 | 0 |
 | BreakStatement | labeled | hand | grammar | template | fixtures/dart/breakstatement--labeled | 1 | 6 | 0 |
 | BreakStatement | unlabeled | hand | grammar | template | fixtures/dart/breakstatement--unlabeled | 2 | 5 | 0 |
@@ -223,14 +223,14 @@ Grammar rows: 274 (164 template, 82 todo, 28 n/a). Trap rows: 0.
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
 | ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
 | ForEachPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
-| ForElement | await-for | hand | grammar | todo |  |  |  | 0 |
+| ForElement | await-for | hand | grammar | template | fixtures/dart/forelement--await-for | 1 | 4 | 0 |
 | ForElement | for-3 | hand | grammar | template | fixtures/dart/forelement--for-3 | 1 | 5 | 0 |
 | ForElement | for-in | hand | grammar | template | fixtures/dart/forelement--for-in | 1 | 5 | 0 |
 | ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
 | ForPartsWithDeclarations | - | - | grammar | template | fixtures/dart/forpartswithdeclarations | 1 | 3 | 0 |
 | ForPartsWithExpression | - | - | grammar | template | fixtures/dart/forpartswithexpression | 1 | 4 | 0 |
 | ForPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
-| ForStatement | await-for | hand | grammar | todo |  |  |  | 0 |
+| ForStatement | await-for | hand | grammar | template | fixtures/dart/forstatement--await-for | 1 | 5 | 0 |
 | ForStatement | for-3 | hand | grammar | template | fixtures/dart/forstatement--for-3 | 1 | 3 | 0 |
 | ForStatement | for-empty | hand | grammar | template | fixtures/dart/forstatement--for-empty | 1 | 5 | 0 |
 | ForStatement | for-in | hand | grammar | template | fixtures/dart/forstatement--for-in | 1 | 4 | 0 |
@@ -380,4 +380,5 @@ Grammar rows: 274 (164 template, 82 todo, 28 n/a). Trap rows: 0.
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
 | WithClause | - | - | grammar | template | fixtures/dart/withclause | 2 | 5 | 1 |
-| YieldStatement | - | - | grammar | todo |  |  |  | 0 |
+| YieldStatement | yield | hand | grammar | template | fixtures/dart/yieldstatement--yield | 2 | 8 | 2 |
+| YieldStatement | yield-star | hand | grammar | template | fixtures/dart/yieldstatement--yield-star | 1 | 9 | 3 |

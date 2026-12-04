@@ -244,3 +244,27 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 		t.Fatalf("%+v %v", res, err)
 	}
 }
+
+// The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
+func TestDartGeneratorConstructs(t *testing.T) {
+	src := []byte("x\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
+	cases := []struct {
+		kind string
+		e    Edge
+	}{
+		{"sync-star-iterate", Edge{Line: 2, Col: 15, Callee: "fixture.dart:1:1 gen", Via: "std", ViaEntry: "_SyncStarIterator.moveNext"}},
+		{"await-for", Edge{Line: 3, Col: 1, Callee: "fixture.dart:1:1 g"}},
+		{"yield-star", Edge{Line: 4, Col: 1, Callee: "fixture.dart:1:1 inner"}},
+		{"await-std", Edge{Line: 5, Col: 9, Callee: "fixture.dart:1:1 g", Via: "std", ViaEntry: "Stream.toList"}},
+	}
+	for _, c := range cases {
+		res, err := ResolveDart(src, []string{c.kind}, []Edge{c.e})
+		if err != nil || !res[0].Implicit || res[0].Kind != c.kind {
+			t.Errorf("%s: %+v %v", c.kind, res, err)
+		}
+	}
+	// an edge that no listed kind claims fails
+	if _, err := ResolveDart(src, []string{"yield-star"}, []Edge{cases[1].e}); err == nil {
+		t.Error("an await for was claimed as yield*")
+	}
+}
