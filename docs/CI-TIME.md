@@ -132,3 +132,22 @@ The two truth takes are 76% of the job, and they do the same work (the test comp
 ### The `-race` step
 
 The `go` job has one more step, "Test the Go runtime with -race" (`go test -race -gcflags=all=-l ./harness/rt/go/...`), which keeps the locking of `harness/rt/go` checked. Locally it takes about 1.5 s of test time (about 4 s with the race build of the package); the CI step time is to be read from the run of the PR that adds it.
+
+## The Go truth is checked once (PR #143)
+
+The `go` job's "Test the committed truth" step (`go test ./harness/truth -run '^TestTakeTwiceMatchesCommitted$'`) is removed. The test took the truth twice, compared the takes with `Same`, and compared them with the committed files. "Check the truth" (`take-truth -lang go -twice` + `git diff --exit-code truth/`) does all of that, and also catches stale committed files; the flow run check and the trap calls check run inside `truth.Take`, which both call. The `Test` step still skips the test.
+
+Measured (run 47378249218 of this PR, same 217 fixtures and 530 truth files; step times from `gh run view --json jobs`, 1 s resolution):
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout, `setup-go` | 11 s |
+| `go vet ./...` | 4 s |
+| `go test`, all but the truth take | 9 s |
+| `go test -race` of `harness/rt/go` | 10 s |
+| `check-grammar`, fixtures check, coverage render | 2 s |
+| `take-truth -twice` + diff | 61 s |
+| post steps | 3 s |
+| **job total** (first step to complete) | **1 min 40 s** |
+
+The job went from 2 min 54 s to 1 min 40 s (the removed step took 68 s). The truth take is 61% of the job.
