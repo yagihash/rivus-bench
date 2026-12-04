@@ -128,3 +128,7 @@ The Go table is complete (no `todo` rows) and the Go value flow is in, so the fi
 | **job total** (first step to complete) | **2 min 54 s** |
 
 The two truth takes are 76% of the job, and they do the same work (the test compares a fresh take with the committed truth, `take-truth -twice` takes twice and checks `git diff`). The job is about 29% of the 10-minute budget. It is above the 43 s measured at 40 fixtures and below the ~3.4 min projected for ~330 fixtures (the final count is 217, not 330, because many kinds are `n/a` or are one row). The budget holds; no fix is needed. If the margin ever matters, a follow-up could drop the "Test the committed truth" step (the `-twice` take already compares with the committed files), which would save about 68 s; that is a workflow change and is not made here.
+
+### The `-race` step
+
+The `go` job has one more step, "Test the Go runtime with -race" (`go test -race -gcflags=all=-l ./harness/rt/go/...`), which keeps the locking of `harness/rt/go` checked. Locally it takes about 1.5 s of test time (about 4 s with the race build of the package); the CI step time is to be read from the run of the PR that adds it.
