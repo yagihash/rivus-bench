@@ -55,4 +55,4 @@ void ctrl_1() {
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, void Function()> flowVariants = {'flow_const_arg': flow_const_arg, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_const_arg': flow_const_arg, 'ctrl_1': ctrl_1};

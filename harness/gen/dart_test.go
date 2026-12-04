@@ -251,3 +251,18 @@ func TestFillProbesPrimaryConstructor(t *testing.T) {
 		t.Errorf("wrong position:\n%s", out)
 	}
 }
+
+func TestVariantsDeclsAsync(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "U", "SINK"}, Control: "U", Async: true,
+		Decls: []string{"class C{V} {}"}, Body: []string{"final c = C{V}();", "{SINK}({A});"},
+		Flows: []table.Flow{{ID: "a-b", From: "A", To: "SINK", Via: "x"}}}
+	vs := Variants(m)
+	if len(vs) != 2 || !strings.HasPrefix(vs[0], "class Cflow_a_b {}\n\nFuture<void> flow_a_b() async {") || !strings.Contains(vs[1], "class Cctrl_1 {}") ||
+		variantName(vs[0]) != "flow_a_b" || variantName(vs[1]) != "ctrl_1" {
+		t.Errorf("variants: %q", vs)
+	}
+	m.Decls = []string{"class C {}"}
+	if vs = Variants(m); strings.Count(strings.Join(vs, ""), "class C {}") != 1 {
+		t.Errorf("shared decls written more than once: %q", vs)
+	}
+}
