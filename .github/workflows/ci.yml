@@ -125,9 +125,10 @@ jobs:
           git add -N fixtures/dart
           git diff --exit-code fixtures/dart
 
+      # One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
       - name: Check the Dart truth
         run: |
-          go run ./harness/cmd/harness take-truth -lang dart
+          go run ./harness/cmd/harness take-truth -lang dart -twice=false
           git add -N truth/dart
           git diff --exit-code truth/dart
 
