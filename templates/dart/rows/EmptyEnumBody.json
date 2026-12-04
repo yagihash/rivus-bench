@@ -1,3 +1,3 @@
 [
-  {"kind": "EmptyEnumBody", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "EmptyEnumBody", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the parser reads `enum E;` as an empty body, but the compiler rejects it (\"An enum declaration can't be empty\", Dart 3.14.1), so no program that runs holds this node", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

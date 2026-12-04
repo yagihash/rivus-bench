@@ -1,0 +1,9 @@
+{"callee":"fixture.dart:10:7 Base.pass","fixture":"classtypealias","implicit":false,"site":"fixture.dart:26:18"}
+{"callee":"fixture.dart:18:10 A.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:36:18"}
+{"callee":"fixture.dart:18:10 A.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:51:15"}
+{"callee":"fixture.dart:24:7 A.pass","fixture":"classtypealias","implicit":false,"site":"fixture.dart:52:15"}
+{"callee":"fixture.dart:29:11 A.weight","fixture":"classtypealias","implicit":true,"kind":"getter","site":"fixture.dart:54:20"}
+{"callee":"fixture.dart:33:10 B.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:21:18"}
+{"callee":"fixture.dart:33:10 B.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:51:15"}
+{"callee":"fixture.dart:4:10 Base.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:21:18"}
+{"callee":"fixture.dart:4:10 Base.who","fixture":"classtypealias","implicit":false,"site":"fixture.dart:36:18"}
