@@ -1,0 +1,4 @@
+{"fixture":"structtype--promoted","func":"fixture.go:23:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,10,11,9]},{"d":[[false]],"end":"return","marks":[1,11,9]}],"scope":"run"}
+{"fixture":"structtype--promoted","func":"fixture.go:12:16 Base.Inc","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"structtype--promoted","func":"fixture.go:23:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"structtype--promoted","func":"fixture.go:7:15 Base.Name","runs":[{"d":[[true]],"end":"return","marks":[10]}],"scope":"func"}

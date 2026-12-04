@@ -1,0 +1,5 @@
+{"fixture":"functype--method-expr","func":"fixture.go:29:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,41,9]},{"d":[[true]],"end":"return","marks":[1,2,42,40,9]}],"scope":"run"}
+{"fixture":"functype--method-expr","func":"fixture.go:17:14 Acc.Add","runs":[{"d":[[true]],"end":"return","marks":[40]}],"scope":"func"}
+{"fixture":"functype--method-expr","func":"fixture.go:22:15 Acc.Bump","runs":[{"d":[[false]],"end":"return","marks":[41]}],"scope":"func"}
+{"fixture":"functype--method-expr","func":"fixture.go:29:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2,9]}],"scope":"func"}
+{"fixture":"functype--method-expr","func":"fixture.go:34:7 func-lit","runs":[{"d":[[true]],"end":"return","marks":[42]}],"scope":"func"}
