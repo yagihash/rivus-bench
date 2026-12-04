@@ -65,3 +65,14 @@ func TestGoMarkers(t *testing.T) {
 		t.Error("a position inside rt.G was mapped")
 	}
 }
+
+func TestGoSelectEmpty(t *testing.T) {
+	src := "package fixture\n\nfunc f() {rt.P(\"a\")\n\tselect {}\n}\n\nfunc g(c chan int) {rt.P(\"b\")\n\tselect {\n\tcase <-c:\n\t}\n}\n"
+	out, _, err := Go([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(out); strings.Count(got, "rt.B()") != 1 || !strings.Contains(got, "\trt.B(); select {}\n") {
+		t.Errorf("only select {} gets the marker:\n%s", got)
+	}
+}

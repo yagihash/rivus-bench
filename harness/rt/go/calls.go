@@ -72,7 +72,11 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //     fixture's entry function and the call is recorded with File "" and Line 0.
 func P(callee string) func() {
 	mu.Lock()
-	i, _ := enter(callee)
+	i, fn := enter(callee)
+	if actFn == nil {
+		actFn = map[int]string{}
+	}
+	actFn[i] = fn
 	// The previous goroutine of this function released its spawner from inside its body, and
 	// its exit hook may not have run yet: it is not an activation this one is nested in.
 	if acts[i].goroutine && open[callee] > 0 {
@@ -318,8 +322,9 @@ func enter(callee string) (int, string) {
 }
 
 var (
-	acts []Act
-	open = map[string]int{} // callee -> activations not ended yet
+	acts  []Act
+	actFn map[int]string     // act index -> the Go function name of its callee, to find it on a stack (B)
+	open  = map[string]int{} // callee -> activations not ended yet
 )
 
 // deferStmt is the defer statement whose deferred call is about to run.
@@ -356,6 +361,51 @@ func G(line int) {
 	}
 	pendingGo = line
 }
+
+// B marks a `select {}`. take-truth writes "rt.B(); " (harness/wrap, on its copy) in front of
+// each select statement with no cases, which blocks its goroutine for ever. The goroutine
+// will never run its exit hooks, so B ends its open activations (the functions of the goroutine
+// that are on its stack) as EndBlocked and counts the goroutine as done, so that the run does
+// not wait for it (WaitGoroutines). A `select {}` has to be in a goroutine started by a go
+// statement, since one in the fixture's own goroutine would block the run itself, and a function
+// that blocks in it runs in one goroutine at a time.
+func B() {
+	var pcs [256]uintptr
+	n := runtime.Callers(2, pcs[:])
+	onStack := map[string]bool{}
+	frames := runtime.CallersFrames(pcs[:n])
+	for {
+		f, more := frames.Next()
+		onStack[f.Function] = true
+		if !more {
+			break
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if n == len(pcs) {
+		fail(errDeepStack)
+	}
+	inGo := false
+	for i := len(acts) - 1; i >= 0; i-- {
+		a := &acts[i]
+		if a.End != "" || !onStack[actFn[i]] {
+			continue
+		}
+		a.End = EndBlocked
+		open[a.Callee]--
+		if a.goroutine {
+			live--
+			inGo = true
+		}
+	}
+	if !inGo {
+		fail(errBlockedRun)
+	}
+	exited.Broadcast()
+}
+
+var errBlockedRun = errors.New("rt: a select {} outside a goroutine started by a go statement blocks the run itself")
 
 // WaitGoroutines waits until every started goroutine has run its exit hook: a goroutine
 // releases the spawner from inside its body, and its own exit (which closes its activation)

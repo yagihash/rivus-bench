@@ -1,0 +1,3 @@
+{"fixture":"selectstmt--empty","func":"fixture.go:8:6 fixture","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[1,5,2,3,9]},{"d":[[false]],"end":"return","marks":[1,5,2,9]}],"scope":"run"}
+{"fixture":"selectstmt--empty","func":"fixture.go:20:6 hang","order":"forced","runs":[{"d":[[false],[true]],"end":"blocked","marks":[5]}],"scope":"func"}
+{"fixture":"selectstmt--empty","func":"fixture.go:8:6 fixture","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,2,9]}],"scope":"func"}
