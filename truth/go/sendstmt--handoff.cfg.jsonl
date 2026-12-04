@@ -1,0 +1,3 @@
+{"fixture":"sendstmt--handoff","func":"fixture.go:7:6 fixture","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[1,11,9]},{"d":[[true]],"end":"return","marks":[1,11,12,9]}],"scope":"run"}
+{"fixture":"sendstmt--handoff","func":"fixture.go:21:6 receiver","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[11]},{"d":[[true]],"end":"return","marks":[11,12]}],"scope":"func"}
+{"fixture":"sendstmt--handoff","func":"fixture.go:7:6 fixture","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}

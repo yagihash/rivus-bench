@@ -1,0 +1,79 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- /* The buffered variant keeps to one goroutine. The others force one order (DESIGN.md
+§2.1): the sender blocks on done after its last send and makes no mark before that, and the
+receiver makes no mark after it releases done. */ -}}
+{{- if eq .Variant "buffered"}}
+
+// A send into a buffered channel does not wait; the values come out in the order they
+// went in.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 2)
+	ch <- 1
+	if rt.D() {
+		ch <- 2
+	}
+	rt.T(2)
+	for len(ch) > 0 {
+		rt.T(10 + <-ch)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "handoff"}}
+
+// A send on an unbuffered channel completes when the receiver takes the value. The sender
+// makes no mark between its sends and the wait on done.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int)
+	done := make(chan struct{})
+	go receiver(ch, done)
+	ch <- 1
+	if rt.D() {
+		ch <- 2
+	}
+	close(ch)
+	<-done
+	rt.T(9)
+}
+
+func receiver(ch chan int, done chan struct{}) {
+	for v := range ch {
+		rt.T(10 + v)
+	}
+	close(done)
+}
+{{- else if eq .Variant "func-value"}}
+
+// The value sent is a function; the receiving goroutine calls it, so the caller of first
+// or second is the receiver, at the call f().
+func fixture() {
+	rt.T(1)
+	ch := make(chan func(), 1)
+	done := make(chan struct{})
+	go run(ch, done)
+	if rt.D() {
+		ch <- first
+	} else {
+		ch <- second
+	}
+	<-done
+	rt.T(9)
+}
+
+func run(ch chan func(), done chan struct{}) {
+	f := <-ch
+	f()
+	close(done)
+}
+
+func first() {
+	rt.T(10)
+}
+
+func second() {
+	rt.T(20)
+}
+{{- end}}
