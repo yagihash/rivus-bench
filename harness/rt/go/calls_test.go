@@ -471,3 +471,22 @@ func TestGoroutineMarkerUnused(t *testing.T) {
 		t.Error("want an error: the go statement started no goroutine")
 	}
 }
+
+// A goroutine releases its spawner before its exit hook runs; the next goroutine of the same
+// function is not nested in it.
+func TestGoroutinesOneAfterAnotherAreNotNested(t *testing.T) {
+	r := run(t, func() {
+		done := make(chan struct{})
+		for i := 0; i < 200; i++ {
+			rt.G(here())
+			go goroutineBody(done)
+			<-done
+			done = make(chan struct{})
+		}
+	})
+	for _, a := range r.Acts {
+		if a.Nested {
+			t.Fatalf("nested: %+v", a)
+		}
+	}
+}
