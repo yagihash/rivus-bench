@@ -75,10 +75,21 @@ func P(callee string) func() {
 	i, _ := enter(callee)
 	// The previous goroutine of this function released its spawner from inside its body, and
 	// its exit hook may not have run yet: it is not an activation this one is nested in.
-	for n := 0; acts[i].goroutine && open[callee] > 0 && n < 2000; n++ {
-		mu.Unlock()
-		time.Sleep(time.Millisecond)
-		mu.Lock()
+	if acts[i].goroutine && open[callee] > 0 {
+		timedOut := false
+		timer := time.AfterFunc(goroutineTimeout, func() {
+			mu.Lock()
+			timedOut = true
+			mu.Unlock()
+			exited.Broadcast()
+		})
+		for open[callee] > 0 && !timedOut {
+			exited.Wait()
+		}
+		timer.Stop()
+		if timedOut && open[callee] > 0 {
+			fail(fmt.Errorf("rt: the previous goroutine of %s did not run its exit hook within %v", callee, goroutineTimeout))
+		}
 	}
 	open[callee]++
 	acts[i].Nested = open[callee] > 1

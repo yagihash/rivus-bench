@@ -20,7 +20,11 @@ var (
 func Source() int { return sourceValue }
 
 // Sink records what the sink of a variant receives in the current run. The driver offers it as sink().
-func Sink(v int) { sinks = append(sinks, v) }
+func Sink(v int) {
+	mu.Lock()
+	defer mu.Unlock()
+	sinks = append(sinks, v)
+}
 
 // ParseSources parses the "-flows" value, "-1,6,-37".
 func ParseSources(s string) ([]int, error) {

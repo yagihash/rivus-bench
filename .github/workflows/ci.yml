@@ -158,6 +158,10 @@ jobs:
       - name: Test
         run: go test -gcflags=all=-l ./harness/... ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
 
+      # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
+      - name: Test the Go runtime with -race
+        run: go test -race -gcflags=all=-l ./harness/rt/go/...
+
       - name: Test the committed truth
         run: go test -gcflags=all=-l ./harness/truth -run '^TestTakeTwiceMatchesCommitted$'
 
