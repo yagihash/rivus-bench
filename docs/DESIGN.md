@@ -371,6 +371,10 @@ The open decisions of the first version of this design, with the user's answers 
 | 2 | **Go, about 10 control-flow syntax kinds end to end** (lister, table, generator, harness, truth, CI job; for example `if`, `for`, `range` variants, `switch`, type switch, `defer`, `goto`/labels, `break`/`continue`, `return`), which measures the CI time. In the same stage, **only the Dart lister** (with the `analyzer` dependency) runs in CI and writes `grammar/dart/kinds.txt`, to learn early whether the analyzer can enumerate the kinds and how many there are. No Dart fixtures. |
 | 3 | Dart, finished (table, fixtures, truth, CI). |
 | 4 | The rest of Go: the remaining kinds, and **Go's value flow** (the meaning tables for Go, the flow variants and `flow.jsonl` truth, and the run check of §4, done like Dart's in stage 3). |
-| 5 | Rust. |
+| 5 | **Rust, end to end on about 10 control-flow kinds**: the lister from the Rust Reference in `rust-docs`, `rt.rs`, the harness's Rust support, fixtures and truth for those kinds, and the Rust CI job with its time measured. This is the same shape as stage 2 for Go. The review looks at the risks in §8: backtrace format, columns, the lister, CI time. |
+| 6 | Rust expressions, statements and patterns. |
+| 7 | Rust items, types and traits; closures and iterator adapters; `async`; the std macro traps (`source: trap`). Rust has no `todo` left. |
+| 8 | Rust's value flow: meaning tables, flow truth and the run check. |
+| 9 | Close the first goal: check across the three languages that the formats and DESIGN.md match the code, the total CI time, and the end conditions of the first goal. |
 
 Go's value flow is built in stage 4, not in stage 2: stage 2 gives Go control flow and observed calls only. Each stage starts only after the user reviews the previous one.
