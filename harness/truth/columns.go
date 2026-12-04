@@ -225,6 +225,11 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Col = fset.Position(cand[0].Pos()).Column
+		if e.Via != "" { // from the source, never from the stack frames (§2.3)
+			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
+				return nil, fmt.Errorf("%s: %w", at, err)
+			}
+		}
 		if v, ok := cand[0].(*varInit); ok {
 			if !calls(v.CallExpr, e.Callee) {
 				return nil, fmt.Errorf("%s: the call on the line does not call it", at)

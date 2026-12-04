@@ -1,12 +1,15 @@
 package truth
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
@@ -26,6 +29,31 @@ var GoLang = Lang{
 	Resolve: Resolve,
 	Spans:   Projections,
 	Meta:    goMeta,
+	Flows:   goFlows,
+}
+
+// goFlows runs the value-flow variants of a built fixture with each source value (§4); the
+// driver does the exploring and prints the sink traces.
+func goFlows(bin string, sources []int) (FlowObs, error) {
+	var ss []string
+	for _, v := range sources {
+		ss = append(ss, strconv.Itoa(v))
+	}
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "-flows="+strings.Join(ss, ","))
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	var o struct {
+		Flows FlowObs `json:"flows"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
+		return nil, fmt.Errorf("flow check output: %w", err)
+	}
+	return o.Flows, nil
 }
 
 // goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay),
@@ -89,6 +117,6 @@ func goMeta(root string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Canon(map[string]any{"asserts": nil, "k_loop_bound": gen.K, "lang": "go", "lang_version": "go" + string(m[1]),
+	return Canon(map[string]any{"asserts": nil, "flow_sources": FlowSources, "k_loop_bound": gen.K, "lang": "go", "lang_version": "go" + string(m[1]),
 		"max_d": gen.MaxD, "schema": 1, "toolchain": strings.TrimSpace(string(ver))})
 }
