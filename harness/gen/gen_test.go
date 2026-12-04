@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -277,5 +278,20 @@ func TestInsertProbesMarksGo(t *testing.T) {
 	}
 	if errs := Check(out); len(errs) != 0 {
 		t.Errorf("the marker must not count as a call on the line: %v", errs)
+	}
+}
+
+// The probe id of a function literal on a go statement's line is the column in the output,
+// where the marker rt.G(<line>); moved it.
+func TestProbeIDCountsGoMarker(t *testing.T) {
+	src := head + "func fixture() {\n\tgo func() {\n\t}()\n}\n"
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	line := strings.Split(string(out), "\n")[5]
+	col := strings.Index(line, "func") + 1
+	if want := fmt.Sprintf("fixture.go:6:%d func-lit", col); !strings.Contains(line, want) {
+		t.Errorf("want %q in %q", want, line)
 	}
 }
