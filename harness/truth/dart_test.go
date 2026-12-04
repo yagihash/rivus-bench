@@ -228,3 +228,18 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 		t.Fatalf("%+v %v", res, err)
 	}
 }
+
+// A constructor called by the construction of an object (super, redirect) has the site of the
+// creation expression, the name of the constructor (after the dot of a named one).
+func TestResolveDartCtorChain(t *testing.T) {
+	const src = "void f() {\n  var a = Dot(1);\n  a = Dot.big(2);\n  a.n;\n}\n"
+	for _, e := range []Edge{{Line: 2, Col: 11, Callee: "fixture.dart:9:3 Dot._"}, {Line: 3, Col: 11, Callee: "fixture.dart:9:3 Dot.named"}} {
+		res, err := ResolveDart([]byte(src), []string{"ctor-chain"}, []Edge{e})
+		if err != nil || !res[0].Implicit || res[0].Kind != "ctor-chain" {
+			t.Errorf("%+v: %+v %v", e, res, err)
+		}
+	}
+	if _, err := ResolveDart([]byte(src), []string{"ctor-chain"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.dart:9:3 Dot.n"}}); err == nil {
+		t.Error("a getter was claimed as a constructor chain")
+	}
+}

@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:21:3 Circle","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:13:14"}
+{"callee":"fixture.dart:29:3 Square","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:15:12"}
+{"callee":"fixture.dart:9:11 Shape","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:38:11"}

@@ -1,0 +1,7 @@
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:26:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,4,2,5,6,9]},{"d":[[false]],"end":"return","marks":[1,2,3,4,9]}],"scope":"run"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:11:3 Pt","runs":[{"d":[[false],[true]],"marks":[4]}],"scope":"func"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:18:6 Pt.origin","runs":[{"d":[[true]],"marks":[6]}],"scope":"func"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:26:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:36:5 m2","runs":[{"d":[[false]],"marks":[2]},{"d":[[true]],"marks":[2,2]}],"scope":"func"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:42:5 m3","runs":[{"d":[[false],[true]],"marks":[3]}],"scope":"func"}
+{"fixture":"constructordeclaration--generative","func":"fixture.dart:48:5 m5","runs":[{"d":[[true]],"marks":[5]}],"scope":"func"}

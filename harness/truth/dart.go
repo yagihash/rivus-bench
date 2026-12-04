@@ -36,6 +36,13 @@ var dartConstructs = map[string]dartConstruct{
 	"getter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
 	},
+	// a constructor called by the construction of an object, not by a call of its own: the
+	// super constructor (explicit or implicit), `this(...)`, the target of a redirecting
+	// factory. The runtime gives the site of the creation expression that started it: the
+	// constructor's name, the part after the dot of a named one.
+	"ctor-chain": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && ctorSiteRe.MatchString(text)
+	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
 	"tostring": func(text string, e Edge) bool {
@@ -47,6 +54,8 @@ var dartConstructs = map[string]dartConstruct{
 func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
+
+var ctorSiteRe = regexp.MustCompile(`^(?:(?:new|const)\s+)?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 

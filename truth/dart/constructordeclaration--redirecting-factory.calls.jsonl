@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:12:7 Dot._","fixture":"constructordeclaration--redirecting-factory","implicit":true,"kind":"ctor-chain","site":"fixture.dart:26:11"}
+{"callee":"fixture.dart:17:7 Dot.named","fixture":"constructordeclaration--redirecting-factory","implicit":true,"kind":"ctor-chain","site":"fixture.dart:28:13"}

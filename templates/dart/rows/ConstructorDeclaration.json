@@ -1,8 +1,8 @@
 [
-  {"kind": "ConstructorDeclaration", "variant": "const", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ConstructorDeclaration", "variant": "factory", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ConstructorDeclaration", "variant": "generative", "split": "hand", "source": "grammar", "state": "todo", "reason": "the kind of constructor", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ConstructorDeclaration", "variant": "initializer-list", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ConstructorDeclaration", "variant": "redirecting-factory", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ConstructorDeclaration", "variant": "super-parameters", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ConstructorDeclaration", "variant": "const", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "constructor.tmpl", "implicit_calls": ["getter"], "fresh_process": false},
+  {"kind": "ConstructorDeclaration", "variant": "factory", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "constructor.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ConstructorDeclaration", "variant": "generative", "split": "hand", "source": "grammar", "state": "template", "reason": "the kind of constructor", "template": "constructor.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ConstructorDeclaration", "variant": "initializer-list", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "constructor.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ConstructorDeclaration", "variant": "redirecting-factory", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "constructor.tmpl", "implicit_calls": ["ctor-chain"], "fresh_process": false},
+  {"kind": "ConstructorDeclaration", "variant": "super-parameters", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "constructor.tmpl", "implicit_calls": ["ctor-chain"], "fresh_process": false}
 ]
