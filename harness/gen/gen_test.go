@@ -216,6 +216,11 @@ func TestSplitFilesAndPackageOfItsOwn(t *testing.T) {
 	if len(problems) == 0 || !strings.Contains(problems[0], "cannot call rt.T") {
 		t.Errorf("a mark in a package of its own: %v", problems)
 	}
+	// an extra file that does not parse reports the parse error, not the rt.T message
+	_, problems = build("go", []byte(text+"\nfunc f( {\n"), nil)
+	if len(problems) == 0 || strings.Contains(strings.Join(problems, "\n"), "cannot call rt.T") {
+		t.Errorf("a syntax error in a package of its own: %v", problems)
+	}
 	for _, bad := range []string{"//file: ../x.go\npackage x\n", "//file: \npackage x\n"} {
 		if _, _, err := splitFiles([]byte(head + "\n" + bad)); err == nil {
 			t.Errorf("%q: want an error", bad)
