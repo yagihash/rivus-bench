@@ -1,0 +1,3 @@
+{"fixture":"callexpr--variadic","func":"fixture.go:58:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,12,12,12,100,103,100,9]},{"d":[[false]],"end":"return","marks":[1,12,12,12,100,103,107,9]}],"scope":"run"}
+{"fixture":"callexpr--variadic","func":"fixture.go:49:6 sum","runs":[{"d":[[false],[true]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"callexpr--variadic","func":"fixture.go:58:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,100,103,100,9]},{"d":[[false]],"end":"return","marks":[1,100,103,107,9]}],"scope":"func"}

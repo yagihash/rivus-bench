@@ -1,3 +1,6 @@
 [
-  {"kind": "SliceExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "SliceExpr", "variant": "two-index", "split": "hand", "source": "grammar", "state": "template", "reason": "a slice expression differs in the max bound (which limits the capacity) and in what is sliced (a slice or array shares its elements, a string does not)", "template": "sliceexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SliceExpr", "variant": "three-index", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "sliceexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SliceExpr", "variant": "string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "sliceexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SliceExpr", "variant": "array", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "sliceexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

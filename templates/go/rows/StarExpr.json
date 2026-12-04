@@ -1,3 +1,5 @@
 [
-  {"kind": "StarExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "StarExpr", "variant": "read", "split": "hand", "source": "grammar", "state": "template", "reason": "a star is a dereference to read (nil panics), to write, or the pointer type of a receiver, where it decides whether the callee changes the caller's value", "template": "starexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StarExpr", "variant": "write", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "starexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StarExpr", "variant": "method", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "starexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

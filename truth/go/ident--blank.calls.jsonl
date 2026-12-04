@@ -1,0 +1,3 @@
+{"callee":"fixture.go:17:6 side","fixture":"ident--blank","implicit":false,"site":"fixture.go:8:6"}
+{"callee":"fixture.go:22:6 pair","fixture":"ident--blank","implicit":false,"site":"fixture.go:11:10"}
+{"callee":"fixture.go:22:6 pair","fixture":"ident--blank","implicit":false,"site":"fixture.go:9:10"}

@@ -1,3 +1,9 @@
 [
-  {"kind": "UnaryExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "UnaryExpr", "variant": "amp", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "bang", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "caret", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "lt-minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "plus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "UnaryExpr", "variant": "tilde", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "unaryexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

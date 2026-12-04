@@ -1,0 +1,3 @@
+[
+  {"kind": "errors-is", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "errors.Is calls the Is method of each error of the chain and Unwrap to walk it; neither is called in the source", "template": "errorsis.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]

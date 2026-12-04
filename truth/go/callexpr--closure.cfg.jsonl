@@ -1,0 +1,4 @@
+{"fixture":"callexpr--closure","func":"fixture.go:58:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,5,102,6,6,103,9]},{"d":[[false]],"end":"return","marks":[1,5,102,6,102,9]}],"scope":"run"}
+{"fixture":"callexpr--closure","func":"fixture.go:58:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,102,102,9]},{"d":[[true]],"end":"return","marks":[1,102,103,9]}],"scope":"func"}
+{"fixture":"callexpr--closure","func":"fixture.go:62:7 func-lit","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"callexpr--closure","func":"fixture.go:67:9 func-lit","runs":[{"d":[[false],[true]],"end":"return","marks":[6]}],"scope":"func"}
