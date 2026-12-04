@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	ch := make(chan int)
 	done := make(chan struct{})
-	rt.G(11); go receiver(ch, done)
+	go receiver(ch, done)
 	select {
 	case ch <- 1:
 		rt.T(2)

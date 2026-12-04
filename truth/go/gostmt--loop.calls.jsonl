@@ -1,1 +1,1 @@
-{"callee":"fixture.go:18:6 note","fixture":"gostmt--loop","implicit":true,"kind":"go","order":"forced","site":"fixture.go:12:13"}
+{"callee":"fixture.go:18:6 note","fixture":"gostmt--loop","implicit":true,"kind":"go","order":"forced","site":"fixture.go:12:3"}

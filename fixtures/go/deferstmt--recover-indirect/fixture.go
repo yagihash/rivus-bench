@@ -10,13 +10,13 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 		if recover() != nil {
 			rt.T(7)
 		}
-	}(); defer rt.S(9)
+	}()
 	defer func() {rt.P("fixture.go:14:8 func-lit")
 		rt.T(5)
 		if tryRecover() != nil {
 			rt.T(6)
 		}
-	}(); defer rt.S(14)
+	}()
 	if rt.D() {
 		panic("boom")
 	}

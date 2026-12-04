@@ -4,12 +4,12 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 func fixture() {rt.P("fixture.go:5:6 fixture")
 	rt.T(1)
-	defer note(1); defer rt.S(7)
+	defer note(1)
 	defer func() {rt.P("fixture.go:8:8 func-lit")
 		rt.T(5)
-	}(); defer rt.S(8)
+	}()
 	if rt.D() {
-		defer other(); defer rt.S(12)
+		defer other()
 	}
 	rt.T(2)
 	if rt.D() {
@@ -34,7 +34,7 @@ func flowStore(p *int, v int) {rt.P("fixture.go:32:6 flowStore")
 }
 
     func flowRun(p *int, v int) {rt.P("fixture.go:36:10 flowRun")
-    	defer flowStore(p, v); defer rt.S(37)
+    	defer flowStore(p, v)
     }
 
 func flow_defer_call() {rt.P("fixture.go:40:6 flow_defer_call")

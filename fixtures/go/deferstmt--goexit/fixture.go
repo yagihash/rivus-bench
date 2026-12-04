@@ -16,20 +16,20 @@ func fixture() {rt.P("fixture.go:12:6 fixture")
 		if recover() != nil {
 			rt.T(8)
 		}
-	}(); defer rt.S(14)
+	}()
 	callee()
 	rt.T(2)
 }
 
 func callee() {rt.P("fixture.go:24:6 callee")
 	rt.T(3)
-	defer note(1); defer rt.S(26)
+	defer note(1)
 	defer func() {rt.P("fixture.go:27:8 func-lit")
 		rt.T(5)
 		if recover() != nil {
 			rt.T(6)
 		}
-	}(); defer rt.S(27)
+	}()
 	if rt.D() {
 		rt.T(4)
 		runtime.Goexit()

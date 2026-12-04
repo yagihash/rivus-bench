@@ -1,7 +1,6 @@
 package gen
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,17 +184,42 @@ func TestCommittedFixturesAreFullyProbed(t *testing.T) {
 	}
 }
 
-func TestInsertProbesMarksDefer(t *testing.T) {
-	src := head + "func g() {\n}\n\nfunc fixture() {\n\tdefer g()\n\tdefer func() {\n\t}()\n}\n"
+// No committed Go fixture holds rt.S or rt.G: harness/wrap adds them at take-truth time (§2.4).
+func TestCommittedGoFixturesAreWrapperFree(t *testing.T) {
+	files, _ := filepath.Glob("../../fixtures/go/*/fixture.go")
+	more, _ := filepath.Glob("../../fixtures/go/*/*/*.go")
+	files = append(files, more...)
+	if len(files) == 0 {
+		t.Fatal("no committed Go fixtures found")
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range []string{"rt.S(", "rt.G("} {
+			if strings.Contains(string(src), m) {
+				t.Errorf("%s holds %s", f, m)
+			}
+		}
+	}
+}
+
+// The generator writes no rt.S and no rt.G: harness/wrap adds them to the copy take-truth runs.
+func TestInsertProbesWritesNoDeferOrGoMarker(t *testing.T) {
+	src := head + "func g() {\n}\n\nfunc fixture() {\n\tdefer g()\n\tgo g()\n\tgo func() {\n\t}()\n}\n"
 	out, errs := InsertProbes([]byte(src))
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	if n := strings.Count(string(out), "defer rt.S("); n != 2 || !strings.Contains(string(out), "\tdefer g(); defer rt.S(") {
-		t.Errorf("want a marker after each defer statement:\n%s", out)
+	if strings.Contains(string(out), "rt.S(") || strings.Contains(string(out), "rt.G(") {
+		t.Errorf("want no marker of the runtime:\n%s", out)
+	}
+	if line := strings.Split(string(out), "\n")[10]; !strings.Contains(line, "fixture.go:11:5 func-lit") {
+		t.Errorf("the probe id is the column of the committed line: %q", line)
 	}
 	if errs := Check(out); len(errs) != 0 {
-		t.Errorf("the marker must not count as a call on the line: %v", errs)
+		t.Errorf("a call is counted on the line: %v", errs)
 	}
 }
 
@@ -295,34 +319,5 @@ func TestGoVariants(t *testing.T) {
 	files, _ = build("go", []byte(head+"func fixture() {\n\trt.T(1)\n}\n"), nil)
 	if strings.Contains(string(files["fixture.go"]), "flowVariants") || !strings.Contains(string(files["main.go"]), "rt.RunFlows(nil, ss)") {
 		t.Error("a fixture without variants must not reach for them")
-	}
-}
-
-func TestInsertProbesMarksGo(t *testing.T) {
-	src := head + "func g() {\n}\n\nfunc fixture() {\n\tgo g()\n\tgo func() {\n\t}()\n}\n"
-	out, errs := InsertProbes([]byte(src))
-	if len(errs) > 0 {
-		t.Fatal(errs)
-	}
-	if n := strings.Count(string(out), "rt.G("); n != 2 || !strings.Contains(string(out), "\trt.G(") || !strings.Contains(string(out), "; go g()") {
-		t.Errorf("want a marker in front of each go statement:\n%s", out)
-	}
-	if errs := Check(out); len(errs) != 0 {
-		t.Errorf("the marker must not count as a call on the line: %v", errs)
-	}
-}
-
-// The probe id of a function literal on a go statement's line is the column in the output,
-// where the marker rt.G(<line>); moved it.
-func TestProbeIDCountsGoMarker(t *testing.T) {
-	src := head + "func fixture() {\n\tgo func() {\n\t}()\n}\n"
-	out, errs := InsertProbes([]byte(src))
-	if len(errs) > 0 {
-		t.Fatal(errs)
-	}
-	line := strings.Split(string(out), "\n")[5]
-	col := strings.Index(line, "func") + 1
-	if want := fmt.Sprintf("fixture.go:6:%d func-lit", col); !strings.Contains(line, want) {
-		t.Errorf("want %q in %q", want, line)
 	}
 }

@@ -41,3 +41,27 @@ func TestGo(t *testing.T) {
 		t.Error("a position inside the added defer was mapped")
 	}
 }
+
+func TestGoMarkers(t *testing.T) {
+	src := "package fixture\n\nfunc f() {rt.P(\"a\")\n\tdefer g()\n\tgo func() {rt.P(\"b\")\n\t\th(1)\n\t}()\n\tdefer func() {\n\t}()\n}\n"
+	out, m, err := Go([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(out)
+	for _, w := range []string{"\tdefer g(); defer rt.S(4)\n", "\trt.G(5); go func() {defer rt.P(\"b\")()\n", "\t}(); defer rt.S(8)\n"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in\n%s", w, got)
+		}
+	}
+	if strings.Count(got, "\n") != strings.Count(src, "\n") {
+		t.Error("a line was added")
+	}
+	// the "go" keyword is at column 2 of the committed line and 11 of the copy
+	if col, err := m.Back(5, 11); err != nil || col != 2 {
+		t.Errorf("Back = %d, %v", col, err)
+	}
+	if _, err := m.Back(5, 3); err == nil {
+		t.Error("a position inside rt.G was mapped")
+	}
+}

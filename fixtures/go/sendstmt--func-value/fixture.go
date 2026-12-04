@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	ch := make(chan func(), 1)
 	done := make(chan struct{})
-	rt.G(11); go run(ch, done)
+	go run(ch, done)
 	if rt.D() {
 		ch <- first
 	} else {
