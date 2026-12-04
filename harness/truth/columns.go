@@ -173,6 +173,11 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Col = fset.Position(cand[0].Pos()).Column
+		if e.Via != "" { // from the source, never from the stack frames (§2.3)
+			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
+				return nil, fmt.Errorf("%s: %w", at, err)
+			}
+		}
 		if e.Stmt != 0 {
 			if len(defers[e.Stmt]) != 1 {
 				return nil, fmt.Errorf("%s: %d defer statements on line %d, need exactly one", at, len(defers[e.Stmt]), e.Stmt)
