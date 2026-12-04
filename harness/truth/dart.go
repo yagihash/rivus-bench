@@ -78,6 +78,12 @@ var dartConstructs = map[string]dartConstruct{
 	"super-ctor": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && superCallRe.MatchString(text) && !wordAt(text, calleeName(e.Callee))
 	},
+	// a constructor called because another constructor of the object redirects to it: the
+	// target of a redirecting factory, `this(...)`. The runtime gives the site of the creation
+	// expression that started it: the constructor's name, the part after the dot of a named one.
+	"redirect-ctor": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && ctorSiteRe.MatchString(text)
+	},
 	// a getter called by a field of an object pattern (`A(x: var v)`, `A(:var v)`): the
 	// stack reports the colon of the field, not its name
 	"pattern-getter": func(text string, e Edge) bool {
@@ -108,6 +114,8 @@ func wordChar(c byte) bool {
 func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
+
+var ctorSiteRe = regexp.MustCompile(`^(?:(?:new|const)\s+)?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
 var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
 

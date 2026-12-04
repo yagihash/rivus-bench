@@ -172,3 +172,21 @@ func TestFillProbesExpressionBody(t *testing.T) {
 		}
 	}
 }
+
+// The declaration of a constructor with an initializer list spans lines (one call per line):
+// the probe takes its position from the name on the first line.
+func TestFillProbesMultiLineHeader(t *testing.T) {
+	src := "class T {\n  T(int v)\n      : a = f(),\n        b = g() {\n    " + probe("T") + "\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if !strings.Contains(string(out), "p('fixture.dart:2:3 T');") {
+		t.Errorf("wrong position:\n%s", out)
+	}
+	// The header stops at the line that ends the previous member.
+	bad := "class T {\n  int x = 1;\n      : a = f() {\n    " + probe("T") + "\n  }\n}\n"
+	if _, errs := FillProbes([]byte(bad)); len(errs) == 0 {
+		t.Error("a token on a line of another member was found")
+	}
+}

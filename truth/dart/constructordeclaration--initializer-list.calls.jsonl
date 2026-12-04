@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:11:3 Acc","fixture":"constructordeclaration--initializer-list","implicit":false,"site":"fixture.dart:25:11"}
+{"callee":"fixture.dart:29:5 m2","fixture":"constructordeclaration--initializer-list","implicit":false,"site":"fixture.dart:7:11"}
+{"callee":"fixture.dart:35:5 m3","fixture":"constructordeclaration--initializer-list","implicit":false,"site":"fixture.dart:12:13"}
+{"callee":"fixture.dart:41:5 m4","fixture":"constructordeclaration--initializer-list","implicit":false,"site":"fixture.dart:15:15"}
+{"callee":"fixture.dart:47:5 m5","fixture":"constructordeclaration--initializer-list","implicit":false,"site":"fixture.dart:16:15"}
