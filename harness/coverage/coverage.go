@@ -4,6 +4,7 @@
 package coverage
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -107,7 +108,94 @@ func Render(root string) ([]byte, error) {
 	return []byte(out), nil
 }
 
-// Write writes root/COVERAGE.md.
+// Counts is the number of rows per state.
+type Counts struct {
+	Template int `json:"template"`
+	Todo     int `json:"todo"`
+	NA       int `json:"n/a"`
+	Total    int `json:"total"`
+}
+
+// Category is one badge of the published page: the rows of one language, grammar rows apart from trap rows.
+// The tables have no syntax groups yet, so a category is a language.
+type Category struct {
+	ID      string `json:"id"`
+	Title   string `json:"title"`
+	Grammar Counts `json:"grammar"`
+	Trap    Counts `json:"trap"`
+}
+
+// Summary is the content of coverage.json.
+type Summary struct {
+	Categories []Category `json:"categories"`
+}
+
+// BuildSummary counts the rows of every language that has a table, in the order of Langs.
+func BuildSummary(root string) (Summary, error) {
+	sum := Summary{Categories: []Category{}}
+	for _, l := range Langs {
+		path := filepath.Join(root, "templates", l.Lang, "rows")
+		if _, err := os.Stat(path); err != nil {
+			continue
+		}
+		rows, err := table.LoadDir(path)
+		if err != nil {
+			return sum, err
+		}
+		c := Category{ID: l.Lang, Title: l.Title}
+		for _, r := range rows {
+			cs := &c.Grammar
+			if r.Source == "trap" {
+				cs = &c.Trap
+			}
+			cs.Total++
+			switch r.State {
+			case "template":
+				cs.Template++
+			case "todo":
+				cs.Todo++
+			case "n/a":
+				cs.NA++
+			}
+		}
+		sum.Categories = append(sum.Categories, c)
+	}
+	return sum, nil
+}
+
+// RenderJSON returns coverage.json: indented, with a trailing newline.
+func RenderJSON(root string) ([]byte, error) {
+	sum, err := BuildSummary(root)
+	if err != nil {
+		return nil, err
+	}
+	data, err := json.MarshalIndent(sum, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(data, '\n'), nil
+}
+
+// WriteDir writes COVERAGE.md and coverage.json to dir (created if missing).
+func WriteDir(root, dir string) error {
+	md, err := Render(root)
+	if err != nil {
+		return err
+	}
+	js, err := RenderJSON(root)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "COVERAGE.md"), md, 0o644); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "coverage.json"), js, 0o644)
+}
+
+// Write writes root/COVERAGE.md (git-ignored; CI publishes it after merge).
 func Write(root string) error {
 	data, err := Render(root)
 	if err != nil {

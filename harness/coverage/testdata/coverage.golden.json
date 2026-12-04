@@ -1,0 +1,20 @@
+{
+  "categories": [
+    {
+      "id": "go",
+      "title": "Go",
+      "grammar": {
+        "template": 1,
+        "todo": 2,
+        "n/a": 1,
+        "total": 4
+      },
+      "trap": {
+        "template": 0,
+        "todo": 1,
+        "n/a": 0,
+        "total": 1
+      }
+    }
+  ]
+}
