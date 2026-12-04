@@ -249,10 +249,10 @@ func dartRun(dill, mode string, fresh bool) ([]rt.Run, error) {
 	})
 }
 
-var dartProbeRe = regexp.MustCompile(`^\s*p\('([^']*)'\);`)
+var dartProbeRe = regexp.MustCompile(`^\s*final \$a = p\('([^']*)'\); try \{`)
 
 // dartFuncSpans lists the functions of a Dart fixture: a block whose first line is the
-// probe p('<id>') is a function body (declaration, closure, §2.3). Strings and comments
+// probe `final $a = p('<id>'); try {` is a function body (declaration, closure, §2.3). Strings and comments
 // are stripped as the generator does (gen.Code), and the braces are matched from the
 // probe's line: the block is the innermost one open there.
 func dartFuncSpans(src []byte) ([]funcSpan, error) {
