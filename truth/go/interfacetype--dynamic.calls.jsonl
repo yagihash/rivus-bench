@@ -1,0 +1,2 @@
+{"callee":"fixture.go:13:15 Square.Area","fixture":"interfacetype--dynamic","implicit":false,"site":"fixture.go:34:7"}
+{"callee":"fixture.go:18:15 Circle.Area","fixture":"interfacetype--dynamic","implicit":false,"site":"fixture.go:34:7"}

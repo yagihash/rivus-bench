@@ -42,9 +42,3 @@ int m5() {
   t(5);
   return 5;
 }
-
-int m6() {
-  p('fixture.dart:46:5 m6');
-  t(6);
-  return 6;
-}
