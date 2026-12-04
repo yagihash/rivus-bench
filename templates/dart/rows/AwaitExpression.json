@@ -1,3 +1,3 @@
 [
-  {"kind": "AwaitExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "AwaitExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the await suspends the function until the future completes; a failed future throws at the await", "template": "async.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

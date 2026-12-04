@@ -16,7 +16,8 @@ type Edge struct {
 	Callee   string
 	Via      string
 	ViaEntry string
-	Stmt     int // line of the statement that caused an implicit call (Go `defer`, Dart `late` declaration), else 0
+	Setter   bool // Dart: the callee is declared `set name(...)`, told apart from a getter of the same name
+	Stmt     int  // line of the statement that caused an implicit call (Go `defer`, Dart `late` declaration), else 0
 }
 
 // Resolved is an Edge with the site's real column and its classification (§2.3).
