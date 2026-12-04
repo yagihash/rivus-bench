@@ -207,8 +207,8 @@ func FillProbes(src []byte) ([]byte, []string) {
 		}
 		// a constructor's initializer list (everything after the header's top-level ":") is not the declaration:
 		// its own calls (`super.other(`) may carry the token
-		last, lastEnd := i-1, -1 // lastEnd: the part of lines[last] that is searched (-1: all of it)
-		depth := 0
+		last, lastEnd := i-1, -1  // lastEnd: the part of lines[last] that is searched (-1: all of it)
+		depth, prev := 0, byte(0) // prev: the last non-space byte seen
 	scan:
 		for j := first; j < i; j++ {
 			cj := code(lines[j])
@@ -219,10 +219,15 @@ func FillProbes(src []byte) ([]byte, []string) {
 				case ')', ']', '}':
 					depth--
 				case ':':
-					if depth == 0 {
+					// the initializer colon follows the closed parameter list; a case label or a map key's
+					// colon does not
+					if depth == 0 && prev == ')' {
 						last, lastEnd = j, c
 						break scan
 					}
+				}
+				if cj[c] != ' ' && cj[c] != '\t' {
+					prev = cj[c]
 				}
 			}
 		}

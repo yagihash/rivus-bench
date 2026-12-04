@@ -46,6 +46,19 @@ func TestFillProbesInitializerListColonOwnLine(t *testing.T) {
 	}
 }
 
+// A case label's or a map key's colon above the declaration is not the initializer colon.
+func TestFillProbesColonAboveDeclaration(t *testing.T) {
+	for name, c := range map[string]struct{ src, want string }{
+		"map entry":  {"final m = {\n  'a': () {\n" + probe("m.a", "()") + "\n  },\n};\n", "p('fixture.dart:2:8 m.a')"},
+		"case label": {"void f(int x) {\n" + probe("f", "f") + "\n  switch (x) {\n    case 1:\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
+	} {
+		out, errs := FillProbes([]byte(c.src))
+		if len(errs) > 0 || !strings.Contains(string(out), c.want) {
+			t.Errorf("%s: %v\n%s", name, errs, out)
+		}
+	}
+}
+
 func TestFillProbesErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"token missing":    "void f() {\n" + probe("g") + "\n}\n",
