@@ -17,6 +17,7 @@ type Edge struct {
 	Via      string
 	ViaEntry string
 	Setter   bool   // Dart: the callee is declared `set name(...)`, told apart from a getter of the same name
+	ForIn    bool   // Dart: the site is the iterable of a for-in loop
 	Ctor     string // Dart: the constructor that makes an implicit super() call, whose site the harness restores from the source
 	Stmt     int    // line of the statement that caused an implicit call (Go `defer`, Dart `late` declaration), else 0
 }
@@ -27,6 +28,8 @@ type Resolved struct {
 	StmtCol  int // column of that statement
 	Implicit bool
 	Kind     string // the row's implicit-call kind; "" for an explicit call
+	// ViaSyntax names the construct that made a std call when the source calls no API (Dart, §3).
+	ViaSyntax string
 }
 
 // constructs says which node is the site of an implicit call of a kind listed in a

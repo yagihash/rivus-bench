@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
@@ -253,6 +254,9 @@ func cfgRuns(runs []rt.Run) []cfgRun {
 	return cr
 }
 
+// internalRe matches names that belong to a runtime, not to an API a fixture can write (Dart `_X`, Go `runtime.`, `internal/`, `(*T)`).
+var internalRe = regexp.MustCompile(`(^|\.)_|^runtime\.|/internal/|\.\(\*`)
+
 // callLines renders the resolved edges as the sorted lines of a calls file. extra, if
 // not nil, adds fields to the line of edge i (the Dart "modes" of §3).
 func callLines(id, file string, res []Resolved, extra func(i int) map[string]any) ([]byte, error) {
@@ -266,7 +270,16 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 			m["stmt"] = fmt.Sprintf("%s:%d:%d", file, r.Stmt, r.StmtCol)
 		}
 		if r.Via != "" {
-			m["via"], m["via_entry"] = r.Via, r.ViaEntry
+			m["via"] = r.Via
+			if r.ViaEntry != "" {
+				if internalRe.MatchString(r.ViaEntry) {
+					return nil, fmt.Errorf("%s: via_entry %q is a runtime-internal name", r.Callee, r.ViaEntry)
+				}
+				m["via_entry"] = r.ViaEntry
+			}
+			if r.ViaSyntax != "" {
+				m["via_syntax"] = r.ViaSyntax
+			}
 		}
 		if extra != nil {
 			for k, v := range extra(i) {

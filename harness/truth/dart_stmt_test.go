@@ -145,7 +145,7 @@ func TestDartGetterAndToString(t *testing.T) {
 	}
 	for _, w := range []string{
 		`"kind":"getter","site":"fixture.dart:18:14"}`,
-		`"kind":"tostring","site":"fixture.dart:19:11","via":"std","via_entry":"_StringBase._interpolate"}`,
+		`"kind":"tostring","site":"fixture.dart:19:11","via":"std","via_syntax":"interpolation"}`,
 	} {
 		if !strings.Contains(calls, w) {
 			t.Errorf("calls lack %s:\n%s", w, calls)

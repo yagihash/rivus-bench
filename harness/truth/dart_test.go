@@ -207,7 +207,7 @@ func TestDartProjections(t *testing.T) {
 // The site of a call of a function value (a closure or a tear-off held in a variable) is
 // the "(" of its arguments; an object's call() stays implicit, and so does a call with a via.
 func TestResolveDartCallOfFunctionValue(t *testing.T) {
-	const src = "void f() {\n  g(1);\n  (() {})();\n  h<int>(2);\n  o(3);\n  xs.sort(cmp);\n}\n"
+	const src = "var xs = [2, 1]; void f() {\n  g(1);\n  (() {})();\n  h<int>(2);\n  o(3);\n  xs.sort(cmp);\n}\n"
 	edges := []Edge{
 		{Line: 2, Col: 4, Callee: "fixture.dart:20:5 func-lit"},
 		{Line: 3, Col: 10, Callee: "fixture.dart:21:5 func-lit"},
@@ -235,7 +235,7 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 never"}}); err == nil {
 		t.Error("a call of an expression was made explicit for a callee that is no tear-off")
 	}
-	cb := Edge{Line: 6, Col: 6, Callee: "fixture.dart:3:5 cmp", Via: "std", ViaEntry: "ListBase.sort"}
+	cb := Edge{Line: 6, Col: 6, Callee: "fixture.dart:3:5 cmp", Via: "std"}
 	if _, err := ResolveDart([]byte(src), nil, []Edge{cb}); err == nil {
 		t.Error("a call with a via was made explicit")
 	}
@@ -280,15 +280,15 @@ func TestResolveDartSuperCtorSite(t *testing.T) {
 
 // The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
 func TestDartGeneratorConstructs(t *testing.T) {
-	src := []byte("x\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
+	src := []byte("Stream<int> s = null;\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
 	cases := []struct {
 		kind string
 		e    Edge
 	}{
-		{"sync-star-iterate", Edge{Line: 2, Col: 15, Callee: "fixture.dart:1:1 gen", Via: "std", ViaEntry: "_SyncStarIterator.moveNext"}},
+		{"sync-star-iterate", Edge{Line: 2, Col: 15, Callee: "fixture.dart:1:1 gen", Via: "std"}},
 		{"await-for", Edge{Line: 3, Col: 1, Callee: "fixture.dart:1:1 g"}},
 		{"yield-star", Edge{Line: 4, Col: 1, Callee: "fixture.dart:1:1 inner"}},
-		{"await-std", Edge{Line: 5, Col: 9, Callee: "fixture.dart:1:1 g", Via: "std", ViaEntry: "Stream.toList"}},
+		{"await-std", Edge{Line: 5, Col: 9, Callee: "fixture.dart:1:1 g", Via: "std"}},
 	}
 	for _, c := range cases {
 		res, err := ResolveDart(src, []string{c.kind}, []Edge{c.e})

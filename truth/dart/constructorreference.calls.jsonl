@@ -1,4 +1,4 @@
 {"callee":"fixture.dart:12:7 Box.named","fixture":"constructorreference","implicit":false,"site":"fixture.dart:35:10"}
 {"callee":"fixture.dart:20:3 Pair","fixture":"constructorreference","implicit":false,"site":"fixture.dart:37:12"}
 {"callee":"fixture.dart:7:3 Box","fixture":"constructorreference","implicit":false,"site":"fixture.dart:33:12"}
-{"callee":"fixture.dart:7:3 Box","fixture":"constructorreference","implicit":true,"kind":"std-callback","site":"fixture.dart:40:8","via":"std","via_entry":"ListIterable.toList"}
+{"callee":"fixture.dart:7:3 Box","fixture":"constructorreference","implicit":true,"kind":"std-callback","site":"fixture.dart:40:8","via":"std","via_entry":"Iterable.toList"}

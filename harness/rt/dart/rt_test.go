@@ -96,7 +96,7 @@ func TestDriver(t *testing.T) {
 		t.Errorf("add: %+v", c)
 	}
 	// Comparator called by List.sort: the site is the sort call in the fixture.
-	if c := cs[1]; c.Line != 27 || c.Col != 5 || c.Via != "std" || c.ViaEntry != "ListBase.sort" {
+	if c := cs[1]; c.Line != 27 || c.Col != 5 || c.Via != "std" || c.ViaEntry != "" {
 		t.Errorf("cmp: %+v", c)
 	}
 }

@@ -38,7 +38,7 @@ var dartConstructs = map[string]dartConstruct{
 	// the body of a sync* generator, which runs when a for-in loop asks its iterator for the first element: the site is the
 	// iterable of the loop, the caller the SDK's iterator of sync*
 	"sync-star-iterate": func(_ string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "std" && e.ViaEntry == "_SyncStarIterator.moveNext"
+		return e.Stmt == 0 && e.Via == "std" && e.ForIn
 	},
 	// the body of an async* generator, which runs when an `await for` listens to its stream: the site is the `await` of the loop
 	"await-for": func(text string, e Edge) bool {
@@ -120,6 +120,8 @@ var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
 var assignRe = regexp.MustCompile(`^[\w$]+\s*(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)?=[^=]`)
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
+
+var forInRe = regexp.MustCompile(`\bin\s*$`)
 
 var lateRe = regexp.MustCompile(`\blate\b`)
 
@@ -281,6 +283,12 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
 		}
 		text := lines[e.Line-1][e.Col-1:]
+		off := 0
+		for _, l := range lines[:e.Line-1] {
+			off += len(l) + 1
+		}
+		off += e.Col - 1
+		e.ForIn = forInRe.MatchString(string(src[:off]))
 		cls, super := ctorOwners(lines, e.Line)
 		e.Setter = declaredSet(lines, e.Callee)
 		r := Resolved{Edge: e, StmtCol: stmtCol}
@@ -299,6 +307,17 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				return nil, fmt.Errorf("%s: an observed implicit call that %d of the implicit_calls kinds %v claim, need exactly one", at, len(ks), kinds)
 			}
 			r.Kind = ks[0]
+			switch r.Kind { // via_entry from the source, never from the stack frames (§2.3)
+			case "std-callback", "await-std":
+				var err error
+				if r.ViaEntry, err = staticViaEntry(string(src), text, off); err != nil {
+					return nil, fmt.Errorf("%s: %w", at, err)
+				}
+			case "tostring":
+				r.ViaSyntax = syntaxInterpolation
+			case "sync-star-iterate":
+				r.ViaSyntax = syntaxSyncStarIter
+			}
 			used[r.Kind] = true
 		}
 		out = append(out, r)

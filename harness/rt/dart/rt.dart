@@ -138,8 +138,8 @@ String normalize(String name) {
 ///
 /// frames[0] is p, frames[1] the callee, frames[2] the caller. If the caller is
 /// in the fixture file it is the site. Otherwise the site is the first fixture
-/// frame above it, with via "std" and via_entry the frame just below that
-/// (the function the fixture called). With no fixture frame at all (the driver
+/// frame above it, with via "std". The frames below it are VM internals: the
+/// harness takes via_entry from the source, never from them (§2.3). With no fixture frame at all (the driver
 /// calls the entry) the call is recorded with file "" and line/col 0.
 /// It opens an activation and returns its number, which the function passes to [pe] when
 /// it exits (the generator wraps the body in try/catch/finally, §2.4); it is -1 when the
@@ -185,7 +185,6 @@ int p(String callee) {
         c['line'] = fr[i].line;
         c['col'] = fr[i].col;
         c['via'] = 'std';
-        c['via_entry'] = normalize(fr[i - 1].name);
         break;
       }
     }
