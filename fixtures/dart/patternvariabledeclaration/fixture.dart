@@ -31,3 +31,5 @@ void ctrl_1() {
   final u = source();
   sink(e);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_patdecl_second': flow_patdecl_second, 'ctrl_1': ctrl_1};

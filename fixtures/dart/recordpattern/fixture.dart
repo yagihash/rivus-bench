@@ -33,3 +33,5 @@ void ctrl_1() {
   var (_, x: b) = r;
   sink(b);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_recpat_named': flow_recpat_named, 'ctrl_1': ctrl_1};
