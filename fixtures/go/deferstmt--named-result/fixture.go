@@ -23,3 +23,33 @@ func result() (n int) {rt.P("fixture.go:12:6 result")
 	rt.T(3)
 	return 4
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowNamed(a int) (r int) {rt.P("fixture.go:29:6 flowNamed")
+	defer func() {rt.P("fixture.go:30:8 func-lit")
+		r += a
+	}(); defer rt.S(30)
+	return 0
+}
+
+func flow_defer_result() {rt.P("fixture.go:36:6 flow_defer_result")
+	a := source()
+	u := 20
+	_ = u
+	r := flowNamed(a)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
+	a := 10
+	u := source()
+	_ = u
+	r := flowNamed(a)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_defer_result": flow_defer_result,
+	"ctrl_1": ctrl_1,
+}

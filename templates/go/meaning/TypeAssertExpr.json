@@ -1,0 +1,24 @@
+[
+  {
+    "row": "TypeAssertExpr#comma-ok", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "var i any = x", "if rt.D() {", "\ti = \"text\"", "}", "v, ok := i.(int)", "if !ok {", "\tv = -5", "}", "sink(v)"],
+    "flows": [
+      {"id": "assert-value", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+    ]
+  },
+  {
+    "row": "TypeAssertExpr#panic", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["x := {A}", "y := {B}", "var i any = x", "var j any = y", "_ = j", "v := i.(int)", "sink(v)"],
+    "flows": [
+      {"id": "assert-single", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+    ]
+  },
+  {
+    "row": "TypeAssertExpr#interface", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowGetter interface{ get() int }", "", "type flowG struct{ n int }", "", "func (g flowG) get() int {", "\treturn g.n", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "var i any = flowG{n: x}", "s, ok := i.(flowGetter)", "r := -5", "if ok {", "\tr = s.get()", "}", "sink(r)"],
+    "flows": [
+      {"id": "assert-interface", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+    ]
+  }
+]

@@ -31,3 +31,40 @@ func fixture() {rt.P("fixture.go:18:6 fixture")
 	_ = a
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_assert_value() {rt.P("fixture.go:37:6 flow_assert_value")
+	x := source()
+	u := 20
+	_ = u
+	var i any = x
+	if rt.D() {
+		i = "text"
+	}
+	v, ok := i.(int)
+	if !ok {
+		v = -5
+	}
+	sink(v)
+}
+
+func ctrl_1() {rt.P("fixture.go:52:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	var i any = x
+	if rt.D() {
+		i = "text"
+	}
+	v, ok := i.(int)
+	if !ok {
+		v = -5
+	}
+	sink(v)
+}
+
+var flowVariants = map[string]func(){
+	"flow_assert_value": flow_assert_value,
+	"ctrl_1": ctrl_1,
+}

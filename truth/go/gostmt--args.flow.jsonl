@@ -1,0 +1,2 @@
+{"fixture":"gostmt--args","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:45:6"}
+{"fixture":"gostmt--args","flow":true,"func":"flow_go_args_at_statement","id":"go-args-at-statement","implicit":false,"sink":"fixture.go:38:2","source":"fixture.go:34:7"}

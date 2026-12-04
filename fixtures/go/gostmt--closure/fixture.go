@@ -19,3 +19,34 @@ func fixture() {rt.P("fixture.go:8:6 fixture")
 	<-done
 	rt.T(10 + x)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_go_capture() {rt.P("fixture.go:25:6 flow_go_capture")
+	ch := make(chan int)
+	a := source()
+	u := 20
+	_ = u
+	rt.G(30); go func() {rt.P("fixture.go:30:15 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:37:6 ctrl_1")
+	ch := make(chan int)
+	a := 10
+	u := source()
+	_ = u
+	rt.G(42); go func() {rt.P("fixture.go:42:15 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_go_capture": flow_go_capture,
+	"ctrl_1": ctrl_1,
+}
