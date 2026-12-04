@@ -45,12 +45,19 @@ func Section(root, lang, title string) (string, error) {
 	})
 	var b strings.Builder
 	states := map[string]int{}
+	cats := map[string]*Counts{}
 	sources := map[string]int{}
 	var body strings.Builder
 	for _, r := range rows {
 		sources[r.Source]++
+		cat := "-"
 		if r.Source == "grammar" {
 			states[r.State]++
+			cat = KindCategory(lang, r.Kind)
+			if cats[cat] == nil {
+				cats[cat] = &Counts{}
+			}
+			cats[cat].add(r.State)
 		}
 		state, fix, d, t := r.State, "", "", ""
 		if r.State == "n/a" {
@@ -88,14 +95,21 @@ func Section(root, lang, title string) (string, error) {
 		if r.Variant == "-" {
 			split = "-"
 		}
-		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %d |\n",
-			cell(r.Kind), cell(r.Variant), split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
+		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d |\n",
+			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
 	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d todo, %d n/a). Trap rows: %d.\n\n",
 		sources["grammar"], states["template"], states["todo"], states["n/a"], sources["trap"])
-	b.WriteString("| kind | variant | split | source | state | fixture | D() | T | implicit |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| category | template | todo | n/a |\n|---|---|---|---|\n")
+	for _, id := range categoryOrder[lang] {
+		if c := cats[id]; c != nil {
+			fmt.Fprintf(&b, "| %s | %d | %d | %d |\n", id, c.Template, c.Todo, c.NA)
+		}
+	}
+	b.WriteString("\n")
+	b.WriteString("| kind | category | variant | split | source | state | fixture | D() | T | implicit |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|\n")
 	b.WriteString(body.String())
 	return b.String(), nil
 }
@@ -124,13 +138,31 @@ type Counts struct {
 	Total    int `json:"total"`
 }
 
-// Category is one badge of the published page: the rows of one language, grammar rows apart from trap rows.
-// The tables have no syntax groups yet, so a category is a language.
+// Group is the grammar rows of one syntax category (categories.go) of a language.
+type Group struct {
+	ID     string `json:"id"` // e.g. "statements"
+	Counts Counts `json:"counts"`
+}
+
+// Category is the rows of one language, grammar rows apart from trap rows, and the grammar rows by syntax category.
 type Category struct {
-	ID      string `json:"id"`
-	Title   string `json:"title"`
-	Grammar Counts `json:"grammar"`
-	Trap    Counts `json:"trap"`
+	ID      string  `json:"id"`
+	Title   string  `json:"title"`
+	Grammar Counts  `json:"grammar"`
+	Trap    Counts  `json:"trap"`
+	Groups  []Group `json:"groups"`
+}
+
+func (c *Counts) add(state string) {
+	c.Total++
+	switch state {
+	case "template":
+		c.Template++
+	case "todo":
+		c.Todo++
+	case "n/a":
+		c.NA++
+	}
 }
 
 // Summary is the content of coverage.json.
@@ -151,19 +183,22 @@ func BuildSummary(root string) (Summary, error) {
 			return sum, err
 		}
 		c := Category{ID: l.Lang, Title: l.Title}
+		groups := map[string]*Counts{}
 		for _, r := range rows {
-			cs := &c.Grammar
 			if r.Source == "trap" {
-				cs = &c.Trap
+				c.Trap.add(r.State)
+				continue
 			}
-			cs.Total++
-			switch r.State {
-			case "template":
-				cs.Template++
-			case "todo":
-				cs.Todo++
-			case "n/a":
-				cs.NA++
+			c.Grammar.add(r.State)
+			id := KindCategory(l.Lang, r.Kind)
+			if groups[id] == nil {
+				groups[id] = &Counts{}
+			}
+			groups[id].add(r.State)
+		}
+		for _, id := range categoryOrder[l.Lang] {
+			if g := groups[id]; g != nil {
+				c.Groups = append(c.Groups, Group{id, *g})
 			}
 		}
 		sum.Categories = append(sum.Categories, c)
