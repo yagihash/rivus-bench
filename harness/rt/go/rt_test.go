@@ -218,3 +218,39 @@ func TestDInPackageInitializationPanics(t *testing.T) {
 	}()
 	D()
 }
+
+// An error the probes found during the package initialization is not lost by the first run:
+// every run returns it.
+func TestPreludeErrorIsKept(t *testing.T) {
+	started = false
+	defer func() {
+		started = true
+		prelude.marks, prelude.lines, prelude.calls, prelude.acts, prelude.err = nil, nil, nil, nil, nil
+		pending, runErr = deferStmt{}, nil
+	}()
+	marks, lines, calls, callSet, acts, open = nil, nil, nil, nil, nil, map[string]int{}
+	pending = deferStmt{line: 7, depth: 3} // a defer marker no callee consumed
+	for i := 0; i < 2; i++ {
+		_, err := RunSeq(nil, func() { T(1) })
+		if err == nil || !strings.Contains(err.Error(), "line 7") {
+			t.Fatalf("run %d: err=%v", i, err)
+		}
+	}
+}
+
+// A goroutine that never exits fails the wait with a message, it does not hang.
+func TestWaitGoroutinesTimeout(t *testing.T) {
+	old := goroutineTimeout
+	goroutineTimeout = 50 * time.Millisecond
+	defer func() { goroutineTimeout = old }()
+	mu.Lock()
+	live = 1
+	mu.Unlock()
+	err := WaitGoroutines()
+	mu.Lock()
+	live = 0
+	mu.Unlock()
+	if err == nil || !strings.Contains(err.Error(), "did not exit within") {
+		t.Fatalf("err=%v", err)
+	}
+}
