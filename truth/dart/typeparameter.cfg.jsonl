@@ -1,0 +1,3 @@
+{"fixture":"typeparameter","func":"fixture.dart:12:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,2,4,9]}],"scope":"run"}
+{"fixture":"typeparameter","func":"fixture.dart:12:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,3,9]},{"d":[[false]],"end":"return","marks":[1,4,9]}],"scope":"func"}
+{"fixture":"typeparameter","func":"fixture.dart:6:6 isInts","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}

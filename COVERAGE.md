@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 276 (248 template, 0 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -177,7 +177,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | ClassTypeAlias | - | - | grammar | template | fixtures/dart/classtypealias | 2 | 6 | 1 |
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
-| CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
+| CompilationUnit | - | - | grammar | template | fixtures/dart/compilationunit | 0 | 5 | 1 |
 | ConditionalExpression | - | - | grammar | template | fixtures/dart/conditionalexpression | 4 | 6 | 0 |
 | Configuration | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | ConstantPattern | - | - | grammar | template | fixtures/dart/constantpattern | 2 | 7 | 1 |
@@ -194,7 +194,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | ContinueStatement | do-while | hand | grammar | template | fixtures/dart/continuestatement--do-while | 2 | 5 | 0 |
 | ContinueStatement | labeled | hand | grammar | template | fixtures/dart/continuestatement--labeled | 1 | 6 | 0 |
 | ContinueStatement | unlabeled | hand | grammar | template | fixtures/dart/continuestatement--unlabeled | 1 | 5 | 0 |
-| DeclaredIdentifier | - | - | grammar | todo |  |  |  | 0 |
+| DeclaredIdentifier | - | - | grammar | template | fixtures/dart/declaredidentifier | 1 | 4 | 0 |
 | DeclaredVariablePattern | - | - | grammar | template | fixtures/dart/declaredvariablepattern | 1 | 4 | 0 |
 | DoStatement | - | - | grammar | template | fixtures/dart/dostatement | 1 | 3 | 0 |
 | DotShorthandConstructorInvocation | - | - | grammar | template | fixtures/dart/dotshorthandconstructorinvocation | 1 | 8 | 0 |
@@ -204,7 +204,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | DoubleLiteral | - | - | grammar | template | fixtures/dart/doubleliteral | 0 | 2 | 0 |
 | EmptyClassBody | - | - | grammar | template | fixtures/dart/emptyclassbody | 2 | 4 | 0 |
 | EmptyEnumBody | - | - | grammar | n/a: the parser reads `enum E;` as an empty body, but the compiler rejects it ("An enum declaration can't be empty", Dart 3.14.1), so no program that runs holds this node |  |  |  | 0 |
-| EmptyFunctionBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyFunctionBody | - | - | grammar | template | fixtures/dart/emptyfunctionbody | 1 | 4 | 0 |
 | EmptyStatement | - | - | grammar | template | fixtures/dart/emptystatement | 0 | 2 | 0 |
 | EnumConstantArguments | - | - | grammar | template | fixtures/dart/enumconstantarguments | 2 | 6 | 1 |
 | EnumConstantDeclaration | - | - | grammar | template | fixtures/dart/enumconstantdeclaration | 2 | 6 | 1 |
@@ -225,7 +225,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | ForElement | await-for | hand | grammar | template | fixtures/dart/forelement--await-for | 1 | 4 | 0 |
 | ForElement | for-3 | hand | grammar | template | fixtures/dart/forelement--for-3 | 1 | 5 | 0 |
 | ForElement | for-in | hand | grammar | template | fixtures/dart/forelement--for-in | 1 | 5 | 0 |
-| ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
+| ForElement | for-pattern | hand | grammar | template | fixtures/dart/forelement--for-pattern | 1 | 5 | 0 |
 | ForPartsWithDeclarations | - | - | grammar | template | fixtures/dart/forpartswithdeclarations | 1 | 3 | 0 |
 | ForPartsWithExpression | - | - | grammar | template | fixtures/dart/forpartswithexpression | 1 | 4 | 0 |
 | ForPartsWithPattern | - | - | grammar | template | fixtures/dart/forpartswithpattern | 1 | 3 | 0 |
@@ -233,7 +233,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | ForStatement | for-3 | hand | grammar | template | fixtures/dart/forstatement--for-3 | 1 | 3 | 0 |
 | ForStatement | for-empty | hand | grammar | template | fixtures/dart/forstatement--for-empty | 1 | 5 | 0 |
 | ForStatement | for-in | hand | grammar | template | fixtures/dart/forstatement--for-in | 1 | 4 | 0 |
-| ForStatement | for-pattern | hand | grammar | todo |  |  |  | 0 |
+| ForStatement | for-pattern | hand | grammar | template | fixtures/dart/forstatement--for-pattern | 1 | 3 | 0 |
 | FormalParameterDefaultClause | - | - | grammar | template | fixtures/dart/formalparameterdefaultclause | 1 | 5 | 0 |
 | FormalParameterList | - | - | grammar | template | fixtures/dart/formalparameterlist | 1 | 5 | 0 |
 | FunctionDeclaration | - | - | grammar | template | fixtures/dart/functiondeclaration | 1 | 4 | 0 |
@@ -241,13 +241,13 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | FunctionExpression | - | - | grammar | template | fixtures/dart/functionexpression | 1 | 6 | 1 |
 | FunctionExpressionInvocation | - | - | grammar | template | fixtures/dart/functionexpressioninvocation | 1 | 3 | 0 |
 | FunctionReference | - | - | grammar | template | fixtures/dart/functionreference | 1 | 5 | 1 |
-| FunctionTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| FunctionTypeAlias | - | - | grammar | template | fixtures/dart/functiontypealias | 1 | 6 | 0 |
 | FunctionTypedFormalParameterSuffix | - | - | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
 | GenericFunctionType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| GenericTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| GenericTypeAlias | - | - | grammar | template | fixtures/dart/generictypealias | 1 | 6 | 0 |
 | GuardedPattern | - | - | grammar | template | fixtures/dart/guardedpattern | 2 | 4 | 0 |
 | HideCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| IfElement | case | hand | grammar | todo |  |  |  | 0 |
+| IfElement | case | hand | grammar | template | fixtures/dart/ifelement--case | 2 | 8 | 0 |
 | IfElement | if | hand | grammar | template | fixtures/dart/ifelement--if | 2 | 8 | 0 |
 | IfStatement | case | hand | grammar | template | fixtures/dart/ifstatement--case | 2 | 4 | 0 |
 | IfStatement | chain | hand | grammar | template | fixtures/dart/ifstatement--chain | 2 | 5 | 0 |
@@ -255,7 +255,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | IfStatement | if | hand | grammar | template | fixtures/dart/ifstatement--if | 1 | 3 | 0 |
 | ImplementsClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ImplicitCallReference | - | - | grammar | template | fixtures/dart/implicitcallreference | 1 | 12 | 2 |
-| ImportDirective | deferred | hand | grammar | todo |  |  |  | 0 |
+| ImportDirective | deferred | hand | grammar | template | fixtures/dart/importdirective--deferred | 1 | 3 | 0 |
 | ImportDirective | plain | hand | grammar | n/a: a plain import only wires libraries together at compile time; the deferred form is the other variant |  |  |  | 0 |
 | ImportPrefixReference | - | - | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
 | IndexExpression | - | - | grammar | template | fixtures/dart/indexexpression | 3 | 12 | 1 |
@@ -289,7 +289,7 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | MethodInvocation | null-aware | hand | grammar | template | fixtures/dart/methodinvocation--null-aware | 1 | 12 | 0 |
 | MixinDeclaration | - | - | grammar | template | fixtures/dart/mixindeclaration | 2 | 7 | 1 |
 | MixinOnClause | - | - | grammar | template | fixtures/dart/mixinonclause | 2 | 6 | 1 |
-| NameWithTypeParameters | - | - | grammar | todo |  |  |  | 0 |
+| NameWithTypeParameters | - | - | grammar | template | fixtures/dart/namewithtypeparameters | 1 | 5 | 0 |
 | NamedArgument | - | - | grammar | template | fixtures/dart/namedargument | 1 | 5 | 0 |
 | NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
@@ -372,8 +372,8 @@ Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 | TryStatement | on-catch | hand | grammar | template | fixtures/dart/trystatement--on-catch | 3 | 6 | 0 |
 | TypeArgumentList | - | - | grammar | template | fixtures/dart/typeargumentlist | 0 | 7 | 0 |
 | TypeLiteral | - | - | grammar | template | fixtures/dart/typeliteral | 2 | 6 | 1 |
-| TypeParameter | - | - | grammar | todo |  |  |  | 0 |
-| TypeParameterList | - | - | grammar | todo |  |  |  | 0 |
+| TypeParameter | - | - | grammar | template | fixtures/dart/typeparameter | 1 | 5 | 0 |
+| TypeParameterList | - | - | grammar | template | fixtures/dart/typeparameterlist | 1 | 4 | 0 |
 | VariableDeclaration | - | - | grammar | template | fixtures/dart/variabledeclaration | 0 | 2 | 0 |
 | VariableDeclarationList | - | - | grammar | template | fixtures/dart/variabledeclarationlist | 0 | 2 | 0 |
 | VariableDeclarationStatement | - | - | grammar | template | fixtures/dart/variabledeclarationstatement | 0 | 2 | 0 |

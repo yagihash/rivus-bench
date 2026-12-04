@@ -27,7 +27,27 @@ void fixture() {
       t(3);
     }
   }
+{{- else if eq .Variant "for-pattern"}}
+  // A record pattern declares the two variables of the loop.
+  for (var (i, j) = (0, 3); i < j && d(); i++, j--) {
+    t(2);
+  }
 {{- end}}
+{{- else if eq .Kind "DeclaredIdentifier"}}
+  // `final x` declares a variable that is new for each element.
+  final fs = <Function>[];
+  for (final x in [1, 2]) {
+    fs.add(() {
+      {{probe "func-lit" "()"}}
+      t(2 + x);
+    });
+    if (d()) {
+      t(5);
+    }
+  }
+  for (final f in fs) {
+    f();
+  }
 {{- else if eq .Kind "ForPartsWithDeclarations"}}
   // Two variables and two updates; the loop ends when they meet or d() is false.
   for (var i = 0, j = 4; i < j - 2 && d(); i++, j--) {
