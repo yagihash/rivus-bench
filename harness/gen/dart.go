@@ -158,7 +158,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		}
 		if m == nil && strings.Contains(l, "@@EPROBE") {
 			loc := eprobeRe.FindStringSubmatchIndex(l)
-			if loc == nil || eprobeRec(l) == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
+			if loc == nil || eprobeRec(l) == nil || !arrowRe.MatchString(cl) {
 				bad(i, "bad expression probe: %q", tl)
 				continue
 			}
@@ -235,7 +235,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		for j := last; j >= first && k < 0; j-- {
 			text := lines[j]
 			if j == last && lastEnd >= 0 {
-				text = code(text)[:lastEnd]
+				text = text[:rawOffset(text, lastEnd)]
 			}
 			if k = findWord(text, tok); k >= 0 {
 				at = j
@@ -269,11 +269,29 @@ func armBody(cl string, inSwitchExpr bool) string {
 	return cl
 }
 
-// endsHeader reports whether the line ends a statement or a block (or is empty), so
+var caseRe = regexp.MustCompile(`^(?:case|default)\b`)
+
+// rawOffset maps the offset c in code(l) to the offset in l: code() shrinks each string literal to ”.
+func rawOffset(l string, c int) int {
+	shift := 0
+	for _, m := range strRe.FindAllStringIndex(l, -1) {
+		start := m[0] - shift
+		if c < start {
+			break
+		}
+		if c < start+2 {
+			return m[0]
+		}
+		shift += m[1] - m[0] - 2
+	}
+	return c + shift
+}
+
+// endsHeader reports whether the line ends a statement or a block, or is a `case`/`default` label (or is empty), so
 // that the next line starts a declaration.
 func endsHeader(l string) bool {
 	c := strings.TrimSpace(code(l))
-	return c == "" || strings.HasSuffix(c, ";") || strings.HasSuffix(c, "{") || strings.HasSuffix(c, "}")
+	return c == "" || caseRe.MatchString(c) || strings.HasSuffix(c, ";") || strings.HasSuffix(c, "{") || strings.HasSuffix(c, "}")
 }
 
 // BodyEnd (exported for the tests of the truth package) is the index of the line that closes the function body whose probe is on line
