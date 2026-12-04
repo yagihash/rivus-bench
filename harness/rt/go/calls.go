@@ -48,7 +48,7 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //
 // The fixture writes "defer rt.P(id)()": P runs at once, and the function it returns
 // runs when the callee exits, so the activation gets its own end (§2.4): panic if the
-// callee is unwinding because of a panic, else return. A panic is recovered there and
+// callee is unwinding because of a panic, goexit if runtime.Goexit runs the hook, else return. A panic is recovered there and
 // raised again with the same value; the probe's defer is the first one of the callee,
 // so it runs after the callee's own deferred calls, which may recover the panic.
 //
@@ -75,14 +75,30 @@ func P(callee string) func() {
 		v := recover()
 		if v != nil {
 			end = EndPanic
+		} else if goexiting() {
+			end = EndGoexit
 		}
 		acts[i].End = end
 		open[callee]--
-		closeBodies(i, v != nil)
+		closeBodies(i, end)
 		if v != nil {
 			panic(v)
 		}
 	}
+}
+
+// goexiting reports whether the exit hook that calls it was run by runtime.Goexit: the
+// frame that called the hook is runtime.Goexit (recover() gives nil there, as on a normal
+// return, so the stack is the only way to tell). A hook run by the function's own return,
+// even inside a deferred call of a goroutine that is exiting, has another caller.
+func goexiting() bool {
+	var pcs [3]uintptr
+	n := runtime.Callers(3, pcs[:]) // skip runtime.Callers, goexiting and the hook: the caller of the hook
+	if n == 0 {
+		return false
+	}
+	f, _ := runtime.CallersFrames(pcs[:n]).Next()
+	return f.Function == "runtime.Goexit"
 }
 
 // PB is the probe of a range-over-func loop body, written as its first statement. The
@@ -106,7 +122,7 @@ func PB(callee string) {
 			keep = append(keep, b)
 		}
 	}
-	bodies = append(keep, body{i, fn})
+	bodies = append(keep, body{i, fn, bareIterator(fn)})
 	if onStack(fn) > 1 {
 		fail(fmt.Errorf("rt: the range body %s is entered while another activation of it is running (recursion through a loop body is not supported)", callee))
 	}
@@ -114,8 +130,9 @@ func PB(callee string) {
 
 // body is an open range-over-func body activation: its act and the name of its function.
 type body struct {
-	act int
-	fn  string
+	act  int
+	fn   string
+	bare bool // its iterator is not a probed function (bareIterator)
 }
 
 var bodies []body
@@ -151,19 +168,25 @@ func bodiesOff() {
 	bodies = keep
 }
 
-// closeBodies ends the bodies opened since activation i started, when i exits: they cannot
-// be running any more. When i exits by panic, a body on the stack was the origin of the
-// panic (or a callee of it); one off the stack is the case the events cannot tell apart.
-func closeBodies(i int, panicking bool) {
+// closeBodies ends the bodies opened since activation i started, when i exits with end: they
+// cannot be running any more. When i exits by panic or Goexit, a body on the stack was the
+// origin of it (or a callee of it); one off the stack is the case the events cannot tell
+// apart. A body whose iterator is not a probed function (a std iterator) that is still open
+// when i returns normally is the same ambiguity: a panic of the body that i recovered
+// itself leaves no event either (§2.4).
+func closeBodies(i int, end string) {
 	keep := bodies[:0]
 	for _, b := range bodies {
 		switch {
 		case b.act < i:
 			keep = append(keep, b)
-		case !panicking:
+		case end == EndReturn:
+			if b.bare {
+				fail(fmt.Errorf("rt: %s: its iterator is not a probed function and no mark came after the loop, so a return of the body cannot be told from a panic of it that the enclosing function recovered (put a rt.T after the loop)", acts[b.act].Callee))
+			}
 			acts[b.act].End = EndReturn
 		case onStack(b.fn) > 0:
-			acts[b.act].End = EndPanic
+			acts[b.act].End = end
 		default:
 			fail(fmt.Errorf("rt: %s: the range body returned and then a panic left the iterator with no mark in between; the end of the body cannot be told (put a rt.T after each yield call)", acts[b.act].Callee))
 			acts[b.act].End = EndReturn
@@ -171,6 +194,29 @@ func closeBodies(i int, panicking bool) {
 	}
 	bodies = keep
 }
+
+// bareIterator reports whether the range body that called it (through PB) is called by
+// code outside the fixture only: no fixture frame lies between the body and the function
+// that contains the loop, so no probed activation of the iterator exists. The body's
+// function is named after that function ("F-range1"), which is how the two are told apart.
+func bareIterator(fn string) bool {
+	var pcs [256]uintptr
+	n := runtime.Callers(3, pcs[:]) // skip runtime.Callers, bareIterator and PB: the first frame is the body
+	frames := runtime.CallersFrames(pcs[:n])
+	frames.Next()
+	encl := rangeSuffixRe.ReplaceAllString(fn, "")
+	for {
+		f, more := frames.Next()
+		if path.Base(f.File) == fixtureFile {
+			return f.Function == encl
+		}
+		if !more {
+			return false
+		}
+	}
+}
+
+var rangeSuffixRe = regexp.MustCompile(`(-range\d+)+$`)
 
 // enter records the call and opens the activation, for P and PB; it returns the act and
 // the name of the callee's function.
