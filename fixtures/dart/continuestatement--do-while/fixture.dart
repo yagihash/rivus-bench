@@ -1,7 +1,7 @@
 import '../../../harness/rt/dart/rt.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  final $a = p('fixture.dart:3:6 fixture'); try {
   t(1);
   // continue in a do-while goes to the condition, not to the top of the body.
   var n = 0;
@@ -15,4 +15,4 @@ void fixture() {
     t(4);
   } while (n < 2 && d());
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
