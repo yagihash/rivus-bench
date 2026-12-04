@@ -1,0 +1,101 @@
+import '../../../harness/rt/dart/rt.dart';
+
+// The operator rows on int, bool and nullable values. The operator is {{.Op}} (the
+// lexeme of the row's variant); the template only tells the operator classes apart.
+class Box {
+  int f = 0;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "BinaryExpression"}}
+{{- if eq .Variant "amp-amp" "bar-bar"}}
+  // Short-circuit: the right operand runs only if the left one does not decide the result.
+  if (d() {{.Op}} d()) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Variant "question-question"}}
+  // The right operand runs only if the left one is null.
+  final a = d() ? 5 : null;
+  final b = a ?? (d() ? 6 : 7);
+  t(2);
+{{- else if eq .Variant "lt" "lt-eq" "gt" "gt-eq" "eq-eq" "bang-eq"}}
+  final a = d() ? 6 : 3;
+  if (a {{.Op}} 3) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else}}
+  final a = d() ? 6 : 3;
+  final x = a {{.Op}} 2;
+  t(2);
+{{- if eq .Variant "amp" "bar" "caret"}}
+  // On bool these do not short-circuit: both operands are evaluated.
+  final y = d() {{.Op}} d();
+  if (y) {
+    t(3);
+  }
+{{- end}}
+{{- end}}
+{{- else if eq .Kind "PrefixExpression"}}
+{{- if eq .Variant "bang"}}
+  if ({{.Op}}d()) {
+    t(2);
+  }
+{{- else}}
+  var n = d() ? 6 : 3;
+  final m = {{.Op}}n;
+  t(2);
+{{- end}}
+{{- else if eq .Kind "PostfixExpression"}}
+{{- if eq .Variant "bang"}}
+  // A null operand throws, and nothing catches it: the run ends with a throw.
+  final a = d() ? 5 : null;
+  final b = a!;
+  t(2);
+{{- else}}
+  var n = d() ? 6 : 3;
+  final m = n{{.Op}};
+  t(2);
+{{- end}}
+{{- else if eq .Variant "question-question-eq" "null-assign"}}
+  // The right operand is not evaluated when the left one is not null.
+  int? a = d() ? 5 : null;
+  a ??= (d() ? 6 : 7);
+  t(2);
+{{- else if eq .Variant "slash-eq"}}
+  double x = d() ? 6 : 3;
+  x {{.Op}} 2;
+  t(2);
+{{- else if eq .Variant "index"}}
+  final l = [1, 2];
+  final i = d() ? 1 : 0;
+  l[i] = 5;
+  t(2);
+  l[i] += 1;
+  t(3);
+{{- else if eq .Variant "property"}}
+  final b = Box();
+  b.f = d() ? 6 : 3;
+  t(2);
+  b.f += 1;
+  t(3);
+{{- else if eq .Variant "assign"}}
+  var x = 1;
+  x = d() ? 6 : 3;
+  t(2);
+{{- else if eq .Variant "compound"}}
+  var x = d() ? 6 : 3;
+  x += 2;
+  t(2);
+{{- else}}
+  var x = d() ? 6 : 3;
+  x {{.Op}} 2;
+  t(2);
+{{- end}}
+  t(9);
+}

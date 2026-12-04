@@ -40,19 +40,37 @@ func calleeName(callee string) string {
 	return n[strings.LastIndex(n, ".")+1:]
 }
 
-// exprCallRe is the start of a call of an expression: the site of a call of a closure or a
-// tear-off in a variable or a parameter is the "(" of its arguments (`f(1)`, `f<T>(1)`,
-// `(() {...})()`), and the callee expression may be in front of it.
-var exprCallRe = regexp.MustCompile(`^(?:[\w$]+(?:\s*\.\s*[\w$]+)*\s*)?(?:<[^>()]*>)?\s*\(`)
+// exprCallRe is the start of a call of an expression that holds a closure: the site is the
+// "(" of its arguments (`f(1)`, `f<T>(1)`, `(() {...})()`), and the callee expression may
+// be in front of it. argListRe is the same without a callee expression: the site of a call
+// of a tear-off.
+var (
+	exprCallRe = regexp.MustCompile(`^(?:[\w$]+(?:\s*\.\s*[\w$]+)*\s*)?(?:<[^>()]*>)?\s*\(`)
+	argListRe  = regexp.MustCompile(`^(?:<[^>()]*>)?\s*\(`)
+)
+
+// tornOff reports whether the fixture refers to name as a value (`apply(name, 1)`,
+// `var g = name;`, `name<int>;`), not only by calling or declaring it.
+func tornOff(src, name string) bool {
+	return regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b(?:\s*<[^>()]*>)?\s*[,;)]`).MatchString(src)
+}
 
 // explicitCall reports whether text, the source from a site on, is a call of the callee:
-// [qualifier.]name[<type args>]( by its name, or a call of an expression that holds a
-// function (a closure or a tear-off in a variable or a parameter, `(expr)(`). The call()
-// method of an object is not that: it stays implicit. An edge with a via never gets here.
-func explicitCall(text, callee string) bool {
+// [qualifier.]name[<type args>]( by its name; a call of a closure (the callee is a function
+// literal) through a variable or at once, `(expr)(`; or a call of a tear-off, which the
+// fixture refers to as a value, through a variable or parameter. Nothing else is made
+// explicit by its shape: the site of an implicit call can start like a call (`for (var x in
+// C())` calls the iterator of C there), and an object's call() stays implicit.
+func explicitCall(src, text, callee string) bool {
 	name := calleeName(callee)
 	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(name) + `\s*(?:<[^>()]*>)?\s*\(`)
-	return re.MatchString(text) || name != "call" && exprCallRe.MatchString(text)
+	if re.MatchString(text) {
+		return true
+	}
+	if name == "func-lit" {
+		return exprCallRe.MatchString(text)
+	}
+	return name != "call" && argListRe.MatchString(text) && tornOff(src, name)
 }
 
 // ResolveDart classifies the observed edges (§2.3, checked both ways). An edge is
@@ -75,7 +93,7 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 		text := lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
-		if e.Via != "" || !explicitCall(text, e.Callee) {
+		if e.Via != "" || !explicitCall(string(src), text, e.Callee) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {

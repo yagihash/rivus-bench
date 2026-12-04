@@ -195,7 +195,7 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	edges := []Edge{
 		{Line: 2, Col: 4, Callee: "fixture.dart:20:5 func-lit"},
 		{Line: 3, Col: 10, Callee: "fixture.dart:21:5 func-lit"},
-		{Line: 4, Col: 4, Callee: "fixture.dart:3:5 tearoff"},
+		{Line: 4, Col: 4, Callee: "fixture.dart:3:5 cmp"},
 	}
 	res, err := ResolveDart([]byte(src), nil, edges)
 	if err != nil {
@@ -208,6 +208,16 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	}
 	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 T.call"}}); err == nil {
 		t.Error("the call() of an object was made explicit")
+	}
+	// The site of an implicit call can start like a call: the iterator of `C()` in a for-in.
+	forIn := "void f() {\n  for (var x in C()) {\n  }\n}\n"
+	it := Edge{Line: 2, Col: 17, Callee: "fixture.dart:9:3 It.moveNext"}
+	if _, err := ResolveDart([]byte(forIn), nil, []Edge{it}); err == nil {
+		t.Error("an implicit call whose site starts like a call was made explicit")
+	}
+	// A name the fixture never uses as a value is not a tear-off.
+	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 never"}}); err == nil {
+		t.Error("a call of an expression was made explicit for a callee that is no tear-off")
 	}
 	cb := Edge{Line: 6, Col: 6, Callee: "fixture.dart:3:5 cmp", Via: "std", ViaEntry: "ListBase.sort"}
 	if _, err := ResolveDart([]byte(src), nil, []Edge{cb}); err == nil {

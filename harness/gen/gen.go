@@ -48,14 +48,19 @@ func norm(s string) string {
 	return strings.Trim(string(b), "-")
 }
 
-// Render renders one template for a row. The data are Kind, Variant and K.
+// Render renders one template for a row. The data are Kind, Variant, K and Op.
 func Render(name, text string, r table.Row) ([]byte, error) {
 	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe, "eprobe": eprobe}).Parse(text)
 	if err != nil {
 		return nil, fmt.Errorf("%s: template does not parse: %w", name, err)
 	}
 	var buf bytes.Buffer
-	data := map[string]any{"Kind": r.Kind, "Variant": r.Variant, "K": K}
+	// Op is the lexeme of a machine row's operator; empty for the other rows.
+	op, _ := table.OperatorLexeme(r.Variant)
+	if r.Split != "machine" {
+		op = ""
+	}
+	data := map[string]any{"Kind": r.Kind, "Variant": r.Variant, "K": K, "Op": op}
 	if err := t.Execute(&buf, data); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}

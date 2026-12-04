@@ -1,0 +1,3 @@
+{"fixture":"binaryexpression--lt","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:41:3","source":"fixture.dart:39:13"}
+{"fixture":"binaryexpression--lt","flow":true,"func":"flow_left","id":"left","implicit":true,"sink":"fixture.dart:27:3","source":"fixture.dart:26:13"}
+{"fixture":"binaryexpression--lt","flow":true,"func":"flow_right","id":"right","implicit":true,"sink":"fixture.dart:34:3","source":"fixture.dart:33:18"}
