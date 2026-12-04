@@ -1,0 +1,2 @@
+{"callee":"fixture.go:5:6 first","fixture":"maptype","implicit":false,"site":"fixture.go:28:3"}
+{"callee":"fixture.go:9:6 second","fixture":"maptype","implicit":false,"site":"fixture.go:28:3"}

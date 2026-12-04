@@ -1,0 +1,2 @@
+{"callee":"fixture.go:21:18 Derived.Name","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:31:7"}
+{"callee":"fixture.go:7:15 Base.Name","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:34:8"}

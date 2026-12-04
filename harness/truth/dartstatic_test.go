@@ -6,7 +6,51 @@ import (
 )
 
 func TestStaticViaEntry(t *testing.T) {
-	src := "Iterable<int> gen() sync* {}\nStream<int> ags() async* {}\nvoid f() {\n  var xs = [2, 1];\n  xs.sort(cmp);\n  List<int> ys = foo();\n  ys\n      .forEach(g);\n  var g1 = gen();\n  var a = g1.toList();\n  [1].map(h).toList();\n  var s = ags();\n  var l = await s.toList();\n  var q = zz(1);\n  q.sort();\n  untyped.sort();\n}\n"
+	src := `void e() {
+  Set<int> xs = {};
+  var k = 1;
+  xs.sort(c0);
+}
+Iterable<int> gen() sync* {}
+Stream<int> ags() async* {}
+List<int> dup() => [];
+Set<int> dup() => {};
+class C {
+  Foo first() => x;
+}
+void f() {
+  var xs = [2, 1];
+  xs.sort(cmp);
+  List<int> ys = foo();
+  ys
+      .forEach(g);
+  var g1 = gen();
+  var a = g1.toList();
+  [1].map(h).toList();
+  var s = ags();
+  var l = await s.toList();
+  var q = zz(1);
+  q.sort();
+  untyped.sort();
+  var m = ags().map(h);
+  m.toList(c6);
+  var d = dup();
+  d.sort(c3);
+  var f1 = first();
+  f1.sort(c4);
+  xs[0].sort(c5);
+  final List<int> fl = foo();
+  fl.sort(c7);
+  late List<int> lt;
+  lt.sort(c8);
+  xs?.sort(c9);
+  var t1 = [1];
+  t1.sort(c10);
+  Set<int> t2 = {};
+  var t2 = [1];
+  t2.sort(c11);
+}
+`
 	cases := []struct{ site, want, err string }{
 		{"sort(cmp);", "List.sort", ""},
 		{"forEach(g);", "List.forEach", ""},
@@ -14,10 +58,22 @@ func TestStaticViaEntry(t *testing.T) {
 		{"[1].map(h).toList()", "Iterable.toList", ""},
 		{"await s.toList();", "Stream.toList", ""},
 		{"sort();\n  untyped", "", "no declared return type"},
-		{"sort();\n}", "", "no declaration"},
+		{"sort();\n  var m", "", "no declaration"},
+		{"toList(c6);", "Stream.toList", ""},         // Stream.map stays a Stream
+		{"sort(c3);", "", "different return types"},  // two top-level functions of one name
+		{"sort(c4);", "", "no declared return type"}, // a method's return type is not a function's
+		{"sort(c5);", "", "an index expression"},     // xs[0].sort
+		{"sort(c7);", "List.sort", ""},               // typed final
+		{"sort(c8);", "List.sort", ""},               // late
+		{"sort(c9);", "List.sort", ""},               // ?. receiver
+		{"sort(c10);", "List.sort", ""},              // not shadowed by the Set of another function
+		{"sort(c11);", "", "different types"},        // two types in one function
 	}
 	for _, c := range cases {
 		off := strings.Index(src, c.site)
+		if off < 0 {
+			t.Fatalf("site %q not in the source", c.site)
+		}
 		if strings.HasPrefix(c.site, "[1]") {
 			off += len("[1].map(h).")
 		}
