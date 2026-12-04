@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
+Grammar rows: 274 (44 template, 205 todo, 25 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -115,7 +115,7 @@ Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
 | ArgumentList | - | - | grammar | todo |  |  |  | 0 |
 | AsExpression | - | - | grammar | todo |  |  |  | 0 |
 | AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
-| AssertStatement | - | - | grammar | todo |  |  |  | 0 |
+| AssertStatement | - | - | grammar | template | fixtures/dart/assertstatement | 2 | 5 | 0 |
 | AssignedVariablePattern | - | - | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | amp-eq | machine | grammar | todo |  |  |  | 0 |
 | AssignmentExpression | assign | hand | grammar | todo |  |  |  | 0 |
@@ -172,8 +172,8 @@ Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
 | CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
 | CaseClause | - | - | grammar | todo |  |  |  | 0 |
 | CastPattern | - | - | grammar | todo |  |  |  | 0 |
-| CatchClause | - | - | grammar | todo |  |  |  | 0 |
-| CatchClauseParameter | - | - | grammar | todo |  |  |  | 0 |
+| CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
+| CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
 | ClassDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | ClassTypeAlias | - | - | grammar | todo |  |  |  | 0 |
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
@@ -333,7 +333,7 @@ Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
 | RegularFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
 | RestPatternElement | - | - | grammar | todo |  |  |  | 0 |
-| RethrowExpression | - | - | grammar | todo |  |  |  | 0 |
+| RethrowExpression | - | - | grammar | template | fixtures/dart/rethrowexpression | 2 | 9 | 0 |
 | ReturnStatement | - | - | grammar | todo |  |  |  | 0 |
 | ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
 | SetOrMapLiteral | map | hand | grammar | template | fixtures/dart/setormapliteral--map | 0 | 7 | 0 |
@@ -359,9 +359,16 @@ Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
 | SwitchStatement | pattern | hand | grammar | todo |  |  |  | 0 |
 | SymbolLiteral | - | - | grammar | todo |  |  |  | 0 |
 | ThisExpression | - | - | grammar | todo |  |  |  | 0 |
-| ThrowExpression | - | - | grammar | todo |  |  |  | 0 |
+| ThrowExpression | expression | hand | grammar | template | fixtures/dart/throwexpression--expression | 1 | 4 | 0 |
+| ThrowExpression | statement | hand | grammar | template | fixtures/dart/throwexpression--statement | 0 | 4 | 0 |
+| ThrowExpression | uncaught | hand | grammar | template | fixtures/dart/throwexpression--uncaught | 1 | 4 | 0 |
 | TopLevelVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| TryStatement | - | - | grammar | todo |  |  |  | 0 |
+| TryStatement | catch | hand | grammar | template | fixtures/dart/trystatement--catch | 1 | 5 | 0 |
+| TryStatement | catch-finally | hand | grammar | template | fixtures/dart/trystatement--catch-finally | 2 | 7 | 0 |
+| TryStatement | finally | hand | grammar | template | fixtures/dart/trystatement--finally | 1 | 5 | 0 |
+| TryStatement | finally-return-return | hand | grammar | template | fixtures/dart/trystatement--finally-return-return | 2 | 7 | 0 |
+| TryStatement | finally-return-throw | hand | grammar | template | fixtures/dart/trystatement--finally-return-throw | 2 | 8 | 0 |
+| TryStatement | on-catch | hand | grammar | template | fixtures/dart/trystatement--on-catch | 3 | 6 | 0 |
 | TypeArgumentList | - | - | grammar | template | fixtures/dart/typeargumentlist | 0 | 7 | 0 |
 | TypeLiteral | - | - | grammar | todo |  |  |  | 0 |
 | TypeParameter | - | - | grammar | todo |  |  |  | 0 |

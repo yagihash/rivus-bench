@@ -1,0 +1,51 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "RethrowExpression"}}
+  try {
+    t(2);
+    try {
+      t(3);
+      if (d()) {
+        throw 1;
+      }
+      t(4);
+    } catch (e) {
+      t(5);
+      if (d()) {
+        rethrow;
+      }
+      t(6);
+    }
+    t(7);
+  } catch (e) {
+    t(8);
+  }
+{{- else if eq .Variant "expression"}}
+  // throw is an expression: it can stand in an operand and never produces a value.
+  try {
+    final a = d() ? 5 : null;
+    final b = a ?? (throw 2);
+    t(b);
+  } catch (e) {
+    t(8);
+  }
+{{- else if eq .Variant "uncaught"}}
+  // Nothing catches it: the run ends with a throw (the runtime's zone sees it).
+  t(2);
+  if (d()) {
+    throw 1;
+  }
+  t(3);
+{{- else}}
+  try {
+    t(2);
+    throw 1;
+  } catch (e) {
+    t(3);
+  }
+{{- end}}
+  t(9);
+}

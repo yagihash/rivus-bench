@@ -1,0 +1,116 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Variant "catch"}}
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    t(3);
+  } catch (e) {
+    t(4);
+  }
+{{- else if eq .Variant "on-catch"}}
+  // The third throw has no clause that takes a double: the run ends with the throw.
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    if (d()) {
+      throw 'a';
+    }
+    if (d()) {
+      throw 1.5;
+    }
+    t(3);
+  } on int {
+    t(4);
+  } on String catch (e) {
+    t(5);
+  }
+{{- else if eq .Variant "finally"}}
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    t(3);
+  } finally {
+    t(4);
+  }
+{{- else if eq .Variant "catch-finally"}}
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    t(3);
+  } catch (e) {
+    t(4);
+    if (d()) {
+      throw 2;
+    }
+    t(5);
+  } finally {
+    t(6);
+  }
+{{- else if eq .Variant "finally-return-throw"}}
+  // A return in finally ends the function and drops the throw that was on its way.
+  try {
+    final r = g();
+    t(r);
+  } catch (e) {
+    t(8);
+  }
+{{- else if eq .Variant "finally-return-return"}}
+  // A return in finally replaces the value of an earlier return.
+  final r = g();
+  t(r);
+{{- end}}
+  t(9);
+}
+{{- if eq .Variant "finally-return-throw"}}
+
+int g() {
+  {{probe "g"}}
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    t(3);
+  } finally {
+    t(4);
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return 5;
+    }
+    t(6);
+  }
+  return 7;
+}
+{{- else if eq .Variant "finally-return-return"}}
+
+int g() {
+  {{probe "g"}}
+  try {
+    t(2);
+    if (d()) {
+      return 3;
+    }
+    t(4);
+  } finally {
+    t(5);
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return 6;
+    }
+    t(7);
+  }
+  return 8;
+}
+{{- end}}

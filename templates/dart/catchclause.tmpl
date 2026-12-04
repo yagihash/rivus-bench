@@ -1,0 +1,37 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "CatchClause"}}
+  // Clauses are tried in order: the first whose type matches takes the error.
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    if (d()) {
+      throw 'a';
+    }
+    t(3);
+  } on num catch (e) {
+    t(4);
+  } on int catch (e) {
+    t(5);
+  } catch (e) {
+    t(6);
+  }
+{{- else}}
+  // The second parameter of a catch clause is the stack trace.
+  try {
+    t(2);
+    if (d()) {
+      throw 1;
+    }
+    t(3);
+  } catch (e, s) {
+    t(4);
+  }
+{{- end}}
+  t(9);
+}
