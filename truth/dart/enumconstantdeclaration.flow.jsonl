@@ -1,0 +1,2 @@
+{"fixture":"enumconstantdeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:62:3","source":"fixture.dart:59:13"}
+{"fixture":"enumconstantdeclaration","flow":true,"func":"flow_enum_method_arg","id":"enum-method-arg","implicit":false,"sink":"fixture.dart:53:3","source":"fixture.dart:49:13"}

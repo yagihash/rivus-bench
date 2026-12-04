@@ -41,3 +41,25 @@ void fixture() {
   }
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_enum_method_arg() {
+  final $a = p('fixture.dart:47:6 flow_enum_method_arg'); try {
+  final a = source();
+  final u = 20;
+  final l = Level.low;
+  final r = l.bump(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void ctrl_1() {
+  final $a = p('fixture.dart:56:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final l = Level.low;
+  final r = l.bump(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg': flow_enum_method_arg, 'ctrl_1': ctrl_1};

@@ -18,9 +18,9 @@ type Flow struct {
 }
 
 // Meaning is the entry of one row in templates/<lang>/meaning/<Kind>.json (docs/DESIGN.md §4).
-// Rows instead of Row is a class of operator rows (BinaryExpression#plus, ...): the entry is
-// copied once per row, and {OP} in Body becomes the row's operator lexeme (a short
-// "operator class" list that shares one meaning between operators that behave alike).
+// Rows instead of Row is a class of rows that share one meaning: the entry is copied once
+// per row. If Body has {OP} the rows are operator rows (BinaryExpression#plus, ...) and {OP}
+// becomes the row's operator lexeme.
 // Body is the code of the variant functions, with {SLOT} placeholders. A slot of a variant
 // becomes source() (the From slot), sink (the To slot) or 0 (the others). Control is a slot
 // that no flow reads: the generator puts the source there for the row's control variant.
@@ -101,9 +101,12 @@ func expandRows(ms []Meaning) ([]Meaning, error) {
 		}
 		for _, id := range m.Rows {
 			_, variant, _ := strings.Cut(id, "#")
-			op, err := OperatorLexeme(variant)
-			if err != nil {
-				return nil, fmt.Errorf("%s: %w", id, err)
+			op := ""
+			if strings.Contains(strings.Join(m.Body, "\n"), "{OP}") {
+				var err error
+				if op, err = OperatorLexeme(variant); err != nil {
+					return nil, fmt.Errorf("%s: %w", id, err)
+				}
 			}
 			e := m
 			e.Row, e.Rows = id, nil

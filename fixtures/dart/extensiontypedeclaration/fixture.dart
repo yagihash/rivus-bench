@@ -69,3 +69,25 @@ void fixture() {
   final z = m.doubled();
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_extension_type_arg() {
+  final $a = p('fixture.dart:75:6 flow_extension_type_arg'); try {
+  final a = source();
+  final u = 20;
+  final m = Meters(a);
+  final r = m.doubled();
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void ctrl_1() {
+  final $a = p('fixture.dart:84:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final m = Meters(a);
+  final r = m.doubled();
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_type_arg': flow_extension_type_arg, 'ctrl_1': ctrl_1};

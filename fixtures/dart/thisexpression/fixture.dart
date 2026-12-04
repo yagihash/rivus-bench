@@ -61,3 +61,45 @@ void fixture() {
   r.other();
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Cellflow_this_field_chain {
+  int v = 0;
+  Cellflow_this_field_chain put(int x) {
+    final $a = p('fixture.dart:69:29 Cellflow_this_field_chain.put'); try {
+    this.v = x;
+    return this;
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
+
+void flow_this_field_chain() {
+  final $a = p('fixture.dart:76:6 flow_this_field_chain'); try {
+  final a = source();
+  final u = 20;
+  final c = Cellflow_this_field_chain();
+  final d1 = c.put(a);
+  final r = d1.v;
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+class Cellctrl_1 {
+  int v = 0;
+  Cellctrl_1 put(int x) {
+    final $a = p('fixture.dart:88:14 Cellctrl_1.put'); try {
+    this.v = x;
+    return this;
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
+
+void ctrl_1() {
+  final $a = p('fixture.dart:95:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final c = Cellctrl_1();
+  final d1 = c.put(a);
+  final r = d1.v;
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_this_field_chain': flow_this_field_chain, 'ctrl_1': ctrl_1};
