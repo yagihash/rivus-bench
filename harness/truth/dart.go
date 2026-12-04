@@ -482,6 +482,13 @@ var dartProbeRe = regexp.MustCompile(`^\s*p\('([^']*)'\);`)
 // are stripped as the generator does (gen.Code), and the braces are matched from the
 // probe's line: the block is the innermost one open there.
 func dartFuncSpans(src []byte) ([]funcSpan, error) {
+	return braceFuncSpans("fixture.dart", src, dartProbeRe, gen.Code)
+}
+
+// braceFuncSpans lists the functions of a fixture of a language with braces: a block whose
+// first line matches probe (its first group is the function's id) is a function body.
+// strip removes the strings and comments of a line (the language's gen.Code).
+func braceFuncSpans(file string, src []byte, probe *regexp.Regexp, strip func(string) string) ([]funcSpan, error) {
 	type open struct {
 		line int
 		id   string
@@ -491,22 +498,22 @@ func dartFuncSpans(src []byte) ([]funcSpan, error) {
 	prev := "" // the previous line with code: it opens the block of a probe
 	for i, l := range strings.Split(string(src), "\n") {
 		line := i + 1
-		if m := dartProbeRe.FindStringSubmatch(l); m != nil {
+		if m := probe.FindStringSubmatch(l); m != nil {
 			if len(stack) == 0 || stack[len(stack)-1].id != "" || !strings.HasSuffix(prev, "{") {
-				return nil, fmt.Errorf("fixture.dart:%d: probe %s is not the first statement of a block", line, m[1])
+				return nil, fmt.Errorf("%s:%d: probe %s is not the first statement of a block", file, line, m[1])
 			}
 			stack[len(stack)-1].id = m[1]
 		}
-		if c := strings.TrimSpace(gen.Code(l)); c != "" {
+		if c := strings.TrimSpace(strip(l)); c != "" {
 			prev = c
 		}
-		for _, c := range gen.Code(l) {
+		for _, c := range strip(l) {
 			switch c {
 			case '{':
 				stack = append(stack, open{line: line})
 			case '}':
 				if len(stack) == 0 {
-					return nil, fmt.Errorf("fixture.dart:%d: unmatched }", line)
+					return nil, fmt.Errorf("%s:%d: unmatched }", file, line)
 				}
 				b := stack[len(stack)-1]
 				stack = stack[:len(stack)-1]
@@ -517,7 +524,7 @@ func dartFuncSpans(src []byte) ([]funcSpan, error) {
 		}
 	}
 	if len(stack) > 0 {
-		return nil, fmt.Errorf("fixture.dart: unmatched {")
+		return nil, fmt.Errorf("%s: unmatched {", file)
 	}
 	return out, nil
 }

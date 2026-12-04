@@ -428,6 +428,9 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 	if lang == "dart" {
 		return buildDart(src, variants)
 	}
+	if lang == "rust" {
+		return buildRust(src)
+	}
 	src, extra, err := splitFiles(src)
 	if err != nil {
 		return nil, []string{err.Error()}
@@ -544,6 +547,9 @@ func Generate(root, lang string) []string {
 		if r.State == "nondeterministic" && lang == "go" {
 			// the goroutines' interleaving differs run to run: the driver repeats each run (rt.ExploreND)
 			files["main.go"] = bytes.Replace(files["main.go"], []byte("rt.Explore(fixture)"), []byte("rt.ExploreND(fixture)"), 1)
+		}
+		if lang == "rust" {
+			files["Cargo.toml"] = cargoToml(id)
 		}
 		dir := filepath.Join(out, id)
 		if err := os.RemoveAll(dir); err != nil { // not a file left from an earlier template

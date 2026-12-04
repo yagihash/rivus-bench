@@ -1,0 +1,223 @@
+package truth
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+const rustSrc = `use crate::rt::{d, p, t};
+
+fn helper() -> i32 {
+    let _a = p("fixture.rs:3:4 helper");
+    t(2);
+    1
+}
+
+pub fn fixture() {
+    let _a = p("fixture.rs:9:8 fixture");
+    t(1);
+    helper();
+    let f = helper;
+    f();
+}
+`
+
+func TestResolveRustExplicitAndFailures(t *testing.T) {
+	edges := []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper"}}
+	res, err := ResolveRust([]byte(rustSrc), nil, edges)
+	if err != nil || len(res) != 1 || res[0].Implicit {
+		t.Fatalf("explicit call: %v %v", res, err)
+	}
+	// a call through a function value is no call of the callee's name: it is implicit, and no kind claims it
+	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err == nil || !strings.Contains(err.Error(), "need exactly one") {
+		t.Errorf("a call that is not written as one: %v", err)
+	}
+	// a call made from std is implicit whatever the source looks like
+	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper", Via: "std"}}); err == nil {
+		t.Error("a std call was classified without a kind")
+	}
+	if _, err := ResolveRust([]byte(rustSrc), []string{"drop"}, nil); err == nil || !strings.Contains(err.Error(), "unknown kind") {
+		t.Errorf("an unknown kind: %v", err)
+	}
+	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 99, Col: 1, Callee: "x"}}); err == nil {
+		t.Error("a site outside the fixture")
+	}
+}
+
+func TestRustProjections(t *testing.T) {
+	runs := []rt.Run{{
+		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},
+		Acts: []rt.Act{{Callee: "fixture.rs:9:8 fixture", End: "return"}, {Callee: "fixture.rs:3:4 helper", Entry: 1, End: "return"}},
+	}}
+	got, err := RustProjections([]byte(rustSrc), runs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h := got["fixture.rs:3:4 helper"]; len(h) != 1 || len(h[0].Marks) != 1 || h[0].Marks[0] != 2 {
+		t.Errorf("helper: %v", h)
+	}
+	if f := got["fixture.rs:9:8 fixture"]; len(f) != 1 || len(f[0].Marks) != 1 || f[0].Marks[0] != 1 {
+		t.Errorf("fixture: %v", f)
+	}
+	if _, err := RustProjections([]byte("fn f() {\n    t(1);\n    let _a = p(\"x\");\n}\n"), nil); err == nil {
+		t.Error("a probe that is not the first statement")
+	}
+}
+
+// needCargo skips the test without cargo. It uses the toolchain called `stable` whatever rust-toolchain.toml says: the
+// tests of the packages run at once (go test ./...), and rustup installing the pinned components in two of them
+// at the same time fails. The toolchain a truth is taken with is the one in its _meta.json (TestTakeRustMatchesCommitted).
+func needCargo(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath("cargo"); err != nil {
+		t.Skip("cargo is not on PATH")
+	}
+	if os.Getenv("RUSTUP_TOOLCHAIN") == "" {
+		t.Setenv("RUSTUP_TOOLCHAIN", "stable")
+	}
+	if os.Getenv("CARGO_HOME") == "" {
+		t.Setenv("CARGO_HOME", t.TempDir())
+	}
+}
+
+// rustTakeRoot generates the fixtures of a root built from the template.
+func rustTakeRoot(t *testing.T, tmpl string) string {
+	t.Helper()
+	needCargo(t)
+	root := t.TempDir()
+	put := func(name, content string) {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	row := func(variant string, fresh bool) string {
+		f := "false"
+		if fresh {
+			f = "true"
+		}
+		return `{"kind":"K","variant":"` + variant + `","split":"hand","source":"grammar","state":"template","reason":"x","flow_reason":"todo","template":"k.tmpl","implicit_calls":[],"fresh_process":` + f + `}`
+	}
+	put("templates/rust/rows/K.json", "["+row("one", false)+","+row("two", true)+"]")
+	put("templates/rust/k.tmpl", tmpl)
+	abs, err := filepath.Abs("../rt/rust")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "harness", "rt"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(abs, filepath.Join(root, "harness", "rt", "rust")); err != nil {
+		t.Fatal(err)
+	}
+	if errs := gen.Generate(root, "rust"); len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	return root
+}
+
+// TestTakeRustCalls takes the truth of a fixture with a helper and a panic, in the process and one process per sequence.
+func TestTakeRustCalls(t *testing.T) {
+	root := rustTakeRoot(t, `use crate::rt::{d, p, t};
+
+fn helper() -> i32 {
+    {{probe "helper"}}
+    t(2);
+    1
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    helper();
+    if d() {
+        panic!("boom");
+    }
+    t(9);
+}
+`)
+	files, err := Take(root, RustLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"k--one", "k--two"} {
+		calls := string(files[id+".calls.jsonl"])
+		want := `{"callee":"fixture.rs:3:4 helper","fixture":"` + id + `","implicit":false,"site":"fixture.rs:12:5"}` + "\n"
+		if calls != want {
+			t.Errorf("%s calls:\n%s\nwant\n%s", id, calls, want)
+		}
+		cfg := string(files[id+".cfg.jsonl"])
+		for _, w := range []string{
+			`"func":"fixture.rs:9:8 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"`,
+			`"func":"fixture.rs:3:4 helper","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"`,
+		} {
+			if !strings.Contains(cfg, w) {
+				t.Errorf("%s cfg lacks %s:\n%s", id, w, cfg)
+			}
+		}
+	}
+	if m := string(files["_meta.json"]); !strings.Contains(m, `"edition":"2024"`) || !strings.Contains(m, `"lang":"rust"`) {
+		t.Errorf("meta: %s", m)
+	}
+}
+
+// TestTakeRustStdCallbackFails: a call from std is implicit, and no kind of the row claims it, so the take fails
+// instead of guessing (via_entry from the Rust source is a later task).
+func TestTakeRustStdCallbackFails(t *testing.T) {
+	root := rustTakeRoot(t, `use crate::rt::{p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    let mut v = [2, 1];
+    v.sort_by(|a, b| {
+        {{probe "closure" "|"}}
+        t(1);
+        a.cmp(b)
+    });
+}
+`)
+	if _, err := Take(root, RustLang); err == nil || !strings.Contains(err.Error(), "need exactly one") {
+		t.Errorf("want the unclaimed implicit call to fail the take: %v", err)
+	}
+}
+
+// TestTakeRustMatchesCommitted takes the committed Rust truth again, twice.
+func TestTakeRustMatchesCommitted(t *testing.T) {
+	needCargo(t)
+	root := filepath.Join("..", "..")
+	// The truth is the one of the toolchain in its _meta.json; with another one (a runner whose stable is newer) the
+	// file is retaken by `harness take-truth -lang rust` and not compared here.
+	have, err := rustMeta(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want, err := os.ReadFile(filepath.Join(root, "truth", "rust", "_meta.json")); err != nil || string(want) != string(have) {
+		t.Skipf("the committed truth was not taken with this toolchain (%s)", have)
+	}
+	a, err := Take(root, RustLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Take(root, RustLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Same(a, b); err != nil {
+		t.Fatal(err)
+	}
+	for n, want := range a {
+		got, err := os.ReadFile(filepath.Join(root, "truth", "rust", n))
+		if err != nil || string(got) != string(want) {
+			t.Errorf("%s: committed truth differs (err %v)", n, err)
+		}
+	}
+}
