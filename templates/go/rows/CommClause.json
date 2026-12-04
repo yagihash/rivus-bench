@@ -1,3 +1,8 @@
 [
-  {"kind": "CommClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "CommClause", "variant": "recv-value", "split": "hand", "source": "grammar", "state": "template", "reason": "a receive clause with a new variable runs when its channel is ready", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"},
+  {"kind": "CommClause", "variant": "recv-assign", "split": "hand", "source": "grammar", "state": "template", "reason": "a receive clause can assign to an existing variable instead of declaring one", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"},
+  {"kind": "CommClause", "variant": "recv-ok", "split": "hand", "source": "grammar", "state": "template", "reason": "a receive from a closed channel is ready at once; ok tells a value from the zero value", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"},
+  {"kind": "CommClause", "variant": "send", "split": "hand", "source": "grammar", "state": "template", "reason": "a send clause is ready when the buffer has room", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"},
+  {"kind": "CommClause", "variant": "default-first", "split": "hand", "source": "grammar", "state": "template", "reason": "the default clause runs only when no other clause is ready, wherever it is written", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"},
+  {"kind": "CommClause", "variant": "nil-channel", "split": "hand", "source": "grammar", "state": "template", "reason": "a clause on a nil channel is never ready", "template": "commclause.tmpl", "implicit_calls": [], "fresh_process": false, "order": "forced"}
 ]
