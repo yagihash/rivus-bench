@@ -165,7 +165,9 @@ void fixture() {
 {{template "m" "3"}}
 {{template "m" "4"}}
 {{template "m" "5"}}
+{{- if ne .Variant "case"}}
 {{template "m" "6"}}
+{{- end}}
 {{- else if eq .Kind "MapLiteralEntry"}}
 {{template "m" "2"}}
 {{template "m" "3"}}
