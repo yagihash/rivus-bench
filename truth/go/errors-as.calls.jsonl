@@ -1,0 +1,2 @@
+{"callee":"fixture.go:22:16 Outer.As","fixture":"errors-as","implicit":true,"kind":"std-callback","site":"fixture.go:41:8","via":"std","via_entry":"errors.As"}
+{"callee":"fixture.go:32:16 Outer.Unwrap","fixture":"errors-as","implicit":true,"kind":"std-callback","site":"fixture.go:41:8","via":"std","via_entry":"errors.As"}

@@ -1,0 +1,62 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+// The literal's value is what the run shows: each mark is the value of a literal.
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "int"}}
+	// Decimal, hexadecimal, octal, binary and a digit separator: 10, 16, 8, 2, 1000.
+	n := 10
+	if rt.D() {
+		n = 0x10
+	} else if rt.D() {
+		n = 0o10
+	} else if rt.D() {
+		n = 0b10
+	}
+	rt.T(n)
+	rt.T(1_000)
+{{- else if eq .Variant "float"}}
+	f := 1.5
+	if rt.D() {
+		f = .25e1
+	}
+	g := f * 10
+	rt.T(int(g))
+{{- else if eq .Variant "imag"}}
+	c := 2i
+	if rt.D() {
+		c = 3.5i
+	}
+	im := imag(c)
+	rt.T(int(im * 2))
+{{- else if eq .Variant "char"}}
+	// A rune literal is an untyped integer constant: the code point.
+	r := 'a'
+	if rt.D() {
+		r = '\n'
+	} else if rt.D() {
+		r = 'é'
+	}
+	rt.T(int(r))
+{{- else if eq .Variant "string"}}
+	// An interpreted string literal: the escapes count as one byte each, a rune of
+	// two bytes as two.
+	s := "ab"
+	if rt.D() {
+		s = "a\tb\n"
+	} else if rt.D() {
+		s = "é"
+	}
+	rt.T(len(s))
+{{- else if eq .Variant "raw-string"}}
+	// A raw string literal takes the backslash as it is: 4 bytes, not the 3 of "a\tb".
+	s := "a\tb"
+	if rt.D() {
+		s = `a\tb`
+	}
+	rt.T(len(s))
+{{- end}}
+	rt.T(9)
+}

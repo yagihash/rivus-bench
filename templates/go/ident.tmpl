@@ -1,0 +1,85 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "builtin-shadow"}}
+
+func fixture() {
+	rt.T(1)
+	xs := []int{1, 2, 3}
+	n := len(xs)
+	rt.T(10 + n)
+	// Here the identifier len names a local function, not the builtin: the call is a call
+	// of the closure.
+	len := func(v []int) int {
+		rt.T(5)
+		return 7
+	}
+	if rt.D() {
+		n = len(xs)
+		rt.T(10 + n)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "shadow"}}
+
+func fixture() {
+	rt.T(1)
+	x := 1
+	if rt.D() {
+		x := 2
+		rt.T(10 + x)
+	}
+	rt.T(10 + x)
+	if x := shadow(); x > 0 {
+		rt.T(30 + x)
+	}
+	rt.T(10 + x)
+}
+
+func shadow() int {
+	rt.T(5)
+	return 3
+}
+{{- else if eq .Variant "blank"}}
+
+func fixture() {
+	rt.T(1)
+	// The blank identifier receives the value and the call is still made.
+	_ = side()
+	a, _ := pair()
+	if rt.D() {
+		_, a = pair()
+	}
+	rt.T(10 + a)
+	rt.T(9)
+}
+
+func side() int {
+	rt.T(5)
+	return 1
+}
+
+func pair() (int, int) {
+	rt.T(6)
+	return 2, 3
+}
+{{- else if eq .Variant "iota"}}
+
+const (
+	A = iota + 1
+	B
+	_
+	D
+)
+
+func fixture() {
+	rt.T(1)
+	n := B
+	if rt.D() {
+		n = D
+	}
+	rt.T(10 + n)
+	rt.T(9)
+}
+{{- end}}

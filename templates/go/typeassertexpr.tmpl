@@ -1,0 +1,50 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+type Namer interface {
+	Name() int
+}
+
+type A struct{}
+
+func (A) Name() int {
+	rt.T(5)
+	return 1
+}
+
+type B struct{}
+
+func fixture() {
+	rt.T(1)
+	var x any = A{}
+	if rt.D() {
+		x = B{}
+	}
+{{- if eq .Variant "comma-ok"}}
+	// The comma-ok form never panics: a failed assertion gives the zero value and false.
+	a, ok := x.(A)
+	if ok {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+	_ = a
+{{- else if eq .Variant "panic"}}
+	// The single-value form panics when the assertion fails: the run ends in the panic.
+	a := x.(A)
+	rt.T(2)
+	_ = a
+{{- else if eq .Variant "interface"}}
+	// Asserting to an interface type asks whether the dynamic type has the method; the call
+	// that follows goes to the dynamic type's method.
+	n, ok := x.(Namer)
+	if ok {
+		m := n.Name()
+		rt.T(10 + m)
+	} else {
+		rt.T(3)
+	}
+{{- end}}
+	rt.T(9)
+}
