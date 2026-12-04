@@ -1,0 +1,3 @@
+[
+  {"kind": "expressions/loop-expr.LoopLabel", "variant": "labeled", "split": "hand", "source": "grammar", "state": "todo", "reason": "a label on a loop, so that break and continue can name an outer loop", "template": "", "implicit_calls": [], "fresh_process": false}
+]

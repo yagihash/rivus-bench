@@ -1,0 +1,3 @@
+[
+  {"kind": "notation.visualizations", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "an id in the Reference's notation text, not a grammar production", "template": "", "implicit_calls": [], "fresh_process": false}
+]
