@@ -1,0 +1,7 @@
+{"callee":"fixture.dart:43:16 Box.[]","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:80:14"}
+{"callee":"fixture.dart:43:16 Box.[]","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:84:6"}
+{"callee":"fixture.dart:43:16 Box.[]","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:87:15"}
+{"callee":"fixture.dart:49:17 Box.[]=","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:82:4"}
+{"callee":"fixture.dart:49:17 Box.[]=","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:84:6"}
+{"callee":"fixture.dart:62:5 mk","fixture":"indexexpression","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:68:5 arg","fixture":"indexexpression","implicit":false,"site":"fixture.dart:81:13"}

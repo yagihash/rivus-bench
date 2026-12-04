@@ -1,0 +1,2 @@
+{"fixture":"stringinterpolation","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:60:3","source":"fixture.dart:55:13"}
+{"fixture":"stringinterpolation","flow":true,"func":"flow_to_string","id":"to-string","implicit":true,"sink":"fixture.dart:49:3","source":"fixture.dart:43:13"}
