@@ -1,0 +1,2 @@
+{"fixture":"constructorfieldinitializer","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:60:3","source":"fixture.dart:58:13"}
+{"fixture":"constructorfieldinitializer","flow":true,"func":"flow_init_arg_field","id":"init-arg-field","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:49:13"}

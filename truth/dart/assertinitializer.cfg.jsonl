@@ -1,0 +1,6 @@
+{"fixture":"assertinitializer","func":"fixture.dart:18:6 fixture","modes":{"asserts":[{"d":[[]],"end":"return","marks":[1,2,4,3,5,9]}],"no_asserts":[{"d":[[]],"end":"return","marks":[1,2,3,5,9]}]},"runs":[{"d":[[]],"end":"return","marks":[1,2,4,3,5,9]}],"scope":"run"}
+{"fixture":"assertinitializer","func":"fixture.dart:18:6 fixture","runs":[{"d":[[]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"assertinitializer","func":"fixture.dart:25:5 m2","runs":[{"d":[[]],"marks":[2]}],"scope":"func"}
+{"fixture":"assertinitializer","func":"fixture.dart:31:5 m3","runs":[{"d":[[]],"marks":[3]}],"scope":"func"}
+{"fixture":"assertinitializer","func":"fixture.dart:37:5 m4","runs":[{"d":[[]],"marks":[4]}],"scope":"func"}
+{"fixture":"assertinitializer","func":"fixture.dart:9:3 As","runs":[{"d":[[]],"marks":[5]}],"scope":"func"}
