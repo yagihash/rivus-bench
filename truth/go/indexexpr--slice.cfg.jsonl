@@ -1,0 +1,2 @@
+{"fixture":"indexexpr--slice","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,true]],"end":"panic","marks":[1]},{"d":[[false,false]],"end":"return","marks":[1,20,9]},{"d":[[true]],"end":"return","marks":[1,30,9]}],"scope":"run"}
+{"fixture":"indexexpr--slice","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,true]],"end":"panic","marks":[1]},{"d":[[false,false]],"end":"return","marks":[1,20,9]},{"d":[[true]],"end":"return","marks":[1,30,9]}],"scope":"func"}

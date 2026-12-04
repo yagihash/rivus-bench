@@ -1,0 +1,93 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+type P struct {
+	X, Y int
+}
+
+type L struct {
+	P
+	Next *L
+}
+
+func val(n int) int {
+	rt.T(5)
+	return n
+}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "struct"}}
+	// Positional and keyed: the elements are evaluated in the order they are written;
+	// the fields not named are zero.
+	p := P{val(1), 2}
+	q := P{
+		Y: val(3),
+	}
+	if rt.D() {
+		q.X = 4
+	}
+	rt.T(10 + p.X + p.Y)
+	rt.T(20 + q.X + q.Y)
+{{- else if eq .Variant "array"}}
+	// [...] takes the length from the elements; an array is a value.
+	a := [...]int{
+		val(1),
+		val(2),
+		3,
+	}
+	b := a
+	if rt.D() {
+		b[0] = 9
+	}
+	rt.T(10 + len(a))
+	rt.T(10 + a[0])
+	rt.T(10 + b[0])
+{{- else if eq .Variant "slice"}}
+	// A slice literal shares its elements with a slice of itself.
+	s := []int{
+		val(1),
+		val(2),
+		3,
+	}
+	t := s[:2]
+	if rt.D() {
+		t[0] = 9
+	}
+	rt.T(10 + len(s))
+	rt.T(10 + s[0])
+{{- else if eq .Variant "map"}}
+	m := map[string]int{
+		"a": val(1),
+		"b": val(2),
+	}
+	if rt.D() {
+		m["a"] = 7
+	}
+	rt.T(10 + m["a"])
+	rt.T(10 + len(m))
+{{- else if eq .Variant "elided"}}
+	// The element type is left out in the inner literals: []P{{"{{"}}1, 2}} is []P{P{1, 2}}.
+	ps := []P{
+		{val(1), 2},
+		{3, 4},
+	}
+	pp := []*P{{"{{"}}5, 6}}
+	if rt.D() {
+		pp[0].X = 7
+	}
+	rt.T(10 + ps[0].X)
+	rt.T(10 + pp[0].X)
+{{- else if eq .Variant "address"}}
+	// &P{...} is a pointer to a new P; the embedded field is named by its type.
+	l := &L{P: P{1, 2}}
+	n := &L{P{3, 4}, l}
+	if rt.D() {
+		n.Next.X = 9
+	}
+	rt.T(10 + l.X)
+	rt.T(10 + n.Y)
+{{- end}}
+	rt.T(9)
+}

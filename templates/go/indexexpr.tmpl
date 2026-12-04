@@ -1,0 +1,87 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "generic-func" "generic-type"}}
+
+type Box[T any] struct {
+	v T
+}
+
+func (b Box[T]) Get() T {
+	rt.T(5)
+	return b.v
+}
+
+func first[T any](xs []T) T {
+	rt.T(6)
+	return xs[0]
+}
+{{- end}}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "slice"}}
+	s := []int{10, 20, 30}
+	i := 1
+	if rt.D() {
+		i = 2
+	} else if rt.D() {
+		// An index out of range panics: the run ends in the panic.
+		i = 3
+	}
+	rt.T(s[i])
+{{- else if eq .Variant "array"}}
+	a := [3]int{10, 20, 30}
+	i := 1
+	if rt.D() {
+		i = 2
+	}
+	// The index is a variable, the element is a copy; writing it changes the array only.
+	b := a[i]
+	a[i] = 0
+	rt.T(b)
+	rt.T(a[i])
+{{- else if eq .Variant "map"}}
+	m := map[string]int{"a": 1}
+	k := "a"
+	if rt.D() {
+		k = "b"
+	}
+	// A missing key gives the zero value; the comma-ok form tells it from a stored zero.
+	v, ok := m[k]
+	rt.T(10 + v)
+	if ok {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- else if eq .Variant "string"}}
+	s := "abc"
+	i := 0
+	if rt.D() {
+		i = 2
+	}
+	// Indexing a string gives a byte.
+	rt.T(int(s[i]))
+{{- else if eq .Variant "generic-func"}}
+	xs := []int{7, 8}
+	// An explicit instantiation first[int] is an index expression whose operand is a function.
+	n := first[int](xs)
+	rt.T(10 + n)
+	f := first[int]
+	if rt.D() {
+		m := f(xs)
+		rt.T(10 + m)
+	}
+{{- else if eq .Variant "generic-type"}}
+	// Box[int] is an index expression whose operand is a type.
+	b := Box[int]{3}
+	if rt.D() {
+		b.v = 4
+	}
+	n := b.Get()
+	rt.T(10 + n)
+{{- end}}
+	rt.T(9)
+}

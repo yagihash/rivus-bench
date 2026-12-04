@@ -1,0 +1,3 @@
+[
+  {"kind": "sort-search", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "sort.Search calls the predicate it is given; the source does not call it", "template": "sortsearch.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]
