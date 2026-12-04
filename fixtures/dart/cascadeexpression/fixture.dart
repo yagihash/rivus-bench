@@ -15,7 +15,7 @@ class Box {
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
   set v(int x) {
-    final $a = p('fixture.dart:17:7 Box.v='); try {
+    final $a = p('fixture.dart:17:7 Box.v'); try {
     t(3);
     _v = x;
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

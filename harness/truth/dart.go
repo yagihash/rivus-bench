@@ -37,14 +37,15 @@ var dartConstructs = map[string]dartConstruct{
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
+		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !explicitCall("", text, e.Callee) && !assignRe.MatchString(text)
 	},
-	// a setter call: the property name at the site (`v = 1`), or the operator of a compound assignment (`v += 1`)
+	// a setter call: the name at the site, assigned (`v = 1`), or the operator of a compound
+	// assignment (`v += 1`)
 	"setter": func(text string, e Edge) bool {
 		n := calleeName(e.Callee)
-		return e.Stmt == 0 && e.Via == "" && strings.HasSuffix(n, "=") && (wordAt(text, strings.TrimSuffix(n, "=")) || compoundRe.MatchString(text))
+		return e.Stmt == 0 && e.Via == "" && wordChar(n[0]) && (wordAt(text, n) && assignRe.MatchString(text) || compoundRe.MatchString(text))
 	},
-	// an operator method called by the operator token at the site (`+`, `+=`, `[`)
+	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`)
 	"operator": func(text string, e Edge) bool {
 		n := calleeName(e.Callee)
 		if strings.HasPrefix(n, "[]") {
@@ -55,6 +56,11 @@ var dartConstructs = map[string]dartConstruct{
 	// call() of an object called like a function: the "(" of the arguments is the site
 	"call": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && calleeName(e.Callee) == "call" && argListRe.MatchString(text)
+	},
+	// the implicit super() of a generative constructor: the run reports the site of the
+	// subclass constructor's call, which names another class
+	"super-ctor": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && superCallRe.MatchString(text) && !wordAt(text, calleeName(e.Callee))
 	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
@@ -74,6 +80,10 @@ func wordAt(text, w string) bool {
 }
 
 var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
+
+var assignRe = regexp.MustCompile(`^[\w$]+\s*=[^=]`)
+
+var superCallRe = regexp.MustCompile(`^[\w$]+\s*\(`)
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
