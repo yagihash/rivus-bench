@@ -36,6 +36,12 @@ var dartConstructs = map[string]dartConstruct{
 	"getter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
 	},
+	// an operator method called by a pattern: the site is the operator token (`< c`), or for
+	// a constant pattern's == the constant (the run reports that)
+	"operator": func(text string, e Edge) bool {
+		n := calleeName(e.Callee)
+		return e.Stmt == 0 && e.Via == "" && n != "" && !isWordByte(n[0]) && (strings.HasPrefix(text, n) || n == "==")
+	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
 	"tostring": func(text string, e Edge) bool {
@@ -303,4 +309,9 @@ func DartProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 		return nil, err
 	}
 	return project(spans, runs)
+}
+
+// isWordByte reports whether b can start an identifier.
+func isWordByte(b byte) bool {
+	return b == '_' || b == '$' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
 }
