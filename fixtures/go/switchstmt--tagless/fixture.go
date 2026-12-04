@@ -3,12 +3,12 @@ package main
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 // cond marks the evaluation of a case expression, then decides it.
-func cond(n int) bool {rt.P("fixture.go:6:6 cond")
+func cond(n int) bool {defer rt.P("fixture.go:6:6 cond")()
 	rt.T(n)
 	return rt.D()
 }
 
-func fixture() {rt.P("fixture.go:11:6 fixture")
+func fixture() {defer rt.P("fixture.go:11:6 fixture")()
 	rt.T(1)
 	switch {
 	case cond(10):

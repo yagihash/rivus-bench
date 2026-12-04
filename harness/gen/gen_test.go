@@ -46,7 +46,7 @@ func TestInsertProbesKeepsPositions(t *testing.T) {
 	if probes != 2 {
 		t.Errorf("%d probes, want 2", probes)
 	}
-	for _, w := range []string{`rt.P("fixture.go:7:13 T.M")`, `rt.P("fixture.go:11:6 fixture")`} {
+	for _, w := range []string{`defer rt.P("fixture.go:7:13 T.M")()`, `defer rt.P("fixture.go:11:6 fixture")()`} {
 		if !strings.Contains(string(out), w) {
 			t.Errorf("missing %s in\n%s", w, out)
 		}
@@ -137,14 +137,14 @@ func fixture() {
 		t.Fatal(errs)
 	}
 	for _, w := range []string{
-		`rt.P("fixture.go:9:6 fixture")`, `rt.P("fixture.go:10:8 func-lit")`,
-		`rt.P("fixture.go:11:3 func-lit")`, `rt.P("fixture.go:15:2 range-body")`,
+		`defer rt.P("fixture.go:9:6 fixture")()`, `defer rt.P("fixture.go:10:8 func-lit")()`,
+		`defer rt.P("fixture.go:11:3 func-lit")()`, `defer rt.P("fixture.go:15:2 range-body")()`,
 	} {
 		if !strings.Contains(string(out), w) {
 			t.Errorf("missing %s in\n%s", w, out)
 		}
 	}
-	if n := strings.Count(string(out), "rt.P("); n != 5 { // seq, fixture, 2 literals, 1 range body (none for range 2)
+	if n := strings.Count(string(out), "defer rt.P("); n != 5 { // seq, fixture, 2 literals, 1 range body (none for range 2)
 		t.Errorf("%d probes, want 5", n)
 	}
 	if u := Unprobed(out); len(u) != 0 {

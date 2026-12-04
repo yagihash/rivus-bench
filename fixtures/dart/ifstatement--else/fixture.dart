@@ -1,7 +1,7 @@
 import '../../../harness/rt/dart/rt.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  final $a = p('fixture.dart:3:6 fixture'); try {
   t(1);
   if (d()) {
     t(2);
@@ -9,12 +9,12 @@ void fixture() {
     t(3);
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_else_then() {
-  p('fixture.dart:16:6 flow_else_then');
+  final $a = p('fixture.dart:16:6 flow_else_then'); try {
   int x;
   final c = 30;
   final u = 40;
@@ -24,10 +24,10 @@ void flow_else_then() {
     x = 20;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_else_else() {
-  p('fixture.dart:29:6 flow_else_else');
+  final $a = p('fixture.dart:29:6 flow_else_else'); try {
   int x;
   final c = 30;
   final u = 40;
@@ -37,10 +37,10 @@ void flow_else_else() {
     x = source();
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_else_cond() {
-  p('fixture.dart:42:6 flow_else_cond');
+  final $a = p('fixture.dart:42:6 flow_else_cond'); try {
   int x;
   final c = source();
   final u = 40;
@@ -50,10 +50,10 @@ void flow_else_cond() {
     x = 20;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  p('fixture.dart:55:6 ctrl_1');
+  final $a = p('fixture.dart:55:6 ctrl_1'); try {
   int x;
   final c = 30;
   final u = source();
@@ -63,4 +63,4 @@ void ctrl_1() {
     x = 20;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

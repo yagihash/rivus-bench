@@ -3,15 +3,15 @@ import 'dart:async';
 import '../rt.dart';
 
 int add(int a) {
-  p('fixture.dart:6:5 add');
+  final $a = p('fixture.dart:6:5 add'); try {
   return a + 1;
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 Future<void> later() async {
-  p('fixture.dart:11:3 later');
+  final $a = p('fixture.dart:11:3 later'); try {
   await Future<void>.value();
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void fixture() => body();
 
@@ -25,11 +25,11 @@ void body() {
   add(1);
   final l = [3, 1, 2];
   l.sort((a, b) {
-    p('fixture.dart:23:11 cmp');
+    final $a = p('fixture.dart:23:11 cmp'); try {
     return a - b;
-  });
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } });
   if (d()) {
-    throw StateError('boom');
+    boom();
   }
   t(4);
 }
@@ -56,3 +56,9 @@ Future<void> main(List<String> args) {
   }
   return runDriver(args, fixture);
 }
+
+// A call that ends by throwing.
+void boom() {
+  final $a = p('fixture.dart:51:6 boom'); try {
+  throw StateError('boom');
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

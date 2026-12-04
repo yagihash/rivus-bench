@@ -7,10 +7,10 @@ class Box {
 }
 
 void fixture() {
-  p('fixture.dart:9:6 fixture');
+  final $a = p('fixture.dart:9:6 fixture'); try {
   t(1);
   var n = d() ? 6 : 3;
   final m = n++;
   t(2);
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

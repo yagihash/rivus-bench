@@ -24,6 +24,12 @@ import (
 type driverOut struct {
 	Mode string `json:"mode"`
 	Runs []struct {
+		Acts []struct {
+			Callee string `json:"callee"`
+			Entry  int    `json:"entry"`
+			End    string `json:"end"`
+			Nested bool   `json:"nested"`
+		} `json:"acts"`
 		Answered []bool `json:"answered"`
 		Calls    []struct {
 			Callee   string `json:"callee"`
@@ -62,6 +68,9 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	var runs []rt.Run
 	for _, r := range o.Runs {
 		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered}
+		for _, a := range r.Acts {
+			run.Acts = append(run.Acts, rt.Act{Callee: a.Callee, Entry: a.Entry, End: a.End, Nested: a.Nested})
+		}
 		for _, c := range r.Calls {
 			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt})
 		}
