@@ -1,0 +1,50 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "call"}}
+
+// A call used as a statement: the result is dropped, the call still runs.
+func fixture() {
+	rt.T(1)
+	work(1)
+	if rt.D() {
+		work(2)
+	}
+	rt.T(9)
+}
+
+func work(n int) int {
+	rt.T(10 + n)
+	return n
+}
+{{- else if eq .Variant "receive"}}
+
+// A receive used as a statement: the value is dropped; on a closed channel it does not block.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 1)
+	ch <- 1
+	<-ch
+	if rt.D() {
+		ch <- 2
+		<-ch
+	}
+	close(ch)
+	<-ch
+	rt.T(9)
+}
+{{- else if eq .Variant "builtin"}}
+
+// Only some builtins may stand as statements: delete changes the map, panic leaves the function.
+func fixture() {
+	rt.T(1)
+	m := map[string]int{"k": 1}
+	delete(m, "k")
+	rt.T(10 + len(m))
+	if rt.D() {
+		panic("boom")
+	}
+	rt.T(9)
+}
+{{- end}}

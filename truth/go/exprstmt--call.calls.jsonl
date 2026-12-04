@@ -1,0 +1,2 @@
+{"callee":"fixture.go:15:6 work","fixture":"exprstmt--call","implicit":false,"site":"fixture.go:10:3"}
+{"callee":"fixture.go:15:6 work","fixture":"exprstmt--call","implicit":false,"site":"fixture.go:8:2"}

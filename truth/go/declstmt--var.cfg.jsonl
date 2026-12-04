@@ -1,0 +1,4 @@
+{"fixture":"declstmt--var","func":"fixture.go:6:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,21,22,30,22]},{"d":[[true]],"end":"return","marks":[1,21,22,30,23,13,22]}],"scope":"run"}
+{"fixture":"declstmt--var","func":"fixture.go:21:6 value","runs":[{"d":[[false],[true]],"end":"return","marks":[21]},{"d":[[false],[true]],"end":"return","marks":[22]},{"d":[[true]],"end":"return","marks":[23]}],"scope":"func"}
+{"fixture":"declstmt--var","func":"fixture.go:26:6 pair","runs":[{"d":[[false],[true]],"end":"return","marks":[30]}],"scope":"func"}
+{"fixture":"declstmt--var","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,13,22]},{"d":[[false]],"end":"return","marks":[1,22]}],"scope":"func"}
