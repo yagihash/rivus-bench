@@ -1,7 +1,7 @@
 import '../../../harness/rt/dart/rt.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  final $a = p('fixture.dart:3:6 fixture'); try {
   t(1);
   if (d()) {
     t(2);
@@ -11,12 +11,12 @@ void fixture() {
     t(4);
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_chain_then() {
-  p('fixture.dart:18:6 flow_chain_then');
+  final $a = p('fixture.dart:18:6 flow_chain_then'); try {
   int x;
   final c = 40;
   final c2 = 50;
@@ -29,10 +29,10 @@ void flow_chain_then() {
     x = 30;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_chain_elseif() {
-  p('fixture.dart:34:6 flow_chain_elseif');
+  final $a = p('fixture.dart:34:6 flow_chain_elseif'); try {
   int x;
   final c = 40;
   final c2 = 50;
@@ -45,10 +45,10 @@ void flow_chain_elseif() {
     x = 30;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_chain_else() {
-  p('fixture.dart:50:6 flow_chain_else');
+  final $a = p('fixture.dart:50:6 flow_chain_else'); try {
   int x;
   final c = 40;
   final c2 = 50;
@@ -61,10 +61,10 @@ void flow_chain_else() {
     x = source();
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_chain_cond() {
-  p('fixture.dart:66:6 flow_chain_cond');
+  final $a = p('fixture.dart:66:6 flow_chain_cond'); try {
   int x;
   final c = source();
   final c2 = 50;
@@ -77,10 +77,10 @@ void flow_chain_cond() {
     x = 30;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_chain_cond2() {
-  p('fixture.dart:82:6 flow_chain_cond2');
+  final $a = p('fixture.dart:82:6 flow_chain_cond2'); try {
   int x;
   final c = 40;
   final c2 = source();
@@ -93,10 +93,10 @@ void flow_chain_cond2() {
     x = 30;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  p('fixture.dart:98:6 ctrl_1');
+  final $a = p('fixture.dart:98:6 ctrl_1'); try {
   int x;
   final c = 40;
   final c2 = 50;
@@ -109,4 +109,4 @@ void ctrl_1() {
     x = 30;
   }
   sink(x);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

@@ -163,7 +163,7 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 	})
 }
 
-// InsertProbes writes rt.P("fixture.go:<line>:<col> <Name>"); right after the opening
+// InsertProbes writes defer rt.P("fixture.go:<line>:<col> <Name>")() right after the opening
 // brace of every function declaration, function literal and range-over-func loop body.
 // The text goes on the brace's line, so no line moves; the brace has to end its line so
 // that no column moves either. Positions come from the source before the insertion.
@@ -201,7 +201,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		edits = append(edits, edit{lb.Offset + 1, fmt.Sprintf("rt.P(%q)", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))})
+		edits = append(edits, edit{lb.Offset + 1, fmt.Sprintf("defer rt.P(%q)()", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))})
 	}
 	// rt.S marks each defer statement; its text goes on the statement's line after it
 	ast.Inspect(f, func(n ast.Node) bool {
@@ -223,7 +223,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 }
 
 // Unprobed lists the function declarations, function literals and range-over-func loop
-// bodies of a generated fixture whose first statement is not an rt.P probe.
+// bodies of a generated fixture whose first statement is not a `defer rt.P(...)()` probe.
 func Unprobed(src []byte) []string {
 	fset, f, err := parse(src)
 	if err != nil {
@@ -234,12 +234,8 @@ func Unprobed(src []byte) []string {
 		if len(b.List) == 0 {
 			return false
 		}
-		e, ok := b.List[0].(*ast.ExprStmt)
-		if !ok {
-			return false
-		}
-		c, ok := e.X.(*ast.CallExpr)
-		return ok && isRT(c, "P")
+		d, ok := b.List[0].(*ast.DeferStmt)
+		return ok && isProbe(d.Call)
 	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		var b *ast.BlockStmt
@@ -260,6 +256,12 @@ func Unprobed(src []byte) []string {
 		return true
 	})
 	return errs
+}
+
+// isProbe reports whether c is the call "rt.P(id)()" of a probe: the exit hook P returns.
+func isProbe(c *ast.CallExpr) bool {
+	p, ok := c.Fun.(*ast.CallExpr)
+	return ok && len(c.Args) == 0 && isRT(p, "P")
 }
 
 func isRT(c *ast.CallExpr, names ...string) bool {
@@ -339,7 +341,7 @@ func Check(src []byte) []string {
 	}
 	for _, decl := range f.Decls {
 		ast.Inspect(decl, func(x ast.Node) bool {
-			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "S") {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "S") && !isProbe(c) {
 				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true

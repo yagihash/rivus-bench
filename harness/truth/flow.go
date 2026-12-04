@@ -16,7 +16,8 @@ func variantSpan(lines []string, name string) (from, to int, err error) {
 	for i, l := range lines {
 		if decl.MatchString(l) {
 			for j := i + 1; j < len(lines); j++ {
-				if lines[j] == "}" {
+				// the Dart generator puts the end hook of the body on the closing line (gen.FillProbes)
+				if lines[j] == "}" || strings.HasPrefix(lines[j], "} catch (_) { pe($a, 'throw'); rethrow; }") {
 					return i, j, nil
 				}
 			}

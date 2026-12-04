@@ -17,8 +17,8 @@ type funcSpan struct {
 	start, end int // first and last line of the body, braces included
 }
 
-// funcSpans lists the functions of a fixture: every block whose first statement is an
-// rt.P("<id>") probe is a function body (declaration, function literal, range-over-func
+// funcSpans lists the functions of a fixture: every block whose first statement is a
+// `defer rt.P("<id>")()` probe is a function body (declaration, function literal, range-over-func
 // loop body, §2.3), and <id> is its callee id in the calls truth.
 func funcSpans(src []byte) ([]funcSpan, error) {
 	fset := token.NewFileSet()
@@ -33,11 +33,11 @@ func funcSpans(src []byte) ([]funcSpan, error) {
 		if !ok || len(b.List) == 0 {
 			return true
 		}
-		e, ok := b.List[0].(*ast.ExprStmt)
+		d, ok := b.List[0].(*ast.DeferStmt)
 		if !ok {
 			return true
 		}
-		c, ok := e.X.(*ast.CallExpr)
+		c, ok := d.Call.Fun.(*ast.CallExpr) // defer rt.P("<id>")()
 		if !ok || len(c.Args) != 1 {
 			return true
 		}

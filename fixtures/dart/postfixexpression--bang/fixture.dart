@@ -7,11 +7,11 @@ class Box {
 }
 
 void fixture() {
-  p('fixture.dart:9:6 fixture');
+  final $a = p('fixture.dart:9:6 fixture'); try {
   t(1);
   // A null operand throws, and nothing catches it: the run ends with a throw.
   final a = d() ? 5 : null;
   final b = a!;
   t(2);
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

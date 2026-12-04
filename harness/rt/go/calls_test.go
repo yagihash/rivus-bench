@@ -31,7 +31,7 @@ func run(t *testing.T, f func()) rt.Run {
 
 func callee(name string) string { return "calls_test.go:1:1 " + name }
 
-func direct() { rt.P(callee("direct")) }
+func direct() { defer rt.P(callee("direct"))() }
 
 func TestDirect(t *testing.T) {
 	var ln int
@@ -56,7 +56,7 @@ func TestDirect(t *testing.T) {
 	}
 }
 
-func deferred() { rt.P(callee("deferred")) }
+func deferred() { defer rt.P(callee("deferred"))() }
 
 var deferAt, braceAt int
 
@@ -82,7 +82,7 @@ func TestDeferred(t *testing.T) {
 	}
 }
 
-func direct2() int { rt.P(callee("direct")); return 1 }
+func direct2() int { defer rt.P(callee("direct"))(); return 1 }
 
 var stmtAt int
 
@@ -113,7 +113,7 @@ func TestDeferredSameLineAsExplicit(t *testing.T) {
 
 type S struct{}
 
-func (S) String() string { rt.P(callee("S.String")); return "s" }
+func (S) String() string { defer rt.P(callee("S.String"))(); return "s" }
 
 func TestStringer(t *testing.T) {
 	var ln int
@@ -143,7 +143,7 @@ func TestSortSlice(t *testing.T) {
 	r := run(t, func() {
 		xs := []int{2, 1}
 		ln = here() + 1
-		sort.Slice(xs, func(i, j int) bool { rt.P(callee("less")); return xs[i] < xs[j] })
+		sort.Slice(xs, func(i, j int) bool { defer rt.P(callee("less"))(); return xs[i] < xs[j] })
 	})
 	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std", ViaEntry: "sort.Slice"}}
 	if !reflect.DeepEqual(r.Calls, want) {
@@ -154,7 +154,7 @@ func TestSortSlice(t *testing.T) {
 func TestSlicesSortFunc(t *testing.T) {
 	r := run(t, func() {
 		xs := []string{"b", "a"}
-		slices.SortFunc(xs, func(a, b string) int { rt.P(callee("cmp")); return strings.Compare(a, b) })
+		slices.SortFunc(xs, func(a, b string) int { defer rt.P(callee("cmp"))(); return strings.Compare(a, b) })
 	})
 	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "slices.SortFunc" {
 		t.Fatalf("%+v", r.Calls)
@@ -164,7 +164,7 @@ func TestSlicesSortFunc(t *testing.T) {
 func TestNoFixtureFrame(t *testing.T) {
 	r := run(t, func() {
 		done := make(chan struct{})
-		go func() { defer close(done); rt.P(callee("g")) }()
+		go func() { defer close(done); defer rt.P(callee("g"))() }()
 		<-done
 	})
 	want := []rt.Call{{Callee: callee("g")}}
@@ -205,7 +205,7 @@ func TestExploreCalls(t *testing.T) {
 	}
 }
 
-func recovers() { rt.P(callee("recovers")); recover() }
+func recovers() { defer rt.P(callee("recovers"))(); recover() }
 
 // A deferred call run because a std function panicked is made by the runtime:
 // no via, the site is the line that called the std function.
@@ -250,7 +250,7 @@ func recurse(n int) {
 		recurse(n - 1)
 		return
 	}
-	rt.P(callee("recurse"))
+	defer rt.P(callee("recurse"))()
 }
 
 func TestDeepStack(t *testing.T) {
@@ -275,7 +275,7 @@ func TestReflectCall(t *testing.T) {
 	}
 }
 
-func deferredArg(x int) { rt.P(callee("deferredArg")) }
+func deferredArg(x int) { defer rt.P(callee("deferredArg"))() }
 
 var argStmtAt, argBraceAt int
 
@@ -294,5 +294,43 @@ func TestDeferWithArgument(t *testing.T) {
 	want := []rt.Call{{File: "calls_test.go", Line: argBraceAt, Callee: callee("deferredArg"), Stmt: argStmtAt}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v want %+v", r.Calls, want)
+	}
+}
+
+func boom() { defer rt.P(callee("boom"))(); panic("boom") }
+
+func recurses(n int) {
+	defer rt.P(callee("recurses"))()
+	if n > 0 {
+		recurses(n - 1)
+	}
+}
+
+// Each activation has its own end, and the end of a callee does not decide its caller's:
+// the caller recovers, so it returns. The panic reaches the run only when nobody recovers it.
+func TestActivations(t *testing.T) {
+	r := run(t, func() {
+		defer rt.P(callee("entry"))()
+		rt.T(1)
+		func() {
+			defer rt.P(callee("catcher"))()
+			defer func() { recover() }()
+			boom()
+		}()
+		recurses(1)
+	})
+	want := []rt.Act{
+		{Callee: callee("entry"), Entry: 0, End: "return"},
+		{Callee: callee("catcher"), Entry: 1, End: "return"},
+		{Callee: callee("boom"), Entry: 1, End: "panic"},
+		{Callee: callee("recurses"), Entry: 1, End: "return"},
+		{Callee: callee("recurses"), Entry: 1, End: "return", Nested: true},
+	}
+	if !reflect.DeepEqual(r.Acts, want) || r.End != rt.EndReturn {
+		t.Fatalf("%+v end %s", r.Acts, r.End)
+	}
+	r = run(t, func() { boom() }) // nobody recovers: the run ends by the panic that boom raised
+	if len(r.Acts) != 1 || r.Acts[0].End != "panic" || r.End != rt.EndPanic {
+		t.Fatalf("%+v end %s", r.Acts, r.End)
 	}
 }

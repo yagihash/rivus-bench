@@ -2,6 +2,7 @@ package dart
 
 import (
 	"bytes"
+	"fmt"
 	"encoding/json"
 	"os/exec"
 	"reflect"
@@ -12,6 +13,11 @@ import (
 type out struct {
 	Mode string `json:"mode"`
 	Runs []struct {
+		Acts []struct {
+			Callee string `json:"callee"`
+			Entry  int    `json:"entry"`
+			End    string `json:"end"`
+		} `json:"acts"`
 		Answered []bool `json:"answered"`
 		Calls    []struct {
 			Callee   string `json:"callee"`
@@ -71,6 +77,15 @@ func TestDriver(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v\nwant %v", got, want)
+	}
+	// Each call has its own end: boom throws, add and the comparator return, also when the run throws.
+	var acts []string
+	for _, a := range o.Runs[2].Acts {
+		acts = append(acts, fmt.Sprintf("%s/%d/%s", a.Callee, a.Entry, a.End))
+	}
+	wantActs := []string{"fixture.dart:6:5 add/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:51:6 boom/2/throw"}
+	if !reflect.DeepEqual(acts, wantActs) {
+		t.Errorf("acts %v, want %v", acts, wantActs)
 	}
 	cs := o.Runs[0].Calls
 	if len(cs) != 2 {

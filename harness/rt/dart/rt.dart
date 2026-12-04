@@ -31,6 +31,8 @@ class _Run {
   final lines = <int>[];
   final calls = <Map<String, Object>>[];
   final callSet = <String>{};
+  final acts = <Map<String, Object>>[];
+  final open = <String, int>{};
   int cur = 0, count = 0;
   bool ended = false;
   _Run(this.id, this.seq);
@@ -138,11 +140,12 @@ String normalize(String name) {
 /// frame above it, with via "std" and via_entry the frame just below that
 /// (the function the fixture called). With no fixture frame at all (the driver
 /// calls the entry) the call is recorded with file "" and line/col 0.
-/// It returns 0, so that a function with an expression body can call it inside a record,
-/// `=> (p('...'), x + 1).$2`.
+/// It opens an activation and returns its number, which the function passes to [pe] when
+/// it exits (the generator wraps the body in try/catch/finally, §2.4); it is -1 when the
+/// run has ended.
 int p(String callee) {
   final run = _current('p($callee)');
-  if (run == null) return 0;
+  if (run == null) return -1;
   final trace = StackTrace.current.toString();
   final fr = _parse(trace);
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
@@ -181,7 +184,32 @@ int p(String callee) {
     }
   }
   if (run.callSet.add(jsonEncode(c))) run.calls.add(c);
-  return 0;
+  final n = run.open[callee] ?? 0;
+  run.open[callee] = n + 1;
+  run.acts.add({'callee': callee, 'entry': run.marks.length, 'end': '', if (n > 0) 'nested': true});
+  return run.acts.length - 1;
+}
+
+/// Closes activation [a] with [end] ('return' or 'throw'). The first end wins: the catch
+/// clause of a body says 'throw' before its finally clause says 'return'.
+void pe(int a, String end) {
+  final run = _current('pe($a)');
+  if (run == null || a < 0 || run.acts[a]['end'] != '') return;
+  run.acts[a]['end'] = end;
+  final callee = run.acts[a]['callee'] as String;
+  run.open[callee] = run.open[callee]! - 1;
+}
+
+/// The body of a function written with `=>`: runs [f] as activation [a] and closes it.
+T px<T>(int a, T Function() f) {
+  try {
+    final r = f();
+    pe(a, 'return');
+    return r;
+  } catch (_) {
+    pe(a, 'throw');
+    rethrow;
+  }
 }
 
 /// One execution: marks, calls, end and the sequence really answered. A record
@@ -212,8 +240,11 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
   if (run.count > maxD) {
     throw StateError('rt: ${run.count} d() calls in one run (limit $maxD)');
   }
+  for (final a in run.acts) {
+    if (a['end'] == '') throw StateError('rt: the activation of ${a['callee']} did not end before the run did');
+  }
   final answered = List<bool>.generate(run.count, (i) => i < prefix.length ? prefix[i] : false);
-  return {'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks};
+  return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks};
 }
 
 /// Fails if something was recorded after its run ended. It lets the event loop
