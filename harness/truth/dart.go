@@ -53,7 +53,7 @@ var dartConstructs = map[string]dartConstruct{
 	},
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !e.Setter && !explicitCall("", text, e.Callee)
+		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !e.Setter && !explicitCall("", text, e.Callee, "", "")
 	},
 	// a setter call (the callee is declared `set`): the name at the site, assigned (`v = 1`,
 	// `x.v += 1`), or the operator of a compound assignment (`v += 1` on a variable)
@@ -153,7 +153,9 @@ func tornOff(src, name string) bool {
 // fixture refers to as a value, through a variable or parameter. Nothing else is made
 // explicit by its shape: the site of an implicit call can start like a call (`for (var x in
 // C())` calls the iterator of C there), and an object's call() stays implicit.
-func explicitCall(src, text, callee string) bool {
+//
+// cls and super are the class around the site and its superclass: `this(` calls the unnamed constructor of cls, `super(` that of super.
+func explicitCall(src, text, callee, cls, super string) bool {
 	name := calleeName(callee)
 	// an unnamed constructor is written as the class (`Cfg(1)`); a dot shorthand starts with "."
 	written := regexp.QuoteMeta(name)
@@ -163,8 +165,15 @@ func explicitCall(src, text, callee string) bool {
 		}
 	}
 	// `super(...)` and `this(...)` in an initializer list call an unnamed constructor (named like its class) by keyword
-	if c := name[0]; c >= 'A' && c <= 'Z' {
-		written = `(?:super|this|` + written + `)`
+	var kws []string
+	if name == super {
+		kws = append(kws, "super")
+	}
+	if name == cls {
+		kws = append(kws, "this")
+	}
+	if len(kws) > 0 {
+		written = `(?:` + strings.Join(kws, "|") + `|` + written + `)`
 	}
 	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*(?:<[^>()]*>)?\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
@@ -183,7 +192,8 @@ var classDeclRe = regexp.MustCompile(`^\s*(?:(?:abstract|base|final|sealed|inter
 // one), or the class name when the class has no written constructor. It returns line and column.
 func ctorSite(lines []string, ctor string) (int, int, error) {
 	cls, name, named := strings.Cut(ctor, ".")
-	declRe := regexp.MustCompile(`^\s*(?:const\s+)?` + regexp.QuoteMeta(cls) + `\s*\(`)
+	// the capture is the name written at the declaration: the class, or the part after the dot of a named constructor
+	declRe := regexp.MustCompile(`^\s*(?:const\s+)?(` + regexp.QuoteMeta(cls) + `)\s*\(`)
 	if named {
 		declRe = regexp.MustCompile(`^\s*(?:const\s+)?` + regexp.QuoteMeta(cls) + `\s*\.\s*(` + regexp.QuoteMeta(name) + `)\s*\(`)
 	}
@@ -193,19 +203,40 @@ func ctorSite(lines []string, ctor string) (int, int, error) {
 		if m == nil || code[m[2]:m[3]] != cls {
 			continue
 		}
-		// the class body ends at the first line that starts with `}` (the generated fixtures are formatted so)
-		for j := i + 1; j < len(lines) && !strings.HasPrefix(lines[j], "}"); j++ {
-			if d := declRe.FindStringSubmatchIndex(gen.Code(lines[j])); d != nil {
-				if named {
-					return j + 1, d[2] + 1, nil
-				}
-				return j + 1, strings.Index(lines[j], cls) + 1, nil
+		// the class body ends where its braces close; a constructor is a member of the class, at depth 1
+		depth, opened := 0, false
+		for j := i; j < len(lines) && (!opened || depth > 0); j++ {
+			c := gen.Code(lines[j])
+			if d := declRe.FindStringSubmatchIndex(c); j > i && opened && depth == 1 && d != nil {
+				return j + 1, d[2] + 1, nil
 			}
+			opened = opened || strings.Contains(c, "{")
+			depth += strings.Count(c, "{") - strings.Count(c, "}")
 		}
 		return i + 1, m[2] + 1, nil
 	}
 	return 0, 0, fmt.Errorf("no class %s in the fixture", cls)
 }
+
+// ctorOwners returns the class around the 1-based line (its name and its superclass's, "" if none),
+// the only classes `this(` and `super(` can call the unnamed constructor of.
+func ctorOwners(lines []string, line int) (cls, super string) {
+	for i := line - 1; i >= 0 && i < len(lines); i-- {
+		if strings.HasPrefix(lines[i], "}") {
+			return "", ""
+		}
+		code := gen.Code(lines[i])
+		if m := classDeclRe.FindStringSubmatch(code); m != nil {
+			if s := extendsRe.FindStringSubmatch(code); s != nil {
+				super = s[1]
+			}
+			return m[1], super
+		}
+	}
+	return "", ""
+}
+
+var extendsRe = regexp.MustCompile(`\bextends\s+([\w$]+)`)
 
 // ResolveDart classifies the observed edges (§2.3, checked both ways). An edge is
 // explicit when it has no via and the source at its position is a call of its callee.
@@ -258,12 +289,13 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 		off += e.Col - 1
 		e.ForIn = forInRe.MatchString(string(src[:off]))
+		cls, super := ctorOwners(lines, e.Line)
 		e.Setter = declaredSet(lines, e.Callee)
 		r := Resolved{Edge: e, StmtCol: stmtCol}
 		if e.Ctor != "" { // stmt is the same position as the site: the cause of the call is the constructor (§2.3)
 			r.Stmt, r.StmtCol = e.Line, e.Col
 		}
-		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(string(src), text, e.Callee) {
+		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(string(src), text, e.Callee, cls, super) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
