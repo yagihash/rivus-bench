@@ -1,0 +1,225 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// Only orders the language fixes: one isolate, and each future is awaited in turn.
+{{- if eq .Kind "AwaitExpression"}}
+
+Future<int> inc(int x) async {
+  {{probe "inc"}}
+  t(2);
+  return x + 1;
+}
+
+Future<int> maybe(int x) async {
+  {{probe "maybe"}}
+  if (d()) {
+    t(3);
+    throw x;
+  }
+  return x;
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var a = await inc(1);
+  if (d()) {
+    a = await inc(a);
+  }
+  // An await of a value that is not a future still suspends; a failed future throws at the await.
+  var b = await a;
+  try {
+    b = await maybe(b);
+    t(4);
+  } catch (e) {
+    t(5);
+  }
+  t(9);
+}
+{{- else if eq .Kind "BlockFunctionBody"}}
+{{- if eq .Variant "async"}}
+
+// The body runs at the call up to its first await; the caller goes on, and awaits the result later.
+Future<int> pick(int x) async {
+  {{probe "pick"}}
+  t(2);
+  if (d()) {
+    t(3);
+    return x;
+  }
+  await null;
+  t(4);
+  return -x;
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var f = pick(1);
+  t(5);
+  var r = await f;
+  t(9);
+}
+{{- else if eq .Variant "async-star"}}
+
+// The body does not run at the call, but when the stream is listened to; each yield waits for the listener.
+Stream<int> gen(int n) async* {
+  {{probe "gen"}}
+  t(2);
+  yield n;
+  if (d()) {
+    t(3);
+    yield n + 1;
+  }
+  t(4);
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var s = gen(1);
+  t(5);
+  var l = await s.toList();
+  t(10 + l.length);
+}
+{{- else if eq .Variant "sync-star"}}
+
+// The body does not run at the call, but when the iterable is iterated; each yield suspends it.
+Iterable<int> gen(int n) sync* {
+  {{probe "gen"}}
+  t(2);
+  yield n;
+  if (d()) {
+    t(3);
+    yield n + 1;
+  }
+  t(4);
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var it = gen(1);
+  t(5);
+  for (var x in it) {
+    t(6);
+  }
+  t(9);
+}
+{{- end}}
+{{- else if eq .Kind "YieldStatement"}}
+{{- if eq .Variant "yield"}}
+
+Iterable<int> gen(int n) sync* {
+  {{probe "gen"}}
+  yield n;
+  t(2);
+  if (d()) {
+    yield n + 1;
+    t(3);
+  }
+}
+
+Stream<int> agen(int n) async* {
+  {{probe "agen"}}
+  yield n;
+  t(4);
+  if (d()) {
+    yield n + 1;
+    t(5);
+  }
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  for (var x in gen(1)) {
+    t(6);
+  }
+  await for (var y in agen(1)) {
+    t(7);
+  }
+  t(9);
+}
+{{- else if eq .Variant "yield-star"}}
+
+// yield* hands over to another generator: its values are the outer ones, its body runs inside the outer iteration.
+Iterable<int> inner(int n) sync* {
+  {{probe "inner"}}
+  t(3);
+  yield n;
+  if (d()) {
+    t(4);
+    yield n + 1;
+  }
+}
+
+Iterable<int> outer(int n) sync* {
+  {{probe "outer"}}
+  t(2);
+  yield* inner(n);
+  t(5);
+  yield* [n, n];
+  t(6);
+}
+
+Stream<int> ainner(int n) async* {
+  {{probe "ainner"}}
+  t(7);
+  yield n;
+}
+
+Stream<int> aouter(int n) async* {
+  {{probe "aouter"}}
+  yield* ainner(n);
+  t(8);
+}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var o = outer(1);
+  var l = o.toList();
+  var a = aouter(1);
+  var m = await a.toList();
+  t(10 + l.length + m.length);
+}
+{{- end}}
+{{- else if eq .Kind "ForStatement"}}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var s = Stream<int>.fromIterable([1, 2]);
+  await for (var x in s) {
+    t(2);
+    if (d()) {
+      t(3);
+      break;
+    }
+    t(4);
+  }
+  t(9);
+}
+{{- else if eq .Kind "ForElement"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  var s = Stream<int>.fromIterable([1, 2]);
+  final l = [await for (var x in s)
+        if (d())
+          m2() + x,
+    m3(),
+  ];
+  t(10 + l.length);
+}
+{{- end}}

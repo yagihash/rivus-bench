@@ -35,6 +35,16 @@ var dartConstructs = map[string]dartConstruct{
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
+	// the body of a sync* generator, which runs when a for-in loop asks its iterator for the first element: the site is the
+	// iterable of the loop, the caller the SDK's iterator of sync*
+	"sync-star-iterate": func(_ string, e Edge) bool { return e.Stmt == 0 && e.Via == "std" && e.ViaEntry == "_SyncStarIterator.moveNext" },
+	// the body of an async* generator, which runs when an `await for` listens to its stream: the site is the `await` of the loop
+	"await-for": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "await for") },
+	// the body of a generator that a `yield*` of another generator runs: the site is the `yield*`
+	"yield-star": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "yield*") },
+	// the body of an async* generator that an SDK stream consumer (`await s.toList()`) starts: the stack of the run ends at
+	// the `await` where the function is suspended, so that is the site
+	"await-std": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "std" && strings.HasPrefix(text, "await ") },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee) && !assignRe.MatchString(text)
