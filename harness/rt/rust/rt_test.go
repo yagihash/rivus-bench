@@ -44,10 +44,22 @@ func TestCargoTest(t *testing.T) {
 type out struct {
 	Mode string `json:"mode"`
 	Runs []struct {
+		Acts []struct {
+			Callee string `json:"callee"`
+			Entry  int    `json:"entry"`
+			End    string `json:"end"`
+		} `json:"acts"`
 		Answered []bool `json:"answered"`
-		End      string `json:"end"`
-		Lines    []int  `json:"lines"`
-		Marks    []int  `json:"marks"`
+		Calls    []struct {
+			Callee string `json:"callee"`
+			File   string `json:"file"`
+			Line   int    `json:"line"`
+			Col    int    `json:"col"`
+			Via    string `json:"via"`
+		} `json:"calls"`
+		End   string `json:"end"`
+		Lines []int  `json:"lines"`
+		Marks []int  `json:"marks"`
 	} `json:"runs"`
 }
 
@@ -97,8 +109,27 @@ func TestDriver(t *testing.T) {
 		t.Fatalf("got %v\nwant %v", got, want)
 	}
 	// the t(1) call of examples/fixture.rs
-	if l := o.Runs[0].Lines; l[0] != 8 {
+	if l := o.Runs[0].Lines; l[0] != 15 {
 		t.Errorf("lines %v", l)
+	}
+	// The probes: the entry is called by the driver (no site), add by the fixture, and the
+	// comparator by sort_by (the site is the sort_by call, via std).
+	cs := o.Runs[0].Calls
+	if len(cs) != 3 {
+		t.Fatalf("calls %+v", cs)
+	}
+	if c := cs[0]; c.File != "" || c.Line != 0 || c.Via != "" {
+		t.Errorf("entry: %+v", c)
+	}
+	if c := cs[1]; c.File != "fixture.rs" || c.Line != 21 || c.Col != 5 || c.Via != "" {
+		t.Errorf("add: %+v", c)
+	}
+	if c := cs[2]; c.Line != 23 || c.Col != 7 || c.Via != "std" {
+		t.Errorf("closure: %+v", c)
+	}
+	// Each activation has its own end: the entry panics in the third run, the others return.
+	if a := o.Runs[2].Acts; len(a) != 3 || a[0].End != "panic" || a[1].End != "return" || a[2].End != "return" {
+		t.Errorf("acts %+v", a)
 	}
 }
 
