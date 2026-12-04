@@ -303,10 +303,13 @@ func endsHeader(l string) bool {
 // BodyEnd (exported for the tests of the truth package) is the index of the line that closes the function body whose probe is on line
 // i (the body opens at the end of the line above): the first line from i on where the
 // braces balance, which must start with that brace. -1 if there is none.
-func BodyEnd(lines []string, i int) int {
+func BodyEnd(lines []string, i int) int { return bodyEnd(lines, i, code) }
+
+// bodyEnd is BodyEnd for a language whose code() is strip.
+func bodyEnd(lines []string, i int, strip func(string) string) int {
 	depth := 1
 	for j := i; j < len(lines); j++ {
-		c := code(lines[j])
+		c := strip(lines[j])
 		for k := 0; k < len(c); k++ {
 			switch c[k] {
 			case '{':

@@ -1,5 +1,5 @@
 [
-  {"kind": "expressions/if-expr.IfExpression", "variant": "if", "split": "hand", "source": "grammar", "state": "todo", "reason": "a plain boolean condition; the Reference production also covers if let and let chains, which have different control flow", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/if-expr.IfExpression", "variant": "if", "split": "hand", "source": "grammar", "state": "template", "reason": "a plain boolean condition; the Reference production also covers if let and let chains, which have different control flow", "flow_reason": "todo", "template": "ifexpression.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "expressions/if-expr.IfExpression", "variant": "if-let", "split": "hand", "source": "grammar", "state": "todo", "reason": "a refutable pattern as the condition", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "expressions/if-expr.IfExpression", "variant": "let-chain", "split": "hand", "source": "grammar", "state": "todo", "reason": "let conditions chained with && (edition 2024)", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

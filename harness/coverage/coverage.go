@@ -145,17 +145,14 @@ func Section(root, lang, title string) (string, error) {
 			}
 		} else if r.Generated() {
 			fix = "fixtures/" + lang + "/" + gen.ID(r)
-			// The D()/T counts read the fixture; Rust has none yet.
-			if lang == "go" || lang == "dart" {
-				name := map[string]string{"go": "fixture.go", "dart": "fixture.dart"}[lang]
+			// The D()/T counts read the fixture.
+			name := map[string]string{"go": "fixture.go", "dart": "fixture.dart", "rust": "fixture.rs"}[lang]
+			if name != "" {
 				src, err := os.ReadFile(filepath.Join(root, fix, name))
 				if err != nil {
 					return "", err
 				}
-				count := gen.Count
-				if lang == "dart" {
-					count = gen.CountDart
-				}
+				count := map[string]func([]byte) (int, int, error){"go": gen.Count, "dart": gen.CountDart, "rust": gen.CountRust}[lang]
 				nd, nt, err := count(src)
 				if err != nil {
 					return "", fmt.Errorf("%s: %w", fix, err)
