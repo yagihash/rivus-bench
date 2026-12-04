@@ -37,3 +37,34 @@ func receiver(ch chan int, ack chan struct{}, done chan struct{}) {rt.P("fixture
 	}
 	close(done)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_handoff_recv() {rt.P("fixture.go:43:6 flow_handoff_recv")
+	ch := make(chan int)
+	a := source()
+	b := 20
+	_ = b
+	rt.G(48); go func() {rt.P("fixture.go:48:15 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:55:6 ctrl_1")
+	ch := make(chan int)
+	a := 10
+	b := source()
+	_ = b
+	rt.G(60); go func() {rt.P("fixture.go:60:15 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_handoff_recv": flow_handoff_recv,
+	"ctrl_1": ctrl_1,
+}

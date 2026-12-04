@@ -1,0 +1,4 @@
+{"fixture":"indexexpr--map","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:94:2","source":"fixture.go:84:7"}
+{"fixture":"indexexpr--map","flow":true,"func":"flow_map_elem","id":"map-elem","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:26:22"}
+{"fixture":"indexexpr--map","flow":true,"func":"flow_map_read_key","id":"map-read-key","implicit":true,"sink":"fixture.go:58:2","source":"fixture.go:45:7"}
+{"fixture":"indexexpr--map","flow":true,"func":"flow_map_write_key","id":"map-write-key","implicit":true,"sink":"fixture.go:76:2","source":"fixture.go:65:7"}

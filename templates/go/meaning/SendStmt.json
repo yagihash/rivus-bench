@@ -1,0 +1,23 @@
+[
+  {
+    "row": "SendStmt#buffered", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["ch := make(chan int, 2)", "a := {A}", "b := {B}", "ch <- a", "ch <- b", "r := <-ch", "sink(r)"],
+    "flows": [
+      {"id": "buffered-first", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+    ]
+  },
+  {
+    "row": "SendStmt#handoff", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["ch := make(chan int)", "a := {A}", "b := {B}", "_ = b", "go func() {", "\tch <- a", "}()", "r := <-ch", "sink(r)"],
+    "flows": [
+      {"id": "handoff-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+    ]
+  },
+  {
+    "row": "SendStmt#func-value", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["k := {A}", "f := func() int {", "\treturn k", "}", "u := {U}", "_ = u", "ch := make(chan func() int, 1)", "ch <- f", "g := <-ch", "r := g()", "sink(r)"],
+    "flows": [
+      {"id": "func-captured", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  }
+]

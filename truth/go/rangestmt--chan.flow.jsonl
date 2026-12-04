@@ -1,0 +1,2 @@
+{"fixture":"rangestmt--chan","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:54:2","source":"fixture.go:46:7"}
+{"fixture":"rangestmt--chan","flow":true,"func":"flow_chan_recv","id":"chan-recv","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:31:7"}

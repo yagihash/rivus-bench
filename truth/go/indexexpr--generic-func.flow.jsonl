@@ -1,0 +1,2 @@
+{"fixture":"indexexpr--generic-func","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:52:2","source":"fixture.go:49:7"}
+{"fixture":"indexexpr--generic-func","flow":true,"func":"flow_generic_call","id":"generic-call","implicit":false,"sink":"fixture.go:44:2","source":"fixture.go:40:7"}

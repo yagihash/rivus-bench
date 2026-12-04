@@ -21,3 +21,50 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_array_first() {rt.P("fixture.go:27:6 flow_array_first")
+	a := [2]int{source(), 20}
+	c := 30
+	r := 0
+	for i, v := range a {
+		if i == 0 {
+			a[1] = c
+		}
+		r += v
+	}
+	sink(r)
+}
+
+func flow_array_second() {rt.P("fixture.go:40:6 flow_array_second")
+	a := [2]int{10, source()}
+	c := 30
+	r := 0
+	for i, v := range a {
+		if i == 0 {
+			a[1] = c
+		}
+		r += v
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:53:6 ctrl_1")
+	a := [2]int{10, 20}
+	c := source()
+	r := 0
+	for i, v := range a {
+		if i == 0 {
+			a[1] = c
+		}
+		r += v
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_array_first": flow_array_first,
+	"flow_array_second": flow_array_second,
+	"ctrl_1": ctrl_1,
+}

@@ -31,3 +31,38 @@ func first() {rt.P("fixture.go:27:6 first")
 func second() {rt.P("fixture.go:31:6 second")
 	rt.T(20)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_func_captured() {rt.P("fixture.go:37:6 flow_func_captured")
+	k := source()
+	f := func() int {rt.P("fixture.go:39:7 func-lit")
+		return k
+	}
+	u := 20
+	_ = u
+	ch := make(chan func() int, 1)
+	ch <- f
+	g := <-ch
+	r := g()
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:51:6 ctrl_1")
+	k := 10
+	f := func() int {rt.P("fixture.go:53:7 func-lit")
+		return k
+	}
+	u := source()
+	_ = u
+	ch := make(chan func() int, 1)
+	ch <- f
+	g := <-ch
+	r := g()
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_func_captured": flow_func_captured,
+	"ctrl_1": ctrl_1,
+}

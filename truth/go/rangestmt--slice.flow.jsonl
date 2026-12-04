@@ -1,0 +1,3 @@
+{"fixture":"rangestmt--slice","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:63:2","source":"fixture.go:54:17"}
+{"fixture":"rangestmt--slice","flow":true,"func":"flow_slice_first","id":"slice-first","implicit":false,"sink":"fixture.go:37:2","source":"fixture.go:28:13"}
+{"fixture":"rangestmt--slice","flow":true,"func":"flow_slice_written","id":"slice-written","implicit":false,"sink":"fixture.go:50:2","source":"fixture.go:42:7"}

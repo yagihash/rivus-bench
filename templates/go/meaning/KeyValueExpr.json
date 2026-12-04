@@ -1,0 +1,25 @@
+[
+  {
+    "row": "KeyValueExpr#field", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["type flowPt struct{ x, y int }"],
+    "body": ["s := flowPt{y: {A}, x: {B}}", "r := s.y", "sink(r)"],
+    "flows": [
+      {"id": "field-key", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "KeyValueExpr#index", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["s := []int{2: {A}, 0: {B}}", "r := s[2]", "sink(r)"],
+    "flows": [
+      {"id": "index-key", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "KeyValueExpr#map", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["i := {B} & 1", "m := map[int]int{0: 11, 1: {A}}", "u := {U}", "_ = u", "r := m[1]", "if rt.D() {", "\tr = m[i]", "}", "sink(r)"],
+    "flows": [
+      {"id": "map-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "map-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+{"fixture":"rangestmt--func-iterator","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:52:7"}
+{"fixture":"rangestmt--func-iterator","flow":true,"func":"flow_iterator_yield","id":"iterator-yield","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:40:7"}

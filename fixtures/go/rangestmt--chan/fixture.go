@@ -23,3 +23,38 @@ func fixture() {rt.P("fixture.go:5:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_chan_recv() {rt.P("fixture.go:29:6 flow_chan_recv")
+	ch := make(chan int, 1)
+	a := source()
+	u := 20
+	_ = u
+	ch <- a
+	close(ch)
+	r := 0
+	for v := range ch {
+		r = v
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+	ch := make(chan int, 1)
+	a := 10
+	u := source()
+	_ = u
+	ch <- a
+	close(ch)
+	r := 0
+	for v := range ch {
+		r = v
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_chan_recv": flow_chan_recv,
+	"ctrl_1": ctrl_1,
+}
