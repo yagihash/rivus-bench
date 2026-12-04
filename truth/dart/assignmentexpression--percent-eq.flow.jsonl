@@ -1,0 +1,3 @@
+{"fixture":"assignmentexpression--percent-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:40:13"}
+{"fixture":"assignmentexpression--percent-eq","flow":true,"func":"flow_old_left","id":"old-left","implicit":false,"sink":"fixture.dart:26:3","source":"fixture.dart:23:11"}
+{"fixture":"assignmentexpression--percent-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.dart:35:3","source":"fixture.dart:33:8"}

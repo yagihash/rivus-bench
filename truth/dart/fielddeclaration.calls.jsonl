@@ -1,2 +1,3 @@
 {"callee":"fixture.dart:3:5 init","fixture":"fielddeclaration","implicit":false,"site":"fixture.dart:11:11"}
 {"callee":"fixture.dart:3:5 init","fixture":"fielddeclaration","implicit":true,"kind":"lazy-init","site":"fixture.dart:22:17","stmt":"fixture.dart:14:3"}
+{"callee":"fixture.dart:3:5 init","fixture":"fielddeclaration","implicit":true,"kind":"lazy-init","site":"fixture.dart:25:18","stmt":"fixture.dart:13:3"}
