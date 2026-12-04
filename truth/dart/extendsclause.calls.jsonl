@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:11:7 Base.m","fixture":"extendsclause","implicit":false,"site":"fixture.dart:48:5"}
+{"callee":"fixture.dart:27:3 Sub","fixture":"extendsclause","implicit":false,"site":"fixture.dart:46:9"}
+{"callee":"fixture.dart:33:7 Sub.m","fixture":"extendsclause","implicit":false,"site":"fixture.dart:48:5"}
+{"callee":"fixture.dart:6:3 Base","fixture":"extendsclause","implicit":false,"site":"fixture.dart:44:12"}
+{"callee":"fixture.dart:6:3 Base","fixture":"extendsclause","implicit":true,"kind":"super-ctor","site":"fixture.dart:46:9"}
