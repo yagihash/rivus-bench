@@ -392,3 +392,29 @@ func TestRangeBodyEnds(t *testing.T) {
 		t.Errorf("want the ambiguity error, got %v", err)
 	}
 }
+
+func goroutineBody(done chan struct{}) {
+	defer rt.P(callee("goroutineBody"))()
+	close(done)
+}
+
+func TestGoroutineSite(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		done := make(chan struct{})
+		ln = here() + 1
+		rt.G(ln)
+		go goroutineBody(done)
+		<-done
+	})
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("goroutineBody")}}
+	if !reflect.DeepEqual(r.Calls, want) || len(r.Acts) != 1 || r.Acts[0].End != "return" {
+		t.Fatalf("%+v %+v", r.Calls, r.Acts)
+	}
+}
+
+func TestGoroutineMarkerUnused(t *testing.T) {
+	if _, err := rt.RunSeq(nil, func() { rt.G(here()) }); err == nil {
+		t.Error("want an error: the go statement started no goroutine")
+	}
+}

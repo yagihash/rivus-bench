@@ -25,6 +25,9 @@ type Row struct {
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
 	FreshProcess  bool     `json:"fresh_process"`
+	// Order is "forced" for a template that has goroutines and fixes their order with
+	// synchronization it owns (DESIGN.md §2.1); the truth records it.
+	Order string `json:"order,omitempty"`
 	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
 	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
 	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).
@@ -131,6 +134,9 @@ func Validate(rows []Row, kinds []string) []string {
 		}
 		if !oneOf(r.State, "template", "todo", "n/a") {
 			bad("unknown state %q", r.State)
+		}
+		if r.Order != "" && (r.Order != "forced" || r.State != "template") {
+			bad("order is %q only on a template row", "forced")
 		}
 		if r.Source == "grammar" && (r.Pointer() || r.Grep != "") {
 			bad("fixtures and grep are for trap rows")

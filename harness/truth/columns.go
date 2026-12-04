@@ -37,6 +37,7 @@ type Resolved struct {
 var constructs = map[string]func(ast.Node) bool{
 	"tostring":   func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
 	"range-func": func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+	"go":         func(n ast.Node) bool { _, ok := n.(*ast.GoStmt); return ok },    // the go statement that starts the goroutine
 	// the runtime runs deferred calls where the function exits: a return statement, the
 	// closing brace of a function declaration, or the panic call that starts unwinding
 	"defer": func(n ast.Node) bool {
@@ -103,6 +104,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	}
 	byLine := map[int][]ast.Node{}
 	deferred := map[*ast.CallExpr]bool{}
+	started := map[*ast.CallExpr]bool{}
 	defers := map[int][]*ast.DeferStmt{}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
@@ -113,8 +115,10 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				defers[l] = append(defers[l], x)
 			}
 			return true
+		case *ast.GoStmt:
+			started[x.Call] = true // runs in the new goroutine: the line holds no such call
 		case *ast.CallExpr:
-			if isRT(x) || deferred[x] {
+			if isRT(x) || deferred[x] || started[x] {
 				return true
 			}
 		case *ast.RangeStmt, *ast.ReturnStmt:

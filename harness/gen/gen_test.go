@@ -195,3 +195,17 @@ func TestInsertProbesMarksDefer(t *testing.T) {
 		t.Errorf("the marker must not count as a call on the line: %v", errs)
 	}
 }
+
+func TestInsertProbesMarksGo(t *testing.T) {
+	src := head + "func g() {\n}\n\nfunc fixture() {\n\tgo g()\n\tgo func() {\n\t}()\n}\n"
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "rt.G("); n != 2 || !strings.Contains(string(out), "\trt.G(") || !strings.Contains(string(out), "; go g()") {
+		t.Errorf("want a marker in front of each go statement:\n%s", out)
+	}
+	if errs := Check(out); len(errs) != 0 {
+		t.Errorf("the marker must not count as a call on the line: %v", errs)
+	}
+}
