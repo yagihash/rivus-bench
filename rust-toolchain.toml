@@ -1,0 +1,7 @@
+# The installed toolchain is `stable` (rustc 1.100.0 when this was written). An exact
+# `channel = "1.100.0"` would make rustup install a second toolchain, which the sandbox
+# cannot do; a later task pins the exact version where it can be installed.
+[toolchain]
+channel = "stable"
+components = ["rust-docs"]
+profile = "minimal"
