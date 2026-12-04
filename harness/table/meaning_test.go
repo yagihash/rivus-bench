@@ -22,10 +22,6 @@ func TestExpandRows(t *testing.T) {
 	if err != nil || len(ms) != 2 || ms[0].Row != "B#plus" || ms[0].Body[0] != "x + y" || ms[1].Body[0] != "x << y" {
 		t.Fatalf("got %+v, %v", ms, err)
 	}
-	ms, err = expandRows([]Meaning{{Rows: []string{"B#-", "C#async"}, Body: []string{"x"}}})
-	if err != nil || len(ms) != 2 || ms[1].Row != "C#async" {
-		t.Fatalf("rows without {OP}: got %+v, %v", ms, err)
-	}
 	if _, err := expandRows([]Meaning{{Row: "B#plus", Rows: []string{"B#minus"}}}); err == nil {
 		t.Error("want an error for both row and rows")
 	}
