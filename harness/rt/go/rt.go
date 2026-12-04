@@ -32,6 +32,9 @@ const (
 	// It is its own end, not `return` (the function did not reach its return) and not
 	// `panic` (recover() gives nil), so the truth says what happened (§2.4).
 	EndGoexit = "goexit"
+	// EndBlocked is the end of a call in a goroutine that blocks for ever in `select {}`: it
+	// never returns, panics or exits, and the run goes on without it (DESIGN.md §2.4).
+	EndBlocked = "blocked"
 )
 
 var (
@@ -133,7 +136,7 @@ type Run struct {
 type Act struct {
 	Callee string
 	Entry  int    // len(Marks) when it started: the marks of its function from here on are its own
-	End    string // how this call ended: return or panic (not how the run ended)
+	End    string // how this call ended: return, panic, goexit or blocked (not how the run ended)
 	Nested bool   // another activation of the same function was still open when it started
 
 	goroutine bool // started by a go statement
@@ -150,7 +153,7 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	}
 	pending, pendingGo, runErr = deferStmt{}, 0, prelude.err
 	acts, open, bodies = append([]Act(nil), prelude.acts...), map[string]int{}, nil
-	live = 0
+	live, actFn = 0, nil
 	end := EndReturn
 	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as
 	// EndGoexit) instead of stopping the driver's goroutine and the process with it.

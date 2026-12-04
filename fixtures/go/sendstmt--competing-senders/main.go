@@ -2,7 +2,7 @@
 //
 // The driver of one fixture. It writes one JSON document and a newline to stdout:
 //
-//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic"|"goexit","lines":[12,14],"marks":[1,2],"acts":[...]}]}
+//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic"|"goexit"|"blocked","lines":[12,14],"marks":[1,2],"acts":[...]}]}
 //
 // "explore" (the default) walks every decision sequence in one process (rt.Explore);
 // the runs come in walk order, the all-false run first. "seq" (-seq 1,0,1, for
@@ -11,7 +11,7 @@
 // rt.P saw, with "file" "" and "line" 0 for the call from the driver itself, and also for
 // `init` and the call of a `func init()` (made by the runtime, with no fixture frame).
 // "acts" are the activations of the probed functions in the order of entry (§2.4):
-// {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic"|"goexit","nested":true if
+// {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic"|"goexit"|"blocked","nested":true if
 // another activation of the callee was open}.
 // "-flows -1,6,-37" runs the value-flow variants instead (docs/DESIGN.md §4) and writes
 // {"flows":{"<variant>":[[[<sink values of one run>...]...] per source value]}}.

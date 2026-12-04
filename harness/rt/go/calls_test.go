@@ -493,3 +493,34 @@ func TestGoroutinesOneAfterAnotherAreNotNested(t *testing.T) {
 		}
 	}
 }
+
+func blockedBody(reached chan struct{}) {
+	defer rt.P(callee("blockedBody"))()
+	close(reached)
+	rt.B()
+	select {}
+}
+
+// A goroutine blocked in `select {}` ends as blocked and the run does not wait for it.
+func TestBlockedGoroutine(t *testing.T) {
+	r := run(t, func() {
+		reached := make(chan struct{})
+		rt.G(here())
+		go blockedBody(reached)
+		<-reached
+	})
+	if len(r.Acts) != 1 || r.Acts[0].End != rt.EndBlocked || r.End != rt.EndReturn {
+		t.Fatalf("%+v end=%s", r.Acts, r.End)
+	}
+}
+
+// A select {} in the run's own goroutine would block the run: it is an error, not a hang.
+func TestBlockedOutsideGoroutine(t *testing.T) {
+	_, err := rt.RunSeq(nil, func() {
+		defer rt.P(callee("TestBlockedOutsideGoroutine.func1"))()
+		rt.B()
+	})
+	if err == nil || !strings.Contains(err.Error(), "blocks the run itself") {
+		t.Errorf("got %v", err)
+	}
+}

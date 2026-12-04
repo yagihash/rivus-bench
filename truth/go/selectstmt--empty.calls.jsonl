@@ -1,0 +1,1 @@
+{"callee":"fixture.go:20:6 hang","fixture":"selectstmt--empty","implicit":true,"kind":"go","order":"forced","site":"fixture.go:11:2"}

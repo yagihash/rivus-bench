@@ -15,7 +15,8 @@ import (
 //
 // It also adds the markers of the runtime: `; defer rt.S(<line>)` after each defer
 // statement (rt.S) and `rt.G(<line>); ` in front of each go statement (rt.G); the
-// line is the statement's line in the committed fixture. Code after a go statement on
+// line is the statement's line in the committed fixture. `rt.B(); ` goes in front of each
+// `select {}` (rt.B). Code after a go statement on
 // its line moves, and Map.Back maps it back.
 func Go(src []byte) ([]byte, *Map, error) {
 	fset := token.NewFileSet()
@@ -29,6 +30,11 @@ func Go(src []byte) ([]byte, *Map, error) {
 		case *ast.DeferStmt:
 			from, to := fset.Position(x.Pos()), fset.Position(x.End())
 			edits = append(edits, Edit{to.Line, to.Column - 1, 0, fmt.Sprintf("; defer rt.S(%d)", from.Line)})
+		case *ast.SelectStmt:
+			if len(x.Body.List) == 0 { // select {}: blocks for ever; rt.B ends the goroutine's activations
+				from := fset.Position(x.Pos())
+				edits = append(edits, Edit{from.Line, from.Column - 1, 0, "rt.B(); "})
+			}
 		case *ast.GoStmt:
 			from := fset.Position(x.Pos())
 			edits = append(edits, Edit{from.Line, from.Column - 1, 0, fmt.Sprintf("rt.G(%d); ", from.Line)})
