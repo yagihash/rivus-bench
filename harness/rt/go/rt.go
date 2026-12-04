@@ -76,6 +76,7 @@ type Run struct {
 	Calls    []Call // deduplicated, in the order first observed
 	End      string
 	Answered []bool // the decision sequence the run really answered
+	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
 	Acts     []Act  // every activation of a probed function, in the order of entry
 }
 
@@ -90,7 +91,7 @@ type Act struct {
 
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
-	marks, lines, seq, cur, count = nil, nil, prefix, 0, 0
+	marks, lines, seq, cur, count, sinks = nil, nil, prefix, 0, 0, nil
 	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
 	acts, open, bodies = nil, map[string]int{}, nil
 	end := EndReturn
@@ -141,7 +142,11 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if as == nil {
 		as = []Act{}
 	}
-	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Acts: as}, nil
+	sk := sinks
+	if sk == nil {
+		sk = []int{}
+	}
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, Acts: as}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.

@@ -12,6 +12,8 @@
 // "acts" are the activations of the probed functions in the order of entry (§2.4):
 // {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic","nested":true if
 // another activation of the callee was open}.
+// "-flows -1,6,-37" runs the value-flow variants instead (docs/DESIGN.md §4) and writes
+// {"flows":{"<variant>":[[[<sink values of one run>...]...] per source value]}}.
 // On an error nothing is written to stdout; the message goes to stderr, exit status 1.
 package main
 
@@ -48,9 +50,28 @@ type jsonRun struct {
 	Marks    []int      `json:"marks"`
 }
 
+// source and sink are the ends of the value-flow variants (rt.Source, rt.Sink).
+func source() int { return rt.Source() }
+func sink(v int)  { rt.Sink(v) }
+
 func main() {
 	seq := flag.String("seq", "", "run one decision sequence, such as 1,0,1")
+	flows := flag.String("flows", "", "run the value-flow variants with these source values, such as -1,6,-37")
 	flag.Parse()
+	if *flows != "" {
+		ss, err := rt.ParseSources(*flows)
+		var o map[string][][][]int
+		if err == nil {
+			o, err = rt.RunFlows(nil, ss)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		b, _ := json.Marshal(map[string]any{"flows": o})
+		fmt.Println(string(b))
+		return
+	}
 	mode, set := "explore", false
 	flag.Visit(func(f *flag.Flag) { set = set || f.Name == "seq" })
 	var runs []rt.Run
