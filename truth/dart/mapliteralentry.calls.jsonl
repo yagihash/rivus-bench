@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:19:5 m2","fixture":"mapliteralentry","implicit":false,"site":"fixture.dart:9:5"}
+{"callee":"fixture.dart:25:5 m3","fixture":"mapliteralentry","implicit":false,"site":"fixture.dart:10:9"}
+{"callee":"fixture.dart:31:5 m4","fixture":"mapliteralentry","implicit":false,"site":"fixture.dart:12:7"}
+{"callee":"fixture.dart:37:5 m5","fixture":"mapliteralentry","implicit":false,"site":"fixture.dart:13:11"}

@@ -1,0 +1,187 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// Each mark of a literal is made by its own helper mN(), so that it has its own line.
+// Elements and fields are evaluated in the order they are written.
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "ListLiteral"}}
+  final l = [
+    m2(),
+    if (d())
+      m3(),
+    m4(),
+  ];
+  t(10 + l.length);
+{{- else if eq .Kind "SetOrMapLiteral"}}
+{{- if eq .Variant "set"}}
+  final s = {
+    m2(),
+    if (d())
+      m3(),
+    m4(),
+  };
+  t(10 + s.length);
+{{- else if eq .Variant "map"}}
+  // Read in insertion order (a LinkedHashMap); the key is evaluated before its value.
+  final m = {
+    m2():
+        m3(),
+    m4():
+        m5(),
+  };
+  for (final k in m.keys) {
+    t(6 + k);
+  }
+{{- end}}
+{{- else if eq .Kind "MapLiteralEntry"}}
+  final m = {
+    m2():
+        m3(),
+    if (d())
+      m4():
+          m5(),
+  };
+  t(10 + m.length);
+{{- else if eq .Kind "ForElement"}}
+{{- if eq .Variant "for-3"}}
+  final l = [for (var n = 0; n < 2 && d(); n++)
+        m2() + n,
+    m3(),
+  ];
+  t(10 + l.length);
+{{- else if eq .Variant "for-in"}}
+  final xs = [1, 2];
+  final l = [for (var x in xs)
+        if (d())
+          m2() + x,
+    m3(),
+  ];
+  t(10 + l.length);
+{{- end}}
+{{- else if eq .Kind "IfElement"}}
+  final l = [
+    m2(),
+    if (d())
+      m3(),
+    if (d())
+      m4()
+    else
+      m5(),
+    m6(),
+  ];
+  t(10 + l.length);
+{{- else if eq .Kind "SpreadElement"}}
+  // `...` needs a list, `...?` takes a null and adds nothing; the operand is evaluated either way.
+  final l = [
+    m2(),
+    ...ls3(),
+    ...?ln4(),
+    m5(),
+  ];
+  t(10 + l.length);
+{{- else if eq .Kind "NullAwareElement"}}
+  // `?e` adds the value only if it is not null; the operand is evaluated either way.
+  final l = [
+    m2(),
+    ?n3(),
+    m4(),
+  ];
+  t(10 + l.length);
+{{- else if eq .Kind "RecordLiteral"}}
+  final r = (
+    m2(),
+    d() ? 1 : 2,
+  );
+  if (r.$2 == 1) {
+    t(3);
+  } else {
+    t(4);
+  }
+{{- else if eq .Kind "RecordLiteralNamedField"}}
+  // The fields are evaluated as written, not by name or by position.
+  final r = (
+    b: m2(),
+    m3(),
+    a: m4(),
+  );
+  t(10 + r.a + r.b);
+{{- else if eq .Kind "TypeArgumentList"}}
+  // The type argument is reified: the list is a List<int> and not a List<String>.
+  final Object o = <int>[m2()];
+  if (o is List<int>) {
+    t(3);
+  } else {
+    t(4);
+  }
+  if (o is List<String>) {
+    t(5);
+  } else {
+    t(6);
+  }
+{{- end}}
+  t(9);
+}
+{{- if eq .Kind "TypeArgumentList"}}
+{{template "m" "2"}}
+{{- else if eq .Kind "ForElement"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{- else if eq .Kind "SpreadElement"}}
+{{template "m" "2"}}
+{{template "m" "5"}}
+{{- else if eq .Kind "NullAwareElement"}}
+{{template "m" "2"}}
+{{template "m" "4"}}
+{{- else if eq .Kind "IfElement"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "4"}}
+{{template "m" "5"}}
+{{template "m" "6"}}
+{{- else if eq .Kind "MapLiteralEntry"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "4"}}
+{{template "m" "5"}}
+{{- else if and (eq .Kind "SetOrMapLiteral") (eq .Variant "map")}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "4"}}
+{{template "m" "5"}}
+{{- else if eq .Kind "RecordLiteral"}}
+{{template "m" "2"}}
+{{- else}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "4"}}
+{{- end}}
+{{- if eq .Kind "SpreadElement"}}
+
+List<int> ls3() {
+  {{probe "ls3"}}
+  t(3);
+  return [30, 31];
+}
+
+List<int>? ln4() {
+  {{probe "ln4"}}
+  t(4);
+  return d() ? null : [40];
+}
+{{- end}}
+{{- if eq .Kind "NullAwareElement"}}
+
+int? n3() {
+  {{probe "n3"}}
+  t(3);
+  return d() ? null : 30;
+}
+{{- end}}

@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:18:5 m2","fixture":"recordliteralnamedfield","implicit":false,"site":"fixture.dart:10:8"}
+{"callee":"fixture.dart:24:5 m3","fixture":"recordliteralnamedfield","implicit":false,"site":"fixture.dart:11:5"}
+{"callee":"fixture.dart:30:5 m4","fixture":"recordliteralnamedfield","implicit":false,"site":"fixture.dart:12:8"}
