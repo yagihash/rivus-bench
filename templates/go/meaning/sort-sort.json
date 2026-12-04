@@ -1,0 +1,10 @@
+[
+  {
+    "row": "sort-sort", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowBy []int", "", "func (s flowBy) Len() int {", "\treturn len(s)", "}", "", "func (s flowBy) Less(i, j int) bool {", "\treturn s[i] < s[j]", "}", "", "func (s flowBy) Swap(i, j int) {", "\ts[i], s[j] = s[j], s[i]", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{100, x}", "b := flowBy(s)", "sort.Sort(b)", "r := s[0]", "sink(r)"],
+    "flows": [
+      {"id": "sort-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  }
+]

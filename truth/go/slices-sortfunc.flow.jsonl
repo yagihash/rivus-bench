@@ -1,0 +1,2 @@
+{"fixture":"slices-sortfunc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:50:2","source":"fixture.go:43:7"}
+{"fixture":"slices-sortfunc","flow":true,"func":"flow_sortfunc_moved","id":"sortfunc-moved","implicit":false,"sink":"fixture.go:38:2","source":"fixture.go:30:7"}

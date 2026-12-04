@@ -1,0 +1,9 @@
+[
+  {
+    "row": "sort-slice", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{100, x}", "sort.Slice(s, func(i, j int) bool {", "\treturn s[i] < s[j]", "})", "r := s[0]", "sink(r)"],
+    "flows": [
+      {"id": "slice-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  }
+]

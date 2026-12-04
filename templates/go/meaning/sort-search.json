@@ -1,0 +1,9 @@
+[
+  {
+    "row": "sort-search", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "k := x & 3", "i := sort.Search(4, func(j int) bool {", "\treturn j >= k", "})", "sink(i)"],
+    "flows": [
+      {"id": "search-predicate", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true}
+    ]
+  }
+]

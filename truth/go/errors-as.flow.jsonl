@@ -1,0 +1,2 @@
+{"fixture":"errors-as","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:87:2","source":"fixture.go:79:7"}
+{"fixture":"errors-as","flow":true,"func":"flow_as_chain","id":"as-chain","implicit":false,"sink":"fixture.go:74:2","source":"fixture.go:65:7"}

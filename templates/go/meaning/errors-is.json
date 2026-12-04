@@ -1,0 +1,10 @@
+[
+  {
+    "row": "errors-is", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowIs struct{ n int }", "", "func (e flowIs) Error() string {", "\treturn \"is\"", "}", "", "func (e flowIs) Is(t error) bool {", "\treturn e.n&1 == 1", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "e := flowIs{n: x}", "target := errors.New(\"target\")", "ok := errors.Is(e, target)", "r := 0", "if ok {", "\tr = 1", "}", "sink(r)"],
+    "flows": [
+      {"id": "is-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true}
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "row": "fmt-error", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowE struct{ n int }", "", "func (t flowE) Error() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowE{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "flows": [
+      {"id": "fmt-error-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+    ]
+  }
+]

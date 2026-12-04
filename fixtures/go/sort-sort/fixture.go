@@ -36,3 +36,46 @@ func fixture() {rt.P("fixture.go:31:6 fixture")
 	sort.Stable(s)
 	rt.T(3)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowBy []int
+
+func (s flowBy) Len() int {rt.P("fixture.go:44:17 flowBy.Len")
+	return len(s)
+}
+
+func (s flowBy) Less(i, j int) bool {rt.P("fixture.go:48:17 flowBy.Less")
+	return s[i] < s[j]
+}
+
+func (s flowBy) Swap(i, j int) {rt.P("fixture.go:52:17 flowBy.Swap")
+	s[i], s[j] = s[j], s[i]
+}
+
+func flow_sort_moved() {rt.P("fixture.go:56:6 flow_sort_moved")
+	x := source()
+	u := 20
+	_ = u
+	s := []int{100, x}
+	b := flowBy(s)
+	sort.Sort(b)
+	r := s[0]
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:67:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	s := []int{100, x}
+	b := flowBy(s)
+	sort.Sort(b)
+	r := s[0]
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_sort_moved": flow_sort_moved,
+	"ctrl_1": ctrl_1,
+}
