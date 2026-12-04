@@ -1,3 +1,3 @@
-{"callee":"fixture.dart:7:4 func-lit","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:7:49"}
+{"callee":"fixture.dart:7:4 func-lit","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:7:54"}
 {"callee":"fixture.dart:8:11 func-lit","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:13:12"}
 {"callee":"fixture.dart:8:11 func-lit","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:15:10"}

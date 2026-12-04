@@ -2,13 +2,16 @@
 //
 // The driver of one fixture. It writes one JSON document and a newline to stdout:
 //
-//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic","lines":[12,14],"marks":[1,2]}]}
+//	{"mode":"explore"|"seq","runs":[{"answered":[false,true],"calls":[...],"end":"return"|"panic","lines":[12,14],"marks":[1,2],"acts":[...]}]}
 //
 // "explore" (the default) walks every decision sequence in one process (rt.Explore);
 // the runs come in walk order, the all-false run first. "seq" (-seq 1,0,1, for
 // fresh_process rows) is one run of that sequence (rt.RunSeq). "lines" are the fixture lines of the rt.T calls, parallel to "marks". "answered" is the
 // sequence the run really answered; "calls" are the (site line, callee) edges the probe
 // rt.P saw, with "file" "" and "line" 0 for the call from the driver itself.
+// "acts" are the activations of the probed functions in the order of entry (§2.4):
+// {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic","nested":true if
+// another activation of the callee was open}.
 // On an error nothing is written to stdout; the message goes to stderr, exit status 1.
 package main
 
@@ -30,12 +33,20 @@ type jsonCall struct {
 	Stmt     int    `json:"stmt,omitempty"`
 }
 
+type jsonAct struct {
+	Callee string `json:"callee"`
+	Entry  int    `json:"entry"`
+	End    string `json:"end"`
+	Nested bool   `json:"nested,omitempty"`
+}
+
 type jsonRun struct {
+	Acts     []jsonAct  `json:"acts"`
 	Answered []bool     `json:"answered"`
 	Calls    []jsonCall `json:"calls"`
-	End      string `json:"end"`
-	Lines    []int  `json:"lines"`
-	Marks    []int  `json:"marks"`
+	End      string     `json:"end"`
+	Lines    []int      `json:"lines"`
+	Marks    []int      `json:"marks"`
 }
 
 func main() {
@@ -69,7 +80,11 @@ func main() {
 		for _, c := range r.Calls {
 			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.ViaEntry, c.Stmt})
 		}
-		out.Runs = append(out.Runs, jsonRun{r.Answered, cs, r.End, r.Lines, r.Marks})
+		as := []jsonAct{}
+		for _, a := range r.Acts {
+			as = append(as, jsonAct{a.Callee, a.Entry, a.End, a.Nested})
+		}
+		out.Runs = append(out.Runs, jsonRun{as, r.Answered, cs, r.End, r.Lines, r.Marks})
 	}
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))

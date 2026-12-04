@@ -20,7 +20,7 @@ func TestFillProbes(t *testing.T) {
 	if len(a) != len(b) {
 		t.Fatal("line count moved")
 	}
-	for _, w := range []string{"p('fixture.dart:2:7 T.m');", "p('fixture.dart:6:17 T.==');"} {
+	for _, w := range []string{"final $a = p('fixture.dart:2:7 T.m'); try {", "final $a = p('fixture.dart:6:17 T.==');"} {
 		if !strings.Contains(string(out), w) {
 			t.Errorf("missing %s in\n%s", w, out)
 		}
@@ -158,7 +158,7 @@ func TestFillProbesExpressionBody(t *testing.T) {
 	if len(errs) != 0 {
 		t.Fatal(errs)
 	}
-	want := "int f(int a) => (p('fixture.dart:1:5 f'), a + 1).$2;\nvar g = (int a) => (p('fixture.dart:2:9 func-lit'), a).$2;\n"
+	want := "int f(int a) => px(p('fixture.dart:1:5 f'), () => a + 1);\nvar g = (int a) => px(p('fixture.dart:2:9 func-lit'), () => a);\n"
 	if string(out) != want {
 		t.Errorf("got  %q\nwant %q", out, want)
 	}

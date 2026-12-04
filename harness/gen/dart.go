@@ -31,8 +31,8 @@ var probeRe = regexp.MustCompile(`^(\s*)@@PROBE (.*)\|(.*)@@$`)
 // eprobe is the template function {{eprobe "name" "token"}} for a function whose body is an
 // expression (`=>`), which has no statement position for a probe. It stands in the
 // expression, as the first element of a record: `=> ({{eprobe "f" "f"}}, x + 1).$2`. The
-// generator replaces it by p('fixture.dart:<line>:<col> name'), where line:col is the first
-// whole-word occurrence of the token before it on the same line.
+// generator replaces the record by px(p('fixture.dart:<line>:<col> name'), () => x + 1),
+// where line:col is the first whole-word occurrence of the token before it on the same line.
 func eprobe(name string, token ...string) string {
 	t := name[strings.LastIndex(name, ".")+1:]
 	if len(token) > 0 {
@@ -42,6 +42,9 @@ func eprobe(name string, token ...string) string {
 }
 
 var eprobeRe = regexp.MustCompile(`@@EPROBE ([^|@]*)\|([^@]*)@@`)
+
+// eprobeRecRe is the whole record of an expression probe: `(@@EPROBE ...@@, <expr>).$2`.
+var eprobeRecRe = regexp.MustCompile(`\(@@EPROBE ([^|@]*)\|([^@]*)@@, (.*)\)\.\$2`)
 
 func isIdent(b byte) bool {
 	return b == '_' || b == '$' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9'
@@ -112,7 +115,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		}
 		if m == nil && strings.Contains(l, "@@EPROBE") {
 			loc := eprobeRe.FindStringSubmatchIndex(l)
-			if loc == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
+			if loc == nil || eprobeRecRe.FindStringSubmatchIndex(l) == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
 				bad(i, "bad expression probe: %q", tl)
 				continue
 			}
@@ -123,7 +126,8 @@ func FillProbes(src []byte) ([]byte, []string) {
 			} else if strings.ContainsFunc(before, func(r rune) bool { return r > 127 }) {
 				bad(i, "the line of an expression probe must be ASCII (columns are counted in bytes)")
 			} else {
-				lines[i] = before + fmt.Sprintf("p('%s:%d:%d %s')", dartFile, i+1, k+1, name) + l[loc[1]:]
+				rec := eprobeRecRe.FindStringSubmatchIndex(l)
+				lines[i] = l[:rec[0]] + fmt.Sprintf("px(p('%s:%d:%d %s'), () => %s)", dartFile, i+1, k+1, name, l[rec[6]:rec[7]]) + l[rec[1]:]
 			}
 			continue
 		}
@@ -152,10 +156,40 @@ func FillProbes(src []byte) ([]byte, []string) {
 		} else if strings.ContainsFunc(decl, func(r rune) bool { return r > 127 }) {
 			bad(i, "the declaration line must be ASCII (columns are counted in bytes)")
 		} else {
-			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], dartFile, i, k+1, name)
+			end := BodyEnd(lines, i)
+			if end < 0 {
+				bad(i, "the closing brace of %s must start its line", name)
+				continue
+			}
+			lines[i] = fmt.Sprintf("%sfinal $a = p('%s:%d:%d %s'); try {", m[1], dartFile, i, k+1, name)
+			lines[end] = strings.Replace(lines[end], "}", "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }", 1)
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
+}
+
+// BodyEnd (exported for the tests of the truth package) is the index of the line that closes the function body whose probe is on line
+// i (the body opens at the end of the line above): the first line from i on where the
+// braces balance, which must start with that brace. -1 if there is none.
+func BodyEnd(lines []string, i int) int {
+	depth := 1
+	for j := i; j < len(lines); j++ {
+		c := code(lines[j])
+		for k := 0; k < len(c); k++ {
+			switch c[k] {
+			case '{':
+				depth++
+			case '}':
+				if depth--; depth == 0 {
+					if strings.HasPrefix(strings.TrimSpace(lines[j]), "}") {
+						return j
+					}
+					return -1
+				}
+			}
+		}
+	}
+	return -1
 }
 
 func lineAt(lines []string, i int) string {

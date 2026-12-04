@@ -1,3 +1,3 @@
 [
-  {"kind": "WithClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "with decides what super.m() dispatches to (mixin linearization); the template must show a super.m() dispatch through mixins applied in order", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "WithClause", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "with decides what super.m() dispatches to: the last mixin applied runs first (linearization)", "template": "mixin.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]
