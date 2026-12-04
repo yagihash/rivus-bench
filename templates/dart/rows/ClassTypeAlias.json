@@ -1,3 +1,3 @@
 [
-  {"kind": "ClassTypeAlias", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ClassTypeAlias", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a class alias applies mixins like with, and the dispatch follows the same order", "template": "mixin.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]

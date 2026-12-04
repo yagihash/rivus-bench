@@ -50,3 +50,5 @@ void ctrl_1() {
   final r = K(a).sum;
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_const_arg_getter': flow_const_arg_getter, 'ctrl_1': ctrl_1};

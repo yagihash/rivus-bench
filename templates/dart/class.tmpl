@@ -1,0 +1,241 @@
+import '../../../harness/rt/dart/rt.dart';
+{{if eq .Kind "EmptyClassBody"}}
+// A class without a body: it has no members, only the default constructor.
+class E;
+
+class H {
+  int m() {
+    {{probe "H.m" "m"}}
+    t(2);
+    return 1;
+  }
+}
+{{- else if eq .Kind "ClassDeclaration"}}
+class A {
+  int m() {
+    {{probe "A.m" "m"}}
+    t(2);
+    return 1;
+  }
+}
+{{- else if eq .Kind "BlockClassBody"}}
+class A {
+  int a = 0;
+
+  int m() {
+    {{probe "A.m" "m"}}
+    t(2);
+    return a;
+  }
+}
+{{- else if eq .Kind "FieldDeclaration"}}
+int init() {
+  {{probe "init"}}
+  t(2);
+  return 5;
+}
+
+// Instance field initializers run, in order, each time an object is made.
+class A {
+  int a = init();
+  int b = 7;
+  static int s = 3;
+  late int l = init();
+}
+{{- else if eq .Kind "MethodDeclaration"}}
+class Box {
+  int _n = 0;
+{{- if eq .Variant "getter"}}
+
+  int get n {
+    {{probe "Box.n" "n"}}
+    t(2);
+    return _n;
+  }
+
+  int get twice => ({{eprobe "Box.twice" "twice"}}, _n * 2).$2;
+
+  @override
+  String toString() {
+    {{probe "Box.toString" "toString"}}
+    t(3);
+    return 'box';
+  }
+{{- else if eq .Variant "setter"}}
+
+  set n(int v) {
+    {{probe "Box.n" "n"}}
+    t(2);
+    _n = v;
+  }
+
+  int get n {
+    {{probe "Box.n" "n"}}
+    t(3);
+    return _n;
+  }
+{{- else if eq .Variant "operator"}}
+
+  Box operator +(Box o) {
+    {{probe "Box.+" "operator"}}
+    t(2);
+    return Box().._n = _n + o._n;
+  }
+
+  bool operator ==(Object o) => ({{eprobe "Box.==" "operator"}}, o is Box && o._n == _n).$2;
+{{- else}}
+
+  int bump(int by) {
+    {{probe "Box.bump" "bump"}}
+    t(2);
+    return _n += by;
+  }
+
+  int twice() => ({{eprobe "Box.twice" "twice"}}, _n * 2).$2;
+
+  static int make() {
+    {{probe "Box.make" "make"}}
+    t(3);
+    return 1;
+  }
+{{- end}}
+}
+{{- else}}
+class Base {
+  int v = 1;
+
+  Base() {
+    {{probe "Base" "Base"}}
+    t(2);
+  }
+
+  int m() {
+    {{probe "Base.m" "m"}}
+    t(3);
+    return v;
+  }
+
+  int get g {
+    {{probe "Base.g" "g"}}
+    t(4);
+    return v;
+  }
+}
+
+class Sub extends Base {
+  int w = 2;
+
+  Sub() {
+    {{probe "Sub" "Sub"}}
+    t(5);
+  }
+
+  @override
+  int m() {
+    {{probe "Sub.m" "m"}}
+    t(6);
+{{- if eq .Kind "ThisExpression"}}
+    this.w = 3;
+    return this.other() + w;
+{{- else if eq .Kind "SuperExpression"}}
+    return super.m() + super.g;
+{{- else}}
+    return v;
+{{- end}}
+  }
+{{- if eq .Kind "ThisExpression"}}
+
+  int other() {
+    {{probe "Sub.other" "other"}}
+    t(7);
+    return this.w;
+  }
+
+  Sub self() {
+    {{probe "Sub.self" "self"}}
+    t(8);
+    return this;
+  }
+{{- end}}
+}
+{{- end}}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "EmptyClassBody"}}
+  final e = E();
+  if (d()) {
+    t(4);
+  }
+  final h = H();
+  if (d()) {
+    h.m();
+  }
+{{- else if eq .Kind "ClassDeclaration"}}
+  final a = A();
+  if (d()) {
+    a.m();
+  }
+  a.m();
+{{- else if eq .Kind "BlockClassBody"}}
+  final a = A();
+  a.a = 4;
+  if (d()) {
+    a.m();
+  }
+{{- else if eq .Kind "FieldDeclaration"}}
+  final a = A();
+  if (d()) {
+    final x = a.l;
+  }
+  final b = A();
+  t(10 + a.b + A.s);
+{{- else if eq .Kind "MethodDeclaration"}}
+  final b = Box();
+{{- if eq .Variant "getter"}}
+  final x = b.n;
+  if (d()) {
+    final y = b.twice;
+  }
+  final s = 'is $b';
+{{- else if eq .Variant "setter"}}
+  b.n = 4;
+  if (d()) {
+    b.n = 5;
+  }
+  final x = b.n;
+{{- else if eq .Variant "operator"}}
+  final c = b + Box();
+  if (d()) {
+    final e = b == c;
+  }
+{{- else}}
+  final x = b.bump(1);
+  if (d()) {
+    b.twice();
+  }
+  final y = Box.make();
+{{- end}}
+{{- else if eq .Kind "ExtendsClause"}}
+  // Virtual dispatch: the static type is Base, the object decides.
+  Base b = Base();
+  if (d()) {
+    b = Sub();
+  }
+  b.m();
+{{- else if eq .Kind "ThisExpression"}}
+  final s = Sub();
+  if (d()) {
+    s.m();
+  }
+  final r = s.self();
+  r.other();
+{{- else}}
+  final s = Sub();
+  if (d()) {
+    s.m();
+  }
+{{- end}}
+  t(9);
+}

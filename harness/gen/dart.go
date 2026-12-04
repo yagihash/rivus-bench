@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"bytes"
 	_ "embed"
 	"fmt"
 	"regexp"
@@ -337,8 +338,19 @@ func buildDart(src []byte, variants []string) (map[string][]byte, []string) {
 	if len(variants) > 0 {
 		full += "\n" + FlowMarker + "\n\n" + strings.Join(variants, "\n")
 	}
+	driver := driverDart
+	if len(variants) > 0 {
+		// the driver reaches the variants through this map (§4: the table is checked by running)
+		var names []string
+		for _, v := range variants {
+			n := v[len("void "):strings.Index(v, "(")]
+			names = append(names, "'"+n+"': "+n)
+		}
+		full += "\nfinal Map<String, void Function()> flowVariants = {" + strings.Join(names, ", ") + "};\n"
+		driver = bytes.Replace(driver, []byte("runDriver(args, fixture)"), []byte("runDriver(args, fixture, flows: flowVariants)"), 1)
+	}
 	probed, perrs := FillProbes([]byte(full))
-	return map[string][]byte{dartFile: probed, "main.dart": driverDart}, append(problems, perrs...)
+	return map[string][]byte{dartFile: probed, "main.dart": driver}, append(problems, perrs...)
 }
 
 // CountDart returns the static number of d() sites and t() marks of a Dart fixture.

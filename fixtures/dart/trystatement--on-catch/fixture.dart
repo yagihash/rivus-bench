@@ -85,3 +85,5 @@ void ctrl_1() {
   }
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_thrown_param': flow_thrown_param, 'flow_thrown_skip': flow_thrown_skip, 'flow_thrown_cond': flow_thrown_cond, 'ctrl_1': ctrl_1};

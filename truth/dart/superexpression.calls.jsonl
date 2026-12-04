@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:11:7 Base.m","fixture":"superexpression","implicit":false,"site":"fixture.dart:36:18"}
+{"callee":"fixture.dart:17:11 Base.g","fixture":"superexpression","implicit":true,"kind":"getter","site":"fixture.dart:36:30"}
+{"callee":"fixture.dart:27:3 Sub","fixture":"superexpression","implicit":false,"site":"fixture.dart:43:13"}
+{"callee":"fixture.dart:33:7 Sub.m","fixture":"superexpression","implicit":false,"site":"fixture.dart:45:7"}
+{"callee":"fixture.dart:6:3 Base","fixture":"superexpression","implicit":true,"kind":"super-ctor","site":"fixture.dart:43:13"}

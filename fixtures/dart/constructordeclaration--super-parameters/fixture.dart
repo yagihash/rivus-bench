@@ -50,3 +50,5 @@ void ctrl_1() {
   final r = Derived(a, 1).a;
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_super_arg_field': flow_super_arg_field, 'ctrl_1': ctrl_1};
