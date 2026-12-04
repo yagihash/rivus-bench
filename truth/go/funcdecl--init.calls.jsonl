@@ -1,0 +1,2 @@
+{"callee":"fixture.go:11:6 init","fixture":"funcdecl--init","implicit":true,"kind":"init-func","site":"fixture.go:11:6"}
+{"callee":"fixture.go:7:6 init","fixture":"funcdecl--init","implicit":true,"kind":"init-func","site":"fixture.go:7:6"}

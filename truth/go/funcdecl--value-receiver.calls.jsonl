@@ -1,0 +1,2 @@
+{"callee":"fixture.go:10:18 counter.bump","fixture":"funcdecl--value-receiver","implicit":false,"site":"fixture.go:18:12"}
+{"callee":"fixture.go:10:18 counter.bump","fixture":"funcdecl--value-receiver","implicit":false,"site":"fixture.go:24:12"}

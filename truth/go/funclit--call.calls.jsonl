@@ -1,0 +1,2 @@
+{"callee":"fixture.go:8:7 func-lit","fixture":"funclit--call","implicit":false,"site":"fixture.go:13:7"}
+{"callee":"fixture.go:8:7 func-lit","fixture":"funclit--call","implicit":false,"site":"fixture.go:15:7"}

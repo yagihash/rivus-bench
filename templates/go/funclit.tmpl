@@ -1,0 +1,74 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "call"}}
+
+// A function literal is a value: it runs when it is called, not where it is written.
+func fixture() {
+	rt.T(1)
+	f := func(n int) int {
+		rt.T(10 + n)
+		return n * 2
+	}
+	rt.T(2)
+	a := f(1)
+	if rt.D() {
+		a = f(a)
+	}
+	rt.T(20 + a)
+}
+{{- else if eq .Variant "immediate"}}
+
+// A function literal called where it is written.
+func fixture() {
+	rt.T(1)
+	func() {
+		rt.T(2)
+	}()
+	if rt.D() {
+		func() {
+			rt.T(3)
+		}()
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "closure"}}
+
+// A closure captures the variable, not its value: the call sees the change made after the literal.
+func fixture() {
+	rt.T(1)
+	x := 1
+	show := func() {
+		rt.T(10 + x)
+	}
+	x = 2
+	if rt.D() {
+		x = 3
+	}
+	show()
+	rt.T(9)
+}
+{{- else if eq .Variant "returned"}}
+
+// Each call of counter() makes its own n, and the returned literal keeps it alive.
+func fixture() {
+	rt.T(1)
+	a := counter()
+	b := counter()
+	a()
+	if rt.D() {
+		a()
+	}
+	rt.T(10 + b())
+	rt.T(10 + a())
+}
+
+func counter() func() int {
+	n := 0
+	return func() int {
+		n++
+		return n
+	}
+}
+{{- end}}

@@ -1,0 +1,4 @@
+{"fixture":"funcdecl--init","func":"fixture.go:15:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,3]},{"d":[[true]],"end":"return","marks":[1,2,3,4]}],"scope":"run"}
+{"fixture":"funcdecl--init","func":"fixture.go:11:6 init","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"funcdecl--init","func":"fixture.go:15:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[3]},{"d":[[true]],"end":"return","marks":[3,4]}],"scope":"func"}
+{"fixture":"funcdecl--init","func":"fixture.go:7:6 init","runs":[{"d":[[false],[true]],"end":"return","marks":[1]}],"scope":"func"}

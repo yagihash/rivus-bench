@@ -1,0 +1,2 @@
+{"callee":"fixture.go:9:19 counter.bump","fixture":"funcdecl--pointer-receiver","implicit":false,"site":"fixture.go:20:2"}
+{"callee":"fixture.go:9:19 counter.bump","fixture":"funcdecl--pointer-receiver","implicit":false,"site":"fixture.go:26:2"}

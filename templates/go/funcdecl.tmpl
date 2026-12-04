@@ -1,0 +1,92 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "plain"}}
+
+// A function with a variadic parameter and named results: a bare return gives the results as they are.
+func fixture() {
+	rt.T(1)
+	n := sum(1, 2)
+	rt.T(10 + n)
+	if rt.D() {
+		n = sum()
+		rt.T(10 + n)
+	}
+}
+
+func sum(xs ...int) (total int) {
+	for _, x := range xs {
+		total += x
+	}
+	rt.T(2)
+	return
+}
+{{- else if eq .Variant "init"}}
+
+// The runtime calls every func init() once, in the order of the source, before main: their
+// marks come before the fixture's, and nothing in the source calls them.
+func init() {
+	rt.T(1)
+}
+
+func init() {
+	rt.T(2)
+}
+
+func fixture() {
+	rt.T(3)
+	if rt.D() {
+		rt.T(4)
+	}
+}
+{{- else if eq .Variant "value-receiver"}}
+
+// A method with a value receiver works on a copy, so the caller's value stays. Called
+// through a pointer it copies *p first, and a nil pointer panics in the caller, before
+// the method is entered.
+type counter struct{ n int }
+
+func (c counter) bump() int {
+	c.n++
+	return c.n
+}
+
+func fixture() {
+	rt.T(1)
+	c := counter{}
+	rt.T(10 + c.bump())
+	rt.T(10 + c.n)
+	var p *counter
+	if rt.D() {
+		p = &c
+	}
+	rt.T(10 + p.bump())
+}
+{{- else if eq .Variant "pointer-receiver"}}
+
+// A method with a pointer receiver changes the value it is called on; c.bump() takes &c
+// itself, and a nil receiver reaches the method, which can handle it.
+type counter struct{ n int }
+
+func (c *counter) bump() {
+	if c == nil {
+		rt.T(2)
+		return
+	}
+	c.n++
+}
+
+func fixture() {
+	rt.T(1)
+	c := counter{}
+	c.bump()
+	rt.T(10 + c.n)
+	var p *counter
+	if rt.D() {
+		p = &c
+	}
+	p.bump()
+	rt.T(9)
+}
+{{- end}}

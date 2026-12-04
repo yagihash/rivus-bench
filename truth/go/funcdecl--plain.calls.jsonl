@@ -1,0 +1,2 @@
+{"callee":"fixture.go:16:6 sum","fixture":"funcdecl--plain","implicit":false,"site":"fixture.go:11:7"}
+{"callee":"fixture.go:16:6 sum","fixture":"funcdecl--plain","implicit":false,"site":"fixture.go:8:7"}
