@@ -12,6 +12,11 @@ import (
 // ends (§2.4). A range-over-func body keeps its `rt.PB("<id>")`: a defer in a loop body
 // belongs to the enclosing function. The text goes on the probe's own line, after the
 // body's opening brace, so no column of other code moves.
+//
+// It also adds the markers of the runtime: `; defer rt.S(<line>)` after each defer
+// statement (rt.S) and `rt.G(<line>); ` in front of each go statement (rt.G); the
+// line is the statement's line in the committed fixture. Code after a go statement on
+// its line moves, and Map.Back maps it back.
 func Go(src []byte) ([]byte, *Map, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "fixture.go", src, 0)
@@ -20,6 +25,14 @@ func Go(src []byte) ([]byte, *Map, error) {
 	}
 	var edits []Edit
 	ast.Inspect(f, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.DeferStmt:
+			from, to := fset.Position(x.Pos()), fset.Position(x.End())
+			edits = append(edits, Edit{to.Line, to.Column - 1, 0, fmt.Sprintf("; defer rt.S(%d)", from.Line)})
+		case *ast.GoStmt:
+			from := fset.Position(x.Pos())
+			edits = append(edits, Edit{from.Line, from.Column - 1, 0, fmt.Sprintf("rt.G(%d); ", from.Line)})
+		}
 		b, ok := n.(*ast.BlockStmt)
 		if !ok || len(b.List) == 0 {
 			return true

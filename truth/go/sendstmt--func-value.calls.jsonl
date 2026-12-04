@@ -1,3 +1,3 @@
-{"callee":"fixture.go:21:6 run","fixture":"sendstmt--func-value","implicit":true,"kind":"go","order":"forced","site":"fixture.go:11:12"}
+{"callee":"fixture.go:21:6 run","fixture":"sendstmt--func-value","implicit":true,"kind":"go","order":"forced","site":"fixture.go:11:2"}
 {"callee":"fixture.go:27:6 first","fixture":"sendstmt--func-value","implicit":false,"order":"forced","site":"fixture.go:23:2"}
 {"callee":"fixture.go:31:6 second","fixture":"sendstmt--func-value","implicit":false,"order":"forced","site":"fixture.go:23:2"}

@@ -8,7 +8,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	for i := 0; i < 3; i++ {
 		rt.T(2)
-		defer note(i); defer rt.S(11)
+		defer note(i)
 		if rt.D() {
 			break
 		}
@@ -28,7 +28,7 @@ func flowStore(p *int, v int) {rt.P("fixture.go:25:6 flowStore")
 
     func flowLoop(p *int, xs [2]int) {rt.P("fixture.go:29:10 flowLoop")
     	for i := 0; i < 2; i++ {
-    		defer flowStore(p, xs[i]); defer rt.S(31)
+    		defer flowStore(p, xs[i])
     	}
     }
 

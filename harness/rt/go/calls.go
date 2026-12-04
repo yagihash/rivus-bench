@@ -343,7 +343,7 @@ var (
 // goroutineTimeout is how long WaitGoroutines waits for the goroutines to exit.
 var goroutineTimeout = 10 * time.Second
 
-// G marks a go statement. The generator writes "rt.G(<line>); " in front of each `go`
+// G marks a go statement. take-truth writes "rt.G(<line>); " (harness/wrap, on its copy) in front of each `go`
 // statement. The goroutine's first probe finds no fixture frame on its stack (a goroutine
 // has no caller), so it takes the line as its site. A template keeps the order forced: the
 // spawner blocks on the goroutine right after the statement, so the one marker is pending
@@ -399,7 +399,7 @@ func errNoGoroutine(line int) error {
 
 var errDeepStack = errors.New("rt: call stack deeper than the 256-entry probe buffer")
 
-// S marks a defer statement. The generator writes "defer rt.S(<line>)" right after
+// S marks a defer statement. take-truth writes "defer rt.S(<line>)" (harness/wrap, on its copy) right after
 // each "defer f(...)" of a fixture, so it runs just before f when the function
 // exits (deferred calls run last in, first out, also while a panic unwinds). The
 // next probe called by the same frame is then that deferred call and takes the

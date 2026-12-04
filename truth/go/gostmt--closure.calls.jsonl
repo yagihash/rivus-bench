@@ -1,1 +1,1 @@
-{"callee":"fixture.go:12:15 func-lit","fixture":"gostmt--closure","implicit":true,"kind":"go","order":"forced","site":"fixture.go:12:12"}
+{"callee":"fixture.go:12:5 func-lit","fixture":"gostmt--closure","implicit":true,"kind":"go","order":"forced","site":"fixture.go:12:2"}

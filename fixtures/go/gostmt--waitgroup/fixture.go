@@ -10,7 +10,7 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 	rt.T(1)
 	var wg sync.WaitGroup
 	wg.Add(1)
-	rt.G(13); go worker(&wg)
+	go worker(&wg)
 	wg.Wait()
 	rt.T(2)
 }

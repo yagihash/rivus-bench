@@ -1,1 +1,1 @@
-{"callee":"fixture.go:13:6 worker","fixture":"gostmt--basic","implicit":true,"kind":"go","order":"forced","site":"fixture.go:8:11"}
+{"callee":"fixture.go:13:6 worker","fixture":"gostmt--basic","implicit":true,"kind":"go","order":"forced","site":"fixture.go:8:2"}

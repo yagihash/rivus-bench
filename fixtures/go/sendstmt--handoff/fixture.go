@@ -12,7 +12,7 @@ func fixture() {rt.P("fixture.go:10:6 fixture")
 	ch := make(chan int)
 	ack := make(chan struct{})
 	done := make(chan struct{})
-	rt.G(15); go receiver(ch, ack, done)
+	go receiver(ch, ack, done)
 	ch <- 1
 	rt.T(2)
 	<-ack
@@ -45,7 +45,7 @@ func flow_handoff_recv() {rt.P("fixture.go:43:6 flow_handoff_recv")
 	a := source()
 	b := 20
 	_ = b
-	rt.G(48); go func() {rt.P("fixture.go:48:15 func-lit")
+	go func() {rt.P("fixture.go:48:5 func-lit")
 		ch <- a
 	}()
 	r := <-ch
@@ -57,7 +57,7 @@ func ctrl_1() {rt.P("fixture.go:55:6 ctrl_1")
 	a := 10
 	b := source()
 	_ = b
-	rt.G(60); go func() {rt.P("fixture.go:60:15 func-lit")
+	go func() {rt.P("fixture.go:60:5 func-lit")
 		ch <- a
 	}()
 	r := <-ch

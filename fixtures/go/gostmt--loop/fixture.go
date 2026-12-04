@@ -9,7 +9,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	done := make(chan int)
 	for i := 0; i < 2 && rt.D(); i++ {
 		rt.T(2)
-		rt.G(12); go note(i, done)
+		go note(i, done)
 		rt.T(10 + <-done)
 	}
 	rt.T(9)

@@ -14,7 +14,7 @@ func result() (n int) {rt.P("fixture.go:12:6 result")
 	defer func() {rt.P("fixture.go:14:8 func-lit")
 		n *= 2
 		rt.T(5)
-	}(); defer rt.S(14)
+	}()
 	n = 1
 	if rt.D() {
 		rt.T(2)
@@ -29,7 +29,7 @@ func result() (n int) {rt.P("fixture.go:12:6 result")
 func flowNamed(a int) (r int) {rt.P("fixture.go:29:6 flowNamed")
 	defer func() {rt.P("fixture.go:30:8 func-lit")
 		r += a
-	}(); defer rt.S(30)
+	}()
 	return 0
 }
 

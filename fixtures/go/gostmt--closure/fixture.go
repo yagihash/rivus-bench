@@ -9,7 +9,7 @@ func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 	x := 1
 	done := make(chan struct{})
-	rt.G(12); go func() {rt.P("fixture.go:12:15 func-lit")
+	go func() {rt.P("fixture.go:12:5 func-lit")
 		rt.T(5)
 		if rt.D() {
 			x = 2
@@ -27,7 +27,7 @@ func flow_go_capture() {rt.P("fixture.go:25:6 flow_go_capture")
 	a := source()
 	u := 20
 	_ = u
-	rt.G(30); go func() {rt.P("fixture.go:30:15 func-lit")
+	go func() {rt.P("fixture.go:30:5 func-lit")
 		ch <- a
 	}()
 	r := <-ch
@@ -39,7 +39,7 @@ func ctrl_1() {rt.P("fixture.go:37:6 ctrl_1")
 	a := 10
 	u := source()
 	_ = u
-	rt.G(42); go func() {rt.P("fixture.go:42:15 func-lit")
+	go func() {rt.P("fixture.go:42:5 func-lit")
 		ch <- a
 	}()
 	r := <-ch

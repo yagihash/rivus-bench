@@ -5,7 +5,7 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 func fixture() {rt.P("fixture.go:5:6 fixture")
 	rt.T(1)
 	done := make(chan struct{})
-	rt.G(8); go worker(done)
+	go worker(done)
 	<-done
 	rt.T(2)
 }
@@ -29,7 +29,7 @@ func flow_go_call() {rt.P("fixture.go:27:6 flow_go_call")
 	a := source()
 	u := 20
 	_ = u
-	rt.G(32); go flowSend(ch, a)
+	go flowSend(ch, a)
 	r := <-ch
 	sink(r)
 }
@@ -39,7 +39,7 @@ func ctrl_1() {rt.P("fixture.go:37:6 ctrl_1")
 	a := 10
 	u := source()
 	_ = u
-	rt.G(42); go flowSend(ch, a)
+	go flowSend(ch, a)
 	r := <-ch
 	sink(r)
 }

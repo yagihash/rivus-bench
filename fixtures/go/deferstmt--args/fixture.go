@@ -7,10 +7,10 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(1)
 	x := 1
-	defer note(x); defer rt.S(10)
+	defer note(x)
 	defer func() {rt.P("fixture.go:11:8 func-lit")
 		rt.T(10 + x)
-	}(); defer rt.S(11)
+	}()
 	x = 2
 	if rt.D() {
 		x = 3
@@ -29,7 +29,7 @@ func flowStore(p *int, v int) {rt.P("fixture.go:27:6 flowStore")
 }
 
     func flowArgs(p *int, x, y int) {rt.P("fixture.go:31:10 flowArgs")
-    	defer flowStore(p, x); defer rt.S(32)
+    	defer flowStore(p, x)
     	x = y
     }
 
