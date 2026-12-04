@@ -37,6 +37,28 @@ func TestFillProbesInitializerList(t *testing.T) {
 	}
 }
 
+// The initializer list may start on the line after the header's last parameter: `:` ends the header.
+func TestFillProbesInitializerListColonOwnLine(t *testing.T) {
+	src := "class D extends B {\n  D.other(int v) :\n      super.other(v) {\n" + probe("D.other", "other") + "\n    t(1);\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 || !strings.Contains(string(out), "p('fixture.dart:2:5 D.other')") {
+		t.Errorf("%v\n%s", errs, out)
+	}
+}
+
+// A case label's or a map key's colon above the declaration is not the initializer colon.
+func TestFillProbesColonAboveDeclaration(t *testing.T) {
+	for name, c := range map[string]struct{ src, want string }{
+		"map entry":  {"final m = {\n  'a': () {\n" + probe("m.a", "()") + "\n  },\n};\n", "p('fixture.dart:2:8 m.a')"},
+		"case label": {"void f(int x) {\n" + probe("f", "f") + "\n  switch (x) {\n    case 1:\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
+	} {
+		out, errs := FillProbes([]byte(c.src))
+		if len(errs) > 0 || !strings.Contains(string(out), c.want) {
+			t.Errorf("%s: %v\n%s", name, errs, out)
+		}
+	}
+}
+
 func TestFillProbesErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"token missing":    "void f() {\n" + probe("g") + "\n}\n",
