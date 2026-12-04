@@ -53,9 +53,11 @@ var dartConstructs = map[string]dartConstruct{
 	"setter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text)
 	},
-	// an operator method: the operator token at the site
+	// an operator method: the operator token at the site; a constant pattern's == is
+	// reported at the constant (`case const Num(5)`), which is not the token
 	"operator": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, calleeName(e.Callee))
+		n := calleeName(e.Callee)
+		return e.Stmt == 0 && e.Via == "" && (strings.HasPrefix(text, n) || n == "==")
 	},
 	// the implicit super() of a generative constructor: the run reports the site of the
 	// subclass constructor's call, which names another class
