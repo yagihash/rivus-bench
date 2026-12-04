@@ -1,0 +1,106 @@
+// Command rust lists the grammar productions of the Rust Reference that ships with
+// the toolchain (the `rust-docs` rustup component), one `Chapter.Production` per line,
+// sorted and de-duplicated.
+//
+// Usage (from the repository root):
+//
+//	go run ./grammar/rust > grammar/rust/kinds.txt
+//	go run ./grammar/rust -reference <dir>   # a Reference directory instead of the toolchain's
+//
+// Chapter is the path of the chapter's HTML file below the Reference directory
+// without ".html" (for example `expressions/loop-expr`). print.html (all chapters
+// in one page) and grammar.html (the summary, ids `grammar-summary…`) repeat the
+// chapters' productions and are skipped.
+package main
+
+import (
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// productionID matches `id="grammar-Name"`; Name is letters, digits and `_`.
+var productionID = regexp.MustCompile(`\bid="grammar-([A-Za-z0-9_]+)"`)
+
+// skipped are the pages that repeat the chapters' productions.
+var skipped = map[string]bool{"print.html": true, "grammar.html": true}
+
+// referenceDir returns the Reference of the toolchain `rustc` on PATH.
+func referenceDir() (string, error) {
+	out, err := exec.Command("rustc", "--print", "sysroot").Output()
+	if err != nil {
+		return "", fmt.Errorf("rustc --print sysroot: %w", err)
+	}
+	return filepath.Join(strings.TrimSpace(string(out)), "share", "doc", "rust", "html", "reference"), nil
+}
+
+// productions walks the chapter files below dir and returns the sorted,
+// de-duplicated `Chapter.Production` lines. It fails when there are none.
+func productions(dir string) ([]string, error) {
+	if _, err := os.Stat(dir); err != nil {
+		return nil, fmt.Errorf("Reference not found (is the rust-docs component installed?): %w", err)
+	}
+	var out []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		if d.IsDir() || !strings.HasSuffix(rel, ".html") || skipped[rel] {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		chapter := strings.TrimSuffix(rel, ".html")
+		for _, m := range productionID.FindAllSubmatch(b, -1) {
+			out = append(out, chapter+"."+string(m[1]))
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(out)
+	out = slices.Compact(out)
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no grammar productions (id=\"grammar-…\") found in %s: the Reference format changed", dir)
+	}
+	return out, nil
+}
+
+func write(w io.Writer, dir string) error {
+	if dir == "" {
+		var err error
+		if dir, err = referenceDir(); err != nil {
+			return err
+		}
+	}
+	lines, err := productions(dir)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(w, strings.Join(lines, "\n"))
+	return err
+}
+
+func main() {
+	dir := flag.String("reference", "", "Reference directory (default: from `rustc --print sysroot`)")
+	flag.Parse()
+	if err := write(os.Stdout, *dir); err != nil {
+		fmt.Fprintln(os.Stderr, "rust:", err)
+		os.Exit(1)
+	}
+}
