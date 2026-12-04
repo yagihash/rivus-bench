@@ -45,7 +45,13 @@ func SetFixtureFile(name string) { fixtureFile = name }
 // P is the call probe: the generated fixture calls it as the first statement
 // of every function it defines, with the callee id "<file>:<line>:<col> Name".
 //
-// It walks the stack, skipping P and the callee's frame.
+// The fixture writes "defer rt.P(id)()": P runs at once, and the function it returns
+// runs when the callee exits, so the activation gets its own end (§2.4): panic if the
+// callee is unwinding because of a panic, else return. A panic is recovered there and
+// raised again with the same value; the probe's defer is the first one of the callee,
+// so it runs after the callee's own deferred calls, which may recover the panic.
+//
+// P walks the stack, skipping P and the callee's frame.
 //   - The immediate caller is in the fixture file: the site is that frame's line.
 //   - Otherwise it walks up to the first fixture frame, which is the site, and
 //     records Via "std" and ViaEntry, the frame just below the fixture frame
@@ -59,7 +65,7 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //     function panicked: the site is the fixture line that called that function).
 //   - No fixture frame at all (the driver calls the fixture's entry function,
 //     or a goroutine starts): the call is recorded with File "" and Line 0.
-func P(callee string) {
+func P(callee string) func() {
 	var pcs [256]uintptr
 	n := runtime.Callers(2, pcs[:]) // skip runtime.Callers and P: the first frame is the callee
 	if n == len(pcs) {
@@ -109,7 +115,27 @@ func P(callee string) {
 		callSet[c] = true
 		calls = append(calls, c)
 	}
+	i := len(acts)
+	acts = append(acts, Act{Callee: callee, Entry: len(marks), Nested: open[callee] > 0})
+	open[callee]++
+	return func() {
+		end := EndReturn
+		v := recover()
+		if v != nil {
+			end = EndPanic
+		}
+		acts[i].End = end
+		open[callee]--
+		if v != nil {
+			panic(v)
+		}
+	}
 }
+
+var (
+	acts []Act
+	open map[string]int // callee -> activations not ended yet
+)
 
 // deferStmt is the defer statement whose deferred call is about to run.
 type deferStmt struct{ line, depth int }

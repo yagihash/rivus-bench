@@ -3,7 +3,7 @@ import '../../../harness/rt/dart/rt.dart';
 // Each mark of a literal is made by its own helper mN(), so that it has its own line.
 // Elements and fields are evaluated in the order they are written.
 void fixture() {
-  p('fixture.dart:5:6 fixture');
+  final $a = p('fixture.dart:5:6 fixture'); try {
   t(1);
   // The type argument is reified: the list is a List<int> and not a List<String>.
   final Object o = <int>[m2()];
@@ -18,10 +18,10 @@ void fixture() {
     t(6);
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m2() {
-  p('fixture.dart:23:5 m2');
+  final $a = p('fixture.dart:23:5 m2'); try {
   t(2);
   return 2;
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

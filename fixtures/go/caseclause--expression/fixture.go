@@ -3,7 +3,7 @@ package main
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 // pick answers 1, 2, 3 or 4 from three decisions.
-func pick() int {rt.P("fixture.go:6:6 pick")
+func pick() int {defer rt.P("fixture.go:6:6 pick")()
 	if rt.D() {
 		return 1
 	}
@@ -16,7 +16,7 @@ func pick() int {rt.P("fixture.go:6:6 pick")
 	return 4
 }
 
-func fixture() {rt.P("fixture.go:19:6 fixture")
+func fixture() {defer rt.P("fixture.go:19:6 fixture")()
 	rt.T(1)
 	switch v := pick(); v {
 	case 1:

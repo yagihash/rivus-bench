@@ -7,11 +7,11 @@ class Box {
 }
 
 void fixture() {
-  p('fixture.dart:9:6 fixture');
+  final $a = p('fixture.dart:9:6 fixture'); try {
   t(1);
   // The right operand is not evaluated when the left one is not null.
   int? a = d() ? 5 : null;
   a ??= (d() ? 6 : 7);
   t(2);
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

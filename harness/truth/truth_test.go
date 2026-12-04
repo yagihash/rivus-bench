@@ -116,16 +116,16 @@ func TestWalk(t *testing.T) {
 // probedSrc: f calls g twice (a loop would do the same); g holds a function literal.
 const probedSrc = `package main
 
-func f() {rt.P("fixture.go:3:6 f")
+func f() {defer rt.P("fixture.go:3:6 f")()
 	rt.T(1)
 	g()
 	rt.T(2)
 	g()
 }
 
-func g() {rt.P("fixture.go:10:6 g")
+func g() {defer rt.P("fixture.go:10:6 g")()
 	rt.T(10)
-	h := func() {rt.P("fixture.go:12:7 func-lit")
+	h := func() {defer rt.P("fixture.go:12:7 func-lit")()
 		rt.T(11)
 	}
 	h()

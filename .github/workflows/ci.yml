@@ -68,8 +68,9 @@ jobs:
 
       - uses: yagihash/actions/check-actions-security@9523f466327c0906d3401ad46cb5c20ff6d75ab6 # v0.3.0
 
-  # Stage 2: only the Dart lister runs here. It rewrites grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the job fails
-  # when that differs from what is committed, so kinds.txt cannot be edited by hand or left stale after a bump.
+  # Stage 3: the Dart grammar, fixtures and truth. The lister rewrites grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the job
+  # fails when that differs from what is committed, so kinds.txt cannot be edited by hand or left stale after a bump. The same goes for the
+  # fixtures and the truth.
   dart:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -107,8 +108,8 @@ jobs:
           cache: true
 
       # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
-      - name: Test the Dart runtime and generator
-        run: go test ./harness/rt/dart ./harness/gen
+      - name: Test the Dart runtime
+        run: go test ./harness/rt/dart
 
       - name: Check the Dart table
         run: go run ./harness/cmd/harness check-grammar -lang dart
@@ -118,6 +119,12 @@ jobs:
           go run ./harness/cmd/harness generate -lang dart
           git add -N fixtures/dart COVERAGE.md
           git diff --exit-code fixtures/dart COVERAGE.md
+
+      - name: Check the Dart truth
+        run: |
+          go run ./harness/cmd/harness take-truth -lang dart
+          git add -N truth/dart
+          git diff --exit-code truth/dart
 
   # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
   go:
