@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 275 (172 template, 75 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 275 (178 template, 69 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -182,12 +182,12 @@ Grammar rows: 275 (172 template, 75 todo, 28 n/a). Trap rows: 0.
 | ConditionalExpression | - | - | grammar | template | fixtures/dart/conditionalexpression | 4 | 6 | 0 |
 | Configuration | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | ConstantPattern | - | - | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | const | hand | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | factory | hand | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | generative | hand | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | initializer-list | hand | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | redirecting-factory | hand | grammar | todo |  |  |  | 0 |
-| ConstructorDeclaration | super-parameters | hand | grammar | todo |  |  |  | 0 |
+| ConstructorDeclaration | const | hand | grammar | template | fixtures/dart/constructordeclaration--const | 1 | 4 | 1 |
+| ConstructorDeclaration | factory | hand | grammar | template | fixtures/dart/constructordeclaration--factory | 1 | 5 | 0 |
+| ConstructorDeclaration | generative | hand | grammar | template | fixtures/dart/constructordeclaration--generative | 1 | 7 | 0 |
+| ConstructorDeclaration | initializer-list | hand | grammar | template | fixtures/dart/constructordeclaration--initializer-list | 1 | 7 | 0 |
+| ConstructorDeclaration | redirecting-factory | hand | grammar | template | fixtures/dart/constructordeclaration--redirecting-factory | 1 | 4 | 1 |
+| ConstructorDeclaration | super-parameters | hand | grammar | template | fixtures/dart/constructordeclaration--super-parameters | 0 | 5 | 1 |
 | ConstructorFieldInitializer | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorName | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorReference | - | - | grammar | todo |  |  |  | 0 |

@@ -257,6 +257,8 @@ func TestResolveDartRedirectCtor(t *testing.T) {
 	}
 	if _, err := ResolveDart([]byte(src), []string{"redirect-ctor"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.dart:9:3 Dot.n"}}); err == nil {
 		t.Error("a getter was claimed as a redirect")
+	}
+}
 
 // The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
 func TestDartGeneratorConstructs(t *testing.T) {
