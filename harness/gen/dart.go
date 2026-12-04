@@ -156,7 +156,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		} else if strings.ContainsFunc(decl, func(r rune) bool { return r > 127 }) {
 			bad(i, "the declaration line must be ASCII (columns are counted in bytes)")
 		} else {
-			end := bodyEnd(lines, i)
+			end := BodyEnd(lines, i)
 			if end < 0 {
 				bad(i, "the closing brace of %s must start its line", name)
 				continue
@@ -168,10 +168,10 @@ func FillProbes(src []byte) ([]byte, []string) {
 	return []byte(strings.Join(lines, "\n")), errs
 }
 
-// bodyEnd is the index of the line that closes the function body whose probe is on line
+// BodyEnd (exported for the tests of the truth package) is the index of the line that closes the function body whose probe is on line
 // i (the body opens at the end of the line above): the first line from i on where the
 // braces balance, which must start with that brace. -1 if there is none.
-func bodyEnd(lines []string, i int) int {
+func BodyEnd(lines []string, i int) int {
 	depth := 1
 	for j := i; j < len(lines); j++ {
 		c := code(lines[j])
