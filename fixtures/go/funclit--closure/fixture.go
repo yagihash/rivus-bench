@@ -16,3 +16,34 @@ func fixture() {rt.P("fixture.go:6:6 fixture")
 	show()
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_capture_by_reference() {rt.P("fixture.go:22:6 flow_capture_by_reference")
+	x := 10
+	f := func() int {rt.P("fixture.go:24:7 func-lit")
+		return x
+	}
+	x = source()
+	u := 30
+	_ = u
+	r := f()
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
+	x := source()
+	f := func() int {rt.P("fixture.go:36:7 func-lit")
+		return x
+	}
+	x = 20
+	u := 30
+	_ = u
+	r := f()
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_capture_by_reference": flow_capture_by_reference,
+	"ctrl_1": ctrl_1,
+}

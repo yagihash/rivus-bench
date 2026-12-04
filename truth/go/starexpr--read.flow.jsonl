@@ -1,0 +1,3 @@
+{"fixture":"starexpr--read","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:71:2","source":"fixture.go:64:7"}
+{"fixture":"starexpr--read","flow":true,"func":"flow_read_first","id":"read-first","implicit":false,"sink":"fixture.go:45:2","source":"fixture.go:36:7"}
+{"fixture":"starexpr--read","flow":true,"func":"flow_read_second","id":"read-second","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:50:7"}

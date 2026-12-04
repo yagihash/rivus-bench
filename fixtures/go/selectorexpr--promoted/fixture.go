@@ -64,3 +64,83 @@ func fixture() {rt.P("fixture.go:49:6 fixture")
 	rt.T(10 + w.n)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowInner struct{ v int }
+
+func (i *flowInner) put(n int) {rt.P("fixture.go:72:21 flowInner.put")
+	i.v = n
+}
+
+type flowOuter struct {
+	flowInner
+	w int
+}
+
+func flow_promoted_keep() {rt.P("fixture.go:81:6 flow_promoted_keep")
+	o := flowOuter{flowInner: flowInner{v: source()}, w: 20}
+	c := 30
+	dv := 40
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sink(r)
+}
+
+func flow_promoted_pointer() {rt.P("fixture.go:96:6 flow_promoted_pointer")
+	o := flowOuter{flowInner: flowInner{v: 10}, w: 20}
+	c := source()
+	dv := 40
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sink(r)
+}
+
+func flow_promoted_method() {rt.P("fixture.go:111:6 flow_promoted_method")
+	o := flowOuter{flowInner: flowInner{v: 10}, w: 20}
+	c := 30
+	dv := source()
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:126:6 ctrl_1")
+	o := flowOuter{flowInner: flowInner{v: 10}, w: source()}
+	c := 30
+	dv := 40
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_promoted_keep": flow_promoted_keep,
+	"flow_promoted_pointer": flow_promoted_pointer,
+	"flow_promoted_method": flow_promoted_method,
+	"ctrl_1": ctrl_1,
+}

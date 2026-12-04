@@ -1,0 +1,2 @@
+{"fixture":"unaryexpr--bang","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:34:7"}
+{"fixture":"unaryexpr--bang","flow":true,"func":"flow_bang_cond","id":"bang-cond","implicit":true,"sink":"fixture.go:29:2","source":"fixture.go:21:7"}

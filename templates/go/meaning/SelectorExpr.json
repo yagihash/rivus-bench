@@ -1,0 +1,39 @@
+[
+  {
+    "row": "SelectorExpr#field", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["type flowPt struct{ x, y int }"],
+    "body": ["s := flowPt{x: {A}, y: {B}}", "c := {C}", "p := &s", "q := p", "if rt.D() {", "\tq.x = c", "}", "r := p.x", "sink(r)"],
+    "flows": [
+      {"id": "field-keep", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "field-shared-pointer", "from": "C", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "SelectorExpr#method-value", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["type flowAcc struct{ base int }", "", "func (a flowAcc) add(n int) int {", "\treturn a.base + n", "}"],
+    "body": ["acc := flowAcc{base: {A}}", "f := acc.add", "acc.base = {B}", "n := {C}", "r := f(n)", "sink(r)"],
+    "flows": [
+      {"id": "bound-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "bound-arg", "from": "C", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "SelectorExpr#method-expr", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowAcc struct{ base int }", "", "func (a flowAcc) add(n int) int {", "\treturn a.base + n", "}"],
+    "body": ["acc := flowAcc{base: {A}}", "f := flowAcc.add", "n := {B}", "u := {U}", "_ = u", "r := f(acc, n)", "sink(r)"],
+    "flows": [
+      {"id": "expr-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "expr-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "SelectorExpr#promoted", "slots": ["A", "B", "C", "D", "SINK"], "control": "B",
+    "decls": ["type flowInner struct{ v int }", "", "func (i *flowInner) put(n int) {", "\ti.v = n", "}", "", "type flowOuter struct {", "\tflowInner", "\tw int", "}"],
+    "body": ["o := flowOuter{flowInner: flowInner{v: {A}}, w: {B}}", "c := {C}", "dv := {D}", "p := &o", "if rt.D() {", "\tp.v = c", "}", "if rt.D() {", "\to.put(dv)", "}", "r := o.v", "sink(r)"],
+    "flows": [
+      {"id": "promoted-keep", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "promoted-pointer", "from": "C", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "promoted-method", "from": "D", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]
