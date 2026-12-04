@@ -1,0 +1,2 @@
+{"fixture":"yieldstatement--yield","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:66:3","source":"fixture.dart:61:13"}
+{"fixture":"yieldstatement--yield","flow":true,"func":"flow_yield_value","id":"yield-value","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:45:13"}

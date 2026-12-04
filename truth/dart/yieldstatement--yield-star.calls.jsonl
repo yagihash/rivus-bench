@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:16:15 outer","fixture":"yieldstatement--yield-star","implicit":true,"kind":"std-callback","site":"fixture.dart:41:13","via":"std","via_entry":"Iterable.toList"}
+{"callee":"fixture.dart:25:13 ainner","fixture":"yieldstatement--yield-star","implicit":true,"kind":"yield-star","site":"fixture.dart:33:3"}
+{"callee":"fixture.dart:31:13 aouter","fixture":"yieldstatement--yield-star","implicit":true,"kind":"await-std","site":"fixture.dart:43:11","via":"std","via_entry":"Stream.toList"}
+{"callee":"fixture.dart:6:15 inner","fixture":"yieldstatement--yield-star","implicit":true,"kind":"std-callback","site":"fixture.dart:41:13","via":"std","via_entry":"Iterable.toList"}
