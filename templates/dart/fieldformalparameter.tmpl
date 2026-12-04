@@ -1,0 +1,39 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// A field formal parameter sets its field before the initializer list runs, so an entry
+// of the list can read it; the default value is evaluated by the call, before the constructor.
+class Ff {
+  final int a;
+  final int b;
+
+  Ff([this.a = 7])
+      : b = a + m3() {
+    {{probe "Ff"}}
+    t(4);
+  }
+
+  Ff.dflt([this.a = 8])
+      : b = m2() {
+    {{probe "Ff.dflt" "dflt"}}
+    t(5);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var o = Ff(1);
+  if (d()) {
+    o = Ff.dflt();
+  }
+  t(9);
+}
+{{template "m" "2"}}
+{{template "m" "3"}}
