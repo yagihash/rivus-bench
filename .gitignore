@@ -1,1 +1,3 @@
 COVERAGE.md
+/fixtures/rust/*/target/
+/fixtures/rust/*/Cargo.lock

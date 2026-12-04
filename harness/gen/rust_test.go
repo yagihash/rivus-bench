@@ -1,0 +1,77 @@
+package gen
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestFillProbesRust(t *testing.T) {
+	src := "struct T;\nimpl T {\n    fn m(&self, a: i32) -> i32 {\n    " + probe("T::m", "m") + "\n        a\n    }\n}\n\npub fn fixture() {\n    " + probe("fixture") + "\n    let f = |x: i32| {\n        " + probe("closure", "|") + "\n        x\n    };\n}\n"
+	out, errs := FillProbesRust([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if len(strings.Split(string(out), "\n")) != len(strings.Split(src, "\n")) {
+		t.Fatal("line count moved")
+	}
+	for _, w := range []string{`let _a = p("fixture.rs:3:8 T::m");`, `let _a = p("fixture.rs:9:8 fixture");`, `let _a = p("fixture.rs:11:13 closure");`} {
+		if !strings.Contains(string(out), w) {
+			t.Errorf("missing %s in\n%s", w, out)
+		}
+	}
+}
+
+func TestFillProbesRustErrors(t *testing.T) {
+	for name, src := range map[string]string{
+		"a function without a probe":      "fn f() {\n    t(1);\n}\n",
+		"a closure without a probe":       "fn f() {\n    " + probe("f") + "\n    g(|x| {\n        x\n    });\n}\n",
+		"a closure with an expression":    "fn f() {\n    " + probe("f") + "\n    let g = |x| x + 1;\n}\n",
+		"the token is not found":          "fn f() {\n    " + probe("f", "zzz") + "\n}\n",
+		"the probe does not follow a {":   "fn f()\n    " + probe("f") + "\n",
+		"the closing brace shares a line": "fn f() {\n    " + probe("f") + "\n    t(1); }\n",
+		"a string before the token":       "#[doc = \"hello\"] fn g(x: i32) {\n    " + probe("g") + "\n}\n",
+	} {
+		if _, errs := FillProbesRust([]byte(src)); len(errs) == 0 {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}
+
+func TestCheckRust(t *testing.T) {
+	ok := "fn fixture() {\n    t(1);\n    if d() {\n        t(2);\n    }\n    while n < 2 && d() {\n        g();\n    }\n}\n"
+	if errs := CheckRust([]byte(ok)); len(errs) != 0 {
+		t.Errorf("%v", errs)
+	}
+	// d() in a loop counts K times: 4 sites in a loop is 8 > 6
+	many := "fn fixture() {\n    for i in 0..2 {\n        d();\n        d();\n        d();\n        d();\n    }\n}\n"
+	if errs := CheckRust([]byte(many)); len(errs) != 1 || !strings.Contains(errs[0], "d() calls per run") {
+		t.Errorf("%v", errs)
+	}
+	for name, src := range map[string]string{
+		"two calls on a line":    "fn fixture() {\n    f(g());\n}\n",
+		"a block comment":        "fn fixture() {\n    /* x */ t(1);\n}\n",
+		"a raw string":           "fn fixture() {\n    let s = r#\"x\"#;\n}\n",
+		"a loop without a block": "fn fixture() {\n    loop\n    {\n    }\n}\n",
+	} {
+		if errs := CheckRust([]byte(src)); len(errs) == 0 {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+	// strings, chars, lifetimes and comments do not count
+	if errs := CheckRust([]byte("fn fixture<'a>(s: &'a str) {\n    let c = '(';\n    let s = \"f(g()) {\"; // h(i())\n}\n")); len(errs) != 0 {
+		t.Errorf("%v", errs)
+	}
+}
+
+func TestWrappedAndCountRust(t *testing.T) {
+	if errs := WrappedRust([]byte("let _a = p(\"x\").guard();\n")); len(errs) != 1 {
+		t.Errorf("%v", errs)
+	}
+	if errs := WrappedRust([]byte("let _a = p(\"x\");\n// .guard()\n")); len(errs) != 0 {
+		t.Errorf("%v", errs)
+	}
+	d, tt, _ := CountRust([]byte("if d() {\n    t(1);\n    t(2); // t(3)\n}\n"))
+	if d != 1 || tt != 2 {
+		t.Errorf("d %d t %d", d, tt)
+	}
+}
