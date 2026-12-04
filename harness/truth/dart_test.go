@@ -67,7 +67,7 @@ func wrapProbes(src string) string {
 		if m := regexp.MustCompile(`^(\s*)p\('([^']*)'\);$`).FindStringSubmatch(l); m != nil {
 			end := gen.BodyEnd(lines, i)
 			lines[i] = m[1] + "final $a = p('" + m[2] + "'); try {"
-			lines[end] = strings.Replace(lines[end], "}", "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }", 1)
+			lines[end] = strings.Replace(lines[end], "}", gen.ProbeTail, 1)
 		}
 	}
 	return strings.Join(lines, "\n")

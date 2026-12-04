@@ -83,7 +83,7 @@ func TestDriver(t *testing.T) {
 	for _, a := range o.Runs[2].Acts {
 		acts = append(acts, fmt.Sprintf("%s/%d/%s", a.Callee, a.Entry, a.End))
 	}
-	wantActs := []string{"fixture.dart:6:5 add/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:23:11 cmp/2/return", "fixture.dart:51:6 boom/2/throw"}
+	wantActs := []string{"fixture.dart:5:5 add/2/return", "fixture.dart:27:10 func-lit/2/return", "fixture.dart:27:10 func-lit/2/return", "fixture.dart:27:10 func-lit/2/return", "fixture.dart:61:6 boom/2/throw"}
 	if !reflect.DeepEqual(acts, wantActs) {
 		t.Errorf("acts %v, want %v", acts, wantActs)
 	}
@@ -109,7 +109,7 @@ func TestAsyncAndSeq(t *testing.T) {
 	if len(o.Runs) != 4 || !reflect.DeepEqual(o.Runs[0].Marks, []int{9, 1, 3, 4}) {
 		t.Fatalf("async: %+v", o.Runs)
 	}
-	if c := o.Runs[0].Calls[0]; c.Callee != "fixture.dart:11:3 later" || c.Line != 40 {
+	if c := o.Runs[0].Calls[0]; c.Callee != "fixture.dart:10:14 later" || c.Line != 40 {
 		t.Errorf("later: %+v", c)
 	}
 	_, o = run(t, "--seq", "1,1")
