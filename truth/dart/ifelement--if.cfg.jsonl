@@ -1,0 +1,7 @@
+{"fixture":"ifelement--if","func":"fixture.dart:5:6 fixture","runs":[{"d":[[true,true]],"end":"return","marks":[1,2,3,4,6,14,9]},{"d":[[true,false]],"end":"return","marks":[1,2,3,5,6,14,9]},{"d":[[false,true]],"end":"return","marks":[1,2,4,6,13,9]},{"d":[[false,false]],"end":"return","marks":[1,2,5,6,13,9]}],"scope":"run"}
+{"fixture":"ifelement--if","func":"fixture.dart:22:5 m2","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[2]}],"scope":"func"}
+{"fixture":"ifelement--if","func":"fixture.dart:28:5 m3","runs":[{"d":[[true,false],[true,true]],"marks":[3]}],"scope":"func"}
+{"fixture":"ifelement--if","func":"fixture.dart:34:5 m4","runs":[{"d":[[false,true],[true,true]],"marks":[4]}],"scope":"func"}
+{"fixture":"ifelement--if","func":"fixture.dart:40:5 m5","runs":[{"d":[[false,false],[true,false]],"marks":[5]}],"scope":"func"}
+{"fixture":"ifelement--if","func":"fixture.dart:46:5 m6","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[6]}],"scope":"func"}
+{"fixture":"ifelement--if","func":"fixture.dart:5:6 fixture","runs":[{"d":[[false,false],[false,true]],"marks":[1,13,9]},{"d":[[true,false],[true,true]],"marks":[1,14,9]}],"scope":"func"}
