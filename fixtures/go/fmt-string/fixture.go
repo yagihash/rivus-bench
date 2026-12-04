@@ -18,6 +18,8 @@ func fixture() {rt.P("fixture.go:16:6 fixture")
 	t := T{1}
 	a := fmt.Sprint(t)
 	b := fmt.Sprintf("%v", t)
+	c := fmt.Sprintf("%s", t)
 	rt.T(2)
 	_, _ = a, b
+	_ = c
 }
