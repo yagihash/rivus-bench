@@ -37,12 +37,15 @@ func color(c Counts) string {
 	return "red"
 }
 
-// Badges returns the badges by file name (without .json): one per category for the grammar rows, and
-// "<id>-traps" for a category that has trap rows.
+// Badges returns the badges by file name (without .json): "<lang>" for the grammar rows of a language,
+// "<lang>-<category>" for each syntax category of it, and "<lang>-traps" when it has trap rows.
 func Badges(sum Summary) map[string]Badge {
 	out := map[string]Badge{}
 	for _, c := range sum.Categories {
 		out[c.ID] = badge(c.ID, c.Grammar)
+		for _, g := range c.Groups {
+			out[c.ID+"-"+g.ID] = badge(c.ID+" "+g.ID, g.Counts)
+		}
 		if c.Trap.Total > 0 {
 			out[c.ID+"-traps"] = badge(c.ID+" traps", c.Trap)
 		}
@@ -61,11 +64,23 @@ func inline(s string) string {
 }
 
 func cells(line string) []string {
-	parts := strings.Split(strings.Trim(strings.TrimSpace(line), "|"), "|")
-	for i := range parts {
-		parts[i] = strings.TrimSpace(parts[i])
+	line = strings.TrimSpace(line)
+	line = strings.TrimSuffix(strings.TrimPrefix(line, "|"), "|")
+	var parts []string
+	var cur strings.Builder
+	for i := 0; i < len(line); i++ {
+		switch {
+		case line[i] == '\\' && i+1 < len(line) && line[i+1] == '|':
+			cur.WriteByte('|')
+			i++
+		case line[i] == '|':
+			parts = append(parts, strings.TrimSpace(cur.String()))
+			cur.Reset()
+		default:
+			cur.WriteByte(line[i])
+		}
 	}
-	return parts
+	return append(parts, strings.TrimSpace(cur.String()))
 }
 
 // HTML renders COVERAGE.md (headings, paragraphs, code spans and pipe tables only) as one static page.
@@ -74,7 +89,15 @@ func HTML(md []byte) []byte {
 	b.WriteString("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>rivus-bench coverage</title>\n")
 	b.WriteString("<style>body{font:14px/1.5 sans-serif;margin:2em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 6px;text-align:left}code{background:#f4f4f4}</style>\n</head><body>\n")
 	inTable := false
+	var para []string // consecutive non-blank lines of one paragraph
+	flush := func() {
+		if len(para) > 0 {
+			b.WriteString("<p>" + inline(strings.Join(para, " ")) + "</p>\n")
+			para = nil
+		}
+	}
 	closeTable := func() {
+		flush()
 		if inTable {
 			b.WriteString("</tbody></table>\n")
 			inTable = false
@@ -83,6 +106,7 @@ func HTML(md []byte) []byte {
 	for _, line := range strings.Split(string(md), "\n") {
 		switch {
 		case strings.HasPrefix(line, "|"):
+			flush()
 			if strings.HasPrefix(line, "|---") {
 				continue
 			}
@@ -108,8 +132,10 @@ func HTML(md []byte) []byte {
 			closeTable()
 			b.WriteString("<h1>" + inline(line[2:]) + "</h1>\n")
 		case strings.TrimSpace(line) != "":
-			closeTable()
-			b.WriteString("<p>" + inline(line) + "</p>\n")
+			if inTable {
+				closeTable()
+			}
+			para = append(para, strings.TrimSpace(line))
 		default:
 			closeTable()
 		}

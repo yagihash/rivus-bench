@@ -31,6 +31,10 @@ func TestBadges(t *testing.T) {
 	if len(b) != 1 || b["go"].Message != "40/77 template, 37 todo" || b["go"].SchemaVersion != 1 {
 		t.Errorf("badges = %+v", b)
 	}
+	sum.Categories[0].Groups = []Group{{"statements", Counts{Template: 1, Todo: 1, Total: 2}}}
+	if got := Badges(sum)["go-statements"]; got.Label != "go statements" || got.Message != "1/2 template, 1 todo" {
+		t.Errorf("group badge = %+v", got)
+	}
 	sum.Categories[0].Trap = Counts{Template: 1, Todo: 1, Total: 2}
 	if _, ok := Badges(sum)["go-traps"]; !ok {
 		t.Error("no trap badge")
@@ -54,6 +58,15 @@ func TestWriteSite(t *testing.T) {
 	for _, f := range []string{"index.html", "COVERAGE.md", "coverage.json", "badges/go.json"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Error(err)
+		}
+	}
+}
+
+func TestHTMLParagraphsAndPipes(t *testing.T) {
+	got := string(HTML([]byte("one\ntwo `x`\n\nthree\n\n| k | v |\n|---|---|\n| a\\|b | c |\n")))
+	for _, w := range []string{"<p>one two <code>x</code></p>", "<p>three</p>", "<td>a|b</td><td>c</td>"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in %s", w, got)
 		}
 	}
 }

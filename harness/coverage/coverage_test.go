@@ -3,7 +3,10 @@ package coverage
 import (
 	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 func TestGolden(t *testing.T) {
@@ -65,4 +68,20 @@ func mustRender(t *testing.T) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// A kind no rule matches is "other"; only kinds that are none of the categories may be there.
+func TestKindCategoryOther(t *testing.T) {
+	allowed := map[string]bool{"Comment": true, "CommentGroup": true, "Directive": true, "Object": true}
+	for lang := range categoryRules {
+		rows, err := table.LoadDir(filepath.Join("..", "..", "templates", lang, "rows"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rows {
+			if r.Source == "grammar" && KindCategory(lang, r.Kind) == "other" && !allowed[r.Kind] {
+				t.Errorf("%s %s has no category", lang, r.Kind)
+			}
+		}
+	}
 }
