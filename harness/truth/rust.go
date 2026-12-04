@@ -128,7 +128,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
-				r.Stmt, r.StmtCol = e.Line, e.Col+len(rustTryRe.FindString(text))
+				r.Stmt, r.StmtCol = e.Line, e.Col+len(rustTryRe.FindString(text))-1
 			}
 			switch r.Kind {
 			case "for-iter-callback":

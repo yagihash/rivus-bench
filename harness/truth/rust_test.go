@@ -97,7 +97,7 @@ func TestResolveRustTry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r := res[0]; r.Kind != "try-from" || !r.Implicit || r.Stmt != 2 || r.StmtCol != 20 || r.ViaSyntax != "try-operator" {
+	if r := res[0]; r.Kind != "try-from" || !r.Implicit || r.Stmt != 2 || r.StmtCol != 19 || r.ViaSyntax != "try-operator" {
 		t.Errorf("%+v", r)
 	}
 	for _, e := range []Edge{
