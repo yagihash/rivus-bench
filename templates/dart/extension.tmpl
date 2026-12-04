@@ -41,6 +41,12 @@ extension SubExt on Sub {
     t(6);
     return v * 30;
   }
+
+  // Only SubExt has this member: it is reachable through a receiver of static type Sub.
+  int addSub(int by) {
+    {{probe "SubExt.addSub" "addSub"}}
+    return v + by;
+  }
 }
 {{if eq .Kind "ExtensionTypeDeclaration"}}
 // An extension type is its representation at run time; its members are chosen by the static type.
