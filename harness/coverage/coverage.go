@@ -91,12 +91,21 @@ func Section(root, lang, title string) (string, error) {
 				d, t = fmt.Sprint(nd), fmt.Sprint(nt)
 			}
 		}
+		imp := "-"
+		if r.Pointer() {
+			// the kinds the row expects (a pointer row has no count of its own)
+			if ks := r.ExpectedKinds(); len(ks) > 0 {
+				imp = strings.Join(ks, ", ")
+			}
+		} else {
+			imp = fmt.Sprint(len(r.ImplicitCalls))
+		}
 		split := r.Split
 		if r.Variant == "-" {
 			split = "-"
 		}
-		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d |\n",
-			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, len(r.ImplicitCalls))
+		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
+			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp))
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
 	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d todo, %d n/a). Trap rows: %d.\n\n",
