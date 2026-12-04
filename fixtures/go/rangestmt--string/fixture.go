@@ -6,7 +6,7 @@ import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 // the iteration (10+i for the iteration at index i) and asks two decisions: the first
 // can `continue`, the second can `break`, so both iterations and an early exit are
 // explored. 2 decisions x K=2 iterations = 4 rt.D() calls per run (limit 6).
-func fixture() {rt.P("fixture.go:9:6 fixture")
+func fixture() {defer rt.P("fixture.go:9:6 fixture")()
 	rt.T(1)
 	// "éa": é is 2 bytes, so the index i steps 0 then 2 and the marks are 10 and 12.
 	for i := range "éa" {

@@ -7,7 +7,7 @@ class Box {
 }
 
 void fixture() {
-  p('fixture.dart:9:6 fixture');
+  final $a = p('fixture.dart:9:6 fixture'); try {
   t(1);
   final a = d() ? 6 : 3;
   if (a > 3) {
@@ -16,27 +16,27 @@ void fixture() {
     t(3);
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_left() {
-  p('fixture.dart:23:6 flow_left');
+  final $a = p('fixture.dart:23:6 flow_left'); try {
   final u = 30;
   final r = source() > 20;
   sink(r ? 1 : 0);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_right() {
-  p('fixture.dart:30:6 flow_right');
+  final $a = p('fixture.dart:30:6 flow_right'); try {
   final u = 30;
   final r = 10 > source();
   sink(r ? 1 : 0);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  p('fixture.dart:37:6 ctrl_1');
+  final $a = p('fixture.dart:37:6 ctrl_1'); try {
   final u = source();
   final r = 10 > 20;
   sink(r ? 1 : 0);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

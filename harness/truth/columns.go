@@ -70,6 +70,9 @@ func calls(c *ast.CallExpr, callee string) bool {
 }
 
 func isRT(c *ast.CallExpr) bool {
+	if in, ok := c.Fun.(*ast.CallExpr); ok { // rt.P("<id>")(): the exit hook of a probe
+		return isRT(in)
+	}
 	s, ok := c.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return false

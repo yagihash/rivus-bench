@@ -68,12 +68,23 @@ type Run struct {
 	Calls    []Call // deduplicated, in the order first observed
 	End      string
 	Answered []bool // the decision sequence the run really answered
+	Acts     []Act  // every activation of a probed function, in the order of entry
+}
+
+// Act is one activation (one call) of a function of the fixture (§2.4): the probe at the
+// start of its body opens it and the function's own exit closes it.
+type Act struct {
+	Callee string
+	Entry  int    // len(Marks) when it started: the marks of its function from here on are its own
+	End    string // how this call ended: return or panic (not how the run ended)
+	Nested bool   // another activation of the same function was still open when it started
 }
 
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, lines, seq, cur, count = nil, nil, prefix, 0, 0
 	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
+	acts, open = nil, map[string]int{}
 	end := EndReturn
 	func() {
 		defer func() {
@@ -94,6 +105,11 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if pending.line != 0 {
 		return Run{}, errUnusedDefer(pending.line)
 	}
+	for _, a := range acts {
+		if a.End == "" {
+			return Run{}, fmt.Errorf("rt: the activation of %s did not end before the run did", a.Callee)
+		}
+	}
 	answered := make([]bool, count)
 	copy(answered, prefix)
 	m, l := marks, lines
@@ -104,7 +120,11 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if cs == nil {
 		cs = []Call{}
 	}
-	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered}, nil
+	as := acts
+	if as == nil {
+		as = []Act{}
+	}
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Acts: as}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.
