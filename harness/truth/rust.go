@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -138,8 +139,12 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.Symlink(abs, filepath.Join(dir, "harness")); err != nil {
 		return "", err
 	}
+	if err := rustToolchain(abs); err != nil {
+		return "", err
+	}
 	target := filepath.Join(tmp, id+".target")
 	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
+	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
 	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never")
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
@@ -147,6 +152,25 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
 	}
 	return filepath.Join(target, "debug", id), nil
+}
+
+var (
+	toolchainOnce sync.Once
+	toolchainErr  error
+)
+
+// rustToolchain runs `rustc --version` once, in the repository, before any build: the first use of
+// a toolchain that rustup has to install (rust-toolchain.toml) must not happen in several builds at once, which
+// conflict over the files of the component.
+func rustToolchain(abs string) error {
+	toolchainOnce.Do(func() {
+		cmd := exec.Command("rustc", "--version")
+		cmd.Dir = filepath.Dir(abs)
+		if b, err := cmd.CombinedOutput(); err != nil {
+			toolchainErr = fmt.Errorf("rustc --version: %w\n%s", err, b)
+		}
+	})
+	return toolchainErr
 }
 
 func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {
@@ -181,7 +205,9 @@ func RustProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 // version, §0.1) and `rustc --version` without its platform. There are no flow sources yet
 // (the Rust value flow is a later stage).
 func rustMeta(root string) ([]byte, error) {
-	out, err := exec.Command("rustc", "--version").Output()
+	cmd := exec.Command("rustc", "--version")
+	cmd.Dir = root // the toolchain the builds use (rustBuild)
+	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("rustc --version: %w", err)
 	}

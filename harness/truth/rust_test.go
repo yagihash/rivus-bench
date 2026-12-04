@@ -70,15 +70,26 @@ func TestRustProjections(t *testing.T) {
 	}
 }
 
-// rustTake takes the truth of the generated fixtures of a root built from the template.
-func rustTakeRoot(t *testing.T, tmpl string) string {
+// needCargo skips the test without cargo. It uses the toolchain called `stable` whatever rust-toolchain.toml says: the
+// tests of the packages run at once (go test ./...), and rustup installing the pinned components in two of them
+// at the same time fails. The toolchain a truth is taken with is the one in its _meta.json (TestTakeRustMatchesCommitted).
+func needCargo(t *testing.T) {
 	t.Helper()
 	if _, err := exec.LookPath("cargo"); err != nil {
 		t.Skip("cargo is not on PATH")
 	}
+	if os.Getenv("RUSTUP_TOOLCHAIN") == "" {
+		t.Setenv("RUSTUP_TOOLCHAIN", "stable")
+	}
 	if os.Getenv("CARGO_HOME") == "" {
 		t.Setenv("CARGO_HOME", t.TempDir())
 	}
+}
+
+// rustTakeRoot generates the fixtures of a root built from the template.
+func rustTakeRoot(t *testing.T, tmpl string) string {
+	t.Helper()
+	needCargo(t)
 	root := t.TempDir()
 	put := func(name, content string) {
 		p := filepath.Join(root, name)
@@ -181,10 +192,17 @@ pub fn fixture() {
 
 // TestTakeRustMatchesCommitted takes the committed Rust truth again, twice.
 func TestTakeRustMatchesCommitted(t *testing.T) {
-	if _, err := exec.LookPath("cargo"); err != nil {
-		t.Skip("cargo is not on PATH")
-	}
+	needCargo(t)
 	root := filepath.Join("..", "..")
+	// The truth is the one of the toolchain in its _meta.json; with another one (a runner whose stable is newer) the
+	// file is retaken by `harness take-truth -lang rust` and not compared here.
+	have, err := rustMeta(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want, err := os.ReadFile(filepath.Join(root, "truth", "rust", "_meta.json")); err != nil || string(want) != string(have) {
+		t.Skipf("the committed truth was not taken with this toolchain (%s)", have)
+	}
 	a, err := Take(root, RustLang)
 	if err != nil {
 		t.Fatal(err)
