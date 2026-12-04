@@ -1,6 +1,7 @@
 // Command harness is the single entry point of the benchmark tooling.
 //
 //	harness check-grammar -lang go [-root .]
+//	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
 //	harness take-truth -lang go|dart [-root .] [-twice=true]
@@ -23,8 +24,8 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
-	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "coverage" && args[0] != "take-truth") {
-		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|coverage -lang <go|dart|rust> [-root dir]")
+	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "coverage" && args[0] != "take-truth" && args[0] != "check-experiments") {
+		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|check-experiments|coverage -lang <go|dart|rust> [-root dir]")
 		return 2
 	}
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
@@ -58,6 +59,24 @@ func run(args []string, stdout, stderr *os.File) int {
 	if *lang == "" {
 		fmt.Fprintln(stderr, args[0]+": -lang is required")
 		return 2
+	}
+	if args[0] == "check-experiments" {
+		if *lang != "dart" {
+			fmt.Fprintln(stderr, "check-experiments: only -lang dart is supported")
+			return 2
+		}
+		rows, err := table.LoadDir(filepath.Join(*root, "templates", *lang, "rows"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		if errs := table.CheckExperiments(*root, *lang, rows); len(errs) > 0 {
+			for _, e := range errs {
+				fmt.Fprintln(stderr, e)
+			}
+			return 1
+		}
+		return 0
 	}
 	if args[0] == "take-truth" {
 		l, ok := truth.Langs[*lang]

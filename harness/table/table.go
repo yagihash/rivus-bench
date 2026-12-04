@@ -136,6 +136,9 @@ func Validate(rows []Row, kinds []string) []string {
 			case weakReasons[t]:
 				bad("n/a reason %q is not a reason", r.Reason)
 			}
+			if f, marked := Experiment(r.Reason); marked && f == "" {
+				bad("n/a reason %q starts with experimental but not in the form %q", r.Reason, "experimental <flag>: <reason>")
+			}
 		}
 		if r.Split == "hand" && r.Variant != "-" {
 			handKind[r.Kind] = true
