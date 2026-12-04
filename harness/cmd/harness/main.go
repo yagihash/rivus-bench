@@ -4,7 +4,7 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness take-truth -lang go|dart [-root .] [-twice=true]
+//	harness take-truth -lang go|dart|rust [-root .] [-twice=true]
 package main
 
 import (
@@ -81,7 +81,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	if args[0] == "take-truth" {
 		l, ok := truth.Langs[*lang]
 		if !ok {
-			fmt.Fprintln(stderr, "take-truth: only -lang go and dart are supported")
+			fmt.Fprintln(stderr, "take-truth: only -lang go, dart and rust are supported")
 			return 2
 		}
 		take := func(root string) (map[string][]byte, error) { return truth.Take(root, l) }

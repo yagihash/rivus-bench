@@ -1,0 +1,194 @@
+package truth
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/wrap"
+)
+
+// The Rust truth is taken like the Dart one (§2.3, §2.4): the driver (harness/rt/rust/src/rt.rs)
+// reports the real column of every call site from std's Backtrace (docs/RUST-BACKTRACE.md), so
+// nothing is restored from the source. Each fixture is a package of its own (fixtures/rust/<id>);
+// take-truth builds a copy of it with the wrapped fixture.rs in a temporary tree, in debug.
+
+// RustLang is the Rust part of the truth flow.
+var RustLang = Lang{
+	Name:    "rust",
+	File:    "fixture.rs",
+	Modes:   []string{"run"},
+	Wrap:    wrap.Rust,
+	Build:   rustBuild,
+	Run:     rustRun,
+	Resolve: ResolveRust,
+	Spans:   RustProjections,
+	Meta:    rustMeta,
+}
+
+// rustConstructs says, for each kind of implicit call a row may list, whether the source at the site is the
+// construct that makes it. A kind is added here with the template that needs it, together with the
+// static via_entry / stmt resolution it needs (std only, from the template's own source; a site that
+// cannot be read fails instead of being guessed). None exists yet: the first template, IfExpression#if, has no implicit call.
+var rustConstructs = map[string]func(text string, e Edge) bool{}
+
+// rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
+// site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
+// the backtrace gives is the start of the callee's name (docs/RUST-BACKTRACE.md), which for a path
+// call may be the start of the path.
+func rustCallRe(name string) *regexp.Regexp {
+	return regexp.MustCompile(`^(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
+}
+
+var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
+
+// rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
+// path segment. A callee that is no plain name (a closure) has none, and is never explicit.
+func rustCalleeName(callee string) (string, bool) {
+	n := callee[strings.LastIndex(callee, " ")+1:]
+	if !rustNameRe.MatchString(n) {
+		return "", false
+	}
+	return n[strings.LastIndex(n, ":")+1:], true
+}
+
+// ResolveRust classifies the observed edges (§2.3, checked both ways), as ResolveDart does. An
+// edge is explicit when it has no via and the source at its position is a call of its callee. Every
+// other edge is implicit: exactly one kind listed in the row must claim the source at its position;
+// a listed kind that no edge uses fails.
+func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
+	for _, k := range kinds {
+		if rustConstructs[k] == nil {
+			return nil, fmt.Errorf("implicit_calls: unknown kind %q", k)
+		}
+	}
+	lines := strings.Split(string(src), "\n")
+	var out []Resolved
+	used := map[string]bool{}
+	for _, e := range edges {
+		at := fmt.Sprintf("%s (site fixture.rs:%d:%d)", e.Callee, e.Line, e.Col)
+		if e.Line < 1 || e.Line > len(lines) || e.Col < 1 || e.Col > len(lines[e.Line-1])+1 {
+			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
+		}
+		text := lines[e.Line-1][e.Col-1:]
+		r := Resolved{Edge: e}
+		name, named := rustCalleeName(e.Callee)
+		if e.Via != "" || !named || !rustCallRe(name).MatchString(text) {
+			r.Implicit = true
+			var ks []string
+			for _, k := range kinds {
+				if rustConstructs[k](text, e) {
+					ks = append(ks, k)
+				}
+			}
+			if len(ks) != 1 {
+				return nil, fmt.Errorf("%s: an observed implicit call that %d of the implicit_calls kinds %v claim, need exactly one", at, len(ks), kinds)
+			}
+			r.Kind = ks[0]
+			used[r.Kind] = true
+		}
+		out = append(out, r)
+	}
+	var missing []string
+	for _, k := range kinds {
+		if !used[k] {
+			missing = append(missing, k)
+		}
+	}
+	if sort.Strings(missing); len(missing) > 0 {
+		return nil, fmt.Errorf("implicit_calls %v listed but not observed", missing)
+	}
+	return out, nil
+}
+
+// rustBuild builds the fixture with its fixture.rs replaced by the wrapped copy. The copy stands in a
+// temporary tree with the layout of the repository, so that the driver's relative path to the
+// runtime holds: the committed Cargo.toml and main.rs, the wrapped fixture.rs and a link to harness/.
+// Every fixture has its own target directory, so that the builds of several fixtures run at once
+// without waiting for each other's lock on a shared one.
+func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	dir := filepath.Join(tmp, id+".src")
+	fx := filepath.Join(dir, "fixtures", "rust", id)
+	if err := os.MkdirAll(fx, 0o755); err != nil {
+		return "", err
+	}
+	for _, f := range []string{"Cargo.toml", "main.rs"} {
+		b, err := os.ReadFile(filepath.Join(root, "fixtures", "rust", id, f))
+		if err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(filepath.Join(fx, f), b, 0o644); err != nil {
+			return "", err
+		}
+	}
+	if err := os.WriteFile(filepath.Join(fx, "fixture.rs"), wrapped, 0o644); err != nil {
+		return "", err
+	}
+	abs, err := filepath.Abs(filepath.Join(root, "harness"))
+	if err != nil {
+		return "", err
+	}
+	if err := os.Symlink(abs, filepath.Join(dir, "harness")); err != nil {
+		return "", err
+	}
+	target := filepath.Join(tmp, id+".target")
+	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
+	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never")
+	var stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stderr, &stderr
+	if err := cmd.Run(); err != nil {
+		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
+	}
+	return filepath.Join(target, "debug", id), nil
+}
+
+func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {
+	if !fresh {
+		return drive(bin)
+	}
+	return Walk(func(p []bool) (rt.Run, error) {
+		rs, err := drive(bin, "--seq", rt.FormatSeq(p))
+		if err != nil || len(rs) != 1 {
+			return rt.Run{}, fmt.Errorf("--seq %q: %v (%d runs)", rt.FormatSeq(p), err, len(rs))
+		}
+		return rs[0], nil
+	})
+}
+
+var (
+	rustProbeRe = regexp.MustCompile(`^\s*let _a = p\("([^"]*)"\);`)
+	rustVerRe   = regexp.MustCompile(`^rustc (\d+\.\d+\.\d+\S*) \((\w+) (\d{4}-\d\d-\d\d)\)`)
+)
+
+// RustProjections is Projections for a Rust fixture (§2.4): a block whose first line is the probe
+// `let _a = p("<id>");` is a function body.
+func RustProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) {
+	spans, err := braceFuncSpans("fixture.rs", src, rustProbeRe, gen.CodeRust)
+	if err != nil {
+		return nil, err
+	}
+	return project(spans, runs)
+}
+
+// rustMeta is truth/rust/_meta.json: the edition the fixtures are built with (the language
+// version, §0.1) and `rustc --version` without its platform. There are no flow sources yet
+// (the Rust value flow is a later stage).
+func rustMeta(root string) ([]byte, error) {
+	out, err := exec.Command("rustc", "--version").Output()
+	if err != nil {
+		return nil, fmt.Errorf("rustc --version: %w", err)
+	}
+	m := rustVerRe.FindSubmatch(out)
+	if m == nil {
+		return nil, fmt.Errorf("cannot read the version from %q", out)
+	}
+	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
+		"max_d": gen.MaxD, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
+}
