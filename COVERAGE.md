@@ -361,7 +361,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | ThrowExpression | expression | hand | grammar | template | fixtures/dart/throwexpression--expression | 1 | 4 | 0 |
 | ThrowExpression | statement | hand | grammar | template | fixtures/dart/throwexpression--statement | 0 | 4 | 0 |
 | ThrowExpression | uncaught | hand | grammar | template | fixtures/dart/throwexpression--uncaught | 1 | 4 | 0 |
-| TopLevelVariableDeclaration | - | - | grammar | template | fixtures/dart/toplevelvariabledeclaration | 0 | 5 | 0 |
+| TopLevelVariableDeclaration | - | - | grammar | template | fixtures/dart/toplevelvariabledeclaration | 0 | 5 | 1 |
 | TryStatement | catch | hand | grammar | template | fixtures/dart/trystatement--catch | 1 | 5 | 0 |
 | TryStatement | catch-finally | hand | grammar | template | fixtures/dart/trystatement--catch-finally | 2 | 7 | 0 |
 | TryStatement | finally | hand | grammar | template | fixtures/dart/trystatement--finally | 1 | 5 | 0 |
