@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
+Grammar rows: 274 (153 template, 94 todo, 27 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | BinaryExpression | star | machine | grammar | template | fixtures/dart/binaryexpression--star | 1 | 3 | 0 |
 | BinaryExpression | tilde-slash | machine | grammar | template | fixtures/dart/binaryexpression--tilde-slash | 1 | 3 | 0 |
 | Block | - | - | grammar | template | fixtures/dart/block | 0 | 3 | 0 |
-| BlockClassBody | - | - | grammar | todo |  |  |  | 0 |
+| BlockClassBody | - | - | grammar | template | fixtures/dart/blockclassbody | 1 | 3 | 0 |
 | BlockEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
@@ -174,7 +174,7 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | CastPattern | - | - | grammar | todo |  |  |  | 0 |
 | CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
 | CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
-| ClassDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ClassDeclaration | - | - | grammar | template | fixtures/dart/classdeclaration | 1 | 3 | 0 |
 | ClassTypeAlias | - | - | grammar | todo |  |  |  | 0 |
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
@@ -203,7 +203,7 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | DotShorthandPropertyAccess | - | - | grammar | todo |  |  |  | 0 |
 | DottedName | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | DoubleLiteral | - | - | grammar | template | fixtures/dart/doubleliteral | 0 | 2 | 0 |
-| EmptyClassBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyClassBody | - | - | grammar | template | fixtures/dart/emptyclassbody | 2 | 4 | 0 |
 | EmptyEnumBody | - | - | grammar | todo |  |  |  | 0 |
 | EmptyFunctionBody | - | - | grammar | todo |  |  |  | 0 |
 | EmptyStatement | - | - | grammar | template | fixtures/dart/emptystatement | 0 | 2 | 0 |
@@ -213,12 +213,12 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | ExportDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ExpressionFunctionBody | - | - | grammar | template | fixtures/dart/expressionfunctionbody | 1 | 2 | 0 |
 | ExpressionStatement | - | - | grammar | template | fixtures/dart/expressionstatement | 1 | 2 | 0 |
-| ExtendsClause | - | - | grammar | todo |  |  |  | 0 |
+| ExtendsClause | - | - | grammar | template | fixtures/dart/extendsclause | 1 | 7 | 1 |
 | ExtensionDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | ExtensionOnClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
 | ExtensionOverride | - | - | grammar | todo |  |  |  | 0 |
 | ExtensionTypeDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| FieldDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| FieldDeclaration | - | - | grammar | template | fixtures/dart/fielddeclaration | 1 | 4 | 1 |
 | FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
 | ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
@@ -276,10 +276,10 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | MapLiteralEntry | - | - | grammar | template | fixtures/dart/mapliteralentry | 1 | 7 | 0 |
 | MapPattern | - | - | grammar | todo |  |  |  | 0 |
 | MapPatternEntry | - | - | grammar | todo |  |  |  | 0 |
-| MethodDeclaration | getter | hand | grammar | todo |  |  |  | 0 |
-| MethodDeclaration | method | hand | grammar | todo |  |  |  | 0 |
-| MethodDeclaration | operator | hand | grammar | todo |  |  |  | 0 |
-| MethodDeclaration | setter | hand | grammar | todo |  |  |  | 0 |
+| MethodDeclaration | getter | hand | grammar | template | fixtures/dart/methoddeclaration--getter | 1 | 4 | 2 |
+| MethodDeclaration | method | hand | grammar | template | fixtures/dart/methoddeclaration--method | 1 | 4 | 0 |
+| MethodDeclaration | operator | hand | grammar | template | fixtures/dart/methoddeclaration--operator | 1 | 3 | 1 |
+| MethodDeclaration | setter | hand | grammar | template | fixtures/dart/methoddeclaration--setter | 1 | 4 | 2 |
 | MethodInvocation | call-object | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | cascade | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | function | hand | grammar | template | fixtures/dart/methodinvocation--function | 1 | 3 | 0 |
@@ -344,7 +344,7 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | SpreadElement | - | - | grammar | template | fixtures/dart/spreadelement | 1 | 7 | 0 |
 | StringInterpolation | - | - | grammar | todo |  |  |  | 0 |
 | SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
-| SuperExpression | - | - | grammar | todo |  |  |  | 0 |
+| SuperExpression | - | - | grammar | template | fixtures/dart/superexpression | 1 | 7 | 2 |
 | SuperFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | SwitchCase | basic | hand | grammar | template | fixtures/dart/switchcase--basic | 1 | 4 | 0 |
 | SwitchCase | continue-label | hand | grammar | template | fixtures/dart/switchcase--continue-label | 2 | 5 | 0 |
@@ -358,7 +358,7 @@ Grammar rows: 274 (142 template, 105 todo, 27 n/a). Trap rows: 0.
 | SwitchStatement | old-style | hand | grammar | template | fixtures/dart/switchstatement--old-style | 2 | 5 | 0 |
 | SwitchStatement | pattern | hand | grammar | template | fixtures/dart/switchstatement--pattern | 2 | 5 | 0 |
 | SymbolLiteral | - | - | grammar | template | fixtures/dart/symbolliteral | 0 | 2 | 0 |
-| ThisExpression | - | - | grammar | todo |  |  |  | 0 |
+| ThisExpression | - | - | grammar | template | fixtures/dart/thisexpression | 1 | 9 | 1 |
 | ThrowExpression | expression | hand | grammar | template | fixtures/dart/throwexpression--expression | 1 | 4 | 0 |
 | ThrowExpression | statement | hand | grammar | template | fixtures/dart/throwexpression--statement | 0 | 4 | 0 |
 | ThrowExpression | uncaught | hand | grammar | template | fixtures/dart/throwexpression--uncaught | 1 | 4 | 0 |
