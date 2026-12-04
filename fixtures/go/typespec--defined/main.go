@@ -8,7 +8,8 @@
 // the runs come in walk order, the all-false run first. "seq" (-seq 1,0,1, for
 // fresh_process rows) is one run of that sequence (rt.RunSeq). "lines" are the fixture lines of the rt.T calls, parallel to "marks". "answered" is the
 // sequence the run really answered; "calls" are the (site line, callee) edges the probe
-// rt.P saw, with "file" "" and "line" 0 for the call from the driver itself.
+// rt.P saw, with "file" "" and "line" 0 for the call from the driver itself, and also for
+// `init` and the call of a `func init()` (made by the runtime, with no fixture frame).
 // "acts" are the activations of the probed functions in the order of entry (§2.4):
 // {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic","nested":true if
 // another activation of the callee was open}.

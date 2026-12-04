@@ -478,7 +478,9 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 	probed, perrs := InsertProbes(full)
 	files := map[string][]byte{"fixture.go": probed, "main.go": driver}
 	for name, text := range extra {
-		if d, t, err := Count(text); err != nil || d+t > 0 {
+		if d, t, err := Count(text); err != nil {
+			problems = append(problems, name+": "+err.Error())
+		} else if d+t > 0 {
 			// a mark's line is taken to be a line of fixture.go (§2.4), so a package of its own makes none
 			problems = append(problems, name+": a package of its own cannot call rt.T or rt.D")
 		}
