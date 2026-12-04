@@ -87,3 +87,7 @@ The `dart` job now runs `go test ./harness/truth -run Dart -skip TestTakeDartMat
 | `go test ./harness/rt/dart` + `go test ./harness/truth -run Dart -skip ...` | 10 s (the truth part is about 3 s of it, plus compile) |
 | `take-truth -lang dart` + diff (varies between runs) | 94 s |
 | **job run time** (first step to last) | **~2 min 28 s** |
+
+## The Dart job at the final fixture count
+
+(measuring)
