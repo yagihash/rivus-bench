@@ -1,0 +1,4 @@
+{"callee":"fixture.go:39:6 one","fixture":"callexpr--function","implicit":false,"site":"fixture.go:61:7"}
+{"callee":"fixture.go:39:6 one","fixture":"callexpr--function","implicit":false,"site":"fixture.go:63:3"}
+{"callee":"fixture.go:39:6 one","fixture":"callexpr--function","implicit":false,"site":"fixture.go:66:7"}
+{"callee":"fixture.go:44:6 two","fixture":"callexpr--function","implicit":false,"site":"fixture.go:62:7"}

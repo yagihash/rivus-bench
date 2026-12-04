@@ -1,0 +1,2 @@
+{"callee":"fixture.go:14:13 T.Inc","fixture":"callexpr--method","implicit":false,"site":"fixture.go:63:3"}
+{"callee":"fixture.go:9:12 T.Get","fixture":"callexpr--method","implicit":false,"site":"fixture.go:65:7"}

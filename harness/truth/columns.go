@@ -87,7 +87,7 @@ func isRT(c *ast.CallExpr) bool {
 //
 // An edge is explicit when the immediate caller is the fixture (no via) and its line
 // holds exactly one call expression of that callee's name (rt.* not counted); its column is that call's
-// start. Every other edge is implicit: its line must hold exactly one construct of a
+// start (its line is the one of its opening parenthesis). Every other edge is implicit: its line must hold exactly one construct of a
 // kind in kinds, and its column is that construct's start. Zero or several candidates
 // fail, so does a listed kind that no edge uses (§2.3, checked both ways).
 func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
@@ -117,6 +117,11 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if isRT(x) || deferred[x] {
 				return true
 			}
+			// The runtime reports the line of the opening parenthesis, which is not the line
+			// the call starts on when its callee is a function literal: func() {...}(1).
+			l := fset.Position(x.Lparen).Line
+			byLine[l] = append(byLine[l], n)
+			return true
 		case *ast.RangeStmt, *ast.ReturnStmt:
 		case *ast.FuncDecl:
 			if x.Body != nil {
@@ -168,7 +173,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		if len(cand) != 1 {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
-		r.Col = fset.Position(cand[0].Pos()).Column
+		r.Line, r.Col = fset.Position(cand[0].Pos()).Line, fset.Position(cand[0].Pos()).Column // the node's own line: the edge's is the parenthesis's
 		if e.Stmt != 0 {
 			if len(defers[e.Stmt]) != 1 {
 				return nil, fmt.Errorf("%s: %d defer statements on line %d, need exactly one", at, len(defers[e.Stmt]), e.Stmt)
