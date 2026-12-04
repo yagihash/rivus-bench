@@ -1,0 +1,104 @@
+package main
+{{if eq .Variant "waitgroup"}}
+import (
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"sync"
+)
+{{else}}
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{end}}
+{{- /* Every variant forces one order (DESIGN.md §2.1): the spawner blocks right after the go
+statement until the goroutine hands control back, and the goroutine makes no mark after it
+does. The release is the goroutine's last statement. */ -}}
+{{- if eq .Variant "basic"}}
+func fixture() {
+	rt.T(1)
+	done := make(chan struct{})
+	go worker(done)
+	<-done
+	rt.T(2)
+}
+
+func worker(done chan struct{}) {
+	rt.T(5)
+	if rt.D() {
+		rt.T(6)
+	}
+	close(done)
+}
+{{- else if eq .Variant "closure"}}
+
+// The goroutine runs a function literal that writes a variable of the spawner; the
+// spawner reads it after the hand-off.
+func fixture() {
+	rt.T(1)
+	x := 1
+	done := make(chan struct{})
+	go func() {
+		rt.T(5)
+		if rt.D() {
+			x = 2
+		}
+		close(done)
+	}()
+	<-done
+	rt.T(10 + x)
+}
+{{- else if eq .Variant "args"}}
+
+// The arguments of the go statement are evaluated by the spawner, when the statement runs
+// (1); the spawner changes x afterwards and the goroutine still has the old value.
+func fixture() {
+	rt.T(1)
+	x := 1
+	done := make(chan struct{})
+	go note(x, done)
+	x = 2
+	if rt.D() {
+		x = 3
+	}
+	<-done
+	rt.T(10 + x)
+}
+
+func note(n int, done chan struct{}) {
+	rt.T(10 + n)
+	close(done)
+}
+{{- else if eq .Variant "loop"}}
+
+// One goroutine per iteration, each handed back before the next iteration starts.
+func fixture() {
+	rt.T(1)
+	done := make(chan int)
+	for i := 0; i < 2 && rt.D(); i++ {
+		rt.T(2)
+		go note(i, done)
+		rt.T(10 + <-done)
+	}
+	rt.T(9)
+}
+
+func note(n int, done chan int) {
+	rt.T(20 + n)
+	done <- n
+}
+{{- else if eq .Variant "waitgroup"}}
+
+func fixture() {
+	rt.T(1)
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go worker(&wg)
+	wg.Wait()
+	rt.T(2)
+}
+
+func worker(wg *sync.WaitGroup) {
+	rt.T(5)
+	if rt.D() {
+		rt.T(6)
+	}
+	wg.Done()
+}
+{{- end}}

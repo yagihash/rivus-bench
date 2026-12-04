@@ -46,11 +46,25 @@ func TestFillProbesInitializerListColonOwnLine(t *testing.T) {
 	}
 }
 
+// A string literal before the token on the initializer-colon line does not shift the column.
+func TestFillProbesStringBeforeToken(t *testing.T) {
+	src := "class D extends B {\n  D([String s = 'abcdefgh', int v2 = 0]) : super(v2) {\n" + probe("D", "v2") + "\n    t(1);\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 || !strings.Contains(string(out), "p('fixture.dart:2:33 D')") {
+		t.Errorf("%v\n%s", errs, out)
+	}
+	if rawOffset("a('xyz') : b", 6) != 9 {
+		t.Error("rawOffset")
+	}
+}
+
 // A case label's or a map key's colon above the declaration is not the initializer colon.
 func TestFillProbesColonAboveDeclaration(t *testing.T) {
 	for name, c := range map[string]struct{ src, want string }{
-		"map entry":  {"final m = {\n  'a': () {\n" + probe("m.a", "()") + "\n  },\n};\n", "p('fixture.dart:2:8 m.a')"},
-		"case label": {"void f(int x) {\n" + probe("f", "f") + "\n  switch (x) {\n    case 1:\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
+		"map entry":            {"final m = {\n  'a': () {\n" + probe("m.a", "()") + "\n  },\n};\n", "p('fixture.dart:2:8 m.a')"},
+		"case label":           {"void f(int x) {\n" + probe("f", "f") + "\n  switch (x) {\n    case 1:\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
+		"object pattern label": {"void f(Object x) {\n" + probe("f", "f") + "\n  switch (x) {\n    case P():\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
+		"default label":        {"void f(int x) {\n" + probe("f", "f") + "\n  switch (x) {\n    default:\n      void g() {\n" + probe("g", "g") + "\n      }\n  }\n}\n", "p('fixture.dart:5:12 g')"},
 	} {
 		out, errs := FillProbes([]byte(c.src))
 		if len(errs) > 0 || !strings.Contains(string(out), c.want) {
@@ -300,7 +314,7 @@ func TestVariantsDeclsAsync(t *testing.T) {
 	}
 }
 
-// No committed Dart fixture holds the end-recording wrapper, and each has its probes.
+// No committed Dart fixture holds the end-recording wrapper, and each has at least one probe.
 func TestCommittedDartFixturesAreWrapperFree(t *testing.T) {
 	files, _ := filepath.Glob("../../fixtures/dart/*/fixture.dart")
 	if len(files) == 0 {
@@ -313,6 +327,9 @@ func TestCommittedDartFixturesAreWrapperFree(t *testing.T) {
 		}
 		if errs := Wrapped(src); len(errs) > 0 {
 			t.Errorf("%s: %v", f, errs)
+		}
+		if !strings.Contains(string(src), "p('") {
+			t.Errorf("%s has no probe", f)
 		}
 	}
 	if len(Wrapped([]byte("void f() {\n  final $a = p('x'); try {\n}\n"))) != 1 || len(Wrapped([]byte("int f() => px(p('x'), () => 1);\n"))) != 1 {
