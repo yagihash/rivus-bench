@@ -57,6 +57,12 @@ void fixture() {
     m3(),
   ];
   t(10 + l.length);
+{{- else if eq .Variant "for-pattern"}}
+  final l = [for (var (i, j) = (0, 3); i < j && d(); i++, j--)
+        m2() + i,
+    m3(),
+  ];
+  t(10 + l.length);
 {{- else if eq .Variant "for-in"}}
   final xs = [1, 2];
   final l = [for (var x in xs)
@@ -67,6 +73,19 @@ void fixture() {
   t(10 + l.length);
 {{- end}}
 {{- else if eq .Kind "IfElement"}}
+{{- if eq .Variant "case"}}
+  // A case pattern with a guard; the else element is taken when either fails.
+  final v = d() ? 3 : 0;
+  final l = [
+    m2(),
+    if (v case > 0 when d())
+      m3()
+    else
+      m4(),
+    m5(),
+  ];
+  t(10 + l.length);
+{{- else}}
   final l = [
     m2(),
     if (d())
@@ -78,6 +97,7 @@ void fixture() {
     m6(),
   ];
   t(10 + l.length);
+{{- end}}
 {{- else if eq .Kind "SpreadElement"}}
   // `...` needs a list, `...?` takes a null and adds nothing; the operand is evaluated either way.
   final l = [

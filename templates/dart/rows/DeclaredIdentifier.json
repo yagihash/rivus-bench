@@ -1,3 +1,3 @@
 [
-  {"kind": "DeclaredIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "DeclaredIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a for-in variable is new for each element", "template": "forstatement.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

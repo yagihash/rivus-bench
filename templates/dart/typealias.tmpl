@@ -1,0 +1,36 @@
+import '../../../harness/rt/dart/rt.dart';
+
+// A function type is reified: a function is an Op only if its type matches the alias.
+{{- if eq .Kind "FunctionTypeAlias"}}
+typedef int Op(int x);
+{{- else}}
+typedef Op = int Function(int);
+{{- end}}
+
+int inc(int x) {
+  {{probe "inc"}}
+  t(2);
+  return x + 1;
+}
+
+String name(String s) {
+  {{probe "name"}}
+  t(3);
+  return s;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  Object o = name;
+  if (d()) {
+    o = inc;
+  }
+  if (o is Op) {
+    final Op f = o;
+    t(4 + f(1));
+  } else {
+    t(4);
+  }
+  t(9);
+}

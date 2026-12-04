@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:13:8 Box.holds","fixture":"namewithtypeparameters","implicit":false,"site":"fixture.dart:24:9"}
+{"callee":"fixture.dart:8:3 Box","fixture":"namewithtypeparameters","implicit":false,"site":"fixture.dart:23:13"}
