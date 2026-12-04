@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:12:8 Box.==","fixture":"methoddeclaration--operator","implicit":true,"kind":"operator","site":"fixture.dart:21:17"}
+{"callee":"fixture.dart:6:7 Box.+","fixture":"methoddeclaration--operator","implicit":true,"kind":"operator","site":"fixture.dart:19:15"}

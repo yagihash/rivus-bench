@@ -1,3 +1,3 @@
 [
-  {"kind": "EmptyClassBody", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "EmptyClassBody", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a class without a body has only the default constructor", "template": "class.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

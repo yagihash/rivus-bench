@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:12:11 Box.n","fixture":"methoddeclaration--setter","implicit":true,"kind":"getter","site":"fixture.dart:27:15"}
+{"callee":"fixture.dart:6:7 Box.n","fixture":"methoddeclaration--setter","implicit":true,"kind":"setter","site":"fixture.dart:23:5"}
+{"callee":"fixture.dart:6:7 Box.n","fixture":"methoddeclaration--setter","implicit":true,"kind":"setter","site":"fixture.dart:25:7"}
