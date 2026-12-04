@@ -101,6 +101,24 @@ jobs:
       - name: Check that grammar/dart is up to date
         run: git diff --exit-code grammar/dart/
 
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
+      - name: Test the Dart runtime and generator
+        run: go test ./harness/rt/dart ./harness/gen
+
+      - name: Check the Dart table
+        run: go run ./harness/cmd/harness check-grammar -lang dart
+
+      - name: Check the Dart fixtures
+        run: |
+          go run ./harness/cmd/harness generate -lang dart
+          git add -N fixtures/dart COVERAGE.md
+          git diff --exit-code fixtures/dart COVERAGE.md
+
   # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
   go:
     runs-on: ubuntu-latest
