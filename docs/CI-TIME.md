@@ -109,4 +109,4 @@ The truth take is 76% of the job. The truth files went from 288 (run 47241806912
 
 ## The Dart truth is taken once (PR of 2026-12-04)
 
-The `dart` job's "Check the Dart truth" step now runs `take-truth -lang dart -twice=false`: one take compared with the committed truth by `git diff --exit-code truth/dart`, instead of two takes (DESIGN.md §6). Before this the step used the default `-twice`, so it took twice (the 2 min 17 s above). One take should be about half of that, so the step is expected at roughly 1 min 10 s and the job at roughly 2 min. The new time is not measured yet: it is filled in from the first CI run of this change.
+The `dart` job's "Check the Dart truth" step now runs `take-truth -lang dart -twice=false`: one take compared with the committed truth by `git diff --exit-code truth/dart`, instead of two takes (DESIGN.md §6). Before this the step used the default `-twice`, so it took twice (the 2 min 17 s above). Measured (run 47309537721 of this PR, step times from `gh run view --json jobs`): the step took **52 s** (was 2 min 17 s) and the `dart` job **1 min 47 s** in total (was 3 min 0 s).
