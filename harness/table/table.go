@@ -33,11 +33,45 @@ type Row struct {
 	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).
 	// Grep is a regexp the code of every pointed-at fixture has to match (harness/traps).
 	Fixtures []string `json:"fixtures,omitempty"`
-	Grep     string   `json:"grep,omitempty"`
+	// FixtureImplicit gives a pointed-at fixture its own expected implicit-call kinds (possibly
+	// none) in place of the row's ImplicitCalls, so a fixture that has the trap's syntax but not
+	// the call stays listed.
+	FixtureImplicit map[string][]string `json:"fixture_implicit,omitempty"`
+	Grep            string              `json:"grep,omitempty"`
 }
 
 // Pointer reports whether the row shows its trap in fixtures of other rows.
 func (r Row) Pointer() bool { return len(r.Fixtures) > 0 }
+
+// Expected returns the implicit-call kinds the fixture f of a pointer row has to show.
+func (r Row) Expected(f string) []string {
+	if k, ok := r.FixtureImplicit[f]; ok {
+		return k
+	}
+	return r.ImplicitCalls
+}
+
+// ExpectedKinds returns every kind expected in some fixture of the row, in order of first use.
+func (r Row) ExpectedKinds() []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(ks []string) {
+		for _, k := range ks {
+			if !seen[k] {
+				seen[k] = true
+				out = append(out, k)
+			}
+		}
+	}
+	if !r.Pointer() {
+		add(r.ImplicitCalls)
+		return out
+	}
+	for _, f := range r.Fixtures {
+		add(r.Expected(f))
+	}
+	return out
+}
 
 // ID is the row's name in messages: kind or kind#variant.
 func (r Row) ID() string {
@@ -143,6 +177,15 @@ func Validate(rows []Row, kinds []string) []string {
 		}
 		if r.Pointer() && (r.State != "template" || r.Template != "") {
 			bad("a row with fixtures has state template and no template of its own")
+		}
+		for f := range r.FixtureImplicit {
+			listed := false
+			for _, g := range r.Fixtures {
+				listed = listed || g == f
+			}
+			if !listed {
+				bad("fixture_implicit names %s, which is not in fixtures", f)
+			}
 		}
 		if r.Grep != "" && !r.Pointer() {
 			bad("grep needs fixtures")
