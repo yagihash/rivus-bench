@@ -301,7 +301,7 @@ jobs:
 Each job (the three run in parallel) does:
 
 1. `harness check-grammar`: run the lister, diff `kinds.txt`, check that the table covers it (goal 5), and that no `todo` remains (end of first goal).
-2. `harness generate`: regenerate `fixtures/<lang>` and `git diff --exit-code fixtures/` (goal 4). `COVERAGE.md` is not committed (parallel pull requests kept conflicting on it): pull requests only check that `harness coverage -o <dir>` renders `COVERAGE.md` and `coverage.json` (per-language counts of `template`/`todo`/`n/a` grammar rows and trap rows, for the badges) without error; both are published after merge.
+2. `harness generate`: regenerate `fixtures/<lang>` and `git diff --exit-code fixtures/` (goal 4). `COVERAGE.md` is not committed (parallel pull requests kept conflicting on it): pull requests only check that `harness coverage -o <dir>` renders `COVERAGE.md` and `coverage.json` (per-language counts of `template`/`todo`/`n/a` grammar rows and trap rows, for the badges) without error; both are published after merge by `.github/workflows/pages.yml` (`harness coverage -site <dir>`: `index.html`, `COVERAGE.md`, `coverage.json`, and one shields.io endpoint JSON per language under `badges/`; color thresholds in `harness/coverage/site.go`) to GitHub Pages.
 3. Build and run the fixtures: `harness take-truth`, then `git diff --exit-code truth/` (goals 3 and 4). Run it **twice** and compare (determinism, catches ordering bugs without waiting for a diff).
 4. The table-vs-run checks of §4.
 
