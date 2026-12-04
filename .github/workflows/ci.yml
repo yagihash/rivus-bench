@@ -115,6 +115,10 @@ jobs:
       - name: Check the Dart table
         run: go run ./harness/cmd/harness check-grammar -lang dart
 
+      # Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
+      - name: Check that the experiments are still experiments
+        run: go run ./harness/cmd/harness check-experiments -lang dart
+
       - name: Check the Dart fixtures
         run: |
           go run ./harness/cmd/harness generate -lang dart

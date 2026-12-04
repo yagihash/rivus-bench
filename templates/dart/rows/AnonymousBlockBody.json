@@ -1,3 +1,3 @@
 [
-  {"kind": "AnonymousBlockBody", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "anonymous methods (`e.{...}`, `e.(x) {...}`) are behind the `anonymous-methods` experiment in Dart 3.14, so a fixture of the stable language cannot use them", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "AnonymousBlockBody", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "experimental anonymous-methods: anonymous methods (`e.{...}`, `e.(x) {...}`) are behind the `anonymous-methods` experiment in Dart 3.14, so a fixture of the stable language cannot use them", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

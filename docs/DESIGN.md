@@ -287,6 +287,8 @@ docs/DESIGN.md         this
 
 `COVERAGE.md` per row: kind, variant, `split` (`machine`/`hand`), `source` (`grammar`/`trap`), state (`template` / `todo` / `n/a: <reason>`), fixture path, the count of `d()`/marks/implicit calls. `todo` is allowed until the last stage and must be 0 for the first goal (CI check `check --no-todo`, switched on at the end of the first goal). `n/a` without a reason fails the check, and so does a reason that is only "hard" / "complex" / "difficult" (a small denylist of words in the checker; the reviewer does the rest).
 
+**Rows behind a language experiment.** An `n/a` whose syntax exists only behind an experiment flag (Dart `--enable-experiment=<flag>`) has a reason in the fixed form `experimental <flag>: <reason>`, `<flag>` being lowercase words joined by `-` (for example `experimental anonymous-methods: ...`); the table checker rejects any other reason that starts with `experimental`. `harness check-experiments -lang dart` (CI's `dart` job) takes every such flag and compiles `harness/experiments/dart/<flag>.dart` with `dart compile kernel`: it has to compile with `--enable-experiment=<flag>` (the sample is valid) and has to fail without it. If it compiles without the flag the check fails with "experiment <flag> is now part of the language: write templates for these rows".
+
 ## 6. CI
 
 Workflow `ci.yml` gains jobs (the existing workflow stays; the Go job and a Dart lister-only job are added in stage 2, §10):

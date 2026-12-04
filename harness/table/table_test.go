@@ -23,6 +23,8 @@ func TestValidate(t *testing.T) {
 			[]string{"B: listed kind has no source=grammar row"}},
 		{"unlisted kind", append([]Row{row("Z", "-", "todo", "")}, ok...), []string{"Z: kind is not in kinds.txt"}},
 		{"n/a no reason", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", " ")}, []string{"B: n/a without a reason"}},
+		{"experimental ok", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "experimental anonymous-methods: behind a flag")}, nil},
+		{"experimental bad form", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "experimental Anonymous Methods: x")}, []string{`B: n/a reason "experimental Anonymous Methods: x" starts with experimental but not in the form "experimental <flag>: <reason>"`}},
 		{"n/a hard", []Row{row("A", "-", "todo", ""), row("B", "-", "n/a", "Hard.")}, []string{`B: n/a reason "Hard." is not a reason`}},
 		{"duplicate", append([]Row{row("A", "-", "todo", "")}, ok...), []string{"A: duplicate row"}},
 		{"same kind different variants", append([]Row{row("A", "x", "todo", "meaning")}, row("A", "y", "todo", ""), row("B", "-", "todo", "")), nil},
