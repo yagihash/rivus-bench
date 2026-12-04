@@ -1,0 +1,1 @@
+{"callee":"fixture.go:12:8 func-lit","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:22:7","via":"std","via_entry":"sort.Search"}

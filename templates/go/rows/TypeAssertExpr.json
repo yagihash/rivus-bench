@@ -1,3 +1,5 @@
 [
-  {"kind": "TypeAssertExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "TypeAssertExpr", "variant": "comma-ok", "split": "hand", "source": "grammar", "state": "template", "reason": "the assertion form decides what a failure does (zero value and false, or a panic) and whether the target is a concrete type or an interface", "template": "typeassertexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TypeAssertExpr", "variant": "panic", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "typeassertexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TypeAssertExpr", "variant": "interface", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "typeassertexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

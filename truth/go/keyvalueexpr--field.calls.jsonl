@@ -1,0 +1,2 @@
+{"callee":"fixture.go:14:6 val","fixture":"keyvalueexpr--field","implicit":false,"site":"fixture.go:23:6"}
+{"callee":"fixture.go:14:6 val","fixture":"keyvalueexpr--field","implicit":false,"site":"fixture.go:24:6"}
