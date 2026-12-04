@@ -168,6 +168,8 @@ func TestRangeUnknownTypeIsAnError(t *testing.T) {
 // Every function in the committed Go fixtures has a probe: nothing is silently left out.
 func TestCommittedFixturesAreFullyProbed(t *testing.T) {
 	files, _ := filepath.Glob("../../fixtures/go/*/fixture.go")
+	more, _ := filepath.Glob("../../fixtures/go/*/*/*.go") // the packages of its own (splitFiles)
+	files = append(files, more...)
 	if len(files) == 0 {
 		t.Fatal("no committed Go fixtures found")
 	}
@@ -193,5 +195,29 @@ func TestInsertProbesMarksDefer(t *testing.T) {
 	}
 	if errs := Check(out); len(errs) != 0 {
 		t.Errorf("the marker must not count as a call on the line: %v", errs)
+	}
+}
+
+func TestSplitFilesAndPackageOfItsOwn(t *testing.T) {
+	text := head + "func fixture() {\n}\n\n//file: dep/dep.go\npackage dep\n\nfunc init() {\n}\n"
+	files, problems := build("go", []byte(text), nil)
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	if got := string(files["dep/dep.go"]); !strings.Contains(got, `func init() {rt.P("dep/dep.go:3:6 init")`) {
+		t.Errorf("dep.go has no probe with its own path in the id:\n%s", got)
+	}
+	if strings.Contains(string(files["fixture.go"]), "package dep") {
+		t.Errorf("fixture.go holds the other package:\n%s", files["fixture.go"])
+	}
+	// no marks outside fixture.go: the line of a mark is taken to be a line of fixture.go
+	_, problems = build("go", []byte(text+"\nfunc f() {\n\trt.T(1)\n}\n"), nil)
+	if len(problems) == 0 || !strings.Contains(problems[0], "cannot call rt.T") {
+		t.Errorf("a mark in a package of its own: %v", problems)
+	}
+	for _, bad := range []string{"//file: ../x.go\npackage x\n", "//file: \npackage x\n"} {
+		if _, _, err := splitFiles([]byte(head + "\n" + bad)); err == nil {
+			t.Errorf("%q: want an error", bad)
+		}
 	}
 }

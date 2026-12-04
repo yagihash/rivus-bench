@@ -43,7 +43,31 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.WriteFile(copyPath, wrapped, 0o644); err != nil {
 		return "", err
 	}
-	overlay, err := json.Marshal(map[string]map[string]string{"Replace": {filepath.Join(abs, "fixtures", "go", id, "fixture.go"): copyPath}})
+	replace := map[string]string{filepath.Join(abs, "fixtures", "go", id, "fixture.go"): copyPath}
+	// the packages of its own (ImportSpec) are wrapped as well: their init functions are probed
+	extras, err := extraFiles(filepath.Join(root, "fixtures", "go", id))
+	if err != nil {
+		return "", err
+	}
+	for _, rel := range extras {
+		src, err := os.ReadFile(filepath.Join(root, "fixtures", "go", id, rel))
+		if err != nil {
+			return "", err
+		}
+		w, _, err := wrap.Go(src)
+		if err != nil {
+			return "", fmt.Errorf("%s: wrap: %w", rel, err)
+		}
+		to := filepath.Join(dir, "extra", rel)
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(to, w, 0o644); err != nil {
+			return "", err
+		}
+		replace[filepath.Join(abs, "fixtures", "go", id, rel)] = to
+	}
+	overlay, err := json.Marshal(map[string]map[string]string{"Replace": replace})
 	if err != nil {
 		return "", err
 	}
@@ -91,4 +115,18 @@ func goMeta(root string) ([]byte, error) {
 	}
 	return Canon(map[string]any{"asserts": nil, "k_loop_bound": gen.K, "lang": "go", "lang_version": "go" + string(m[1]),
 		"max_d": gen.MaxD, "schema": 1, "toolchain": strings.TrimSpace(string(ver))})
+}
+
+// extraFiles lists the Go files of a fixture directory besides fixture.go and the driver
+// main.go: the packages the template added (gen.splitFiles), as paths relative to the directory.
+func extraFiles(dir string) ([]string, error) {
+	var out []string
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		rel, _ := filepath.Rel(dir, p)
+		if err == nil && !d.IsDir() && strings.HasSuffix(rel, ".go") && rel != "fixture.go" && rel != "main.go" {
+			out = append(out, rel)
+		}
+		return err
+	})
+	return out, err
 }

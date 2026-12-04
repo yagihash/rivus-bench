@@ -1,0 +1,2 @@
+{"fixture":"importspec--plain","func":"fixture.go:11:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,12]}],"scope":"run"}
+{"fixture":"importspec--plain","func":"fixture.go:11:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,12]}],"scope":"func"}

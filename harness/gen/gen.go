@@ -60,16 +60,19 @@ func Render(name, text string, r table.Row) ([]byte, error) {
 	if r.Split != "machine" {
 		op = ""
 	}
-	data := map[string]any{"Kind": r.Kind, "Variant": r.Variant, "K": K, "Op": op}
+	// Pkg is the import path of the fixture's own directory, for a template that adds a package to it (splitFiles).
+	data := map[string]any{"Kind": r.Kind, "Variant": r.Variant, "K": K, "Op": op, "Pkg": "github.com/yagihash/rivus-bench/fixtures/go/" + ID(r)}
 	if err := t.Execute(&buf, data); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	return buf.Bytes(), nil
 }
 
-func parse(src []byte) (*token.FileSet, *ast.File, error) {
+func parse(src []byte) (*token.FileSet, *ast.File, error) { return parseNamed(file, src) }
+
+func parseNamed(name string, src []byte) (*token.FileSet, *ast.File, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, file, src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, name, src, parser.SkipObjectResolution)
 	return fset, f, err
 }
 
@@ -172,8 +175,12 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 // that no column moves either. Positions come from the source before the insertion.
 // It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
 // Output is not gofmt-ed.
-func InsertProbes(src []byte) ([]byte, []string) {
-	fset, f, err := parse(src)
+func InsertProbes(src []byte) ([]byte, []string) { return insertProbes(file, src) }
+
+// insertProbes is InsertProbes for the file name, which the callee ids carry (a package
+// of its own in the fixture directory has a path such as "dep/dep.go", see splitFiles).
+func insertProbes(name string, src []byte) ([]byte, []string) {
+	fset, f, err := parseNamed(name, src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
@@ -204,7 +211,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name)
+		id := fmt.Sprintf("%s:%d:%d %s", name, p.Line, p.Column, s.name)
 		text := fmt.Sprintf("rt.P(%q)", id)
 		if s.name == "range-body" { // the wrapper must not defer it: a defer in a loop body belongs to the enclosing function (§2.3)
 			text = fmt.Sprintf("rt.PB(%q)", id)
@@ -394,10 +401,44 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 	if lang == "dart" {
 		return buildDart(src, variants)
 	}
+	src, extra, err := splitFiles(src)
+	if err != nil {
+		return nil, []string{err.Error()}
+	}
 	problems := Check(src)
 	probed, perrs := InsertProbes(src)
 	driver, _ := driverFS.ReadFile("driver.tmpl")
-	return map[string][]byte{"fixture.go": probed, "main.go": driver}, append(problems, perrs...)
+	files := map[string][]byte{"fixture.go": probed, "main.go": driver}
+	for name, text := range extra {
+		if d, t, err := Count(text); err != nil || d+t > 0 {
+			// a mark's line is taken to be a line of fixture.go (§2.4), so a package of its own makes none
+			problems = append(problems, name+": a package of its own cannot call rt.T or rt.D")
+		}
+		p, errs := insertProbes(name, text)
+		files[name], perrs = p, append(perrs, errs...)
+	}
+	return files, append(problems, perrs...)
+}
+
+// splitFiles cuts the rendered text of a fixture with a package of its own (ImportSpec)
+// at the lines "//file: <path>": the text before the first is fixture.go, the text after
+// each is the file of that path, relative to the fixture directory, such as "dep/dep.go".
+// The fixture's own import path is the template's {{.Pkg}}.
+func splitFiles(src []byte) ([]byte, map[string][]byte, error) {
+	const marker = "//file: "
+	parts := bytes.Split(src, []byte("\n"+marker))
+	if len(parts) == 1 {
+		return src, nil, nil
+	}
+	extra := map[string][]byte{}
+	for _, p := range parts[1:] {
+		name, text, ok := bytes.Cut(p, []byte("\n"))
+		if !ok || len(name) == 0 || bytes.Contains(name, []byte("..")) || filepath.IsAbs(string(name)) {
+			return nil, nil, fmt.Errorf("bad %q line in the template", marker)
+		}
+		extra[string(name)] = text
+	}
+	return append(parts[0], '\n'), extra, nil
 }
 
 // Generate writes fixtures/<lang>/<id>/{fixture.go,main.go} (Dart: fixture.dart, main.dart)
@@ -461,11 +502,15 @@ func Generate(root, lang string) []string {
 			continue
 		}
 		dir := filepath.Join(out, id)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.RemoveAll(dir); err != nil { // not a file left from an earlier template
 			bad(err.Error())
 			continue
 		}
 		for name, data := range files {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+				bad(err.Error())
+				continue
+			}
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 				bad(err.Error())
 			}

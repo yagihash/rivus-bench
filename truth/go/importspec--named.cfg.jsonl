@@ -1,0 +1,3 @@
+{"fixture":"importspec--named","func":"fixture.go:11:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3]},{"d":[[false]],"end":"return","marks":[1,3]}],"scope":"run"}
+{"fixture":"importspec--named","func":"dep/dep.go:7:6 init","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"importspec--named","func":"fixture.go:11:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3]},{"d":[[false]],"end":"return","marks":[1,3]}],"scope":"func"}

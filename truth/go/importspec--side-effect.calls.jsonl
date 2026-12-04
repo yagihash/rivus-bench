@@ -1,0 +1,1 @@
+{"callee":"dep/dep.go:5:6 init","fixture":"importspec--side-effect","implicit":true,"kind":"import-init","site":"fixture.go:4:2"}
