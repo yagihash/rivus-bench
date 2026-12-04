@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:18:14 Cfg.make","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:45:17"}
+{"callee":"fixture.dart:18:14 Cfg.make","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:47:19"}
+{"callee":"fixture.dart:8:3 Cfg.new","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:21:12"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:55:7 Box.call","fixture":"methodinvocation--call-object","implicit":false,"site":"fixture.dart:79:15"}
+{"callee":"fixture.dart:55:7 Box.call","fixture":"methodinvocation--call-object","implicit":false,"site":"fixture.dart:82:16"}
+{"callee":"fixture.dart:62:5 mk","fixture":"methodinvocation--call-object","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:68:5 arg","fixture":"methodinvocation--call-object","implicit":false,"site":"fixture.dart:81:13"}

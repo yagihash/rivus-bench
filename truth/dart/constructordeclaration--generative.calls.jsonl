@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:11:3 Pt","fixture":"constructordeclaration--generative","implicit":false,"site":"fixture.dart:29:12"}
+{"callee":"fixture.dart:18:6 Pt.origin","fixture":"constructordeclaration--generative","implicit":false,"site":"fixture.dart:31:13"}
+{"callee":"fixture.dart:36:5 m2","fixture":"constructordeclaration--generative","implicit":false,"site":"fixture.dart:7:11"}
+{"callee":"fixture.dart:42:5 m3","fixture":"constructordeclaration--generative","implicit":false,"site":"fixture.dart:13:13"}
+{"callee":"fixture.dart:48:5 m5","fixture":"constructordeclaration--generative","implicit":false,"site":"fixture.dart:20:13"}

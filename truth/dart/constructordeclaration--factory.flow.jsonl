@@ -1,0 +1,2 @@
+{"fixture":"constructordeclaration--factory","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:57:3","source":"fixture.dart:55:13"}
+{"fixture":"constructordeclaration--factory","flow":true,"func":"flow_factory_arg_field","id":"factory-arg-field","implicit":false,"sink":"fixture.dart:49:3","source":"fixture.dart:46:13"}

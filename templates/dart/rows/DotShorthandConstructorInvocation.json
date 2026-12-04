@@ -1,3 +1,3 @@
 [
-  {"kind": "DotShorthandConstructorInvocation", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "DotShorthandConstructorInvocation", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the context type gives the class of a constructor called as .new() or .named()", "template": "dotshorthand.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

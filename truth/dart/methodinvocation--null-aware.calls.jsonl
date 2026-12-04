@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:31:7 Box.m","fixture":"methodinvocation--null-aware","implicit":false,"site":"fixture.dart:80:16"}
+{"callee":"fixture.dart:62:5 mk","fixture":"methodinvocation--null-aware","implicit":false,"site":"fixture.dart:78:24"}
+{"callee":"fixture.dart:68:5 arg","fixture":"methodinvocation--null-aware","implicit":false,"site":"fixture.dart:79:13"}

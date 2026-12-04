@@ -245,6 +245,21 @@ func TestResolveDartCallOfFunctionValue(t *testing.T) {
 	}
 }
 
+// A constructor called through a redirect has the site of the
+// creation expression, the name of the constructor (after the dot of a named one).
+func TestResolveDartRedirectCtor(t *testing.T) {
+	const src = "void f() {\n  var a = Dot(1);\n  a = Dot.big(2);\n  a.n;\n}\n"
+	for _, e := range []Edge{{Line: 2, Col: 11, Callee: "fixture.dart:9:3 Dot._"}, {Line: 3, Col: 11, Callee: "fixture.dart:9:3 Dot.named"}} {
+		res, err := ResolveDart([]byte(src), []string{"redirect-ctor"}, []Edge{e})
+		if err != nil || !res[0].Implicit || res[0].Kind != "redirect-ctor" {
+			t.Errorf("%+v: %+v %v", e, res, err)
+		}
+	}
+	if _, err := ResolveDart([]byte(src), []string{"redirect-ctor"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.dart:9:3 Dot.n"}}); err == nil {
+		t.Error("a getter was claimed as a redirect")
+	}
+}
+
 // The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
 func TestDartGeneratorConstructs(t *testing.T) {
 	src := []byte("x\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
@@ -266,5 +281,21 @@ func TestDartGeneratorConstructs(t *testing.T) {
 	// an edge that no listed kind claims fails
 	if _, err := ResolveDart(src, []string{"yield-star"}, []Edge{cases[1].e}); err == nil {
 		t.Error("an await for was claimed as yield*")
+	}
+}
+
+// A getter and a setter of one name at one site (`x.v += 1`) are told apart by the callee's declaration.
+func TestResolveDartSetterVersusGetter(t *testing.T) {
+	src := "class B {\n  int get v => 1;\n  set v(int x) {}\n}\nvoid f(B b) {\n  b.v += 2;\n}\n"
+	edges := []Edge{
+		{Line: 6, Col: 5, Callee: "fixture.dart:2:11 B.v"},
+		{Line: 6, Col: 5, Callee: "fixture.dart:3:7 B.v"},
+	}
+	res, err := ResolveDart([]byte(src), []string{"getter", "setter"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res[0].Kind != "getter" || res[1].Kind != "setter" {
+		t.Errorf("kinds = %q, %q; want getter, setter", res[0].Kind, res[1].Kind)
 	}
 }

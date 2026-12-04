@@ -1,0 +1,2 @@
+{"fixture":"constructordeclaration--generative","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:67:13"}
+{"fixture":"constructordeclaration--generative","flow":true,"func":"flow_generative_arg_field","id":"generative-arg-field","implicit":false,"sink":"fixture.dart:61:3","source":"fixture.dart:58:13"}

@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:31:7 Box.m","fixture":"methodinvocation--cascade","implicit":false,"site":"fixture.dart:80:7"}
+{"callee":"fixture.dart:31:7 Box.m","fixture":"methodinvocation--cascade","implicit":false,"site":"fixture.dart:81:7"}
+{"callee":"fixture.dart:31:7 Box.m","fixture":"methodinvocation--cascade","implicit":false,"site":"fixture.dart:83:7"}
+{"callee":"fixture.dart:62:5 mk","fixture":"methodinvocation--cascade","implicit":false,"site":"fixture.dart:79:13"}
+{"callee":"fixture.dart:68:5 arg","fixture":"methodinvocation--cascade","implicit":false,"site":"fixture.dart:78:13"}
