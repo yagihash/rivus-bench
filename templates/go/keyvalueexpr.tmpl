@@ -1,0 +1,59 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+type P struct {
+	X, Y int
+}
+
+func key(n int) int {
+	rt.T(5)
+	return n
+}
+
+func val(n int) int {
+	rt.T(6)
+	return n
+}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "field"}}
+	// The key of a struct literal is a field name, not an expression: it is not evaluated.
+	p := P{
+		Y: val(1),
+		X: val(2),
+	}
+	if rt.D() {
+		p.X = 3
+	}
+	rt.T(10 + p.X)
+	rt.T(20 + p.Y)
+{{- else if eq .Variant "index"}}
+	// The key of an array or slice literal is a constant index; the next element goes on from it.
+	a := []int{
+		2: val(1),
+		val(2),
+		0: 3,
+	}
+	if rt.D() {
+		a[1] = 4
+	}
+	rt.T(10 + len(a))
+	rt.T(10 + a[3])
+{{- else if eq .Variant "map"}}
+	// Both the key and the value of a map entry are expressions, evaluated in the order written.
+	m := map[int]int{
+		key(1):
+			val(2),
+		key(3):
+			val(4),
+	}
+	if rt.D() {
+		m[1] = 5
+	}
+	rt.T(10 + m[1])
+	rt.T(10 + m[3])
+{{- end}}
+	rt.T(9)
+}
