@@ -32,7 +32,7 @@ func fill(m table.Meaning, l, name, from string) string {
 }
 
 // variant renders the declarations (if per variant) and one function of a meaning entry. The probe line is filled in by FillProbes.
-func variant(m table.Meaning, name, from string) string {
+func variant(lang string, m table.Meaning, name, from string) string {
 	var b strings.Builder
 	if perVariant(m) {
 		for _, l := range m.Decls {
@@ -41,6 +41,13 @@ func variant(m table.Meaning, name, from string) string {
 		if len(m.Decls) > 0 {
 			b.WriteString("\n")
 		}
+	}
+	if lang == "go" { // the probe is written by InsertProbes, like the other functions'
+		b.WriteString("func " + name + "() {\n")
+		for _, l := range m.Body {
+			b.WriteString("\t" + fill(m, l, name, from) + "\n")
+		}
+		return b.String() + "}\n"
 	}
 	sig := "void " + name + "() {"
 	if m.Async {
@@ -69,19 +76,22 @@ func perVariant(m table.Meaning) bool {
 
 // Variants returns the variant functions of a row: one per flow, then the control. The
 // entry's shared declarations (no slot, no {V}) come first, before the first variant.
-func Variants(m table.Meaning) []string {
+func Variants(m table.Meaning) []string { return VariantsOf("dart", m) }
+
+// VariantsOf is Variants for the language lang ("go" or "dart").
+func VariantsOf(lang string, m table.Meaning) []string {
 	var vs []string
 	for _, f := range m.Flows {
-		vs = append(vs, variant(m, table.FuncName(f.ID), f.From))
+		vs = append(vs, variant(lang, m, table.FuncName(f.ID), f.From))
 	}
-	vs = append(vs, variant(m, table.CtrlName, m.Control))
+	vs = append(vs, variant(lang, m, table.CtrlName, m.Control))
 	if len(m.Decls) > 0 && !perVariant(m) {
 		vs[0] = strings.Join(m.Decls, "\n") + "\n\n" + vs[0]
 	}
 	return vs
 }
 
-var nameRe = regexp.MustCompile(`(?m)^(?:void|Future<void>) (\w+)\(\) (?:async )?\{$`)
+var nameRe = regexp.MustCompile(`(?m)^(?:void|Future<void>|func) (\w+)\(\) (?:async )?\{$`)
 
 // variantName is the function name of a rendered variant.
 func variantName(v string) string { return nameRe.FindStringSubmatch(v)[1] }
