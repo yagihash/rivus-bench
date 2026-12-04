@@ -118,7 +118,7 @@ func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 		switch {
 		case has[id] && (r.FlowReason != "" || r.State == "n/a"):
 			errs = append(errs, id+": has a meaning entry and no flow truth reason is allowed")
-		case !has[id] && r.State == "template" && r.FlowReason == "":
+		case !has[id] && r.Generated() && r.FlowReason == "":
 			errs = append(errs, id+": no meaning entry and no flow_reason")
 		}
 	}
