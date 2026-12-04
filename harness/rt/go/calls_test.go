@@ -73,7 +73,7 @@ func TestDeferred(t *testing.T) {
 		t.Fatalf("%+v", r.Calls)
 	}
 	c := r.Calls[0]
-	if c.Callee != callee("deferred") || c.Via != "" || c.ViaEntry != "" || c.File != "calls_test.go" {
+	if c.Callee != callee("deferred") || c.Via != "" || c.File != "calls_test.go" {
 		t.Fatalf("%+v", c)
 	}
 	// Recorded as the runtime reports it: the line of the closing brace.
@@ -121,7 +121,7 @@ func TestStringer(t *testing.T) {
 		ln = here() + 1
 		fmt.Fprintln(io.Discard, S{})
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("S.String"), Via: "std", ViaEntry: "fmt.Fprintln"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("S.String"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}
@@ -133,7 +133,7 @@ func TestPrintln(t *testing.T) {
 		ln = here() + 1
 		fmt.Println(S{})
 	})
-	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "fmt.Println" || r.Calls[0].Line != ln || r.Calls[0].Via != "std" {
+	if len(r.Calls) != 1 || r.Calls[0].Line != ln || r.Calls[0].Via != "std" {
 		t.Fatalf("%+v", r.Calls)
 	}
 }
@@ -145,7 +145,7 @@ func TestSortSlice(t *testing.T) {
 		ln = here() + 1
 		sort.Slice(xs, func(i, j int) bool { defer rt.P(callee("less"))(); return xs[i] < xs[j] })
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std", ViaEntry: "sort.Slice"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}
@@ -156,7 +156,7 @@ func TestSlicesSortFunc(t *testing.T) {
 		xs := []string{"b", "a"}
 		slices.SortFunc(xs, func(a, b string) int { defer rt.P(callee("cmp"))(); return strings.Compare(a, b) })
 	})
-	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "slices.SortFunc" {
+	if len(r.Calls) != 1 || r.Calls[0].Via != "std" {
 		t.Fatalf("%+v", r.Calls)
 	}
 }
@@ -269,7 +269,7 @@ func TestReflectCall(t *testing.T) {
 		ln = here() + 1
 		fn.Call(nil)
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("direct"), Via: "std", ViaEntry: "reflect.Value.Call"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("direct"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}

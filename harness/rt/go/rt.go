@@ -7,7 +7,7 @@
 //	go test -gcflags=all=-l ./...
 //
 // Otherwise frames of inlined functions (the callee, or std functions such as
-// fmt.Println) may be missing and the sites and via_entry values change.
+// fmt.Println) may be missing and the sites change.
 package rt
 
 import (
