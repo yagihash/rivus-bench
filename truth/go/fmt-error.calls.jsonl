@@ -1,0 +1,2 @@
+{"callee":"fixture.go:11:12 E.Error","fixture":"fmt-error","implicit":true,"kind":"tostring","site":"fixture.go:25:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"fixture.go:11:12 E.Error","fixture":"fmt-error","implicit":true,"kind":"tostring","site":"fixture.go:26:7","via":"std","via_entry":"fmt.Sprintf"}
