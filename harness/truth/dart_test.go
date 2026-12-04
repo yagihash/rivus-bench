@@ -299,3 +299,22 @@ func TestResolveDartSetterVersusGetter(t *testing.T) {
 		t.Errorf("kinds = %q, %q; want getter, setter", res[0].Kind, res[1].Kind)
 	}
 }
+
+// A creation expression with type arguments before the constructor name is an explicit call.
+func TestExplicitCallTypeArgsBeforeName(t *testing.T) {
+	for _, text := range []string{"Pair<int>.of(2);", "new Pair<int>.of(2);", "Pair<int, String>.of(2);"} {
+		if !explicitCall("", text, "fixture.dart:9:3 Pair.of") {
+			t.Errorf("%q: not an explicit call", text)
+		}
+	}
+}
+
+// A call of a torn-off unnamed constructor (`var f = Box.new; f(1)`) is an explicit call.
+func TestTornOffUnnamedConstructor(t *testing.T) {
+	src := "var f = Box.new;\nvar p = Pair<int>.new;\n"
+	for _, c := range []string{"Box", "Pair"} {
+		if !explicitCall(src, "(1);", "fixture.dart:9:3 "+c) {
+			t.Errorf("%s: the call of the tear-off is implicit", c)
+		}
+	}
+}
