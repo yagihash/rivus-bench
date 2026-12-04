@@ -1,0 +1,23 @@
+use crate::rt::{d, p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "while"}}
+    let mut n = 0;
+    while n < 2 && d() {
+        t(2);
+        n += 1;
+    }
+{{- else if eq .Variant "while-let"}}
+    // The loop ends when the pattern no longer matches: pop gives None.
+    let mut v = vec![1, 2];
+    while let Some(x) = v.pop() {
+        t(2);
+        if d() {
+            t(3);
+        }
+    }
+{{- end}}
+    t(9);
+}

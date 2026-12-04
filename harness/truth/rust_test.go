@@ -50,6 +50,40 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	}
 }
 
+const rustForSrc = `fn next_fn() {
+    for x in w.iter() {
+    }
+    let y = f(for_x);
+}
+`
+
+// TestResolveRustFor: the three `for` kinds claim the iterable of a loop header and give the loop's `for` as stmt.
+func TestResolveRustFor(t *testing.T) {
+	kinds := []string{"for-into-iter", "for-next", "for-iter-callback"}
+	e := []Edge{
+		{Line: 2, Col: 14, Callee: "fixture.rs:5:8 into_iter"},
+		{Line: 2, Col: 14, Callee: "fixture.rs:9:8 next"},
+		{Line: 2, Col: 14, Callee: "fixture.rs:1:4 g", Via: "std"},
+	}
+	res, err := ResolveRust([]byte(rustForSrc), kinds, e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, k := range kinds {
+		r := res[i]
+		if r.Kind != k || !r.Implicit || r.Stmt != 2 || r.StmtCol != 5 {
+			t.Errorf("%s: %+v", k, r)
+		}
+	}
+	if res[2].ViaSyntax != "for-iteration" || res[0].ViaSyntax != "" {
+		t.Errorf("via_syntax: %+v", res)
+	}
+	// a next that is not called at a loop header is claimed by no kind
+	if _, err := ResolveRust([]byte(rustForSrc), kinds, []Edge{{Line: 4, Col: 13, Callee: "fixture.rs:9:8 next"}}); err == nil {
+		t.Error("next outside a for header was claimed")
+	}
+}
+
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},

@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/loop-expr.IteratorLoopExpression", "variant": "for", "split": "hand", "source": "grammar", "state": "todo", "reason": "the iterator is made by IntoIterator::into_iter and advanced by Iterator::next: implicit calls", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/loop-expr.IteratorLoopExpression", "variant": "for", "split": "hand", "source": "grammar", "state": "template", "reason": "the iterator is made by IntoIterator::into_iter and advanced by Iterator::next: implicit calls", "template": "iteratorloop.tmpl", "implicit_calls": ["for-into-iter", "for-next", "for-iter-callback"], "fresh_process": false, "flow_reason": "todo"}
 ]

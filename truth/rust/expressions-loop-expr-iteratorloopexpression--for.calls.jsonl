@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:10:8 next","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":true,"kind":"for-next","site":"fixture.rs:54:14","stmt":"fixture.rs:54:5"}
+{"callee":"fixture.rs:27:8 into_iter","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":true,"kind":"for-into-iter","site":"fixture.rs:54:14","stmt":"fixture.rs:54:5"}
+{"callee":"fixture.rs:35:4 double","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":true,"kind":"for-iter-callback","site":"fixture.rs:59:14","stmt":"fixture.rs:59:5","via":"std","via_syntax":"for-iteration"}
