@@ -1,0 +1,1 @@
+{"callee":"fixture.go:10:2 range-body","fixture":"rangestmt--func-std","implicit":true,"kind":"range-func","site":"fixture.go:10:2","via":"std","via_entry":"slices.Values"}

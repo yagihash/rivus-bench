@@ -195,3 +195,38 @@ func TestInsertProbesMarksDefer(t *testing.T) {
 		t.Errorf("the marker must not count as a call on the line: %v", errs)
 	}
 }
+
+// A range over a function of the standard library (iter.Seq results) is a range-over-func
+// loop like one over the fixture's own iterator: its body is probed with rt.PB.
+func TestRangeStdIterators(t *testing.T) {
+	src := `package main
+
+import (
+	"maps"
+	"slices"
+	rt "x/rt"
+)
+
+func fixture() {
+	for range slices.Values([]int{1}) {
+		rt.T(1)
+	}
+	for range maps.Keys(map[int]int{1: 1}) {
+		rt.T(2)
+	}
+	for range []int{1} {
+		rt.T(3)
+	}
+}
+`
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "rt.PB("); n != 2 {
+		t.Errorf("%d range bodies probed, want 2 (the slice loop is not one):\n%s", n, out)
+	}
+	if u := Unprobed(out); len(u) != 0 {
+		t.Errorf("unprobed: %v", u)
+	}
+}
