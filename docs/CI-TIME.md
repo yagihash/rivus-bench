@@ -88,6 +88,21 @@ The `dart` job now runs `go test ./harness/truth -run Dart -skip TestTakeDartMat
 | `take-truth -lang dart` + diff (varies between runs) | 94 s |
 | **job run time** (first step to last) | **~2 min 28 s** |
 
-## The Dart job at the final fixture count
+## The Dart job at the final fixture count (run 47283123986 of PR #84)
 
-(measuring)
+The Dart table is complete (no `todo` rows), so the fixture count is final for stage 3. Size: 248 Dart fixtures (dirs in `fixtures/dart`), and 597 files in `truth/dart` (248 `calls`, 248 `cfg`, 100 `flow`, `_meta.json`). Step times from `gh run view --json jobs` (1 s resolution).
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout | 10 s |
+| `setup-dart` | 10 s |
+| cache restore + `dart pub get` | 1 s |
+| lister (`dart run bin/list_kinds.dart`) + diff | 9 s |
+| `setup-go` | 1 s |
+| `go test ./harness/rt/dart` + `go test ./harness/truth -run Dart -skip ...` | 7 s |
+| `check-grammar`, `generate` + diff | 1 s |
+| `take-truth -lang dart` + diff (compile, run twice, asserts on and off) | 2 min 17 s |
+| post steps | 2 s |
+| **job total** (setup to complete) | **3 min 0 s** |
+
+The truth take is 76% of the job. The truth files went from 288 (run 47241806912, take 60 s) to 597 (take 137 s); the take also now runs each fixture with asserts on and off and checks flows, so the growth is not strictly per file. The job stays well inside the 10-minute budget (about 30%). No fix is needed. If the margin ever matters, the take could compile the fixtures in parallel; that is a harness change, not a workflow change.
