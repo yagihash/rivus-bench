@@ -3,6 +3,7 @@ package truth
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -23,6 +24,7 @@ const (
 
 var (
 	methodAtRe = regexp.MustCompile(`^\.?\s*([\w$]+)`)
+	topLineRe  = regexp.MustCompile(`(?m)^[^\s}/]`)
 	identEndRe = regexp.MustCompile(`[\w$]+$`)
 )
 
@@ -60,7 +62,7 @@ func staticViaEntry(src, text string, off int) (string, error) {
 			recv = strings.TrimSuffix(strings.TrimSuffix(recv, "."), "?")
 		}
 	}
-	t, err := staticType(src, recv, 0)
+	t, err := staticType(src, recv, len(recv), 0)
 	if err != nil {
 		return "", fmt.Errorf("the static type of the receiver of .%s: %w (write the receiver as a typed local)", name, err)
 	}
@@ -85,7 +87,7 @@ func matchBack(s string, i int) int {
 }
 
 // staticType is the (generic-free) static type of the expression that ends the text p.
-func staticType(src, p string, depth int) (string, error) {
+func staticType(src, p string, pos, depth int) (string, error) {
 	if depth > 8 {
 		return "", fmt.Errorf("expression too deep")
 	}
@@ -119,7 +121,7 @@ func staticType(src, p string, depth int) (string, error) {
 		}
 		before := strings.TrimRight(head[:len(head)-len(name)], " \t\n")
 		if strings.HasSuffix(before, ".") {
-			recv, err := staticType(src, strings.TrimSuffix(before, "."), depth+1)
+			recv, err := staticType(src, strings.TrimSuffix(before, "."), pos, depth+1)
 			if err != nil {
 				return "", err
 			}
@@ -133,9 +135,20 @@ func staticType(src, p string, depth int) (string, error) {
 			}
 			return "", fmt.Errorf("the type of %s.%s is not known", recv, name)
 		}
-		re := regexp.MustCompile(`(?m)^[ \t]*([A-Z][\w$]*)(?:<[^()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:<[^()]*>)?\(`)
-		if m := re.FindStringSubmatch(src); m != nil {
-			return m[1], nil
+		// Top-level declarations only (no indentation): a method of the same name is not it.
+		re := regexp.MustCompile(`(?m)^([A-Z][\w$]*)(?:<[^()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:<[^()]*>)?\(`)
+		var types []string
+		for _, m := range re.FindAllStringSubmatch(src, -1) {
+			if !slices.Contains(types, m[1]) {
+				types = append(types, m[1])
+			}
+		}
+		switch len(types) {
+		case 1:
+			return types[0], nil
+		case 0:
+		default:
+			return "", fmt.Errorf("%s is declared at top level with different return types %v", name, types)
 		}
 		return "", fmt.Errorf("%s has no declared return type in the fixture", name)
 	}
@@ -143,24 +156,48 @@ func staticType(src, p string, depth int) (string, error) {
 	if name == "" || (len(p) > len(name) && (p[len(p)-len(name)-1] == '.' || wordChar(p[len(p)-len(name)-1]))) {
 		return "", fmt.Errorf("a receiver that is not a plain variable")
 	}
-	re := regexp.MustCompile(`(?m)^[ \t]*(?:(?:late|final|const)[ \t]+)*(var|[A-Z][\w$]*)(?:<[^;=()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:=([^;]*);)?`)
-	var found []string
-	for _, m := range re.FindAllStringSubmatchIndex(src, -1) {
-		if m[0] < len(p) {
-			found = []string{src[m[2]:m[3]], ""}
-			if m[4] >= 0 {
-				found[1] = src[m[4]:m[5]]
+	// Only the enclosing top-level declaration (a function or a class) is searched, then the
+	// top level; a name declared there with different types is an error, not a guess.
+	unit := 0
+	for _, m := range topLineRe.FindAllStringIndex(src[:pos], -1) {
+		unit = m[0]
+	}
+	decl := func(indent, from, to string, base int) (string, error) {
+		re := regexp.MustCompile(`(?m)^` + indent + `(?:(?:late|final|const)[ \t]+)*(var|[A-Z][\w$]*)(?:<[^;=()]*>)?\??[ \t]+` + regexp.QuoteMeta(name) + `[ \t]*(?:=([^;]*);|;)`)
+		var types []string
+		for _, m := range re.FindAllStringSubmatchIndex(from, -1) {
+			if m[0] >= len(to) {
+				continue
+			}
+			t := from[m[2]:m[3]]
+			if t == "var" {
+				if m[4] < 0 {
+					return "", fmt.Errorf("%s is declared with var and no initializer", name)
+				}
+				var err error
+				if t, err = staticType(src, from[m[4]:m[5]], base+m[0], depth+1); err != nil {
+					return "", err
+				}
+			}
+			if !slices.Contains(types, t) {
+				types = append(types, t)
 			}
 		}
-	}
-	switch {
-	case found == nil:
-		return "", fmt.Errorf("no declaration of %s before the call", name)
-	case found[0] == "var":
-		if found[1] == "" {
-			return "", fmt.Errorf("%s is declared with var and no initializer", name)
+		switch len(types) {
+		case 0:
+			return "", nil
+		case 1:
+			return types[0], nil
 		}
-		return staticType(src, found[1], depth+1)
+		return "", fmt.Errorf("%s is declared with different types %v", name, types)
 	}
-	return found[0], nil
+	t, err := decl(`[ \t]*`, src[unit:], src[unit:pos], unit)
+	if err != nil || t != "" {
+		return t, err
+	}
+	t, err = decl(``, src, src[:pos], 0)
+	if err != nil || t != "" {
+		return t, err
+	}
+	return "", fmt.Errorf("no declaration of %s before the call", name)
 }
