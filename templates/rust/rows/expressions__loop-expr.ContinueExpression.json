@@ -1,0 +1,4 @@
+[
+  {"kind": "expressions/loop-expr.ContinueExpression", "variant": "continue", "split": "hand", "source": "grammar", "state": "todo", "reason": "next iteration of the innermost loop", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/loop-expr.ContinueExpression", "variant": "continue-label", "split": "hand", "source": "grammar", "state": "todo", "reason": "next iteration of a labeled loop", "template": "", "implicit_calls": [], "fresh_process": false}
+]

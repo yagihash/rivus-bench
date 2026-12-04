@@ -49,6 +49,64 @@
           }
         }
       ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust",
+      "grammar": {
+        "template": 0,
+        "nondeterministic": 0,
+        "todo": 4,
+        "n/a": 1,
+        "total": 5
+      },
+      "trap": {
+        "template": 0,
+        "nondeterministic": 0,
+        "todo": 0,
+        "n/a": 0,
+        "total": 0
+      },
+      "flow": {
+        "with": 0,
+        "without": 5,
+        "reasons": {
+          "n/a": 1,
+          "todo": 4
+        }
+      },
+      "groups": [
+        {
+          "id": "expressions",
+          "counts": {
+            "template": 0,
+            "nondeterministic": 0,
+            "todo": 3,
+            "n/a": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "patterns",
+          "counts": {
+            "template": 0,
+            "nondeterministic": 0,
+            "todo": 1,
+            "n/a": 0,
+            "total": 1
+          }
+        },
+        {
+          "id": "lexical",
+          "counts": {
+            "template": 0,
+            "nondeterministic": 0,
+            "todo": 0,
+            "n/a": 1,
+            "total": 1
+          }
+        }
+      ]
     }
   ]
 }

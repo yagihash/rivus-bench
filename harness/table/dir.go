@@ -8,6 +8,10 @@ import (
 	"strings"
 )
 
+// kindFile is the file name of a kind: Rust kinds are Reference ids (chapter/path.Production),
+// and a slash cannot be in a file name, so it is written "__" (no kind has "__").
+func kindFile(kind string) string { return strings.ReplaceAll(kind, "/", "__") + ".json" }
+
 // kindFiles lists the <Kind>.json files of a directory (sorted by name). Anything else in
 // it, a subdirectory included, is an error: a stray file would silently never be read.
 func kindFiles(dir string) (kinds []string, err error) {
@@ -20,7 +24,7 @@ func kindFiles(dir string) (kinds []string, err error) {
 		if !ok || e.IsDir() || k == "" {
 			return nil, fmt.Errorf("%s: stray entry %q (only <Kind>.json files are allowed)", dir, e.Name())
 		}
-		kinds = append(kinds, k)
+		kinds = append(kinds, strings.ReplaceAll(k, "__", "/"))
 	}
 	return kinds, nil
 }
@@ -39,7 +43,7 @@ func LoadDir(dir string) ([]Row, error) {
 	var all []Row
 	owner := map[string]string{}
 	for _, k := range kinds {
-		path := filepath.Join(dir, k+".json")
+		path := filepath.Join(dir, kindFile(k))
 		rows, err := Load(path)
 		if err != nil {
 			return nil, err
@@ -78,7 +82,7 @@ func LoadMeaningDir(dir string) ([]Meaning, error) {
 	owner := map[string]string{}
 	seen := map[string]string{}
 	for _, k := range kinds {
-		path := filepath.Join(dir, k+".json")
+		path := filepath.Join(dir, kindFile(k))
 		ms, err := LoadMeaning(path)
 		if err != nil {
 			return nil, err

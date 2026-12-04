@@ -93,7 +93,9 @@ func TestKindCategoryPinned(t *testing.T) {
 		{"dart", "SwitchExpression", "expressions"}, {"dart", "SwitchExpressionCase", "expressions"},
 		{"dart", "SwitchStatement", "statements"}, {"dart", "ConstructorReference", "expressions"},
 		{"dart", "ConstructorDeclaration", "declarations"}, {"dart", "CommentReference", "other"},
-		{"go", "CaseClause", "statements"}, {"go", "BinaryExpr", "expressions"},
+		{"rust", "expressions/if-expr.IfExpression", "expressions"}, {"rust", "items/functions.Function", "items"},
+		{"rust", "tokens.INTEGER_LITERAL", "lexical"}, {"rust", "trait-bounds.TypeParamBounds", "types"},
+		{"rust", "procedural-macros.ProcMacro", "macros"}, {"go", "CaseClause", "statements"}, {"go", "BinaryExpr", "expressions"},
 	} {
 		if got := KindCategory(c.lang, c.kind); got != c.cat {
 			t.Errorf("%s %s: %s, want %s", c.lang, c.kind, got, c.cat)

@@ -1,0 +1,4 @@
+[
+  {"kind": "expressions/return-expr.ReturnExpression", "variant": "return", "split": "hand", "source": "grammar", "state": "todo", "reason": "returns () from the function or closure", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/return-expr.ReturnExpression", "variant": "return-value", "split": "hand", "source": "grammar", "state": "todo", "reason": "returns a value", "template": "", "implicit_calls": [], "fresh_process": false}
+]
