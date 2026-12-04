@@ -32,6 +32,7 @@ type jsonCall struct {
 	Line     int    `json:"line"`
 	Via      string `json:"via,omitempty"`
 	Stmt     int    `json:"stmt,omitempty"`
+	Init     bool   `json:"init,omitempty"`
 }
 
 type jsonAct struct {
@@ -98,7 +99,7 @@ func main() {
 	for _, r := range runs {
 		cs := []jsonCall{}
 		for _, c := range r.Calls {
-			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.Stmt})
+			cs = append(cs, jsonCall{c.Callee, c.File, c.Line, c.Via, c.Stmt, c.Init})
 		}
 		as := []jsonAct{}
 		for _, a := range r.Acts {

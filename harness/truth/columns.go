@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -20,6 +21,7 @@ type Edge struct {
 	ForIn    bool   // Dart: the site is the iterable of a for-in loop
 	Ctor     string // Dart: the constructor that makes an implicit super() call, whose site the harness restores from the source
 	Stmt     int    // line of the statement that caused an implicit call (Go `defer`, Dart `late` declaration), else 0
+	Init     bool   // Go: made by the package initialization (a `func init()` has Line 0, a package-level var initializer has its line)
 }
 
 // Resolved is an Edge with the site's real column and its classification (§2.3).
@@ -52,6 +54,26 @@ var constructs = map[string]func(ast.Node) bool{
 		}
 		return false
 	},
+}
+
+// varInit is a call in the initializer of a package-level var (outside any function
+// literal), and the specification it initializes: the package initialization runs it, in
+// the order the initialization dependencies give, not where the source puts it.
+type varInit struct {
+	*ast.CallExpr
+	spec *ast.ValueSpec
+}
+
+// initKinds are the implicit-call kinds of the package initialization, told from the
+// others by the edge being Init.
+var initKinds = map[string]bool{"init-func": true, "var-init": true}
+
+func init() {
+	// init-func: the runtime runs a `func init()` before main; no call stands in the source,
+	// so its site is its own declaration (the id of the callee has the position). var-init:
+	// a call in a package-level var initializer is made by the package initialization.
+	constructs["init-func"] = func(ast.Node) bool { return false }
+	constructs["var-init"] = func(n ast.Node) bool { _, ok := n.(*varInit); return ok }
 }
 
 // closeBrace is the closing brace of a function declaration, as a node of its own.
@@ -105,6 +127,22 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 	}
 	byLine := map[int][]ast.Node{}
+	initCalls := map[*ast.CallExpr]*ast.ValueSpec{}
+	for _, d := range f.Decls {
+		if g, ok := d.(*ast.GenDecl); ok && g.Tok == token.VAR {
+			for _, sp := range g.Specs {
+				ast.Inspect(sp, func(n ast.Node) bool {
+					switch x := n.(type) {
+					case *ast.FuncLit:
+						return false // its calls are made by the function, not by the initialization
+					case *ast.CallExpr:
+						initCalls[x] = sp.(*ast.ValueSpec)
+					}
+					return true
+				})
+			}
+		}
+	}
 	deferred := map[*ast.CallExpr]bool{}
 	started := map[*ast.CallExpr]bool{}
 	defers := map[int][]*ast.DeferStmt{}
@@ -126,6 +164,10 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			// The runtime reports the line of the opening parenthesis, which is not the line
 			// the call starts on when its callee is a function literal: func() {...}(1).
 			l := fset.Position(x.Lparen).Line
+			if sp := initCalls[x]; sp != nil {
+				byLine[l] = append(byLine[l], &varInit{x, sp})
+				return true
+			}
 			byLine[l] = append(byLine[l], n)
 			return true
 		case *ast.RangeStmt, *ast.ReturnStmt:
@@ -149,7 +191,20 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		r := Resolved{Edge: e}
 		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, e.Line)
 		var cand []ast.Node
-		if e.Via == "" && e.Stmt == 0 {
+		if e.Init && e.Line == 0 { // a func init(): its site is its declaration, "fixture.go:<line>:<col> init"
+			var line, col int
+			if _, err := fmt.Sscanf(e.Callee, "fixture.go:%d:%d init", &line, &col); err != nil {
+				return nil, fmt.Errorf("%s: an init call with no fixture frame whose callee is not a func init: %v", at, err)
+			}
+			if !slices.Contains(kinds, "init-func") {
+				return nil, fmt.Errorf("%s: an observed init function, and implicit_calls %v has no init-func", at, kinds)
+			}
+			r.Line, r.Col, r.Implicit, r.Kind = line, col, true, "init-func"
+			used["init-func"] = true
+			out = append(out, r)
+			continue
+		}
+		if e.Via == "" && e.Stmt == 0 && !e.Init {
 			for _, n := range byLine[e.Line] {
 				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee) {
 					cand = append(cand, n)
@@ -160,8 +215,8 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if (k == "defer") != (e.Stmt != 0) {
-					continue // only a deferred call is the "defer" kind, and every one has its statement
+				if (k == "defer") != (e.Stmt != 0) || initKinds[k] != e.Init {
+					continue // only a deferred call is the "defer" kind, and every one has its statement; only the package initialization makes the init kinds
 				}
 				for _, n := range byLine[e.Line] {
 					if constructs[k](n) {
@@ -184,6 +239,13 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
 				return nil, fmt.Errorf("%s: %w", at, err)
 			}
+		}
+		if v, ok := cand[0].(*varInit); ok {
+			if !calls(v.CallExpr, e.Callee) {
+				return nil, fmt.Errorf("%s: the call on the line does not call it", at)
+			}
+			p := fset.Position(v.spec.Pos())
+			r.Stmt, r.StmtCol = p.Line, p.Column
 		}
 		if e.Stmt != 0 {
 			if len(defers[e.Stmt]) != 1 {

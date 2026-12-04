@@ -52,11 +52,34 @@ func T(n int) {
 	marks, lines = append(marks, n), append(lines, line)
 }
 
+// started is set by the first run. What the fixture did before it, in the initialization of
+// its package (`var x = f()`, `func init()`), was recorded like any run and is kept as the
+// prelude of every run: the initialization happens once per process, before the driver's
+// main, so every run, in the same process or not, starts after it (§2.1, fresh_process).
+var (
+	started bool
+	prelude struct {
+		marks, lines []int
+		calls        []Call
+		acts         []Act
+	}
+)
+
+func start() {
+	if !started {
+		started = true
+		prelude.marks, prelude.lines, prelude.calls, prelude.acts = marks, lines, calls, acts
+	}
+}
+
 // tooManyD is the panic value D() aborts a run with.
 type tooManyD struct{}
 
 // D returns the next decision: seq[cur] if cur < len(seq), else false.
 func D() bool {
+	if !started {
+		panic("rt: D() during package initialization, which runs once and cannot be explored")
+	}
 	r := false
 	if cur < len(seq) {
 		r = seq[cur]
@@ -93,9 +116,15 @@ type Act struct {
 
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
-	marks, lines, seq, cur, count, sinks = nil, nil, prefix, 0, 0, nil
-	calls, callSet, pending, pendingGo, runErr = nil, nil, deferStmt{}, 0, nil
-	acts, open, bodies = nil, map[string]int{}, nil
+	start()
+	marks, lines = append([]int(nil), prelude.marks...), append([]int(nil), prelude.lines...)
+	seq, cur, count, sinks = prefix, 0, 0, nil
+	calls, callSet = append([]Call(nil), prelude.calls...), map[Call]bool{}
+	for _, c := range calls {
+		callSet[c] = true
+	}
+	pending, pendingGo, runErr = deferStmt{}, 0, nil
+	acts, open, bodies = append([]Act(nil), prelude.acts...), map[string]int{}, nil
 	live.Store(0)
 	end := EndReturn
 	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as

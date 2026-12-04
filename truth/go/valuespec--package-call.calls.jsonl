@@ -1,0 +1,1 @@
+{"callee":"fixture.go:9:6 initA","fixture":"valuespec--package-call","implicit":true,"kind":"var-init","site":"fixture.go:7:9","stmt":"fixture.go:7:5"}

@@ -1,0 +1,75 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "var-group"}}
+
+// One var declaration with several specs: each initializer runs once, in dependency order
+// (second reads first), and the spec without a call runs nothing.
+var (
+	first  = initFirst()
+	second = initSecond(first)
+	third  = 3
+)
+
+func initFirst() int {
+	rt.T(1)
+	return 1
+}
+
+func initSecond(n int) int {
+	rt.T(2)
+	return n + 1
+}
+
+func fixture() {
+	rt.T(3)
+	if rt.D() {
+		rt.T(10 + second + third)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "const-group"}}
+
+// In a const group a spec without an expression repeats the one before it, with iota
+// counting the specs, also those named _.
+const (
+	a = iota + 1
+	b
+	_
+	d
+)
+
+const (
+	kb = 1 << (10 * (iota + 1))
+	mb
+)
+
+func fixture() {
+	rt.T(1)
+	if rt.D() {
+		rt.T(10 + b)
+	}
+	rt.T(10 + d)
+	if rt.D() {
+		rt.T(10 + mb/kb)
+	}
+}
+{{- else if eq .Variant "type-group"}}
+
+// One type declaration with several specs: a defined type, an alias and a type built from them.
+type (
+	pair  struct{ a, b int }
+	alias = pair
+	list  []alias
+)
+
+func fixture() {
+	rt.T(1)
+	l := list{{"{"}}pair{1, 2}}
+	if rt.D() {
+		l = append(l, alias{3, 4})
+	}
+	rt.T(10 + len(l))
+}
+{{- end}}

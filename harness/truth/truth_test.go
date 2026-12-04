@@ -309,6 +309,55 @@ func TestProjectionJoinedAndEnds(t *testing.T) {
 	}
 }
 
+const initSrc = `package main
+
+var a = f()
+
+var (
+	b = func() int {
+		return g()
+	}
+)
+
+func init() {
+}
+
+func f() int {
+	return 1
+}
+
+func g() int {
+	return 2
+}
+`
+
+func TestResolveInit(t *testing.T) {
+	edges := []Edge{
+		{Line: 0, Callee: "fixture.go:11:6 init", Init: true},
+		{Line: 3, Callee: "fixture.go:14:6 f", Init: true},
+		{Line: 7, Callee: "fixture.go:18:6 g"}, // a call in a function literal of an initializer: explicit
+	}
+	got, err := Resolve([]byte(initSrc), []string{"init-func", "var-init"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := got[0]; r.Line != 11 || r.Col != 6 || !r.Implicit || r.Kind != "init-func" {
+		t.Errorf("init function: %+v", r)
+	}
+	if r := got[1]; r.Col != 9 || r.Stmt != 3 || r.StmtCol != 5 || !r.Implicit || r.Kind != "var-init" {
+		t.Errorf("var initializer: %+v", r)
+	}
+	if r := got[2]; r.Col != 10 || r.Implicit {
+		t.Errorf("call in a function literal: %+v", r)
+	}
+	if _, err := Resolve([]byte(initSrc), []string{"var-init"}, edges[:1]); err == nil || !strings.Contains(err.Error(), "no init-func") {
+		t.Errorf("an init function observed but init-func not listed: %v", err)
+	}
+	if _, err := Resolve([]byte(initSrc), []string{"var-init", "init-func"}, edges[1:2]); err == nil || !strings.Contains(err.Error(), "listed but not observed") {
+		t.Errorf("init-func listed, not observed: %v", err)
+	}
+}
+
 const goSrc = `package main
 
 func f() {

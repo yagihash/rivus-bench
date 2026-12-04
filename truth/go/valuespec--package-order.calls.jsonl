@@ -1,0 +1,2 @@
+{"callee":"fixture.go:10:6 f","fixture":"valuespec--package-order","implicit":true,"kind":"var-init","site":"fixture.go:7:9","stmt":"fixture.go:7:5"}
+{"callee":"fixture.go:15:6 g","fixture":"valuespec--package-order","implicit":true,"kind":"var-init","site":"fixture.go:8:9","stmt":"fixture.go:8:5"}

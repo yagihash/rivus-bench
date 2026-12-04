@@ -25,6 +25,7 @@ type Call struct {
 	Callee string // "<file>:<line>:<col> Name", as given to P
 	Via    string // "std" when the immediate caller is not the fixture, else ""
 	Ctor   string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
+	Init   bool   // made by the package initialization, before the first run: a `func init()` (File "") or a call in a package-level var initializer
 	Stmt   int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 
@@ -248,7 +249,7 @@ func enter(callee string) (int, string) {
 	frames := runtime.CallersFrames(pcs[:n])
 	cf, _ := frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
-	started := false
+	inGo := false
 	if pending.line != 0 {
 		if n == pending.depth+1 { // called by the frame whose deferred calls are running
 			c.Stmt = pending.line
@@ -258,11 +259,13 @@ func enter(callee string) (int, string) {
 			pending = deferStmt{}
 		}
 	}
+	atInit := false  // the frame right above the callee is the package initializer (a package-level var)
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
 	for {
 		f, more := frames.Next()
+		atInit = atInit || (first && f.Function == "main.init")
 		if path.Base(f.File) == fixtureFile {
 			c.File, c.Line = fixtureFile, f.Line
 			if between && !driven {
@@ -281,8 +284,9 @@ func enter(callee string) (int, string) {
 			break
 		}
 	}
+	c.Init = !started && (c.File == "" || atInit)
 	if c.File == "" && pendingGo != 0 { // a goroutine's first frame: the go statement is the site
-		c.File, c.Line, pendingGo, started = fixtureFile, pendingGo, 0, true
+		c.File, c.Line, pendingGo, inGo = fixtureFile, pendingGo, 0, true
 		live.Add(1)
 	}
 	if callSet == nil {
@@ -293,13 +297,13 @@ func enter(callee string) (int, string) {
 		calls = append(calls, c)
 	}
 	i := len(acts)
-	acts = append(acts, Act{Callee: callee, Entry: len(marks), goroutine: started})
+	acts = append(acts, Act{Callee: callee, Entry: len(marks), goroutine: inGo})
 	return i, cf.Function
 }
 
 var (
 	acts []Act
-	open map[string]int // callee -> activations not ended yet
+	open = map[string]int{} // callee -> activations not ended yet
 )
 
 // deferStmt is the defer statement whose deferred call is about to run.
