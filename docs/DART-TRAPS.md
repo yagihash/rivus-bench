@@ -1,5 +1,7 @@
 # Dart traps
 
+"Trap" here means grammar rows that tools often get wrong (goals stage 3, condition 5); it is not the `source: trap` rows of DESIGN.md §1.
+
 The Dart syntax that tools most often get wrong (goals stage 3, condition 5), with the rows and
 fixtures that show each one. `harness/traps/traps_test.go` greps the fixtures' own code (comments
 and the probe wrapper removed, so the wrapper's `finally` / `rethrow` do not count) for each
