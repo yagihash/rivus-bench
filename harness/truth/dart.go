@@ -62,6 +62,11 @@ var dartConstructs = map[string]dartConstruct{
 	"super-ctor": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && superCallRe.MatchString(text) && !wordAt(text, calleeName(e.Callee))
 	},
+	// a getter called by a field of an object pattern (`A(x: var v)`, `A(:var v)`): the
+	// stack reports the colon of the field, not its name
+	"pattern-getter": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, ":")
+	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
 	"tostring": func(text string, e Edge) bool {
