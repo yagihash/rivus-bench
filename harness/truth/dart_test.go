@@ -336,3 +336,19 @@ func TestTornOffUnnamedConstructor(t *testing.T) {
 		}
 	}
 }
+
+// `super(...)` and `this(...)` in an initializer list are explicit calls of an unnamed constructor.
+func TestExplicitCallSuperThisKeyword(t *testing.T) {
+	for _, text := range []string{"super(1)", "this(1)", "super.named(1)"} {
+		callee := "fixture.dart:1:1 Base"
+		if strings.HasPrefix(text, "super.") {
+			callee = "fixture.dart:1:1 Base.named"
+		}
+		if !explicitCall("", text, callee) {
+			t.Errorf("%q is not an explicit call of %s", text, callee)
+		}
+	}
+	if explicitCall("", "super(1)", "fixture.dart:1:1 helper") {
+		t.Error("super(1) is an explicit call of a function")
+	}
+}

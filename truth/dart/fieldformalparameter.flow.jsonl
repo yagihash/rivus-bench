@@ -1,0 +1,2 @@
+{"fixture":"fieldformalparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:57:13"}
+{"fixture":"fieldformalparameter","flow":true,"func":"flow_formal_arg_field","id":"formal-arg-field","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:48:13"}

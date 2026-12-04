@@ -1,0 +1,36 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// A constructor with this(...) has no initializer list of its own and no body: its argument
+// is evaluated, then the target constructor runs its list and its body.
+class Rc {
+  final int a;
+  final int b;
+
+  Rc(int v)
+      : this.named(
+          m2(),
+          v);
+
+  Rc.named(int x, int y)
+      : a = m3(),
+        b = x + y {
+    {{probe "Rc.named" "named"}}
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var o = Rc(1);
+  t(9);
+}
+{{template "m" "2"}}
+{{template "m" "3"}}

@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:25:5 m2","fixture":"assertinitializer","implicit":false,"site":"fixture.dart:10:13"}
+{"callee":"fixture.dart:31:5 m3","fixture":"assertinitializer","implicit":false,"site":"fixture.dart:12:13"}
+{"callee":"fixture.dart:37:5 m4","fixture":"assertinitializer","implicit":false,"modes":["asserts"],"site":"fixture.dart:11:16"}
+{"callee":"fixture.dart:9:3 As","fixture":"assertinitializer","implicit":false,"site":"fixture.dart:21:11"}

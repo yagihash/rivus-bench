@@ -160,6 +160,10 @@ func explicitCall(src, text, callee string) bool {
 			written = `(?:new|` + regexp.QuoteMeta(cls[:strings.LastIndex(cls, ".")]) + `)`
 		}
 	}
+	// `super(...)` and `this(...)` in an initializer list call an unnamed constructor (named like its class) by keyword
+	if c := name[0]; c >= 'A' && c <= 'Z' {
+		written = `(?:super|this|` + written + `)`
+	}
 	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*(?:<[^>()]*>)?\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
 		return true

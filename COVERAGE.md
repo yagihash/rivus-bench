@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 276 (236 template, 12 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 | AnonymousMethodInvocation | - | - | grammar | n/a: anonymous methods (`e.{...}`, `e.(x) {...}`, `e.=> ...`) are behind the `anonymous-methods` experiment in Dart 3.14, so a fixture of the stable language cannot use them |  |  |  | 0 |
 | ArgumentList | - | - | grammar | template | fixtures/dart/argumentlist | 1 | 5 | 0 |
 | AsExpression | - | - | grammar | template | fixtures/dart/asexpression | 1 | 4 | 0 |
-| AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
+| AssertInitializer | - | - | grammar | template | fixtures/dart/assertinitializer | 0 | 6 | 0 |
 | AssertStatement | - | - | grammar | template | fixtures/dart/assertstatement | 2 | 5 | 0 |
 | AssignedVariablePattern | - | - | grammar | template | fixtures/dart/assignedvariablepattern | 1 | 4 | 0 |
 | AssignmentExpression | amp-eq | machine | grammar | template | fixtures/dart/assignmentexpression--amp-eq | 1 | 3 | 0 |
@@ -187,7 +187,7 @@ Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 | ConstructorDeclaration | initializer-list | hand | grammar | template | fixtures/dart/constructordeclaration--initializer-list | 1 | 7 | 0 |
 | ConstructorDeclaration | redirecting-factory | hand | grammar | template | fixtures/dart/constructordeclaration--redirecting-factory | 1 | 4 | 1 |
 | ConstructorDeclaration | super-parameters | hand | grammar | template | fixtures/dart/constructordeclaration--super-parameters | 0 | 5 | 1 |
-| ConstructorFieldInitializer | - | - | grammar | todo |  |  |  | 0 |
+| ConstructorFieldInitializer | - | - | grammar | template | fixtures/dart/constructorfieldinitializer | 1 | 6 | 0 |
 | ConstructorName | - | - | grammar | template | fixtures/dart/constructorname | 1 | 4 | 0 |
 | ConstructorReference | - | - | grammar | template | fixtures/dart/constructorreference | 1 | 5 | 1 |
 | ConstructorSelector | - | - | grammar | template | fixtures/dart/constructorselector | 2 | 3 | 1 |
@@ -218,7 +218,7 @@ Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 | ExtensionOverride | - | - | grammar | template | fixtures/dart/extensionoverride | 0 | 6 | 1 |
 | ExtensionTypeDeclaration | - | - | grammar | template | fixtures/dart/extensiontypedeclaration | 1 | 7 | 1 |
 | FieldDeclaration | - | - | grammar | template | fixtures/dart/fielddeclaration | 1 | 4 | 1 |
-| FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
+| FieldFormalParameter | - | - | grammar | template | fixtures/dart/fieldformalparameter | 1 | 6 | 0 |
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
 | ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
 | ForEachPartsWithPattern | - | - | grammar | template | fixtures/dart/foreachpartswithpattern | 1 | 4 | 0 |
@@ -330,7 +330,7 @@ Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 | RecordTypeAnnotationNamedField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationNamedFields | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationPositionalField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
-| RedirectingConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
+| RedirectingConstructorInvocation | - | - | grammar | template | fixtures/dart/redirectingconstructorinvocation | 0 | 5 | 0 |
 | RegularFormalParameter | - | - | grammar | template | fixtures/dart/regularformalparameter | 1 | 5 | 0 |
 | RelationalPattern | - | - | grammar | template | fixtures/dart/relationalpattern | 2 | 6 | 1 |
 | RestPatternElement | - | - | grammar | template | fixtures/dart/restpatternelement | 1 | 4 | 0 |
@@ -344,9 +344,9 @@ Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 | SimpleStringLiteral | - | - | grammar | template | fixtures/dart/simplestringliteral | 0 | 2 | 0 |
 | SpreadElement | - | - | grammar | template | fixtures/dart/spreadelement | 1 | 7 | 0 |
 | StringInterpolation | - | - | grammar | template | fixtures/dart/stringinterpolation | 1 | 5 | 1 |
-| SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
+| SuperConstructorInvocation | - | - | grammar | template | fixtures/dart/superconstructorinvocation | 0 | 6 | 0 |
 | SuperExpression | - | - | grammar | template | fixtures/dart/superexpression | 1 | 7 | 2 |
-| SuperFormalParameter | - | - | grammar | todo |  |  |  | 0 |
+| SuperFormalParameter | - | - | grammar | template | fixtures/dart/superformalparameter | 0 | 5 | 1 |
 | SwitchCase | basic | hand | grammar | template | fixtures/dart/switchcase--basic | 1 | 4 | 0 |
 | SwitchCase | continue-label | hand | grammar | template | fixtures/dart/switchcase--continue-label | 2 | 5 | 0 |
 | SwitchDefault | - | - | grammar | template | fixtures/dart/switchdefault | 1 | 4 | 0 |
