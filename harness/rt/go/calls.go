@@ -16,14 +16,13 @@ import (
 // harness restores it from the AST later). A call with no fixture frame on the
 // stack has File "" and Line 0 (see P).
 type Call struct {
-	File     string
-	Line     int
-	Col      int    // only the Dart driver reports a column; 0 here
-	Callee   string // "<file>:<line>:<col> Name", as given to P
-	Via      string // "std" when the immediate caller is not the fixture, else ""
-	ViaEntry string // the std function the fixture called, normalized; "" without Via
-	Ctor     string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
-	Stmt     int    // for a deferred call: the line of the defer statement that registered it, else 0
+	File   string
+	Line   int
+	Col    int    // only the Dart driver reports a column; 0 here
+	Callee string // "<file>:<line>:<col> Name", as given to P
+	Via    string // "std" when the immediate caller is not the fixture, else ""
+	Ctor   string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
+	Stmt   int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 
 // Site is "file:line", or "" when the call had no fixture frame.
@@ -48,15 +47,15 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //
 // The fixture writes "defer rt.P(id)()": P runs at once, and the function it returns
 // runs when the callee exits, so the activation gets its own end (§2.4): panic if the
-// callee is unwinding because of a panic, goexit if runtime.Goexit runs the hook, else return. A panic is recovered there and
-// raised again with the same value; the probe's defer is the first one of the callee,
+// callee is unwinding because of a panic, goexit if runtime.Goexit runs the hook, else
+// return. A panic is recovered there and raised again with the same value; the probe's defer is the first one of the callee,
 // so it runs after the callee's own deferred calls, which may recover the panic.
 //
 // P walks the stack, skipping P and the callee's frame.
 //   - The immediate caller is in the fixture file: the site is that frame's line.
 //   - Otherwise it walks up to the first fixture frame, which is the site, and
-//     records Via "std" and ViaEntry, the frame just below the fixture frame
-//     (the function the fixture called). Frames of package runtime between the
+//     records Via "std" (the std function the fixture called, via_entry, is taken
+//     from the source by the harness, never from the frames). Frames of package runtime between the
 //     callee and the fixture frame (runtime.deferreturn, runtime.gopanic, ...)
 //     are the runtime driving the call, not a std function the fixture called:
 //     if there is nothing else in between, the call is direct (no Via) and the
@@ -238,7 +237,6 @@ func enter(callee string) (int, string) {
 			pending = deferStmt{}
 		}
 	}
-	prev := ""       // the function of the frame just below the current one
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
@@ -247,7 +245,7 @@ func enter(callee string) (int, string) {
 		if path.Base(f.File) == fixtureFile {
 			c.File, c.Line = fixtureFile, f.Line
 			if between && !driven {
-				c.Via, c.ViaEntry = "std", normalize(prev)
+				c.Via = "std"
 			}
 			break
 		}
@@ -258,7 +256,6 @@ func enter(callee string) (int, string) {
 		if !strings.HasPrefix(f.Function, "runtime.") {
 			between = true
 		}
-		prev = f.Function
 		if !more {
 			break
 		}
@@ -316,24 +313,4 @@ func S(line int) {
 		fail(errUnusedDefer(pending.line)) // overwritten before its callee ran
 	}
 	pending = deferStmt{line, n}
-}
-
-var suffixRe = regexp.MustCompile(`(\.func\d+(\.\d+)*|\.gowrap\d+|\.deferwrap\d+|-fm)+$`)
-
-// normalize drops type arguments and the closure/wrapper suffixes (§2.3):
-// "slices.SortFunc[go.shape.[]int,...]" -> "slices.SortFunc", "a.F.func1" -> "a.F".
-func normalize(name string) string {
-	var b strings.Builder
-	depth := 0
-	for _, r := range name {
-		switch {
-		case r == '[':
-			depth++
-		case r == ']':
-			depth--
-		case depth == 0:
-			b.WriteRune(r)
-		}
-	}
-	return suffixRe.ReplaceAllString(b.String(), "")
 }
