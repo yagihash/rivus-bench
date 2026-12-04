@@ -25,13 +25,13 @@ func color(c Counts) string {
 	switch {
 	case n <= 0:
 		return "lightgrey"
-	case c.Template == n:
+	case c.Template+c.Nondeterministic == n:
 		return "brightgreen"
-	case c.Template*4 >= n*3:
+	case (c.Template+c.Nondeterministic)*4 >= n*3:
 		return "green"
-	case c.Template*2 >= n:
+	case (c.Template+c.Nondeterministic)*2 >= n:
 		return "yellow"
-	case c.Template*4 >= n:
+	case (c.Template+c.Nondeterministic)*4 >= n:
 		return "orange"
 	}
 	return "red"
@@ -53,8 +53,16 @@ func Badges(sum Summary) map[string]Badge {
 	return out
 }
 
+func msg(c Counts) string {
+	m := fmt.Sprintf("%d/%d template", c.Template, c.Total-c.NA)
+	if c.Nondeterministic > 0 {
+		m += fmt.Sprintf(", %d nondeterministic", c.Nondeterministic)
+	}
+	return m + fmt.Sprintf(", %d todo", c.Todo)
+}
+
 func badge(label string, c Counts) Badge {
-	return Badge{1, label, fmt.Sprintf("%d/%d template, %d todo", c.Template, c.Total-c.NA, c.Todo), color(c)}
+	return Badge{1, label, msg(c), color(c)}
 }
 
 var codeSpan = regexp.MustCompile("`([^`]*)`")

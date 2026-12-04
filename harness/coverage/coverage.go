@@ -143,7 +143,7 @@ func Section(root, lang, title string) (string, error) {
 				}
 				fix += "fixtures/" + lang + "/" + f
 			}
-		} else if r.State == "template" {
+		} else if r.Generated() {
 			fix = "fixtures/" + lang + "/" + gen.ID(r)
 			// The D()/T counts read the fixture; Rust has none yet.
 			if lang == "go" || lang == "dart" {
@@ -186,13 +186,13 @@ func Section(root, lang, title string) (string, error) {
 			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp), ft)
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
-	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d todo, %d n/a). Trap rows: %d.\n\n",
-		sources["grammar"], states["template"], states["todo"], states["n/a"], sources["trap"])
+	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a). Trap rows: %d.\n\n",
+		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], sources["trap"])
 	b.WriteString(flow.line())
-	b.WriteString("| category | template | todo | n/a |\n|---|---|---|---|\n")
+	b.WriteString("| category | template | nondeterministic | todo | n/a |\n|---|---|---|---|---|\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
-			fmt.Fprintf(&b, "| %s | %d | %d | %d |\n", id, c.Template, c.Todo, c.NA)
+			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |\n", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
 		}
 	}
 	b.WriteString("\n")
@@ -221,9 +221,11 @@ func Render(root string) ([]byte, error) {
 // Counts is the number of rows per state.
 type Counts struct {
 	Template int `json:"template"`
-	Todo     int `json:"todo"`
-	NA       int `json:"n/a"`
-	Total    int `json:"total"`
+	// Nondeterministic rows have a fixture and the truth that is deterministic (DESIGN.md §2.1).
+	Nondeterministic int `json:"nondeterministic"`
+	Todo             int `json:"todo"`
+	NA               int `json:"n/a"`
+	Total            int `json:"total"`
 }
 
 // Group is the grammar rows of one syntax category (categories.go) of a language.
@@ -247,6 +249,8 @@ func (c *Counts) add(state string) {
 	switch state {
 	case "template":
 		c.Template++
+	case "nondeterministic":
+		c.Nondeterministic++
 	case "todo":
 		c.Todo++
 	case "n/a":

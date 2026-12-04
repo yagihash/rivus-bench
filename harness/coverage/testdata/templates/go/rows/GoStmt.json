@@ -1,0 +1,3 @@
+[
+  {"kind": "GoStmt", "variant": "unsynchronized", "split": "hand", "source": "grammar", "state": "nondeterministic", "flow_reason": "nondeterministic", "reason": "two goroutines run without synchronization: the interleaving of their marks is up to the scheduler", "template": "gostmt.tmpl", "implicit_calls": [], "fresh_process": false}
+]

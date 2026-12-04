@@ -343,7 +343,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	}
 	byID := map[string]table.Row{}
 	for _, r := range rows {
-		if r.State == "template" && !r.Pointer() {
+		if r.Generated() && !r.Pointer() {
 			byID[gen.ID(r)] = r
 		}
 	}
@@ -355,7 +355,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	for _, m := range meanings {
 		found := false
 		for _, r := range rows {
-			if r.ID() == m.Row && r.State == "template" {
+			if r.ID() == m.Row && r.Generated() {
 				meaning[gen.ID(r)], found = m, true
 			}
 		}

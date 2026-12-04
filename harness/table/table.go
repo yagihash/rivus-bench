@@ -20,7 +20,7 @@ type Row struct {
 	Variant       string   `json:"variant"` // "-" when the kind is not split
 	Split         string   `json:"split"`   // machine | hand
 	Source        string   `json:"source"`  // grammar | trap
-	State         string   `json:"state"`   // template | todo | n/a
+	State         string   `json:"state"`   // template | nondeterministic | todo | n/a
 	Reason        string   `json:"reason"`
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
@@ -43,6 +43,10 @@ type Row struct {
 	FixtureImplicit map[string][]string `json:"fixture_implicit,omitempty"`
 	Grep            string              `json:"grep,omitempty"`
 }
+
+// Generated reports whether the row has a fixture: a template row, or a nondeterministic one
+// (a template whose run-scope order the language does not decide, DESIGN.md §2.1).
+func (r Row) Generated() bool { return r.State == "template" || r.State == "nondeterministic" }
 
 // Pointer reports whether the row shows its trap in fixtures of other rows.
 func (r Row) Pointer() bool { return len(r.Fixtures) > 0 }
@@ -173,11 +177,22 @@ func Validate(rows []Row, kinds []string) []string {
 		if !oneOf(r.Source, "grammar", "trap") {
 			bad("unknown source %q", r.Source)
 		}
-		if !oneOf(r.State, "template", "todo", "n/a") {
+		if !oneOf(r.State, "template", "nondeterministic", "todo", "n/a") {
 			bad("unknown state %q", r.State)
 		}
 		if r.FlowReason != "" && (!oneOf(r.FlowReason, FlowReasons...) || r.State == "n/a") {
 			bad("flow_reason %q is not one of %v on a non-n/a row", r.FlowReason, FlowReasons)
+		}
+		if r.State == "nondeterministic" {
+			if r.Template == "" || r.Pointer() {
+				bad("a nondeterministic row has a template of its own")
+			}
+			if r.Order != "" {
+				bad("a nondeterministic row has no forced order")
+			}
+			if strings.TrimSpace(r.Reason) == "" {
+				bad("nondeterministic without a reason (what the language does not decide)")
+			}
 		}
 		if r.Order != "" && (r.Order != "forced" || r.State != "template") {
 			bad("order is %q only on a template row", "forced")

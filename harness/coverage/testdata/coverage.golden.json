@@ -5,22 +5,25 @@
       "title": "Go",
       "grammar": {
         "template": 2,
+        "nondeterministic": 1,
         "todo": 1,
         "n/a": 1,
-        "total": 4
+        "total": 5
       },
       "trap": {
         "template": 0,
+        "nondeterministic": 0,
         "todo": 1,
         "n/a": 0,
         "total": 1
       },
       "flow": {
         "with": 1,
-        "without": 4,
+        "without": 5,
         "reasons": {
           "n/a": 1,
           "no-value": 1,
+          "nondeterministic": 1,
           "todo": 2
         }
       },
@@ -29,15 +32,17 @@
           "id": "statements",
           "counts": {
             "template": 1,
+            "nondeterministic": 1,
             "todo": 1,
             "n/a": 0,
-            "total": 2
+            "total": 3
           }
         },
         {
           "id": "expressions",
           "counts": {
             "template": 1,
+            "nondeterministic": 0,
             "todo": 0,
             "n/a": 1,
             "total": 2

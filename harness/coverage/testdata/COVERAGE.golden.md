@@ -7,19 +7,20 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-Grammar rows: 4 (2 template, 1 todo, 1 n/a). Trap rows: 1.
+Grammar rows: 5 (2 template, 1 nondeterministic, 1 todo, 1 n/a). Trap rows: 1.
 
-Flow truth: 1 rows with, 4 without (n/a 1, no-value 1, todo 2).
+Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 2).
 
-| category | template | todo | n/a |
-|---|---|---|---|
-| statements | 1 | 1 | 0 |
-| expressions | 1 | 0 | 1 |
+| category | template | nondeterministic | todo | n/a |
+|---|---|---|---|---|
+| statements | 1 | 1 | 1 | 0 |
+| expressions | 1 | 0 | 0 | 1 |
 
 | kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
 |---|---|---|---|---|---|---|---|---|---|---|
 | BadExpr | expressions | - | - | grammar | n/a: a parser placeholder \| not a program |  |  |  | 0 | no: n/a |
 | BasicLit | expressions | - | - | grammar | template | fixtures/go/basiclit | 1 | 2 | 0 | no: no-value |
+| GoStmt | statements | unsynchronized | hand | grammar | nondeterministic | fixtures/go/gostmt--unsynchronized | 1 | 2 | 0 | no: nondeterministic |
 | IfStmt | statements | else | hand | grammar | todo |  |  |  | 0 | no: todo |
 | IfStmt | statements | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 2 | 1 | yes (1 file, 2 flows) |
 | fmt String | - | - | - | trap | todo |  |  |  | 0 | no: todo |
