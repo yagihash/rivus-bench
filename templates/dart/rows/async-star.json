@@ -1,0 +1,3 @@
+[
+  {"kind": "async-star", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `async*`", "template": "", "fixtures": ["blockfunctionbody--async-star", "yieldstatement--yield"], "grep": "\\basync\\*", "implicit_calls": [], "fresh_process": false}
+]

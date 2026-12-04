@@ -1,0 +1,3 @@
+[
+  {"kind": "interpolation", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `'$x ${e}'`", "template": "", "fixtures": ["interpolationstring", "stringinterpolation", "interpolationexpression"], "grep": "['\"][^'\"\\n]*\\$(\\{|[A-Za-z_])", "implicit_calls": [], "fresh_process": false}
+]

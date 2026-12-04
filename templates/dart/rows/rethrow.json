@@ -1,0 +1,3 @@
+[
+  {"kind": "rethrow", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `rethrow`", "template": "", "fixtures": ["rethrowexpression"], "grep": "\\brethrow\\b", "implicit_calls": [], "fresh_process": false}
+]

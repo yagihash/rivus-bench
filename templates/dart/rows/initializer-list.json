@@ -1,0 +1,3 @@
+[
+  {"kind": "initializer-list", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `C() : x = 1`", "template": "", "fixtures": ["constructordeclaration--initializer-list"], "grep": "\\)\\s*:\\s*(this\\.)?\\w+\\s*=[^=]|\\)\\s*:\\s*(assert|super|this)\\s*\\(", "implicit_calls": [], "fresh_process": false}
+]

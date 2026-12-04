@@ -1,0 +1,3 @@
+[
+  {"kind": "getter", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `get`", "template": "", "fixtures": ["methoddeclaration--getter"], "grep": "\\bget\\s+\\w+\\s*(=>|\\{)", "implicit_calls": [], "fresh_process": false}
+]

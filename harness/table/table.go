@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -24,7 +25,16 @@ type Row struct {
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
 	FreshProcess  bool     `json:"fresh_process"`
+	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
+	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
+	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).
+	// Grep is a regexp the code of every pointed-at fixture has to match (harness/traps).
+	Fixtures []string `json:"fixtures,omitempty"`
+	Grep     string   `json:"grep,omitempty"`
 }
+
+// Pointer reports whether the row shows its trap in fixtures of other rows.
+func (r Row) Pointer() bool { return len(r.Fixtures) > 0 }
 
 // ID is the row's name in messages: kind or kind#variant.
 func (r Row) ID() string {
@@ -121,6 +131,20 @@ func Validate(rows []Row, kinds []string) []string {
 		}
 		if !oneOf(r.State, "template", "todo", "n/a") {
 			bad("unknown state %q", r.State)
+		}
+		if r.Source == "grammar" && (r.Pointer() || r.Grep != "") {
+			bad("fixtures and grep are for trap rows")
+		}
+		if r.Pointer() && (r.State != "template" || r.Template != "") {
+			bad("a row with fixtures has state template and no template of its own")
+		}
+		if r.Grep != "" && !r.Pointer() {
+			bad("grep needs fixtures")
+		}
+		if r.Grep != "" {
+			if _, err := regexp.Compile(r.Grep); err != nil {
+				bad("grep: %v", err)
+			}
 		}
 		if r.Source == "grammar" {
 			grammar[r.Kind] = true

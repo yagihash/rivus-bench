@@ -1,0 +1,3 @@
+[
+  {"kind": "mixin", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `mixin M`", "template": "", "fixtures": ["mixindeclaration", "withclause"], "grep": "\\bmixin\\s+\\w+", "implicit_calls": [], "fresh_process": false}
+]

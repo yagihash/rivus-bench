@@ -1,0 +1,3 @@
+[
+  {"kind": "collection-if", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `[if (c) x]`", "template": "", "fixtures": ["ifelement--if"], "grep": "[\\[,]\\s*if\\s*\\(|[=(]\\s*\\{\\s*if\\s*\\(", "implicit_calls": [], "fresh_process": false}
+]
