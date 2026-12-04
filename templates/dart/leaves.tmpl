@@ -1,0 +1,66 @@
+import '../../../harness/rt/dart/rt.dart';
+{{if eq .Kind "TopLevelVariableDeclaration"}}
+// A top-level initializer runs lazily, at the first read.
+int g = init();
+
+int init() {
+  {{probe "init"}}
+  t(3);
+  return 5;
+}
+{{end}}
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "IntegerLiteral"}}
+  final x = 5;
+{{- else if eq .Kind "DoubleLiteral"}}
+  final x = 2.5;
+{{- else if eq .Kind "BooleanLiteral"}}
+  final x = true;
+{{- else if eq .Kind "NullLiteral"}}
+  final Object? x = null;
+{{- else if eq .Kind "SimpleStringLiteral"}}
+  final x = 'a';
+{{- else if eq .Kind "AdjacentStrings"}}
+  final x = 'a' 'b';
+{{- else if eq .Kind "SymbolLiteral"}}
+  final x = #sym;
+{{- else if eq .Kind "ParenthesizedExpression"}}
+  final x = (d() ? 1 : 2) * 3;
+{{- else if eq .Kind "AsExpression"}}
+  // A failed cast throws.
+  final Object o = d() ? 1 : 'a';
+  try {
+    final n = o as int;
+    t(2);
+  } catch (e) {
+    t(3);
+  }
+{{- else if eq .Kind "IsExpression"}}
+  final Object o = d() ? 1 : 'a';
+  if (o is int) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Kind "SimpleIdentifier"}}
+  final a = 1;
+  final b = a;
+{{- else if eq .Kind "ExpressionStatement"}}
+  d();
+{{- else if eq .Kind "EmptyStatement"}}
+  ;
+{{- else if eq .Kind "Block"}}
+  {
+    t(2);
+  }
+{{- else if eq .Kind "TopLevelVariableDeclaration"}}
+  t(2);
+  final x = g;
+  t(4);
+{{- else}}
+  var a = 1, b = 2;
+{{- end}}
+  t(9);
+}

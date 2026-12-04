@@ -25,7 +25,27 @@ import (
 // added here together with the template that needs it (like `constructs` for Go).
 type dartConstruct func(text string, e Edge) bool
 
-var dartConstructs = map[string]dartConstruct{}
+var dartConstructs = map[string]dartConstruct{
+	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
+	// site is the read that triggered it (§2.3)
+	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
+	// a getter call: the name at the site, not called
+	"getter": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall(text, e.Callee)
+	},
+	// toString() called by string interpolation: the site is the string literal, the
+	// caller is the standard library's interpolation
+	"tostring": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "std" && calleeName(e.Callee) == "toString" && (strings.HasPrefix(text, "'") || strings.HasPrefix(text, `"`))
+	},
+}
+
+// wordAt reports whether text starts with the whole word w.
+func wordAt(text, w string) bool {
+	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
+}
+
+var lateRe = regexp.MustCompile(`\blate\b`)
 
 // calleeName is the last word of a callee id "file:line:col T.m": the name written at
 // a call.
@@ -56,12 +76,32 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	used := map[string]bool{}
 	for _, e := range edges {
 		at := fmt.Sprintf("%s (site fixture.dart:%d:%d)", e.Callee, e.Line, e.Col)
+		var stmtCol int
+		if e.Stmt != 0 {
+			if e.Line < 1 {
+				return nil, fmt.Errorf("%s: the read of a local late variable has no position in the stack (§2.3)", at)
+			}
+			if e.Stmt > len(lines) {
+				return nil, fmt.Errorf("%s: the stmt is outside the fixture", at)
+			}
+			// the declaration starts at its `late` keyword, else at its first token
+			code := gen.Code(lines[e.Stmt-1])
+			ms := lateRe.FindAllStringIndex(code, -1)
+			switch {
+			case len(ms) == 1:
+				stmtCol = ms[0][0] + 1
+			case len(ms) == 0 && strings.Contains(code, "=") && strings.TrimSpace(code) != "":
+				stmtCol = len(code) - len(strings.TrimLeft(code, " \t")) + 1
+			default:
+				return nil, fmt.Errorf("%s: line %d is not one declaration with an initializer (%d `late` keywords)", at, e.Stmt, len(ms))
+			}
+		}
 		if e.Line < 1 || e.Line > len(lines) || e.Col < 1 || e.Col > len(lines[e.Line-1])+1 {
 			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
 		}
 		text := lines[e.Line-1][e.Col-1:]
-		r := Resolved{Edge: e}
-		if e.Via != "" || !explicitCall(text, e.Callee) {
+		r := Resolved{Edge: e, StmtCol: stmtCol}
+		if e.Via != "" || e.Stmt != 0 || !explicitCall(text, e.Callee) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {

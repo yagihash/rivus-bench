@@ -93,6 +93,23 @@ List<_Frame> _parse(String trace) {
   return out;
 }
 
+final _noPosRe = RegExp(r'^#\d+\s+(.*?)\s+\((.*)\)\s*$');
+
+/// Frames of the trace with the ones that carry no position kept (line 0): the frame of
+/// a `late` accessor calling its initializer has none.
+List<_Frame> _parseAll(String trace) {
+  final out = <_Frame>[];
+  for (final l in trace.split('\n')) {
+    final m = _frameRe.firstMatch(l);
+    if (m != null) {
+      out.add(_Frame(m[1]!, m[2]!, int.parse(m[3]!), int.parse(m[4]!)));
+    } else if (_noPosRe.firstMatch(l) case final n?) {
+      out.add(_Frame(n[1]!, n[2]!, 0, 0));
+    }
+  }
+  return out;
+}
+
 /// Drops `new `, `<anonymous closure>` and type arguments (§2.3).
 String normalize(String name) {
   name = name.replaceAll('.<anonymous closure>', '').replaceAll('<anonymous closure>', '');
@@ -124,9 +141,28 @@ String normalize(String name) {
 void p(String callee) {
   final run = _current('p($callee)');
   if (run == null) return;
-  final fr = _parse(StackTrace.current.toString());
+  final trace = StackTrace.current.toString();
+  final fr = _parse(trace);
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
-  if (fr.length > 2 && fr[2].inFixture) {
+  final all = _parseAll(trace);
+  if (all.length > 3 && all[2].inFixture && all[2].line > 0 && all[3].inFixture && all[3].line == 0) {
+    // The callee runs in a lazy initializer (`late`, top-level or static): the frames are the callee, the initializer
+    // (at its expression: its line is the stmt), the accessor (no position) and the
+    // reader. A local `late` has no accessor of its own: the frame after the initializer
+    // is the reading function, again without a position, so the read is unknown and the
+    // site stays line 0 (the harness rejects it, §2.3).
+    c['file'] = _fixtureFile;
+    c['stmt'] = all[2].line;
+    if (!all[2].name.contains('#')) {
+      for (var i = 4; i < all.length; i++) {
+        if (all[i].inFixture && all[i].line > 0) {
+          c['line'] = all[i].line;
+          c['col'] = all[i].col;
+          break;
+        }
+      }
+    }
+  } else if (fr.length > 2 && fr[2].inFixture) {
     c['file'] = _fixtureFile;
     c['line'] = fr[2].line;
     c['col'] = fr[2].col;

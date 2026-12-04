@@ -16,13 +16,13 @@ type Edge struct {
 	Callee   string
 	Via      string
 	ViaEntry string
-	Stmt     int // line of the defer statement that registered a deferred call, else 0
+	Stmt     int // line of the statement that caused an implicit call (Go `defer`, Dart `late` declaration), else 0
 }
 
 // Resolved is an Edge with the site's real column and its classification (§2.3).
 type Resolved struct {
 	Edge         // Col is the site's real column
-	StmtCol  int // column of that defer statement
+	StmtCol  int // column of that statement
 	Implicit bool
 	Kind     string // the row's implicit-call kind; "" for an explicit call
 }
