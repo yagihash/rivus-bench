@@ -1,0 +1,2 @@
+{"fixture":"declstmt--const","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,13,17]},{"d":[[false]],"end":"return","marks":[1,17]}],"scope":"run"}
+{"fixture":"declstmt--const","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,13,17]},{"d":[[false]],"end":"return","marks":[1,17]}],"scope":"func"}

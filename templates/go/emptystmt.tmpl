@@ -1,0 +1,27 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "explicit"}}
+
+// The statement ; does nothing, also as the whole body of a loop.
+func fixture() {
+	rt.T(1)
+	;
+	for i := 0; i < {{.K}} && rt.D(); i++ {
+		;
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "label-end"}}
+
+// A label at the end of a block labels an empty statement the parser adds itself.
+func fixture() {
+	rt.T(1)
+	if rt.D() {
+		goto end
+	}
+	rt.T(2)
+end:
+}
+{{- end}}

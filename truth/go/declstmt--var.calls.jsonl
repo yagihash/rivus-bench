@@ -1,0 +1,4 @@
+{"callee":"fixture.go:21:6 value","fixture":"declstmt--var","implicit":false,"site":"fixture.go:10:10"}
+{"callee":"fixture.go:21:6 value","fixture":"declstmt--var","implicit":false,"site":"fixture.go:15:11"}
+{"callee":"fixture.go:21:6 value","fixture":"declstmt--var","implicit":false,"site":"fixture.go:8:14"}
+{"callee":"fixture.go:26:6 pair","fixture":"declstmt--var","implicit":false,"site":"fixture.go:11:10"}

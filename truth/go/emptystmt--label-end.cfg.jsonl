@@ -1,0 +1,2 @@
+{"fixture":"emptystmt--label-end","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1]},{"d":[[false]],"end":"return","marks":[1,2]}],"scope":"run"}
+{"fixture":"emptystmt--label-end","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1]},{"d":[[false]],"end":"return","marks":[1,2]}],"scope":"func"}

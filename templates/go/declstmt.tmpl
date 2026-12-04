@@ -1,0 +1,62 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "var"}}
+
+// A local var declaration, alone and grouped; initializers that call run in order.
+func fixture() {
+	rt.T(1)
+	var a int = value(1)
+	var (
+		b    = value(2)
+		c, e = pair()
+	)
+	var z int
+	if rt.D() {
+		var a = value(3)
+		rt.T(10 + a)
+	}
+	rt.T(10 + a + b + c + e + z)
+}
+
+func value(n int) int {
+	rt.T(20 + n)
+	return n
+}
+
+func pair() (int, int) {
+	rt.T(30)
+	return 4, 5
+}
+{{- else if eq .Variant "const"}}
+
+// A local const group repeats the previous expression, and iota counts the specs.
+func fixture() {
+	rt.T(1)
+	const (
+		a = iota + 1
+		b
+		c
+	)
+	const k = 7
+	if rt.D() {
+		rt.T(10 + c)
+	}
+	rt.T(10 + k)
+}
+{{- else if eq .Variant "type"}}
+
+// A local type declaration, also inside a branch.
+func fixture() {
+	rt.T(1)
+	type pair struct{ a, b int }
+	p := pair{1, 2}
+	if rt.D() {
+		type pair struct{ n int }
+		q := pair{5}
+		rt.T(10 + q.n)
+	}
+	rt.T(10 + p.a + p.b)
+}
+{{- end}}
