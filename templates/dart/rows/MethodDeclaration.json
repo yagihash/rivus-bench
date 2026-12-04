@@ -1,6 +1,6 @@
 [
-  {"kind": "MethodDeclaration", "variant": "getter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodDeclaration", "variant": "method", "split": "hand", "source": "grammar", "state": "todo", "reason": "the member kind", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodDeclaration", "variant": "operator", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodDeclaration", "variant": "setter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "MethodDeclaration", "variant": "getter", "split": "hand", "source": "grammar", "state": "template", "reason": "a getter with a block body and with `=>`, and toString called by interpolation", "template": "class.tmpl", "implicit_calls": ["getter", "tostring"], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "method", "split": "hand", "source": "grammar", "state": "template", "reason": "the member kind: instance method with block and `=>` body, and a static method", "template": "class.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "operator", "split": "hand", "source": "grammar", "state": "template", "reason": "an operator method, and `==`", "template": "class.tmpl", "implicit_calls": ["operator"], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "setter", "split": "hand", "source": "grammar", "state": "template", "reason": "a setter called by assignment", "template": "class.tmpl", "implicit_calls": ["setter", "getter"], "fresh_process": false}
 ]

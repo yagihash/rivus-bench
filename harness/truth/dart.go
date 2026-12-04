@@ -2,12 +2,15 @@ package truth
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
@@ -34,7 +37,20 @@ var dartConstructs = map[string]dartConstruct{
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
+		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee) && !assignRe.MatchString(text)
+	},
+	// a setter call: the name at the site, assigned
+	"setter": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text)
+	},
+	// an operator method: the operator token at the site
+	"operator": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, calleeName(e.Callee))
+	},
+	// the implicit super() of a generative constructor: the run reports the site of the
+	// subclass constructor's call, which names another class
+	"super-ctor": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && superCallRe.MatchString(text) && !wordAt(text, calleeName(e.Callee))
 	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
@@ -47,6 +63,10 @@ var dartConstructs = map[string]dartConstruct{
 func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
+
+var assignRe = regexp.MustCompile(`^[\w$]+\s*=[^=]`)
+
+var superCallRe = regexp.MustCompile(`^[\w$]+\s*\(`)
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
@@ -178,6 +198,31 @@ var DartLang = Lang{
 	Resolve: ResolveDart,
 	Spans:   DartProjections,
 	Meta:    dartMeta,
+	Flows:   dartFlows,
+}
+
+// dartFlows runs the variants of a fixture with each source value (§4); the driver does the
+// exploring and prints the sink traces.
+func dartFlows(dill string, sources []int) (FlowObs, error) {
+	var ss []string
+	for _, v := range sources {
+		ss = append(ss, strconv.Itoa(v))
+	}
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(ss, ","))
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	var o struct {
+		Flows FlowObs `json:"flows"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
+		return nil, fmt.Errorf("flow check output: %w", err)
+	}
+	return o.Flows, nil
 }
 
 func dartBuild(root, id, tmp string) (string, error) {
@@ -227,7 +272,7 @@ func dartMeta(root string) ([]byte, error) {
 	if m == nil {
 		return nil, fmt.Errorf("cannot read the version from %q", out)
 	}
-	return Canon(map[string]any{"asserts": dartAsserts, "k_loop_bound": gen.K, "lang": "dart", "lang_version": ver,
+	return Canon(map[string]any{"asserts": dartAsserts, "flow_sources": FlowSources, "k_loop_bound": gen.K, "lang": "dart", "lang_version": ver,
 		"max_d": gen.MaxD, "schema": 1, "toolchain": string(m[1]) + " (" + string(m[2]) + ")"})
 }
 
