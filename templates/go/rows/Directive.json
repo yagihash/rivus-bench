@@ -1,0 +1,3 @@
+[
+  {"kind": "Directive", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a //go: directive is a comment-level compiler instruction, not an executable statement or expression", "template": "", "implicit_calls": [], "fresh_process": false}
+]

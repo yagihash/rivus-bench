@@ -1,0 +1,5 @@
+[
+  {"kind": "PropertyAccess", "variant": "getter", "split": "hand", "source": "grammar", "state": "todo", "reason": "getter, null-aware access or setter side", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PropertyAccess", "variant": "null-aware", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PropertyAccess", "variant": "setter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]

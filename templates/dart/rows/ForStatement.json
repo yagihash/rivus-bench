@@ -1,0 +1,7 @@
+[
+  {"kind": "ForStatement", "variant": "await-for", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStatement", "variant": "for-3", "split": "hand", "source": "grammar", "state": "template", "reason": "for-parts: a declaration, an empty for(;;) or a for-in differ in init/cond/update control flow", "template": "forstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStatement", "variant": "for-empty", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "forstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStatement", "variant": "for-in", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "forstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStatement", "variant": "for-pattern", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]

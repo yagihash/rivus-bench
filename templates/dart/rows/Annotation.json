@@ -1,0 +1,3 @@
+[
+  {"kind": "Annotation", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "metadata attached to a declaration; not executed by the program", "template": "", "implicit_calls": [], "fresh_process": false}
+]

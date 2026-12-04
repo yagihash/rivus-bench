@@ -1,0 +1,9 @@
+[
+  {"kind": "BranchStmt", "variant": "break", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "break-label", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "continue", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "continue-label", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "fallthrough", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "goto-label", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BranchStmt", "variant": "break-in-switch", "split": "hand", "source": "grammar", "state": "template", "reason": "an unlabeled break inside a switch inside a for ends the switch, not the loop", "template": "branchstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+]

@@ -1,0 +1,4 @@
+[
+  {"kind": "SwitchCase", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "an old-style case differs in having a label that a continue jumps to", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchCase", "variant": "continue-label", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

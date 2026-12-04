@@ -1,0 +1,3 @@
+[
+  {"kind": "WithClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "with decides what super.m() dispatches to (mixin linearization); the template must show a super.m() dispatch through mixins applied in order", "template": "", "implicit_calls": [], "fresh_process": false}
+]

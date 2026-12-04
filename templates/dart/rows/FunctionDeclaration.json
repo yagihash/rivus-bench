@@ -1,0 +1,3 @@
+[
+  {"kind": "FunctionDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a named function: its call, its return and a call that d() may skip", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false}
+]

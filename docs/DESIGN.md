@@ -31,7 +31,7 @@ Rule: the language version is the one of the pinned toolchain (go 1.27 on go1.27
 
 ## 1. Syntax kinds
 
-Principle: every language gets one small *lister* that prints the kinds the toolchain knows, one per line, sorted, into `grammar/<lang>/kinds.txt` (committed). The *table* (`templates/<lang>/table.*`, see §4) has a row for each kind or for each split of a kind. A test fails if a listed kind has no row, or a row names a kind that is no longer listed.
+Principle: every language gets one small *lister* that prints the kinds the toolchain knows, one per line, sorted, into `grammar/<lang>/kinds.txt` (committed). The *table* (`templates/<lang>/rows/<Kind>.json`, one file per kind, see §5) has a row for each kind or for each split of a kind. A test fails if a listed kind has no row, or a row names a kind that is no longer listed.
 
 A kind with several meanings is split in the table: `kind` → `kind#variant`. A kind that is not split has one row with variant `-`; its `split` column is `-` in `COVERAGE.md`. The lister output is the source of truth for kind names. Every row has a `split` column with one of two values:
 
@@ -222,7 +222,7 @@ Properties required by goal 4: keys sorted in every object and example above; li
 
 ## 4. The meaning tables (value flow)
 
-One file per language, `templates/<lang>/meaning.*`. **Shape**: the row's template has named *slots* where `source()`/`sink()`/plain values are placed; the table says which slot flows to which, under which condition.
+One file per language, `templates/<lang>/meaning/<Kind>.json`, one file per syntax kind. **Shape**: the row's template has named *slots* where `source()`/`sink()`/plain values are placed; the table says which slot flows to which, under which condition.
 
 ```
 row: TernaryLikeIf--basic            # Go IfStmt, plain
@@ -238,7 +238,7 @@ flows:
 
 Each `flow` entry names the two slots and the reason (`assign`, `call-arg`, `return`, `field`, `elem`, `control`, `deref`, …). The generator makes, **per flow**, a *positive* variant (the source goes in `from`, a constant in all other slots, the sink at `to`) and, per row, a *control* variant (the source goes into a slot that the table says does **not** reach `to`; one control per row is enough, chosen as "the other value slot"). A variant is **a separate function inside the row's one fixture file** (`flow_<id>`, `ctrl_<n>`), not a separate file; so the file count stays at one per row, and the §3 example (positive and control lines in one fixture) matches. Variants have at most 3 `d()` each. The table is the only hand-written part of the value-flow truth: ~3–6 lines per row, ~330 rows → ~1,500 lines in all, which generate roughly 330 × (4 positives + 1 control) ≈ **1,600 functions** (the §6 estimate is counted on this).
 
-**The Dart file (`templates/dart/meaning.json`).** One JSON array, one entry per row: `{"row": "IfStatement#if", "slots": [...], "control": "U", "body": [...], "flows": [{"id", "from", "to", "via", "implicit"}]}`. `row` is `Kind#Variant`. `body` is the code of the variant functions, one string per line, with `{SLOT}` placeholders; in a variant the `from` slot becomes `source()`, the `SINK` slot becomes `sink`, and every other slot becomes its own constant `10*(i+1)` (`i` is the position of the slot in `slots`), so that a branch or a condition changes what the sink sees; `source()` is `-1`. `to` is always `SINK`. `control` names a slot that no flow reads; the control `ctrl_1` has the source there. `harness generate -lang dart` appends `flow_<id>` (`-` as `_`) and `ctrl_1` to the row's `fixture.dart` after a marker comment (each with a probe, at most 3 `d()`; the static `d()`/`t()` counts of COVERAGE.md stop at the marker), and `harness take-truth -lang dart` writes `truth/dart/<fixture-id>.flow.jsonl` with the positions of `source()` and `sink()` found in those functions (the control has id `ctrl-1`). The functions are not called by the driver yet; running them is the check described below.
+**The Dart files (`templates/dart/meaning/<Kind>.json`).** Each file is one JSON array with the entries of one kind (the file name is the kind); one entry per row: `{"row": "IfStatement#if", "slots": [...], "control": "U", "body": [...], "flows": [{"id", "from", "to", "via", "implicit"}]}`. `row` is `Kind#Variant`. `body` is the code of the variant functions, one string per line, with `{SLOT}` placeholders; in a variant the `from` slot becomes `source()`, the `SINK` slot becomes `sink`, and every other slot becomes its own constant `10*(i+1)` (`i` is the position of the slot in `slots`), so that a branch or a condition changes what the sink sees; `source()` is `-1`. `to` is always `SINK`. `control` names a slot that no flow reads; the control `ctrl_1` has the source there. `harness generate -lang dart` appends `flow_<id>` (`-` as `_`) and `ctrl_1` to the row's `fixture.dart` after a marker comment (each with a probe, at most 3 `d()`; the static `d()`/`t()` counts of COVERAGE.md stop at the marker), and `harness take-truth -lang dart` writes `truth/dart/<fixture-id>.flow.jsonl` with the positions of `source()` and `sink()` found in those functions (the control has id `ctrl-1`). The functions are not called by the driver yet; running them is the check described below.
 
 Table rules: (1) write only what the *language* says (an assignment copies, `x op= y` flows both, `defer` argument evaluated at the `defer` statement, a closure captures by reference); (2) never write a flow because a tool finds it; (3) implicit flows are written, with `implicit: true`; (4) a slot with no flow gets no line (the controls come from the generator).
 
@@ -248,12 +248,12 @@ Limits: the run proves a flow exists on some path; it cannot prove "no flow" for
 
 ## 5. Repository layout
 
-The task's proposed layout is kept, with these additions:
+The task's proposed layout is kept, with these additions. The row and meaning tables are one file per kind so that parallel template changes touch different files; the harness loads every file of a language, sorts rows by kind then variant (meaning entries by row), and rejects a file whose name is not the kind of its rows, a kind in two files, and any file that is not `<Kind>.json`:
 
 ```
 grammar/<lang>/        lister (Go program for go and rust; Dart program for dart) and kinds.txt
-templates/<lang>/      table.*  (kind → rows → template file + implicit_calls + fresh_process)
-                       meaning.*  (value-flow meaning tables)
+templates/<lang>/      rows/<Kind>.json  (one file per syntax kind: its rows → template file + implicit_calls + fresh_process)
+                       meaning/<Kind>.json  (one file per syntax kind: value-flow meaning entries)
                        *.tmpl    (templates)
 fixtures/<lang>/       generated (committed): <fixture-id>.<ext>, plus driver.<ext> generated per language
 truth/<lang>/          taken by running (committed)

@@ -277,7 +277,7 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 // Take builds and runs every fixture under fixtures/<lang> and returns the truth files
 // (name relative to truth/<lang> -> content).
 func Take(root string, l Lang) (map[string][]byte, error) {
-	rows, err := table.Load(filepath.Join(root, "templates", l.Name, "table.json"))
+	rows, err := table.LoadDir(filepath.Join(root, "templates", l.Name, "rows"))
 	if err != nil {
 		return nil, err
 	}
@@ -287,7 +287,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			byID[gen.ID(r)] = r
 		}
 	}
-	meanings, err := table.LoadMeaning(filepath.Join(root, "templates", l.Name, "meaning.json"))
+	meanings, err := table.LoadMeaningDir(filepath.Join(root, "templates", l.Name, "meaning"))
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,3 @@
+[
+  {"kind": "DottedName", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "part of a conditional import/export directive; resolved at compile time, no runtime behaviour", "template": "", "implicit_calls": [], "fresh_process": false}
+]
