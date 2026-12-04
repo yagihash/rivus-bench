@@ -1,0 +1,2 @@
+{"callee":"fixture.go:17:14 Acc.Add","fixture":"functype--method-value","implicit":false,"site":"fixture.go:39:7"}
+{"callee":"fixture.go:22:15 Acc.Bump","fixture":"functype--method-value","implicit":false,"site":"fixture.go:39:7"}
