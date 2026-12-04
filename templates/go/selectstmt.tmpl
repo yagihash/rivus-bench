@@ -1,6 +1,12 @@
 package main
-
+{{if eq .Variant "timeout"}}
+import (
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"time"
+)
+{{- else}}
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- end}}
 {{- /* Every variant has at most one ready case at the moment select runs (a default clause, a
 buffered channel that holds a value, or a hand-off the select waits for): the language does not
 choose among ready cases in order, so none of the templates has two (DESIGN.md §2.1). */ -}}
@@ -86,6 +92,32 @@ func fixture() {
 			rt.T(4)
 		}
 		rt.T(5)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "timeout"}}
+
+// A timeout case. Only one case is ready when select runs: with the decision true ch holds
+// a value and the timer is an hour away; with it false ch is empty and the timer is a
+// millisecond away, so the timer is the only way out.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 1)
+	if rt.D() {
+		ch <- 1
+		select {
+		case v := <-ch:
+			rt.T(10 + v)
+		case <-time.After(time.Hour):
+			rt.T(4)
+		}
+	} else {
+		select {
+		case v := <-ch:
+			rt.T(10 + v)
+		case <-time.After(time.Millisecond):
+			rt.T(3)
+		}
 	}
 	rt.T(9)
 }

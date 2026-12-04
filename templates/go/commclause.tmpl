@@ -107,4 +107,26 @@ func fixture() {
 	}
 	rt.T(9)
 }
+{{- else if eq .Variant "send-handoff"}}
+
+// A send clause on an unbuffered channel is ready only once a goroutine is receiving, so
+// select waits for it. The receiver makes its mark before it receives, none after.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int)
+	done := make(chan struct{})
+	go receiver(ch, done)
+	select {
+	case ch <- 1:
+		rt.T(2)
+	}
+	<-done
+	rt.T(9)
+}
+
+func receiver(ch chan int, done chan struct{}) {
+	rt.T(5)
+	<-ch
+	close(done)
+}
 {{- end}}
