@@ -1,0 +1,69 @@
+// Throwaway: captures raw Backtrace text the way rt::p will see it.
+mod rt;
+
+fn direct() {
+    rt::p("direct");
+}
+
+fn std_map() {
+    let v = vec![1];
+    let _: Vec<i32> = v
+        .iter()
+        .map(|x| {
+            rt::p("std-map");
+            *x
+        })
+        .collect();
+}
+
+fn sort_cmp(a: &i32, b: &i32) -> std::cmp::Ordering {
+    rt::p("std-sort");
+    a.cmp(b)
+}
+
+struct D;
+impl Drop for D {
+    fn drop(&mut self) {
+        rt::p("drop");
+    }
+}
+struct U;
+impl Drop for U {
+    fn drop(&mut self) {
+        rt::p("drop-unwind");
+    }
+}
+
+fn drops() {
+    {
+        let _d = D;
+    }
+}
+
+fn unwinding() {
+    let _u = U;
+    panic!("x");
+}
+
+fn boxed() {
+    let b: Box<dyn FnOnce()> = Box::new(|| rt::p("boxed-fnonce"));
+    b();
+    let f: Box<dyn Fn()> = Box::new(|| rt::p("boxed-fn"));
+    f();
+}
+
+fn entry() {
+    rt::p("entry");
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+    direct();
+    std_map();
+    let mut v = [2, 1];
+    v.sort_by(sort_cmp);
+    drops();
+    let _ = std::panic::catch_unwind(unwinding);
+    boxed();
+    rt::run(&entry);
+}
