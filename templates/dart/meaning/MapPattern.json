@@ -1,0 +1,9 @@
+[
+  {
+    "row": "MapPattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final m = {1: {A}, 2: {B}};", "final u = {U};", "if (m case {2: var v}) {", "  {SINK}(v);", "}"],
+    "flows": [
+      {"id": "mappat-key", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

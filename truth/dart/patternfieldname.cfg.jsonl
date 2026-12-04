@@ -1,0 +1,4 @@
+{"fixture":"patternfieldname","func":"fixture.dart:14:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,4,9]}],"scope":"run"}
+{"fixture":"patternfieldname","func":"fixture.dart:11:11 A.y","runs":[{"d":[[true]],"marks":[]}],"scope":"func"}
+{"fixture":"patternfieldname","func":"fixture.dart:14:6 fixture","runs":[{"d":[[true]],"marks":[1,3,9]},{"d":[[false]],"marks":[1,4,9]}],"scope":"func"}
+{"fixture":"patternfieldname","func":"fixture.dart:5:11 A.x","runs":[{"d":[[true]],"marks":[2]}],"scope":"func"}
