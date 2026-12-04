@@ -27,5 +27,22 @@
       {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
       {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "SpreadElement", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final a = [{A}];", "final b = [{B}];", "final u = {U};", "final l = [...a, ...?b];", "{SINK}(l[0] + l[1]);"],
+    "flows": [
+      {"id": "spread-all", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "spread-aware", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "IfElement#if", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "final l = [{A}, if (c >= 0 && d()) {B}];", "{SINK}(l.last);"],
+    "flows": [
+      {"id": "ifel-then", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "ifel-skip", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "ifel-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]

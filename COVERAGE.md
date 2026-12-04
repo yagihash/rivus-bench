@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
+Grammar rows: 267 (31 template, 211 todo, 25 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -224,8 +224,8 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
 | ForEachPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
 | ForElement | await-for | hand | grammar | todo |  |  |  | 0 |
-| ForElement | for-3 | hand | grammar | todo |  |  |  | 0 |
-| ForElement | for-in | hand | grammar | todo |  |  |  | 0 |
+| ForElement | for-3 | hand | grammar | template | fixtures/dart/forelement--for-3 | 1 | 5 | 0 |
+| ForElement | for-in | hand | grammar | template | fixtures/dart/forelement--for-in | 1 | 5 | 0 |
 | ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
 | ForPartsWithDeclarations | - | - | grammar | template | fixtures/dart/forpartswithdeclarations | 1 | 3 | 0 |
 | ForPartsWithExpression | - | - | grammar | template | fixtures/dart/forpartswithexpression | 1 | 4 | 0 |
@@ -249,7 +249,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | GuardedPattern | - | - | grammar | todo |  |  |  | 0 |
 | HideCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | IfElement | case | hand | grammar | todo |  |  |  | 0 |
-| IfElement | if | hand | grammar | todo |  |  |  | 0 |
+| IfElement | if | hand | grammar | template | fixtures/dart/ifelement--if | 2 | 8 | 0 |
 | IfStatement | case | hand | grammar | todo |  |  |  | 0 |
 | IfStatement | chain | hand | grammar | template | fixtures/dart/ifstatement--chain | 2 | 5 | 0 |
 | IfStatement | else | hand | grammar | template | fixtures/dart/ifstatement--else | 1 | 4 | 0 |
@@ -269,11 +269,11 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | LabelReference | - | - | grammar | todo |  |  |  | 0 |
 | LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| ListLiteral | - | - | grammar | todo |  |  |  | 0 |
+| ListLiteral | - | - | grammar | template | fixtures/dart/listliteral | 1 | 6 | 0 |
 | ListPattern | - | - | grammar | todo |  |  |  | 0 |
 | LogicalAndPattern | - | - | grammar | todo |  |  |  | 0 |
 | LogicalOrPattern | - | - | grammar | todo |  |  |  | 0 |
-| MapLiteralEntry | - | - | grammar | todo |  |  |  | 0 |
+| MapLiteralEntry | - | - | grammar | template | fixtures/dart/mapliteralentry | 1 | 7 | 0 |
 | MapPattern | - | - | grammar | todo |  |  |  | 0 |
 | MapPatternEntry | - | - | grammar | todo |  |  |  | 0 |
 | MethodDeclaration | getter | hand | grammar | todo |  |  |  | 0 |
@@ -294,7 +294,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | NativeClause | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NativeFunctionBody | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NullAssertPattern | - | - | grammar | todo |  |  |  | 0 |
-| NullAwareElement | - | - | grammar | todo |  |  |  | 0 |
+| NullAwareElement | - | - | grammar | template | fixtures/dart/nullawareelement | 1 | 6 | 0 |
 | NullCheckPattern | - | - | grammar | todo |  |  |  | 0 |
 | NullLiteral | - | - | grammar | todo |  |  |  | 0 |
 | ObjectPattern | - | - | grammar | todo |  |  |  | 0 |
@@ -322,8 +322,8 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | PropertyAccess | getter | hand | grammar | todo |  |  |  | 0 |
 | PropertyAccess | null-aware | hand | grammar | todo |  |  |  | 0 |
 | PropertyAccess | setter | hand | grammar | todo |  |  |  | 0 |
-| RecordLiteral | - | - | grammar | todo |  |  |  | 0 |
-| RecordLiteralNamedField | - | - | grammar | todo |  |  |  | 0 |
+| RecordLiteral | - | - | grammar | template | fixtures/dart/recordliteral | 1 | 5 | 0 |
+| RecordLiteralNamedField | - | - | grammar | template | fixtures/dart/recordliteralnamedfield | 0 | 6 | 0 |
 | RecordPattern | - | - | grammar | todo |  |  |  | 0 |
 | RecordTypeAnnotation | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationNamedField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
@@ -336,11 +336,12 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | RethrowExpression | - | - | grammar | todo |  |  |  | 0 |
 | ReturnStatement | - | - | grammar | todo |  |  |  | 0 |
 | ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
-| SetOrMapLiteral | - | - | grammar | todo |  |  |  | 0 |
+| SetOrMapLiteral | map | hand | grammar | template | fixtures/dart/setormapliteral--map | 0 | 7 | 0 |
+| SetOrMapLiteral | set | hand | grammar | template | fixtures/dart/setormapliteral--set | 1 | 6 | 0 |
 | ShowCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | SimpleIdentifier | - | - | grammar | todo |  |  |  | 0 |
 | SimpleStringLiteral | - | - | grammar | todo |  |  |  | 0 |
-| SpreadElement | - | - | grammar | todo |  |  |  | 0 |
+| SpreadElement | - | - | grammar | template | fixtures/dart/spreadelement | 1 | 7 | 0 |
 | StringInterpolation | - | - | grammar | todo |  |  |  | 0 |
 | SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
 | SuperExpression | - | - | grammar | todo |  |  |  | 0 |
@@ -361,7 +362,7 @@ Grammar rows: 266 (19 template, 222 todo, 25 n/a). Trap rows: 0.
 | ThrowExpression | - | - | grammar | todo |  |  |  | 0 |
 | TopLevelVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | TryStatement | - | - | grammar | todo |  |  |  | 0 |
-| TypeArgumentList | - | - | grammar | todo |  |  |  | 0 |
+| TypeArgumentList | - | - | grammar | template | fixtures/dart/typeargumentlist | 0 | 7 | 0 |
 | TypeLiteral | - | - | grammar | todo |  |  |  | 0 |
 | TypeParameter | - | - | grammar | todo |  |  |  | 0 |
 | TypeParameterList | - | - | grammar | todo |  |  |  | 0 |
