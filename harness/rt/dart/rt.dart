@@ -32,6 +32,7 @@ class _Run {
   final calls = <Map<String, Object>>[];
   final callSet = <String>{};
   final acts = <Map<String, Object>>[];
+  final sinks = <int>[];
   final open = <String, int>{};
   int cur = 0, count = 0;
   bool ended = false;
@@ -244,7 +245,7 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
     if (a['end'] == '') throw StateError('rt: the activation of ${a['callee']} did not end before the run did');
   }
   final answered = List<bool>.generate(run.count, (i) => i < prefix.length ? prefix[i] : false);
-  return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks};
+  return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks, 'sinks': run.sinks};
 }
 
 /// Fails if something was recorded after its run ended. It lets the event loop
@@ -296,9 +297,14 @@ Future<List<Map<String, Object>>> explore(FutureOr<void> Function() f) async {
 
 /// The driver: explores, or runs one sequence given as `--seq 1,0,1`.
 Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
-    {String fixtureFile = 'fixture.dart'}) async {
+    {String fixtureFile = 'fixture.dart', Map<String, void Function()>? flows}) async {
   _fixtureFile = fixtureFile;
   try {
+    final fi = args.indexOf('--flows');
+    if (fi >= 0) {
+      stdout.writeln(jsonEncode({'flows': await runFlows(flows ?? {}, parseSources(args[fi + 1]))}));
+      return;
+    }
     var mode = 'explore';
     List<Map<String, Object>> runs;
     final i = args.indexOf('--seq');
@@ -316,10 +322,31 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
   }
 }
 
-/// The source of the value-flow variants (§4): a value the table follows to sink. It is
-/// negative, unlike the constants of the other slots (10, 20, ...), so that a condition
-/// `c >= 0` is true for a constant and false for the source.
-int source() => -1;
+/// Parses the source values of "--flows": "-1,6,37".
+List<int> parseSources(String s) => s.split(',').map(int.parse).toList();
 
-/// The sink of the value-flow variants.
-void sink(int v) {}
+/// The value-flow check (§4): every variant is explored once per source value; the
+/// result is, per variant and source value, the sink traces of its runs (one list of
+/// the values the sink received per run). Whether they differ is decided by the harness.
+Future<Map<String, Object>> runFlows(Map<String, void Function()> variants, List<int> sources) async {
+  final out = <String, Object>{};
+  for (final name in variants.keys.toList()..sort()) {
+    final per = <Object>[];
+    for (final v in sources) {
+      _sourceValue = v;
+      final runs = await explore(variants[name]!);
+      per.add([for (final r in runs) r['sinks']!]);
+    }
+    out[name] = per;
+  }
+  return out;
+}
+
+int _sourceValue = -1;
+
+/// The source of the value-flow variants (§4): the value the harness passes in with
+/// "--flows" (-1 outside a flow check).
+int source() => _sourceValue;
+
+/// The sink of the value-flow variants: records what it receives in the run.
+void sink(int v) => _current('sink')?.sinks.add(v);

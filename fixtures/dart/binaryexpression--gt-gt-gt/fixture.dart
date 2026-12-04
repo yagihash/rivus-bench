@@ -37,3 +37,5 @@ void ctrl_1() {
   final x = 10 >>> (20 & 7);
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_left': flow_left, 'flow_count': flow_count, 'ctrl_1': ctrl_1};
