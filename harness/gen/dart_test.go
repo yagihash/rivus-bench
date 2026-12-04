@@ -27,6 +27,15 @@ func TestFillProbes(t *testing.T) {
 	}
 }
 
+// The token of a constructor's probe is searched in its declaration, not in the calls of its initializer list.
+func TestFillProbesInitializerList(t *testing.T) {
+	src := "class D extends B {\n  D.other(int v)\n      : super.other(\n            v) {\n" + probe("D.other", "other") + "\n    t(1);\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 || !strings.Contains(string(out), "p('fixture.dart:2:5 D.other')") {
+		t.Errorf("%v\n%s", errs, out)
+	}
+}
+
 func TestFillProbesErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"token missing":    "void f() {\n" + probe("g") + "\n}\n",
