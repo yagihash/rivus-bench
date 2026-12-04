@@ -18,11 +18,15 @@ type Flow struct {
 }
 
 // Meaning is the entry of one row in templates/<lang>/meaning.json (docs/DESIGN.md §4).
+// Rows instead of Row is a class of operator rows (BinaryExpression#plus, ...): the entry is
+// copied once per row, and {OP} in Body becomes the row's operator lexeme (a short
+// "operator class" list that shares one meaning between operators that behave alike).
 // Body is the code of the variant functions, with {SLOT} placeholders. A slot of a variant
 // becomes source() (the From slot), sink (the To slot) or 0 (the others). Control is a slot
 // that no flow reads: the generator puts the source there for the row's control variant.
 type Meaning struct {
 	Row     string   `json:"row"` // Kind#Variant, as Row.ID
+	Rows    []string `json:"rows,omitempty"`
 	Slots   []string `json:"slots"`
 	Control string   `json:"control"`
 	Body    []string `json:"body"`
@@ -53,8 +57,13 @@ func LoadMeaning(path string) ([]Meaning, error) {
 	if err := dec.Decode(&ms); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	rows, funcs := map[string]bool{}, map[string]bool{CtrlName: true}
+	ms, err = expandRows(ms)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	rows := map[string]bool{}
 	for _, m := range ms {
+		funcs := map[string]bool{CtrlName: true} // function names only have to differ inside one row's fixture
 		slot := map[string]bool{}
 		for _, s := range m.Slots {
 			slot[s] = true
@@ -72,4 +81,33 @@ func LoadMeaning(path string) ([]Meaning, error) {
 		}
 	}
 	return ms, nil
+}
+
+// expandRows turns an entry with Rows into one entry per row, {OP} filled in.
+func expandRows(ms []Meaning) ([]Meaning, error) {
+	var out []Meaning
+	for _, m := range ms {
+		if len(m.Rows) == 0 {
+			out = append(out, m)
+			continue
+		}
+		if m.Row != "" {
+			return nil, fmt.Errorf("%s: an entry has either row or rows", m.Row)
+		}
+		for _, id := range m.Rows {
+			_, variant, _ := strings.Cut(id, "#")
+			op, err := OperatorLexeme(variant)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", id, err)
+			}
+			e := m
+			e.Row, e.Rows = id, nil
+			e.Body = nil
+			for _, l := range m.Body {
+				e.Body = append(e.Body, strings.ReplaceAll(l, "{OP}", op))
+			}
+			out = append(out, e)
+		}
+	}
+	return out, nil
 }
