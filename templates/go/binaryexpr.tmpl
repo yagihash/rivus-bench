@@ -1,0 +1,52 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+// The operator rows. The operator is {{.Op}} (the lexeme of the row's variant); the template
+// only tells the operator classes apart. The right operand is a call, so that a run shows
+// whether it was evaluated and in which order.
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "amp-amp" "bar-bar"}}
+	// Short-circuit: the right operand runs only if the left one does not decide the result.
+	if rt.D() {{.Op}} right() {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- else if eq .Variant "eq-eq" "bang-eq" "lt" "lt-eq" "gt" "gt-eq"}}
+	// The left operand is 1, 2 or 3 and the right one 2: both outcomes of every comparison.
+	a := 2
+	if rt.D() {
+		a = 1
+	} else if rt.D() {
+		a = 3
+	}
+	if a {{.Op}} right() {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- else}}
+	// The operands are evaluated left to right; the result is the value of the mark.
+	a := 6
+	if rt.D() {
+		a = 7
+	}
+	r := a {{.Op}}
+		right()
+	rt.T(100 + r)
+{{- end}}
+	rt.T(9)
+}
+
+// right is 2 (so that `/`, `%` and the shifts are defined) or, for && and ||, the value
+// of the second decision.
+func right() {{if eq .Variant "amp-amp" "bar-bar"}}bool{{else}}int{{end}} {
+	rt.T(5)
+{{- if eq .Variant "amp-amp" "bar-bar"}}
+	return rt.D()
+{{- else}}
+	return 2
+{{- end}}
+}

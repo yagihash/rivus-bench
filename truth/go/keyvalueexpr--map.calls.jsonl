@@ -1,0 +1,4 @@
+{"callee":"fixture.go:14:6 val","fixture":"keyvalueexpr--map","implicit":false,"site":"fixture.go:24:4"}
+{"callee":"fixture.go:14:6 val","fixture":"keyvalueexpr--map","implicit":false,"site":"fixture.go:26:4"}
+{"callee":"fixture.go:9:6 key","fixture":"keyvalueexpr--map","implicit":false,"site":"fixture.go:23:3"}
+{"callee":"fixture.go:9:6 key","fixture":"keyvalueexpr--map","implicit":false,"site":"fixture.go:25:3"}
