@@ -62,3 +62,5 @@ void ctrl_1() {
   final r = b.add(a);
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_extension_method_arg': flow_extension_method_arg, 'ctrl_1': ctrl_1};

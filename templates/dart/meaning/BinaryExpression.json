@@ -18,9 +18,18 @@
     ]
   },
   {
-    "rows": ["BinaryExpression#lt", "BinaryExpression#lt-eq", "BinaryExpression#gt", "BinaryExpression#gt-eq", "BinaryExpression#eq-eq", "BinaryExpression#bang-eq"],
+    "rows": ["BinaryExpression#lt", "BinaryExpression#lt-eq", "BinaryExpression#gt", "BinaryExpression#gt-eq"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "final r = {A} {OP} {B};", "{SINK}(r ? 1 : 0);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
+      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}
+    ]
+  },
+  {
+    "rows": ["BinaryExpression#eq-eq", "BinaryExpression#bang-eq"],
+    "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "final r = ({A} & 1) {OP} ({B} & 1);", "{SINK}(r ? 1 : 0);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
       {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}
