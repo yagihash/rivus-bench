@@ -1,0 +1,69 @@
+[
+  {
+    "row": "CallExpr#function", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["func flowSub(a, b int) int {", "\treturn a - b", "}"],
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := flowSub(x, y)", "sink(r)"],
+    "flows": [
+      {"id": "call-first", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "call-second", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#method", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowAcc struct{ base int }", "", "func (a flowAcc) add(n int) int {", "\treturn a.base + n", "}"],
+    "body": ["acc := flowAcc{base: {A}}", "n := {B}", "u := {U}", "_ = u", "r := acc.add(n)", "sink(r)"],
+    "flows": [
+      {"id": "method-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "method-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#interface-method", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowAdder interface{ add(n int) int }", "", "type flowImpl struct{ base int }", "", "func (a flowImpl) add(n int) int {", "\treturn a.base + n", "}"],
+    "body": ["var s flowAdder = flowImpl{base: {A}}", "n := {B}", "u := {U}", "_ = u", "r := s.add(n)", "sink(r)"],
+    "flows": [
+      {"id": "iface-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "iface-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#func-value", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["func flowSub(a, b int) int {", "\treturn a - b", "}"],
+    "body": ["f := flowSub", "x := {A}", "y := {B}", "u := {U}", "_ = u", "r := f(x, y)", "sink(r)"],
+    "flows": [
+      {"id": "value-first", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "value-second", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#closure", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["k := {A}", "f := func(n int) int {", "\treturn n + k", "}", "n := {B}", "u := {U}", "_ = u", "r := f(n)", "sink(r)"],
+    "flows": [
+      {"id": "closure-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "closure-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#variadic", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "decls": ["func flowSum(xs ...int) int {", "\treturn xs[0] - xs[1]", "}"],
+    "body": ["x := {A}", "y := {B}", "s := []int{{C}, 0}", "u := {U}", "_ = u", "r := flowSum(x, y)", "if rt.D() {", "\tr = flowSum(s...)", "}", "sink(r)"],
+    "flows": [
+      {"id": "variadic-first", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "variadic-second", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "variadic-spread", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "CallExpr#conversion", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "r := int64(x)", "y := int(r)", "sink(y)"],
+    "flows": [{"id": "convert", "from": "A", "to": "SINK", "via": "conversion", "implicit": false}]
+  },
+  {
+    "row": "CallExpr#builtin", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["a := {A}", "b := {B}", "u := {U}", "_ = u", "s := append([]int{}, a)", "t := make([]int, 1)", "copy(t, s)", "m := min(t[0], b)", "sink(m)"],
+    "flows": [
+      {"id": "builtin-append", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "builtin-min", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

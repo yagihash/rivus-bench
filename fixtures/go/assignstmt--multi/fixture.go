@@ -18,3 +18,26 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	}
 	rt.T(10 + i)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_swap() {rt.P("fixture.go:24:6 flow_swap")
+	x := 10
+	y := source()
+	x, y = y, x
+	_ = y
+	sink(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:32:6 ctrl_1")
+	x := source()
+	y := 20
+	x, y = y, x
+	_ = y
+	sink(x)
+}
+
+var flowVariants = map[string]func(){
+	"flow_swap": flow_swap,
+	"ctrl_1": ctrl_1,
+}

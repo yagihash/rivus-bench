@@ -1,0 +1,2 @@
+{"fixture":"callexpr--conversion","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:91:2","source":"fixture.go:87:7"}
+{"fixture":"callexpr--conversion","flow":true,"func":"flow_convert","id":"convert","implicit":false,"sink":"fixture.go:82:2","source":"fixture.go:77:7"}

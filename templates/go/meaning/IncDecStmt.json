@@ -1,0 +1,7 @@
+[
+  {"slots": ["A", "B", "SINK"], "control": "B", "body": ["x := {A}", "y := {B}", "_ = y", "x++", "sink(x)"], "flows": [{"id": "step", "from": "A", "to": "SINK", "via": "operand", "implicit": false}], "row": "IncDecStmt#inc"},
+  {"slots": ["A", "B", "SINK"], "control": "B", "body": ["x := {A}", "y := {B}", "_ = y", "x--", "sink(x)"], "flows": [{"id": "step", "from": "A", "to": "SINK", "via": "operand", "implicit": false}], "row": "IncDecStmt#dec"},
+  {"row": "IncDecStmt#deref", "slots": ["A", "B", "SINK"], "control": "B", "body": ["x := {A}", "y := {B}", "_ = y", "p := &x", "(*p)++", "sink(x)"], "flows": [{"id": "step-deref", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]},
+  {"row": "IncDecStmt#map", "slots": ["A", "B", "SINK"], "control": "B", "body": ["m := map[int]int{0: {A}}", "y := {B}", "_ = y", "m[0]++", "sink(m[0])"], "flows": [{"id": "step-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false}]},
+  {"row": "IncDecStmt#once", "slots": ["A", "B", "SINK"], "control": "B", "decls": ["var flowCalls int", "", "func flowIdx() int {", "\tflowCalls++", "\treturn 0", "}"], "body": ["flowCalls = 0", "xs := []int{{A}}", "y := {B}", "_ = y", "xs[flowIdx()]++", "sink(xs[0] + flowCalls)"], "flows": [{"id": "step-once", "from": "A", "to": "SINK", "via": "operand", "implicit": false}]}
+]

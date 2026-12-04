@@ -70,3 +70,68 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	rt.T(100 + c)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowSum(xs ...int) int {rt.P("fixture.go:76:6 flowSum")
+	return xs[0] - xs[1]
+}
+
+func flow_variadic_first() {rt.P("fixture.go:80:6 flow_variadic_first")
+	x := source()
+	y := 20
+	s := []int{30, 0}
+	u := 40
+	_ = u
+	r := flowSum(x, y)
+	if rt.D() {
+		r = flowSum(s...)
+	}
+	sink(r)
+}
+
+func flow_variadic_second() {rt.P("fixture.go:93:6 flow_variadic_second")
+	x := 10
+	y := source()
+	s := []int{30, 0}
+	u := 40
+	_ = u
+	r := flowSum(x, y)
+	if rt.D() {
+		r = flowSum(s...)
+	}
+	sink(r)
+}
+
+func flow_variadic_spread() {rt.P("fixture.go:106:6 flow_variadic_spread")
+	x := 10
+	y := 20
+	s := []int{source(), 0}
+	u := 40
+	_ = u
+	r := flowSum(x, y)
+	if rt.D() {
+		r = flowSum(s...)
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:119:6 ctrl_1")
+	x := 10
+	y := 20
+	s := []int{30, 0}
+	u := source()
+	_ = u
+	r := flowSum(x, y)
+	if rt.D() {
+		r = flowSum(s...)
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_variadic_first": flow_variadic_first,
+	"flow_variadic_second": flow_variadic_second,
+	"flow_variadic_spread": flow_variadic_spread,
+	"ctrl_1": ctrl_1,
+}

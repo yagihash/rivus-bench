@@ -1,0 +1,2 @@
+{"fixture":"incdecstmt--deref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:35:2","source":"fixture.go:31:7"}
+{"fixture":"incdecstmt--deref","flow":true,"func":"flow_step_deref","id":"step-deref","implicit":false,"sink":"fixture.go:26:2","source":"fixture.go:21:7"}

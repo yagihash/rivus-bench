@@ -1,0 +1,3 @@
+{"fixture":"callexpr--interface-method","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:104:2","source":"fixture.go:101:7"}
+{"fixture":"callexpr--interface-method","flow":true,"func":"flow_iface_arg","id":"iface-arg","implicit":false,"sink":"fixture.go:95:2","source":"fixture.go:91:7"}
+{"fixture":"callexpr--interface-method","flow":true,"func":"flow_iface_receiver","id":"iface-receiver","implicit":false,"sink":"fixture.go:86:2","source":"fixture.go:81:35"}

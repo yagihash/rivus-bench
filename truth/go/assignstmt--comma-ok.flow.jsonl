@@ -1,0 +1,3 @@
+{"fixture":"assignstmt--comma-ok","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:71:2","source":"fixture.go:65:7"}
+{"fixture":"assignstmt--comma-ok","flow":true,"func":"flow_comma_ok_key","id":"comma-ok-key","implicit":true,"sink":"fixture.go:59:2","source":"fixture.go:52:7"}
+{"fixture":"assignstmt--comma-ok","flow":true,"func":"flow_comma_ok_value","id":"comma-ok-value","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:39:22"}

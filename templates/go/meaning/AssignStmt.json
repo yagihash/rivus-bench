@@ -1,0 +1,51 @@
+[
+  {
+    "row": "AssignStmt#assign", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "y := {B}", "z := {C}", "u := {U}", "_ = u", "p := &x", "if rt.D() {", "\tx = y", "}", "if rt.D() {", "\t*p = z", "}", "sink(x)"],
+    "flows": [
+      {"id": "assign-keep", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "assign-copy", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "assign-pointer", "from": "C", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignStmt#define", "slots": ["A", "B", "C", "D", "SINK"], "control": "B",
+    "body": ["a := {A}", "x := {D}", "if rt.D() {", "\tx := {B}", "\t_ = x", "}", "b, a := a, {C}", "r := x", "if rt.D() {", "\tr = b", "}", "if rt.D() {", "\tr = a", "}", "sink(r)"],
+    "flows": [
+      {"id": "define-old", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "define-store", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "define-outer", "from": "D", "to": "SINK", "via": "fallthrough", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignStmt#op", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "x += y", "x <<= 1", "sink(x)"],
+    "flows": [
+      {"id": "op-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "op-right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignStmt#multi", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["x := {A}", "y := {B}", "x, y = y, x", "_ = y", "sink(x)"],
+    "flows": [
+      {"id": "swap", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignStmt#tuple-call", "slots": ["A", "B", "U", "SINK"], "control": "A",
+    "decls": ["func flowPair(p, q int) (int, int) {", "\treturn q, p", "}"],
+    "body": ["p := {A}", "q := {B}", "u := {U}", "_ = u", "a, b := flowPair(p, q)", "_ = b", "sink(a)"],
+    "flows": [
+      {"id": "tuple-second", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignStmt#comma-ok", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["m := map[int]int{0: {A}}", "k := {B} & 1", "u := {U}", "_ = u", "v, ok := m[k]", "if !ok {", "\tv = -5", "}", "sink(v)"],
+    "flows": [
+      {"id": "comma-ok-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "comma-ok-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  }
+]
