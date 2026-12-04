@@ -1,0 +1,2 @@
+{"callee":"fixture.go:5:6 first","fixture":"chantype","implicit":false,"site":"fixture.go:26:3"}
+{"callee":"fixture.go:9:6 second","fixture":"chantype","implicit":false,"site":"fixture.go:26:3"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.go:23:13 File.Read","fixture":"interfacetype--embedded","implicit":false,"site":"fixture.go:52:7"}
+{"callee":"fixture.go:28:13 File.Write","fixture":"interfacetype--embedded","implicit":false,"site":"fixture.go:53:7"}
+{"callee":"fixture.go:33:13 Pipe.Read","fixture":"interfacetype--embedded","implicit":false,"site":"fixture.go:52:7"}
+{"callee":"fixture.go:38:13 Pipe.Write","fixture":"interfacetype--embedded","implicit":false,"site":"fixture.go:53:7"}

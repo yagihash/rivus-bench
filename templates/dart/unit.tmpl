@@ -1,4 +1,4 @@
-{{- if eq .Kind "ImportDirective"}}
+{{- if eq .Kind "ImportDirective" -}}
 import 'dart:math' deferred as lib;
 {{end -}}
 import '../../../harness/rt/dart/rt.dart';
@@ -28,6 +28,7 @@ Future<void> fixture() async {
   if (d()) {
     await lib.loadLibrary();
     t(2);
+    t(1 + lib.max(1, 2));
   }
   t(9);
 }

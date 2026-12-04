@@ -1,3 +1,6 @@
 [
-  {"kind": "FuncType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "FuncType", "variant": "value", "split": "hand", "source": "grammar", "state": "template", "reason": "a function value is called by a site that does not name the callee; the variants differ in how the value came to be", "template": "functype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncType", "variant": "param", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "functype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncType", "variant": "method-value", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "functype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncType", "variant": "method-expr", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "functype.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
