@@ -25,7 +25,7 @@ Assume the variable steps grow linearly with the fixture count (x13.75 from 24) 
 | `take-truth -twice` | ~1.6 min |
 | lister, check-grammar, generate | ~0.3 min |
 
-`go test ./...` is the number to watch: the measured 44 s is mostly a cold compile of the harness and its tests (fixed cost), so the true projection is lower, but it cannot be separated from one measurement. Re-measure when the fixture count has roughly doubled; if `go test` dominates, run the fixture packages with `-gcflags=all=-l` as §6 assumes or split them from the harness tests. The §6 estimate (~2.5 min) is therefore not contradicted, and the 10-minute budget holds in the projection of the other steps with a wide margin.
+`go test ./...` is the number to watch: the measured 44 s is mostly a cold compile of the harness and its tests (fixed cost), so the true projection is lower, but it cannot be separated from one measurement. Re-measure when the fixture count has roughly doubled; if `go test` dominates, split the fixture packages from the harness tests (CI already runs with `-gcflags=all=-l`, as §6 assumes). The §6 estimate (~2.5 min) is therefore not contradicted, and the 10-minute budget holds in the projection of the other steps with a wide margin.
 
 The committed truth (taken on macOS) was identical to what CI made: no diff on linux/amd64.
 
