@@ -202,8 +202,17 @@ func FillProbes(src []byte) ([]byte, []string) {
 		for first > 0 && !endsHeader(lines[first-1]) {
 			first--
 		}
+		// a constructor's initializer list (a line that starts with ":") is not the declaration: its own
+		// calls (`super.other(`) may carry the token
+		last := i - 1
+		for j := first; j < i; j++ {
+			if strings.HasPrefix(strings.TrimSpace(code(lines[j])), ":") {
+				last = j - 1
+				break
+			}
+		}
 		at, k := -1, -1
-		for j := i - 1; j >= first && k < 0; j-- {
+		for j := last; j >= first && k < 0; j-- {
 			if k = findWord(lines[j], tok); k >= 0 {
 				at = j
 			}

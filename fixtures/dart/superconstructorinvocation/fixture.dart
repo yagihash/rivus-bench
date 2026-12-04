@@ -31,7 +31,7 @@ class Derived extends Base {
       : b = m4(),
         super.other(
             m5() + v) {
-    final $a = p('fixture.dart:32:15 Derived.other'); try {
+    final $a = p('fixture.dart:30:11 Derived.other'); try {
     t(7);
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
