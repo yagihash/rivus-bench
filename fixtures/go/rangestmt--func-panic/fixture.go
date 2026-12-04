@@ -12,7 +12,7 @@ func fixture() {defer rt.P("fixture.go:7:6 fixture")()
 			recover()
 		}
 	}(); defer rt.S(9)
-	for v := range numbers {defer rt.P("fixture.go:15:2 range-body")()
+	for v := range numbers {rt.PB("fixture.go:15:2 range-body")
 		rt.T(10 + v)
 		defer note(v); defer rt.S(17)
 		if rt.D() {

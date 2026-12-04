@@ -164,7 +164,8 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 }
 
 // InsertProbes writes defer rt.P("fixture.go:<line>:<col> <Name>")() right after the opening
-// brace of every function declaration, function literal and range-over-func loop body.
+// brace of every function declaration and function literal, and rt.PB("...") (no defer)
+// after that of every range-over-func loop body.
 // The text goes on the brace's line, so no line moves; the brace has to end its line so
 // that no column moves either. Positions come from the source before the insertion.
 // It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
@@ -201,7 +202,12 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		edits = append(edits, edit{lb.Offset + 1, fmt.Sprintf("defer rt.P(%q)()", fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name))})
+		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name)
+		text := fmt.Sprintf("defer rt.P(%q)()", id)
+		if s.name == "range-body" { // a defer in a loop body belongs to the enclosing function (§2.3)
+			text = fmt.Sprintf("rt.PB(%q)", id)
+		}
+		edits = append(edits, edit{lb.Offset + 1, text})
 	}
 	// rt.S marks each defer statement; its text goes on the statement's line after it
 	ast.Inspect(f, func(n ast.Node) bool {
@@ -234,8 +240,14 @@ func Unprobed(src []byte) []string {
 		if len(b.List) == 0 {
 			return false
 		}
-		d, ok := b.List[0].(*ast.DeferStmt)
-		return ok && isProbe(d.Call)
+		switch st := b.List[0].(type) {
+		case *ast.DeferStmt:
+			return isProbe(st.Call)
+		case *ast.ExprStmt: // rt.PB("<id>"), the probe of a range body
+			c, ok := st.X.(*ast.CallExpr)
+			return ok && isRT(c, "PB")
+		}
+		return false
 	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		var b *ast.BlockStmt
@@ -341,7 +353,7 @@ func Check(src []byte) []string {
 	}
 	for _, decl := range f.Decls {
 		ast.Inspect(decl, func(x ast.Node) bool {
-			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "S") && !isProbe(c) {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S") && !isProbe(c) {
 				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true

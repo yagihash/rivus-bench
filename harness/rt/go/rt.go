@@ -41,6 +41,9 @@ var (
 // fixture's own line; the harness maps it to the enclosing function, §2.4).
 func T(n int) {
 	_, _, line, _ := runtime.Caller(1)
+	if len(bodies) > 0 {
+		bodiesOff()
+	}
 	marks, lines = append(marks, n), append(lines, line)
 }
 
@@ -84,7 +87,7 @@ type Act struct {
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, lines, seq, cur, count = nil, nil, prefix, 0, 0
 	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
-	acts, open = nil, map[string]int{}
+	acts, open, bodies = nil, map[string]int{}, nil
 	end := EndReturn
 	func() {
 		defer func() {

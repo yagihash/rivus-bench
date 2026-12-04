@@ -1,3 +1,3 @@
 {"fixture":"blockfunctionbody--sync-star","func":"fixture.dart:17:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,5,2,6,3,6,4,9]},{"d":[[false]],"end":"return","marks":[1,5,2,6,4,9]}],"scope":"run"}
-{"fixture":"blockfunctionbody--sync-star","func":"fixture.dart:17:6 fixture","runs":[{"d":[[true]],"marks":[1,5,6,6,9]},{"d":[[false]],"marks":[1,5,6,9]}],"scope":"func"}
-{"fixture":"blockfunctionbody--sync-star","func":"fixture.dart:6:15 gen","runs":[{"d":[[true]],"marks":[2,3,4]},{"d":[[false]],"marks":[2,4]}],"scope":"func"}
+{"fixture":"blockfunctionbody--sync-star","func":"fixture.dart:17:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,5,6,6,9]},{"d":[[false]],"end":"return","marks":[1,5,6,9]}],"scope":"func"}
+{"fixture":"blockfunctionbody--sync-star","func":"fixture.dart:6:15 gen","runs":[{"d":[[true]],"end":"return","marks":[2,3,4]},{"d":[[false]],"end":"return","marks":[2,4]}],"scope":"func"}

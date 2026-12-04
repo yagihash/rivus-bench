@@ -1,2 +1,2 @@
 {"fixture":"symbolliteral","func":"fixture.dart:3:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"run"}
-{"fixture":"symbolliteral","func":"fixture.dart:3:6 fixture","runs":[{"d":[[]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"symbolliteral","func":"fixture.dart:3:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}
