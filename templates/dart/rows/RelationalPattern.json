@@ -1,3 +1,3 @@
 [
-  {"kind": "RelationalPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "RelationalPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "refutable.tmpl", "implicit_calls": ["operator"], "fresh_process": false}
 ]

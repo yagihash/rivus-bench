@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 275 (196 template, 51 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -171,7 +171,7 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | BreakStatement | unlabeled | hand | grammar | template | fixtures/dart/breakstatement--unlabeled | 2 | 5 | 0 |
 | CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
 | CaseClause | - | - | grammar | template | fixtures/dart/caseclause | 1 | 4 | 0 |
-| CastPattern | - | - | grammar | todo |  |  |  | 0 |
+| CastPattern | - | - | grammar | template | fixtures/dart/castpattern | 2 | 6 | 0 |
 | CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
 | CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
 | ClassDeclaration | - | - | grammar | template | fixtures/dart/classdeclaration | 1 | 3 | 0 |
@@ -181,7 +181,7 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
 | ConditionalExpression | - | - | grammar | template | fixtures/dart/conditionalexpression | 4 | 6 | 0 |
 | Configuration | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
-| ConstantPattern | - | - | grammar | todo |  |  |  | 0 |
+| ConstantPattern | - | - | grammar | template | fixtures/dart/constantpattern | 2 | 7 | 1 |
 | ConstructorDeclaration | const | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | factory | hand | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | generative | hand | grammar | todo |  |  |  | 0 |
@@ -271,8 +271,8 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ListLiteral | - | - | grammar | template | fixtures/dart/listliteral | 1 | 6 | 0 |
 | ListPattern | - | - | grammar | template | fixtures/dart/listpattern | 1 | 4 | 0 |
-| LogicalAndPattern | - | - | grammar | todo |  |  |  | 0 |
-| LogicalOrPattern | - | - | grammar | todo |  |  |  | 0 |
+| LogicalAndPattern | - | - | grammar | template | fixtures/dart/logicalandpattern | 3 | 7 | 0 |
+| LogicalOrPattern | - | - | grammar | template | fixtures/dart/logicalorpattern | 3 | 7 | 0 |
 | MapLiteralEntry | - | - | grammar | template | fixtures/dart/mapliteralentry | 1 | 7 | 0 |
 | MapPattern | - | - | grammar | template | fixtures/dart/mappattern | 1 | 4 | 0 |
 | MapPatternEntry | - | - | grammar | template | fixtures/dart/mappatternentry | 1 | 4 | 0 |
@@ -293,13 +293,13 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | NativeClause | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
 | NativeFunctionBody | - | - | grammar | n/a: a native binding for the VM's own libraries; user programs cannot write it |  |  |  | 0 |
-| NullAssertPattern | - | - | grammar | todo |  |  |  | 0 |
+| NullAssertPattern | - | - | grammar | template | fixtures/dart/nullassertpattern | 1 | 6 | 0 |
 | NullAwareElement | - | - | grammar | template | fixtures/dart/nullawareelement | 1 | 6 | 0 |
-| NullCheckPattern | - | - | grammar | todo |  |  |  | 0 |
+| NullCheckPattern | - | - | grammar | template | fixtures/dart/nullcheckpattern | 2 | 7 | 0 |
 | NullLiteral | - | - | grammar | template | fixtures/dart/nullliteral | 0 | 2 | 0 |
 | ObjectPattern | - | - | grammar | template | fixtures/dart/objectpattern | 1 | 5 | 1 |
 | ParenthesizedExpression | - | - | grammar | template | fixtures/dart/parenthesizedexpression | 1 | 2 | 0 |
-| ParenthesizedPattern | - | - | grammar | todo |  |  |  | 0 |
+| ParenthesizedPattern | - | - | grammar | template | fixtures/dart/parenthesizedpattern | 3 | 7 | 0 |
 | PartDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | PartOfDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | PatternAssignment | - | - | grammar | template | fixtures/dart/patternassignment | 1 | 4 | 0 |
@@ -331,7 +331,7 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | RecordTypeAnnotationPositionalField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RedirectingConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
 | RegularFormalParameter | - | - | grammar | template | fixtures/dart/regularformalparameter | 1 | 5 | 0 |
-| RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
+| RelationalPattern | - | - | grammar | template | fixtures/dart/relationalpattern | 2 | 6 | 1 |
 | RestPatternElement | - | - | grammar | template | fixtures/dart/restpatternelement | 1 | 4 | 0 |
 | RethrowExpression | - | - | grammar | template | fixtures/dart/rethrowexpression | 2 | 9 | 0 |
 | ReturnStatement | - | - | grammar | template | fixtures/dart/returnstatement | 1 | 6 | 0 |
@@ -378,7 +378,7 @@ Grammar rows: 275 (187 template, 60 todo, 28 n/a). Trap rows: 0.
 | VariableDeclarationStatement | - | - | grammar | template | fixtures/dart/variabledeclarationstatement | 0 | 2 | 0 |
 | WhenClause | - | - | grammar | template | fixtures/dart/whenclause | 2 | 4 | 0 |
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
-| WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
+| WildcardPattern | - | - | grammar | template | fixtures/dart/wildcardpattern | 2 | 6 | 0 |
 | WithClause | - | - | grammar | template | fixtures/dart/withclause | 2 | 5 | 1 |
 | YieldStatement | yield | hand | grammar | template | fixtures/dart/yieldstatement--yield | 2 | 8 | 2 |
 | YieldStatement | yield-star | hand | grammar | template | fixtures/dart/yieldstatement--yield-star | 1 | 9 | 3 |
