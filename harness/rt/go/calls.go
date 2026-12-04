@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -97,7 +96,8 @@ func P(callee string) func() {
 		acts[i].End = end
 		open[callee]--
 		if acts[i].goroutine {
-			live.Add(-1)
+			live--
+			exited.Broadcast()
 		}
 		closeBodies(i, end)
 		if v != nil {
@@ -292,7 +292,7 @@ func enter(callee string) (int, string) {
 	c.Init = !started && (c.File == "" || atInit)
 	if c.File == "" && pendingGo != 0 { // a goroutine's first frame: the go statement is the site
 		c.File, c.Line, pendingGo, inGo = fixtureFile, pendingGo, 0, true
-		live.Add(1)
+		live++
 	}
 	if callSet == nil {
 		callSet = map[Call]bool{}
@@ -322,10 +322,15 @@ var mu sync.Mutex
 
 // pendingGo is the line of the go statement whose goroutine has not started yet; live counts
 // the goroutines started and not yet exited, which a run waits for (see WaitGoroutines).
+// Both are guarded by mu; exited is signalled when live goes down.
 var (
 	pendingGo int
-	live      atomic.Int32
+	live      int
+	exited    = sync.NewCond(&mu)
 )
+
+// goroutineTimeout is how long WaitGoroutines waits for the goroutines to exit.
+var goroutineTimeout = 10 * time.Second
 
 // G marks a go statement. The generator writes "rt.G(<line>); " in front of each `go`
 // statement. The goroutine's first probe finds no fixture frame on its stack (a goroutine
@@ -333,8 +338,10 @@ var (
 // spawner blocks on the goroutine right after the statement, so the one marker is pending
 // until that goroutine's probe has run.
 func G(line int) {
+	mu.Lock()
+	defer mu.Unlock()
 	if pendingGo != 0 {
-		fail(fmt.Errorf("rt: the go statement at line %d started no goroutine of a fixture function before the next one", pendingGo))
+		fail(errNoGoroutine(pendingGo))
 	}
 	pendingGo = line
 }
@@ -343,11 +350,21 @@ func G(line int) {
 // releases the spawner from inside its body, and its own exit (which closes its activation)
 // comes after that.
 func WaitGoroutines() error {
-	for i := 0; live.Load() > 0; i++ {
-		if i > 10000 {
-			return errors.New("rt: a goroutine did not exit (or the fixture is not wrapped to record the exit)")
+	mu.Lock()
+	defer mu.Unlock()
+	timedOut := false
+	timer := time.AfterFunc(goroutineTimeout, func() {
+		mu.Lock()
+		timedOut = true
+		mu.Unlock()
+		exited.Broadcast()
+	})
+	defer timer.Stop()
+	for live > 0 {
+		if timedOut {
+			return fmt.Errorf("rt: %d goroutine(s) did not exit within %v (or the fixture is not wrapped to record the exit)", live, goroutineTimeout)
 		}
-		time.Sleep(time.Millisecond)
+		exited.Wait()
 	}
 	return nil
 }
@@ -365,6 +382,10 @@ func errUnusedDefer(line int) error {
 	return fmt.Errorf("rt: the defer statement at line %d was not followed by a call of a fixture function (a deferred callee must be a fixture function)", line)
 }
 
+func errNoGoroutine(line int) error {
+	return fmt.Errorf("rt: the go statement at line %d started no goroutine of a fixture function", line)
+}
+
 var errDeepStack = errors.New("rt: call stack deeper than the 256-entry probe buffer")
 
 // S marks a defer statement. The generator writes "defer rt.S(<line>)" right after
@@ -376,6 +397,8 @@ var errDeepStack = errors.New("rt: call stack deeper than the 256-entry probe bu
 func S(line int) {
 	var pcs [256]uintptr
 	n := runtime.Callers(2, pcs[:])
+	mu.Lock()
+	defer mu.Unlock()
 	if n == len(pcs) {
 		fail(errDeepStack)
 	}

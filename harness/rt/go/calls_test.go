@@ -97,6 +97,9 @@ func deferAndReturnCall() int {
 }
 
 func TestDeferredSameLineAsExplicit(t *testing.T) {
+	if raceOn {
+		t.Skip("the race instrumentation moves the line the runtime reports for the return; the line is checked without -race")
+	}
 	r := run(t, func() { deferAndReturnCall() })
 	if len(r.Calls) != 2 {
 		t.Fatalf("want an explicit and a deferred edge: %+v", r.Calls)
