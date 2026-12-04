@@ -1,0 +1,18 @@
+[
+  {
+    "rows": ["PrefixExpression#minus", "PrefixExpression#tilde"],
+    "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "final x = {OP}{A};", "{SINK}(x);"],
+    "flows": [
+      {"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["PrefixExpression#plus-plus", "PrefixExpression#minus-minus"],
+    "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var n = {A};", "final x = {OP}n;", "{SINK}(x);"],
+    "flows": [
+      {"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

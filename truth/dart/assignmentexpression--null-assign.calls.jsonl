@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:15:7 Box.n","fixture":"assignmentexpression--null-assign","implicit":true,"kind":"setter","site":"fixture.dart:28:7"}
+{"callee":"fixture.dart:15:7 Box.n","fixture":"assignmentexpression--null-assign","implicit":true,"kind":"setter","site":"fixture.dart:30:5"}
+{"callee":"fixture.dart:9:12 Box.n","fixture":"assignmentexpression--null-assign","implicit":true,"kind":"getter","site":"fixture.dart:30:5"}

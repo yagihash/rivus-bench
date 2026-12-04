@@ -13,6 +13,7 @@ void fixture() {
         break first;
       }
     }
+    t(5);
   } while (false);
   second:
   for (var x in [1, 2]) {
@@ -20,6 +21,7 @@ void fixture() {
     if (d()) {
       break second;
     }
+    t(6);
   }
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

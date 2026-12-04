@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
+Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -118,7 +118,6 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | AssertStatement | - | - | grammar | template | fixtures/dart/assertstatement | 2 | 5 | 0 |
 | AssignedVariablePattern | - | - | grammar | template | fixtures/dart/assignedvariablepattern | 1 | 4 | 0 |
 | AssignmentExpression | amp-eq | machine | grammar | template | fixtures/dart/assignmentexpression--amp-eq | 1 | 3 | 0 |
-| AssignmentExpression | assign | hand | grammar | template | fixtures/dart/assignmentexpression--assign | 1 | 3 | 0 |
 | AssignmentExpression | bar-eq | machine | grammar | template | fixtures/dart/assignmentexpression--bar-eq | 1 | 3 | 0 |
 | AssignmentExpression | caret-eq | machine | grammar | template | fixtures/dart/assignmentexpression--caret-eq | 1 | 3 | 0 |
 | AssignmentExpression | compound | hand | grammar | template | fixtures/dart/assignmentexpression--compound | 1 | 12 | 1 |
@@ -128,7 +127,7 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | AssignmentExpression | index | hand | grammar | template | fixtures/dart/assignmentexpression--index | 1 | 4 | 0 |
 | AssignmentExpression | lt-lt-eq | machine | grammar | template | fixtures/dart/assignmentexpression--lt-lt-eq | 1 | 3 | 0 |
 | AssignmentExpression | minus-eq | machine | grammar | template | fixtures/dart/assignmentexpression--minus-eq | 1 | 3 | 0 |
-| AssignmentExpression | null-assign | hand | grammar | template | fixtures/dart/assignmentexpression--null-assign | 2 | 3 | 0 |
+| AssignmentExpression | null-assign | hand | grammar | template | fixtures/dart/assignmentexpression--null-assign | 2 | 5 | 2 |
 | AssignmentExpression | percent-eq | machine | grammar | template | fixtures/dart/assignmentexpression--percent-eq | 1 | 3 | 0 |
 | AssignmentExpression | plus-eq | machine | grammar | template | fixtures/dart/assignmentexpression--plus-eq | 1 | 3 | 0 |
 | AssignmentExpression | property | hand | grammar | template | fixtures/dart/assignmentexpression--property | 1 | 4 | 0 |
@@ -175,7 +174,7 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
 | CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
 | ClassDeclaration | - | - | grammar | template | fixtures/dart/classdeclaration | 1 | 3 | 0 |
-| ClassTypeAlias | - | - | grammar | template | fixtures/dart/classtypealias | 2 | 5 | 1 |
+| ClassTypeAlias | - | - | grammar | template | fixtures/dart/classtypealias | 2 | 6 | 1 |
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
 | CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
@@ -214,10 +213,10 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | ExpressionFunctionBody | - | - | grammar | template | fixtures/dart/expressionfunctionbody | 1 | 2 | 0 |
 | ExpressionStatement | - | - | grammar | template | fixtures/dart/expressionstatement | 1 | 2 | 0 |
 | ExtendsClause | - | - | grammar | template | fixtures/dart/extendsclause | 1 | 7 | 1 |
-| ExtensionDeclaration | - | - | grammar | template | fixtures/dart/extensiondeclaration | 1 | 5 | 1 |
-| ExtensionOnClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| ExtensionOverride | - | - | grammar | template | fixtures/dart/extensionoverride | 0 | 5 | 1 |
-| ExtensionTypeDeclaration | - | - | grammar | template | fixtures/dart/extensiontypedeclaration | 1 | 6 | 1 |
+| ExtensionDeclaration | - | - | grammar | template | fixtures/dart/extensiondeclaration | 1 | 6 | 1 |
+| ExtensionOnClause | - | - | grammar | template | fixtures/dart/extensiononclause | 1 | 6 | 1 |
+| ExtensionOverride | - | - | grammar | template | fixtures/dart/extensionoverride | 0 | 6 | 1 |
+| ExtensionTypeDeclaration | - | - | grammar | template | fixtures/dart/extensiontypedeclaration | 1 | 7 | 1 |
 | FieldDeclaration | - | - | grammar | template | fixtures/dart/fielddeclaration | 1 | 4 | 1 |
 | FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
@@ -267,7 +266,7 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | InterpolationExpression | - | - | grammar | template | fixtures/dart/interpolationexpression | 0 | 5 | 1 |
 | InterpolationString | - | - | grammar | template | fixtures/dart/interpolationstring | 1 | 5 | 0 |
 | IsExpression | - | - | grammar | template | fixtures/dart/isexpression | 1 | 4 | 0 |
-| Label | - | - | grammar | template | fixtures/dart/label | 2 | 5 | 0 |
+| Label | - | - | grammar | template | fixtures/dart/label | 2 | 7 | 0 |
 | LabelReference | - | - | grammar | template | fixtures/dart/labelreference | 1 | 4 | 0 |
 | LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
@@ -288,8 +287,8 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | MethodInvocation | implicit-call | hand | grammar | template | fixtures/dart/methodinvocation--implicit-call | 1 | 12 | 1 |
 | MethodInvocation | method | hand | grammar | template | fixtures/dart/methodinvocation--method | 1 | 4 | 0 |
 | MethodInvocation | null-aware | hand | grammar | template | fixtures/dart/methodinvocation--null-aware | 1 | 12 | 0 |
-| MixinDeclaration | - | - | grammar | template | fixtures/dart/mixindeclaration | 2 | 6 | 1 |
-| MixinOnClause | - | - | grammar | template | fixtures/dart/mixinonclause | 2 | 5 | 1 |
+| MixinDeclaration | - | - | grammar | template | fixtures/dart/mixindeclaration | 2 | 7 | 1 |
+| MixinOnClause | - | - | grammar | template | fixtures/dart/mixinonclause | 2 | 6 | 1 |
 | NameWithTypeParameters | - | - | grammar | todo |  |  |  | 0 |
 | NamedArgument | - | - | grammar | template | fixtures/dart/namedargument | 1 | 5 | 0 |
 | NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
@@ -381,6 +380,6 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | WhenClause | - | - | grammar | template | fixtures/dart/whenclause | 2 | 4 | 0 |
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | template | fixtures/dart/wildcardpattern | 2 | 6 | 0 |
-| WithClause | - | - | grammar | template | fixtures/dart/withclause | 2 | 5 | 1 |
+| WithClause | - | - | grammar | template | fixtures/dart/withclause | 2 | 6 | 1 |
 | YieldStatement | yield | hand | grammar | template | fixtures/dart/yieldstatement--yield | 2 | 8 | 2 |
 | YieldStatement | yield-star | hand | grammar | template | fixtures/dart/yieldstatement--yield-star | 1 | 9 | 3 |

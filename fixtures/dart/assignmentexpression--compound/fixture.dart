@@ -89,21 +89,34 @@ void fixture() {
 void flow_operator_arg() {
   final $a = p('fixture.dart:89:6 flow_operator_arg'); try {
   final a = source();
-  final u = 20;
+  final u = 30;
   var b = mk();
+  b.v = 20;
+  b += a;
+  final r = b.v;
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void flow_operator_self() {
+  final $a = p('fixture.dart:100:6 flow_operator_self'); try {
+  final a = 10;
+  final u = 30;
+  var b = mk();
+  b.v = source();
   b += a;
   final r = b.v;
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  final $a = p('fixture.dart:99:6 ctrl_1'); try {
+  final $a = p('fixture.dart:111:6 ctrl_1'); try {
   final a = 10;
   final u = source();
   var b = mk();
+  b.v = 20;
   b += a;
   final r = b.v;
   sink(r);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_operator_arg': flow_operator_arg, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_operator_arg': flow_operator_arg, 'flow_operator_self': flow_operator_self, 'ctrl_1': ctrl_1};

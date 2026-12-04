@@ -10,7 +10,7 @@ int init() {
 class A {
   int a = init();
   int b = 7;
-  static int s = 3;
+  static int s = init();
   late int l = init();
 }
 

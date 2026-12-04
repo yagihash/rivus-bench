@@ -13,6 +13,16 @@ class Base {
   }
 }
 
+// A class between: super.who() in a mixin reaches the superclass of the application, not the on type.
+class Mid extends Base {
+  @override
+  String who() {
+    {{probe "Mid.who" "who"}}
+    t(6);
+    return 'mid';
+  }
+}
+
 // Each mixin calls super.who(): which who() that reaches depends on the order of the mixins.
 mixin A on Base {
   String who() {
@@ -54,10 +64,13 @@ class Counter with Tally {}
 {{- if eq .Kind "ClassTypeAlias"}}
 class AB = Base with A, B;
 class BA = Base with B, A;
+class MA = Mid with A;
 {{- else}}
 class AB extends Base with A, B {}
 
 class BA extends Base with B, A {}
+
+class MA extends Mid with A {}
 {{- end}}
 
 void fixture() {
@@ -69,6 +82,8 @@ void fixture() {
     x = BA();
   }
   final s = x.who();
+  final ma = MA();
+  final m = ma.who();
   final q = x.pass(2);
   if (d()) {
     final w = AB().weight;

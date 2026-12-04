@@ -35,8 +35,8 @@ void flow_thrown_param() {
     if (c >= 0 && d()) {
       throw source();
     }
-  } catch (e) {
-    x = e as int;
+  } on int catch (e) {
+    x = e;
   }
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
@@ -50,8 +50,8 @@ void flow_thrown_skip() {
     if (c >= 0 && d()) {
       throw 20;
     }
-  } catch (e) {
-    x = e as int;
+  } on int catch (e) {
+    x = e;
   }
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
@@ -65,8 +65,8 @@ void flow_thrown_cond() {
     if (c >= 0 && d()) {
       throw 20;
     }
-  } catch (e) {
-    x = e as int;
+  } on int catch (e) {
+    x = e;
   }
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
@@ -80,8 +80,8 @@ void ctrl_1() {
     if (c >= 0 && d()) {
       throw 20;
     }
-  } catch (e) {
-    x = e as int;
+  } on int catch (e) {
+    x = e;
   }
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

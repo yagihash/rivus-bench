@@ -10,7 +10,7 @@
   },
   {
     "row": "TryStatement#on-catch", "slots": ["A", "T", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "} catch (e) {", "  x = e as int;", "}", "{SINK}(x);"],
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "thrown-param", "from": "T", "to": "SINK", "via": "throw", "implicit": false},
       {"id": "thrown-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},

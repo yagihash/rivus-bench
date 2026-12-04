@@ -1,9 +1,46 @@
 [
   {
-    "row": "AssignmentExpression#compound", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "var b = mk();", "b += a;", "final r = b.v;", "{SINK}(r);"],
+    "row": "AssignmentExpression#compound", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final a = {A};", "final u = {U};", "var b = mk();", "b.v = {B};", "b += a;", "final r = b.v;", "{SINK}(r);"],
     "flows": [
-      {"id": "operator-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "operator-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "operator-self", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["AssignmentExpression#plus-eq", "AssignmentExpression#minus-eq", "AssignmentExpression#star-eq", "AssignmentExpression#slash-eq", "AssignmentExpression#tilde-slash-eq", "AssignmentExpression#percent-eq"],
+    "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "num x = {A};", "x {OP} {B};", "final y = x.toInt();", "{SINK}(y);"],
+    "flows": [
+      {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["AssignmentExpression#amp-eq", "AssignmentExpression#bar-eq", "AssignmentExpression#caret-eq"],
+    "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var x = {A};", "x {OP} {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["AssignmentExpression#lt-lt-eq", "AssignmentExpression#gt-gt-eq", "AssignmentExpression#gt-gt-gt-eq"],
+    "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var x = {A};", "x {OP} ({B} & 7);", "{SINK}(x);"],
+    "flows": [
+      {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "count", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignmentExpression#question-question-eq", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "int? x = c >= 0 && d() ? {A} : null;", "x ??= {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "kept", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "null-right", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
     ]
   }
 ]

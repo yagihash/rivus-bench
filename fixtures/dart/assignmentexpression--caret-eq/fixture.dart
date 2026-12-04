@@ -14,3 +14,31 @@ void fixture() {
   t(2);
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_old_left() {
+  final $a = p('fixture.dart:20:6 flow_old_left'); try {
+  final u = 30;
+  var x = source();
+  x ^= 20;
+  sink(x);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void flow_right() {
+  final $a = p('fixture.dart:28:6 flow_right'); try {
+  final u = 30;
+  var x = 10;
+  x ^= source();
+  sink(x);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void ctrl_1() {
+  final $a = p('fixture.dart:36:6 ctrl_1'); try {
+  final u = source();
+  var x = 10;
+  x ^= 20;
+  sink(x);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_old_left': flow_old_left, 'flow_right': flow_right, 'ctrl_1': ctrl_1};

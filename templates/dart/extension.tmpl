@@ -31,6 +31,17 @@ extension BoxExt on Box {
 
   int get plusOne => ({{eprobe "BoxExt.plusOne" "plusOne"}}, v + 1).$2;
 }
+
+class Sub extends Box {}
+
+// The on type decides which extension member a call reaches: the static type of the receiver.
+extension SubExt on Sub {
+  int thrice() {
+    {{probe "SubExt.thrice" "thrice"}}
+    t(6);
+    return v * 30;
+  }
+}
 {{if eq .Kind "ExtensionTypeDeclaration"}}
 // An extension type is its representation at run time; its members are chosen by the static type.
 extension type Meters(int n) implements int {
@@ -55,6 +66,11 @@ void fixture() {
   final y = d() ? b.thrice() : b.plusOne;
 {{- end}}
   final w = b.add(2);
+  // Same member name on two on types: the static type of the receiver picks the extension.
+  final Sub s = Sub();
+  final Box asBox = s;
+  final p = s.thrice();
+  final q = asBox.thrice();
 {{- if eq .Kind "ExtensionTypeDeclaration"}}
   final m = Meters(2);
   final z = m.doubled();
