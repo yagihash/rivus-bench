@@ -1,0 +1,10 @@
+[
+  {
+    "row": "errors-unwrap", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowN struct{ n int }", "", "func (e flowN) Error() string {", "\treturn \"n\"", "}", "", "type flowW struct{ inner error }", "", "func (w flowW) Error() string {", "\treturn \"w\"", "}", "", "func (w flowW) Unwrap() error {", "\treturn w.inner", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "var inner error = flowN{n: x}", "w := flowW{inner: inner}", "got := errors.Unwrap(w)", "r := got.(flowN).n", "sink(r)"],
+    "flows": [
+      {"id": "unwrap-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  }
+]

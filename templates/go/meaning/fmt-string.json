@@ -1,0 +1,10 @@
+[
+  {
+    "row": "fmt-string", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowS struct{ n int }", "", "func (t flowS) String() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowS{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "flows": [
+      {"id": "fmt-string-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+    ]
+  }
+]

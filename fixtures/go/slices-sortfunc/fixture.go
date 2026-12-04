@@ -23,3 +23,34 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 	_ = slices.IsSortedFunc(s, cmp)
 	rt.T(3)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_sortfunc_moved() {rt.P("fixture.go:29:6 flow_sortfunc_moved")
+	x := source()
+	u := 20
+	_ = u
+	s := []int{100, x}
+	slices.SortFunc(s, func(a, b int) int {rt.P("fixture.go:34:21 func-lit")
+		return a - b
+	})
+	r := s[0]
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:41:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	s := []int{100, x}
+	slices.SortFunc(s, func(a, b int) int {rt.P("fixture.go:46:21 func-lit")
+		return a - b
+	})
+	r := s[0]
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_sortfunc_moved": flow_sortfunc_moved,
+	"ctrl_1": ctrl_1,
+}

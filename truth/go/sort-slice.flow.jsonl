@@ -1,0 +1,2 @@
+{"fixture":"sort-slice","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:50:2","source":"fixture.go:43:7"}
+{"fixture":"sort-slice","flow":true,"func":"flow_slice_moved","id":"slice-moved","implicit":false,"sink":"fixture.go:38:2","source":"fixture.go:30:7"}

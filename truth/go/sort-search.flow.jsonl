@@ -1,0 +1,2 @@
+{"fixture":"sort-search","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:42:7"}
+{"fixture":"sort-search","flow":true,"func":"flow_search_predicate","id":"search-predicate","implicit":true,"sink":"fixture.go:37:2","source":"fixture.go:30:7"}

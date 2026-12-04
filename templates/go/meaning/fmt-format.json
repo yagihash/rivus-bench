@@ -1,0 +1,10 @@
+[
+  {
+    "row": "fmt-format", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowF struct{ n int }", "", "func (t flowF) Format(f fmt.State, verb rune) {", "\tb := make([]byte, t.n&7)", "\tf.Write(b)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowF{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "flows": [
+      {"id": "fmt-format-method", "from": "A", "to": "SINK", "via": "format", "implicit": false}
+    ]
+  }
+]

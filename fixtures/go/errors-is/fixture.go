@@ -41,3 +41,48 @@ func fixture() {rt.P("fixture.go:37:6 fixture")
 	rt.T(2)
 	_ = ok
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowIs struct{ n int }
+
+func (e flowIs) Error() string {rt.P("fixture.go:49:17 flowIs.Error")
+	return "is"
+}
+
+func (e flowIs) Is(t error) bool {rt.P("fixture.go:53:17 flowIs.Is")
+	return e.n&1 == 1
+}
+
+func flow_is_method() {rt.P("fixture.go:57:6 flow_is_method")
+	x := source()
+	u := 20
+	_ = u
+	e := flowIs{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:71:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	e := flowIs{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_is_method": flow_is_method,
+	"ctrl_1": ctrl_1,
+}

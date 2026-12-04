@@ -22,3 +22,32 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 	rt.T(2)
 	_ = i
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_indexfunc_predicate() {rt.P("fixture.go:28:6 flow_indexfunc_predicate")
+	x := source()
+	u := 20
+	_ = u
+	s := []int{7, x}
+	i := slices.IndexFunc(s, func(v int) bool {rt.P("fixture.go:33:27 func-lit")
+		return v < 0
+	})
+	sink(i)
+}
+
+func ctrl_1() {rt.P("fixture.go:39:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	s := []int{7, x}
+	i := slices.IndexFunc(s, func(v int) bool {rt.P("fixture.go:44:27 func-lit")
+		return v < 0
+	})
+	sink(i)
+}
+
+var flowVariants = map[string]func(){
+	"flow_indexfunc_predicate": flow_indexfunc_predicate,
+	"ctrl_1": ctrl_1,
+}

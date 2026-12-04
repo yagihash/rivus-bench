@@ -1,0 +1,9 @@
+[
+  {
+    "row": "strings-map", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "c := byte(x & 63)", "s := string([]byte{c})", "m := strings.Map(func(r rune) rune {", "\treturn r + 1", "}, s)", "r := int(m[0])", "sink(r)"],
+    "flows": [
+      {"id": "map-callback", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  }
+]

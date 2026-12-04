@@ -1,0 +1,9 @@
+[
+  {
+    "row": "slices-indexfunc", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{7, x}", "i := slices.IndexFunc(s, func(v int) bool {", "\treturn v < 0", "})", "sink(i)"],
+    "flows": [
+      {"id": "indexfunc-predicate", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true}
+    ]
+  }
+]

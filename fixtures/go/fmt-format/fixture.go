@@ -33,3 +33,37 @@ func fixture() {rt.P("fixture.go:28:6 fixture")
 	rt.T(2)
 	_, _ = a, b
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowF struct{ n int }
+
+func (t flowF) Format(f fmt.State, verb rune) {rt.P("fixture.go:41:16 flowF.Format")
+	b := make([]byte, t.n&7)
+	f.Write(b)
+}
+
+func flow_fmt_format_method() {rt.P("fixture.go:46:6 flow_fmt_format_method")
+	x := source()
+	u := 20
+	_ = u
+	t := flowF{n: x}
+	s := fmt.Sprint(t)
+	r := len(s)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:56:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	t := flowF{n: x}
+	s := fmt.Sprint(t)
+	r := len(s)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_fmt_format_method": flow_fmt_format_method,
+	"ctrl_1": ctrl_1,
+}

@@ -27,3 +27,37 @@ func fixture() {rt.P("fixture.go:22:6 fixture")
 	rt.T(2)
 	_, _ = a, b
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowGS struct{ n int }
+
+func (t flowGS) GoString() string {rt.P("fixture.go:35:17 flowGS.GoString")
+	b := make([]byte, t.n&7)
+	return string(b)
+}
+
+func flow_fmt_gostring_method() {rt.P("fixture.go:40:6 flow_fmt_gostring_method")
+	x := source()
+	u := 20
+	_ = u
+	t := flowGS{n: x}
+	s := fmt.Sprintf("%#v", t)
+	r := len(s)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:50:6 ctrl_1")
+	x := 10
+	u := source()
+	_ = u
+	t := flowGS{n: x}
+	s := fmt.Sprintf("%#v", t)
+	r := len(s)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_fmt_gostring_method": flow_fmt_gostring_method,
+	"ctrl_1": ctrl_1,
+}

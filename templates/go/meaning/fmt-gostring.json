@@ -1,0 +1,10 @@
+[
+  {
+    "row": "fmt-gostring", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowGS struct{ n int }", "", "func (t flowGS) GoString() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowGS{n: x}", "s := fmt.Sprintf(\"%#v\", t)", "r := len(s)", "sink(r)"],
+    "flows": [
+      {"id": "fmt-gostring-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+    ]
+  }
+]
