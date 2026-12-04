@@ -41,10 +41,16 @@ extension SubExt on Sub {
     t(6);
     return v * 30;
   }
+
+  // Only SubExt has this member: it is reachable through a receiver of static type Sub.
+  int addSub(int by) {
+    p('fixture.dart:46:7 SubExt.addSub');
+    return v + by;
+  }
 }
 
 void fixture() {
-  p('fixture.dart:46:6 fixture');
+  p('fixture.dart:52:6 fixture');
   t(1);
   final b = Box();
   // The override names the extension, so its twice is read, not the class's.
@@ -62,7 +68,7 @@ void fixture() {
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_extension_override_getter() {
-  p('fixture.dart:64:6 flow_extension_override_getter');
+  p('fixture.dart:70:6 flow_extension_override_getter');
   final a = source();
   final u = 20;
   final b = Box();
@@ -72,7 +78,7 @@ void flow_extension_override_getter() {
 }
 
 void ctrl_1() {
-  p('fixture.dart:74:6 ctrl_1');
+  p('fixture.dart:80:6 ctrl_1');
   final a = 10;
   final u = source();
   final b = Box();
