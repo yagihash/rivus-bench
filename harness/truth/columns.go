@@ -178,9 +178,6 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return true
 		}
 		l := fset.Position(n.Pos()).Line
-		if c, ok := n.(*ast.CallExpr); ok {
-			l = fset.Position(c.Lparen).Line // the runtime reports the line of the call's parenthesis: `}()` ends a function literal called at once
-		}
 		byLine[l] = append(byLine[l], n)
 		return true
 	})
@@ -234,7 +231,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Line, r.Col = fset.Position(cand[0].Pos()).Line, fset.Position(cand[0].Pos()).Column // the node's own line: the edge's is the parenthesis's
-		if e.Via != "" { // from the source, never from the stack frames (§2.3)
+		if e.Via != "" {                                                                       // from the source, never from the stack frames (§2.3)
 			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
 				return nil, fmt.Errorf("%s: %w", at, err)
 			}
