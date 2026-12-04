@@ -1,5 +1,5 @@
 {"fixture":"recordliteralnamedfield","func":"fixture.dart:5:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,3,4,16,9]}],"scope":"run"}
-{"fixture":"recordliteralnamedfield","func":"fixture.dart:18:5 m2","runs":[{"d":[[]],"marks":[2]}],"scope":"func"}
-{"fixture":"recordliteralnamedfield","func":"fixture.dart:24:5 m3","runs":[{"d":[[]],"marks":[3]}],"scope":"func"}
-{"fixture":"recordliteralnamedfield","func":"fixture.dart:30:5 m4","runs":[{"d":[[]],"marks":[4]}],"scope":"func"}
-{"fixture":"recordliteralnamedfield","func":"fixture.dart:5:6 fixture","runs":[{"d":[[]],"marks":[1,16,9]}],"scope":"func"}
+{"fixture":"recordliteralnamedfield","func":"fixture.dart:18:5 m2","runs":[{"d":[[]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"recordliteralnamedfield","func":"fixture.dart:24:5 m3","runs":[{"d":[[]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"recordliteralnamedfield","func":"fixture.dart:30:5 m4","runs":[{"d":[[]],"end":"return","marks":[4]}],"scope":"func"}
+{"fixture":"recordliteralnamedfield","func":"fixture.dart:5:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,16,9]}],"scope":"func"}

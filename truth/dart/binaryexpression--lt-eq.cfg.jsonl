@@ -1,2 +1,2 @@
 {"fixture":"binaryexpression--lt-eq","func":"fixture.dart:9:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,9]},{"d":[[true]],"end":"return","marks":[1,3,9]}],"scope":"run"}
-{"fixture":"binaryexpression--lt-eq","func":"fixture.dart:9:6 fixture","runs":[{"d":[[false]],"marks":[1,2,9]},{"d":[[true]],"marks":[1,3,9]}],"scope":"func"}
+{"fixture":"binaryexpression--lt-eq","func":"fixture.dart:9:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,9]},{"d":[[true]],"end":"return","marks":[1,3,9]}],"scope":"func"}

@@ -3,6 +3,7 @@ package truth
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -135,23 +136,26 @@ func g() {defer rt.P("fixture.go:10:6 g")()
 func TestFixtureLines(t *testing.T) {
 	calls := []rt.Call{{Callee: "fixture.go:3:6 f"}, {File: "fixture.go", Line: 5, Callee: "fixture.go:10:6 g"}, {File: "fixture.go", Line: 7, Callee: "fixture.go:10:6 g"}, {File: "fixture.go", Line: 15, Callee: "fixture.go:12:7 func-lit"}}
 	run := func(d bool) rt.Run {
-		return rt.Run{Marks: []int{1, 10, 11, 2, 10, 11}, Lines: []int{4, 11, 13, 6, 11, 13}, End: "return", Answered: []bool{d}, Calls: calls}
+		return rt.Run{Marks: []int{1, 10, 11, 2, 10, 11}, Lines: []int{4, 11, 13, 6, 11, 13}, End: "return", Answered: []bool{d}, Calls: calls, Acts: []rt.Act{
+			{Callee: "fixture.go:3:6 f", End: "return"},
+			{Callee: "fixture.go:10:6 g", Entry: 1, End: "return"}, {Callee: "fixture.go:12:7 func-lit", Entry: 2, End: "return"},
+			{Callee: "fixture.go:10:6 g", Entry: 4, End: "return"}, {Callee: "fixture.go:12:7 func-lit", Entry: 5, End: "return"}}}
 	}
 	cfg, _, err := Fixture(GoLang, "k--v", probedSrc, table.Row{}, [][]rt.Run{{run(false), run(true)}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := `{"fixture":"k--v","func":"fixture.go:3:6 f","runs":[{"d":[[false],[true]],"end":"return","marks":[1,10,11,2,10,11]}],"scope":"run"}
-{"fixture":"k--v","func":"fixture.go:10:6 g","runs":[{"d":[[false],[true]],"marks":[10,10]}],"scope":"func"}
-{"fixture":"k--v","func":"fixture.go:12:7 func-lit","runs":[{"d":[[false],[true]],"marks":[11,11]}],"scope":"func"}
-{"fixture":"k--v","func":"fixture.go:3:6 f","runs":[{"d":[[false],[true]],"marks":[1,2]}],"scope":"func"}
+{"fixture":"k--v","func":"fixture.go:10:6 g","runs":[{"d":[[false],[true]],"end":"return","marks":[10]}],"scope":"func"}
+{"fixture":"k--v","func":"fixture.go:12:7 func-lit","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"k--v","func":"fixture.go:3:6 f","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2]}],"scope":"func"}
 `
 	if string(cfg) != want {
 		t.Errorf("cfg\n%s", cfg)
 	}
 	// a mark whose function the run did not call is an error
 	bad := run(false)
-	bad.Calls = calls[:1]
+	bad.Calls, bad.Acts = calls[:1], bad.Acts[:1]
 	if _, err := Projections([]byte(probedSrc), []rt.Run{bad}); err == nil {
 		t.Error("mark of a function that was not called: want an error")
 	}
@@ -262,5 +266,32 @@ func TestResolveDeferredAndExplicitOnOneLine(t *testing.T) {
 	got, err = Resolve([]byte(sameLineSrc), []string{"defer"}, []Edge{{Line: 9, Callee: "x g"}, {Line: 10, Callee: "x g", Stmt: 9}})
 	if err != nil || got[0].Implicit || got[0].Col != 13 || !got[1].Implicit || got[1].StmtCol != 2 {
 		t.Errorf("got %+v, %v", got, err)
+	}
+}
+
+// A recursive function keeps its activations joined and has no end; a callee that
+// panics has its own end, apart from the one that returned.
+func TestProjectionJoinedAndEnds(t *testing.T) {
+	const f, g = "fixture.go:3:6 f", "fixture.go:10:6 g"
+	run := func(end string, nested bool) rt.Run {
+		return rt.Run{Marks: []int{10, 10}, Lines: []int{11, 11}, End: "return", Answered: []bool{}, Acts: []rt.Act{
+			{Callee: f, End: "return"}, {Callee: g, Entry: 0, End: "return"}, {Callee: g, Entry: 1, End: end, Nested: nested}}}
+	}
+	proj, err := Projections([]byte(probedSrc), []rt.Run{run("panic", false)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := proj[g]; len(got) != 2 || got[0].End != "panic" || got[1].End != "return" {
+		t.Errorf("one sequence per activation, each with its end: %+v", got)
+	}
+	proj, err = Projections([]byte(probedSrc), []rt.Run{run("return", true)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := proj[g]; len(got) != 1 || got[0].End != "" || !reflect.DeepEqual(got[0].Marks, []int{10, 10}) {
+		t.Errorf("recursion joined: %+v", got)
+	}
+	if j := Joined([]rt.Run{run("return", true)}); !j[g] || j[f] {
+		t.Errorf("joined %v", j)
 	}
 }
