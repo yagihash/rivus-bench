@@ -8,12 +8,18 @@ int m{{.}}() {
 import '../../../harness/rt/dart/rt.dart';
 
 // super(...) is the last entry of the initializer list: the entries before it run first, then
-// its arguments, then the super constructor, then the body.
+// its arguments, then the super constructor, then the body. super(...) calls the unnamed
+// constructor of the superclass, super.other(...) a named one.
 class Base {
   final int a;
   Base(this.a) {
     {{probe "Base"}}
     t(4);
+  }
+
+  Base.other(this.a) {
+    {{probe "Base.other" "other"}}
+    t(6);
   }
 }
 
@@ -27,13 +33,26 @@ class Derived extends Base {
     {{probe "Derived"}}
     t(5);
   }
+
+  Derived.other(int v)
+      : b = m4(),
+        super.other(
+            m5() + v) {
+    {{probe "Derived.other" "other"}}
+    t(7);
+  }
 }
 
 void fixture() {
   {{probe "fixture"}}
   t(1);
   var o = Derived(1);
+  if (d()) {
+    o = Derived.other(2);
+  }
   t(9);
 }
 {{template "m" "2"}}
 {{template "m" "3"}}
+{{template "m" "4"}}
+{{template "m" "5"}}

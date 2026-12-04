@@ -1,3 +1,5 @@
-{"callee":"fixture.dart:14:6 Rc.named","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:10:14"}
-{"callee":"fixture.dart:29:5 m2","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:11:11"}
-{"callee":"fixture.dart:35:5 m3","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:15:13"}
+{"callee":"fixture.dart:15:6 Rc.named","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:11:14"}
+{"callee":"fixture.dart:27:3 Rd","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:34:9"}
+{"callee":"fixture.dart:48:5 m2","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:12:11"}
+{"callee":"fixture.dart:54:5 m3","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:16:13"}
+{"callee":"fixture.dart:60:5 m5","fixture":"redirectingconstructorinvocation","implicit":false,"site":"fixture.dart:35:11"}

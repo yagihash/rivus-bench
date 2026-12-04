@@ -321,7 +321,7 @@ func TestResolveDartSetterVersusGetter(t *testing.T) {
 // A creation expression with type arguments before the constructor name is an explicit call.
 func TestExplicitCallTypeArgsBeforeName(t *testing.T) {
 	for _, text := range []string{"Pair<int>.of(2);", "new Pair<int>.of(2);", "Pair<int, String>.of(2);"} {
-		if !explicitCall("", text, "fixture.dart:9:3 Pair.of") {
+		if !explicitCall("", text, "fixture.dart:9:3 Pair.of", "", "") {
 			t.Errorf("%q: not an explicit call", text)
 		}
 	}
@@ -331,24 +331,57 @@ func TestExplicitCallTypeArgsBeforeName(t *testing.T) {
 func TestTornOffUnnamedConstructor(t *testing.T) {
 	src := "var f = Box.new;\nvar p = Pair<int>.new;\n"
 	for _, c := range []string{"Box", "Pair"} {
-		if !explicitCall(src, "(1);", "fixture.dart:9:3 "+c) {
+		if !explicitCall(src, "(1);", "fixture.dart:9:3 "+c, "", "") {
 			t.Errorf("%s: the call of the tear-off is implicit", c)
 		}
 	}
 }
 
-// `super(...)` and `this(...)` in an initializer list are explicit calls of an unnamed constructor.
+// `super(...)` and `this(...)` in an initializer list are explicit calls of an unnamed constructor of the
+// superclass and of the class itself, and of no other class.
 func TestExplicitCallSuperThisKeyword(t *testing.T) {
-	for _, text := range []string{"super(1)", "this(1)", "super.named(1)"} {
-		callee := "fixture.dart:1:1 Base"
-		if strings.HasPrefix(text, "super.") {
-			callee = "fixture.dart:1:1 Base.named"
-		}
-		if !explicitCall("", text, callee) {
-			t.Errorf("%q is not an explicit call of %s", text, callee)
+	cases := []struct {
+		text, callee string
+		want         bool
+	}{
+		{"super(1)", "fixture.dart:1:1 Base", true},
+		{"this(1)", "fixture.dart:1:1 Sub", true},
+		{"super.named(1)", "fixture.dart:1:1 Base.named", true},
+		{"super(1)", "fixture.dart:1:1 helper", false},
+		{"super(1)", "fixture.dart:1:1 Other", false},
+		{"this(1)", "fixture.dart:1:1 Base", false},
+		{"super(1)", "fixture.dart:1:1 Sub", false},
+	}
+	for _, c := range cases {
+		if got := explicitCall("", c.text, c.callee, "Sub", "Base"); got != c.want {
+			t.Errorf("%q for %s: explicit = %v, want %v", c.text, c.callee, got, c.want)
 		}
 	}
-	if explicitCall("", "super(1)", "fixture.dart:1:1 helper") {
-		t.Error("super(1) is an explicit call of a function")
+}
+
+// The classes `this(` and `super(` can call are those around the site.
+func TestCtorOwners(t *testing.T) {
+	lines := strings.Split("class A<T> extends Base<T> {\n  A(int v) : this.n(v);\n}\nvoid f() {\n  x();\n}\nclass B {}\n", "\n")
+	for _, c := range []struct {
+		line       int
+		cls, super string
+	}{{2, "A", "Base"}, {5, "", ""}, {7, "B", ""}} {
+		if cls, super := ctorOwners(lines, c.line); cls != c.cls || super != c.super {
+			t.Errorf("line %d: %q, %q; want %q, %q", c.line, cls, super, c.cls, c.super)
+		}
+	}
+}
+
+// ctorSite stops at the end of a one-line class and takes only a declaration at member level.
+func TestCtorSiteBoundaries(t *testing.T) {
+	src := "class B extends Base {}\nclass C extends Base {\n  void m() {\n    C(1);\n  }\n  C(this.x);\n}\nclass D extends Base {\n  B();\n}\n"
+	lines := strings.Split(src, "\n")
+	for _, c := range []struct {
+		ctor      string
+		line, col int
+	}{{"B", 1, 7}, {"C", 6, 3}, {"D", 8, 7}} {
+		if l, col, err := ctorSite(lines, c.ctor); err != nil || l != c.line || col != c.col {
+			t.Errorf("%s: %d:%d %v; want %d:%d", c.ctor, l, col, err, c.line, c.col)
+		}
 	}
 }
