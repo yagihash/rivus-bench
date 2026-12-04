@@ -1,0 +1,10 @@
+[
+  {
+    "rows": ["PostfixExpression#plus-plus", "PostfixExpression#minus-minus"],
+    "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var n = {A};", "final x = n{OP};", "{SINK}(x);"],
+    "flows": [
+      {"id": "old-value", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

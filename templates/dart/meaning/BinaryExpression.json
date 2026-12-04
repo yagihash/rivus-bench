@@ -36,6 +36,26 @@
     ]
   },
   {
+    "row": "BinaryExpression#amp-amp",
+    "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "BinaryExpression#bar-bar",
+    "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "if (c < 0 || d()) {", "  x = {B};", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
     "row": "BinaryExpression#question-question", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
     "body": ["final c = {COND};", "final u = {U};", "final int? a = c >= 0 && d() ? {A} : null;", "final x = a ?? {B};", "{SINK}(x);"],
     "flows": [

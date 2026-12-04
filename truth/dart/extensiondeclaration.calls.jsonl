@@ -1,4 +1,6 @@
-{"callee":"fixture.dart:21:7 BoxExt.thrice","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:41:21"}
-{"callee":"fixture.dart:27:7 BoxExt.add","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:42:15"}
-{"callee":"fixture.dart:32:11 BoxExt.plusOne","fixture":"extensiondeclaration","implicit":true,"kind":"getter","site":"fixture.dart:41:34"}
-{"callee":"fixture.dart:7:11 Box.twice","fixture":"extensiondeclaration","implicit":true,"kind":"getter","site":"fixture.dart:40:15"}
+{"callee":"fixture.dart:21:7 BoxExt.thrice","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:52:21"}
+{"callee":"fixture.dart:21:7 BoxExt.thrice","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:58:19"}
+{"callee":"fixture.dart:27:7 BoxExt.add","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:53:15"}
+{"callee":"fixture.dart:32:11 BoxExt.plusOne","fixture":"extensiondeclaration","implicit":true,"kind":"getter","site":"fixture.dart:52:34"}
+{"callee":"fixture.dart:39:7 SubExt.thrice","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:57:15"}
+{"callee":"fixture.dart:7:11 Box.twice","fixture":"extensiondeclaration","implicit":true,"kind":"getter","site":"fixture.dart:51:15"}
