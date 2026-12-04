@@ -6,9 +6,10 @@
 //	go run ./grammar/go > grammar/go/kinds.txt
 //	go run ./grammar/go -operators > grammar/go/operators.txt
 //
-// With -operators it prints instead the branch forms of BranchStmt, one line
+// With -operators it prints instead the forms of the kinds that go/token splits: one line
 // `BranchStmt <keyword>` or `BranchStmt <keyword>:label` per keyword of go/token
-// and label presence that Go accepts (see branches).
+// and label presence that Go accepts (see branches), and one line
+// `BinaryExpr <op>` or `UnaryExpr <op>` per operator the parser reads as that node (see exprOps).
 package main
 
 import (
@@ -21,6 +22,7 @@ import (
 	"go/types"
 	"io"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -105,11 +107,55 @@ func branches() ([]string, error) {
 	return out, nil
 }
 
+// exprPrograms put one operator where the parser reads a BinaryExpr or a UnaryExpr. `~` is
+// a UnaryExpr only in a constraint, so it has a program of its own. The parser alone decides
+// (the type checker rejects most of these programs, which is not the question).
+var exprPrograms = [...]string{
+	"package p\nvar _ = a %s b\n",
+	"package p\nvar _ = %s a\n",
+	"package p\ntype _ interface{ %s a }\n",
+}
+
+// exprOps returns the sorted lines `BinaryExpr <op>` and `UnaryExpr <op>`: for every
+// operator of go/token, the kinds the parser reads it as in the programs above.
+func exprOps() []string {
+	var out []string
+	for tok := token.Token(0); tok <= token.TILDE; tok++ {
+		if !tok.IsOperator() {
+			continue
+		}
+		for _, p := range exprPrograms {
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, "p.go", fmt.Sprintf(p, tok), 0)
+			if err != nil {
+				continue
+			}
+			ast.Inspect(f, func(n ast.Node) bool {
+				switch x := n.(type) {
+				case *ast.BinaryExpr:
+					if x.Op == tok {
+						out = append(out, "BinaryExpr "+tok.String())
+					}
+				case *ast.UnaryExpr:
+					if x.Op == tok {
+						out = append(out, "UnaryExpr "+tok.String())
+					}
+				}
+				return true
+			})
+		}
+	}
+	sort.Strings(out)
+	return slices.Compact(out)
+}
+
 func writeOperators(w io.Writer) error {
 	bs, err := branches()
 	if err != nil {
 		return err
 	}
+	bs = append(bs, exprOps()...)
+	sort.Strings(bs)
 	_, err = io.WriteString(w, strings.Join(bs, "\n")+"\n")
 	return err
 }
@@ -124,7 +170,7 @@ func write(w io.Writer) error {
 }
 
 func main() {
-	operators := flag.Bool("operators", false, "print the BranchStmt forms instead of the kinds")
+	operators := flag.Bool("operators", false, "print the forms of BranchStmt, BinaryExpr and UnaryExpr instead of the kinds")
 	flag.Parse()
 	if *operators {
 		if err := writeOperators(os.Stdout); err != nil {

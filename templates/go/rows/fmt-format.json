@@ -1,0 +1,3 @@
+[
+  {"kind": "fmt-format", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "fmt calls the Format method of an operand that is a fmt.Formatter, before String and Error; no call to Format is written", "template": "fmtformat.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
+]

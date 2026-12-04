@@ -55,6 +55,19 @@ func TestResolveExplicitColumn(t *testing.T) {
 	}
 }
 
+// A call whose callee is a function literal is reported at the line of its opening
+// parenthesis, which is the line of the closing brace; the site is where the call starts (line 4, column 7).
+func TestResolveFuncLitCall(t *testing.T) {
+	const lit = "package main\n\nfunc f() {\n\tx := func(n int) int {\n\t\treturn n\n\t}(1)\n}\n"
+	got, err := Resolve([]byte(lit), nil, []Edge{{Line: 6, Callee: "x func-lit"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Line != 4 || got[0].Col != 7 || got[0].Implicit {
+		t.Errorf("got %+v", got[0])
+	}
+}
+
 func TestResolveImplicit(t *testing.T) {
 	edge := Edge{Line: 13, Callee: "x T.String", Via: "std"}
 	got, err := Resolve([]byte(src), []string{"tostring"}, []Edge{edge})
