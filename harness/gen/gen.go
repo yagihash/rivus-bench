@@ -7,6 +7,8 @@ import (
 	"embed"
 	"fmt"
 	"go/ast"
+	gobuild "go/build"
+	"go/importer"
 	"go/parser"
 	"go/token"
 	"go/types"
@@ -14,6 +16,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"text/template"
 
 	"github.com/yagihash/rivus-bench/harness/table"
@@ -97,19 +100,38 @@ func funcName(d *ast.FuncDecl) string {
 	}
 }
 
-type failImporter struct{}
+// stdImporter resolves the standard library from GOROOT's source (so `iter.Seq`, `maps.Keys`
+// and `slices.Values` have their types) and leaves every other import unresolved: the
+// fixture's own module (the rt package) is not type-checked here. One importer serves the
+// whole process, with a file set of its own, because loading a package is the slow part.
+type stdImporter struct{}
 
-func (failImporter) Import(path string) (*types.Package, error) {
-	return nil, fmt.Errorf("imports are not resolved here: %s", path)
+var (
+	srcMu       sync.Mutex
+	srcImporter types.Importer
+)
+
+func (stdImporter) Import(path string) (*types.Package, error) {
+	if st, err := os.Stat(filepath.Join(gobuild.Default.GOROOT, "src", filepath.FromSlash(path))); err != nil || !st.IsDir() {
+		return nil, fmt.Errorf("imports other than the standard library are not resolved here: %s", path)
+	}
+	srcMu.Lock()
+	defer srcMu.Unlock()
+	if srcImporter == nil {
+		srcImporter = importer.ForCompiler(token.NewFileSet(), "source", nil)
+	}
+	return srcImporter.Import(path)
 }
 
 // rangeFuncs returns the range statements that range over a function (Go 1.23 iterators),
 // whose body is a synthesized function the iterator calls. The fixture is type-checked
-// with every import left unresolved: a range expression whose type that leaves unknown
-// is an error, so a loop is never skipped silently.
+// with the standard library resolved (a std iterator such as `slices.Values(s)` or
+// `maps.Keys(m)` is a function too) and the other imports left unresolved: a range
+// expression whose type that leaves unknown is an error, so a loop is never skipped
+// silently.
 func rangeFuncs(fset *token.FileSet, f *ast.File) (map[*ast.RangeStmt]bool, []string) {
 	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
-	conf := types.Config{Importer: failImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
+	conf := types.Config{Importer: stdImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
 	conf.Check("main", fset, []*ast.File{f}, info)
 	out := map[*ast.RangeStmt]bool{}
 	var errs []string
