@@ -23,20 +23,22 @@ void fixture() {
 void flow_left() {
   final $a = p('fixture.dart:23:6 flow_left'); try {
   final u = 30;
-  final r = source() == 20;
+  final r = (source() & 1) == (20 & 1);
   sink(r ? 1 : 0);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void flow_right() {
   final $a = p('fixture.dart:30:6 flow_right'); try {
   final u = 30;
-  final r = 10 == source();
+  final r = (10 & 1) == (source() & 1);
   sink(r ? 1 : 0);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
   final $a = p('fixture.dart:37:6 ctrl_1'); try {
   final u = source();
-  final r = 10 == 20;
+  final r = (10 & 1) == (20 & 1);
   sink(r ? 1 : 0);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_left': flow_left, 'flow_right': flow_right, 'ctrl_1': ctrl_1};

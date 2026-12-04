@@ -113,6 +113,8 @@ type Lang struct {
 	// Spans, if not nil, adds the whole-run and per-function lines to the cfg (§2.4).
 	Spans func(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error)
 	Meta  func(root string) ([]byte, error)
+	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
+	Flows func(artifact string, sources []int) (FlowObs, error)
 }
 
 // Langs are the languages whose truth can be taken, by name.
@@ -355,7 +357,15 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			}
 			if outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs); errs[i] == nil {
 				if m, ok := meaning[id]; ok {
-					outs[i].flow, errs[i] = FlowLines(id, l.File, string(src), m)
+					if l.Flows != nil {
+						var obs FlowObs
+						if obs, errs[i] = l.Flows(art, FlowSources); errs[i] == nil {
+							errs[i] = CheckFlows(id, m, obs)
+						}
+					}
+					if errs[i] == nil {
+						outs[i].flow, errs[i] = FlowLines(id, l.File, string(src), m)
+					}
 				}
 			}
 		}()

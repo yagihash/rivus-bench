@@ -82,3 +82,5 @@ void ctrl_1() {
   final l = [10, if (c >= 0 && d()) 20];
   sink(l.last);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, void Function()> flowVariants = {'flow_ifel_then': flow_ifel_then, 'flow_ifel_skip': flow_ifel_skip, 'flow_ifel_cond': flow_ifel_cond, 'ctrl_1': ctrl_1};
