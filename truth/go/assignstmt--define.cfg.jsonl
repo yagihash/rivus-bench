@@ -1,0 +1,3 @@
+{"fixture":"assignstmt--define","func":"fixture.go:7:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,21,22,12,23,17]},{"d":[[false]],"end":"return","marks":[1,21,23,17]}],"scope":"run"}
+{"fixture":"assignstmt--define","func":"fixture.go:18:6 value","runs":[{"d":[[false],[true]],"end":"return","marks":[21]},{"d":[[true]],"end":"return","marks":[22]},{"d":[[false],[true]],"end":"return","marks":[23]}],"scope":"func"}
+{"fixture":"assignstmt--define","func":"fixture.go:7:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,12,17]},{"d":[[false]],"end":"return","marks":[1,17]}],"scope":"func"}

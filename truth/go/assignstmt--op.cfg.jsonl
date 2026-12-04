@@ -1,0 +1,2 @@
+{"fixture":"assignstmt--op","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1,12]},{"d":[[false]],"end":"return","marks":[1,12,20]}],"scope":"run"}
+{"fixture":"assignstmt--op","func":"fixture.go:6:6 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1,12]},{"d":[[false]],"end":"return","marks":[1,12,20]}],"scope":"func"}

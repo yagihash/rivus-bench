@@ -1,3 +1,7 @@
 [
-  {"kind": "IncDecStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "IncDecStmt", "variant": "inc", "split": "hand", "source": "grammar", "state": "template", "reason": "x++ reads and writes the operand", "template": "incdecstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IncDecStmt", "variant": "dec", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "incdecstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IncDecStmt", "variant": "deref", "split": "hand", "source": "grammar", "state": "template", "reason": "the operand p.n is read and written through the pointer, and a nil pointer panics", "template": "incdecstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IncDecStmt", "variant": "map", "split": "hand", "source": "grammar", "state": "template", "reason": "m[k]++ on a nil map panics at the store", "template": "incdecstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IncDecStmt", "variant": "once", "split": "hand", "source": "grammar", "state": "template", "reason": "the index operand of xs[f()]++ is evaluated once", "template": "incdecstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

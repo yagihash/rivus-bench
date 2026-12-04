@@ -1,0 +1,2 @@
+{"fixture":"incdecstmt--inc","func":"fixture.go:5:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,12]}],"scope":"run"}
+{"fixture":"incdecstmt--inc","func":"fixture.go:5:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,12]}],"scope":"func"}

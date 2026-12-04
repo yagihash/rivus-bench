@@ -1,3 +1,8 @@
 [
-  {"kind": "AssignStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "AssignStmt", "variant": "assign", "split": "hand", "source": "grammar", "state": "template", "reason": "= stores into an existing variable, also through a pointer", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignStmt", "variant": "define", "split": "hand", "source": "grammar", "state": "template", "reason": ":= declares new variables: a new one in an inner scope, and only the new names of a list while the old ones are assigned", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignStmt", "variant": "op", "split": "hand", "source": "grammar", "state": "template", "reason": "x op= y reads, applies the operator and stores; a division by zero panics before the store", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignStmt", "variant": "multi", "split": "hand", "source": "grammar", "state": "template", "reason": "a tuple assignment evaluates the right-hand sides and the index operands first, then stores from left to right", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignStmt", "variant": "tuple-call", "split": "hand", "source": "grammar", "state": "template", "reason": "a call with several results is the whole right-hand side", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignStmt", "variant": "comma-ok", "split": "hand", "source": "grammar", "state": "template", "reason": "a map index, a type assertion and a receive give a second value on the right-hand side", "template": "assignstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
