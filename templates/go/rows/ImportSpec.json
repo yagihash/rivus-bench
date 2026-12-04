@@ -1,3 +1,8 @@
 [
-  {"kind": "ImportSpec", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ImportSpec", "variant": "plain", "split": "hand", "source": "grammar", "state": "template", "reason": "an import gives the exported names of a package under its name", "template": "importspec.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ImportSpec", "variant": "alias", "split": "hand", "source": "grammar", "state": "template", "reason": "an alias replaces the name of the package in the file", "template": "importspec.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ImportSpec", "variant": "dot", "split": "hand", "source": "grammar", "state": "template", "reason": "a dot import brings the exported names into the file scope", "template": "importspec.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ImportSpec", "variant": "blank", "split": "hand", "source": "grammar", "state": "template", "reason": "a blank import only initializes the package", "template": "importspec.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ImportSpec", "variant": "side-effect", "split": "hand", "source": "grammar", "state": "template", "reason": "the init function of an imported package runs before main, and the import is its cause", "template": "importspec.tmpl", "implicit_calls": ["import-init"], "fresh_process": true},
+  {"kind": "ImportSpec", "variant": "named", "split": "hand", "source": "grammar", "state": "template", "reason": "an imported package is initialized before the importing package", "template": "importspec.tmpl", "implicit_calls": ["import-init"], "fresh_process": true}
 ]

@@ -350,7 +350,7 @@ func TestResolveInit(t *testing.T) {
 	if r := got[2]; r.Col != 10 || r.Implicit {
 		t.Errorf("call in a function literal: %+v", r)
 	}
-	if _, err := Resolve([]byte(initSrc), []string{"var-init"}, edges[:1]); err == nil || !strings.Contains(err.Error(), "no init-func") {
+	if _, err := Resolve([]byte(initSrc), []string{"var-init"}, edges[:1]); err == nil || !strings.Contains(err.Error(), "does not list it") {
 		t.Errorf("an init function observed but init-func not listed: %v", err)
 	}
 	if _, err := Resolve([]byte(initSrc), []string{"var-init", "init-func"}, edges[1:2]); err == nil || !strings.Contains(err.Error(), "listed but not observed") {
@@ -364,6 +364,17 @@ func TestResolveFuncLitCalledAtOnce(t *testing.T) {
 	got, err := Resolve([]byte(s), nil, []Edge{{Line: 5, Callee: "fixture.go:4:7 func-lit"}})
 	if err != nil || got[0].Col != 2 || got[0].Implicit {
 		t.Errorf("got %+v, %v", got, err)
+	}
+}
+
+func TestResolveImportInit(t *testing.T) {
+	const s = "package main\n\nimport (\n\t_ \"example.com/m/fixtures/go/x/dep\"\n)\n"
+	got, err := Resolve([]byte(s), []string{"import-init"}, []Edge{{Callee: "dep/dep.go:5:6 init", Init: true}})
+	if err != nil || got[0].Line != 4 || got[0].Col != 2 || got[0].Kind != "import-init" || !got[0].Implicit {
+		t.Errorf("got %+v, %v", got, err)
+	}
+	if _, err := Resolve([]byte(s), []string{"import-init"}, []Edge{{Callee: "other/o.go:5:6 init", Init: true}}); err == nil || !strings.Contains(err.Error(), "0 imports") {
+		t.Errorf("an init of a package that is not imported: %v", err)
 	}
 }
 

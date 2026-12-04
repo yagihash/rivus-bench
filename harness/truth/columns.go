@@ -5,8 +5,11 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"path"
+	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -66,13 +69,18 @@ type varInit struct {
 
 // initKinds are the implicit-call kinds of the package initialization, told from the
 // others by the edge being Init.
-var initKinds = map[string]bool{"init-func": true, "var-init": true}
+var initKinds = map[string]bool{"init-func": true, "var-init": true, "import-init": true}
+
+// initCallee is the id of a func init(): file, line, column.
+var initCallee = regexp.MustCompile(`^(\S+\.go):(\d+):(\d+) init$`)
 
 func init() {
 	// init-func: the runtime runs a `func init()` before main; no call stands in the source,
 	// so its site is its own declaration (the id of the callee has the position). var-init:
 	// a call in a package-level var initializer is made by the package initialization.
+	// import-init: the same for an imported package of the fixture, whose site is the import.
 	constructs["init-func"] = func(ast.Node) bool { return false }
+	constructs["import-init"] = constructs["init-func"]
 	constructs["var-init"] = func(n ast.Node) bool { _, ok := n.(*varInit); return ok }
 }
 
@@ -191,16 +199,33 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		r := Resolved{Edge: e}
 		at := fmt.Sprintf("%s (site fixture.go:%d)", e.Callee, e.Line)
 		var cand []ast.Node
-		if e.Init && e.Line == 0 { // a func init(): its site is its declaration, "fixture.go:<line>:<col> init"
-			var line, col int
-			if _, err := fmt.Sscanf(e.Callee, "fixture.go:%d:%d init", &line, &col); err != nil {
-				return nil, fmt.Errorf("%s: an init call with no fixture frame whose callee is not a func init: %v", at, err)
+		if e.Init && e.Line == 0 { // a func init() with no call in the source
+			m := initCallee.FindStringSubmatch(e.Callee)
+			if m == nil {
+				return nil, fmt.Errorf("%s: an init call with no fixture frame whose callee is not a func init", at)
 			}
-			if !slices.Contains(kinds, "init-func") {
-				return nil, fmt.Errorf("%s: an observed init function, and implicit_calls %v has no init-func", at, kinds)
+			r.Implicit, r.Kind = true, "init-func"
+			r.Line, _ = strconv.Atoi(m[2])
+			r.Col, _ = strconv.Atoi(m[3])
+			if m[1] != "fixture.go" {
+				// an imported package of the fixture: the cause is the import, found by the directory of the callee's file
+				r.Kind = "import-init"
+				var specs []*ast.ImportSpec
+				for _, sp := range f.Imports {
+					if p, _ := strconv.Unquote(sp.Path.Value); strings.HasSuffix(p, "/"+path.Dir(m[1])) {
+						specs = append(specs, sp)
+					}
+				}
+				if len(specs) != 1 {
+					return nil, fmt.Errorf("%s: %d imports of the package %s, need exactly one", at, len(specs), path.Dir(m[1]))
+				}
+				p := fset.Position(specs[0].Pos())
+				r.Line, r.Col = p.Line, p.Column
 			}
-			r.Line, r.Col, r.Implicit, r.Kind = line, col, true, "init-func"
-			used["init-func"] = true
+			if !slices.Contains(kinds, r.Kind) {
+				return nil, fmt.Errorf("%s: an observed %s call, and implicit_calls %v does not list it", at, r.Kind, kinds)
+			}
+			used[r.Kind] = true
 			out = append(out, r)
 			continue
 		}
