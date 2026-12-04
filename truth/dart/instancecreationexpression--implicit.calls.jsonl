@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:12:7 Box.named","fixture":"instancecreationexpression--implicit","implicit":false,"site":"fixture.dart:34:13"}
+{"callee":"fixture.dart:7:3 Box","fixture":"instancecreationexpression--implicit","implicit":false,"site":"fixture.dart:32:11"}

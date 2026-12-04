@@ -1,0 +1,3 @@
+[
+  {"row": "PrimaryConstructorDeclaration", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = P(a, 1).x;", "{SINK}(r);"], "flows": [{"id": "primary-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]}
+]

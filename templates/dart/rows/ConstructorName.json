@@ -1,3 +1,3 @@
 [
-  {"kind": "ConstructorName", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ConstructorName", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "creation.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
