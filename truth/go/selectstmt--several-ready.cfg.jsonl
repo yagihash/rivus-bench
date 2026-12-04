@@ -1,2 +1,2 @@
 {"fixture":"selectstmt--several-ready","func":"fixture.go:9:6 fixture","omitted":"nondeterministic","scope":"run"}
-{"fixture":"selectstmt--several-ready","func":"fixture.go:9:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"choices":[{"possible":[1,2],"site":"fixture.go:16:2"}],"fixture":"selectstmt--several-ready","func":"fixture.go:9:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}

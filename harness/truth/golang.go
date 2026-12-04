@@ -28,6 +28,7 @@ var GoLang = Lang{
 	Run:     goRun,
 	Resolve: Resolve,
 	Spans:   Projections,
+	Select:  goSelect,
 	Meta:    goMeta,
 	Flows:   goFlows,
 }

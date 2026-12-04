@@ -43,18 +43,32 @@ func TestMapBack(t *testing.T) {
 }
 
 func TestCheckReady(t *testing.T) {
-	row := table.Row{State: "nondeterministic", Ready: []int{1, 2}}
+	cs := []Choice{{Site: "fixture.go:13:2", Possible: []int{1, 2}}}
 	run := func(n ...int) []rt.Run { return []rt.Run{{Chose: n}} }
-	if err := CheckReady("x", row, run(1, 2)); err != nil {
+	if err := CheckReady("x", cs, run(1, 2)); err != nil {
 		t.Error(err)
 	}
-	if err := CheckReady("x", row, run(1, 3)); err == nil || !strings.Contains(err.Error(), "case 3") {
+	if err := CheckReady("x", cs, run(1, 3)); err == nil || !strings.Contains(err.Error(), "case 3") {
 		t.Errorf("a case outside the ready set: %v", err)
 	}
-	if err := CheckReady("x", row, run()); err == nil {
+	if err := CheckReady("x", cs, run()); err == nil {
 		t.Error("no recorded choice must fail")
 	}
-	if err := CheckReady("x", table.Row{}, run()); err != nil {
+	if err := CheckReady("x", nil, run()); err != nil {
 		t.Errorf("no ready set, no check: %v", err)
+	}
+}
+
+func TestChoices(t *testing.T) {
+	src := "package main\n\nfunc f() {rt.P(\"fixture.go:3:6 f\")\n\tselect {\n\tdefault:\n\t}\n}\n"
+	fid, cs, err := Choices(GoLang, src, table.Row{Ready: []int{2, 1}})
+	if err != nil || fid != "fixture.go:3:6 f" || len(cs) != 1 || cs[0].Site != "fixture.go:4:2" || cs[0].Possible[0] != 1 || cs[0].Possible[1] != 2 {
+		t.Errorf("choices: %v %v %v", fid, cs, err)
+	}
+	if _, cs, err := Choices(GoLang, src, table.Row{}); cs != nil || err != nil {
+		t.Errorf("no ready set, no choices: %v %v", cs, err)
+	}
+	if _, _, err := Choices(DartLang, src, table.Row{Ready: []int{1}}); err == nil {
+		t.Error("a language with no select must fail")
 	}
 }
