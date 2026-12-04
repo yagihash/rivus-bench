@@ -72,7 +72,7 @@ func mustRender(t *testing.T) []byte {
 
 // A kind no rule matches is "other"; only kinds that are none of the categories may be there.
 func TestKindCategoryOther(t *testing.T) {
-	allowed := map[string]bool{"Comment": true, "CommentGroup": true, "Directive": true, "Object": true}
+	allowed := map[string]bool{"Comment": true, "CommentGroup": true, "CommentReference": true, "Directive": true, "Object": true}
 	for lang := range categoryRules {
 		rows, err := table.LoadDir(filepath.Join("..", "..", "templates", lang, "rows"))
 		if err != nil {
@@ -82,6 +82,20 @@ func TestKindCategoryOther(t *testing.T) {
 			if r.Source == "grammar" && KindCategory(lang, r.Kind) == "other" && !allowed[r.Kind] {
 				t.Errorf("%s %s has no category", lang, r.Kind)
 			}
+		}
+	}
+}
+
+// Rules are tried in order: pin kinds a broader rule (prefix "Switch", prefix "Constructor", suffix "Reference") could shadow.
+func TestKindCategoryPinned(t *testing.T) {
+	for _, c := range []struct{ lang, kind, cat string }{
+		{"dart", "SwitchExpression", "expressions"}, {"dart", "SwitchExpressionCase", "expressions"},
+		{"dart", "SwitchStatement", "statements"}, {"dart", "ConstructorReference", "expressions"},
+		{"dart", "ConstructorDeclaration", "declarations"}, {"dart", "CommentReference", "other"},
+		{"go", "CaseClause", "statements"}, {"go", "BinaryExpr", "expressions"},
+	} {
+		if got := KindCategory(c.lang, c.kind); got != c.cat {
+			t.Errorf("%s %s: %s, want %s", c.lang, c.kind, got, c.cat)
 		}
 	}
 }
