@@ -1,3 +1,8 @@
 [
-  {"kind": "BasicLit", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "BasicLit", "variant": "int", "split": "hand", "source": "grammar", "state": "template", "reason": "a literal differs in its token kind (int, float, imaginary, rune, string, raw string) and so in how its value is read", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "float", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "imag", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "char", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "raw-string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

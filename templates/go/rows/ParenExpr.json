@@ -1,3 +1,5 @@
 [
-  {"kind": "ParenExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ParenExpr", "variant": "grouping", "split": "hand", "source": "grammar", "state": "template", "reason": "parentheses change how operators bind, and they also wrap a callee or a receiver without changing the call", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ParenExpr", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ParenExpr", "variant": "deref", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
