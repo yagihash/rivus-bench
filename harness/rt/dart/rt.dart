@@ -146,7 +146,7 @@ void p(String callee) {
   final c = <String, Object>{'callee': callee, 'file': '', 'line': 0, 'col': 0};
   final all = _parseAll(trace);
   if (all.length > 3 && all[2].inFixture && all[2].line > 0 && all[3].inFixture && all[3].line == 0) {
-    // The callee runs in a `late` initializer: the frames are the callee, the initializer
+    // The callee runs in a lazy initializer (`late`, top-level or static): the frames are the callee, the initializer
     // (at its expression: its line is the stmt), the accessor (no position) and the
     // reader. A local `late` has no accessor of its own: the frame after the initializer
     // is the reading function, again without a position, so the read is unknown and the

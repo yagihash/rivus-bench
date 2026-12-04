@@ -26,9 +26,9 @@ import (
 type dartConstruct func(text string, e Edge) bool
 
 var dartConstructs = map[string]dartConstruct{
-	// the callee ran in the initializer of a `late` variable: the run says so (Stmt), the
+	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
-	"late-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
+	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall(text, e.Callee)
@@ -84,11 +84,16 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if e.Stmt > len(lines) {
 				return nil, fmt.Errorf("%s: the stmt is outside the fixture", at)
 			}
+			// the declaration starts at its `late` keyword, else at its first token
 			code := gen.Code(lines[e.Stmt-1])
-			if ms := lateRe.FindAllStringIndex(code, -1); len(ms) == 1 {
+			ms := lateRe.FindAllStringIndex(code, -1)
+			switch {
+			case len(ms) == 1:
 				stmtCol = ms[0][0] + 1
-			} else {
-				return nil, fmt.Errorf("%s: %d `late` declarations on line %d, need exactly one", at, len(ms), e.Stmt)
+			case len(ms) == 0 && strings.Contains(code, "=") && strings.TrimSpace(code) != "":
+				stmtCol = len(code) - len(strings.TrimLeft(code, " \t")) + 1
+			default:
+				return nil, fmt.Errorf("%s: line %d is not one declaration with an initializer (%d `late` keywords)", at, e.Stmt, len(ms))
 			}
 		}
 		if e.Line < 1 || e.Line > len(lines) || e.Col < 1 || e.Col > len(lines[e.Line-1])+1 {
