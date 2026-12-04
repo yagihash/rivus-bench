@@ -10,26 +10,26 @@ enum Level {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:12:7 Level.bump');
+    final $a = p('fixture.dart:12:7 Level.bump'); try {
     t(2);
     return rank + by;
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-  String get label => (p('fixture.dart:18:14 Level.label'), name).$2;
+  String get label => px(p('fixture.dart:18:14 Level.label'), () => name);
 
   Level other() {
-    p('fixture.dart:20:9 Level.other');
+    final $a = p('fixture.dart:20:9 Level.other'); try {
     if (d()) {
       t(3);
       return low;
     }
     t(4);
     return high;
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
 
 void fixture() {
-  p('fixture.dart:31:6 fixture');
+  final $a = p('fixture.dart:31:6 fixture'); try {
   t(1);
   var l = d() ? Level.low : Level.high;
   final r = l.bump(1);
@@ -40,4 +40,4 @@ void fixture() {
     t(5);
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }

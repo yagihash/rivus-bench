@@ -2,39 +2,39 @@ import '../../../harness/rt/dart/rt.dart';
 
 class Base {
   String who() {
-    p('fixture.dart:4:10 Base.who');
+    final $a = p('fixture.dart:4:10 Base.who'); try {
     t(2);
     return 'base';
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
   int pass(int v) {
-    p('fixture.dart:10:7 Base.pass');
+    final $a = p('fixture.dart:10:7 Base.pass'); try {
     return v;
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
 
 // Each mixin calls super.who(): which who() that reaches depends on the order of the mixins.
 mixin A on Base {
   String who() {
-    p('fixture.dart:18:10 A.who');
+    final $a = p('fixture.dart:18:10 A.who'); try {
     t(3);
     return super.who() + 'a';
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
   int pass(int v) {
-    p('fixture.dart:24:7 A.pass');
+    final $a = p('fixture.dart:24:7 A.pass'); try {
     return super.pass(v);
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-  int get weight => (p('fixture.dart:29:11 A.weight'), 1).$2;
+  int get weight => px(p('fixture.dart:29:11 A.weight'), () => 1);
 }
 
 mixin B on Base {
   String who() {
-    p('fixture.dart:33:10 B.who');
+    final $a = p('fixture.dart:33:10 B.who'); try {
     t(4);
     return super.who() + 'b';
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
 
 class AB extends Base with A, B {}
@@ -42,7 +42,7 @@ class AB extends Base with A, B {}
 class BA extends Base with B, A {}
 
 void fixture() {
-  p('fixture.dart:44:6 fixture');
+  final $a = p('fixture.dart:44:6 fixture'); try {
   t(1);
   // The last mixin applied is the first in the dispatch.
   Base x = AB();
@@ -55,4 +55,4 @@ void fixture() {
     final w = AB().weight;
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
