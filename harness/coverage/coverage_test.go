@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/table"
@@ -97,5 +98,24 @@ func TestKindCategoryPinned(t *testing.T) {
 		if got := KindCategory(c.lang, c.kind); got != c.cat {
 			t.Errorf("%s %s: %s, want %s", c.lang, c.kind, got, c.cat)
 		}
+	}
+}
+
+// A row with neither a meaning entry nor a reason fails the coverage build.
+func TestFlowReasonRequired(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "templates", "go", "rows")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	row := `[{"kind": "BasicLit", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "t.tmpl", "implicit_calls": [], "fresh_process": false}]`
+	if err := os.WriteFile(filepath.Join(dir, "BasicLit.json"), []byte(row), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Render(root); err == nil || !strings.Contains(err.Error(), "BasicLit: no meaning entry and no flow_reason") {
+		t.Errorf("Render: %v", err)
+	}
+	if _, err := RenderJSON(root); err == nil {
+		t.Error("RenderJSON accepted a row without a flow truth reason")
 	}
 }
