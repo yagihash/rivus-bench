@@ -1,0 +1,4 @@
+{"fixture":"indexlistexpr--func","func":"fixture.go:28:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,6,7,13,9]},{"d":[[false]],"end":"return","marks":[1,6,7,15,9]}],"scope":"run"}
+{"fixture":"indexlistexpr--func","func":"fixture.go:15:6 convert","runs":[{"d":[[false],[true]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"indexlistexpr--func","func":"fixture.go:20:6 double","runs":[{"d":[[false],[true]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"indexlistexpr--func","func":"fixture.go:28:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,13,9]},{"d":[[false]],"end":"return","marks":[1,15,9]}],"scope":"func"}

@@ -1,0 +1,3 @@
+{"callee":"fixture.go:10:19 Counter.Inc","fixture":"starexpr--method","implicit":false,"site":"fixture.go:25:3"}
+{"callee":"fixture.go:10:19 Counter.Inc","fixture":"starexpr--method","implicit":false,"site":"fixture.go:28:2"}
+{"callee":"fixture.go:16:18 Counter.Get","fixture":"starexpr--method","implicit":false,"site":"fixture.go:30:7"}
