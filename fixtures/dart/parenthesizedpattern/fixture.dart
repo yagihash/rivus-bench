@@ -28,11 +28,11 @@ class Num {
 void fixture() {
   final $a = p('fixture.dart:28:6 fixture'); try {
   t(1);
-  final v = d() ? 7 : (d() ? 2 : 12);
+  final v = d() ? 7 : (d() ? 0 : 12);
   switch (v) {
-    case (> 1 && < 10) || 12 when d():
+    case (> 1 && < 10) || 0 when d():
       t(2);
-    case (> 1 && < 10) || 12:
+    case (> 1 && < 10) || 0:
       t(3);
     default:
       t(4);
