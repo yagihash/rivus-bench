@@ -28,6 +28,10 @@ type Row struct {
 	// Order is "forced" for a template that has goroutines and fixes their order with
 	// synchronization it owns (DESIGN.md §2.1); the truth records it.
 	Order string `json:"order,omitempty"`
+	// Ready is for a nondeterministic row whose template chooses among several ready cases: the
+	// ids (rt.Chose arguments) of the cases that are ready, from which the language may take any.
+	// The run check (harness/truth) fails when a run takes another one.
+	Ready []int `json:"ready,omitempty"`
 	// FlowReason says why a row has no value-flow truth (DESIGN.md §4.1, "Rows without a
 	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, and on
 	// an n/a row (its reason is the n/a reason).
@@ -193,6 +197,9 @@ func Validate(rows []Row, kinds []string) []string {
 			if strings.TrimSpace(r.Reason) == "" {
 				bad("nondeterministic without a reason (what the language does not decide)")
 			}
+		}
+		if len(r.Ready) > 0 && r.State != "nondeterministic" {
+			bad("ready is for a nondeterministic row")
 		}
 		if r.Order != "" && (r.Order != "forced" || r.State != "template") {
 			bad("order is %q only on a template row", "forced")

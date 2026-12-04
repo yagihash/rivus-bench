@@ -254,3 +254,50 @@ func TestWaitGoroutinesTimeout(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestExploreND(t *testing.T) {
+	runs, err := ExploreND(func() {
+		T(1)
+		if D() {
+			T(2)
+		}
+		Chose(1)
+	})
+	if err != nil || len(runs) != 2*Repeats {
+		t.Fatalf("runs=%d err=%v", len(runs), err)
+	}
+	if m := Merge(runs); len(m) != 2 || len(m[0].D) != 1 {
+		t.Fatalf("repeated runs are one entry each: %+v", m)
+	}
+	if !reflect.DeepEqual(runs[0].Chose, []int{1}) {
+		t.Fatalf("chose=%v", runs[0].Chose)
+	}
+}
+
+// The marks of two goroutines may come in any order: the isolation check must not mind.
+func TestExploreNDOrderIsFree(t *testing.T) {
+	flip := false
+	_, err := ExploreND(func() {
+		flip = !flip
+		if flip {
+			T(1)
+			T(2)
+		} else {
+			T(2)
+			T(1)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Explore(func() {
+		flip = !flip
+		if flip {
+			T(1)
+		} else {
+			T(2)
+		}
+	}); err == nil {
+		t.Fatal("Explore must still fail on a leak")
+	}
+}

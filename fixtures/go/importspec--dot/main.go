@@ -47,6 +47,7 @@ type jsonRun struct {
 	Acts     []jsonAct  `json:"acts"`
 	Answered []bool     `json:"answered"`
 	Calls    []jsonCall `json:"calls"`
+	Chose    []int      `json:"chose"`
 	End      string     `json:"end"`
 	Lines    []int      `json:"lines"`
 	Marks    []int      `json:"marks"`
@@ -106,7 +107,7 @@ func main() {
 		for _, a := range r.Acts {
 			as = append(as, jsonAct{a.Callee, a.Entry, a.End, a.Nested})
 		}
-		out.Runs = append(out.Runs, jsonRun{as, r.Answered, cs, r.End, r.Lines, r.Marks})
+		out.Runs = append(out.Runs, jsonRun{as, r.Answered, cs, r.Chose, r.End, r.Lines, r.Marks})
 	}
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))

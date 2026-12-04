@@ -1,9 +1,11 @@
 package truth
 
 import (
+	"strings"
 	"testing"
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
 	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
@@ -37,5 +39,22 @@ func TestMapBack(t *testing.T) {
 	}
 	if err := MapBack(runs, nil); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestCheckReady(t *testing.T) {
+	row := table.Row{State: "nondeterministic", Ready: []int{1, 2}}
+	run := func(n ...int) []rt.Run { return []rt.Run{{Chose: n}} }
+	if err := CheckReady("x", row, run(1, 2)); err != nil {
+		t.Error(err)
+	}
+	if err := CheckReady("x", row, run(1, 3)); err == nil || !strings.Contains(err.Error(), "case 3") {
+		t.Errorf("a case outside the ready set: %v", err)
+	}
+	if err := CheckReady("x", row, run()); err == nil {
+		t.Error("no recorded choice must fail")
+	}
+	if err := CheckReady("x", table.Row{}, run()); err != nil {
+		t.Errorf("no ready set, no check: %v", err)
 	}
 }
