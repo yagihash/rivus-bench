@@ -7,13 +7,17 @@ import (
 	"embed"
 	"fmt"
 	"go/ast"
+	gobuild "go/build"
+	"go/importer"
 	"go/parser"
 	"go/token"
 	"go/types"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"text/template"
 
 	"github.com/yagihash/rivus-bench/harness/table"
@@ -97,19 +101,38 @@ func funcName(d *ast.FuncDecl) string {
 	}
 }
 
-type failImporter struct{}
+// stdImporter resolves the standard library from GOROOT's source (so `iter.Seq`, `maps.Keys`
+// and `slices.Values` have their types) and leaves every other import unresolved: the
+// fixture's own module (the rt package) is not type-checked here. One importer serves the
+// whole process, with a file set of its own, because loading a package is the slow part.
+type stdImporter struct{}
 
-func (failImporter) Import(path string) (*types.Package, error) {
-	return nil, fmt.Errorf("imports are not resolved here: %s", path)
+var (
+	srcMu       sync.Mutex
+	srcImporter types.Importer
+)
+
+func (stdImporter) Import(path string) (*types.Package, error) {
+	if st, err := os.Stat(filepath.Join(gobuild.Default.GOROOT, "src", filepath.FromSlash(path))); err != nil || !st.IsDir() {
+		return nil, fmt.Errorf("imports other than the standard library are not resolved here: %s", path)
+	}
+	srcMu.Lock()
+	defer srcMu.Unlock()
+	if srcImporter == nil {
+		srcImporter = importer.ForCompiler(token.NewFileSet(), "source", nil)
+	}
+	return srcImporter.Import(path)
 }
 
 // rangeFuncs returns the range statements that range over a function (Go 1.23 iterators),
 // whose body is a synthesized function the iterator calls. The fixture is type-checked
-// with every import left unresolved: a range expression whose type that leaves unknown
-// is an error, so a loop is never skipped silently.
+// with the standard library resolved (a std iterator such as `slices.Values(s)` or
+// `maps.Keys(m)` is a function too) and the other imports left unresolved: a range
+// expression whose type that leaves unknown is an error, so a loop is never skipped
+// silently.
 func rangeFuncs(fset *token.FileSet, f *ast.File) (map[*ast.RangeStmt]bool, []string) {
 	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
-	conf := types.Config{Importer: failImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
+	conf := types.Config{Importer: stdImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
 	conf.Check("main", fset, []*ast.File{f}, info)
 	out := map[*ast.RangeStmt]bool{}
 	var errs []string
@@ -361,6 +384,13 @@ func Check(src []byte) []string {
 	if d > MaxD {
 		errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls per run counting loops %d times (limit %d)", file, d, K, MaxD))
 	}
+	for _, decl := range f.Decls { // the value-flow variants (§4): a run reaches one of them
+		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Recv == nil && fd.Body != nil && flowFuncRe.MatchString(fd.Name.Name) {
+			if n := count(fd.Name.Name, nil); n > MaxDVariant {
+				errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls in the variant (limit %d)", fd.Name.Name, n, MaxDVariant))
+			}
+		}
+	}
 	var lines []int
 	for l, c := range perLine {
 		if c > 1 {
@@ -373,6 +403,8 @@ func Check(src []byte) []string {
 	}
 	return errs
 }
+
+var flowFuncRe = regexp.MustCompile(`^(flow_\w+|ctrl_1)$`)
 
 // reachesD reports whether the fixture function name calls rt.D() itself or through another fixture function.
 func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool) bool {
@@ -399,9 +431,20 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 	if lang == "dart" {
 		return buildDart(src, variants)
 	}
-	problems := Check(src)
-	probed, perrs := InsertProbes(src)
+	full := src
 	driver, _ := driverFS.ReadFile("driver.tmpl")
+	if len(variants) > 0 {
+		// the driver reaches the variants through this map (§4: the table is checked by running)
+		var names []string
+		for _, v := range variants {
+			n := variantName(v)
+			names = append(names, "\t\""+n+"\": "+n+",\n")
+		}
+		full = append(append([]byte{}, src...), []byte("\n"+FlowMarker+"\n\n"+strings.Join(variants, "\n")+"\nvar flowVariants = map[string]func(){\n"+strings.Join(names, "")+"}\n")...)
+		driver = bytes.Replace(driver, []byte("rt.RunFlows(nil, ss)"), []byte("rt.RunFlows(flowVariants, ss)"), 1)
+	}
+	problems := Check(full)
+	probed, perrs := InsertProbes(full)
 	return map[string][]byte{"fixture.go": probed, "main.go": driver}, append(problems, perrs...)
 }
 
@@ -418,7 +461,7 @@ func Generate(root, lang string) []string {
 	}
 	variants := map[string][]string{}
 	for _, m := range meanings {
-		variants[m.Row] = Variants(m)
+		variants[m.Row] = VariantsOf(lang, m)
 	}
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
@@ -492,7 +535,8 @@ func Generate(root, lang string) []string {
 // Count returns the static number of rt.D() call sites and rt.T marks of a fixture
 // (each site once, loops not multiplied; COVERAGE.md shows them).
 func Count(src []byte) (d, t int, err error) {
-	_, f, err := parse(src)
+	text, _, _ := strings.Cut(string(src), FlowMarker) // the variants are not part of the row's run
+	_, f, err := parse([]byte(text))
 	if err != nil {
 		return 0, 0, err
 	}
