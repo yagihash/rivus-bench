@@ -2,6 +2,7 @@ package gen
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -174,7 +175,7 @@ func TestFillProbesExpressionBody(t *testing.T) {
 	for name, src := range map[string]string{
 		"token after the probe": "int f(int a) => (" + eprobe("f", "a + 1") + ", a + 1).$2;\n",
 		"not a function":        "var x = (" + eprobe("f") + ", 1);\n",
-		"two probes":            "int f() => (" + eprobe("f") + ", " + eprobe("f") + ").$2;\n",
+		"two probes":            "int f() => (" + eprobe("f") + ", () => (" + eprobe("g") + ", 1).$2).$2;\n",
 		"a comment":             "int f() => (" + eprobe("f") + ", 1).$2; // x\n",
 	} {
 		if _, errs := FillProbes([]byte(src)); len(errs) == 0 {
@@ -274,5 +275,25 @@ func TestVariantsDeclsAsync(t *testing.T) {
 	m.Decls = []string{"class C {}"}
 	if vs = Variants(m); strings.Count(strings.Join(vs, ""), "class C {}") != 1 {
 		t.Errorf("shared decls written more than once: %q", vs)
+	}
+}
+
+// No committed Dart fixture holds the end-recording wrapper, and each has its probes.
+func TestCommittedDartFixturesAreWrapperFree(t *testing.T) {
+	files, _ := filepath.Glob("../../fixtures/dart/*/fixture.dart")
+	if len(files) == 0 {
+		t.Fatal("no committed Dart fixtures found")
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if errs := Wrapped(src); len(errs) > 0 {
+			t.Errorf("%s: %v", f, errs)
+		}
+	}
+	if len(Wrapped([]byte("void f() {\n  final $a = p('x'); try {\n}\n"))) != 1 || len(Wrapped([]byte("int f() => px(p('x'), () => 1);\n"))) != 1 {
+		t.Error("the wrapper was not detected")
 	}
 }
