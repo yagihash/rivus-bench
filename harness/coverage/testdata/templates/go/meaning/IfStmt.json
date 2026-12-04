@@ -1,0 +1,3 @@
+[
+  {"row": "IfStmt#if", "slots": ["A", "B", "SINK"], "control": "B", "body": ["sink({SINK})"], "flows": [{"id": "x", "from": "A", "to": "SINK", "via": "assign", "implicit": false}, {"id": "y", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}
+]

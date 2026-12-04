@@ -31,6 +31,69 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 func cell(s string) string { return strings.NewReplacer("|", `\|`, "\n", " ").Replace(s) }
 
+// FlowCounts is the number of rows of a language with and without value-flow truth, the latter by reason.
+type FlowCounts struct {
+	With    int            `json:"with"`
+	Without int            `json:"without"`
+	Reasons map[string]int `json:"reasons"` // a table.FlowReasons value or "n/a"
+}
+
+// flowReason is "" for a row that has value-flow truth (a meaning entry), else its reason
+// (the state for an n/a or todo row).
+func flowReason(r table.Row, has map[string]bool) string {
+	switch {
+	case has[r.ID()]:
+		return ""
+	case r.State == "n/a" || r.State == "todo":
+		return r.State // a todo row is not written yet: its reason is its state
+	}
+	return r.FlowReason
+}
+
+// loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
+// the row ids that have value-flow truth and their number of flows.
+func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
+	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
+	if err != nil {
+		return nil, err
+	}
+	if errs := table.CheckFlowReasons(rows, ms); len(errs) > 0 {
+		return nil, fmt.Errorf("flow truth of %s: %s", lang, strings.Join(errs, "; "))
+	}
+	flows := map[string]int{}
+	for _, m := range ms {
+		flows[m.Row] = len(m.Flows)
+	}
+	return flows, nil
+}
+
+func (f *FlowCounts) add(reason string) {
+	if f.Reasons == nil {
+		f.Reasons = map[string]int{}
+	}
+	if reason == "" {
+		f.With++
+		return
+	}
+	f.Without++
+	f.Reasons[reason]++
+}
+
+// line is the summary line of the section: the reasons in the order of table.FlowReasons.
+func (f FlowCounts) line() string {
+	var parts []string
+	for _, k := range append([]string{"n/a"}, table.FlowReasons...) {
+		if n := f.Reasons[k]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%s %d", k, n))
+		}
+	}
+	s := fmt.Sprintf("Flow truth: %d rows with, %d without", f.With, f.Without)
+	if len(parts) > 0 {
+		s += " (" + strings.Join(parts, ", ") + ")"
+	}
+	return s + ".\n\n"
+}
+
 // Section renders the section of one language. Fixtures must already be generated.
 func Section(root, lang, title string) (string, error) {
 	rows, err := table.LoadDir(filepath.Join(root, "templates", lang, "rows"))
@@ -43,6 +106,15 @@ func Section(root, lang, title string) (string, error) {
 		}
 		return rows[i].Variant < rows[j].Variant
 	})
+	flows, err := loadFlow(root, lang, rows)
+	if err != nil {
+		return "", err
+	}
+	has := map[string]bool{}
+	for id := range flows {
+		has[id] = true
+	}
+	var flow FlowCounts
 	var b strings.Builder
 	states := map[string]int{}
 	cats := map[string]*Counts{}
@@ -104,12 +176,19 @@ func Section(root, lang, title string) (string, error) {
 		if r.Variant == "-" {
 			split = "-"
 		}
-		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
-			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp))
+		reason := flowReason(r, has)
+		flow.add(reason)
+		ft := "no: " + reason
+		if reason == "" {
+			ft = fmt.Sprintf("yes (1 file, %d flows)", flows[r.ID()])
+		}
+		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
+			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp), ft)
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
 	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d todo, %d n/a). Trap rows: %d.\n\n",
 		sources["grammar"], states["template"], states["todo"], states["n/a"], sources["trap"])
+	b.WriteString(flow.line())
 	b.WriteString("| category | template | todo | n/a |\n|---|---|---|---|\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
@@ -117,8 +196,8 @@ func Section(root, lang, title string) (string, error) {
 		}
 	}
 	b.WriteString("\n")
-	b.WriteString("| kind | category | variant | split | source | state | fixture | D() | T | implicit |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|\n")
 	b.WriteString(body.String())
 	return b.String(), nil
 }
@@ -155,11 +234,12 @@ type Group struct {
 
 // Category is the rows of one language, grammar rows apart from trap rows, and the grammar rows by syntax category.
 type Category struct {
-	ID      string  `json:"id"`
-	Title   string  `json:"title"`
-	Grammar Counts  `json:"grammar"`
-	Trap    Counts  `json:"trap"`
-	Groups  []Group `json:"groups"`
+	ID      string     `json:"id"`
+	Title   string     `json:"title"`
+	Grammar Counts     `json:"grammar"`
+	Trap    Counts     `json:"trap"`
+	Flow    FlowCounts `json:"flow"` // all rows: value-flow truth or the reason for none
+	Groups  []Group    `json:"groups"`
 }
 
 func (c *Counts) add(state string) {
@@ -191,9 +271,18 @@ func BuildSummary(root string) (Summary, error) {
 		if err != nil {
 			return sum, err
 		}
-		c := Category{ID: l.Lang, Title: l.Title}
+		c := Category{ID: l.Lang, Title: l.Title, Flow: FlowCounts{Reasons: map[string]int{}}}
+		flows, err := loadFlow(root, l.Lang, rows)
+		if err != nil {
+			return sum, err
+		}
+		has := map[string]bool{}
+		for id := range flows {
+			has[id] = true
+		}
 		groups := map[string]*Counts{}
 		for _, r := range rows {
+			c.Flow.add(flowReason(r, has))
 			if r.Source == "trap" {
 				c.Trap.add(r.State)
 				continue

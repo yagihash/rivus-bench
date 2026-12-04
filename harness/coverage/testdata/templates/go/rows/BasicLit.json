@@ -1,3 +1,3 @@
 [
-  {"kind": "BasicLit", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "BasicLit", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "flow_reason": "no-value", "reason": "", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
