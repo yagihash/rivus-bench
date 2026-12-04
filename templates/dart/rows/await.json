@@ -1,0 +1,3 @@
+[
+  {"kind": "await", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `await`", "template": "", "fixtures": ["awaitexpression", "blockfunctionbody--async"], "grep": "\\bawait\\b", "implicit_calls": [], "fresh_process": false}
+]

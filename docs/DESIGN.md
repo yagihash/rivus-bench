@@ -40,7 +40,12 @@ A kind with several meanings is split in the table: `kind` → `kind#variant`. A
 
 `COVERAGE.md` shows the column, so a reader sees which rows a human chose.
 
-**Traps (`source: trap`).** Some pitfalls are not a syntax kind: Rust std macros (`println!`, `vec!`, `assert!`, `format!`, …), Go `fmt` calling `String()`, `sort` calling `Less`, `errors` calling `Is`/`Unwrap`, Dart `List.sort` calling a comparator, and so on. They are rows in a separate section of the table with `source: trap` (all languages share the section name and the rule), written by hand with the template, truth and `implicit_calls` like any row. They are **not counted in the grammar coverage** (goal 5 and the "every listed kind has a row" check look only at `source: grammar` rows), and `COVERAGE.md` shows grammar coverage and trap count separately.
+**Traps (`source: trap`).** Some pitfalls are not a syntax kind: Rust std macros (`println!`, `vec!`, `assert!`, `format!`, …), Go `fmt` calling `String()`, `sort` calling `Less`, `errors` calling `Is`/`Unwrap`, Dart `List.sort` calling a comparator, Dart's cascade, `late`, `await for` and so on. They are rows of the same table, in the same `templates/<lang>/rows/<Kind>.json` files and with the same fields, with `source: trap`. The row's `kind` is the trap's name (lowercase words joined by `-`, such as `null-aware-cascade`), its variant is `-`, and the file is named after it. The only fields that grammar rows lack are `fixtures` and `grep`. A trap row shows its trap in one of two ways:
+
+- **its own template** (`template` set, `fixtures` empty): the fixture is `fixtures/<lang>/<kind>` like any row's, written by hand with its `implicit_calls`;
+- **the fixtures of other rows** (`fixtures` set, `template` empty, `state: template`): the trap is a syntax some grammar rows' fixtures already contain (Dart's `?..` is in the fixture of `CascadeExpression`), so nothing is generated for it. `fixtures` lists the fixture ids (directory names under `fixtures/<lang>`), and `grep` is a regexp that the code of every one of them has to match (comments and the probe wrapper `harness generate` adds are cut off first). `go test ./harness/traps` fails when a fixture does not exist or does not match. Dart's 32 traps are of this kind; `docs/DART-TRAPS.md` is gone, `COVERAGE.md` lists the rows.
+
+Trap rows are **not counted in the grammar coverage** (goal 5 and the "every listed kind has a row" check look only at `source: grammar` rows). `COVERAGE.md` has them in the same table, after the grammar rows (the `source` column says which they are), with their count in the line above it; `coverage.json` counts them apart for the badges.
 
 ### 1.1 Go: `go/ast` (stdlib only)
 
@@ -272,7 +277,8 @@ The task's proposed layout is kept, with these additions. The row and meaning ta
 
 ```
 grammar/<lang>/        lister (Go program for go and rust; Dart program for dart) and kinds.txt
-templates/<lang>/      rows/<Kind>.json  (one file per syntax kind: its rows → template file + implicit_calls + fresh_process)
+templates/<lang>/      rows/<Kind>.json  (one file per syntax kind: its rows → template file + implicit_calls + fresh_process;
+                                         a trap row's file is named after the trap, and it may name fixtures + grep instead of a template, §1)
                        meaning/<Kind>.json  (one file per syntax kind: value-flow meaning entries)
                        *.tmpl    (templates)
 fixtures/<lang>/       generated (committed): <fixture-id>.<ext>, plus driver.<ext> generated per language

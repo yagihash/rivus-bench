@@ -435,7 +435,7 @@ func Generate(root, lang string) []string {
 		}
 	}
 	for _, r := range rows {
-		if r.State != "template" {
+		if r.State != "template" || r.Pointer() {
 			continue
 		}
 		id := ID(r)

@@ -1,0 +1,3 @@
+[
+  {"kind": "null-assert", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `!`", "template": "", "fixtures": ["postfixexpression--bang"], "grep": "[\\w)\\]]![^=]", "implicit_calls": [], "fresh_process": false}
+]

@@ -1,0 +1,3 @@
+[
+  {"kind": "null-aware-assign", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `??=`", "template": "", "fixtures": ["assignmentexpression--null-assign", "assignmentexpression--question-question-eq"], "grep": "\\?\\?=", "implicit_calls": [], "fresh_process": false}
+]

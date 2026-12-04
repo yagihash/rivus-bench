@@ -305,7 +305,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	}
 	byID := map[string]table.Row{}
 	for _, r := range rows {
-		if r.State == "template" {
+		if r.State == "template" && !r.Pointer() {
 			byID[gen.ID(r)] = r
 		}
 	}

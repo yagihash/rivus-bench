@@ -1,0 +1,3 @@
+[
+  {"kind": "collection-for", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `[for (...) x]`", "template": "", "fixtures": ["forelement--for-in", "forelement--for-3"], "grep": "[\\[,]\\s*(await\\s+)?for\\s*\\(|[=(]\\s*\\{\\s*(await\\s+)?for\\s*\\(", "implicit_calls": [], "fresh_process": false}
+]

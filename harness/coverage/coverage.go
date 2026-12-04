@@ -56,7 +56,15 @@ func Section(root, lang, title string) (string, error) {
 		if r.State == "n/a" {
 			state = "n/a: " + r.Reason
 		}
-		if r.State == "template" {
+		if r.Pointer() {
+			// a trap shown by the fixtures of other rows: no D()/T counts of its own
+			for i, f := range r.Fixtures {
+				if i > 0 {
+					fix += ", "
+				}
+				fix += "fixtures/" + lang + "/" + f
+			}
+		} else if r.State == "template" {
 			fix = "fixtures/" + lang + "/" + gen.ID(r)
 			// The D()/T counts read the fixture; Rust has none yet.
 			if lang == "go" || lang == "dart" {
