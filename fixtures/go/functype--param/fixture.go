@@ -17,8 +17,8 @@ func apply(f func(int) int, n int) int {rt.P("fixture.go:15:6 apply")
 	return f(n)
 }
 
-// The call f(n) inside apply reaches inc from the first call of apply and dbl from the
-// second. Each call of apply passes a function chosen by a decision.
+// The call f(n) inside apply reaches inc or dbl: each call of apply passes a function
+// chosen by a decision, so either call can reach either.
 func fixture() {rt.P("fixture.go:22:6 fixture")
 	rt.T(1)
 	var a func(int) int = inc

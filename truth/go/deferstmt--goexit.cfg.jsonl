@@ -1,0 +1,6 @@
+{"fixture":"deferstmt--goexit","func":"fixture.go:12:6 fixture","runs":[{"d":[[true]],"end":"goexit","marks":[1,3,4,5,11,7]},{"d":[[false]],"end":"return","marks":[1,3,9,5,11,2,7]}],"scope":"run"}
+{"fixture":"deferstmt--goexit","func":"fixture.go:12:6 fixture","runs":[{"d":[[true]],"end":"goexit","marks":[1]},{"d":[[false]],"end":"return","marks":[1,2]}],"scope":"func"}
+{"fixture":"deferstmt--goexit","func":"fixture.go:14:8 func-lit","runs":[{"d":[[false],[true]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"deferstmt--goexit","func":"fixture.go:24:6 callee","runs":[{"d":[[true]],"end":"goexit","marks":[3,4]},{"d":[[false]],"end":"return","marks":[3,9]}],"scope":"func"}
+{"fixture":"deferstmt--goexit","func":"fixture.go:27:8 func-lit","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"deferstmt--goexit","func":"fixture.go:40:6 note","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
