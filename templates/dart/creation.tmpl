@@ -1,0 +1,147 @@
+import '../../../harness/rt/dart/rt.dart';
+
+// Objects are made by a creation expression (written with `new`, `const` or neither), whose
+// constructor name may carry a selector; a constructor can also be torn off and called later.
+{{- if eq .Kind "InstanceCreationExpression"}}
+class Box {
+  final int n;
+  Box(this.n) {
+    {{probe "Box"}}
+    t(2);
+  }
+
+  Box.named(this.n) {
+    {{probe "Box.named" "named"}}
+    t(3);
+  }
+}
+
+class Cst {
+  final int n;
+  const Cst(this.n);
+
+  int get twice {
+    {{probe "Cst.twice" "twice"}}
+    t(4);
+    return n * 2;
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Variant "new"}}
+  var a = new Box(1);
+  if (d()) {
+    a = new Box.named(2);
+  }
+{{- else if eq .Variant "implicit"}}
+  var a = Box(1);
+  if (d()) {
+    a = Box.named(2);
+  }
+{{- else}}
+  // A constant object is made at compile time: no constructor runs for it.
+  final k = d()
+      ? const Cst(1)
+      : const Cst(2);
+  var s = k.twice;
+{{- end}}
+  t(9);
+}
+{{- else if eq .Kind "ConstructorName"}}
+// The name of the constructor is the type with its type arguments, and `.name` for a named one.
+class Pair<T> {
+  final T a;
+  Pair(this.a) {
+    {{probe "Pair"}}
+    t(2);
+  }
+
+  Pair.of(this.a) {
+    {{probe "Pair.of" "of"}}
+    t(3);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var p = Pair<int>(1);
+  if (d()) {
+    p = new Pair<int>.of(2);
+  } else {
+    p = Pair<int>.of(3);
+  }
+  t(9);
+}
+{{- else if eq .Kind "ConstructorSelector"}}
+// The constants of an enum choose their constructor with a selector: `.new` or `.named`.
+// The constants are compile-time objects, so what runs is what is read from the one picked.
+enum Lv {
+  low(1),
+  mid.new(3),
+  high.named(5);
+
+  const Lv(this.r);
+  const Lv.named(int v) : r = v * 2;
+
+  final int r;
+
+  int get doubled {
+    {{probe "Lv.doubled" "doubled"}}
+    t(2);
+    return r * 2;
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var l = d() ? Lv.low : Lv.mid;
+  if (d()) {
+    l = Lv.high;
+  }
+  var s = l.doubled;
+  t(9);
+}
+{{- else}}
+class Box {
+  final int n;
+  Box(this.n) {
+    {{probe "Box"}}
+    t(2);
+  }
+
+  Box.named(this.n) {
+    {{probe "Box.named" "named"}}
+    t(3);
+  }
+}
+
+class Pair<T> {
+  final T a;
+  Pair(this.a) {
+    {{probe "Pair"}}
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  // Torn-off constructors, called later: through a variable and by the SDK.
+  var f = Box.new;
+  var g = Box.named;
+  var p = Pair<int>.new;
+  var a = f(1);
+  if (d()) {
+    a = g(2);
+  }
+  var q = p(3);
+  var xs = [5]
+      .map(Box.new)
+      .toList();
+  t(9);
+}
+{{- end}}
