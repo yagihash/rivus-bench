@@ -1,0 +1,3 @@
+[
+  {"kind": "FormalParameterList", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "required, optional positional and named parameters", "template": "arguments.tmpl", "implicit_calls": [], "fresh_process": false}
+]

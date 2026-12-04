@@ -30,7 +30,7 @@ func takeDart(t *testing.T, fixture, kinds string) (string, error) {
 	}
 	put("harness/rt/dart/rt.dart", string(rtSrc))
 	put("grammar/dart/pubspec.yaml", "environment:\n  sdk: ^3.14.0\n")
-	put("templates/dart/table.json", `[{"kind":"K","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[`+kinds+`],"fresh_process":true}]`)
+	put("templates/dart/rows/K.json", `[{"kind":"K","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[`+kinds+`],"fresh_process":true}]`)
 	put("fixtures/dart/k/fixture.dart", "import '../../../harness/rt/dart/rt.dart';\n\n"+fixture)
 	put("fixtures/dart/k/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
 	files, err := Take(root, DartLang)

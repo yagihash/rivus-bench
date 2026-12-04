@@ -1,0 +1,4 @@
+[
+  {"kind": "BreakStatement", "variant": "unlabeled", "split": "hand", "source": "grammar", "state": "template", "reason": "an unlabeled break leaves the innermost loop; a labeled one a named outer statement", "template": "branchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BreakStatement", "variant": "labeled", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "branchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

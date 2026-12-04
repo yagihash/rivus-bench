@@ -8,6 +8,7 @@ import (
 )
 
 // FlowMarker starts the value-flow variants in a fixture; the static d()/t() counts stop there.
+// FlowMarker is kept as it was when the meaning table was one file (the marker is part of the fixtures).
 const FlowMarker = "// --- value-flow variants (templates/<lang>/meaning.json) ---"
 
 // MaxDVariant is the limit of d() sites in one variant function (§4).

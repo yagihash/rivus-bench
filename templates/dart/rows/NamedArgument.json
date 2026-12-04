@@ -1,0 +1,3 @@
+[
+  {"kind": "NamedArgument", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "named arguments are evaluated in the order written, not in the order of the parameters", "template": "arguments.tmpl", "implicit_calls": [], "fresh_process": false}
+]

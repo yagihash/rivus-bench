@@ -1,0 +1,3 @@
+[
+  {"kind": "EmptyFunctionBody", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "the `;` body only runs as the body of a constructor (`A();`); an abstract or external member never runs. It waits for the constructor task", "template": "", "implicit_calls": [], "fresh_process": false}
+]

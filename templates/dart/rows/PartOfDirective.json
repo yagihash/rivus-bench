@@ -1,0 +1,3 @@
+[
+  {"kind": "PartOfDirective", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a directive that wires libraries together at compile time; it has no control flow, calls or value flow", "template": "", "implicit_calls": [], "fresh_process": false}
+]

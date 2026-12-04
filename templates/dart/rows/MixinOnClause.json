@@ -1,0 +1,3 @@
+[
+  {"kind": "MixinOnClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "on constrains the superclass a mixin is applied to, and super.m() inside the mixin dispatches to that constraint; the template must show a super.m() dispatch through an on constraint", "template": "", "implicit_calls": [], "fresh_process": false}
+]

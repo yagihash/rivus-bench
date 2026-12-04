@@ -1,0 +1,6 @@
+[
+  {"kind": "IfStatement", "variant": "case", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStatement", "variant": "if", "split": "hand", "source": "grammar", "state": "template", "reason": "an if differs in having no else, an else, an else-if chain, or a case pattern", "template": "ifstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStatement", "variant": "else", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStatement", "variant": "chain", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

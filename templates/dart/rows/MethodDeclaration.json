@@ -1,0 +1,6 @@
+[
+  {"kind": "MethodDeclaration", "variant": "getter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "method", "split": "hand", "source": "grammar", "state": "todo", "reason": "the member kind", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "operator", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodDeclaration", "variant": "setter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]

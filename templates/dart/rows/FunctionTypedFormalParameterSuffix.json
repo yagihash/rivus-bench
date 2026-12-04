@@ -1,0 +1,3 @@
+[
+  {"kind": "FunctionTypedFormalParameterSuffix", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the function type of a function-typed parameter; a type annotation", "template": "", "implicit_calls": [], "fresh_process": false}
+]

@@ -1,0 +1,3 @@
+[
+  {"kind": "CommentReference", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a [name] reference inside a doc comment; part of a comment, not executable syntax", "template": "", "implicit_calls": [], "fresh_process": false}
+]

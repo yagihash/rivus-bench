@@ -1,0 +1,3 @@
+[
+  {"kind": "Package", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a set of files produced by the loader, not syntax a user writes", "template": "", "implicit_calls": [], "fresh_process": false}
+]

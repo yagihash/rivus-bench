@@ -1,0 +1,3 @@
+[
+  {"kind": "ScriptTag", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the #! line of a script; not executable syntax, ignored by the compiler", "template": "", "implicit_calls": [], "fresh_process": false}
+]
