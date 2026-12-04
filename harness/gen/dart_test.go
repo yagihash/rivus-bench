@@ -58,6 +58,15 @@ func TestFillProbesStringBeforeToken(t *testing.T) {
 	}
 }
 
+// The token is searched in the code only: a string literal before the parameter that holds it does not match.
+func TestFillProbesTokenInStringBeforeParameter(t *testing.T) {
+	src := "class D extends B {\n  D([String s = 'v2', int v2 = 0]) : super(v2) {\n" + probe("D", "v2") + "\n    t(1);\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 || !strings.Contains(string(out), "p('fixture.dart:2:27 D')") {
+		t.Errorf("%v\n%s", errs, out)
+	}
+}
+
 // A case label's or a map key's colon above the declaration is not the initializer colon.
 func TestFillProbesColonAboveDeclaration(t *testing.T) {
 	for name, c := range map[string]struct{ src, want string }{

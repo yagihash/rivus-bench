@@ -46,6 +46,8 @@ var (
 // fixture's own line; the harness maps it to the enclosing function, §2.4).
 func T(n int) {
 	_, _, line, _ := runtime.Caller(1)
+	mu.Lock()
+	defer mu.Unlock()
 	if len(bodies) > 0 {
 		bodiesOff()
 	}
@@ -62,6 +64,7 @@ var (
 		marks, lines []int
 		calls        []Call
 		acts         []Act
+		err          error // the first error the probes found during the initialization: every run returns it
 	}
 )
 
@@ -69,6 +72,13 @@ func start() {
 	if !started {
 		started = true
 		prelude.marks, prelude.lines, prelude.calls, prelude.acts = marks, lines, calls, acts
+		prelude.err = runErr
+		if prelude.err == nil && pending.line != 0 {
+			prelude.err = errUnusedDefer(pending.line)
+		}
+		if prelude.err == nil && pendingGo != 0 {
+			prelude.err = errNoGoroutine(pendingGo)
+		}
 	}
 }
 
@@ -77,7 +87,9 @@ type tooManyD struct{}
 
 // D returns the next decision: seq[cur] if cur < len(seq), else false.
 func D() bool {
+	mu.Lock()
 	if !started {
+		mu.Unlock()
 		panic("rt: D() during package initialization, which runs once and cannot be explored")
 	}
 	r := false
@@ -86,7 +98,9 @@ func D() bool {
 	}
 	cur++
 	count++
-	if count > MaxD {
+	over := count > MaxD
+	mu.Unlock()
+	if over {
 		panic(tooManyD{}) // an unbounded loop on D() must fail, not hang; RunSeq recovers it
 	}
 	return r
@@ -123,9 +137,9 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	for _, c := range calls {
 		callSet[c] = true
 	}
-	pending, pendingGo, runErr = deferStmt{}, 0, nil
+	pending, pendingGo, runErr = deferStmt{}, 0, prelude.err
 	acts, open, bodies = append([]Act(nil), prelude.acts...), map[string]int{}, nil
-	live.Store(0)
+	live = 0
 	end := EndReturn
 	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as
 	// EndGoexit) instead of stopping the driver's goroutine and the process with it.
@@ -159,7 +173,7 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 		return Run{}, errUnusedDefer(pending.line)
 	}
 	if pendingGo != 0 {
-		return Run{}, fmt.Errorf("rt: the go statement at line %d started no goroutine of a fixture function", pendingGo)
+		return Run{}, errNoGoroutine(pendingGo)
 	}
 	for _, a := range acts {
 		if a.End == "" {
