@@ -392,3 +392,56 @@ func TestRangeBodyEnds(t *testing.T) {
 		t.Errorf("want the ambiguity error, got %v", err)
 	}
 }
+
+func exits() { defer rt.P(callee("exits"))(); rt.T(2); runtime.Goexit() }
+
+// runtime.Goexit runs the deferred calls and stops the goroutine: every call it unwinds
+// ends as goexit, a call that returns inside a deferred call of the exiting goroutine
+// still returns, and so does the run end as goexit (not return, not panic).
+func TestGoexit(t *testing.T) {
+	r := run(t, func() {
+		defer rt.P(callee("entry"))()
+		defer direct() // a deferred call that returns normally while Goexit unwinds
+		rt.T(1)
+		exits()
+		rt.T(3) // not reached
+	})
+	want := []rt.Act{
+		{Callee: callee("entry"), Entry: 0, End: "goexit"},
+		{Callee: callee("exits"), Entry: 1, End: "goexit"},
+		{Callee: callee("direct"), Entry: 2, End: "return"},
+	}
+	if !reflect.DeepEqual(r.Acts, want) || r.End != rt.EndGoexit || !reflect.DeepEqual(r.Marks, []int{1, 2}) {
+		t.Fatalf("%+v end %s marks %v", r.Acts, r.End, r.Marks)
+	}
+}
+
+// bareLoop ranges over a std iterator: nothing of the fixture lies between the body and
+// the function with the loop.
+func bareLoop(f func(), mark bool) {
+	defer rt.P(callee("bare"))()
+	defer func() { recover() }()
+	for range slices.Values([]int{0}) {
+		rt.PB(callee("body"))
+		f()
+	}
+	if mark {
+		rt.T(5)
+	}
+}
+
+// The body of a std iterator ends at the mark after the loop. Without one, a body that
+// returned and a body that panicked and was recovered by the enclosing function look the
+// same, so the run fails.
+func TestRangeBodyOfStdIterator(t *testing.T) {
+	r := run(t, func() { bareLoop(func() {}, true) })
+	if a := r.Acts[len(r.Acts)-1]; a.Callee != callee("body") || a.End != "return" {
+		t.Errorf("%+v", r.Acts)
+	}
+	for _, f := range []func(){func() {}, func() { panic("x") }} {
+		_, err := rt.RunSeq(nil, func() { bareLoop(f, false) })
+		if err == nil || !strings.Contains(err.Error(), "not a probed function") {
+			t.Errorf("want the error about the iterator, got %v", err)
+		}
+	}
+}

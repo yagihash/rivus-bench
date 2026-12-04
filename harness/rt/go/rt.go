@@ -27,6 +27,11 @@ const MaxD = 8
 const (
 	EndReturn = "return"
 	EndPanic  = "panic"
+	// EndGoexit is the end of a call (or a run) that runtime.Goexit unwinds: its deferred
+	// calls run, then the goroutine stops, with no panic value to recover and no return.
+	// It is its own end, not `return` (the function did not reach its return) and not
+	// `panic` (recover() gives nil), so the truth says what happened (§2.4).
+	EndGoexit = "goexit"
 )
 
 var (
@@ -89,16 +94,25 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
 	acts, open, bodies = nil, map[string]int{}, nil
 	end := EndReturn
-	func() {
+	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as
+	// EndGoexit) instead of stopping the driver's goroutine and the process with it.
+	done := make(chan struct{})
+	go func() {
+		finished := false
+		defer close(done)
 		defer func() {
 			if v := recover(); v != nil {
 				if _, ok := v.(tooManyD); !ok {
 					end = EndPanic
 				}
+			} else if !finished {
+				end = EndGoexit
 			}
 		}()
 		f()
+		finished = true
 	}()
+	<-done
 	if count > MaxD {
 		return Run{}, fmt.Errorf("rt: %d D() calls in one run (limit %d)", count, MaxD)
 	}
