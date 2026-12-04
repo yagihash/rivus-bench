@@ -35,10 +35,32 @@ var RustLang = Lang{
 }
 
 // rustConstructs says, for each kind of implicit call a row may list, whether the source at the site is the
-// construct that makes it. A kind is added here with the template that needs it, together with the
-// static via_entry / stmt resolution it needs (std only, from the template's own source; a site that
-// cannot be read fails instead of being guessed). None exists yet: the first template, IfExpression#if, has no implicit call.
-var rustConstructs = map[string]func(text string, e Edge) bool{}
+// construct that makes it: pre is the line before the site, text the line from it. A kind is added here with
+// the template that needs it, together with the static resolution it needs (std only, from the template's own
+// source; a site that cannot be read fails instead of being guessed).
+//
+// The three `for` kinds: the site is the iterable of the loop, `for PAT in <site>`, where the frame of the
+// desugared loop makes the calls (checked on the toolchain: into_iter and next of a type written in the fixture have
+// no std frame between them and the loop, so they have no `via`); the cause is the loop, so stmt is its `for`
+// keyword. An iterator of std that calls a fixture function (`m.map(double)`) runs it from std's `Iterator::next`,
+// which the loop called: `via: "std"` and `via_syntax: "for-iteration"`, since the source calls no API for it.
+var rustConstructs = map[string]func(pre, text string, e Edge) bool{
+	"for-into-iter": func(pre, _ string, e Edge) bool {
+		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
+	},
+	"for-next": func(pre, _ string, e Edge) bool {
+		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
+	},
+	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
+}
+
+// rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
+var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
+
+func rustCalleeIs(e Edge, name string) bool {
+	n, ok := rustCalleeName(e.Callee)
+	return ok && n == name
+}
 
 // rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
 // site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
@@ -78,14 +100,14 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		if e.Line < 1 || e.Line > len(lines) || e.Col < 1 || e.Col > len(lines[e.Line-1])+1 {
 			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
 		}
-		text := lines[e.Line-1][e.Col-1:]
+		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
 		if e.Via != "" || !named || !rustCallRe(name).MatchString(text) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if rustConstructs[k](text, e) {
+				if rustConstructs[k](pre, text, e) {
 					ks = append(ks, k)
 				}
 			}
@@ -93,6 +115,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				return nil, fmt.Errorf("%s: an observed implicit call that %d of the implicit_calls kinds %v claim, need exactly one", at, len(ks), kinds)
 			}
 			r.Kind = ks[0]
+			if strings.HasPrefix(r.Kind, "for-") { // the cause is the loop: its `for` keyword, which the header regexp found in front of the site
+				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
+			}
+			if r.Kind == "for-iter-callback" {
+				r.ViaSyntax = "for-iteration"
+			}
 			used[r.Kind] = true
 		}
 		out = append(out, r)

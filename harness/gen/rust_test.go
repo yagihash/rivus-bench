@@ -58,6 +58,14 @@ func TestCheckRust(t *testing.T) {
 		}
 	}
 	// strings, chars, lifetimes and comments do not count
+	// a loop expression bound by let is a loop (its d() counts K times); the pattern of if let / while let is no call
+	letLoop := "fn fixture() {\n    let v = loop {\n        d(); d(); d(); d();\n        break 1;\n    };\n}\n"
+	if errs := CheckRust([]byte(letLoop)); len(errs) != 1 || !strings.Contains(errs[0], "d() calls per run") {
+		t.Errorf("let v = loop: %v", errs)
+	}
+	if errs := CheckRust([]byte("fn fixture() {\n    while let Some(x) = v.pop() {\n    }\n}\n")); len(errs) != 0 {
+		t.Errorf("while let: %v", errs)
+	}
 	if errs := CheckRust([]byte("fn fixture<'a>(s: &'a str) {\n    let c = '(';\n    let s = \"f(g()) {\"; // h(i())\n}\n")); len(errs) != 0 {
 		t.Errorf("%v", errs)
 	}

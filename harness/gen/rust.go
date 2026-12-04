@@ -85,7 +85,7 @@ var (
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
 	notACallRust    = map[string]bool{"if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true}
-	loopRustRe      = regexp.MustCompile(`^(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
+	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
 	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
 	// fnEndRe is the last line of a function header that spans lines: `) -> T {`.
 	fnEndRe = regexp.MustCompile(`^\)\s*(?:->[^{]*)?\{$`)
@@ -94,6 +94,8 @@ var (
 	closureExprRe  = regexp.MustCompile(`(?:[(,=]\s*|\bmove\s+)\|[^|]*\|\s*(?:->[^{]*)?[^\s{>-]`)
 	probeRustRe    = regexp.MustCompile(`^(\s*)@@PROBE ([^|]*)\|(.*)@@$`)
 	guardRe        = regexp.MustCompile(`\.guard\(\)`)
+	// patHeadRe is the pattern of an `if let` / `while let`: `Some(x)` there is no call.
+	patHeadRe = regexp.MustCompile(`\b(if|while) let .*? = `)
 )
 
 // endsHeaderRust reports whether the line ends a statement or a block (or is empty), so that the next line starts a declaration.
@@ -218,7 +220,7 @@ func CheckRust(src []byte) []string {
 			}
 		}
 		n := 0
-		for _, m := range callRustRe.FindAllStringSubmatch(l, -1) {
+		for _, m := range callRustRe.FindAllStringSubmatch(patHeadRe.ReplaceAllString(l, "$1 let _ = "), -1) {
 			if !notACallRust[m[1]] {
 				n++
 			}

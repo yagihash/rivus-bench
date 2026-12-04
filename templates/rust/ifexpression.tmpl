@@ -7,6 +7,16 @@ pub fn fixture() {
     if d() {
         t(2);
     }
+{{- else if eq .Variant "if-let"}}
+    let mut o = None;
+    if d() {
+        o = Some(1);
+    }
+    if let Some(x) = o {
+        t(2);
+    } else {
+        t(3);
+    }
 {{- end}}
     t(9);
 }
