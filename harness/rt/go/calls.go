@@ -8,6 +8,9 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // Call is one observed (site, callee) edge of a run (docs/DESIGN.md §2.3).
@@ -64,12 +67,22 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //     is such a runtime frame, the runtime made the call, so there is no Via
 //     even when std frames lie above it (a deferred call run because a std
 //     function panicked: the site is the fixture line that called that function).
-//   - No fixture frame at all (the driver calls the fixture's entry function,
-//     or a goroutine starts): the call is recorded with File "" and Line 0.
+//   - No fixture frame at all: if the generator's marker G announced a `go` statement, a
+//     goroutine started and the site is that statement; else the driver called the
+//     fixture's entry function and the call is recorded with File "" and Line 0.
 func P(callee string) func() {
+	mu.Lock()
 	i, _ := enter(callee)
+	// The previous goroutine of this function released its spawner from inside its body, and
+	// its exit hook may not have run yet: it is not an activation this one is nested in.
+	for n := 0; acts[i].goroutine && open[callee] > 0 && n < 2000; n++ {
+		mu.Unlock()
+		time.Sleep(time.Millisecond)
+		mu.Lock()
+	}
 	open[callee]++
 	acts[i].Nested = open[callee] > 1
+	mu.Unlock()
 	return func() {
 		end := EndReturn
 		v := recover()
@@ -78,8 +91,13 @@ func P(callee string) func() {
 		} else if goexiting() {
 			end = EndGoexit
 		}
+		mu.Lock()
+		defer mu.Unlock()
 		acts[i].End = end
 		open[callee]--
+		if acts[i].goroutine {
+			live.Add(-1)
+		}
 		closeBodies(i, end)
 		if v != nil {
 			panic(v)
@@ -110,6 +128,8 @@ func goexiting() bool {
 // the body) and fails the run if it is not (the body returned and the iterator panicked
 // with no mark in between: the events cannot tell).
 func PB(callee string) {
+	mu.Lock()
+	defer mu.Unlock()
 	i, fn := enter(callee)
 	for _, b := range bodies {
 		if acts[b.act].Callee == callee {
@@ -229,6 +249,7 @@ func enter(callee string) (int, string) {
 	frames := runtime.CallersFrames(pcs[:n])
 	cf, _ := frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
+	inGo := false
 	if pending.line != 0 {
 		if n == pending.depth+1 { // called by the frame whose deferred calls are running
 			c.Stmt = pending.line
@@ -264,6 +285,10 @@ func enter(callee string) (int, string) {
 		}
 	}
 	c.Init = !started && (c.File == "" || atInit)
+	if c.File == "" && pendingGo != 0 { // a goroutine's first frame: the go statement is the site
+		c.File, c.Line, pendingGo, inGo = fixtureFile, pendingGo, 0, true
+		live.Add(1)
+	}
 	if callSet == nil {
 		callSet = map[Call]bool{}
 	}
@@ -272,7 +297,7 @@ func enter(callee string) (int, string) {
 		calls = append(calls, c)
 	}
 	i := len(acts)
-	acts = append(acts, Act{Callee: callee, Entry: len(marks)})
+	acts = append(acts, Act{Callee: callee, Entry: len(marks), goroutine: inGo})
 	return i, cf.Function
 }
 
@@ -285,6 +310,42 @@ var (
 type deferStmt struct{ line, depth int }
 
 var pending deferStmt
+
+// mu guards the activation log (acts, open, calls): the exit hook of a goroutine runs
+// after the goroutine released its spawner, while the spawner goes on and probes.
+var mu sync.Mutex
+
+// pendingGo is the line of the go statement whose goroutine has not started yet; live counts
+// the goroutines started and not yet exited, which a run waits for (see WaitGoroutines).
+var (
+	pendingGo int
+	live      atomic.Int32
+)
+
+// G marks a go statement. The generator writes "rt.G(<line>); " in front of each `go`
+// statement. The goroutine's first probe finds no fixture frame on its stack (a goroutine
+// has no caller), so it takes the line as its site. A template keeps the order forced: the
+// spawner blocks on the goroutine right after the statement, so the one marker is pending
+// until that goroutine's probe has run.
+func G(line int) {
+	if pendingGo != 0 {
+		fail(fmt.Errorf("rt: the go statement at line %d started no goroutine of a fixture function before the next one", pendingGo))
+	}
+	pendingGo = line
+}
+
+// WaitGoroutines waits until every started goroutine has run its exit hook: a goroutine
+// releases the spawner from inside its body, and its own exit (which closes its activation)
+// comes after that.
+func WaitGoroutines() error {
+	for i := 0; live.Load() > 0; i++ {
+		if i > 10000 {
+			return errors.New("rt: a goroutine did not exit (or the fixture is not wrapped to record the exit)")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return nil
+}
 
 // runErr is the first error the probes found in this run; RunSeq returns it.
 var runErr error

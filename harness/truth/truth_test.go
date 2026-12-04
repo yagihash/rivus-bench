@@ -357,3 +357,25 @@ func TestResolveInit(t *testing.T) {
 		t.Errorf("init-func listed, not observed: %v", err)
 	}
 }
+
+const goSrc = `package main
+
+func f() {
+	rt.G(4); go g()
+	go func() {
+	}()
+}
+`
+
+func TestResolveGo(t *testing.T) {
+	// the go statement, not its call, is the site of the goroutine's first call
+	for line, col := range map[int]int{4: 11, 5: 2} {
+		got, err := Resolve([]byte(goSrc), []string{"go"}, []Edge{{Line: line, Callee: "x g"}})
+		if err != nil || got[0].Col != col || !got[0].Implicit || got[0].Kind != "go" {
+			t.Errorf("line %d: got %+v, %v", line, got, err)
+		}
+	}
+	if _, err := Resolve([]byte(goSrc), nil, []Edge{{Line: 4, Callee: "x g"}}); err == nil {
+		t.Error("want an error: an unlisted implicit call")
+	}
+}

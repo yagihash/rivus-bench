@@ -37,6 +37,9 @@ var categoryRules = map[string][]rule{
 	},
 	"dart": {
 		{exact: "AwaitExpression", cat: "async"}, {exact: "YieldStatement", cat: "async"},
+		{exact: "CommentReference", cat: "other"}, // doc-comment syntax, not code
+		{exact: "SwitchExpression", cat: "expressions"}, {exact: "SwitchExpressionCase", cat: "expressions"},
+		{exact: "ConstructorReference", cat: "expressions"},
 		{exact: "ForEachPartsWithPattern", cat: "statements"}, {exact: "ForPartsWithPattern", cat: "statements"},
 		{exact: "PatternAssignment", cat: "expressions"},
 		{exact: "PatternVariableDeclaration", cat: "declarations"},
@@ -69,7 +72,7 @@ var categoryRules = map[string][]rule{
 		{suffix: "Reference", cat: "expressions"}, {suffix: "Element", cat: "expressions"},
 		{suffix: "Access", cat: "expressions"}, {suffix: "Entry", cat: "expressions"},
 		{suffix: "Argument", cat: "expressions"}, {suffix: "ArgumentList", cat: "expressions"},
-		{exact: "AdjacentStrings", cat: "expressions"}, {exact: "StringInterpolation", cat: "expressions"}, {exact: "ConstructorReference", cat: "expressions"},
+		{exact: "AdjacentStrings", cat: "expressions"}, {exact: "StringInterpolation", cat: "expressions"},
 		{exact: "ExtensionOverride", cat: "expressions"}, {exact: "InterpolationString", cat: "expressions"},
 		{prefix: "RecordLiteral", cat: "expressions"}, {exact: "ImplicitCallReference", cat: "expressions"},
 	},

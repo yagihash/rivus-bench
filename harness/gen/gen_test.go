@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -263,5 +264,34 @@ func TestGoVariants(t *testing.T) {
 	files, _ = build("go", []byte(head+"func fixture() {\n\trt.T(1)\n}\n"), nil)
 	if strings.Contains(string(files["fixture.go"]), "flowVariants") || !strings.Contains(string(files["main.go"]), "rt.RunFlows(nil, ss)") {
 		t.Error("a fixture without variants must not reach for them")
+	}
+}
+
+func TestInsertProbesMarksGo(t *testing.T) {
+	src := head + "func g() {\n}\n\nfunc fixture() {\n\tgo g()\n\tgo func() {\n\t}()\n}\n"
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "rt.G("); n != 2 || !strings.Contains(string(out), "\trt.G(") || !strings.Contains(string(out), "; go g()") {
+		t.Errorf("want a marker in front of each go statement:\n%s", out)
+	}
+	if errs := Check(out); len(errs) != 0 {
+		t.Errorf("the marker must not count as a call on the line: %v", errs)
+	}
+}
+
+// The probe id of a function literal on a go statement's line is the column in the output,
+// where the marker rt.G(<line>); moved it.
+func TestProbeIDCountsGoMarker(t *testing.T) {
+	src := head + "func fixture() {\n\tgo func() {\n\t}()\n}\n"
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	line := strings.Split(string(out), "\n")[5]
+	col := strings.Index(line, "func") + 1
+	if want := fmt.Sprintf("fixture.go:6:%d func-lit", col); !strings.Contains(line, want) {
+		t.Errorf("want %q in %q", want, line)
 	}
 }
