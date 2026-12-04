@@ -1,0 +1,3 @@
+[
+  {"kind": "ExtensionOnClause", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a type relation of a declaration header; it is not executed itself", "template": "", "implicit_calls": [], "fresh_process": false}
+]

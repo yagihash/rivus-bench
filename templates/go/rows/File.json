@@ -1,0 +1,3 @@
+[
+  {"kind": "File", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the whole-file container; its contents are covered by the declaration kinds it holds", "template": "", "implicit_calls": [], "fresh_process": false}
+]

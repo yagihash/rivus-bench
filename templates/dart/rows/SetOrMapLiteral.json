@@ -1,0 +1,4 @@
+[
+  {"kind": "SetOrMapLiteral", "variant": "set", "split": "hand", "source": "grammar", "state": "template", "reason": "a set or a map literal differ in elements and in iteration order", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SetOrMapLiteral", "variant": "map", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false}
+]

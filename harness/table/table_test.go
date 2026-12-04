@@ -65,7 +65,7 @@ func TestParseRejectsTrailingContent(t *testing.T) {
 }
 
 func TestCommittedTable(t *testing.T) {
-	rows, err := Load("../../templates/go/table.json")
+	rows, err := LoadDir("../../templates/go/rows")
 	if err != nil {
 		t.Fatal(err)
 	}

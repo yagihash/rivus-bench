@@ -1,0 +1,3 @@
+[
+  {"kind": "ImportPrefixReference", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the prefix name of an import directive reference; a compile-time name, no runtime behaviour", "template": "", "implicit_calls": [], "fresh_process": false}
+]

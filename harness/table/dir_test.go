@@ -1,0 +1,101 @@
+package table
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const rowA = `{"kind":"A","variant":"%s","split":"hand","source":"grammar","state":"todo","reason":"","template":"","implicit_calls":[],"fresh_process":false}`
+
+func rowJSON(kind, variant string) string {
+	return strings.Replace(strings.Replace(rowA, `"A"`, `"`+kind+`"`, 1), "%s", variant, 1)
+}
+
+func dirWith(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, content := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestLoadDirSorts(t *testing.T) {
+	dir := dirWith(t, map[string]string{
+		"B.json": "[" + rowJSON("B", "-") + "]",
+		"A.json": "[" + rowJSON("A", "y") + "," + rowJSON("A", "x") + "]",
+	})
+	rows, err := LoadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, r := range rows {
+		ids = append(ids, r.ID())
+	}
+	if got := strings.Join(ids, " "); got != "A#x A#y B" {
+		t.Errorf("order: %s", got)
+	}
+}
+
+func TestLoadDirRejects(t *testing.T) {
+	for name, tc := range map[string]struct {
+		files map[string]string
+		want  string
+	}{
+		"name does not match kind": {map[string]string{"A.json": "[" + rowJSON("B", "-") + "]"}, "file name says"},
+		"kind in two files":        {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "B.json": "[" + rowJSON("A", "-") + "]"}, "is also in"},
+		"two kinds in one file":    {map[string]string{"A.json": "[" + rowJSON("A", "x") + "," + rowJSON("B", "-") + "]"}, "file name says"},
+		"stray file":               {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "notes.txt": "x"}, "stray entry"},
+		"stray directory":          {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "sub/B.json": "[]"}, "stray entry"},
+		"bad json":                 {map[string]string{"A.json": "{"}, "A.json"},
+	} {
+		if _, err := LoadDir(dirWith(t, tc.files)); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, tc.want)
+		}
+	}
+	if _, err := LoadDir(filepath.Join(t.TempDir(), "none")); err == nil {
+		t.Error("a missing rows directory must be an error")
+	}
+}
+
+func meaningJSON(row string) string {
+	return `{"row":"` + row + `","slots":["A","SINK"],"control":"A","body":["x"],"flows":[]}`
+}
+
+func TestLoadMeaningDir(t *testing.T) {
+	if ms, err := LoadMeaningDir(filepath.Join(t.TempDir(), "none")); err != nil || ms != nil {
+		t.Errorf("a missing directory is an empty table: %v %v", ms, err)
+	}
+	dir := dirWith(t, map[string]string{
+		"B.json": "[" + meaningJSON("B#b") + "]",
+		"A.json": "[" + meaningJSON("A#y") + "," + meaningJSON("A#x") + "]",
+	})
+	ms, err := LoadMeaningDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms) != 3 || ms[0].Row != "A#x" || ms[1].Row != "A#y" || ms[2].Row != "B#b" {
+		t.Errorf("order: %+v", ms)
+	}
+	for name, tc := range map[string]struct {
+		files map[string]string
+		want  string
+	}{
+		"name does not match kind": {map[string]string{"A.json": "[" + meaningJSON("B#b") + "]"}, "file name says"},
+		"kind in two files":        {map[string]string{"A.json": "[" + meaningJSON("A#x") + "]", "B.json": "[" + meaningJSON("A#y") + "]"}, "is also in"},
+		"stray file":               {map[string]string{"README.md": "x"}, "stray entry"},
+	} {
+		if _, err := LoadMeaningDir(dirWith(t, tc.files)); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, tc.want)
+		}
+	}
+}

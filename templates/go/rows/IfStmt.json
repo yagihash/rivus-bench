@@ -1,0 +1,6 @@
+[
+  {"kind": "IfStmt", "variant": "if", "split": "hand", "source": "grammar", "state": "template", "reason": "an if differs in having no else, an else, an else-if chain or an init statement", "template": "ifstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStmt", "variant": "else", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStmt", "variant": "chain", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfStmt", "variant": "init", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ifstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+]

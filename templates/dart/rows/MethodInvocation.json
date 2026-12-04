@@ -1,0 +1,8 @@
+[
+  {"kind": "MethodInvocation", "variant": "call-object", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "cascade", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "function", "split": "hand", "source": "grammar", "state": "template", "reason": "what is called: a function by name, with and without type arguments", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "implicit-call", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "method", "split": "hand", "source": "grammar", "state": "template", "reason": "a plain instance method called explicitly on an object", "template": "method.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "null-aware", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]

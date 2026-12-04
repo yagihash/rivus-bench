@@ -1,0 +1,3 @@
+[
+  {"kind": "ForEachPartsWithDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "forstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

@@ -101,7 +101,7 @@ func TestTakeDartAssert(t *testing.T) {
 	}
 	put("harness/rt/dart/rt.dart", string(rtSrc))
 	put("grammar/dart/pubspec.yaml", "environment:\n  sdk: ^3.14.0\n")
-	put("templates/dart/table.json", `[{"kind":"AssertStatement","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[],"fresh_process":true}]`)
+	put("templates/dart/rows/AssertStatement.json", `[{"kind":"AssertStatement","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[],"fresh_process":true}]`)
 	put("fixtures/dart/assertstatement/fixture.dart", "import '../../../harness/rt/dart/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n")
 	put("fixtures/dart/assertstatement/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
 	files, err := Take(root, DartLang)

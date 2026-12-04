@@ -1,4 +1,4 @@
-// Package table loads and validates the coverage table (templates/<lang>/table.json)
+// Package table loads and validates the coverage table (templates/<lang>/rows/<Kind>.json)
 // against the syntax kinds the toolchain lists (grammar/<lang>/kinds.txt).
 package table
 

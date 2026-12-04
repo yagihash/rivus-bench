@@ -1,0 +1,3 @@
+[
+  {"kind": "NameWithTypeParameters", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "type arguments and parameters are reified in Dart, so they affect execution (is T, as T, T(), List<T>() construction); the template must show a type test or construction that depends on the type argument", "template": "", "implicit_calls": [], "fresh_process": false}
+]

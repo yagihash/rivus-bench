@@ -1,0 +1,11 @@
+[
+  {
+    "row": "IfElement#if", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "final l = [{A}, if (c >= 0 && d()) {B}];", "{SINK}(l.last);"],
+    "flows": [
+      {"id": "ifel-then", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "ifel-skip", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "ifel-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]
