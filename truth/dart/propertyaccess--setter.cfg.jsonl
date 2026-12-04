@@ -1,6 +1,6 @@
 {"fixture":"propertyaccess--setter","func":"fixture.dart:74:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,12,11,3,9]},{"d":[[true]],"end":"return","marks":[1,12,11,3,11,2,3,9]}],"scope":"run"}
-{"fixture":"propertyaccess--setter","func":"fixture.dart:11:11 Box.v","runs":[{"d":[[true]],"marks":[2]}],"scope":"func"}
-{"fixture":"propertyaccess--setter","func":"fixture.dart:17:7 Box.v","runs":[{"d":[[false]],"marks":[3]},{"d":[[true]],"marks":[3,3]}],"scope":"func"}
-{"fixture":"propertyaccess--setter","func":"fixture.dart:62:5 mk","runs":[{"d":[[false]],"marks":[11]},{"d":[[true]],"marks":[11,11]}],"scope":"func"}
-{"fixture":"propertyaccess--setter","func":"fixture.dart:68:5 arg","runs":[{"d":[[false],[true]],"marks":[12]}],"scope":"func"}
-{"fixture":"propertyaccess--setter","func":"fixture.dart:74:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"propertyaccess--setter","func":"fixture.dart:11:11 Box.v","runs":[{"d":[[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"propertyaccess--setter","func":"fixture.dart:17:7 Box.v","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"propertyaccess--setter","func":"fixture.dart:62:5 mk","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"propertyaccess--setter","func":"fixture.dart:68:5 arg","runs":[{"d":[[false],[true]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"propertyaccess--setter","func":"fixture.dart:74:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}

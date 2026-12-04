@@ -1,2 +1,2 @@
 {"fixture":"ifstatement--chain","func":"fixture.dart:3:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,9]},{"d":[[false,true]],"end":"return","marks":[1,3,9]},{"d":[[false,false]],"end":"return","marks":[1,4,9]}],"scope":"run"}
-{"fixture":"ifstatement--chain","func":"fixture.dart:3:6 fixture","runs":[{"d":[[true]],"marks":[1,2,9]},{"d":[[false,true]],"marks":[1,3,9]},{"d":[[false,false]],"marks":[1,4,9]}],"scope":"func"}
+{"fixture":"ifstatement--chain","func":"fixture.dart:3:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,9]},{"d":[[false,true]],"end":"return","marks":[1,3,9]},{"d":[[false,false]],"end":"return","marks":[1,4,9]}],"scope":"func"}
