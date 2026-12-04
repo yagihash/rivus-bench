@@ -1,0 +1,3 @@
+[
+  {"kind": "strings-map", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "strings.Map calls the mapping function for each rune; the source does not call it", "template": "stringsmap.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]

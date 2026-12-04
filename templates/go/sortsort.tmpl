@@ -1,0 +1,38 @@
+package main
+
+import (
+	"sort"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+type S []int
+
+func (s S) Len() int {
+	rt.T(10)
+	return len(s)
+}
+
+func (s S) Less(i, j int) bool {
+	rt.T(11)
+	if rt.D() {
+		rt.T(12)
+		return true
+	}
+	rt.T(13)
+	return false
+}
+
+func (s S) Swap(i, j int) {
+	rt.T(14)
+	s[i], s[j] = s[j], s[i]
+}
+
+func fixture() {
+	rt.T(1)
+	s := S{3, 1, 2}
+	sort.Sort(s)
+	rt.T(2)
+	sort.Stable(s)
+	rt.T(3)
+}
