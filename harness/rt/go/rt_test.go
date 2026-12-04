@@ -148,3 +148,41 @@ func TestUnboundedLoop(t *testing.T) {
 		t.Fatal("hang")
 	}
 }
+
+// The package initialization of a fixture runs before the first run: what it did stays at the
+// start of every run, and its calls are marked Init.
+func TestPreludeOfPackageInitialization(t *testing.T) {
+	started = false
+	defer func() {
+		started = true
+		prelude.marks, prelude.lines, prelude.calls, prelude.acts = nil, nil, nil, nil // later tests run with no initialization
+	}()
+	marks, lines, calls, callSet, acts, open = nil, nil, nil, nil, nil, map[string]int{}
+	func() {
+		defer P("fixture.go:3:6 init")()
+		T(1)
+	}()
+	runs, err := Explore(func() { T(2); D() })
+	if err != nil || len(runs) != 2 {
+		t.Fatalf("runs=%v err=%v", runs, err)
+	}
+	for _, r := range runs {
+		if !reflect.DeepEqual(r.Marks, []int{1, 2}) || len(r.Calls) != 1 || !r.Calls[0].Init || r.Calls[0].File != "" || len(r.Acts) != 1 || r.Acts[0].End != EndReturn {
+			t.Fatalf("%+v", r)
+		}
+	}
+	if !started {
+		t.Fatal("the first run did not start the runtime")
+	}
+}
+
+func TestDInPackageInitializationPanics(t *testing.T) {
+	started = false
+	defer func() { started = true }()
+	defer func() {
+		if recover() == nil {
+			t.Fatal("D() before the first run did not panic")
+		}
+	}()
+	D()
+}

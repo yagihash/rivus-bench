@@ -1,0 +1,2 @@
+{"fixture":"gendecl--type-group","func":"fixture.go:12:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,12]}],"scope":"run"}
+{"fixture":"gendecl--type-group","func":"fixture.go:12:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,12]}],"scope":"func"}

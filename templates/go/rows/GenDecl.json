@@ -1,3 +1,5 @@
 [
-  {"kind": "GenDecl", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "GenDecl", "variant": "var-group", "split": "hand", "source": "grammar", "state": "template", "reason": "one var declaration holds several specs, and each initializer runs in dependency order", "template": "gendecl.tmpl", "implicit_calls": ["var-init"], "fresh_process": true},
+  {"kind": "GenDecl", "variant": "const-group", "split": "hand", "source": "grammar", "state": "template", "reason": "a const spec without an expression repeats the previous one, with iota counting the specs", "template": "gendecl.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "GenDecl", "variant": "type-group", "split": "hand", "source": "grammar", "state": "template", "reason": "one type declaration holds a defined type, an alias and a type built from them", "template": "gendecl.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

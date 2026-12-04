@@ -23,6 +23,7 @@ type Call struct {
 	Via      string // "std" when the immediate caller is not the fixture, else ""
 	ViaEntry string // the std function the fixture called, normalized; "" without Via
 	Ctor     string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
+	Init     bool   // made by the package initialization, before the first run: a `func init()` (File "") or a call in a package-level var initializer
 	Stmt     int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 
@@ -192,12 +193,14 @@ func enter(callee string) (int, string) {
 			pending = deferStmt{}
 		}
 	}
+	atInit := false  // the frame right above the callee is the package initializer (a package-level var)
 	prev := ""       // the function of the frame just below the current one
 	first := true    // the frame right above the callee
 	driven := false  // the runtime made the call (defer/panic handling): never via
 	between := false // a non-runtime, non-fixture frame lies between callee and fixture
 	for {
 		f, more := frames.Next()
+		atInit = atInit || (first && f.Function == "main.init")
 		if path.Base(f.File) == fixtureFile {
 			c.File, c.Line = fixtureFile, f.Line
 			if between && !driven {
@@ -217,6 +220,7 @@ func enter(callee string) (int, string) {
 			break
 		}
 	}
+	c.Init = !started && (c.File == "" || atInit)
 	if callSet == nil {
 		callSet = map[Call]bool{}
 	}
@@ -231,7 +235,7 @@ func enter(callee string) (int, string) {
 
 var (
 	acts []Act
-	open map[string]int // callee -> activations not ended yet
+	open = map[string]int{} // callee -> activations not ended yet
 )
 
 // deferStmt is the defer statement whose deferred call is about to run.

@@ -1,0 +1,2 @@
+{"fixture":"valuespec--const","func":"fixture.go:11:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,18,11]}],"scope":"run"}
+{"fixture":"valuespec--const","func":"fixture.go:11:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11]},{"d":[[true]],"end":"return","marks":[1,18,11]}],"scope":"func"}

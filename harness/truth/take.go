@@ -42,6 +42,7 @@ type driverOut struct {
 			ViaEntry string `json:"via_entry"`
 			Stmt     int    `json:"stmt"`
 			Ctor     string `json:"ctor"`
+			Init     bool   `json:"init"`
 		} `json:"calls"`
 		End   string `json:"end"`
 		Lines []int  `json:"lines"`
@@ -75,7 +76,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 			run.Acts = append(run.Acts, rt.Act{Callee: a.Callee, Entry: a.Entry, End: a.End, Nested: a.Nested})
 		}
 		for _, c := range r.Calls {
-			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor})
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init})
 		}
 		runs = append(runs, run)
 	}
@@ -156,11 +157,11 @@ func edgesOf(runs []rt.Run) (edges []Edge, entry string) {
 	seen := map[Edge]bool{}
 	for _, r := range runs {
 		for _, c := range r.Calls {
-			if c.File == "" { // called by the driver: the fixture's entry function
+			if c.File == "" && !c.Init { // called by the driver: the fixture's entry function
 				entry = c.Callee
 				continue
 			}
-			e := Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor}
+			e := Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init}
 			if !seen[e] { // an explicit call and a deferred one of the same line stay two edges (Stmt)
 				seen[e] = true
 				edges = append(edges, e)

@@ -1,0 +1,78 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "package-call"}}
+
+// The initializer of a package-level var is called by the package initialization, before
+// main (before the driver calls fixture), and its marks come first.
+var a = initA()
+
+func initA() int {
+	rt.T(1)
+	return 1
+}
+
+func fixture() {
+	rt.T(2)
+	if rt.D() {
+		rt.T(10 + a)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "package-order"}}
+
+// The initialization follows the dependencies, not the order of the source: x calls f,
+// which reads y, so y is initialized first and g runs before f.
+var x = f()
+var y = g()
+
+func f() int {
+	rt.T(2)
+	return y + 1
+}
+
+func g() int {
+	rt.T(1)
+	return 1
+}
+
+func fixture() {
+	rt.T(3)
+	if rt.D() {
+		rt.T(10 + x)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "blank"}}
+
+// A var named _ is still initialized: its initializer runs for its effect.
+var _ = initBlank()
+
+func initBlank() int {
+	rt.T(1)
+	return 0
+}
+
+func fixture() {
+	rt.T(2)
+	if rt.D() {
+		rt.T(3)
+	}
+}
+{{- else if eq .Variant "const"}}
+
+// A const spec is evaluated by the compiler: nothing runs, and a typed constant keeps its type.
+const (
+	small = 1
+	big   = small << 3
+)
+
+func fixture() {
+	rt.T(1)
+	if rt.D() {
+		rt.T(10 + big)
+	}
+	rt.T(10 + small)
+}
+{{- end}}

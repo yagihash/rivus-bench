@@ -1,0 +1,2 @@
+{"callee":"fixture.go:13:6 initFirst","fixture":"gendecl--var-group","implicit":true,"kind":"var-init","site":"fixture.go:8:11","stmt":"fixture.go:8:2"}
+{"callee":"fixture.go:18:6 initSecond","fixture":"gendecl--var-group","implicit":true,"kind":"var-init","site":"fixture.go:9:11","stmt":"fixture.go:9:2"}
