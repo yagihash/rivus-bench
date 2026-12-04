@@ -50,7 +50,7 @@ func norm(s string) string {
 
 // Render renders one template for a row. The data are Kind, Variant, K and Op.
 func Render(name, text string, r table.Row) ([]byte, error) {
-	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe}).Parse(text)
+	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe, "eprobe": eprobe}).Parse(text)
 	if err != nil {
 		return nil, fmt.Errorf("%s: template does not parse: %w", name, err)
 	}

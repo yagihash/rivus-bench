@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:4:3 first","fixture":"methodinvocation--function","implicit":false,"site":"fixture.dart:13:11"}
+{"callee":"fixture.dart:4:3 first","fixture":"methodinvocation--function","implicit":false,"site":"fixture.dart:15:13"}

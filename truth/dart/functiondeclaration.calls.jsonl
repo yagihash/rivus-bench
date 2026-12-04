@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:3:5 twice","fixture":"functiondeclaration","implicit":false,"site":"fixture.dart:20:11"}
+{"callee":"fixture.dart:9:6 note","fixture":"functiondeclaration","implicit":false,"site":"fixture.dart:18:5"}

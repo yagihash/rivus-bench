@@ -26,12 +26,15 @@ import (
 type dartConstruct func(text string, e Edge) bool
 
 var dartConstructs = map[string]dartConstruct{
+	// std-callback: a function of the fixture that the SDK calls (List.forEach, List.sort's
+	// comparator); the site is the call of the SDK function in the fixture.
+	"std-callback": func(text string, e Edge) bool { return e.Via == "std" && sdkCallRe.MatchString(text) },
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall(text, e.Callee)
+		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
 	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
@@ -45,6 +48,8 @@ func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
 
+var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
+
 var lateRe = regexp.MustCompile(`\blate\b`)
 
 // calleeName is the last word of a callee id "file:line:col T.m": the name written at
@@ -54,11 +59,37 @@ func calleeName(callee string) string {
 	return n[strings.LastIndex(n, ".")+1:]
 }
 
+// exprCallRe is the start of a call of an expression that holds a closure: the site is the
+// "(" of its arguments (`f(1)`, `f<T>(1)`, `(() {...})()`), and the callee expression may
+// be in front of it. argListRe is the same without a callee expression: the site of a call
+// of a tear-off.
+var (
+	exprCallRe = regexp.MustCompile(`^(?:[\w$]+(?:\s*\.\s*[\w$]+)*\s*)?(?:<[^>()]*>)?\s*\(`)
+	argListRe  = regexp.MustCompile(`^(?:<[^>()]*>)?\s*\(`)
+)
+
+// tornOff reports whether the fixture refers to name as a value (`apply(name, 1)`,
+// `var g = name;`, `name<int>;`), not only by calling or declaring it.
+func tornOff(src, name string) bool {
+	return regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b(?:\s*<[^>()]*>)?\s*[,;)]`).MatchString(src)
+}
+
 // explicitCall reports whether text, the source from a site on, is a call of the callee:
-// [qualifier.]name[<type args>](
-func explicitCall(text, callee string) bool {
-	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(calleeName(callee)) + `\s*(?:<[^>()]*>)?\s*\(`)
-	return re.MatchString(text)
+// [qualifier.]name[<type args>]( by its name; a call of a closure (the callee is a function
+// literal) through a variable or at once, `(expr)(`; or a call of a tear-off, which the
+// fixture refers to as a value, through a variable or parameter. Nothing else is made
+// explicit by its shape: the site of an implicit call can start like a call (`for (var x in
+// C())` calls the iterator of C there), and an object's call() stays implicit.
+func explicitCall(src, text, callee string) bool {
+	name := calleeName(callee)
+	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(name) + `\s*(?:<[^>()]*>)?\s*\(`)
+	if re.MatchString(text) {
+		return true
+	}
+	if name == "func-lit" {
+		return exprCallRe.MatchString(text)
+	}
+	return name != "call" && argListRe.MatchString(text) && tornOff(src, name)
 }
 
 // ResolveDart classifies the observed edges (§2.3, checked both ways). An edge is
@@ -101,7 +132,7 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 		text := lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e, StmtCol: stmtCol}
-		if e.Via != "" || e.Stmt != 0 || !explicitCall(text, e.Callee) {
+		if e.Via != "" || e.Stmt != 0 || !explicitCall(string(src), text, e.Callee) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
