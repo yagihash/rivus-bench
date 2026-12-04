@@ -116,8 +116,8 @@ jobs:
       - name: Check the Dart fixtures
         run: |
           go run ./harness/cmd/harness generate -lang dart
-          git add -N fixtures/dart COVERAGE.md
-          git diff --exit-code fixtures/dart COVERAGE.md
+          git add -N fixtures/dart
+          git diff --exit-code fixtures/dart
 
   # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
   go:
