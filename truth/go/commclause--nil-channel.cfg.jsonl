@@ -1,0 +1,2 @@
+{"fixture":"commclause--nil-channel","func":"fixture.go:6:6 fixture","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[1,21,3,9]},{"d":[[false]],"end":"return","marks":[1,21,9]}],"scope":"run"}
+{"fixture":"commclause--nil-channel","func":"fixture.go:6:6 fixture","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[1,21,3,9]},{"d":[[false]],"end":"return","marks":[1,21,9]}],"scope":"func"}

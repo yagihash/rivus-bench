@@ -1,0 +1,124 @@
+package main
+{{if eq .Variant "timeout"}}
+import (
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"time"
+)
+{{- else}}
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- end}}
+{{- /* Every variant has at most one ready case at the moment select runs (a default clause, a
+buffered channel that holds a value, or a hand-off the select waits for): the language does not
+choose among ready cases in order, so none of the templates has two (DESIGN.md §2.1). */ -}}
+{{- if eq .Variant "default"}}
+
+// Nothing is ready unless the decision put a value into ch; then the receive is the only
+// ready case and default is not taken.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 1)
+	if rt.D() {
+		ch <- 1
+	}
+	select {
+	case v := <-ch:
+		rt.T(10 + v)
+	default:
+		rt.T(3)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "one-ready"}}
+
+// Two receive cases, but only one channel holds a value: the decision says which.
+func fixture() {
+	rt.T(1)
+	a := make(chan int, 1)
+	b := make(chan int, 1)
+	if rt.D() {
+		a <- 1
+	} else {
+		b <- 2
+	}
+	select {
+	case v := <-a:
+		rt.T(10 + v)
+	case v := <-b:
+		rt.T(10 + v)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "blocking"}}
+
+// select waits until a goroutine sends. The case on quit is never ready, so the send is the
+// only way out; the goroutine makes a mark before its send, none after.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int)
+	quit := make(chan struct{})
+	go sender(ch)
+	select {
+	case v := <-ch:
+		rt.T(10 + v)
+	case <-quit:
+		rt.T(3)
+	}
+	rt.T(9)
+}
+
+func sender(ch chan int) {
+	rt.T(5)
+	v := 1
+	if rt.D() {
+		v = 2
+	}
+	ch <- v
+}
+{{- else if eq .Variant "break"}}
+
+// break in a select clause leaves the select, not the loop around it.
+func fixture() {
+	rt.T(1)
+	for i := 0; i < 2 && rt.D(); i++ {
+		ch := make(chan int, 1)
+		ch <- i
+		select {
+		case v := <-ch:
+			rt.T(10 + v)
+			if rt.D() {
+				rt.T(3)
+				break
+			}
+			rt.T(4)
+		}
+		rt.T(5)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "timeout"}}
+
+// A timeout case. Only one case is ready when select runs: with the decision true ch holds
+// a value and the timer is an hour away; with it false ch is empty and the timer is a
+// millisecond away, so the timer is the only way out.
+func fixture() {
+	rt.T(1)
+	ch := make(chan int, 1)
+	if rt.D() {
+		ch <- 1
+		select {
+		case v := <-ch:
+			rt.T(10 + v)
+		case <-time.After(time.Hour):
+			rt.T(4)
+		}
+	} else {
+		select {
+		case v := <-ch:
+			rt.T(10 + v)
+		case <-time.After(time.Millisecond):
+			rt.T(3)
+		}
+	}
+	rt.T(9)
+}
+{{- end}}
