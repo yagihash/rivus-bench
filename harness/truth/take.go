@@ -19,6 +19,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // driverOut is what a fixture's driver prints (harness/gen/driver.tmpl).
@@ -81,6 +82,27 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	return runs, nil
 }
 
+// MapBack turns the call-site columns of runs of the wrapped copy into columns of the
+// committed fixture (lines do not move). A nil map changes nothing.
+func MapBack(runs []rt.Run, m *wrap.Map) error {
+	if m == nil {
+		return nil
+	}
+	for _, r := range runs {
+		for i, c := range r.Calls {
+			if c.File == "" || c.Line < 1 || c.Col < 1 {
+				continue // the driver's call, or a Go call whose column the harness restores from the source
+			}
+			col, err := m.Back(c.Line, c.Col)
+			if err != nil {
+				return fmt.Errorf("call of %s: %w", c.Callee, err)
+			}
+			r.Calls[i].Col = col
+		}
+	}
+	return nil
+}
+
 // Walk walks the decision tree like rt.Explore, one run per call of run (the
 // fresh_process path: one process per sequence).
 func Walk(run func(prefix []bool) (rt.Run, error)) ([]rt.Run, error) {
@@ -108,8 +130,14 @@ type Lang struct {
 	Name, File string // truth/<Name>, fixtures/<Name>/<id>/<File>
 	// Modes name the ways one fixture is run (Dart: with and without asserts). The first
 	// is the primary truth; the others show only where they differ from it.
-	Modes   []string
-	Build   func(root, id, tmp string) (artifact string, err error)
+	Modes []string
+	// Wrap, if not nil, adds the end-recording wrapper (§2.4) to a copy of the committed
+	// fixture source. Take gives the wrapped copy to Build, which builds it from the
+	// temporary directory tmp, and maps the positions the runs report back to the
+	// committed source with the returned map.
+	Wrap func(src []byte) ([]byte, *wrap.Map, error)
+	// Build builds fixtures/<Name>/<id> under root; if Wrap is set, the wrapped source replaces the fixture's File.
+	Build   func(root, id, tmp string, wrapped []byte) (artifact string, err error)
 	Run     func(artifact, mode string, fresh bool) ([]rt.Run, error)
 	Resolve func(src []byte, kinds []string, edges []Edge) ([]Resolved, error)
 	// Spans, if not nil, adds the whole-run and per-function lines to the cfg (§2.4).
@@ -356,7 +384,20 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
 				return
 			}
-			art, err := l.Build(root, id, tmp)
+			src, err := os.ReadFile(filepath.Join(root, "fixtures", l.Name, id, l.File))
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			var wrapped []byte
+			var back *wrap.Map
+			if l.Wrap != nil {
+				if wrapped, back, err = l.Wrap(src); err != nil {
+					errs[i] = fmt.Errorf("%s: wrap: %w", id, err)
+					return
+				}
+			}
+			art, err := l.Build(root, id, tmp, wrapped)
 			if err != nil {
 				errs[i] = fmt.Errorf("%s: %w", id, err)
 				return
@@ -368,12 +409,11 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 					errs[i] = fmt.Errorf("%s (%s): %w", id, mode, err)
 					return
 				}
+				if err := MapBack(rs, back); err != nil {
+					errs[i] = fmt.Errorf("%s (%s): %w", id, mode, err)
+					return
+				}
 				runs = append(runs, rs)
-			}
-			src, err := os.ReadFile(filepath.Join(root, "fixtures", l.Name, id, l.File))
-			if err != nil {
-				errs[i] = err
-				return
 			}
 			if outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs); errs[i] == nil {
 				if m, ok := meaning[id]; ok {
