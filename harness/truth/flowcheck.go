@@ -46,6 +46,18 @@ func Changes(perSource [][][]int) bool {
 	return false
 }
 
+// sinkCalled reports whether the sink was called in any run for any source value.
+func sinkCalled(perSource [][][]int) bool {
+	for _, traces := range perSource {
+		for _, t := range traces {
+			if len(t) > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // CheckFlows checks the meaning table of one row against the run (§4): a flow variant whose
 // sink never changes with the source's value, or a control whose sink does, is an error.
 func CheckFlows(id string, m table.Meaning, obs FlowObs) error {
@@ -53,8 +65,10 @@ func CheckFlows(id string, m table.Meaning, obs FlowObs) error {
 	check := func(fn string, flow bool) {
 		per, ok := obs[fn]
 		switch {
-		case !ok || len(per) < 3:
+		case !ok || len(per) != len(FlowSources):
 			errs = append(errs, fmt.Sprintf("%s: %s was not run with %d source values", id, fn, len(FlowSources)))
+		case !flow && !sinkCalled(per):
+			errs = append(errs, fmt.Sprintf("%s: %s is a control but its sink is never called, so it tests nothing", id, fn))
 		case flow && !Changes(per):
 			errs = append(errs, fmt.Sprintf("%s: %s is a flow but the sink's value never changes with the source's (fix the template's constants so that it is observable)", id, fn))
 		case !flow && Changes(per):
