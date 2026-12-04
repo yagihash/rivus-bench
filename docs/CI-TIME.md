@@ -172,3 +172,16 @@ Compared with the run of PR #143 (217 fixtures, 1 min 40 s; the 2 min 54 s of th
 - The job is 20 s shorter, and the truth take 15 s shorter (61 s to 46 s) although the fixtures grew by 4 and the nondeterministic rows are now run several times (`rt.ExploreND`, 8 runs per decision sequence, and the several-ready run check). The rest of the drop is not from the changes: the other steps (`vet`, `test`, `-race`, setup) are also 1 to 3 s shorter each, so most of it is runner and cache variance, not a gain. What this measurement shows is that the new rows and runs did not make the job slower in a way that is visible at 1 s resolution.
 - `rt.S` / `rt.G` are no longer in the committed fixtures (#133): `take-truth` adds them to the copy it builds, so the take does the same work as before and the fixtures check has less to compare.
 - The job is about 13% of the ~10 minute budget. No fix is needed.
+
+## The Rust job (run 47412506039 of PR #156)
+
+The `rust` job checks the Rust grammar and table only: `grammar/rust/kinds.txt` against the lister, `check-grammar -lang rust` (364 rows, 352 kinds), and that the coverage renders with the Rust section. There are no Rust fixtures, truth or runtime tests yet; the full Rust measurement comes with them. Step times from `gh run view --json jobs` (1 s resolution):
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout | 10 s |
+| `rustup toolchain install` (reads `rust-toolchain.toml`, with `rust-docs`) | 4 s |
+| `setup-go` | 2 s |
+| lister + diff, `check-grammar`, coverage render | 2 s |
+| post steps | 2 s |
+| **job total** (first step to complete) | **~20 s** |

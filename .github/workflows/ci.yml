@@ -132,6 +132,48 @@ jobs:
           git add -N truth/dart
           git diff --exit-code truth/dart
 
+  # Stage 5: the Rust grammar and table. The lister rewrites grammar/rust/kinds.txt from the Reference in the `rust-docs` component of the toolchain
+  # that rust-toolchain.toml names, and the job fails when that differs from what is committed. Later steps (the Rust runtime tests, `generate`
+  # and `take-truth` with their diffs) are added when what they run is on main.
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rustup is on ubuntu-latest. With no argument it installs the toolchain and components of rust-toolchain.toml.
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check that grammar/rust is up to date
+        run: |
+          go run ./grammar/rust > grammar/rust/kinds.txt
+          git add -N grammar/rust/
+          git diff --exit-code grammar/rust/
+
+      - name: Check the Rust table
+        run: go run ./harness/cmd/harness check-grammar -lang rust
+
+      # COVERAGE.md is not committed; here it only has to render, with the Rust section.
+      - name: Check that the coverage renders with the Rust section
+        run: |
+          go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
+          grep -q '^## Rust$' "$RUNNER_TEMP/coverage/COVERAGE.md"
+
   # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
   go:
     runs-on: ubuntu-latest
@@ -193,7 +235,7 @@ jobs:
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, dart, go]
+    needs: [changes, check-actions-security, dart, go, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

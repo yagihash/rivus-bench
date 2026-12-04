@@ -13,7 +13,7 @@ go run ./grammar/rust > grammar/rust/kinds.txt
 `go test ./grammar/rust` fails when it no longer matches the toolchain's Reference
 (and skips that check when `rust-docs` is not installed).
 
-The list comes from the toolchain selected by `/rust-toolchain.toml` (`stable`, rustc 1.100.0
+The list comes from the toolchain selected by `/rust-toolchain.toml` (`1.100.0`, rustc 1.100.0
 (0ef1bc386 2026-11-09) when `kinds.txt` was generated); a different Reference changes `kinds.txt`.
 
 - `Chapter` is the chapter's HTML path below the Reference without `.html`
