@@ -379,7 +379,7 @@ func dartFlows(dill string, sources []int) (FlowObs, error) {
 	return o.Flows, nil
 }
 
-func dartBuild(root, id, tmp string) (string, error) {
+func dartBuild(root, id, tmp string, _ []byte) (string, error) {
 	dill := filepath.Join(tmp, id+".dill")
 	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(root, "fixtures", "dart", id, "main.dart"))
 	var stderr bytes.Buffer

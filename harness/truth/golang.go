@@ -25,7 +25,7 @@ var GoLang = Lang{
 	Meta:    goMeta,
 }
 
-func goBuild(root, id, tmp string) (string, error) {
+func goBuild(root, id, tmp string, _ []byte) (string, error) {
 	bin := filepath.Join(tmp, id)
 	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-o", bin, "./fixtures/go/"+id)
 	cmd.Dir = root
