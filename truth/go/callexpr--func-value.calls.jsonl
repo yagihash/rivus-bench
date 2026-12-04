@@ -1,0 +1,3 @@
+{"callee":"fixture.go:39:6 one","fixture":"callexpr--func-value","implicit":false,"site":"fixture.go:65:7"}
+{"callee":"fixture.go:44:6 two","fixture":"callexpr--func-value","implicit":false,"site":"fixture.go:65:7"}
+{"callee":"fixture.go:44:6 two","fixture":"callexpr--func-value","implicit":false,"site":"fixture.go:68:7"}
