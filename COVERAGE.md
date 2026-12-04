@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
+Grammar rows: 275 (206 template, 40 todo, 29 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -116,7 +116,7 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | AsExpression | - | - | grammar | template | fixtures/dart/asexpression | 1 | 4 | 0 |
 | AssertInitializer | - | - | grammar | todo |  |  |  | 0 |
 | AssertStatement | - | - | grammar | template | fixtures/dart/assertstatement | 2 | 5 | 0 |
-| AssignedVariablePattern | - | - | grammar | todo |  |  |  | 0 |
+| AssignedVariablePattern | - | - | grammar | template | fixtures/dart/assignedvariablepattern | 1 | 4 | 0 |
 | AssignmentExpression | amp-eq | machine | grammar | template | fixtures/dart/assignmentexpression--amp-eq | 1 | 3 | 0 |
 | AssignmentExpression | assign | hand | grammar | template | fixtures/dart/assignmentexpression--assign | 1 | 3 | 0 |
 | AssignmentExpression | bar-eq | machine | grammar | template | fixtures/dart/assignmentexpression--bar-eq | 1 | 3 | 0 |
@@ -196,7 +196,7 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | ContinueStatement | labeled | hand | grammar | template | fixtures/dart/continuestatement--labeled | 1 | 6 | 0 |
 | ContinueStatement | unlabeled | hand | grammar | template | fixtures/dart/continuestatement--unlabeled | 1 | 5 | 0 |
 | DeclaredIdentifier | - | - | grammar | todo |  |  |  | 0 |
-| DeclaredVariablePattern | - | - | grammar | todo |  |  |  | 0 |
+| DeclaredVariablePattern | - | - | grammar | template | fixtures/dart/declaredvariablepattern | 1 | 4 | 0 |
 | DoStatement | - | - | grammar | template | fixtures/dart/dostatement | 1 | 3 | 0 |
 | DotShorthandConstructorInvocation | - | - | grammar | template | fixtures/dart/dotshorthandconstructorinvocation | 1 | 8 | 0 |
 | DotShorthandInvocation | - | - | grammar | template | fixtures/dart/dotshorthandinvocation | 1 | 8 | 0 |
@@ -222,14 +222,14 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
 | ForEachPartsWithIdentifier | - | - | grammar | template | fixtures/dart/foreachpartswithidentifier | 1 | 5 | 0 |
-| ForEachPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
+| ForEachPartsWithPattern | - | - | grammar | template | fixtures/dart/foreachpartswithpattern | 1 | 4 | 0 |
 | ForElement | await-for | hand | grammar | template | fixtures/dart/forelement--await-for | 1 | 4 | 0 |
 | ForElement | for-3 | hand | grammar | template | fixtures/dart/forelement--for-3 | 1 | 5 | 0 |
 | ForElement | for-in | hand | grammar | template | fixtures/dart/forelement--for-in | 1 | 5 | 0 |
 | ForElement | for-pattern | hand | grammar | todo |  |  |  | 0 |
 | ForPartsWithDeclarations | - | - | grammar | template | fixtures/dart/forpartswithdeclarations | 1 | 3 | 0 |
 | ForPartsWithExpression | - | - | grammar | template | fixtures/dart/forpartswithexpression | 1 | 4 | 0 |
-| ForPartsWithPattern | - | - | grammar | todo |  |  |  | 0 |
+| ForPartsWithPattern | - | - | grammar | template | fixtures/dart/forpartswithpattern | 1 | 3 | 0 |
 | ForStatement | await-for | hand | grammar | template | fixtures/dart/forstatement--await-for | 1 | 5 | 0 |
 | ForStatement | for-3 | hand | grammar | template | fixtures/dart/forstatement--for-3 | 1 | 3 | 0 |
 | ForStatement | for-empty | hand | grammar | template | fixtures/dart/forstatement--for-empty | 1 | 5 | 0 |
@@ -270,12 +270,12 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ListLiteral | - | - | grammar | template | fixtures/dart/listliteral | 1 | 6 | 0 |
-| ListPattern | - | - | grammar | todo |  |  |  | 0 |
+| ListPattern | - | - | grammar | template | fixtures/dart/listpattern | 1 | 4 | 0 |
 | LogicalAndPattern | - | - | grammar | todo |  |  |  | 0 |
 | LogicalOrPattern | - | - | grammar | todo |  |  |  | 0 |
 | MapLiteralEntry | - | - | grammar | template | fixtures/dart/mapliteralentry | 1 | 7 | 0 |
-| MapPattern | - | - | grammar | todo |  |  |  | 0 |
-| MapPatternEntry | - | - | grammar | todo |  |  |  | 0 |
+| MapPattern | - | - | grammar | template | fixtures/dart/mappattern | 1 | 4 | 0 |
+| MapPatternEntry | - | - | grammar | template | fixtures/dart/mappatternentry | 1 | 4 | 0 |
 | MethodDeclaration | getter | hand | grammar | template | fixtures/dart/methoddeclaration--getter | 1 | 4 | 2 |
 | MethodDeclaration | method | hand | grammar | template | fixtures/dart/methoddeclaration--method | 1 | 4 | 0 |
 | MethodDeclaration | operator | hand | grammar | template | fixtures/dart/methoddeclaration--operator | 1 | 3 | 1 |
@@ -297,16 +297,16 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | NullAwareElement | - | - | grammar | template | fixtures/dart/nullawareelement | 1 | 6 | 0 |
 | NullCheckPattern | - | - | grammar | todo |  |  |  | 0 |
 | NullLiteral | - | - | grammar | template | fixtures/dart/nullliteral | 0 | 2 | 0 |
-| ObjectPattern | - | - | grammar | todo |  |  |  | 0 |
+| ObjectPattern | - | - | grammar | template | fixtures/dart/objectpattern | 1 | 5 | 1 |
 | ParenthesizedExpression | - | - | grammar | template | fixtures/dart/parenthesizedexpression | 1 | 2 | 0 |
 | ParenthesizedPattern | - | - | grammar | todo |  |  |  | 0 |
 | PartDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | PartOfDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
-| PatternAssignment | - | - | grammar | todo |  |  |  | 0 |
-| PatternField | - | - | grammar | todo |  |  |  | 0 |
-| PatternFieldName | - | - | grammar | todo |  |  |  | 0 |
-| PatternVariableDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| PatternVariableDeclarationStatement | - | - | grammar | todo |  |  |  | 0 |
+| PatternAssignment | - | - | grammar | template | fixtures/dart/patternassignment | 1 | 4 | 0 |
+| PatternField | - | - | grammar | template | fixtures/dart/patternfield | 1 | 5 | 1 |
+| PatternFieldName | - | - | grammar | template | fixtures/dart/patternfieldname | 1 | 5 | 1 |
+| PatternVariableDeclaration | - | - | grammar | template | fixtures/dart/patternvariabledeclaration | 1 | 4 | 0 |
+| PatternVariableDeclarationStatement | - | - | grammar | template | fixtures/dart/patternvariabledeclarationstatement | 1 | 4 | 0 |
 | PostfixExpression | bang | machine | grammar | template | fixtures/dart/postfixexpression--bang | 1 | 3 | 0 |
 | PostfixExpression | minus-minus | machine | grammar | template | fixtures/dart/postfixexpression--minus-minus | 1 | 3 | 0 |
 | PostfixExpression | plus-plus | machine | grammar | template | fixtures/dart/postfixexpression--plus-plus | 1 | 3 | 0 |
@@ -324,7 +324,7 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | PropertyAccess | setter | hand | grammar | template | fixtures/dart/propertyaccess--setter | 1 | 12 | 2 |
 | RecordLiteral | - | - | grammar | template | fixtures/dart/recordliteral | 1 | 5 | 0 |
 | RecordLiteralNamedField | - | - | grammar | template | fixtures/dart/recordliteralnamedfield | 0 | 6 | 0 |
-| RecordPattern | - | - | grammar | todo |  |  |  | 0 |
+| RecordPattern | - | - | grammar | template | fixtures/dart/recordpattern | 1 | 5 | 0 |
 | RecordTypeAnnotation | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationNamedField | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | RecordTypeAnnotationNamedFields | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
@@ -332,7 +332,7 @@ Grammar rows: 275 (191 template, 55 todo, 29 n/a). Trap rows: 0.
 | RedirectingConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
 | RegularFormalParameter | - | - | grammar | template | fixtures/dart/regularformalparameter | 1 | 5 | 0 |
 | RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
-| RestPatternElement | - | - | grammar | todo |  |  |  | 0 |
+| RestPatternElement | - | - | grammar | template | fixtures/dart/restpatternelement | 1 | 4 | 0 |
 | RethrowExpression | - | - | grammar | template | fixtures/dart/rethrowexpression | 2 | 9 | 0 |
 | ReturnStatement | - | - | grammar | template | fixtures/dart/returnstatement | 1 | 6 | 0 |
 | ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |

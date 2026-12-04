@@ -1,0 +1,2 @@
+{"callee":"fixture.dart:11:11 A.y","fixture":"objectpattern","implicit":true,"kind":"pattern-getter","site":"fixture.dart:19:26"}
+{"callee":"fixture.dart:5:11 A.x","fixture":"objectpattern","implicit":true,"kind":"pattern-getter","site":"fixture.dart:19:17"}
