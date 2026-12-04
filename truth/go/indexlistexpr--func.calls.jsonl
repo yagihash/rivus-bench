@@ -1,0 +1,2 @@
+{"callee":"fixture.go:15:6 convert","fixture":"indexlistexpr--func","implicit":false,"site":"fixture.go:35:7"}
+{"callee":"fixture.go:20:6 double","fixture":"indexlistexpr--func","implicit":false,"site":"fixture.go:17:9"}
