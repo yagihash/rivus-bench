@@ -1,0 +1,3 @@
+{"callee":"fixture.go:18:6 value","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:11:8"}
+{"callee":"fixture.go:18:6 value","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:14:10"}
+{"callee":"fixture.go:18:6 value","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:9:7"}

@@ -1,0 +1,2 @@
+{"callee":"fixture.go:17:6 pick","fixture":"assignstmt--tuple-call","implicit":false,"site":"fixture.go:10:10"}
+{"callee":"fixture.go:17:6 pick","fixture":"assignstmt--tuple-call","implicit":false,"site":"fixture.go:8:11"}

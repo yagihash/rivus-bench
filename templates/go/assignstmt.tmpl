@@ -1,0 +1,127 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "assign"}}
+
+// = stores into an existing variable; a store through a pointer changes the variable it points to.
+func fixture() {
+	rt.T(1)
+	x := 0
+	x = 1
+	if rt.D() {
+		x = 2
+	}
+	rt.T(10 + x)
+	p := &x
+	*p = 3
+	rt.T(10 + x)
+}
+{{- else if eq .Variant "define"}}
+
+// := declares new variables; in an inner scope it declares another variable of the same
+// name, and in a list with at least one new name it assigns the old ones.
+func fixture() {
+	rt.T(1)
+	a := value(1)
+	if rt.D() {
+		a := value(2)
+		rt.T(10 + a)
+	}
+	b, a := value(3), 4
+	rt.T(10 + a + b)
+}
+
+func value(n int) int {
+	rt.T(20 + n)
+	return n
+}
+{{- else if eq .Variant "op"}}
+
+// x op= y reads x, applies op and stores; a division by zero panics before the store.
+func fixture() {
+	rt.T(1)
+	x, y := 7, 2
+	if rt.D() {
+		y = 0
+	}
+	x += 3
+	x <<= 1
+	x &^= 2
+	s := "a"
+	s += "b"
+	rt.T(10 + len(s))
+	x /= y
+	rt.T(10 + x)
+}
+{{- else if eq .Variant "multi"}}
+
+// The right-hand sides and the index operands on the left are evaluated first, then the
+// stores happen from left to right: the swap works, and xs[i] uses the old i.
+func fixture() {
+	rt.T(1)
+	a, b := 1, 2
+	a, b = b, a
+	rt.T(10 + a)
+	xs := []int{0, 0}
+	i := 0
+	i, xs[i] = 1, 9
+	rt.T(10 + xs[0] + xs[1])
+	if rt.D() {
+		i, xs[i] = 5, 7
+	}
+	rt.T(10 + i)
+}
+{{- else if eq .Variant "tuple-call"}}
+
+// A call that returns several values is the whole right-hand side; _ drops one.
+func fixture() {
+	rt.T(1)
+	n, ok := pick()
+	rt.T(10 + n)
+	_, ok = pick()
+	if ok {
+		rt.T(2)
+	}
+	rt.T(9)
+}
+
+func pick() (int, bool) {
+	if rt.D() {
+		return 1, true
+	}
+	return 2, false
+}
+{{- else if eq .Variant "comma-ok"}}
+
+// v, ok = x forms: a map index, a type assertion and a receive give a second value, and
+// the single-value forms of the first two would panic or, for the map, give the zero value.
+func fixture() {
+	rt.T(1)
+	m := map[string]int{}
+	if rt.D() {
+		m["k"] = 5
+	}
+	v, ok := m["k"]
+	rt.T(10 + v)
+	if ok {
+		rt.T(2)
+	}
+	var iface interface{} = "s"
+	if rt.D() {
+		iface = 7
+	}
+	n, isInt := iface.(int)
+	rt.T(10 + n)
+	ch := make(chan int, 1)
+	if rt.D() {
+		ch <- 8
+	}
+	close(ch)
+	r, open := <-ch
+	rt.T(10 + r)
+	if isInt && open {
+		rt.T(3)
+	}
+}
+{{- end}}

@@ -1,0 +1,67 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "inc"}}
+
+func fixture() {
+	rt.T(1)
+	x := 0
+	x++
+	if rt.D() {
+		x++
+	}
+	rt.T(10 + x)
+}
+{{- else if eq .Variant "dec"}}
+
+func fixture() {
+	rt.T(1)
+	x := 0
+	x--
+	if rt.D() {
+		x--
+	}
+	rt.T(10 + x)
+}
+{{- else if eq .Variant "deref"}}
+
+// p.n++ reads and writes through the pointer; a nil pointer panics.
+func fixture() {
+	rt.T(1)
+	var p *counter
+	if rt.D() {
+		p = &counter{}
+	}
+	p.n++
+	rt.T(10 + p.n)
+}
+
+type counter struct{ n int }
+{{- else if eq .Variant "map"}}
+
+// m[k]++ on a nil map reads zero and then panics on the store; on a map it counts.
+func fixture() {
+	rt.T(1)
+	var m map[string]int
+	if rt.D() {
+		m = map[string]int{}
+	}
+	m["k"]++
+	rt.T(10 + m["k"])
+}
+{{- else if eq .Variant "once"}}
+
+// The index operand is evaluated once although xs[i]++ reads and writes the element.
+func fixture() {
+	rt.T(1)
+	xs := []int{0, 0}
+	xs[next()]++
+	rt.T(10 + xs[1])
+}
+
+func next() int {
+	rt.T(2)
+	return 1
+}
+{{- end}}
