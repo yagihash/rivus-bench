@@ -1,0 +1,4 @@
+{"fixture":"gostmt--unsynchronized","func":"fixture.go:11:6 fixture","omitted":"nondeterministic","scope":"run"}
+{"fixture":"gostmt--unsynchronized","func":"fixture.go:11:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,2,9]}],"scope":"func"}
+{"fixture":"gostmt--unsynchronized","func":"fixture.go:30:6 left","runs":[{"d":[[false],[true]],"end":"return","marks":[10,11]}],"scope":"func"}
+{"fixture":"gostmt--unsynchronized","func":"fixture.go:37:6 right","runs":[{"d":[[false],[true]],"end":"return","marks":[20,21]}],"scope":"func"}

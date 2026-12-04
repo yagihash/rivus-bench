@@ -372,7 +372,7 @@ func Check(src []byte) []string {
 	}
 	for _, decl := range f.Decls {
 		ast.Inspect(decl, func(x ast.Node) bool {
-			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S", "G") {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S", "G", "Chose") {
 				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true
@@ -540,6 +540,10 @@ func Generate(root, lang string) []string {
 		}
 		if len(problems) > 0 {
 			continue
+		}
+		if r.State == "nondeterministic" && lang == "go" {
+			// the goroutines' interleaving differs run to run: the driver repeats each run (rt.ExploreND)
+			files["main.go"] = bytes.Replace(files["main.go"], []byte("rt.Explore(fixture)"), []byte("rt.ExploreND(fixture)"), 1)
 		}
 		dir := filepath.Join(out, id)
 		if err := os.RemoveAll(dir); err != nil { // not a file left from an earlier template

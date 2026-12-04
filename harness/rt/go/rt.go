@@ -40,7 +40,17 @@ var (
 	seq   []bool
 	cur   int
 	count int
+	chose []int // what Chose recorded in the run (the run check of a nondeterministic row)
 )
+
+// Chose records which case of a choice the language made (select among several ready cases):
+// not a mark, so that the truth stays what the language decides. The run check compares it
+// with the row's ready set (DESIGN.md §2.1).
+func Chose(n int) {
+	mu.Lock()
+	defer mu.Unlock()
+	chose = append(chose, n)
+}
 
 // T appends a mark to the current run, with the line of the call (the generated
 // fixture's own line; the harness maps it to the enclosing function, §2.4).
@@ -115,6 +125,7 @@ type Run struct {
 	Answered []bool // the decision sequence the run really answered
 	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
 	Acts     []Act  // every activation of a probed function, in the order of entry
+	Chose    []int  // what Chose recorded
 }
 
 // Act is one activation (one call) of a function of the fixture (§2.4): the probe at the
@@ -132,7 +143,7 @@ type Act struct {
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	start()
 	marks, lines = append([]int(nil), prelude.marks...), append([]int(nil), prelude.lines...)
-	seq, cur, count, sinks = prefix, 0, 0, nil
+	seq, cur, count, sinks, chose = prefix, 0, 0, nil, nil
 	calls, callSet = append([]Call(nil), prelude.calls...), map[Call]bool{}
 	for _, c := range calls {
 		callSet[c] = true
@@ -198,7 +209,7 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if sk == nil {
 		sk = []int{}
 	}
-	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, Acts: as}, nil
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, Acts: as, Chose: append([]int{}, chose...)}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.
@@ -252,6 +263,75 @@ func Explore(f func()) ([]Run, error) {
 	return runs, nil
 }
 
+// Repeats is how many times ExploreND runs each decision sequence: small, so that CI time
+// stays low, yet enough runs for the scheduler to interleave differently.
+const Repeats = 8
+
+// ExploreND is Explore for a fixture with goroutines that nothing orders (a nondeterministic
+// row): each decision sequence is run Repeats times. Only the spawner may call D(), so every
+// repetition answers the same decisions. The first and last all-false runs are compared
+// without the order of marks, calls and activations, which the scheduler decides.
+func ExploreND(f func()) ([]Run, error) {
+	var runs []Run
+	once := func(prefix []bool) ([]Run, error) {
+		var rs []Run
+		for i := 0; i < Repeats; i++ {
+			r, err := RunSeq(prefix, f)
+			if err != nil {
+				return nil, err
+			}
+			if i > 0 && !reflect.DeepEqual(r.Answered, rs[0].Answered) {
+				return nil, errors.New("rt: repetitions of one decision sequence answered different decisions (D() only in the spawner)")
+			}
+			rs = append(rs, r)
+		}
+		return rs, nil
+	}
+	var walk func(prefix []bool) error
+	walk = func(prefix []bool) error {
+		rs, err := once(prefix)
+		if err != nil {
+			return err
+		}
+		runs = append(runs, rs...)
+		for i := len(prefix); i < len(rs[0].Answered); i++ {
+			if err := walk(append(append([]bool{}, rs[0].Answered[:i]...), true)); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk([]bool{}); err != nil {
+		return nil, err
+	}
+	again, err := RunSeq([]bool{}, f)
+	if err != nil {
+		return nil, err
+	}
+	if shape(runs[0]) != shape(again) {
+		return nil, errors.New("rt: isolation check failed: the all-false run differs between first and last (state leaks between runs; mark the fixture fresh_process)")
+	}
+	return runs, nil
+}
+
+// shape is a run without what the scheduler orders: marks, lines, calls and activations as
+// sorted lists, no entry positions, no Chose.
+func shape(r Run) string {
+	var cs, as []string
+	for _, c := range r.Calls {
+		cs = append(cs, fmt.Sprint(c))
+	}
+	for _, a := range r.Acts {
+		as = append(as, fmt.Sprint(a.Callee, a.End, a.Nested))
+	}
+	m, l := append([]int(nil), r.Marks...), append([]int(nil), r.Lines...)
+	sort.Ints(m)
+	sort.Ints(l)
+	sort.Strings(cs)
+	sort.Strings(as)
+	return fmt.Sprint(m, l, cs, as, r.End, r.Answered)
+}
+
 // CFGRun is one merged execution in the cfg truth (key: marks + end).
 type CFGRun struct {
 	D     [][]bool // sorted decision sequences
@@ -273,8 +353,16 @@ func Merge(runs []Run) []CFGRun {
 		}
 		out[i].D = append(out[i].D, r.Answered)
 	}
-	for _, c := range out {
+	for i, c := range out {
 		sort.Slice(c.D, func(a, b int) bool { return lessSeq(c.D[a], c.D[b]) })
+		// a decision sequence run more than once (ExploreND) is listed once
+		d := c.D[:0]
+		for _, s := range c.D {
+			if len(d) == 0 || !reflect.DeepEqual(d[len(d)-1], s) {
+				d = append(d, s)
+			}
+		}
+		out[i].D = d
 	}
 	sort.Slice(out, func(a, b int) bool {
 		if c := cmpInts(out[a].Marks, out[b].Marks); c != 0 {

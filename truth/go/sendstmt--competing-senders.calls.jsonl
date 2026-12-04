@@ -1,0 +1,2 @@
+{"callee":"fixture.go:24:6 senderA","fixture":"sendstmt--competing-senders","implicit":true,"kind":"go","site":"fixture.go:15:2"}
+{"callee":"fixture.go:31:6 senderB","fixture":"sendstmt--competing-senders","implicit":true,"kind":"go","site":"fixture.go:17:2"}

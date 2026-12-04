@@ -43,6 +43,7 @@ type driverOut struct {
 			Ctor   string `json:"ctor"`
 			Init   bool   `json:"init"`
 		} `json:"calls"`
+		Chose []int  `json:"chose"`
 		End   string `json:"end"`
 		Lines []int  `json:"lines"`
 		Marks []int  `json:"marks"`
@@ -70,7 +71,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	}
 	var runs []rt.Run
 	for _, r := range o.Runs {
-		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered}
+		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered, Chose: r.Chose}
 		for _, a := range r.Acts {
 			run.Acts = append(run.Acts, rt.Act{Callee: a.Callee, Entry: a.Entry, End: a.End, Nested: a.Nested})
 		}
@@ -231,6 +232,11 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 	if diff {
 		m["modes"] = byMode
 	}
+	if row.State == "nondeterministic" {
+		// The interleaving of the goroutines is up to the scheduler: the whole-run sequences are
+		// left out on purpose and the line says so; the func lines and the calls are kept.
+		m = map[string]any{"fixture": id, "func": entry, "scope": "run", "omitted": "nondeterministic"}
+	}
 	if cfg, err = Canon(m); err != nil || l.Spans == nil {
 		return cfg, calls, err
 	}
@@ -263,6 +269,31 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 		cfg = append(cfg, b...)
 	}
 	return cfg, calls, nil
+}
+
+// CheckReady is the run check of a nondeterministic row with a ready set (not part of the
+// truth): every case a run took (rt.Chose) is one the row says is ready, and the runs took one.
+func CheckReady(id string, row table.Row, runs []rt.Run) error {
+	if len(row.Ready) == 0 {
+		return nil
+	}
+	ok := map[int]bool{}
+	for _, n := range row.Ready {
+		ok[n] = true
+	}
+	took := 0
+	for _, r := range runs {
+		for _, n := range r.Chose {
+			if !ok[n] {
+				return fmt.Errorf("%s: a run took case %d, which is not in the ready set %v of the row", id, n, row.Ready)
+			}
+			took++
+		}
+	}
+	if took == 0 {
+		return fmt.Errorf("%s: the row has a ready set but no run recorded a choice (rt.Chose)", id)
+	}
+	return nil
 }
 
 func contains(es []Edge, e Edge) bool {
@@ -424,6 +455,9 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 					return
 				}
 				runs = append(runs, rs)
+			}
+			if errs[i] = CheckReady(id, row, runs[0]); errs[i] != nil {
+				return
 			}
 			if outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs); errs[i] == nil {
 				if m, ok := meaning[id]; ok {

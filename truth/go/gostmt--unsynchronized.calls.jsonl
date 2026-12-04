@@ -1,0 +1,2 @@
+{"callee":"fixture.go:30:6 left","fixture":"gostmt--unsynchronized","implicit":true,"kind":"go","site":"fixture.go:17:2"}
+{"callee":"fixture.go:37:6 right","fixture":"gostmt--unsynchronized","implicit":true,"kind":"go","site":"fixture.go:19:2"}
