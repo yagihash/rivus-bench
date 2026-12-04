@@ -5,14 +5,14 @@ class E;
 
 class H {
   int m() {
-    p('fixture.dart:7:7 H.m');
+    final $a = p('fixture.dart:7:7 H.m'); try {
     t(2);
     return 1;
-  }
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
 
 void fixture() {
-  p('fixture.dart:14:6 fixture');
+  final $a = p('fixture.dart:14:6 fixture'); try {
   t(1);
   final e = E();
   if (d()) {
@@ -23,4 +23,4 @@ void fixture() {
     h.m();
   }
   t(9);
-}
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
