@@ -1,0 +1,5 @@
+{"fixture":"sendstmt--func-value","func":"fixture.go:7:6 fixture","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[1,10,9]},{"d":[[false]],"end":"return","marks":[1,20,9]}],"scope":"run"}
+{"fixture":"sendstmt--func-value","func":"fixture.go:21:6 run","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"sendstmt--func-value","func":"fixture.go:27:6 first","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[10]}],"scope":"func"}
+{"fixture":"sendstmt--func-value","func":"fixture.go:31:6 second","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[20]}],"scope":"func"}
+{"fixture":"sendstmt--func-value","func":"fixture.go:7:6 fixture","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
