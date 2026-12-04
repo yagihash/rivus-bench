@@ -1,2 +1,2 @@
-{"fixture":"superconstructorinvocation","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:57:13"}
-{"fixture":"superconstructorinvocation","flow":true,"func":"flow_super_call_arg_field","id":"super-call-arg-field","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:48:13"}
+{"fixture":"superconstructorinvocation","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:88:3","source":"fixture.dart:86:13"}
+{"fixture":"superconstructorinvocation","flow":true,"func":"flow_super_call_arg_field","id":"super-call-arg-field","implicit":false,"sink":"fixture.dart:80:3","source":"fixture.dart:77:13"}
