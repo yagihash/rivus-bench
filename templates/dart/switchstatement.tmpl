@@ -1,0 +1,144 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "SwitchStatement"}}
+{{- if eq .Variant "old-style"}}
+  // Old-style cases: an empty case falls into the next one, the others end with break.
+  final k = d() ? 1 : (d() ? 2 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      t(2);
+      break;
+    case 3:
+      t(3);
+      break;
+    default:
+      t(4);
+  }
+{{- else if eq .Variant "pattern"}}
+  final v = d() ? 5 : (d() ? -3 : 0);
+  switch (v) {
+    case < 0:
+      t(2);
+    case >= 5:
+      t(3);
+    default:
+      t(4);
+  }
+{{- else if eq .Variant "continue-label"}}
+  // Trap: continue with a label inside a switch jumps to the labeled case, not to a loop.
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      t(2);
+      if (d()) {
+        t(3);
+        continue next;
+      }
+      t(4);
+    next:
+    case 2:
+      t(5);
+    default:
+      t(6);
+  }
+{{- end}}
+{{- else if eq .Kind "SwitchCase"}}
+{{- if eq .Variant "basic"}}
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      t(2);
+      break;
+    case 2:
+      t(3);
+      break;
+  }
+{{- else}}
+  // The case that continue jumps to carries a label.
+  var k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      t(2);
+      if (d()) {
+        t(3);
+        continue second;
+      }
+      break;
+    second:
+    case 2:
+      t(4);
+  }
+{{- end}}
+{{- else if eq .Kind "SwitchDefault"}}
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      t(2);
+      break;
+    default:
+      t(3);
+  }
+{{- else if eq .Kind "SwitchPatternCase"}}
+{{- if eq .Variant "basic"}}
+  final v = d() ? 7 : 2;
+  switch (v) {
+    case 1 || 2:
+      t(2);
+    case > 5:
+      t(3);
+    default:
+      t(4);
+  }
+{{- else}}
+  // The first guard can fail; control then goes to the next case.
+  final v = d() ? 7 : 2;
+  switch (v) {
+    case > 1 when d():
+      t(2);
+    case > 1:
+      t(3);
+    default:
+      t(4);
+  }
+{{- end}}
+{{- else if eq .Kind "GuardedPattern" "WhenClause"}}
+  final v = d() ? 3 : 0;
+  switch (v) {
+    case >= 0 when d():
+      t(2);
+    default:
+      t(3);
+  }
+{{- else if eq .Kind "CaseClause"}}
+  final v = d() ? 3 : 0;
+  if (v case > 0) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Kind "IfStatement"}}
+  // `case` with a guard; the else branch runs when the pattern or the guard fails.
+  final v = d() ? 3 : 0;
+  if (v case > 0 when d()) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Kind "LabelReference"}}
+  // The label of `continue next` names a case of the switch.
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      t(2);
+      continue next;
+    next:
+    case 2:
+      t(3);
+  }
+{{- end}}
+  t(9);
+}
