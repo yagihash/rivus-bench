@@ -72,6 +72,13 @@ func SetFixtureFile(name string) { fixtureFile = name }
 func P(callee string) func() {
 	mu.Lock()
 	i, _ := enter(callee)
+	// The previous goroutine of this function released its spawner from inside its body, and
+	// its exit hook may not have run yet: it is not an activation this one is nested in.
+	for n := 0; acts[i].goroutine && open[callee] > 0 && n < 2000; n++ {
+		mu.Unlock()
+		time.Sleep(time.Millisecond)
+		mu.Lock()
+	}
 	open[callee]++
 	acts[i].Nested = open[callee] > 1
 	mu.Unlock()
