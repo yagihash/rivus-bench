@@ -221,6 +221,26 @@ func InsertProbes(src []byte) ([]byte, []string) {
 		text string
 	}
 	var edits []edit
+	// rt.G(<line>); goes in front of each go statement and moves what follows it on that line:
+	// the ids of the probes are the columns of the committed fixture, so they count it
+	type goMark struct{ line, off, width int }
+	var goMarks []goMark
+	ast.Inspect(f, func(n ast.Node) bool {
+		if x, ok := n.(*ast.GoStmt); ok {
+			p := fset.Position(x.Pos())
+			goMarks = append(goMarks, goMark{p.Line, p.Offset, len(fmt.Sprintf("rt.G(%d); ", p.Line))})
+		}
+		return true
+	})
+	shifted := func(p token.Position) int {
+		col := p.Column
+		for _, g := range goMarks {
+			if g.line == p.Line && g.off <= p.Offset {
+				col += g.width
+			}
+		}
+		return col
+	}
 	for _, s := range all {
 		p := fset.Position(s.pos)
 		lb := fset.Position(s.body.Lbrace)
@@ -228,7 +248,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name)
+		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, shifted(p), s.name)
 		text := fmt.Sprintf("rt.P(%q)", id)
 		if s.name == "range-body" { // the wrapper must not defer it: a defer in a loop body belongs to the enclosing function (§2.3)
 			text = fmt.Sprintf("rt.PB(%q)", id)
