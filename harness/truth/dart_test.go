@@ -56,7 +56,7 @@ func dartRuns(marks []int, end string, ans ...bool) rt.Run {
 	for i := range lines {
 		lines[i] = 3 // inside f
 	}
-	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}}
+	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: end}}}
 }
 
 // wrapProbes turns the hand-written probe lines `p('<id>');` of a test source into what the
@@ -67,7 +67,7 @@ func wrapProbes(src string) string {
 		if m := regexp.MustCompile(`^(\s*)p\('([^']*)'\);$`).FindStringSubmatch(l); m != nil {
 			end := gen.BodyEnd(lines, i)
 			lines[i] = m[1] + "final $a = p('" + m[2] + "'); try {"
-			lines[end] = strings.Replace(lines[end], "}", "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }", 1)
+			lines[end] = strings.Replace(lines[end], "}", gen.ProbeTail, 1)
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -84,13 +84,13 @@ func TestDartFixtureModes(t *testing.T) {
 	if strings.Contains(string(cfg), "modes") {
 		t.Errorf("equal modes recorded as modes: %s", cfg)
 	}
-	b := []rt.Run{{Marks: []int{1, 2}, Lines: []int{3, 3}, End: "return", Answered: []bool{}, Calls: a[0].Calls}}
+	b := []rt.Run{{Marks: []int{1, 2}, Lines: []int{3, 3}, End: "return", Answered: []bool{}, Calls: a[0].Calls, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: "return"}}}}
 	cfg, _, err = Fixture(DartLang, "x--y", dartFSrc, table.Row{}, [][]rt.Run{a, b})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := `{"fixture":"x--y","func":"fixture.dart:1:6 f","modes":{"asserts":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"no_asserts":[{"d":[[]],"end":"return","marks":[1,2]}]},"runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"scope":"run"}
-{"fixture":"x--y","func":"fixture.dart:1:6 f","runs":[{"d":[[false]],"marks":[1]},{"d":[[true]],"marks":[1,2]}],"scope":"func"}` + "\n"
+{"fixture":"x--y","func":"fixture.dart:1:6 f","runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"scope":"func"}` + "\n"
 	if string(cfg) != want {
 		t.Errorf("got  %s\nwant %s", cfg, want)
 	}
@@ -186,7 +186,7 @@ func TestDartProjections(t *testing.T) {
 		t.Fatalf("%+v", spans)
 	}
 	calls := []rt.Call{{Callee: "fixture.dart:1:6 f"}, {File: "fixture.dart", Line: 5, Callee: "fixture.dart:13:6 g"}, {File: "fixture.dart", Line: 10, Callee: "fixture.dart:6:11 f"}}
-	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls}
+	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: "return"}, {Callee: "fixture.dart:13:6 g", Entry: 1, End: "return"}, {Callee: "fixture.dart:6:11 f", Entry: 2, End: "return"}}}
 	proj, err := DartProjections([]byte(wrapProbes(dartProbed)), []rt.Run{run})
 	if err != nil {
 		t.Fatal(err)
@@ -297,5 +297,24 @@ func TestResolveDartSetterVersusGetter(t *testing.T) {
 	}
 	if res[0].Kind != "getter" || res[1].Kind != "setter" {
 		t.Errorf("kinds = %q, %q; want getter, setter", res[0].Kind, res[1].Kind)
+	}
+}
+
+// A creation expression with type arguments before the constructor name is an explicit call.
+func TestExplicitCallTypeArgsBeforeName(t *testing.T) {
+	for _, text := range []string{"Pair<int>.of(2);", "new Pair<int>.of(2);", "Pair<int, String>.of(2);"} {
+		if !explicitCall("", text, "fixture.dart:9:3 Pair.of") {
+			t.Errorf("%q: not an explicit call", text)
+		}
+	}
+}
+
+// A call of a torn-off unnamed constructor (`var f = Box.new; f(1)`) is an explicit call.
+func TestTornOffUnnamedConstructor(t *testing.T) {
+	src := "var f = Box.new;\nvar p = Pair<int>.new;\n"
+	for _, c := range []string{"Box", "Pair"} {
+		if !explicitCall(src, "(1);", "fixture.dart:9:3 "+c) {
+			t.Errorf("%s: the call of the tear-off is implicit", c)
+		}
 	}
 }

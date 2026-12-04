@@ -44,8 +44,47 @@ func eprobe(name string, token ...string) string {
 
 var eprobeRe = regexp.MustCompile(`@@EPROBE ([^|@]*)\|([^@]*)@@`)
 
-// eprobeRecRe is the whole record of an expression probe: `(@@EPROBE ...@@, <expr>).$2`.
-var eprobeRecRe = regexp.MustCompile(`\(@@EPROBE ([^|@]*)\|([^@]*)@@, (.*)\)\.\$2`)
+// eprobeStartRe is the start of the record of an expression probe: `(@@EPROBE ...@@, `.
+var eprobeStartRe = regexp.MustCompile(`\(@@EPROBE ([^|@]*)\|([^@]*)@@, `)
+
+// eprobeRec finds the record `(@@EPROBE ...@@, <expr>).$2` of an expression probe. It
+// returns the indexes [start, end, exprStart, exprEnd) of the record (with its `.$2`) and
+// of <expr>, where the record's own closing parenthesis is found by counting parentheses
+// from its start, ignoring strings. nil if there is none.
+func eprobeRec(l string) []int {
+	loc := eprobeStartRe.FindStringIndex(l)
+	if loc == nil {
+		return nil
+	}
+	depth := 0
+	for k := loc[0]; k < len(l); k++ {
+		switch c := l[k]; c {
+		case '\'', '"':
+			for k++; k < len(l) && l[k] != c; k++ {
+				if l[k] == '\\' {
+					k++
+				}
+			}
+		case '(':
+			depth++
+		case ')':
+			if depth--; depth == 0 {
+				if !strings.HasPrefix(l[k+1:], ".$2") {
+					return nil
+				}
+				return []int{loc[0], k + 4, loc[1], k}
+			}
+		}
+	}
+	return nil
+}
+
+// ProbeTail is the text FillProbes puts on the closing line of a function body after its
+// "}", and ProbeHead matches the activation it puts on the probe's line; the truth and
+// the tests cut them off to see the fixture's own code.
+const ProbeTail = "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }"
+
+var ProbeHead = regexp.MustCompile(`final \$a = p\('[^']*'\); try \{`)
 
 func isIdent(b byte) bool {
 	return b == '_' || b == '$' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9'
@@ -76,10 +115,15 @@ const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dar
 
 var (
 	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:[A-Za-z_]\w*\s*:\s*)?(?:else\s+)?(?:if|for|await\s+for|while|switch|catch|on|else|do|try|finally)\b`)
+	// classRe matches a class header, whose primary constructor's parameters `class P(final int x) {` are not a
+	// function body: the constructor's body is the `this : ... {` member.
+	classRe = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s`)
 	// switchRe matches a line that opens the body of a switch, as a statement or an expression
 	// (`final v = switch (o) {`, `return switch (o) {`).
 	switchRe = regexp.MustCompile(`\bswitch\s*\(.*\)\s*\{$`)
-	declRe   = regexp.MustCompile(`^(?:[\w<>?,.\[\] ]+\s+)?(?:[\w.$]+\s*\([^()]*\)\s*(?:async\*?|sync\*)?|get\s+[\w$]+)\s*\{$`)
+	// switchStmtRe matches a line that starts with a switch statement (maybe after `}` and a label).
+	switchStmtRe = regexp.MustCompile(`^(?:[A-Za-z_]\w*\s*:\s*)?switch\b`)
+	declRe       = regexp.MustCompile(`^(?:[\w<>?,.\[\] ]+\s+)?(?:[\w.$]+\s*\([^()]*\)\s*(?:async\*?|sync\*)?|get\s+[\w$]+)\s*\{$`)
 	// fnRe matches the end of a function-like body opener that declRe does not: a closure
 	// `(a, b) {`, `x.sort((a, b) {`, `(a) async {`, a constructor `A() : x = 1 {` or the last
 	// line of a parameter list `) {`.
@@ -107,7 +151,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		for k := 0; k < len(cl); k++ {
 			switch cl[k] {
 			case '{':
-				exprSwitch = append(exprSwitch, switchRe.MatchString(cl) && k == strings.LastIndex(cl, "{") && !strings.HasPrefix(strings.TrimLeft(cl, "} "), "switch"))
+				exprSwitch = append(exprSwitch, switchRe.MatchString(cl) && k == strings.LastIndex(cl, "{") && !switchStmtRe.MatchString(strings.TrimLeft(cl, "} ")))
 			case '}':
 				if len(exprSwitch) > 0 {
 					exprSwitch = exprSwitch[:len(exprSwitch)-1]
@@ -116,7 +160,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 		}
 		if m == nil && strings.Contains(l, "@@EPROBE") {
 			loc := eprobeRe.FindStringSubmatchIndex(l)
-			if loc == nil || eprobeRecRe.FindStringSubmatchIndex(l) == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
+			if loc == nil || eprobeRec(l) == nil || !arrowRe.MatchString(cl) || strings.Count(l, "@@EPROBE") != 1 {
 				bad(i, "bad expression probe: %q", tl)
 				continue
 			}
@@ -127,17 +171,17 @@ func FillProbes(src []byte) ([]byte, []string) {
 			} else if strings.ContainsFunc(before, func(r rune) bool { return r > 127 }) {
 				bad(i, "the line of an expression probe must be ASCII (columns are counted in bytes)")
 			} else {
-				rec := eprobeRecRe.FindStringSubmatchIndex(l)
-				lines[i] = l[:rec[0]] + fmt.Sprintf("px(p('%s:%d:%d %s'), () => %s)", dartFile, i+1, k+1, name, l[rec[6]:rec[7]]) + l[rec[1]:]
+				rec := eprobeRec(l)
+				lines[i] = l[:rec[0]] + fmt.Sprintf("px(p('%s:%d:%d %s'), () => %s)", dartFile, i+1, k+1, name, l[rec[2]:rec[3]]) + l[rec[1]:]
 			}
 			continue
 		}
 		if m == nil {
 			if strings.Contains(l, "@@PROBE") {
 				bad(i, "a probe must stand alone on its line")
-			} else if !inSwitchExpr && arrowRe.MatchString(cl) {
+			} else if arrowRe.MatchString(armBody(cl, inSwitchExpr)) {
 				bad(i, "function with an expression body (=>) without an expression probe ({{eprobe}}): %q", tl)
-			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
+			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !classRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
 				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
 			}
 			continue
@@ -175,10 +219,22 @@ func FillProbes(src []byte) ([]byte, []string) {
 				continue
 			}
 			lines[i] = fmt.Sprintf("%sfinal $a = p('%s:%d:%d %s'); try {", m[1], dartFile, at+1, k+1, name)
-			lines[end] = strings.Replace(lines[end], "}", "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }", 1)
+			lines[end] = strings.Replace(lines[end], "}", ProbeTail, 1)
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
+}
+
+// armBody is the part of a line a function's `=>` can be in: in the body of a switch
+// expression the arm's own `=>` is not a function's, so the line up to it is cut off.
+func armBody(cl string, inSwitchExpr bool) string {
+	if !inSwitchExpr {
+		return cl
+	}
+	if _, rest, ok := strings.Cut(cl, "=>"); ok {
+		return rest
+	}
+	return cl
 }
 
 // endsHeader reports whether the line ends a statement or a block (or is empty), so
@@ -249,6 +305,10 @@ func braceMult(loops int) int {
 	return m
 }
 
+// unsupportedRe matches what code() cannot strip: block comments, multi-line strings and a
+// quote inside ${...}.
+var unsupportedRe = regexp.MustCompile(`/\*|'''|"""|\$\{[^}]*['"]`)
+
 // CheckDart returns the textual problems of a rendered Dart template: more than MaxD
 // d() sites per run (each counted K times for every loop around it, like the Go checker;
 // loop nesting is tracked by braces, so a loop body must be a block), and more than one
@@ -271,6 +331,9 @@ func CheckDart(src []byte) []string {
 		stack = stack[:len(stack)-1]
 	}
 	for i, l := range strings.Split(string(src), "\n") {
+		if bad := unsupportedRe.FindString(l); bad != "" {
+			errs = append(errs, fmt.Sprintf("%s:%d: %q is not supported (the checks read a line's code with strings and // comments removed, nothing else)", dartFile, i+1, bad))
+		}
 		l = code(l)
 		rest := strings.TrimSpace(l)
 		wasDo = false

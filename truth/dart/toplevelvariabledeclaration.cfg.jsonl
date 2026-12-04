@@ -1,3 +1,3 @@
 {"fixture":"toplevelvariabledeclaration","func":"fixture.dart:12:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,3,4,9]}],"scope":"run"}
-{"fixture":"toplevelvariabledeclaration","func":"fixture.dart:12:6 fixture","runs":[{"d":[[]],"marks":[1,2,4,9]}],"scope":"func"}
-{"fixture":"toplevelvariabledeclaration","func":"fixture.dart:6:5 init","runs":[{"d":[[]],"marks":[3]}],"scope":"func"}
+{"fixture":"toplevelvariabledeclaration","func":"fixture.dart:12:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,4,9]}],"scope":"func"}
+{"fixture":"toplevelvariabledeclaration","func":"fixture.dart:6:5 init","runs":[{"d":[[]],"end":"return","marks":[3]}],"scope":"func"}

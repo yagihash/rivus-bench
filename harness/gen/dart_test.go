@@ -190,3 +190,64 @@ func TestFillProbesMultiLineHeader(t *testing.T) {
 		t.Error("a token on a line of another member was found")
 	}
 }
+
+// The record of an expression probe ends at its own parenthesis, not at a later `).$2`.
+func TestFillProbesRecordEnd(t *testing.T) {
+	src := "int f(int a) => (" + eprobe("f") + ", g(a, ')')).$2 + (1, 2).$2;\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	want := "int f(int a) => px(p('fixture.dart:1:5 f'), () => g(a, ')')) + (1, 2).$2;\n"
+	if string(out) != want {
+		t.Errorf("got  %q\nwant %q", out, want)
+	}
+	if _, errs := FillProbes([]byte("int f() => (" + eprobe("f") + ", 1);\n")); len(errs) == 0 {
+		t.Error("a record without .$2 must fail")
+	}
+}
+
+func TestFillProbesSwitchArms(t *testing.T) {
+	arm := func(rest string) string {
+		return "int f(int a) {\n  " + probe("f") + "\n  return switch (a) {\n    " + rest + "\n  };\n}\n"
+	}
+	if _, errs := FillProbes([]byte(arm("_ => a,"))); len(errs) != 0 {
+		t.Errorf("an arm's own => is no function: %v", errs)
+	}
+	if _, errs := FillProbes([]byte(arm("_ => (x) => x,"))); len(errs) == 0 {
+		t.Error("a closure with an expression body in an arm needs an eprobe")
+	}
+	ok := arm("_ => (int x) => (" + eprobe("func-lit", "(int x)") + ", x).$2,")
+	if _, errs := FillProbes([]byte(ok)); len(errs) != 0 {
+		t.Errorf("probed closure in an arm: %v", errs)
+	}
+	// a labeled switch statement is not a switch expression: its => closures need probes
+	lbl := "void f(int a) {\n  " + probe("f") + "\n  lbl: switch (a) {\n    case 1:\n      var g = (int x) => x;\n  }\n}\n"
+	if _, errs := FillProbes([]byte(lbl)); len(errs) == 0 {
+		t.Error("a closure in a labeled switch statement needs an eprobe")
+	}
+}
+
+func TestCheckDartUnsupported(t *testing.T) {
+	for _, l := range []string{"/* c */ t(1);", "var s = '''a''';", `var s = """a""";`, `var s = 'a${m['k']}';`} {
+		if errs := CheckDart([]byte(l)); len(errs) == 0 {
+			t.Errorf("%q: want an error", l)
+		}
+	}
+	if errs := CheckDart([]byte("var s = 'a${m}'; // x\n")); len(errs) != 0 {
+		t.Errorf("plain interpolation: %v", errs)
+	}
+}
+
+// A class header with a primary constructor ends in `) {` but is not a function body; the
+// constructor's body is the `this : ... {` member, which takes the probe.
+func TestFillProbesPrimaryConstructor(t *testing.T) {
+	src := "class Q(final int x) {\n  this : assert(x > 0) {\n    " + probe("Q", "this") + "\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if !strings.Contains(string(out), "p('fixture.dart:2:3 Q');") {
+		t.Errorf("wrong position:\n%s", out)
+	}
+}

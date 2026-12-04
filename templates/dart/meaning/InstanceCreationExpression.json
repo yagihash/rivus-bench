@@ -1,0 +1,5 @@
+[
+  {"row": "InstanceCreationExpression#new", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = new Box(a).n;", "{SINK}(r);"], "flows": [{"id": "new-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]},
+  {"row": "InstanceCreationExpression#implicit", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = Box(a).n;", "{SINK}(r);"], "flows": [{"id": "implicit-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]},
+  {"row": "InstanceCreationExpression#const", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = const Cst(7).n + a;", "{SINK}(r);"], "flows": [{"id": "const-arg", "from": "A", "to": "SINK", "via": "field", "implicit": false}]}
+]

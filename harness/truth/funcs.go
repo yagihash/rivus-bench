@@ -18,7 +18,7 @@ type funcSpan struct {
 }
 
 // funcSpans lists the functions of a fixture: every block whose first statement is a
-// `defer rt.P("<id>")()` probe is a function body (declaration, function literal, range-over-func
+// `defer rt.P("<id>")()` probe (a range body: `rt.PB("<id>")`) is a function body (declaration, function literal, range-over-func
 // loop body, §2.3), and <id> is its callee id in the calls truth.
 func funcSpans(src []byte) ([]funcSpan, error) {
 	fset := token.NewFileSet()
@@ -33,15 +33,19 @@ func funcSpans(src []byte) ([]funcSpan, error) {
 		if !ok || len(b.List) == 0 {
 			return true
 		}
-		d, ok := b.List[0].(*ast.DeferStmt)
-		if !ok {
+		var c *ast.CallExpr
+		name := "P"
+		switch st := b.List[0].(type) {
+		case *ast.DeferStmt: // defer rt.P("<id>")()
+			c, _ = st.Call.Fun.(*ast.CallExpr)
+		case *ast.ExprStmt: // rt.PB("<id>"), the probe of a range body
+			c, _ = st.X.(*ast.CallExpr)
+			name = "PB"
+		}
+		if c == nil || len(c.Args) != 1 {
 			return true
 		}
-		c, ok := d.Call.Fun.(*ast.CallExpr) // defer rt.P("<id>")()
-		if !ok || len(c.Args) != 1 {
-			return true
-		}
-		if s, ok := c.Fun.(*ast.SelectorExpr); !ok || s.Sel.Name != "P" {
+		if s, ok := c.Fun.(*ast.SelectorExpr); !ok || s.Sel.Name != name {
 			return true
 		}
 		lit, ok := c.Args[0].(*ast.BasicLit)
@@ -82,11 +86,11 @@ func funcOfLine(spans []funcSpan, line int) (string, error) {
 	return spans[best].id, nil
 }
 
-// Projections is the per-function view of the runs (§2.4): for each function activated
-// in a run, the marks of that function only, in order. Several activations of a function
-// in one run (calls in a loop, recursion) give one sequence, the activations joined in
-// the order their marks were made. Runs with the same projection are merged; the
-// decision sequences of the merged runs are kept, sorted. The result is keyed by
+// Projections is the per-function view of the runs (§2.4): for each activation of a
+// function, the marks of that function only, in order, with the activation's own end.
+// A function with a nested activation of itself (recursion) has the activations of a run
+// joined, without an end. Equal sequences are merged; the decision sequences of the merged
+// runs are kept, sorted. The result is keyed by
 // function id.
 func Projections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) {
 	spans, err := funcSpans(src)
@@ -98,35 +102,84 @@ func Projections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) {
 
 // project is Projections once the bodies of the fixture are known; the languages differ
 // in finding them only.
+//
+// A function's marks in a run are cut at each entry of the function (Act.Entry): the marks
+// from one entry up to the next entry of the same function are one activation's sequence,
+// with that activation's own end. An activation does not overlap another of the same
+// function unless it is nested (recursion); a function with a nested activation in some
+// run keeps the sequence of the whole run joined, without an end (see Joined).
 func project(spans []funcSpan, runs []rt.Run) (map[string][]rt.CFGRun, error) {
 	per := map[string][]rt.Run{}
+	joined := Joined(runs)
 	for _, r := range runs {
 		if len(r.Lines) != len(r.Marks) {
 			return nil, fmt.Errorf("run has %d marks and %d lines", len(r.Marks), len(r.Lines))
 		}
-		proj := map[string][]int{}
-		for _, c := range r.Calls { // activated functions, also those without a mark
-			proj[c.Callee] = []int{}
-		}
+		type mk struct{ pos, mark int }
+		marks := map[string][]mk{} // by function: its marks with their position in the run
 		for i, m := range r.Marks {
 			id, err := funcOfLine(spans, r.Lines[i])
 			if err != nil {
 				return nil, err
 			}
-			if _, ok := proj[id]; !ok {
-				return nil, fmt.Errorf("mark %d is in %s, which the run did not call", m, id)
-			}
-			proj[id] = append(proj[id], m)
+			marks[id] = append(marks[id], mk{i, m})
 		}
-		for id, ms := range proj {
-			per[id] = append(per[id], rt.Run{Marks: ms, Answered: r.Answered})
+		acts := map[string][]rt.Act{}
+		for _, a := range r.Acts {
+			acts[a.Callee] = append(acts[a.Callee], a)
+		}
+		for id := range marks {
+			if len(acts[id]) == 0 {
+				return nil, fmt.Errorf("mark in %s, which the run did not call", id)
+			}
+		}
+		for id, as := range acts {
+			if joined[id] { // recursion: one joined sequence, no end
+				ms := []int{}
+				for _, m := range marks[id] {
+					ms = append(ms, m.mark)
+				}
+				per[id] = append(per[id], rt.Run{Marks: ms, Answered: r.Answered})
+				continue
+			}
+			seen := map[string]bool{}
+			for k, a := range as {
+				hi := len(r.Marks)
+				if k+1 < len(as) {
+					hi = as[k+1].Entry
+				}
+				ms := []int{}
+				for _, m := range marks[id] {
+					if m.pos >= a.Entry && m.pos < hi {
+						ms = append(ms, m.mark)
+					}
+				}
+				if key := fmt.Sprint(ms, a.End); !seen[key] { // one decision sequence once per sequence
+					seen[key] = true
+					per[id] = append(per[id], rt.Run{Marks: ms, End: a.End, Answered: r.Answered})
+				}
+			}
 		}
 	}
 	out := map[string][]rt.CFGRun{}
 	for id, rs := range per {
-		out[id] = rt.Merge(rs) // End is "" in all of them: the key is the projected marks
+		out[id] = rt.Merge(rs)
 	}
 	return out, nil
+}
+
+// Joined is the functions that have a nested activation of themselves in some run
+// (recursion): their projected sequences join the activations (§2.4).
+func Joined(runs []rt.Run) map[string]bool {
+	j := map[string]bool{}
+	for _, r := range runs {
+		for _, a := range r.Acts {
+			if a.Nested {
+				j[a.Callee] = true
+			}
+		}
+	}
+	return j
 }
 
 // sortedIDs returns the keys of m in order.

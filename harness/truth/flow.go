@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -17,7 +18,7 @@ func variantSpan(lines []string, name string) (from, to int, err error) {
 		if decl.MatchString(l) {
 			for j := i + 1; j < len(lines); j++ {
 				// the Dart generator puts the end hook of the body on the closing line (gen.FillProbes)
-				if lines[j] == "}" || strings.HasPrefix(lines[j], "} catch (_) { pe($a, 'throw'); rethrow; }") {
+				if lines[j] == "}" || strings.HasPrefix(lines[j], gen.ProbeTail) {
 					return i, j, nil
 				}
 			}
