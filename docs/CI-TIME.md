@@ -77,3 +77,13 @@ The `dart` job now also checks the committed Dart truth (`take-truth -lang dart`
 | **job run time** | **~1 min 46 s** |
 
 The truth take is the largest step (57% of the job). It is far inside the 10-minute budget; no projection is made for the Dart fixture count because the number of fixtures at the end state is not fixed yet. Re-measure when the Dart fixture count has roughly doubled.
+
+### With the Dart harness tests (run 47264516377 of PR #76)
+
+The `dart` job now runs `go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted` after `go test ./harness/rt/dart`, in one step ("Test the Dart runtime and truth"). `TestTakeDartMatchesCommitted` is skipped because it only compares a fresh take with the committed truth, which "Check the Dart truth" already does. Step times from the API (start to end, 1 s resolution):
+
+| Step | Measured |
+|---|---|
+| `go test ./harness/rt/dart` + `go test ./harness/truth -run Dart -skip ...` | 10 s (the truth part is about 3 s of it, plus compile) |
+| `take-truth -lang dart` + diff (varies between runs) | 94 s |
+| **job run time** (first step to last) | **~2 min 28 s** |

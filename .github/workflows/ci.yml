@@ -86,7 +86,7 @@ jobs:
 
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
-          sdk: 3.14.1
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -108,8 +108,9 @@ jobs:
           cache: true
 
       # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
-      - name: Test the Dart runtime
-        run: go test ./harness/rt/dart
+      # The harness/truth tests that need dart also skip in the go job. TestTakeDartMatchesCommitted is skipped: it only repeats "Check the Dart truth" below.
+      - name: Test the Dart runtime and truth
+        run: go test ./harness/rt/dart && go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
 
       - name: Check the Dart table
         run: go run ./harness/cmd/harness check-grammar -lang dart
