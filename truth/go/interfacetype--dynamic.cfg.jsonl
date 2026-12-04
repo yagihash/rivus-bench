@@ -1,0 +1,4 @@
+{"fixture":"interfacetype--dynamic","func":"fixture.go:25:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,10,9]},{"d":[[false]],"end":"return","marks":[1,2,20,9]}],"scope":"run"}
+{"fixture":"interfacetype--dynamic","func":"fixture.go:13:15 Square.Area","runs":[{"d":[[true]],"end":"return","marks":[10]}],"scope":"func"}
+{"fixture":"interfacetype--dynamic","func":"fixture.go:18:15 Circle.Area","runs":[{"d":[[false]],"end":"return","marks":[20]}],"scope":"func"}
+{"fixture":"interfacetype--dynamic","func":"fixture.go:25:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2,9]}],"scope":"func"}

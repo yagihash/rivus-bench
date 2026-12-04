@@ -1,0 +1,2 @@
+{"callee":"fixture.go:12:16 Base.Inc","fixture":"structtype--pointer","implicit":false,"site":"fixture.go:29:3"}
+{"callee":"fixture.go:7:15 Base.Name","fixture":"structtype--pointer","implicit":false,"site":"fixture.go:31:7"}
