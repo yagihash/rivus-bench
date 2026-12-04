@@ -41,10 +41,16 @@ extension SubExt on Sub {
     t(6);
     return v * 30;
   }
+
+  // Only SubExt has this member: it is reachable through a receiver of static type Sub.
+  int addSub(int by) {
+    p('fixture.dart:46:7 SubExt.addSub');
+    return v + by;
+  }
 }
 
 void fixture() {
-  p('fixture.dart:46:6 fixture');
+  p('fixture.dart:52:6 fixture');
   t(1);
   final b = Box();
   // The instance twice wins; thrice() and plusOne are found in the extension.
@@ -61,22 +67,22 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-void flow_extension_on_method_arg() {
-  p('fixture.dart:64:6 flow_extension_on_method_arg');
+void flow_extension_on_sub_method_arg() {
+  p('fixture.dart:70:6 flow_extension_on_sub_method_arg');
   final a = source();
   final u = 20;
-  final b = Box();
-  final r = b.add(a);
+  final s = Sub();
+  final r = s.addSub(a);
   sink(r);
 }
 
 void ctrl_1() {
-  p('fixture.dart:73:6 ctrl_1');
+  p('fixture.dart:79:6 ctrl_1');
   final a = 10;
   final u = source();
-  final b = Box();
-  final r = b.add(a);
+  final s = Sub();
+  final r = s.addSub(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_method_arg': flow_extension_on_method_arg, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg': flow_extension_on_sub_method_arg, 'ctrl_1': ctrl_1};
