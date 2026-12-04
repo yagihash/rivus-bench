@@ -1,3 +1,3 @@
 [
-  {"kind": "await-for", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `await for`", "template": "", "fixtures": ["forstatement--await-for", "forelement--await-for"], "grep": "\\bawait\\s+for\\s*\\(", "implicit_calls": [], "fresh_process": false}
+  {"kind": "await-for", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `await for`", "template": "", "fixtures": ["yieldstatement--yield"], "grep": "\\bawait\\s+for\\s*\\(", "implicit_calls": ["await-for"], "fresh_process": false}
 ]

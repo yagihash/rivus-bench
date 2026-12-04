@@ -1,3 +1,3 @@
 [
-  {"kind": "setter", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `set`", "template": "", "fixtures": ["methoddeclaration--setter"], "grep": "\\bset\\s+\\w+\\s*\\(", "implicit_calls": [], "fresh_process": false}
+  {"kind": "setter", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `set`", "template": "", "fixtures": ["methoddeclaration--setter"], "grep": "\\bset\\s+\\w+\\s*\\(", "implicit_calls": ["setter"], "fresh_process": false}
 ]
