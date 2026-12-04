@@ -1,2 +1,2 @@
 {"callee":"fixture.dart:15:13 agen","fixture":"yieldstatement--yield","implicit":true,"kind":"await-for","site":"fixture.dart:31:3"}
-{"callee":"fixture.dart:5:15 gen","fixture":"yieldstatement--yield","implicit":true,"kind":"sync-star-iterate","site":"fixture.dart:28:17","via":"std","via_entry":"_SyncStarIterator.moveNext"}
+{"callee":"fixture.dart:5:15 gen","fixture":"yieldstatement--yield","implicit":true,"kind":"sync-star-iterate","site":"fixture.dart:28:17","via":"std","via_syntax":"sync-star-iteration"}
