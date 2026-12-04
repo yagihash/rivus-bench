@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:13:8 Counter.reset","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:26:7"}
+{"callee":"fixture.dart:6:7 Counter.bump","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:24:5"}
+{"callee":"fixture.dart:6:7 Counter.bump","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:28:13"}

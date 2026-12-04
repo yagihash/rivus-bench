@@ -187,3 +187,44 @@ func TestDartProjections(t *testing.T) {
 		t.Error("a probe that is not first: want an error")
 	}
 }
+
+// The site of a call of a function value (a closure or a tear-off held in a variable) is
+// the "(" of its arguments; an object's call() stays implicit, and so does a call with a via.
+func TestResolveDartCallOfFunctionValue(t *testing.T) {
+	const src = "void f() {\n  g(1);\n  (() {})();\n  h<int>(2);\n  o(3);\n  xs.sort(cmp);\n}\n"
+	edges := []Edge{
+		{Line: 2, Col: 4, Callee: "fixture.dart:20:5 func-lit"},
+		{Line: 3, Col: 10, Callee: "fixture.dart:21:5 func-lit"},
+		{Line: 4, Col: 4, Callee: "fixture.dart:3:5 cmp"},
+	}
+	res, err := ResolveDart([]byte(src), nil, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range res {
+		if r.Implicit {
+			t.Errorf("a call of a function value is implicit: %+v", r)
+		}
+	}
+	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 T.call"}}); err == nil {
+		t.Error("the call() of an object was made explicit")
+	}
+	// The site of an implicit call can start like a call: the iterator of `C()` in a for-in.
+	forIn := "void f() {\n  for (var x in C()) {\n  }\n}\n"
+	it := Edge{Line: 2, Col: 17, Callee: "fixture.dart:9:3 It.moveNext"}
+	if _, err := ResolveDart([]byte(forIn), nil, []Edge{it}); err == nil {
+		t.Error("an implicit call whose site starts like a call was made explicit")
+	}
+	// A name the fixture never uses as a value is not a tear-off.
+	if _, err := ResolveDart([]byte(src), nil, []Edge{{Line: 5, Col: 4, Callee: "fixture.dart:9:3 never"}}); err == nil {
+		t.Error("a call of an expression was made explicit for a callee that is no tear-off")
+	}
+	cb := Edge{Line: 6, Col: 6, Callee: "fixture.dart:3:5 cmp", Via: "std", ViaEntry: "ListBase.sort"}
+	if _, err := ResolveDart([]byte(src), nil, []Edge{cb}); err == nil {
+		t.Error("a call with a via was made explicit")
+	}
+	res, err = ResolveDart([]byte(src), []string{"std-callback"}, []Edge{cb})
+	if err != nil || !res[0].Implicit || res[0].Kind != "std-callback" {
+		t.Fatalf("%+v %v", res, err)
+	}
+}

@@ -1,0 +1,46 @@
+import '../../../harness/rt/dart/rt.dart';
+
+int inc(int x) {
+  {{probe "inc"}}
+  t(2);
+  return x + 1;
+}
+
+T same<T>(T v) {
+  {{probe "same"}}
+  t(3);
+  return v;
+}
+
+typedef IntFn = int Function(int);
+
+int apply(IntFn f, int v) {
+  {{probe "apply"}}
+  var r = f(v);
+  return r;
+}
+
+int cmp(int a, int b) {
+  {{probe "cmp"}}
+  t(4);
+  return a - b;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  // A tear-off passed on, then called by its holder.
+  var r = apply(inc, 1);
+  // A tear-off kept in a variable, and a generic one instantiated at the reference.
+  var g = inc;
+  IntFn h = same<int>;
+  if (d()) {
+    r = g(2);
+  } else {
+    r = h(3);
+  }
+  // A tear-off called from the SDK.
+  var xs = [2, 1];
+  xs.sort(cmp);
+  t(9);
+}

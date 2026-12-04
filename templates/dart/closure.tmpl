@@ -1,0 +1,51 @@
+import '../../../harness/rt/dart/rt.dart';
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "FunctionExpression"}}
+  var count = 0;
+  var inc = () {
+    {{probe "func-lit" "()"}}
+    count++;
+    t(2);
+  };
+  inc();
+  if (d()) {
+    inc();
+  }
+  // Each iteration of the for loop has its own i: a closure called after the loop sees its own.
+  var fs = <void Function()>[];
+  for (var i = 0; i < 2; i++) {
+    fs.add(() {
+      {{probe "func-lit" "()"}}
+      if (i > 0) {
+        t(3);
+      } else {
+        t(4);
+      }
+    });
+  }
+  for (var f in fs) {
+    f();
+  }
+  // A callback called from the SDK.
+  [1, 2].forEach((x) {
+    {{probe "func-lit" "(x)"}}
+    t(5);
+  });
+{{- else}}
+  // A closure called at once, and one called through a variable.
+  (() => ({{eprobe "func-lit" "()"}}, 1).$2)();
+  var f = (int x) {
+    {{probe "func-lit" "(int x)"}}
+    t(2);
+    return x + 1;
+  };
+  var r = f(1);
+  if (d()) {
+    r = f(2);
+  }
+{{- end}}
+  t(9);
+}
