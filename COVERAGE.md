@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 274 (221 template, 25 todo, 28 n/a). Trap rows: 0.
+Grammar rows: 276 (230 template, 18 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -188,9 +188,9 @@ Grammar rows: 274 (221 template, 25 todo, 28 n/a). Trap rows: 0.
 | ConstructorDeclaration | redirecting-factory | hand | grammar | template | fixtures/dart/constructordeclaration--redirecting-factory | 1 | 4 | 1 |
 | ConstructorDeclaration | super-parameters | hand | grammar | template | fixtures/dart/constructordeclaration--super-parameters | 0 | 5 | 1 |
 | ConstructorFieldInitializer | - | - | grammar | todo |  |  |  | 0 |
-| ConstructorName | - | - | grammar | todo |  |  |  | 0 |
-| ConstructorReference | - | - | grammar | todo |  |  |  | 0 |
-| ConstructorSelector | - | - | grammar | todo |  |  |  | 0 |
+| ConstructorName | - | - | grammar | template | fixtures/dart/constructorname | 1 | 4 | 0 |
+| ConstructorReference | - | - | grammar | template | fixtures/dart/constructorreference | 1 | 5 | 1 |
+| ConstructorSelector | - | - | grammar | template | fixtures/dart/constructorselector | 2 | 3 | 1 |
 | ContinueStatement | do-while | hand | grammar | template | fixtures/dart/continuestatement--do-while | 2 | 5 | 0 |
 | ContinueStatement | labeled | hand | grammar | template | fixtures/dart/continuestatement--labeled | 1 | 6 | 0 |
 | ContinueStatement | unlabeled | hand | grammar | template | fixtures/dart/continuestatement--unlabeled | 1 | 5 | 0 |
@@ -259,7 +259,9 @@ Grammar rows: 274 (221 template, 25 todo, 28 n/a). Trap rows: 0.
 | ImportDirective | plain | hand | grammar | n/a: a plain import only wires libraries together at compile time; the deferred form is the other variant |  |  |  | 0 |
 | ImportPrefixReference | - | - | grammar | n/a: the prefix name of an import directive reference; a compile-time name, no runtime behaviour |  |  |  | 0 |
 | IndexExpression | - | - | grammar | template | fixtures/dart/indexexpression | 3 | 12 | 1 |
-| InstanceCreationExpression | - | - | grammar | todo |  |  |  | 0 |
+| InstanceCreationExpression | const | hand | grammar | template | fixtures/dart/instancecreationexpression--const | 1 | 5 | 1 |
+| InstanceCreationExpression | implicit | hand | grammar | template | fixtures/dart/instancecreationexpression--implicit | 1 | 5 | 0 |
+| InstanceCreationExpression | new | hand | grammar | template | fixtures/dart/instancecreationexpression--new | 1 | 5 | 0 |
 | IntegerLiteral | - | - | grammar | template | fixtures/dart/integerliteral | 0 | 2 | 0 |
 | InterpolationExpression | - | - | grammar | template | fixtures/dart/interpolationexpression | 0 | 5 | 1 |
 | InterpolationString | - | - | grammar | template | fixtures/dart/interpolationstring | 1 | 5 | 0 |
@@ -315,9 +317,9 @@ Grammar rows: 274 (221 template, 25 todo, 28 n/a). Trap rows: 0.
 | PrefixExpression | plus-plus | machine | grammar | template | fixtures/dart/prefixexpression--plus-plus | 1 | 3 | 0 |
 | PrefixExpression | tilde | machine | grammar | template | fixtures/dart/prefixexpression--tilde | 1 | 3 | 0 |
 | PrefixedIdentifier | - | - | grammar | template | fixtures/dart/prefixedidentifier | 1 | 12 | 1 |
-| PrimaryConstructorBody | - | - | grammar | todo |  |  |  | 0 |
-| PrimaryConstructorDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| PrimaryConstructorName | - | - | grammar | todo |  |  |  | 0 |
+| PrimaryConstructorBody | - | - | grammar | template | fixtures/dart/primaryconstructorbody | 1 | 5 | 0 |
+| PrimaryConstructorDeclaration | - | - | grammar | template | fixtures/dart/primaryconstructordeclaration | 1 | 5 | 0 |
+| PrimaryConstructorName | - | - | grammar | template | fixtures/dart/primaryconstructorname | 1 | 4 | 0 |
 | PropertyAccess | getter | hand | grammar | template | fixtures/dart/propertyaccess--getter | 1 | 12 | 1 |
 | PropertyAccess | null-aware | hand | grammar | template | fixtures/dart/propertyaccess--null-aware | 1 | 12 | 1 |
 | PropertyAccess | setter | hand | grammar | template | fixtures/dart/propertyaccess--setter | 1 | 12 | 2 |

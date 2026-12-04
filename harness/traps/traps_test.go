@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
 )
 
 type trap struct {
@@ -59,9 +61,6 @@ var traps = []trap{
 var (
 	importLine  = regexp.MustCompile(`(?m)^import .*$`)
 	lineComment = regexp.MustCompile(`(?m)//.*$`)
-	// The wrapper harness/gen/dart.go puts around the body of fixture().
-	wrapHead = regexp.MustCompile(`final \$a = p\('[^']*'\); try \{`)
-	wrapTail = "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }"
 )
 
 // code returns the fixture's own code: no comments, no probe wrapper.
@@ -72,8 +71,13 @@ func code(t *testing.T, path string) string {
 	}
 	s := importLine.ReplaceAllString(string(b), "")
 	s = lineComment.ReplaceAllString(s, "")
-	s = wrapHead.ReplaceAllString(s, "")
-	return strings.ReplaceAll(s, wrapTail, "}")
+	s = gen.ProbeHead.ReplaceAllString(s, "")
+	s = strings.ReplaceAll(s, gen.ProbeTail, "}")
+	// a changed wrapper must not make the trap checks pass on every fixture
+	if strings.Contains(s, "pe($a,") {
+		t.Fatalf("%s: probe wrapper left after stripping (did harness/gen change it?)", path)
+	}
+	return s
 }
 
 const fixtures = "../../fixtures/dart"

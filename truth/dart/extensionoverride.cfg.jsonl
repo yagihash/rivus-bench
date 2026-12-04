@@ -1,7 +1,7 @@
 {"fixture":"extensionoverride","func":"fixture.dart:46:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,3,6,4,9]}],"scope":"run"}
-{"fixture":"extensionoverride","func":"fixture.dart:15:11 BoxExt.twice","runs":[{"d":[[]],"marks":[3]}],"scope":"func"}
-{"fixture":"extensionoverride","func":"fixture.dart:21:7 BoxExt.thrice","runs":[{"d":[[]],"marks":[4]}],"scope":"func"}
-{"fixture":"extensionoverride","func":"fixture.dart:27:7 BoxExt.add","runs":[{"d":[[]],"marks":[]}],"scope":"func"}
-{"fixture":"extensionoverride","func":"fixture.dart:32:11 BoxExt.plusOne","runs":[{"d":[[]],"marks":[]}],"scope":"func"}
-{"fixture":"extensionoverride","func":"fixture.dart:39:7 SubExt.thrice","runs":[{"d":[[]],"marks":[6]}],"scope":"func"}
-{"fixture":"extensionoverride","func":"fixture.dart:46:6 fixture","runs":[{"d":[[]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:15:11 BoxExt.twice","runs":[{"d":[[]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:21:7 BoxExt.thrice","runs":[{"d":[[]],"end":"return","marks":[4]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:27:7 BoxExt.add","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:32:11 BoxExt.plusOne","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:39:7 SubExt.thrice","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"extensionoverride","func":"fixture.dart:46:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}

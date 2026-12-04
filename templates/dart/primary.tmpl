@@ -1,0 +1,81 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// A primary constructor is written in the class header: its parameters declare the fields,
+// and its initializers and body come in a `this` member of the class body.
+{{- if eq .Kind "PrimaryConstructorDeclaration"}}
+class P(final int x, var int y) {
+  int z = m2();
+
+  this {
+    {{probe "P" "this"}}
+    t(4);
+  }
+
+  int sum() {
+    {{probe "P.sum" "sum"}}
+    t(3);
+    return x + y + z;
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var p = P(1, 2);
+  if (d()) {
+    p.y = 5;
+  }
+  var s = p.sum();
+  t(9);
+}
+{{template "m" "2"}}
+{{- else if eq .Kind "PrimaryConstructorBody"}}
+class Q(final int x) {
+  final int y;
+
+  this : y = x + m2() {
+    {{probe "Q" "this"}}
+    if (d()) {
+      t(3);
+    } else {
+      t(4);
+    }
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var q = Q(1);
+  t(9);
+}
+{{template "m" "2"}}
+{{- else}}
+// The name after the class name is the name of the primary constructor.
+class R.make(final int x) {
+  final int y;
+
+  this : y = x + m2() {
+    {{probe "R.make" "this"}}
+    t(3);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var r = R.make(1);
+  if (d()) {
+    r = R.make(2);
+  }
+  t(9);
+}
+{{template "m" "2"}}
+{{- end}}

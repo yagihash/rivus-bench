@@ -334,3 +334,61 @@ func TestActivations(t *testing.T) {
 		t.Fatalf("%+v end %s", r.Acts, r.End)
 	}
 }
+
+// bodyLoop calls body once per element of the iterator, which marks after each yield.
+func bodyLoop(n int, body func(i int) bool) {
+	defer rt.P(callee("iter"))()
+	for i := 0; i < n; i++ {
+		if !body(i) {
+			rt.T(9)
+			return
+		}
+		rt.T(8)
+	}
+}
+
+// A range body has no defer of its own: an activation ends as return at the next entry, at
+// the next mark of the iterator, or when the function that started it exits; as panic when
+// a panic leaves the iterator with the body on the stack.
+func TestRangeBodyEnds(t *testing.T) {
+	body := func(i int, f func()) bool {
+		rt.PB(callee("body"))
+		rt.T(10 + i)
+		if f != nil {
+			f()
+		}
+		return i < 1
+	}
+	r := run(t, func() {
+		defer rt.P(callee("entry"))()
+		bodyLoop(3, func(i int) bool { return body(i, nil) })
+	})
+	if len(r.Acts) != 4 { // entry, iterator, two bodies (the second one stops the loop)
+		t.Errorf("acts %+v", r.Acts)
+	}
+	for _, a := range r.Acts {
+		if a.End != "return" {
+			t.Errorf("acts %+v", r.Acts)
+		}
+	}
+	r = run(t, func() {
+		defer rt.P(callee("entry"))()
+		defer func() { recover() }()
+		bodyLoop(3, func(i int) bool { return body(i, func() { panic("x") }) })
+	})
+	if a := r.Acts[len(r.Acts)-1]; a.Callee != callee("body") || a.End != "panic" || r.Acts[1].End != "panic" {
+		t.Errorf("a panic in the body: %+v", r.Acts)
+	}
+	// the body returned, then the iterator panics with no mark in between: not decidable
+	_, err := rt.RunSeq(nil, func() {
+		defer rt.P(callee("entry"))()
+		func() {
+			defer rt.P(callee("iter"))()
+			body(0, nil)
+			panic("iterator")
+		}()
+	})
+	if err == nil || !strings.Contains(err.Error(), "cannot be told") {
+		t.Errorf("want the ambiguity error, got %v", err)
+	}
+}
