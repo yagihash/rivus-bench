@@ -1,0 +1,3 @@
+[
+  {"kind": "sort-sort", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "sort.Sort and sort.Stable call the Len, Less and Swap methods of their argument; none is called in the source", "template": "sortsort.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]

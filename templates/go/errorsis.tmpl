@@ -1,0 +1,43 @@
+package main
+
+import (
+	"errors"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+type Base struct{}
+
+func (Base) Error() string {
+	return "base"
+}
+
+type Outer struct{ inner error }
+
+func (Outer) Error() string {
+	return "outer"
+}
+
+// Is is called by errors.Is for every error of the chain before Unwrap is.
+func (o Outer) Is(target error) bool {
+	rt.T(10)
+	if rt.D() {
+		rt.T(11)
+		return true
+	}
+	rt.T(12)
+	return false
+}
+
+func (o Outer) Unwrap() error {
+	rt.T(13)
+	return o.inner
+}
+
+func fixture() {
+	rt.T(1)
+	err := Outer{Base{}}
+	ok := errors.Is(err, Base{})
+	rt.T(2)
+	_ = ok
+}

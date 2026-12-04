@@ -35,8 +35,10 @@ type Resolved struct {
 // constructs says which node is the site of an implicit call of a kind listed in a
 // row's implicit_calls. A kind is added here together with the template that needs it.
 var constructs = map[string]func(ast.Node) bool{
-	"tostring":   func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },  // the std call that formats
-	"range-func": func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+	"tostring": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok }, // the std call that formats
+	// a method or function of the fixture that a std function calls back (errors.Is calling Is and Unwrap, sort.Slice calling its comparator)
+	"std-callback": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },
+	"range-func":   func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
 	// the runtime runs deferred calls where the function exits: a return statement, the
 	// closing brace of a function declaration, or the panic call that starts unwinding
 	"defer": func(n ast.Node) bool {
@@ -174,6 +176,11 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: %d candidate constructs on the line, need exactly one", at, len(cand))
 		}
 		r.Line, r.Col = fset.Position(cand[0].Pos()).Line, fset.Position(cand[0].Pos()).Column // the node's own line: the edge's is the parenthesis's
+		if e.Via != "" { // from the source, never from the stack frames (§2.3)
+			if r.ViaEntry, err = goViaEntry(f, cand[0]); err != nil {
+				return nil, fmt.Errorf("%s: %w", at, err)
+			}
+		}
 		if e.Stmt != 0 {
 			if len(defers[e.Stmt]) != 1 {
 				return nil, fmt.Errorf("%s: %d defer statements on line %d, need exactly one", at, len(defers[e.Stmt]), e.Stmt)
