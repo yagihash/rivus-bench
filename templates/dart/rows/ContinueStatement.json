@@ -1,0 +1,5 @@
+[
+  {"kind": "ContinueStatement", "variant": "unlabeled", "split": "hand", "source": "grammar", "state": "template", "reason": "a continue goes to the next iteration; in a do-while it goes to the condition; a labeled one to an outer loop", "template": "branchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ContinueStatement", "variant": "labeled", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "branchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ContinueStatement", "variant": "do-while", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "branchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

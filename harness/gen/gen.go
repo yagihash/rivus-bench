@@ -395,11 +395,11 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 // Generate writes fixtures/<lang>/<id>/{fixture.go,main.go} (Dart: fixture.dart, main.dart)
 // for every template row and removes the directories of fixtures that no longer exist. All problems are returned.
 func Generate(root, lang string) []string {
-	rows, err := table.Load(filepath.Join(root, "templates", lang, "table.json"))
+	rows, err := table.LoadDir(filepath.Join(root, "templates", lang, "rows"))
 	if err != nil {
 		return []string{err.Error()}
 	}
-	meanings, err := table.LoadMeaning(filepath.Join(root, "templates", lang, "meaning.json"))
+	meanings, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
 	if err != nil {
 		return []string{err.Error()}
 	}

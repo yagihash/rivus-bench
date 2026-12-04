@@ -1,0 +1,3 @@
+[
+  {"kind": "ParenthesizedExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "leaves.tmpl", "implicit_calls": [], "fresh_process": false}
+]

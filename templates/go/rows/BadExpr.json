@@ -1,0 +1,3 @@
+[
+  {"kind": "BadExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a placeholder the parser emits for an expression it could not parse; fixtures must be valid programs", "template": "", "implicit_calls": [], "fresh_process": false}
+]

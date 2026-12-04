@@ -1,0 +1,22 @@
+[
+  {"kind": "AssignmentExpression", "variant": "assign", "split": "hand", "source": "grammar", "state": "template", "reason": "the target and the form of the assignment", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "compound", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "index", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "null-assign", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "property", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "setter", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "percent-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "amp-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "star-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "plus-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "minus-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "slash-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "lt-lt-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "gt-gt-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "gt-gt-gt-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "question-question-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "caret-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "bar-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "tilde-slash-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false}
+]

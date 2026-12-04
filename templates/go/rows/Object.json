@@ -1,0 +1,3 @@
+[
+  {"kind": "Object", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a legacy name-resolution record of go/ast, not a syntax node written in source", "template": "", "implicit_calls": [], "fresh_process": false}
+]

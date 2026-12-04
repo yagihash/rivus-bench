@@ -1,0 +1,12 @@
+[
+  {
+    "row": "SwitchExpression#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
+    "body": ["final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "final x = switch (s) {", "  < 0 => {A},", "  >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
+    "flows": [
+      {"id": "expr-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "expr-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "expr-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "expr-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]
