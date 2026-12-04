@@ -143,8 +143,12 @@ jobs:
       - name: Check the fixtures
         run: |
           go run ./harness/cmd/harness generate -lang go
-          git add -N fixtures/ COVERAGE.md
-          git diff --exit-code fixtures/ COVERAGE.md
+          git add -N fixtures/
+          git diff --exit-code fixtures/
+
+      # COVERAGE.md is not committed (it is published after merge); here it only has to render.
+      - name: Check that the coverage renders
+        run: go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
 
       - name: Check the truth
         run: |

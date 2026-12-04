@@ -2,6 +2,7 @@
 //
 //	harness check-grammar -lang go [-root .]
 //	harness generate -lang go|dart [-root .]
+//	harness coverage [-o dir] [-root .]
 //	harness take-truth -lang go|dart [-root .] [-twice=true]
 package main
 
@@ -22,8 +23,8 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
-	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "take-truth") {
-		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth -lang <go|dart|rust> [-root dir]")
+	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "coverage" && args[0] != "take-truth") {
+		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|coverage -lang <go|dart|rust> [-root dir]")
 		return 2
 	}
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
@@ -31,8 +32,20 @@ func run(args []string, stdout, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
+	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
+	}
+	if args[0] == "coverage" {
+		if *out == "" {
+			fmt.Fprintln(stderr, "coverage: -o is required")
+			return 2
+		}
+		if err := coverage.WriteDir(*root, *out); err != nil {
+			fmt.Fprintln(stderr, "coverage:", err)
+			return 1
+		}
+		return 0
 	}
 	if *lang == "" {
 		fmt.Fprintln(stderr, args[0]+": -lang is required")

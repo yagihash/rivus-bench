@@ -31,3 +31,38 @@ func TestGolden(t *testing.T) {
 		t.Error("output is not deterministic")
 	}
 }
+
+func TestSummaryGolden(t *testing.T) {
+	dir := t.TempDir()
+	if err := WriteDir("testdata", dir); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(dir + "/coverage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if md, _ := os.ReadFile(dir + "/COVERAGE.md"); !bytes.Equal(md, mustRender(t)) {
+		t.Error("COVERAGE.md written by WriteDir differs from Render")
+	}
+	if os.Getenv("UPDATE_GOLDEN") != "" {
+		if err := os.WriteFile("testdata/coverage.golden.json", got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile("testdata/coverage.golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Errorf("coverage.json differs from the golden file:\n%s", got)
+	}
+}
+
+func mustRender(t *testing.T) []byte {
+	t.Helper()
+	b, err := Render("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
