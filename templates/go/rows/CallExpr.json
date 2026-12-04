@@ -1,3 +1,10 @@
 [
-  {"kind": "CallExpr", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "CallExpr", "variant": "function", "split": "hand", "source": "grammar", "state": "template", "reason": "a call differs in how its callee is found: a function, a method, an interface method (the dynamic type), a function value, a closure; in how its arguments are packed (variadic); and a conversion or a builtin is not a call of any function of the program", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "method", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "interface-method", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "func-value", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "closure", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "variadic", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "conversion", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "CallExpr", "variant": "builtin", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "callexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
