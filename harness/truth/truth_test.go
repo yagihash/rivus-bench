@@ -344,3 +344,12 @@ func TestResolveInit(t *testing.T) {
 		t.Errorf("init-func listed, not observed: %v", err)
 	}
 }
+
+// The runtime reports the line of a call's parenthesis, which for a function literal called at once is the line of `}()`.
+func TestResolveFuncLitCalledAtOnce(t *testing.T) {
+	const s = "package main\n\nfunc f() {\n\tfunc() {\n\t}()\n}\n"
+	got, err := Resolve([]byte(s), nil, []Edge{{Line: 5, Callee: "fixture.go:4:7 func-lit"}})
+	if err != nil || got[0].Col != 2 || got[0].Implicit {
+		t.Errorf("got %+v, %v", got, err)
+	}
+}

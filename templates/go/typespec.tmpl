@@ -1,0 +1,85 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "defined"}}
+
+// A defined type has the methods declared for it, and none of its underlying type's.
+type celsius float64
+
+func (c celsius) warm() bool {
+	rt.T(2)
+	return c > 20
+}
+
+func fixture() {
+	rt.T(1)
+	c := celsius(10)
+	if rt.D() {
+		c = 25
+	}
+	if c.warm() {
+		rt.T(3)
+	}
+}
+{{- else if eq .Variant "alias"}}
+
+// An alias is the same type: its method set is the original's, and the call goes to the same method.
+type celsius float64
+
+type temp = celsius
+
+func (c celsius) warm() bool {
+	rt.T(2)
+	return c > 20
+}
+
+func fixture() {
+	rt.T(1)
+	var t temp = 10
+	if rt.D() {
+		t = 25
+	}
+	if t.warm() {
+		rt.T(3)
+	}
+}
+{{- else if eq .Variant "generic"}}
+
+// A generic type has one method set for every instantiation.
+type box[T any] struct{ v T }
+
+func (b box[T]) get() T {
+	rt.T(2)
+	return b.v
+}
+
+func fixture() {
+	rt.T(1)
+	n := box[int]{1}.get()
+	if rt.D() {
+		s := box[string]{"s"}.get()
+		rt.T(10 + len(s))
+	}
+	rt.T(10 + n)
+}
+{{- else if eq .Variant "embedded"}}
+
+// A method of an embedded field is promoted: the call on the outer value is a call of the inner one.
+type inner struct{}
+
+func (inner) hello() {
+	rt.T(2)
+}
+
+type outer struct{ inner }
+
+func fixture() {
+	rt.T(1)
+	o := outer{}
+	if rt.D() {
+		o.hello()
+	}
+	rt.T(9)
+}
+{{- end}}

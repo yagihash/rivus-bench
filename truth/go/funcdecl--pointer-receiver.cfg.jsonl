@@ -1,0 +1,3 @@
+{"fixture":"funcdecl--pointer-receiver","func":"fixture.go:17:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11,2,9]},{"d":[[true]],"end":"return","marks":[1,11,9]}],"scope":"run"}
+{"fixture":"funcdecl--pointer-receiver","func":"fixture.go:17:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,11,9]}],"scope":"func"}
+{"fixture":"funcdecl--pointer-receiver","func":"fixture.go:9:19 counter.bump","runs":[{"d":[[false],[true]],"end":"return","marks":[]},{"d":[[false]],"end":"return","marks":[2]}],"scope":"func"}

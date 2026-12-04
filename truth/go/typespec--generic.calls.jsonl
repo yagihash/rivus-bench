@@ -1,0 +1,2 @@
+{"callee":"fixture.go:8:17 box.get","fixture":"typespec--generic","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture.go:8:17 box.get","fixture":"typespec--generic","implicit":false,"site":"fixture.go:17:8"}

@@ -1,3 +1,6 @@
 [
-  {"kind": "FuncLit", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "FuncLit", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "a function literal runs when it is called, not where it is written", "template": "funclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncLit", "variant": "immediate", "split": "hand", "source": "grammar", "state": "template", "reason": "a function literal called where it is written", "template": "funclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncLit", "variant": "closure", "split": "hand", "source": "grammar", "state": "template", "reason": "a closure captures the variable, not its value", "template": "funclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "FuncLit", "variant": "returned", "split": "hand", "source": "grammar", "state": "template", "reason": "each call of the enclosing function makes its own captured variable", "template": "funclit.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

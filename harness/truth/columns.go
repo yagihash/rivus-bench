@@ -172,6 +172,9 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return true
 		}
 		l := fset.Position(n.Pos()).Line
+		if c, ok := n.(*ast.CallExpr); ok {
+			l = fset.Position(c.Lparen).Line // the runtime reports the line of the call's parenthesis: `}()` ends a function literal called at once
+		}
 		byLine[l] = append(byLine[l], n)
 		return true
 	})
