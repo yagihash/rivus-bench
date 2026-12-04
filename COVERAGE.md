@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
+Grammar rows: 273 (130 template, 116 todo, 27 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -170,7 +170,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | BreakStatement | labeled | hand | grammar | template | fixtures/dart/breakstatement--labeled | 1 | 6 | 0 |
 | BreakStatement | unlabeled | hand | grammar | template | fixtures/dart/breakstatement--unlabeled | 2 | 5 | 0 |
 | CascadeExpression | - | - | grammar | todo |  |  |  | 0 |
-| CaseClause | - | - | grammar | todo |  |  |  | 0 |
+| CaseClause | - | - | grammar | template | fixtures/dart/caseclause | 1 | 4 | 0 |
 | CastPattern | - | - | grammar | todo |  |  |  | 0 |
 | CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
 | CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
@@ -179,7 +179,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
 | CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
-| ConditionalExpression | - | - | grammar | todo |  |  |  | 0 |
+| ConditionalExpression | - | - | grammar | template | fixtures/dart/conditionalexpression | 4 | 6 | 0 |
 | Configuration | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | ConstantPattern | - | - | grammar | todo |  |  |  | 0 |
 | ConstructorDeclaration | const | hand | grammar | todo |  |  |  | 0 |
@@ -246,11 +246,11 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | FunctionTypedFormalParameterSuffix | - | - | grammar | n/a: the function type of a function-typed parameter; a type annotation |  |  |  | 0 |
 | GenericFunctionType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
 | GenericTypeAlias | - | - | grammar | todo |  |  |  | 0 |
-| GuardedPattern | - | - | grammar | todo |  |  |  | 0 |
+| GuardedPattern | - | - | grammar | template | fixtures/dart/guardedpattern | 2 | 4 | 0 |
 | HideCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | IfElement | case | hand | grammar | todo |  |  |  | 0 |
 | IfElement | if | hand | grammar | todo |  |  |  | 0 |
-| IfStatement | case | hand | grammar | todo |  |  |  | 0 |
+| IfStatement | case | hand | grammar | template | fixtures/dart/ifstatement--case | 2 | 4 | 0 |
 | IfStatement | chain | hand | grammar | template | fixtures/dart/ifstatement--chain | 2 | 5 | 0 |
 | IfStatement | else | hand | grammar | template | fixtures/dart/ifstatement--else | 1 | 4 | 0 |
 | IfStatement | if | hand | grammar | template | fixtures/dart/ifstatement--if | 1 | 3 | 0 |
@@ -266,7 +266,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | InterpolationString | - | - | grammar | todo |  |  |  | 0 |
 | IsExpression | - | - | grammar | template | fixtures/dart/isexpression | 1 | 4 | 0 |
 | Label | - | - | grammar | template | fixtures/dart/label | 2 | 5 | 0 |
-| LabelReference | - | - | grammar | todo |  |  |  | 0 |
+| LabelReference | - | - | grammar | template | fixtures/dart/labelreference | 1 | 4 | 0 |
 | LabeledStatement | - | - | grammar | template | fixtures/dart/labeledstatement | 2 | 5 | 0 |
 | LibraryDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ListLiteral | - | - | grammar | todo |  |  |  | 0 |
@@ -334,7 +334,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | RelationalPattern | - | - | grammar | todo |  |  |  | 0 |
 | RestPatternElement | - | - | grammar | todo |  |  |  | 0 |
 | RethrowExpression | - | - | grammar | template | fixtures/dart/rethrowexpression | 2 | 9 | 0 |
-| ReturnStatement | - | - | grammar | todo |  |  |  | 0 |
+| ReturnStatement | - | - | grammar | template | fixtures/dart/returnstatement | 1 | 6 | 0 |
 | ScriptTag | - | - | grammar | n/a: the #! line of a script; not executable syntax, ignored by the compiler |  |  |  | 0 |
 | SetOrMapLiteral | - | - | grammar | todo |  |  |  | 0 |
 | ShowCombinator | - | - | grammar | n/a: a name filter of an import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
@@ -345,17 +345,17 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | SuperConstructorInvocation | - | - | grammar | todo |  |  |  | 0 |
 | SuperExpression | - | - | grammar | todo |  |  |  | 0 |
 | SuperFormalParameter | - | - | grammar | todo |  |  |  | 0 |
-| SwitchCase | basic | hand | grammar | todo |  |  |  | 0 |
-| SwitchCase | continue-label | hand | grammar | todo |  |  |  | 0 |
-| SwitchDefault | - | - | grammar | todo |  |  |  | 0 |
-| SwitchExpression | basic | hand | grammar | todo |  |  |  | 0 |
-| SwitchExpression | guard | hand | grammar | todo |  |  |  | 0 |
-| SwitchExpressionCase | - | - | grammar | todo |  |  |  | 0 |
-| SwitchPatternCase | basic | hand | grammar | todo |  |  |  | 0 |
-| SwitchPatternCase | guard | hand | grammar | todo |  |  |  | 0 |
-| SwitchStatement | continue-label | hand | grammar | todo |  |  |  | 0 |
-| SwitchStatement | old-style | hand | grammar | todo |  |  |  | 0 |
-| SwitchStatement | pattern | hand | grammar | todo |  |  |  | 0 |
+| SwitchCase | basic | hand | grammar | template | fixtures/dart/switchcase--basic | 1 | 4 | 0 |
+| SwitchCase | continue-label | hand | grammar | template | fixtures/dart/switchcase--continue-label | 2 | 5 | 0 |
+| SwitchDefault | - | - | grammar | template | fixtures/dart/switchdefault | 1 | 4 | 0 |
+| SwitchExpression | basic | hand | grammar | template | fixtures/dart/switchexpression--basic | 2 | 4 | 0 |
+| SwitchExpression | guard | hand | grammar | template | fixtures/dart/switchexpression--guard | 2 | 4 | 0 |
+| SwitchExpressionCase | - | - | grammar | template | fixtures/dart/switchexpressioncase | 2 | 4 | 0 |
+| SwitchPatternCase | basic | hand | grammar | template | fixtures/dart/switchpatterncase--basic | 1 | 5 | 0 |
+| SwitchPatternCase | guard | hand | grammar | template | fixtures/dart/switchpatterncase--guard | 2 | 5 | 0 |
+| SwitchStatement | continue-label | hand | grammar | template | fixtures/dart/switchstatement--continue-label | 2 | 7 | 0 |
+| SwitchStatement | old-style | hand | grammar | template | fixtures/dart/switchstatement--old-style | 2 | 5 | 0 |
+| SwitchStatement | pattern | hand | grammar | template | fixtures/dart/switchstatement--pattern | 2 | 5 | 0 |
 | SymbolLiteral | - | - | grammar | template | fixtures/dart/symbolliteral | 0 | 2 | 0 |
 | ThisExpression | - | - | grammar | todo |  |  |  | 0 |
 | ThrowExpression | expression | hand | grammar | template | fixtures/dart/throwexpression--expression | 1 | 4 | 0 |
@@ -375,7 +375,7 @@ Grammar rows: 273 (112 template, 134 todo, 27 n/a). Trap rows: 0.
 | VariableDeclaration | - | - | grammar | template | fixtures/dart/variabledeclaration | 0 | 2 | 0 |
 | VariableDeclarationList | - | - | grammar | template | fixtures/dart/variabledeclarationlist | 0 | 2 | 0 |
 | VariableDeclarationStatement | - | - | grammar | template | fixtures/dart/variabledeclarationstatement | 0 | 2 | 0 |
-| WhenClause | - | - | grammar | todo |  |  |  | 0 |
+| WhenClause | - | - | grammar | template | fixtures/dart/whenclause | 2 | 4 | 0 |
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
 | WithClause | - | - | grammar | todo |  |  |  | 0 |
