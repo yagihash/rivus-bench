@@ -1,7 +1,7 @@
 import '../../../harness/rt/dart/rt.dart';
 
 // A field formal parameter sets its field before the initializer list runs, so an entry
-// of the list can read it; the default value is evaluated by the call, before the constructor.
+// of the list can read it. A default value is a constant, so nothing runs for it.
 class Ff {
   final int a;
   final int b;

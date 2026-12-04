@@ -1,7 +1,8 @@
 import '../../../harness/rt/dart/rt.dart';
 
 // A constructor with this(...) has no initializer list of its own and no body: its argument
-// is evaluated, then the target constructor runs its list and its body.
+// is evaluated, then the target constructor runs its list and its body. this(...) without a
+// name redirects to the unnamed constructor, this.named(...) to a named one.
 class Rc {
   final int a;
   final int b;
@@ -14,34 +15,47 @@ class Rc {
   Rc.named(int x, int y)
       : a = m3(),
         b = x + y {
-    final $a = p('fixture.dart:14:6 Rc.named'); try {
+    final $a = p('fixture.dart:15:6 Rc.named'); try {
     t(4);
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+  Rc.again(int v)
+      : this(
+          m5() + v);
 }
 
 void fixture() {
-  final $a = p('fixture.dart:22:6 fixture'); try {
+  final $a = p('fixture.dart:27:6 fixture'); try {
   t(1);
   var o = Rc(1);
+  if (d()) {
+    o = Rc.again(2);
+  }
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m2() {
-  final $a = p('fixture.dart:29:5 m2'); try {
+  final $a = p('fixture.dart:37:5 m2'); try {
   t(2);
   return 2;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m3() {
-  final $a = p('fixture.dart:35:5 m3'); try {
+  final $a = p('fixture.dart:43:5 m3'); try {
   t(3);
   return 3;
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+int m5() {
+  final $a = p('fixture.dart:49:5 m5'); try {
+  t(5);
+  return 5;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_redirect_arg_field() {
-  final $a = p('fixture.dart:43:6 flow_redirect_arg_field'); try {
+  final $a = p('fixture.dart:57:6 flow_redirect_arg_field'); try {
   final a = source();
   final u = 20;
   final r = Rc(a).b;
@@ -49,7 +63,7 @@ void flow_redirect_arg_field() {
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  final $a = p('fixture.dart:51:6 ctrl_1'); try {
+  final $a = p('fixture.dart:65:6 ctrl_1'); try {
   final a = 10;
   final u = source();
   final r = Rc(a).b;

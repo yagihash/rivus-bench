@@ -8,7 +8,8 @@ int m{{.}}() {
 import '../../../harness/rt/dart/rt.dart';
 
 // A constructor with this(...) has no initializer list of its own and no body: its argument
-// is evaluated, then the target constructor runs its list and its body.
+// is evaluated, then the target constructor runs its list and its body. this(...) without a
+// name redirects to the unnamed constructor, this.named(...) to a named one.
 class Rc {
   final int a;
   final int b;
@@ -24,13 +25,21 @@ class Rc {
     {{probe "Rc.named" "named"}}
     t(4);
   }
+
+  Rc.again(int v)
+      : this(
+          m5() + v);
 }
 
 void fixture() {
   {{probe "fixture"}}
   t(1);
   var o = Rc(1);
+  if (d()) {
+    o = Rc.again(2);
+  }
   t(9);
 }
 {{template "m" "2"}}
 {{template "m" "3"}}
+{{template "m" "5"}}
