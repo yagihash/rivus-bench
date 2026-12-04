@@ -15,14 +15,14 @@ enum Lv {
   final int r;
 
   int get doubled {
-    final $a = p('fixture.dart:17:11 Lv.doubled'); try {
+    p('fixture.dart:17:11 Lv.doubled');
     t(2);
     return r * 2;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:24:6 fixture'); try {
+  p('fixture.dart:24:6 fixture');
   t(1);
   var l = d() ? Lv.low : Lv.mid;
   if (d()) {
@@ -30,4 +30,4 @@ void fixture() {
   }
   var s = l.doubled;
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

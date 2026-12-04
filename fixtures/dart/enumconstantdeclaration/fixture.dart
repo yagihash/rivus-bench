@@ -10,26 +10,26 @@ enum Level {
   final int rank;
 
   int bump(int by) {
-    final $a = p('fixture.dart:12:7 Level.bump'); try {
+    p('fixture.dart:12:7 Level.bump');
     t(2);
     return rank + by;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
-  String get label => px(p('fixture.dart:18:14 Level.label'), () => name);
+  String get label => name; // @p 22-26 fixture.dart:18:14 Level.label
 
   Level other() {
-    final $a = p('fixture.dart:20:9 Level.other'); try {
+    p('fixture.dart:20:9 Level.other');
     if (d()) {
       t(3);
       return low;
     }
     t(4);
     return high;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:31:6 fixture'); try {
+  p('fixture.dart:31:6 fixture');
   t(1);
   var l = d() ? Level.low : Level.high;
   final r = l.bump(1);
@@ -40,26 +40,26 @@ void fixture() {
     t(5);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_enum_method_arg() {
-  final $a = p('fixture.dart:47:6 flow_enum_method_arg'); try {
+  p('fixture.dart:47:6 flow_enum_method_arg');
   final a = source();
   final u = 20;
   final l = Level.low;
   final r = l.bump(a);
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:56:6 ctrl_1'); try {
+  p('fixture.dart:56:6 ctrl_1');
   final a = 10;
   final u = source();
   final l = Level.low;
   final r = l.bump(a);
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg': flow_enum_method_arg, 'ctrl_1': ctrl_1};

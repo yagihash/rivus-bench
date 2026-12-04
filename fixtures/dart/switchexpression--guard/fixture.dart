@@ -1,13 +1,13 @@
 import '../../../harness/rt/dart/rt.dart';
 
 int arm(int n) {
-  final $a = p('fixture.dart:3:5 arm'); try {
+  p('fixture.dart:3:5 arm');
   t(n);
   return n;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:9:6 fixture'); try {
+  p('fixture.dart:9:6 fixture');
   t(1);
   // The guard of the first case can fail; the next case is then tried.
   final v = d() ? 7 : 2;
@@ -18,4 +18,4 @@ void fixture() {
   };
   t(r + 10);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

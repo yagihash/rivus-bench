@@ -5,11 +5,11 @@ class A {}
 class B extends A {}
 
 class Gen<T> {
-  Type get type => px(p('fixture.dart:8:12 Gen.type'), () => T);
+  Type get type => T; // @p 19-20 fixture.dart:8:12 Gen.type
 }
 
 void fixture() {
-  final $a = p('fixture.dart:11:6 fixture'); try {
+  p('fixture.dart:11:6 fixture');
   t(1);
   // A type used as a value: it is compared and it decides a branch.
   final Type ty = d() ? A : B;
@@ -29,4 +29,4 @@ void fixture() {
     t(5);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

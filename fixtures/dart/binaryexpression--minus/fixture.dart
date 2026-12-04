@@ -7,38 +7,38 @@ class Box {
 }
 
 void fixture() {
-  final $a = p('fixture.dart:9:6 fixture'); try {
+  p('fixture.dart:9:6 fixture');
   t(1);
   final a = d() ? 6 : 3;
   final x = a - 2;
   t(2);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_left() {
-  final $a = p('fixture.dart:20:6 flow_left'); try {
+  p('fixture.dart:20:6 flow_left');
   final u = 30;
   final x = source() - 20;
   final y = x.toInt();
   sink(y);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void flow_right() {
-  final $a = p('fixture.dart:28:6 flow_right'); try {
+  p('fixture.dart:28:6 flow_right');
   final u = 30;
   final x = 10 - source();
   final y = x.toInt();
   sink(y);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:36:6 ctrl_1'); try {
+  p('fixture.dart:36:6 ctrl_1');
   final u = source();
   final x = 10 - 20;
   final y = x.toInt();
   sink(y);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_left': flow_left, 'flow_right': flow_right, 'ctrl_1': ctrl_1};

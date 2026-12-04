@@ -7,48 +7,48 @@ class Base {
   final int a;
   final int b;
   Base(this.a, this.b) {
-    final $a = p('fixture.dart:9:3 Base'); try {
+    p('fixture.dart:9:3 Base');
     t(3);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 class Derived extends Base {
   Derived(super.a, super.b) {
-    final $a = p('fixture.dart:16:3 Derived'); try {
+    p('fixture.dart:16:3 Derived');
     t(4);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:22:6 fixture'); try {
+  p('fixture.dart:22:6 fixture');
   t(1);
   final a = m2();
   var o = Derived(a, 1);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m2() {
-  final $a = p('fixture.dart:30:5 m2'); try {
+  p('fixture.dart:30:5 m2');
   t(2);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_super_arg_field() {
-  final $a = p('fixture.dart:38:6 flow_super_arg_field'); try {
+  p('fixture.dart:38:6 flow_super_arg_field');
   final a = source();
   final u = 20;
   final r = Derived(a, 1).a;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:46:6 ctrl_1'); try {
+  p('fixture.dart:46:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = Derived(a, 1).a;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_super_arg_field': flow_super_arg_field, 'ctrl_1': ctrl_1};

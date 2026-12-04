@@ -1,33 +1,33 @@
 import '../../../harness/rt/dart/rt.dart';
 
 int inc(int x) {
-  final $a = p('fixture.dart:3:5 inc'); try {
+  p('fixture.dart:3:5 inc');
   t(2);
   return x + 1;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 T same<T>(T v) {
-  final $a = p('fixture.dart:9:3 same'); try {
+  p('fixture.dart:9:3 same');
   t(3);
   return v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 typedef IntFn = int Function(int);
 
 int apply(IntFn f, int v) {
-  final $a = p('fixture.dart:17:5 apply'); try {
+  p('fixture.dart:17:5 apply');
   var r = f(v);
   return r;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int cmp(int a, int b) {
-  final $a = p('fixture.dart:23:5 cmp'); try {
+  p('fixture.dart:23:5 cmp');
   t(4);
   return a - b;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:29:6 fixture'); try {
+  p('fixture.dart:29:6 fixture');
   t(1);
   // A tear-off passed on, then called by its holder.
   var r = apply(inc, 1);
@@ -43,4 +43,4 @@ void fixture() {
   var xs = [2, 1];
   xs.sort(cmp);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

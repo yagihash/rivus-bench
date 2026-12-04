@@ -1,17 +1,17 @@
 import '../../../harness/rt/dart/rt.dart';
 
-int twice(int x) => px(p('fixture.dart:3:5 twice'), () => x * 2);
+int twice(int x) => x * 2; // @p 20-25 fixture.dart:3:5 twice
 
-int sign(int x) => px(p('fixture.dart:5:5 sign'), () => x > 0 ? 1 : -1);
+int sign(int x) => x > 0 ? 1 : -1; // @p 19-33 fixture.dart:5:5 sign
 
 class Box {
   int v = 1;
 
-  int plus(int by) => px(p('fixture.dart:10:7 Box.plus'), () => v + by);
+  int plus(int by) => v + by; // @p 22-28 fixture.dart:10:7 Box.plus
 }
 
 void fixture() {
-  final $a = p('fixture.dart:13:6 fixture'); try {
+  p('fixture.dart:13:6 fixture');
   t(1);
   var a = twice(2);
   if (d()) {
@@ -21,7 +21,7 @@ void fixture() {
     a = b.plus(a);
   }
   // A closure with an expression body.
-  var f = (int x) => px(p('fixture.dart:24:11 func-lit'), () => x + 1);
+  var f = (int x) => x + 1; // @p 21-26 fixture.dart:24:11 func-lit
   a = f(a);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

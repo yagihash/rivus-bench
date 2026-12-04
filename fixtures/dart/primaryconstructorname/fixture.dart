@@ -7,43 +7,43 @@ class R.make(final int x) {
   final int y;
 
   this : y = x + m2() {
-    final $a = p('fixture.dart:9:3 R.make'); try {
+    p('fixture.dart:9:3 R.make');
     t(3);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:15:6 fixture'); try {
+  p('fixture.dart:15:6 fixture');
   t(1);
   var r = R.make(1);
   if (d()) {
     r = R.make(2);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m2() {
-  final $a = p('fixture.dart:25:5 m2'); try {
+  p('fixture.dart:25:5 m2');
   t(2);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_named_primary_field() {
-  final $a = p('fixture.dart:33:6 flow_named_primary_field'); try {
+  p('fixture.dart:33:6 flow_named_primary_field');
   final a = source();
   final u = 20;
   final r = R.make(a).x;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:41:6 ctrl_1'); try {
+  p('fixture.dart:41:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = R.make(a).x;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_named_primary_field': flow_named_primary_field, 'ctrl_1': ctrl_1};

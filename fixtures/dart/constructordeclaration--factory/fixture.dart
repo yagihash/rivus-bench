@@ -7,54 +7,54 @@ abstract class Shape {
   int get n;
 
   factory Shape(int n) {
-    final $a = p('fixture.dart:9:11 Shape'); try {
+    p('fixture.dart:9:11 Shape');
     t(2);
     if (d()) {
       return Circle(n);
     }
     return Square(n);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 class Circle implements Shape {
   final int n;
   Circle(this.n) {
-    final $a = p('fixture.dart:21:3 Circle'); try {
+    p('fixture.dart:21:3 Circle');
     t(3);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 class Square implements Shape {
   final int n;
   Square(this.n) {
-    final $a = p('fixture.dart:29:3 Square'); try {
+    p('fixture.dart:29:3 Square');
     t(4);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:35:6 fixture'); try {
+  p('fixture.dart:35:6 fixture');
   t(1);
   var s = Shape(1);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_factory_arg_field() {
-  final $a = p('fixture.dart:44:6 flow_factory_arg_field'); try {
+  p('fixture.dart:44:6 flow_factory_arg_field');
   final a = source();
   final u = 20;
   final r = Shape(a).n;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:52:6 ctrl_1'); try {
+  p('fixture.dart:52:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = Shape(a).n;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_factory_arg_field': flow_factory_arg_field, 'ctrl_1': ctrl_1};

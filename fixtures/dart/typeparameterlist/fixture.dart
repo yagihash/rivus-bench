@@ -4,12 +4,12 @@ import '../../../harness/rt/dart/rt.dart';
 
 // Two type parameters: the list of arguments decides which one the test uses.
 bool second<T, U>(Object o) {
-  final $a = p('fixture.dart:6:6 second'); try {
+  p('fixture.dart:6:6 second');
   return o is U;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:11:6 fixture'); try {
+  p('fixture.dart:11:6 fixture');
   t(1);
   final Object o = d() ? 1 : 'a';
   if (second<int, String>(o)) {
@@ -18,4 +18,4 @@ void fixture() {
     t(3);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

@@ -4,14 +4,14 @@ class A {
   int a = 0;
 
   int m() {
-    final $a = p('fixture.dart:6:7 A.m'); try {
+    p('fixture.dart:6:7 A.m');
     t(2);
     return a;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:13:6 fixture'); try {
+  p('fixture.dart:13:6 fixture');
   t(1);
   final a = A();
   a.a = 4;
@@ -19,4 +19,4 @@ void fixture() {
     a.m();
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

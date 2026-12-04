@@ -1,7 +1,7 @@
 import '../../../harness/rt/dart/rt.dart';
 
 void fixture() {
-  final $a = p('fixture.dart:3:6 fixture'); try {
+  p('fixture.dart:3:6 fixture');
   t(1);
   // The third throw has no clause that takes a double: the run ends with the throw.
   try {
@@ -22,12 +22,12 @@ void fixture() {
     t(5);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_thrown_param() {
-  final $a = p('fixture.dart:29:6 flow_thrown_param'); try {
+  p('fixture.dart:29:6 flow_thrown_param');
   var x = 10;
   final c = 30;
   final u = 40;
@@ -39,10 +39,10 @@ void flow_thrown_param() {
     x = e;
   }
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void flow_thrown_skip() {
-  final $a = p('fixture.dart:44:6 flow_thrown_skip'); try {
+  p('fixture.dart:44:6 flow_thrown_skip');
   var x = source();
   final c = 30;
   final u = 40;
@@ -54,10 +54,10 @@ void flow_thrown_skip() {
     x = e;
   }
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void flow_thrown_cond() {
-  final $a = p('fixture.dart:59:6 flow_thrown_cond'); try {
+  p('fixture.dart:59:6 flow_thrown_cond');
   var x = 10;
   final c = source();
   final u = 40;
@@ -69,10 +69,10 @@ void flow_thrown_cond() {
     x = e;
   }
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:74:6 ctrl_1'); try {
+  p('fixture.dart:74:6 ctrl_1');
   var x = 10;
   final c = 30;
   final u = source();
@@ -84,6 +84,6 @@ void ctrl_1() {
     x = e;
   }
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_thrown_param': flow_thrown_param, 'flow_thrown_skip': flow_thrown_skip, 'flow_thrown_cond': flow_thrown_cond, 'ctrl_1': ctrl_1};

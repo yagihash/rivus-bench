@@ -7,28 +7,28 @@ class Box {
 }
 
 void fixture() {
-  final $a = p('fixture.dart:9:6 fixture'); try {
+  p('fixture.dart:9:6 fixture');
   t(1);
   var n = d() ? 6 : 3;
   final m = -n;
   t(2);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_operand() {
-  final $a = p('fixture.dart:20:6 flow_operand'); try {
+  p('fixture.dart:20:6 flow_operand');
   final u = 20;
   final x = -source();
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:27:6 ctrl_1'); try {
+  p('fixture.dart:27:6 ctrl_1');
   final u = source();
   final x = -10;
   sink(x);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_operand': flow_operand, 'ctrl_1': ctrl_1};

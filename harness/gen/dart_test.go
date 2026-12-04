@@ -20,7 +20,7 @@ func TestFillProbes(t *testing.T) {
 	if len(a) != len(b) {
 		t.Fatal("line count moved")
 	}
-	for _, w := range []string{"final $a = p('fixture.dart:2:7 T.m'); try {", "final $a = p('fixture.dart:6:17 T.==');"} {
+	for _, w := range []string{"    p('fixture.dart:2:7 T.m');\n", "    p('fixture.dart:6:17 T.==');\n"} {
 		if !strings.Contains(string(out), w) {
 			t.Errorf("missing %s in\n%s", w, out)
 		}
@@ -167,7 +167,7 @@ func TestFillProbesExpressionBody(t *testing.T) {
 	if len(errs) != 0 {
 		t.Fatal(errs)
 	}
-	want := "int f(int a) => px(p('fixture.dart:1:5 f'), () => a + 1);\nvar g = (int a) => px(p('fixture.dart:2:9 func-lit'), () => a);\n"
+	want := "int f(int a) => a + 1; // @p 16-21 fixture.dart:1:5 f\nvar g = (int a) => a; // @p 19-20 fixture.dart:2:9 func-lit\n"
 	if string(out) != want {
 		t.Errorf("got  %q\nwant %q", out, want)
 	}
@@ -175,6 +175,7 @@ func TestFillProbesExpressionBody(t *testing.T) {
 		"token after the probe": "int f(int a) => (" + eprobe("f", "a + 1") + ", a + 1).$2;\n",
 		"not a function":        "var x = (" + eprobe("f") + ", 1);\n",
 		"two probes":            "int f() => (" + eprobe("f") + ", " + eprobe("f") + ").$2;\n",
+		"a comment":             "int f() => (" + eprobe("f") + ", 1).$2; // x\n",
 	} {
 		if _, errs := FillProbes([]byte(src)); len(errs) == 0 {
 			t.Errorf("%s: want an error", name)
@@ -207,7 +208,7 @@ func TestFillProbesRecordEnd(t *testing.T) {
 	if len(errs) != 0 {
 		t.Fatal(errs)
 	}
-	want := "int f(int a) => px(p('fixture.dart:1:5 f'), () => g(a, ')')) + (1, 2).$2;\n"
+	want := "int f(int a) => g(a, ')') + (1, 2).$2; // @p 16-25 fixture.dart:1:5 f\n"
 	if string(out) != want {
 		t.Errorf("got  %q\nwant %q", out, want)
 	}

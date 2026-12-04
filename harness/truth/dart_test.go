@@ -1,15 +1,14 @@
 package truth
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
@@ -59,21 +58,7 @@ func dartRuns(marks []int, end string, ans ...bool) rt.Run {
 	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: end}}}
 }
 
-// wrapProbes turns the hand-written probe lines `p('<id>');` of a test source into what the
-// generator writes (gen.FillProbes): the activation and the exit hook of the body.
-func wrapProbes(src string) string {
-	lines := strings.Split(src, "\n")
-	for i, l := range lines {
-		if m := regexp.MustCompile(`^(\s*)p\('([^']*)'\);$`).FindStringSubmatch(l); m != nil {
-			end := gen.BodyEnd(lines, i)
-			lines[i] = m[1] + "final $a = p('" + m[2] + "'); try {"
-			lines[end] = strings.Replace(lines[end], "}", gen.ProbeTail, 1)
-		}
-	}
-	return strings.Join(lines, "\n")
-}
-
-var dartFSrc = wrapProbes("void f() {\n  p('fixture.dart:1:6 f');\n  t(1);\n}\n")
+var dartFSrc = ("void f() {\n  p('fixture.dart:1:6 f');\n  t(1);\n}\n")
 
 func TestDartFixtureModes(t *testing.T) {
 	a := []rt.Run{dartRuns([]int{1}, "throw", false), dartRuns([]int{1, 2}, "return", true)}
@@ -118,7 +103,7 @@ func TestTakeDartAssert(t *testing.T) {
 	put("harness/rt/dart/rt.dart", string(rtSrc))
 	put("grammar/dart/pubspec.yaml", "environment:\n  sdk: ^3.14.0\n")
 	put("templates/dart/rows/AssertStatement.json", `[{"kind":"AssertStatement","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[],"fresh_process":true}]`)
-	put("fixtures/dart/assertstatement/fixture.dart", wrapProbes("import '../../../harness/rt/dart/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n"))
+	put("fixtures/dart/assertstatement/fixture.dart", ("import '../../../harness/rt/dart/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n"))
 	put("fixtures/dart/assertstatement/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
 	files, err := Take(root, DartLang)
 	if err != nil {
@@ -178,7 +163,7 @@ void g(int x) {
 `
 
 func TestDartProjections(t *testing.T) {
-	spans, err := dartFuncSpans([]byte(wrapProbes(dartProbed)))
+	spans, err := dartFuncSpans([]byte((dartProbed)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +172,7 @@ func TestDartProjections(t *testing.T) {
 	}
 	calls := []rt.Call{{Callee: "fixture.dart:1:6 f"}, {File: "fixture.dart", Line: 5, Callee: "fixture.dart:13:6 g"}, {File: "fixture.dart", Line: 10, Callee: "fixture.dart:6:11 f"}}
 	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: "return"}, {Callee: "fixture.dart:13:6 g", Entry: 1, End: "return"}, {Callee: "fixture.dart:6:11 f", Entry: 2, End: "return"}}}
-	proj, err := DartProjections([]byte(wrapProbes(dartProbed)), []rt.Run{run})
+	proj, err := DartProjections([]byte((dartProbed)), []rt.Run{run})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -383,5 +368,42 @@ func TestCtorSiteBoundaries(t *testing.T) {
 		if l, col, err := ctorSite(lines, c.ctor); err != nil || l != c.line || col != c.col {
 			t.Errorf("%s: %d:%d %v; want %d:%d", c.ctor, l, col, err, c.line, c.col)
 		}
+	}
+}
+
+// TestDartSiteAfterExpressionBody: the call at the end of `(() => 1)();` is made from a line
+// the wrapper rewrote (`=> px(p(..), () => 1)`); the truth holds its column in the committed
+// fixture, where it is the `(` of the arguments.
+func TestDartSiteAfterExpressionBody(t *testing.T) {
+	const id = "functionexpressioninvocation"
+	src, err := os.ReadFile("../../fixtures/dart/" + id + "/fixture.dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(src), "px(") || strings.Contains(string(src), "pe(") {
+		t.Fatal("the committed fixture holds the wrapper")
+	}
+	truth, err := os.ReadFile("../../truth/dart/" + id + ".calls.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(string(src), "\n")
+	found := false
+	for _, l := range strings.Split(string(truth), "\n") {
+		if !strings.Contains(l, `"callee":"fixture.dart:7:4 func-lit"`) {
+			continue
+		}
+		var line, col int
+		i := strings.Index(l, `"site":"fixture.dart:`)
+		if _, err := fmt.Sscanf(l[i:], `"site":"fixture.dart:%d:%d"`, &line, &col); err != nil {
+			t.Fatal(err)
+		}
+		if lines[line-1][col-1:col+1] != "()" {
+			t.Errorf("site %d:%d is %q, want the call's \"()\"", line, col, lines[line-1][col-1:])
+		}
+		found = true
+	}
+	if !found {
+		t.Error("no call of the closure in the truth")
 	}
 }

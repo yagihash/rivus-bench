@@ -16,7 +16,7 @@ const dartFile = "fixture.dart"
 
 // probe is the template function {{probe "T.m" "m"}}. It stands alone on the first line
 // of a function body; the generator replaces it (same line, nothing else moves) by
-// p('fixture.dart:<line>:<col> T.m'), where line:col is the first whole-word occurrence of
+// p('fixture.dart:<line>:<col> T.m');, where line:col is the first whole-word occurrence of
 // the search token (the last dot-separated part of the name when none is given) on the
 // line above, which must end with "{".
 func probe(name string, token ...string) string {
@@ -32,8 +32,7 @@ var probeRe = regexp.MustCompile(`^(\s*)@@PROBE (.*)\|(.*)@@$`)
 // eprobe is the template function {{eprobe "name" "token"}} for a function whose body is an
 // expression (`=>`), which has no statement position for a probe. It stands in the
 // expression, as the first element of a record: `=> ({{eprobe "f" "f"}}, x + 1).$2`. The
-// generator replaces the record by px(p('fixture.dart:<line>:<col> name'), () => x + 1),
-// where line:col is the first whole-word occurrence of the token before it on the same line.
+// generator replaces the record by `x + 1` and marks the line (see ExprMark), where line:col is the first whole-word occurrence of the token before it on the same line.
 func eprobe(name string, token ...string) string {
 	t := name[strings.LastIndex(name, ".")+1:]
 	if len(token) > 0 {
@@ -78,13 +77,6 @@ func eprobeRec(l string) []int {
 	}
 	return nil
 }
-
-// ProbeTail is the text FillProbes puts on the closing line of a function body after its
-// "}", and ProbeHead matches the activation it puts on the probe's line; the truth and
-// the tests cut them off to see the fixture's own code.
-const ProbeTail = "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }"
-
-var ProbeHead = regexp.MustCompile(`final \$a = p\('[^']*'\); try \{`)
 
 func isIdent(b byte) bool {
 	return b == '_' || b == '$' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9'
@@ -172,7 +164,12 @@ func FillProbes(src []byte) ([]byte, []string) {
 				bad(i, "the line of an expression probe must be ASCII (columns are counted in bytes)")
 			} else {
 				rec := eprobeRec(l)
-				lines[i] = l[:rec[0]] + fmt.Sprintf("px(p('%s:%d:%d %s'), () => %s)", dartFile, i+1, k+1, name, l[rec[2]:rec[3]]) + l[rec[1]:]
+				expr := l[rec[2]:rec[3]]
+				if lineCmtRe.MatchString(strRe.ReplaceAllString(l, "''")) {
+					bad(i, "a line with an expression probe cannot carry a comment: %q", tl)
+					continue
+				}
+				lines[i] = l[:rec[0]] + expr + l[rec[1]:] + fmt.Sprintf(" // @p %d-%d %s:%d:%d %s", rec[0], rec[0]+len(expr), dartFile, i+1, k+1, name)
 			}
 			continue
 		}
@@ -227,8 +224,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 				bad(i, "the closing brace of %s must start its line", name)
 				continue
 			}
-			lines[i] = fmt.Sprintf("%sfinal $a = p('%s:%d:%d %s'); try {", m[1], dartFile, at+1, k+1, name)
-			lines[end] = strings.Replace(lines[end], "}", ProbeTail, 1)
+			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], dartFile, at+1, k+1, name)
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
@@ -295,6 +291,12 @@ var (
 
 // code returns a line without string literals and the // comment.
 func code(l string) string { return lineCmtRe.ReplaceAllString(strRe.ReplaceAllString(l, "''"), "") }
+
+// ExprMark is the end-of-line comment that marks the expression body of a line: the
+// committed fixture keeps `=> <expr>` as the template wrote it and adds
+// `// @p <from>-<to> <callee id>` after it, the byte offsets of <expr> in the line.
+// harness/wrap turns the marked expression into `px(p('<id>'), () => <expr>)` at take-truth time.
+var ExprMark = regexp.MustCompile(` // @p (\d+)-(\d+) (.*)$`)
 
 // Code is code for the other packages: a line without strings and its // comment.
 func Code(l string) string { return code(l) }
