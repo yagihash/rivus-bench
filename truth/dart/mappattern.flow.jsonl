@@ -1,0 +1,2 @@
+{"fixture":"mappattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:34:5","source":"fixture.dart:32:13"}
+{"fixture":"mappattern","flow":true,"func":"flow_mappat_key","id":"mappat-key","implicit":false,"sink":"fixture.dart:25:5","source":"fixture.dart:22:24"}
