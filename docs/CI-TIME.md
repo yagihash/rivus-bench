@@ -151,3 +151,24 @@ Measured (run 47378249218 of this PR, same 217 fixtures and 530 truth files; ste
 | **job total** (first step to complete) | **1 min 40 s** |
 
 The job went from 2 min 54 s to 1 min 40 s (the removed step took 68 s). The truth take is 61% of the job.
+
+## The Go job after the stage 4 review fixes (run 47391063254 of PR #150)
+
+Measured on the CI run of PR #150, whose head is main at 066365c (it has #133, #134 and #132's step removal) plus this docs change. Size: 221 Go fixtures (dirs in `fixtures/go`; 217 before: 4 more, the rows that got a template), and 538 files in `truth/go` (221 `calls`, 221 `cfg`, 95 `flow`, `_meta.json`; 530 before). Step times from `gh run view --json jobs` (1 s resolution):
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout, `setup-go` | 10 s |
+| `go vet ./...` | 3 s |
+| `go test`, all but the truth take | 6 s |
+| `go test -race` of `harness/rt/go` | 7 s |
+| `check-grammar`, fixtures check, coverage render | 2 s |
+| `take-truth -twice` + diff | 46 s |
+| post steps | 2 s |
+| **job total** (first step to complete) | **1 min 20 s** |
+
+Compared with the run of PR #143 (217 fixtures, 1 min 40 s; the 2 min 54 s of the first measurement had the duplicate "Test the committed truth" step, 68 s, already removed there):
+
+- The job is 20 s shorter, and the truth take 15 s shorter (61 s to 46 s) although the fixtures grew by 4 and the nondeterministic rows are now run several times (`rt.ExploreND`, 8 runs per decision sequence, and the several-ready run check). The rest of the drop is not from the changes: the other steps (`vet`, `test`, `-race`, setup) are also 1 to 3 s shorter each, so most of it is runner and cache variance, not a gain. What this measurement shows is that the new rows and runs did not make the job slower in a way that is visible at 1 s resolution.
+- `rt.S` / `rt.G` are no longer in the committed fixtures (#133): `take-truth` adds them to the copy it builds, so the take does the same work as before and the fixtures check has less to compare.
+- The job is about 13% of the ~10 minute budget. No fix is needed.
