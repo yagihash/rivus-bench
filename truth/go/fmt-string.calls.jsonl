@@ -1,2 +1,3 @@
 {"callee":"fixture.go:11:12 T.String","fixture":"fmt-string","implicit":true,"kind":"tostring","site":"fixture.go:19:7","via":"std","via_entry":"fmt.Sprint"}
 {"callee":"fixture.go:11:12 T.String","fixture":"fmt-string","implicit":true,"kind":"tostring","site":"fixture.go:20:7","via":"std","via_entry":"fmt.Sprintf"}
+{"callee":"fixture.go:11:12 T.String","fixture":"fmt-string","implicit":true,"kind":"tostring","site":"fixture.go:21:7","via":"std","via_entry":"fmt.Sprintf"}

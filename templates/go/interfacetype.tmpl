@@ -1,0 +1,129 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "dynamic"}}
+
+type Shape interface {
+	Area() int
+}
+
+type Square struct{}
+
+type Circle struct{}
+
+func (Square) Area() int {
+	rt.T(10)
+	return 1
+}
+
+func (Circle) Area() int {
+	rt.T(20)
+	return 2
+}
+
+// s.Area() is one call site; it reaches Square.Area or Circle.Area, whichever dynamic
+// type the decision stored in s.
+func fixture() {
+	rt.T(1)
+	var s Shape
+	if rt.D() {
+		s = Square{}
+	} else {
+		s = Circle{}
+	}
+	rt.T(2)
+	n := s.Area()
+	_ = n
+	rt.T(9)
+}
+{{- else if eq .Variant "embedded"}}
+
+type Reader interface {
+	Read() int
+}
+
+type Writer interface {
+	Write() int
+}
+
+// ReadWriter embeds two interfaces: its method set is both of theirs.
+type ReadWriter interface {
+	Reader
+	Writer
+}
+
+type File struct{}
+
+type Pipe struct{}
+
+func (File) Read() int {
+	rt.T(10)
+	return 1
+}
+
+func (File) Write() int {
+	rt.T(11)
+	return 1
+}
+
+func (Pipe) Read() int {
+	rt.T(20)
+	return 2
+}
+
+func (Pipe) Write() int {
+	rt.T(21)
+	return 2
+}
+
+func fixture() {
+	rt.T(1)
+	var rw ReadWriter
+	if rt.D() {
+		rw = File{}
+	} else {
+		rw = Pipe{}
+	}
+	rt.T(2)
+	a := rw.Read()
+	b := rw.Write()
+	_, _ = a, b
+	rt.T(9)
+}
+{{- else if eq .Variant "assert"}}
+
+type Namer interface {
+	Name() string
+}
+
+type Cat struct{}
+
+type Rock struct{}
+
+func (Cat) Name() string {
+	rt.T(10)
+	return "cat"
+}
+
+// A value gets the method call only if its dynamic type implements the interface, which
+// the assertion checks at run time.
+func fixture() {
+	rt.T(1)
+	var v any
+	if rt.D() {
+		v = Cat{}
+	} else {
+		v = Rock{}
+	}
+	n, ok := v.(Namer)
+	if ok {
+		rt.T(2)
+		s := n.Name()
+		_ = s
+	} else {
+		rt.T(3)
+	}
+	rt.T(9)
+}
+{{- end}}

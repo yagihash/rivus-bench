@@ -1,0 +1,4 @@
+{"callee":"fixture.go:10:6 dbl","fixture":"functype--param","implicit":false,"site":"fixture.go:17:9"}
+{"callee":"fixture.go:15:6 apply","fixture":"functype--param","implicit":false,"site":"fixture.go:28:7"}
+{"callee":"fixture.go:15:6 apply","fixture":"functype--param","implicit":false,"site":"fixture.go:34:7"}
+{"callee":"fixture.go:5:6 inc","fixture":"functype--param","implicit":false,"site":"fixture.go:17:9"}

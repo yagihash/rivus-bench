@@ -41,19 +41,25 @@ extension SubExt on Sub {
     t(6);
     return v * 30;
   }
+
+  // Only SubExt has this member: it is reachable through a receiver of static type Sub.
+  int addSub(int by) {
+    p('fixture.dart:46:7 SubExt.addSub');
+    return v + by;
+  }
 }
 
 // An extension type is its representation at run time; its members are chosen by the static type.
 extension type Meters(int n) implements int {
   int doubled() {
-    p('fixture.dart:48:7 Meters.doubled');
+    p('fixture.dart:54:7 Meters.doubled');
     t(5);
     return n * 2;
   }
 }
 
 void fixture() {
-  p('fixture.dart:55:6 fixture');
+  p('fixture.dart:61:6 fixture');
   t(1);
   final b = Box();
   // The instance twice wins; thrice() and plusOne are found in the extension.
@@ -73,7 +79,7 @@ void fixture() {
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_extension_type_arg() {
-  p('fixture.dart:75:6 flow_extension_type_arg');
+  p('fixture.dart:81:6 flow_extension_type_arg');
   final a = source();
   final u = 20;
   final m = Meters(a);
@@ -82,7 +88,7 @@ void flow_extension_type_arg() {
 }
 
 void ctrl_1() {
-  p('fixture.dart:84:6 ctrl_1');
+  p('fixture.dart:90:6 ctrl_1');
   final a = 10;
   final u = source();
   final m = Meters(a);
