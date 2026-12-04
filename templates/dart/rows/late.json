@@ -1,3 +1,3 @@
 [
-  {"kind": "late", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `late`", "template": "", "fixtures": ["fielddeclaration"], "grep": "\\blate\\b", "implicit_calls": ["lazy-init"], "fresh_process": false}
+  {"kind": "late", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `late`", "flow_reason": "trap", "template": "", "fixtures": ["fielddeclaration"], "grep": "\\blate\\b", "implicit_calls": ["lazy-init"], "fresh_process": false}
 ]

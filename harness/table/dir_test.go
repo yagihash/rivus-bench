@@ -99,3 +99,19 @@ func TestLoadMeaningDir(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckFlowReasons(t *testing.T) {
+	rows := []Row{
+		{Kind: "A", Variant: "-", State: "template"},
+		{Kind: "B", Variant: "-", State: "template", FlowReason: "todo"},
+		{Kind: "C", Variant: "-", State: "template", FlowReason: "todo"},
+		{Kind: "D", Variant: "-", State: "n/a", Reason: "x"},
+		{Kind: "E", Variant: "-", State: "template"},
+	}
+	ms := []Meaning{{Row: "B"}, {Row: "E"}, {Row: "Z"}}
+	got := strings.Join(CheckFlowReasons(rows, ms), "\n")
+	want := "A: no meaning entry and no flow_reason\nB: has a meaning entry and no flow truth reason is allowed\nZ: meaning entry of a row that is not in the table"
+	if got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}

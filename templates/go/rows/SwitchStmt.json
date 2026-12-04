@@ -1,4 +1,4 @@
 [
-  {"kind": "SwitchStmt", "variant": "tag", "split": "hand", "source": "grammar", "state": "template", "reason": "a switch differs in having a tag (with init, fallthrough, a multi-value case) or none (the case expressions are evaluated in order until one is true)", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "SwitchStmt", "variant": "tagless", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "SwitchStmt", "variant": "tag", "split": "hand", "source": "grammar", "state": "template", "reason": "a switch differs in having a tag (with init, fallthrough, a multi-value case) or none (the case expressions are evaluated in order until one is true)", "flow_reason": "todo", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchStmt", "variant": "tagless", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "switchstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

@@ -1,3 +1,3 @@
 [
-  {"kind": "call-method", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `call()`", "template": "", "fixtures": ["methodinvocation--implicit-call", "implicitcallreference", "methodinvocation--call-object"], "grep": "[\\w>?]\\s+call\\s*\\([^()]*\\)\\s*(=>|\\{|async)", "implicit_calls": ["call"], "fixture_implicit": {"methodinvocation--call-object": []}, "fresh_process": false}
+  {"kind": "call-method", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `call()`", "flow_reason": "trap", "template": "", "fixtures": ["methodinvocation--implicit-call", "implicitcallreference", "methodinvocation--call-object"], "grep": "[\\w>?]\\s+call\\s*\\([^()]*\\)\\s*(=>|\\{|async)", "implicit_calls": ["call"], "fixture_implicit": {"methodinvocation--call-object": []}, "fresh_process": false}
 ]

@@ -1,3 +1,3 @@
 [
-  {"kind": "factory", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `factory`", "template": "", "fixtures": ["constructordeclaration--factory"], "grep": "\\bfactory\\s+\\w+", "implicit_calls": [], "fresh_process": false}
+  {"kind": "factory", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `factory`", "flow_reason": "trap", "template": "", "fixtures": ["constructordeclaration--factory"], "grep": "\\bfactory\\s+\\w+", "implicit_calls": [], "fresh_process": false}
 ]

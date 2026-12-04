@@ -1,3 +1,3 @@
 [
-  {"kind": "FunctionReference", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a tear-off passed on, kept in a variable, instantiated (generic) and called from the SDK", "template": "tearoff.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+  {"kind": "FunctionReference", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a tear-off passed on, kept in a variable, instantiated (generic) and called from the SDK", "flow_reason": "todo", "template": "tearoff.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
 ]

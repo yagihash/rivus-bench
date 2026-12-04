@@ -2,6 +2,6 @@
   {"kind": "SelectorExpr", "variant": "field", "split": "hand", "source": "grammar", "state": "template", "reason": "a selector differs in what it names: a field (through a pointer too), a method value that fixes its receiver, a method expression, a package member, or a member promoted through embedding", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "SelectorExpr", "variant": "method-value", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "SelectorExpr", "variant": "method-expr", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "SelectorExpr", "variant": "package-qualified", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SelectorExpr", "variant": "package-qualified", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "SelectorExpr", "variant": "promoted", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "selectorexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

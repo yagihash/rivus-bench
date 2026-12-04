@@ -1,3 +1,3 @@
 [
-  {"kind": "assert", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `assert(c)`", "template": "", "fixtures": ["assertstatement"], "grep": "\\bassert\\s*\\(", "implicit_calls": [], "fresh_process": false}
+  {"kind": "assert", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `assert(c)`", "flow_reason": "trap", "template": "", "fixtures": ["assertstatement"], "grep": "\\bassert\\s*\\(", "implicit_calls": [], "fresh_process": false}
 ]

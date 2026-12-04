@@ -1,3 +1,3 @@
 [
-  {"kind": "FunctionExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a closure keeps its variables, a for loop gives each iteration its own loop variable, and the SDK can call it", "template": "closure.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+  {"kind": "FunctionExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a closure keeps its variables, a for loop gives each iteration its own loop variable, and the SDK can call it", "flow_reason": "todo", "template": "closure.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
 ]

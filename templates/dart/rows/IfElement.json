@@ -1,4 +1,4 @@
 [
-  {"kind": "IfElement", "variant": "case", "split": "hand", "source": "grammar", "state": "template", "reason": "a case pattern with a guard", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfElement", "variant": "case", "split": "hand", "source": "grammar", "state": "template", "reason": "a case pattern with a guard", "flow_reason": "todo", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "IfElement", "variant": "if", "split": "hand", "source": "grammar", "state": "template", "reason": "with or without a case pattern", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

@@ -1,3 +1,3 @@
 [
-  {"kind": "labeled-continue-in-switch", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `continue L;`", "template": "", "fixtures": ["switchstatement--continue-label", "switchcase--continue-label"], "grep": "(?s)\\bswitch\\b.*\\bcontinue\\s+\\w+\\s*;", "implicit_calls": [], "fresh_process": false}
+  {"kind": "labeled-continue-in-switch", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `continue L;`", "flow_reason": "trap", "template": "", "fixtures": ["switchstatement--continue-label", "switchcase--continue-label"], "grep": "(?s)\\bswitch\\b.*\\bcontinue\\s+\\w+\\s*;", "implicit_calls": [], "fresh_process": false}
 ]
