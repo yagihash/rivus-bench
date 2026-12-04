@@ -1,0 +1,4 @@
+{"fixture":"selectorexpr--method-value","func":"fixture.go:49:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,5,11,12,9]},{"d":[[true]],"end":"return","marks":[1,6,5,11,13,9]}],"scope":"run"}
+{"fixture":"selectorexpr--method-value","func":"fixture.go:14:13 T.Inc","runs":[{"d":[[true]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"selectorexpr--method-value","func":"fixture.go:49:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11,12,9]},{"d":[[true]],"end":"return","marks":[1,11,13,9]}],"scope":"func"}
+{"fixture":"selectorexpr--method-value","func":"fixture.go:9:12 T.Get","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}

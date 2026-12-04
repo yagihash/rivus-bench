@@ -1,0 +1,3 @@
+[
+  {"kind": "errors-unwrap", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "errors.Unwrap calls the Unwrap method of its argument; no call to Unwrap is written", "template": "errorsunwrap.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]

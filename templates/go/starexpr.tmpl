@@ -1,0 +1,52 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+type Counter struct {
+	n int
+}
+
+// Inc has a pointer receiver (*Counter is a StarExpr in the receiver type): it changes the caller's value.
+func (c *Counter) Inc() {
+	rt.T(5)
+	c.n++
+}
+
+// Get has a value receiver: it works on a copy.
+func (c Counter) Get() int {
+	rt.T(6)
+	return c.n
+}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "read"}}
+	x := 1
+	var p *int
+	if rt.D() {
+		p = &x
+	}
+	// *p on a nil pointer panics: the run ends in the panic.
+	rt.T(10 + *p)
+{{- else if eq .Variant "write"}}
+	x := 1
+	p := &x
+	q := &x
+	if rt.D() {
+		*p = 2
+	}
+	*q += 10
+	rt.T(10 + x)
+{{- else if eq .Variant "method"}}
+	var c Counter
+	if rt.D() {
+		c.Inc()
+	}
+	p := &c
+	p.Inc()
+	// p.Get() is (*p).Get(): it copies the value the pointer points to.
+	n := p.Get()
+	rt.T(10 + n)
+{{- end}}
+	rt.T(9)
+}

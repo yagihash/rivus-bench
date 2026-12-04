@@ -47,12 +47,12 @@ func TestOperators(t *testing.T) {
 	if string(want) != buf.String() {
 		t.Error("operators.txt differs from the lister output; regenerate: go run ./grammar/go -operators > grammar/go/operators.txt")
 	}
-	for _, l := range []string{"BranchStmt goto:label", "BranchStmt fallthrough"} {
+	for _, l := range []string{"BranchStmt goto:label", "BranchStmt fallthrough", "BinaryExpr &^", "BinaryExpr &&", "UnaryExpr <-", "UnaryExpr ~"} {
 		if !strings.Contains(buf.String(), l+"\n") {
 			t.Errorf("missing %s", l)
 		}
 	}
-	for _, l := range []string{"BranchStmt goto\n", "BranchStmt fallthrough:label"} {
+	for _, l := range []string{"BranchStmt goto\n", "BranchStmt fallthrough:label", "UnaryExpr *", "UnaryExpr &&", "BinaryExpr <-", "BinaryExpr ~"} {
 		if strings.Contains(buf.String(), l) {
 			t.Errorf("Go does not allow %q", l)
 		}
