@@ -73,11 +73,9 @@ var dartConstructs = map[string]dartConstruct{
 	"call": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && calleeName(e.Callee) == "call" && argListRe.MatchString(text)
 	},
-	// the implicit super() of a generative constructor: the run reports the site of the
-	// subclass constructor's call, which names another class
-	"super-ctor": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && superCallRe.MatchString(text) && !wordAt(text, calleeName(e.Callee))
-	},
+	// the implicit super() of a generative constructor: the stack has no position for the subclass
+	// constructor, only its name (Ctor); the site is that constructor's name in its declaration, found by ctorSite
+	"super-ctor": func(_ string, e Edge) bool { return e.Ctor != "" },
 	// a constructor called because another constructor of the object redirects to it: the
 	// target of a redirecting factory, `this(...)`. The runtime gives the site of the creation
 	// expression that started it: the constructor's name, the part after the dot of a named one.
@@ -121,8 +119,6 @@ var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
 
 var assignRe = regexp.MustCompile(`^[\w$]+\s*(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)?=[^=]`)
 
-var superCallRe = regexp.MustCompile(`^[\w$]+\s*\(`)
-
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
 var lateRe = regexp.MustCompile(`\blate\b`)
@@ -164,6 +160,10 @@ func explicitCall(src, text, callee string) bool {
 			written = `(?:new|` + regexp.QuoteMeta(cls[:strings.LastIndex(cls, ".")]) + `)`
 		}
 	}
+	// `super(...)` and `this(...)` in an initializer list call an unnamed constructor (named like its class) by keyword
+	if c := name[0]; c >= 'A' && c <= 'Z' {
+		written = `(?:super|this|` + written + `)`
+	}
 	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*(?:<[^>()]*>)?\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
 		return true
@@ -172,6 +172,37 @@ func explicitCall(src, text, callee string) bool {
 		return exprCallRe.MatchString(text)
 	}
 	return name != "call" && argListRe.MatchString(text) && tornOff(src, name)
+}
+
+var classDeclRe = regexp.MustCompile(`^\s*(?:(?:abstract|base|final|sealed|interface|mixin)\s+)*class\s+([\w$]+)`)
+
+// ctorSite finds where the implicit super() of the constructor ctor ("Sub" or "Sub.named") is
+// made (§2.3): the constructor's name in its declaration (the part after the dot of a named
+// one), or the class name when the class has no written constructor. It returns line and column.
+func ctorSite(lines []string, ctor string) (int, int, error) {
+	cls, name, named := strings.Cut(ctor, ".")
+	declRe := regexp.MustCompile(`^\s*(?:const\s+)?` + regexp.QuoteMeta(cls) + `\s*\(`)
+	if named {
+		declRe = regexp.MustCompile(`^\s*(?:const\s+)?` + regexp.QuoteMeta(cls) + `\s*\.\s*(` + regexp.QuoteMeta(name) + `)\s*\(`)
+	}
+	for i, l := range lines {
+		code := gen.Code(l)
+		m := classDeclRe.FindStringSubmatchIndex(code)
+		if m == nil || code[m[2]:m[3]] != cls {
+			continue
+		}
+		// the class body ends at the first line that starts with `}` (the generated fixtures are formatted so)
+		for j := i + 1; j < len(lines) && !strings.HasPrefix(lines[j], "}"); j++ {
+			if d := declRe.FindStringSubmatchIndex(gen.Code(lines[j])); d != nil {
+				if named {
+					return j + 1, d[2] + 1, nil
+				}
+				return j + 1, strings.Index(lines[j], cls) + 1, nil
+			}
+		}
+		return i + 1, m[2] + 1, nil
+	}
+	return 0, 0, fmt.Errorf("no class %s in the fixture", cls)
 }
 
 // ResolveDart classifies the observed edges (§2.3, checked both ways). An edge is
@@ -190,6 +221,12 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	for _, e := range edges {
 		at := fmt.Sprintf("%s (site fixture.dart:%d:%d)", e.Callee, e.Line, e.Col)
 		var stmtCol int
+		if e.Ctor != "" {
+			var err error
+			if e.Line, e.Col, err = ctorSite(lines, e.Ctor); err != nil {
+				return nil, fmt.Errorf("%s: %w", at, err)
+			}
+		}
 		if e.Stmt != 0 {
 			if e.Line < 1 {
 				return nil, fmt.Errorf("%s: the read of a local late variable has no position in the stack (§2.3)", at)
@@ -215,11 +252,14 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		text := lines[e.Line-1][e.Col-1:]
 		e.Setter = declaredSet(lines, e.Callee)
 		r := Resolved{Edge: e, StmtCol: stmtCol}
-		if e.Via != "" || e.Stmt != 0 || !explicitCall(string(src), text, e.Callee) {
+		if e.Ctor != "" { // stmt is the same position as the site: the cause of the call is the constructor (§2.3)
+			r.Stmt, r.StmtCol = e.Line, e.Col
+		}
+		if e.Via != "" || e.Stmt != 0 || e.Ctor != "" || !explicitCall(string(src), text, e.Callee) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if dartConstructs[k](text, e) {
+				if dartConstructs[k](text, e) && (e.Ctor == "") == (k != "super-ctor") {
 					ks = append(ks, k)
 				}
 			}

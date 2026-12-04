@@ -3,4 +3,4 @@
 {"callee":"fixture.dart:40:7 Sub.other","fixture":"thisexpression","implicit":false,"site":"fixture.dart:37:17"}
 {"callee":"fixture.dart:40:7 Sub.other","fixture":"thisexpression","implicit":false,"site":"fixture.dart:61:5"}
 {"callee":"fixture.dart:46:7 Sub.self","fixture":"thisexpression","implicit":false,"site":"fixture.dart:60:15"}
-{"callee":"fixture.dart:6:3 Base","fixture":"thisexpression","implicit":true,"kind":"super-ctor","site":"fixture.dart:56:13"}
+{"callee":"fixture.dart:6:3 Base","fixture":"thisexpression","implicit":true,"kind":"super-ctor","site":"fixture.dart:27:3","stmt":"fixture.dart:27:3"}

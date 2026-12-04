@@ -1,0 +1,2 @@
+{"fixture":"superexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:92:13"}
+{"fixture":"superexpression","flow":true,"func":"flow_super_method_arg","id":"super-method-arg","implicit":false,"sink":"fixture.dart:72:3","source":"fixture.dart:68:13"}

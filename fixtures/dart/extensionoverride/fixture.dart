@@ -58,3 +58,27 @@ void fixture() {
   final q = asBox.thrice();
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_extension_override_getter() {
+  final $a = p('fixture.dart:64:6 flow_extension_override_getter'); try {
+  final a = source();
+  final u = 20;
+  final b = Box();
+  b.v = a;
+  final r = BoxExt(b).plusOne;
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void ctrl_1() {
+  final $a = p('fixture.dart:74:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final b = Box();
+  b.v = a;
+  final r = BoxExt(b).plusOne;
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_override_getter': flow_extension_override_getter, 'ctrl_1': ctrl_1};

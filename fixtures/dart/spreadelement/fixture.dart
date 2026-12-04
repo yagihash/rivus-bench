@@ -69,4 +69,4 @@ void ctrl_1() {
   sink(l[0] + l[1]);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, void Function()> flowVariants = {'flow_spread_all': flow_spread_all, 'flow_spread_aware': flow_spread_aware, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_spread_all': flow_spread_all, 'flow_spread_aware': flow_spread_aware, 'ctrl_1': ctrl_1};

@@ -1,0 +1,5 @@
+{"fixture":"superformalparameter","func":"fixture.dart:23:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,3,4,9]}],"scope":"run"}
+{"fixture":"superformalparameter","func":"fixture.dart:16:3 Derived","runs":[{"d":[[]],"end":"return","marks":[4]}],"scope":"func"}
+{"fixture":"superformalparameter","func":"fixture.dart:23:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"superformalparameter","func":"fixture.dart:30:5 m2","runs":[{"d":[[]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"superformalparameter","func":"fixture.dart:7:3 Base","runs":[{"d":[[]],"end":"return","marks":[3]}],"scope":"func"}

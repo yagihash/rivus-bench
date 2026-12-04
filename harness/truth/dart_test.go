@@ -260,6 +260,24 @@ func TestResolveDartRedirectCtor(t *testing.T) {
 	}
 }
 
+// The implicit super() is at the subclass constructor's name in its declaration (the part after the dot of a named
+// one), or at the class name when the class has no written constructor (§2.3).
+func TestResolveDartSuperCtorSite(t *testing.T) {
+	const src = "class A extends Base {\n  A();\n  A.n(this.x);\n}\nclass B extends Base {}\nfinal class C extends Base {\n  int v = 1;\n}\n"
+	for _, c := range []struct {
+		ctor      string
+		line, col int
+	}{{"A", 2, 3}, {"A.n", 3, 5}, {"B", 5, 7}, {"C", 6, 13}} {
+		res, err := ResolveDart([]byte(src), []string{"super-ctor"}, []Edge{{Callee: "fixture.dart:1:1 Base", Ctor: c.ctor}})
+		if err != nil || len(res) != 1 || res[0].Kind != "super-ctor" || res[0].Line != c.line || res[0].Col != c.col || res[0].Stmt != c.line || res[0].StmtCol != c.col {
+			t.Errorf("%s: %+v %v", c.ctor, res, err)
+		}
+	}
+	if _, err := ResolveDart([]byte(src), []string{"super-ctor"}, []Edge{{Callee: "fixture.dart:1:1 Base", Ctor: "Z"}}); err == nil {
+		t.Error("a class that is not in the fixture was accepted")
+	}
+}
+
 // The constructs of generators: what starts a generator body is told by the source at the site and by the std entry.
 func TestDartGeneratorConstructs(t *testing.T) {
 	src := []byte("x\nfor (var x in gen(1)) {\nawait for (var y in g()) {\nyield* inner(n);\nvar l = await s.toList();\n")
@@ -316,5 +334,21 @@ func TestTornOffUnnamedConstructor(t *testing.T) {
 		if !explicitCall(src, "(1);", "fixture.dart:9:3 "+c) {
 			t.Errorf("%s: the call of the tear-off is implicit", c)
 		}
+	}
+}
+
+// `super(...)` and `this(...)` in an initializer list are explicit calls of an unnamed constructor.
+func TestExplicitCallSuperThisKeyword(t *testing.T) {
+	for _, text := range []string{"super(1)", "this(1)", "super.named(1)"} {
+		callee := "fixture.dart:1:1 Base"
+		if strings.HasPrefix(text, "super.") {
+			callee = "fixture.dart:1:1 Base.named"
+		}
+		if !explicitCall("", text, callee) {
+			t.Errorf("%q is not an explicit call of %s", text, callee)
+		}
+	}
+	if explicitCall("", "super(1)", "fixture.dart:1:1 helper") {
+		t.Error("super(1) is an explicit call of a function")
 	}
 }

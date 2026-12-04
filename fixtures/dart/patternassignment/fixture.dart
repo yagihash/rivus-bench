@@ -35,4 +35,4 @@ void ctrl_1() {
   sink(a);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, void Function()> flowVariants = {'flow_patassign_swap': flow_patassign_swap, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_patassign_swap': flow_patassign_swap, 'ctrl_1': ctrl_1};

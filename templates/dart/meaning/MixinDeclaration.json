@@ -1,0 +1,10 @@
+[
+  {
+    "row": "MixinDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["mixin Pass{V} {", "  int pass(int x) {", "    @@PROBE Pass{V}.pass|pass@@", "    return x;", "  }", "}", "class Host{V} with Pass{V} {}"],
+    "body": ["final a = {A};", "final u = {U};", "final h = Host{V}();", "final r = h.pass(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "mixin-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

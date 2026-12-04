@@ -1,0 +1,26 @@
+[
+  {
+    "row": "BlockFunctionBody#async", "slots": ["A", "U", "SINK"], "control": "U", "async": true,
+    "decls": ["Future<int> give{V}(int v) async {", "  @@PROBE give{V}|give{V}@@", "  return v;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = await give{V}(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "async-return", "from": "A", "to": "SINK", "via": "future", "implicit": false}
+    ]
+  },
+  {
+    "row": "BlockFunctionBody#async-star", "slots": ["A", "U", "SINK"], "control": "U", "async": true,
+    "decls": ["Stream<int> give{V}(int v) async* {", "  @@PROBE give{V}|give{V}@@", "  yield v;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "var r = 0;", "await for (final x in give{V}(a)) {", "  r = x;", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "async-star-yield", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "BlockFunctionBody#sync-star", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["Iterable<int> give{V}(int v) sync* {", "  @@PROBE give{V}|give{V}@@", "  yield v;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "var r = 0;", "for (final x in give{V}(a)) {", "  r = x;", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "sync-star-yield", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

@@ -22,6 +22,7 @@ type Call struct {
 	Callee   string // "<file>:<line>:<col> Name", as given to P
 	Via      string // "std" when the immediate caller is not the fixture, else ""
 	ViaEntry string // the std function the fixture called, normalized; "" without Via
+	Ctor     string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
 	Stmt     int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 

@@ -1,0 +1,2 @@
+{"fixture":"mixinonclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:91:3","source":"fixture.dart:88:13"}
+{"fixture":"mixinonclause","flow":true,"func":"flow_mixin_on_super_arg","id":"mixin-on-super-arg","implicit":false,"sink":"fixture.dart:82:3","source":"fixture.dart:78:13"}

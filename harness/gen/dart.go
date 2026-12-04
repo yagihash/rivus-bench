@@ -390,7 +390,7 @@ func buildDart(src []byte, variants []string) (map[string][]byte, []string) {
 	full := string(src)
 	for _, v := range variants {
 		// each variant is checked alone: the d() limit of §2.1 counts one run, and a run reaches one variant
-		name := v[len("void "):strings.Index(v, "(")]
+		name := variantName(v)
 		for _, p := range CheckDart([]byte(v)) {
 			problems = append(problems, name+": "+p)
 		}
@@ -406,10 +406,10 @@ func buildDart(src []byte, variants []string) (map[string][]byte, []string) {
 		// the driver reaches the variants through this map (§4: the table is checked by running)
 		var names []string
 		for _, v := range variants {
-			n := v[len("void "):strings.Index(v, "(")]
+			n := variantName(v)
 			names = append(names, "'"+n+"': "+n)
 		}
-		full += "\nfinal Map<String, void Function()> flowVariants = {" + strings.Join(names, ", ") + "};\n"
+		full += "\nfinal Map<String, dynamic Function()> flowVariants = {" + strings.Join(names, ", ") + "};\n"
 		driver = bytes.Replace(driver, []byte("runDriver(args, fixture)"), []byte("runDriver(args, fixture, flows: flowVariants)"), 1)
 	}
 	probed, perrs := FillProbes([]byte(full))

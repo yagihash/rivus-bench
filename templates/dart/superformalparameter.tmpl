@@ -1,0 +1,36 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// A super formal parameter passes its argument to the super constructor. The initializer
+// list has no super(...) entry, so the super constructor is called implicitly, after the list.
+class Base {
+  final int a;
+  Base(this.a) {
+    {{probe "Base"}}
+    t(3);
+  }
+}
+
+class Derived extends Base {
+  final int b;
+
+  Derived(super.a)
+      : b = m2() {
+    {{probe "Derived"}}
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var o = Derived(1);
+  t(9);
+}
+{{template "m" "2"}}

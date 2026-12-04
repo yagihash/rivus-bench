@@ -168,6 +168,12 @@ int p(String callee) {
         }
       }
     }
+  } else if (all.length > 2 && all[1].name.startsWith('new ') && all[2].inFixture && all[2].line == 0 && all[2].name.startsWith('new ')) {
+    // A constructor called by another constructor that has no position of its own: the implicit `super()` (a written
+    // constructor without `super(...)`, or the default constructor). The stack only names the subclass constructor, so
+    // the harness restores its position from the source (§2.3 `super-ctor`).
+    c['file'] = _fixtureFile;
+    c['ctor'] = normalize(all[2].name);
   } else if (fr.length > 2 && fr[2].inFixture) {
     c['file'] = _fixtureFile;
     c['line'] = fr[2].line;
@@ -297,7 +303,7 @@ Future<List<Map<String, Object>>> explore(FutureOr<void> Function() f) async {
 
 /// The driver: explores, or runs one sequence given as `--seq 1,0,1`.
 Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
-    {String fixtureFile = 'fixture.dart', Map<String, void Function()>? flows}) async {
+    {String fixtureFile = 'fixture.dart', Map<String, FutureOr<void> Function()>? flows}) async {
   _fixtureFile = fixtureFile;
   try {
     final fi = args.indexOf('--flows');
@@ -328,7 +334,7 @@ List<int> parseSources(String s) => s.split(',').map(int.parse).toList();
 /// The value-flow check (§4): every variant is explored once per source value; the
 /// result is, per variant and source value, the sink traces of its runs (one list of
 /// the values the sink received per run). Whether they differ is decided by the harness.
-Future<Map<String, Object>> runFlows(Map<String, void Function()> variants, List<int> sources) async {
+Future<Map<String, Object>> runFlows(Map<String, FutureOr<void> Function()> variants, List<int> sources) async {
   final out = <String, Object>{};
   for (final name in variants.keys.toList()..sort()) {
     final per = <Object>[];

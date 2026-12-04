@@ -86,3 +86,41 @@ void fixture() {
   c.bump(1);
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+mixin Passflow_mixin_method_arg {
+  int pass(int x) {
+    final $a = p('fixture.dart:93:7 Passflow_mixin_method_arg.pass'); try {
+    return x;
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
+class Hostflow_mixin_method_arg with Passflow_mixin_method_arg {}
+
+void flow_mixin_method_arg() {
+  final $a = p('fixture.dart:100:6 flow_mixin_method_arg'); try {
+  final a = source();
+  final u = 20;
+  final h = Hostflow_mixin_method_arg();
+  final r = h.pass(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+mixin Passctrl_1 {
+  int pass(int x) {
+    final $a = p('fixture.dart:110:7 Passctrl_1.pass'); try {
+    return x;
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
+class Hostctrl_1 with Passctrl_1 {}
+
+void ctrl_1() {
+  final $a = p('fixture.dart:117:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final h = Hostctrl_1();
+  final r = h.pass(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg': flow_mixin_method_arg, 'ctrl_1': ctrl_1};
