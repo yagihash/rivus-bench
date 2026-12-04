@@ -111,20 +111,20 @@ The truth take is 76% of the job. The truth files went from 288 (run 47241806912
 
 The `dart` job's "Check the Dart truth" step now runs `take-truth -lang dart -twice=false`: one take compared with the committed truth by `git diff --exit-code truth/dart`, instead of two takes (DESIGN.md §6). Before this the step used the default `-twice`, so it took twice (the 2 min 17 s above). Measured (run 47309537721 of this PR, step times from `gh run view --json jobs`): the step took **52 s** (was 2 min 17 s) and the `dart` job **1 min 47 s** in total (was 3 min 0 s).
 
-## The Go job at the final fixture count (run 47359186947 of PR #138, on main)
+## The Go job at the final fixture count (run 47361730830 of PR #141)
 
-The Go table is complete (no `todo` rows) and the Go value flow is in, so the fixture count is final for stage 4. Size: 217 Go fixtures (dirs in `fixtures/go`: 204 grammar rows and 13 trap rows), and 529 files in `truth/go` (217 `calls`, 217 `cfg`, 95 `flow`, `_meta.json`). The run is the last CI run on main that finished before this measurement and had all the Go flow tables (PR #138 of the stack; #139 and #140 only add tables, so the count is slightly lower than the final one: this PR's local `generate` finds the same 217 fixtures and 95 flow files). Step times from `gh run view --json jobs` (1 s resolution; the build cache was warm).
+The Go table is complete (no `todo` rows) and the Go value flow is in, so the fixture count is final for stage 4. Size: 217 Go fixtures (dirs in `fixtures/go`: 204 grammar rows and 13 trap rows), and 530 files in `truth/go` (217 `calls`, 217 `cfg`, 95 `flow`, `_meta.json`). The run is the CI run of this PR, whose head is main (9e089dd, with all five stacked value-flow PRs merged) plus this docs change, so it has the final count. (An earlier run of main at the merge of #138 had only 68 flow files and 503 truth files, and was not used.) Step times from `gh run view --json jobs` (1 s resolution; the build cache was warm).
 
 | Step | Measured |
 |---|---|
-| job setup, `cicd-sensor`, checkout | 11 s |
-| `setup-go` | 2 s |
+| job setup, `cicd-sensor`, checkout | 12 s |
+| `setup-go` | 3 s |
 | `go vet ./...` | 10 s |
-| `go test`, all but the truth take | 8 s |
-| `go test`, committed-truth take (`-run TestTakeTwiceMatchesCommitted`) | 56 s |
-| `check-grammar`, fixtures check (`generate` + diff), coverage render | 2 s |
-| `take-truth -twice` + diff (compile, run, run again) | 55 s |
+| `go test`, all but the truth take | 10 s |
+| `go test`, committed-truth take (`-run TestTakeTwiceMatchesCommitted`) | 68 s |
+| `check-grammar`, fixtures check (`generate` + diff), coverage render | 3 s |
+| `take-truth -twice` + diff (compile, run, run again) | 65 s |
 | post steps | 3 s |
-| **job total** (setup to complete) | **2 min 29 s** |
+| **job total** (first step to complete) | **2 min 54 s** |
 
-The two truth takes are 74% of the job, and they do the same work (the test compares a fresh take with the committed truth, `take-truth -twice` takes twice and checks `git diff`). The job is about 25% of the 10-minute budget, above the 43 s measured at 40 fixtures and below the ~3.4 min projected for ~330 fixtures (the final count is 217, not 330, because many kinds are `n/a` or are one row). The budget holds; no fix is needed. If the margin ever matters, a follow-up could drop the "Test the committed truth" step (the `-twice` take already compares with the committed files), which would save about 55 s; that is a workflow change and is not made here.
+The two truth takes are 76% of the job, and they do the same work (the test compares a fresh take with the committed truth, `take-truth -twice` takes twice and checks `git diff`). The job is about 29% of the 10-minute budget. It is above the 43 s measured at 40 fixtures and below the ~3.4 min projected for ~330 fixtures (the final count is 217, not 330, because many kinds are `n/a` or are one row). The budget holds; no fix is needed. If the margin ever matters, a follow-up could drop the "Test the committed truth" step (the `-twice` take already compares with the committed files), which would save about 68 s; that is a workflow change and is not made here.
