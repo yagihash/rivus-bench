@@ -1,5 +1,5 @@
 {"fixture":"primaryconstructordeclaration","func":"fixture.dart:20:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2,4,3,9]}],"scope":"run"}
-{"fixture":"primaryconstructordeclaration","func":"fixture.dart:13:7 P.sum","runs":[{"d":[[false],[true]],"marks":[3]}],"scope":"func"}
-{"fixture":"primaryconstructordeclaration","func":"fixture.dart:20:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
-{"fixture":"primaryconstructordeclaration","func":"fixture.dart:31:5 m2","runs":[{"d":[[false],[true]],"marks":[2]}],"scope":"func"}
-{"fixture":"primaryconstructordeclaration","func":"fixture.dart:8:3 P","runs":[{"d":[[false],[true]],"marks":[4]}],"scope":"func"}
+{"fixture":"primaryconstructordeclaration","func":"fixture.dart:13:7 P.sum","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"primaryconstructordeclaration","func":"fixture.dart:20:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"primaryconstructordeclaration","func":"fixture.dart:31:5 m2","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"primaryconstructordeclaration","func":"fixture.dart:8:3 P","runs":[{"d":[[false],[true]],"end":"return","marks":[4]}],"scope":"func"}
