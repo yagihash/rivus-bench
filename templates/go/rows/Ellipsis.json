@@ -1,3 +1,4 @@
 [
-  {"kind": "Ellipsis", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "Ellipsis", "variant": "param", "split": "hand", "source": "grammar", "state": "template", "reason": "the three dots stand for a variadic parameter, or for the length of an array taken from its literal", "template": "ellipsis.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "Ellipsis", "variant": "array-length", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "ellipsis.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

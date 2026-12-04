@@ -1,0 +1,2 @@
+{"callee":"fixture.go:25:11 Sq.Area","fixture":"callexpr--interface-method","implicit":false,"site":"fixture.go:65:7"}
+{"callee":"fixture.go:32:15 Circle.Area","fixture":"callexpr--interface-method","implicit":false,"site":"fixture.go:65:7"}

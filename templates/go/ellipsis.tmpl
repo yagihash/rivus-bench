@@ -1,0 +1,44 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+{{- if eq .Variant "param"}}
+
+// A variadic parameter is declared with an Ellipsis: inside, xs is a slice.
+func count(xs ...int) int {
+	rt.T(5)
+	if xs == nil {
+		return -1
+	}
+	return len(xs)
+}
+
+func fixture() {
+	rt.T(1)
+	n := count()
+	rt.T(100 + n)
+	m := count(1, 2)
+	rt.T(100 + m)
+	if rt.D() {
+		var none []int
+		k := count(none...)
+		rt.T(100 + k)
+	}
+	rt.T(9)
+}
+{{- else if eq .Variant "array-length"}}
+
+func fixture() {
+	rt.T(1)
+	// [...]int takes its length from the literal: the Ellipsis stands for a count.
+	a := [...]int{1, 2, 3}
+	b := [...]string{2: "x"}
+	if rt.D() {
+		a[0] = 9
+	}
+	rt.T(10 + len(a))
+	rt.T(10 + len(b))
+	rt.T(10 + a[0])
+	rt.T(9)
+}
+{{- end}}

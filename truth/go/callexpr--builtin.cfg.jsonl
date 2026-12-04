@@ -1,0 +1,2 @@
+{"fixture":"callexpr--builtin","func":"fixture.go:58:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11,11,11,9]},{"d":[[true]],"end":"return","marks":[1,13,11,11,9]}],"scope":"run"}
+{"fixture":"callexpr--builtin","func":"fixture.go:58:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11,11,11,9]},{"d":[[true]],"end":"return","marks":[1,13,11,11,9]}],"scope":"func"}
