@@ -25,7 +25,7 @@ Assume the variable steps grow linearly with the fixture count (x13.75 from 24) 
 | `take-truth -twice` | ~1.6 min |
 | lister, check-grammar, generate | ~0.3 min |
 
-`go test ./...` is the number to watch: the measured 44 s is mostly a cold compile of the harness and its tests (fixed cost), so the true projection is lower, but it cannot be separated from one measurement. Re-measure when the fixture count has roughly doubled; if `go test` dominates, run the fixture packages with `-gcflags=all=-l` as §6 assumes or split them from the harness tests. The §6 estimate (~2.5 min) is therefore not contradicted, and the 10-minute budget holds in the projection of the other steps with a wide margin.
+`go test ./...` is the number to watch: the measured 44 s is mostly a cold compile of the harness and its tests (fixed cost), so the true projection is lower, but it cannot be separated from one measurement. Re-measure when the fixture count has roughly doubled; if `go test` dominates, split the fixture packages from the harness tests (CI already runs with `-gcflags=all=-l`, as §6 assumes). The §6 estimate (~2.5 min) is therefore not contradicted, and the 10-minute budget holds in the projection of the other steps with a wide margin.
 
 The committed truth (taken on macOS) was identical to what CI made: no diff on linux/amd64.
 
@@ -57,3 +57,23 @@ Only the steps that scale with the fixture count are multiplied (x8.25 from 40, 
 | **job total** | 43 s | **~3.4 min** |
 
 This is a little above the §6 estimate (~2.5 min) and well inside the 10-minute budget. The two truth takes do the same work (compile, run twice): if time matters, the second one could be dropped, since the test already compares with the committed truth.
+
+## The Dart job (run 47241806912 of PR #60)
+
+The `dart` job now also checks the committed Dart truth (`take-truth -lang dart`, which takes twice by default, then `git diff --exit-code truth/dart`) in its own step. Size: 288 files in `truth/dart`. GitHub Actions was degraded during this run (the API returned no step list), so the step times are taken from the first log line of each step in `gh run view --log`. The job's own run time was about 1 min 46 s; the job's reported wall time was 6 min 23 s, because the log ends at 01:17:21 and the job completed at 01:21:57; that last 4.5 minutes is not in any step and is put down to the degraded service, so it is not a measure of the job.
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout | 11 s |
+| `setup-dart` | 10 s |
+| cache restore + `dart pub get` | 2 s |
+| lister (`dart run bin/list_kinds.dart`) + diff | 8 s |
+| `setup-go` | 3 s |
+| `go test ./harness/rt/dart` | 7 s |
+| `check-grammar` | 1 s |
+| `generate` + diff | <1 s |
+| `take-truth -lang dart` + diff (compile, run twice) | 60 s |
+| post steps | 3 s |
+| **job run time** | **~1 min 46 s** |
+
+The truth take is the largest step (57% of the job). It is far inside the 10-minute budget; no projection is made for the Dart fixture count because the number of fixtures at the end state is not fixed yet. Re-measure when the Dart fixture count has roughly doubled.
