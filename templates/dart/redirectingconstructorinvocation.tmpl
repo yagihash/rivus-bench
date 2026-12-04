@@ -25,8 +25,19 @@ class Rc {
     {{probe "Rc.named" "named"}}
     t(4);
   }
+}
 
-  Rc.again(int v)
+// The unnamed target has a body, so that the call of this(...) is observed.
+class Rd {
+  final int a;
+
+  Rd(int x)
+      : a = x {
+    {{probe "Rd"}}
+    t(6);
+  }
+
+  Rd.again(int v)
       : this(
           m5() + v);
 }
@@ -36,7 +47,7 @@ void fixture() {
   t(1);
   var o = Rc(1);
   if (d()) {
-    o = Rc.again(2);
+    var r = Rd.again(2);
   }
   t(9);
 }

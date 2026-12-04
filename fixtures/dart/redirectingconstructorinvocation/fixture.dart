@@ -18,36 +18,47 @@ class Rc {
     final $a = p('fixture.dart:15:6 Rc.named'); try {
     t(4);
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
-  Rc.again(int v)
+// The unnamed target has a body, so that the call of this(...) is observed.
+class Rd {
+  final int a;
+
+  Rd(int x)
+      : a = x {
+    final $a = p('fixture.dart:27:3 Rd'); try {
+    t(6);
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+  Rd.again(int v)
       : this(
           m5() + v);
 }
 
 void fixture() {
-  final $a = p('fixture.dart:27:6 fixture'); try {
+  final $a = p('fixture.dart:38:6 fixture'); try {
   t(1);
   var o = Rc(1);
   if (d()) {
-    o = Rc.again(2);
+    var r = Rd.again(2);
   }
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m2() {
-  final $a = p('fixture.dart:37:5 m2'); try {
+  final $a = p('fixture.dart:48:5 m2'); try {
   t(2);
   return 2;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m3() {
-  final $a = p('fixture.dart:43:5 m3'); try {
+  final $a = p('fixture.dart:54:5 m3'); try {
   t(3);
   return 3;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m5() {
-  final $a = p('fixture.dart:49:5 m5'); try {
+  final $a = p('fixture.dart:60:5 m5'); try {
   t(5);
   return 5;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
@@ -55,7 +66,7 @@ int m5() {
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_redirect_arg_field() {
-  final $a = p('fixture.dart:57:6 flow_redirect_arg_field'); try {
+  final $a = p('fixture.dart:68:6 flow_redirect_arg_field'); try {
   final a = source();
   final u = 20;
   final r = Rc(a).b;
@@ -63,7 +74,7 @@ void flow_redirect_arg_field() {
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  final $a = p('fixture.dart:65:6 ctrl_1'); try {
+  final $a = p('fixture.dart:76:6 ctrl_1'); try {
   final a = 10;
   final u = source();
   final r = Rc(a).b;
