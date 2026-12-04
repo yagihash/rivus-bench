@@ -1,0 +1,2 @@
+{"fixture":"patternvariabledeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:32:3","source":"fixture.dart:31:13"}
+{"fixture":"patternvariabledeclaration","flow":true,"func":"flow_patdecl_second","id":"patdecl-second","implicit":false,"sink":"fixture.dart:23:3","source":"fixture.dart:20:13"}
