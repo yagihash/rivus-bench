@@ -1,0 +1,65 @@
+package main
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+
+// The unary operator rows. The operator is {{.Op}} (the lexeme of the row's variant).
+{{- if eq .Variant "tilde"}}
+
+// Number is satisfied by every type whose underlying type is int, not by int only.
+type Number interface {
+	~int
+}
+
+type MyInt int
+
+func double[T Number](x T) T {
+	rt.T(5)
+	return x + x
+}
+{{- end}}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "plus" "minus" "caret"}}
+	a := 6
+	if rt.D() {
+		a = 7
+	}
+	r := {{.Op}}a
+	rt.T(100 + r)
+{{- else if eq .Variant "bang"}}
+	a := rt.D()
+	if {{.Op}}a {
+		rt.T(2)
+	} else {
+		rt.T(3)
+	}
+{{- else if eq .Variant "amp"}}
+	// The pointer aliases x: a write through it changes x.
+	x := 1
+	p := {{.Op}}x
+	if rt.D() {
+		*p = 2
+	}
+	rt.T(10 + x)
+{{- else if eq .Variant "lt-minus"}}
+	ch := make(chan int, 1)
+	if rt.D() {
+		ch <- 5
+	} else {
+		ch <- 6
+	}
+	v := {{.Op}}ch
+	rt.T(10 + v)
+{{- else if eq .Variant "tilde"}}
+	// {{.Op}}int in the constraint lets the call take a MyInt.
+	a := 3
+	if rt.D() {
+		a = 4
+	}
+	m := MyInt(a)
+	r := double(m)
+	rt.T(100 + int(r))
+{{- end}}
+	rt.T(9)
+}

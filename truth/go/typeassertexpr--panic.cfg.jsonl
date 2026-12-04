@@ -1,0 +1,2 @@
+{"fixture":"typeassertexpr--panic","func":"fixture.go:18:6 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1]},{"d":[[false]],"end":"return","marks":[1,2,9]}],"scope":"run"}
+{"fixture":"typeassertexpr--panic","func":"fixture.go:18:6 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1]},{"d":[[false]],"end":"return","marks":[1,2,9]}],"scope":"func"}

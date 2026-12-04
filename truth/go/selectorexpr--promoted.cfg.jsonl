@@ -1,0 +1,5 @@
+{"fixture":"selectorexpr--promoted","func":"fixture.go:49:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,7,11,9,12,7,11,11,9]},{"d":[[true]],"end":"return","marks":[1,8,7,11,9,12,7,11,12,9]}],"scope":"run"}
+{"fixture":"selectorexpr--promoted","func":"fixture.go:23:15 Base.Name","runs":[{"d":[[false],[true]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"selectorexpr--promoted","func":"fixture.go:28:16 Base.Bump","runs":[{"d":[[true]],"end":"return","marks":[8]}],"scope":"func"}
+{"fixture":"selectorexpr--promoted","func":"fixture.go:44:15 Over.Name","runs":[{"d":[[false],[true]],"end":"return","marks":[9]}],"scope":"func"}
+{"fixture":"selectorexpr--promoted","func":"fixture.go:49:6 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,11,12,11,11,9]},{"d":[[true]],"end":"return","marks":[1,11,12,11,12,9]}],"scope":"func"}
