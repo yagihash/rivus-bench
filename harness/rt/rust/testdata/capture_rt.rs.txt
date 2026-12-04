@@ -1,0 +1,10 @@
+use std::backtrace::Backtrace;
+#[inline(never)]
+pub fn p(name: &str) {
+    let text = Backtrace::force_capture().to_string();
+    let dir = std::env::var("OUT").unwrap();
+    std::fs::write(format!("{dir}/{name}.txt"), text).unwrap();
+}
+pub fn run(f: &dyn Fn()) {
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+}

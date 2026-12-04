@@ -1,0 +1,15 @@
+[package]
+name = "rivus-bench-rt"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# std only: no dependencies (DESIGN.md §2.2). Debug profile on purpose: the call
+# probe reads real frames, so no inlining and debug info on.
+[lib]
+path = "src/lib.rs"
+
+[profile.dev]
+opt-level = 0
+debug = true
+panic = "unwind"
