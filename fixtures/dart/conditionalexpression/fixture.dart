@@ -1,23 +1,23 @@
 import '../../../harness/rt/dart/rt.dart';
 
 int pick(int n) {
-  final $a = p('fixture.dart:3:5 pick'); try {
+  p('fixture.dart:3:5 pick');
   t(n);
   return n;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int early() {
-  final $a = p('fixture.dart:9:5 early'); try {
+  p('fixture.dart:9:5 early');
   if (d()) {
     t(3);
     return 1;
   }
   t(4);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:19:6 fixture'); try {
+  p('fixture.dart:19:6 fixture');
   t(1);
   final a = d()
       ? pick(2)
@@ -25,4 +25,4 @@ void fixture() {
   final b = d() ? (d() ? 10 : 20) : 30;
   t(a + b);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

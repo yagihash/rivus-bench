@@ -3,27 +3,27 @@ import '../../../harness/rt/dart/rt.dart';
 // Only orders the language fixes: one isolate, and each future is awaited in turn.
 
 Iterable<int> gen(int n) sync* {
-  final $a = p('fixture.dart:5:15 gen'); try {
+  p('fixture.dart:5:15 gen');
   yield n;
   t(2);
   if (d()) {
     yield n + 1;
     t(3);
   }
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Stream<int> agen(int n) async* {
-  final $a = p('fixture.dart:15:13 agen'); try {
+  p('fixture.dart:15:13 agen');
   yield n;
   t(4);
   if (d()) {
     yield n + 1;
     t(5);
   }
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Future<void> fixture() async {
-  final $a = p('fixture.dart:25:14 fixture'); try {
+  p('fixture.dart:25:14 fixture');
   t(1);
   for (var x in gen(1)) {
     t(6);
@@ -32,16 +32,16 @@ Future<void> fixture() async {
     t(7);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_yield_value() {
-  final $a = p('fixture.dart:39:6 flow_yield_value'); try {
+  p('fixture.dart:39:6 flow_yield_value');
   Iterable<int> gen(int v) sync* {
-    final $a = p('fixture.dart:41:17 gen'); try {
+    p('fixture.dart:41:17 gen');
     yield v;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
   final a = source();
   final u = 20;
   var r = 0;
@@ -49,14 +49,14 @@ void flow_yield_value() {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:54:6 ctrl_1'); try {
+  p('fixture.dart:54:6 ctrl_1');
   Iterable<int> gen(int v) sync* {
-    final $a = p('fixture.dart:56:17 gen'); try {
+    p('fixture.dart:56:17 gen');
     yield v;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
   final a = 10;
   final u = source();
   var r = 0;
@@ -64,6 +64,6 @@ void ctrl_1() {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_yield_value': flow_yield_value, 'ctrl_1': ctrl_1};

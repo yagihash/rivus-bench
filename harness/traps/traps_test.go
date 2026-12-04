@@ -14,7 +14,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
@@ -26,7 +25,7 @@ var (
 	lineComment = regexp.MustCompile(`(?m)//.*$`)
 )
 
-// code returns the fixture's own code: no comments, no probe wrapper.
+// code returns the fixture's own code: no comments (the committed fixtures have no wrapper).
 func code(t *testing.T, path string) string {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -34,12 +33,6 @@ func code(t *testing.T, path string) string {
 	}
 	s := importLine.ReplaceAllString(string(b), "")
 	s = lineComment.ReplaceAllString(s, "")
-	s = gen.ProbeHead.ReplaceAllString(s, "")
-	s = strings.ReplaceAll(s, gen.ProbeTail, "}")
-	// a changed wrapper must not make the trap checks pass on every fixture
-	if strings.Contains(s, "pe($a,") {
-		t.Fatalf("%s: probe wrapper left after stripping (did harness/gen change it?)", path)
-	}
 	return s
 }
 

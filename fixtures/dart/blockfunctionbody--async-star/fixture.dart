@@ -4,7 +4,7 @@ import '../../../harness/rt/dart/rt.dart';
 
 // The body does not run at the call, but when the stream is listened to; each yield waits for the listener.
 Stream<int> gen(int n) async* {
-  final $a = p('fixture.dart:6:13 gen'); try {
+  p('fixture.dart:6:13 gen');
   t(2);
   yield n;
   if (d()) {
@@ -12,26 +12,26 @@ Stream<int> gen(int n) async* {
     yield n + 1;
   }
   t(4);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Future<void> fixture() async {
-  final $a = p('fixture.dart:17:14 fixture'); try {
+  p('fixture.dart:17:14 fixture');
   t(1);
   var s = gen(1);
   t(5);
   var l = await s.toList();
   t(10 + l.length);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 Stream<int> giveflow_async_star_yield(int v) async* {
-  final $a = p('fixture.dart:28:13 giveflow_async_star_yield'); try {
+  p('fixture.dart:28:13 giveflow_async_star_yield');
   yield v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Future<void> flow_async_star_yield() async {
-  final $a = p('fixture.dart:33:14 flow_async_star_yield'); try {
+  p('fixture.dart:33:14 flow_async_star_yield');
   final a = source();
   final u = 20;
   var r = 0;
@@ -39,15 +39,15 @@ Future<void> flow_async_star_yield() async {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Stream<int> givectrl_1(int v) async* {
-  final $a = p('fixture.dart:44:13 givectrl_1'); try {
+  p('fixture.dart:44:13 givectrl_1');
   yield v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Future<void> ctrl_1() async {
-  final $a = p('fixture.dart:49:14 ctrl_1'); try {
+  p('fixture.dart:49:14 ctrl_1');
   final a = 10;
   final u = source();
   var r = 0;
@@ -55,6 +55,6 @@ Future<void> ctrl_1() async {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield': flow_async_star_yield, 'ctrl_1': ctrl_1};

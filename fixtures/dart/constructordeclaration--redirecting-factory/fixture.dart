@@ -10,42 +10,42 @@ class Dot {
   factory Dot.big(int n) = Dot.named;
 
   Dot._(this.n) {
-    final $a = p('fixture.dart:12:7 Dot._'); try {
+    p('fixture.dart:12:7 Dot._');
     t(2);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   Dot.named(this.n) {
-    final $a = p('fixture.dart:17:7 Dot.named'); try {
+    p('fixture.dart:17:7 Dot.named');
     t(3);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:23:6 fixture'); try {
+  p('fixture.dart:23:6 fixture');
   t(1);
   var a = Dot(1);
   if (d()) {
     a = Dot.big(2);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_redirect_arg_field() {
-  final $a = p('fixture.dart:35:6 flow_redirect_arg_field'); try {
+  p('fixture.dart:35:6 flow_redirect_arg_field');
   final a = source();
   final u = 20;
   final r = Dot(a).n;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:43:6 ctrl_1'); try {
+  p('fixture.dart:43:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = Dot(a).n;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_redirect_arg_field': flow_redirect_arg_field, 'ctrl_1': ctrl_1};

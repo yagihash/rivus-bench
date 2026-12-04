@@ -9,70 +9,70 @@ class Box {
   Box();
 
   int get v {
-    final $a = p('fixture.dart:11:11 Box.v'); try {
+    p('fixture.dart:11:11 Box.v');
     t(2);
     return _v;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   set v(int x) {
-    final $a = p('fixture.dart:17:7 Box.v'); try {
+    p('fixture.dart:17:7 Box.v');
     t(3);
     _v = x;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
-  int get w => px(p('fixture.dart:23:11 Box.w'), () => _v + 1);
+  int get w => _v + 1; // @p 15-21 fixture.dart:23:11 Box.w
 
   static int get sg {
-    final $a = p('fixture.dart:25:18 Box.sg'); try {
+    p('fixture.dart:25:18 Box.sg');
     t(4);
     return 7;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   int m(int a) {
-    final $a = p('fixture.dart:31:7 Box.m'); try {
+    p('fixture.dart:31:7 Box.m');
     t(5);
     return a;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   Box operator +(int by) {
-    final $a = p('fixture.dart:37:16 Box.+'); try {
+    p('fixture.dart:37:16 Box.+');
     t(6);
     return Box().._v = _v + by;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   int operator [](int i) {
-    final $a = p('fixture.dart:43:16 Box.[]'); try {
+    p('fixture.dart:43:16 Box.[]');
     t(7);
     return _v + i;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   void operator []=(int i, int x) {
-    final $a = p('fixture.dart:49:17 Box.[]='); try {
+    p('fixture.dart:49:17 Box.[]=');
     t(8);
     _v = x;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   int call(int x) {
-    final $a = p('fixture.dart:55:7 Box.call'); try {
+    p('fixture.dart:55:7 Box.call');
     t(10);
     return x + _v;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 Box mk() {
-  final $a = p('fixture.dart:62:5 mk'); try {
+  p('fixture.dart:62:5 mk');
   t(11);
   return Box();
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int arg() {
-  final $a = p('fixture.dart:68:5 arg'); try {
+  p('fixture.dart:68:5 arg');
   t(12);
   return 1;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:74:6 fixture'); try {
+  p('fixture.dart:74:6 fixture');
   t(1);
   // An object called like a function runs its call().
   final b = mk();
@@ -82,4 +82,4 @@ void fixture() {
     final q = b(a);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

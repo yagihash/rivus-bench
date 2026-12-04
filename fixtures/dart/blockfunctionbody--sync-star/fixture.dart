@@ -4,7 +4,7 @@ import '../../../harness/rt/dart/rt.dart';
 
 // The body does not run at the call, but when the iterable is iterated; each yield suspends it.
 Iterable<int> gen(int n) sync* {
-  final $a = p('fixture.dart:6:15 gen'); try {
+  p('fixture.dart:6:15 gen');
   t(2);
   yield n;
   if (d()) {
@@ -12,10 +12,10 @@ Iterable<int> gen(int n) sync* {
     yield n + 1;
   }
   t(4);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:17:6 fixture'); try {
+  p('fixture.dart:17:6 fixture');
   t(1);
   var it = gen(1);
   t(5);
@@ -23,17 +23,17 @@ void fixture() {
     t(6);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 Iterable<int> giveflow_sync_star_yield(int v) sync* {
-  final $a = p('fixture.dart:30:15 giveflow_sync_star_yield'); try {
+  p('fixture.dart:30:15 giveflow_sync_star_yield');
   yield v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void flow_sync_star_yield() {
-  final $a = p('fixture.dart:35:6 flow_sync_star_yield'); try {
+  p('fixture.dart:35:6 flow_sync_star_yield');
   final a = source();
   final u = 20;
   var r = 0;
@@ -41,15 +41,15 @@ void flow_sync_star_yield() {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 Iterable<int> givectrl_1(int v) sync* {
-  final $a = p('fixture.dart:46:15 givectrl_1'); try {
+  p('fixture.dart:46:15 givectrl_1');
   yield v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:51:6 ctrl_1'); try {
+  p('fixture.dart:51:6 ctrl_1');
   final a = 10;
   final u = source();
   var r = 0;
@@ -57,6 +57,6 @@ void ctrl_1() {
     r = x;
   }
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_sync_star_yield': flow_sync_star_yield, 'ctrl_1': ctrl_1};

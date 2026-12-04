@@ -6,26 +6,26 @@ class Tag {
 
   @override
   String toString() {
-    final $a = p('fixture.dart:8:10 Tag.toString'); try {
+    p('fixture.dart:8:10 Tag.toString');
     t(2);
     return 'tag$n';
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 int m3() {
-  final $a = p('fixture.dart:15:5 m3'); try {
+  p('fixture.dart:15:5 m3');
   t(3);
   return 3;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m4() {
-  final $a = p('fixture.dart:21:5 m4'); try {
+  p('fixture.dart:21:5 m4');
   t(4);
   return 4;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:27:6 fixture'); try {
+  p('fixture.dart:27:6 fixture');
   t(1);
   // The text between the interpolations makes no call; the expressions run in written order.
   final s = 'one ${m3()} two ${m4()} three';
@@ -34,4 +34,4 @@ void fixture() {
     final u = 'again ${m4()}';
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

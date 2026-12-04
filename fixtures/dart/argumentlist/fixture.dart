@@ -2,25 +2,25 @@ import '../../../harness/rt/dart/rt.dart';
 
 // The arguments are evaluated in the order written, also when the names are in another order.
 int n(int v) {
-  final $a = p('fixture.dart:4:5 n'); try {
+  p('fixture.dart:4:5 n');
   t(v);
   return v;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int box({int w = 1, int h = 2}) {
-  final $a = p('fixture.dart:10:5 box'); try {
+  p('fixture.dart:10:5 box');
   t(5);
   return w * h;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int pair(int a, int b) {
-  final $a = p('fixture.dart:16:5 pair'); try {
+  p('fixture.dart:16:5 pair');
   t(6);
   return a - b;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:22:6 fixture'); try {
+  p('fixture.dart:22:6 fixture');
   t(1);
   var r = pair(
     n(2),
@@ -30,4 +30,4 @@ void fixture() {
     r = pair(4, 5);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

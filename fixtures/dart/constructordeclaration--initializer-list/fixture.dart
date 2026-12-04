@@ -14,38 +14,38 @@ class Acc {
         b = d()
             ? m4()
             : m5() {
-    final $a = p('fixture.dart:11:3 Acc'); try {
+    p('fixture.dart:11:3 Acc');
     t(6);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:22:6 fixture'); try {
+  p('fixture.dart:22:6 fixture');
   t(1);
   var o = Acc(1);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m2() {
-  final $a = p('fixture.dart:29:5 m2'); try {
+  p('fixture.dart:29:5 m2');
   t(2);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m3() {
-  final $a = p('fixture.dart:35:5 m3'); try {
+  p('fixture.dart:35:5 m3');
   t(3);
   return 3;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m4() {
-  final $a = p('fixture.dart:41:5 m4'); try {
+  p('fixture.dart:41:5 m4');
   t(4);
   return 4;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m5() {
-  final $a = p('fixture.dart:47:5 m5'); try {
+  p('fixture.dart:47:5 m5');
   t(5);
   return 5;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

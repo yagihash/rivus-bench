@@ -4,19 +4,19 @@ import '../../../harness/rt/dart/rt.dart';
 typedef int Op(int x);
 
 int inc(int x) {
-  final $a = p('fixture.dart:6:5 inc'); try {
+  p('fixture.dart:6:5 inc');
   t(2);
   return x + 1;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 String name(String s) {
-  final $a = p('fixture.dart:12:8 name'); try {
+  p('fixture.dart:12:8 name');
   t(3);
   return s;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void fixture() {
-  final $a = p('fixture.dart:18:6 fixture'); try {
+  p('fixture.dart:18:6 fixture');
   t(1);
   Object o = name;
   if (d()) {
@@ -29,4 +29,4 @@ void fixture() {
     t(4);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

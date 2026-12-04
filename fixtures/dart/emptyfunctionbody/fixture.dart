@@ -1,10 +1,10 @@
 import '../../../harness/rt/dart/rt.dart';
 
 int m2() {
-  final $a = p('fixture.dart:3:5 m2'); try {
+  p('fixture.dart:3:5 m2');
   t(2);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // `A();` has the empty body `;`: the field initializer is all that runs.
 class A {
@@ -14,11 +14,11 @@ class A {
 }
 
 void fixture() {
-  final $a = p('fixture.dart:16:6 fixture'); try {
+  p('fixture.dart:16:6 fixture');
   t(1);
   final a = A();
   if (d()) {
     t(3 + a.a);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

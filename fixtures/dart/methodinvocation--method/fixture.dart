@@ -4,21 +4,21 @@ class Counter {
   int n = 0;
 
   int bump(int by) {
-    final $a = p('fixture.dart:6:7 Counter.bump'); try {
+    p('fixture.dart:6:7 Counter.bump');
     n += by;
     t(2);
     return n;
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   void reset() {
-    final $a = p('fixture.dart:13:8 Counter.reset'); try {
+    p('fixture.dart:13:8 Counter.reset');
     n = 0;
     t(3);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:20:6 fixture'); try {
+  p('fixture.dart:20:6 fixture');
   t(1);
   var c = Counter();
   c.bump(1);
@@ -27,4 +27,4 @@ void fixture() {
   }
   var r = c.bump(2);
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}

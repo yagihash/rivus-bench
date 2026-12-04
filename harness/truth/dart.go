@@ -15,6 +15,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // The Dart truth is taken like the Go one (§2.3, §2.4) with the Dart SDK only. The
@@ -347,6 +348,7 @@ var DartLang = Lang{
 	Name:    "dart",
 	File:    "fixture.dart",
 	Modes:   []string{modeAsserts, modeNoAsserts},
+	Wrap:    wrap.Dart,
 	Build:   dartBuild,
 	Run:     dartRun,
 	Resolve: ResolveDart,
@@ -379,9 +381,34 @@ func dartFlows(dill string, sources []int) (FlowObs, error) {
 	return o.Flows, nil
 }
 
-func dartBuild(root, id, tmp string, _ []byte) (string, error) {
+// dartBuild compiles the wrapped copy of the fixture. The copy stands in a temporary tree
+// with the layout of the repository, so that the driver's relative import of the runtime
+// holds: the committed main.dart, the wrapped fixture.dart and a link to harness/.
+func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	dir := filepath.Join(tmp, id+".src")
+	fx := filepath.Join(dir, "fixtures", "dart", id)
+	if err := os.MkdirAll(fx, 0o755); err != nil {
+		return "", err
+	}
+	main, err := os.ReadFile(filepath.Join(root, "fixtures", "dart", id, "main.dart"))
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(filepath.Join(fx, "main.dart"), main, 0o644); err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(filepath.Join(fx, "fixture.dart"), wrapped, 0o644); err != nil {
+		return "", err
+	}
+	abs, err := filepath.Abs(filepath.Join(root, "harness"))
+	if err != nil {
+		return "", err
+	}
+	if err := os.Symlink(abs, filepath.Join(dir, "harness")); err != nil {
+		return "", err
+	}
 	dill := filepath.Join(tmp, id+".dill")
-	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(root, "fixtures", "dart", id, "main.dart"))
+	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(fx, "main.dart"))
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {
@@ -448,10 +475,10 @@ func dartRun(dill, mode string, fresh bool) ([]rt.Run, error) {
 	})
 }
 
-var dartProbeRe = regexp.MustCompile(`^\s*final \$a = p\('([^']*)'\); try \{`)
+var dartProbeRe = regexp.MustCompile(`^\s*p\('([^']*)'\);`)
 
 // dartFuncSpans lists the functions of a Dart fixture: a block whose first line is the
-// probe `final $a = p('<id>'); try {` is a function body (declaration, closure, §2.3). Strings and comments
+// probe `p('<id>');` is a function body (declaration, closure, §2.3). Strings and comments
 // are stripped as the generator does (gen.Code), and the braces are matched from the
 // probe's line: the block is the innermost one open there.
 func dartFuncSpans(src []byte) ([]funcSpan, error) {

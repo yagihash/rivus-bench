@@ -15,9 +15,9 @@ class Rc {
   Rc.named(int x, int y)
       : a = m3(),
         b = x + y {
-    final $a = p('fixture.dart:15:6 Rc.named'); try {
+    p('fixture.dart:15:6 Rc.named');
     t(4);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 }
 
 // The unnamed target has a body, so that the call of this(...) is observed.
@@ -26,9 +26,9 @@ class Rd {
 
   Rd(int x)
       : a = x {
-    final $a = p('fixture.dart:27:3 Rd'); try {
+    p('fixture.dart:27:3 Rd');
     t(6);
-  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+  }
 
   Rd.again(int v)
       : this(
@@ -36,49 +36,49 @@ class Rd {
 }
 
 void fixture() {
-  final $a = p('fixture.dart:38:6 fixture'); try {
+  p('fixture.dart:38:6 fixture');
   t(1);
   var o = Rc(1);
   if (d()) {
     var r = Rd.again(2);
   }
   t(9);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m2() {
-  final $a = p('fixture.dart:48:5 m2'); try {
+  p('fixture.dart:48:5 m2');
   t(2);
   return 2;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m3() {
-  final $a = p('fixture.dart:54:5 m3'); try {
+  p('fixture.dart:54:5 m3');
   t(3);
   return 3;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 int m5() {
-  final $a = p('fixture.dart:60:5 m5'); try {
+  p('fixture.dart:60:5 m5');
   t(5);
   return 5;
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_redirect_arg_field() {
-  final $a = p('fixture.dart:68:6 flow_redirect_arg_field'); try {
+  p('fixture.dart:68:6 flow_redirect_arg_field');
   final a = source();
   final u = 20;
   final r = Rc(a).b;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 void ctrl_1() {
-  final $a = p('fixture.dart:76:6 ctrl_1'); try {
+  p('fixture.dart:76:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = Rc(a).b;
   sink(r);
-} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+}
 
 final Map<String, dynamic Function()> flowVariants = {'flow_redirect_arg_field': flow_redirect_arg_field, 'ctrl_1': ctrl_1};
