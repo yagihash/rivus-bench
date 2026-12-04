@@ -2,7 +2,7 @@
 //
 //	harness check-grammar -lang go [-root .]
 //	harness generate -lang go|dart [-root .]
-//	harness coverage [-o dir] [-root .]
+//	harness coverage [-o dir | -site dir] [-root .]
 //	harness take-truth -lang go|dart [-root .] [-twice=true]
 package main
 
@@ -33,12 +33,20 @@ func run(args []string, stdout, stderr *os.File) int {
 	root := fs.String("root", ".", "repository root")
 	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
+	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
+	if args[0] == "coverage" && *site != "" {
+		if err := coverage.WriteSite(*root, *site); err != nil {
+			fmt.Fprintln(stderr, "coverage:", err)
+			return 1
+		}
+		return 0
+	}
 	if args[0] == "coverage" {
 		if *out == "" {
-			fmt.Fprintln(stderr, "coverage: -o is required")
+			fmt.Fprintln(stderr, "coverage: -o or -site is required")
 			return 2
 		}
 		if err := coverage.WriteDir(*root, *out); err != nil {
