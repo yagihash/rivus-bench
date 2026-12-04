@@ -1,8 +1,7 @@
 [
-  {"kind": "AssignmentExpression", "variant": "assign", "split": "hand", "source": "grammar", "state": "template", "reason": "the target and the form of the assignment", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "AssignmentExpression", "variant": "compound", "split": "hand", "source": "grammar", "state": "template", "reason": "x += y on an object calls its operator + and assigns the result", "template": "member.tmpl", "implicit_calls": ["operator"], "fresh_process": false},
   {"kind": "AssignmentExpression", "variant": "index", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "AssignmentExpression", "variant": "null-assign", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "AssignmentExpression", "variant": "null-assign", "split": "hand", "source": "grammar", "state": "template", "reason": "o.n ??= x on a setter-backed property: the getter always runs, the setter only when it was null", "template": "operators.tmpl", "implicit_calls": ["getter", "setter"], "fresh_process": false},
   {"kind": "AssignmentExpression", "variant": "property", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "AssignmentExpression", "variant": "setter", "split": "hand", "source": "grammar", "state": "template", "reason": "= and a compound assignment on a setter-backed property", "template": "member.tmpl", "implicit_calls": ["setter", "getter"], "fresh_process": false},
   {"kind": "AssignmentExpression", "variant": "percent-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},

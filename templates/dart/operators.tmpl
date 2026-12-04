@@ -4,6 +4,21 @@ import '../../../harness/rt/dart/rt.dart';
 // lexeme of the row's variant); the template only tells the operator classes apart.
 class Box {
   int f = 0;
+{{- if eq .Variant "null-assign"}}
+  int? _n;
+
+  int? get n {
+    {{probe "Box.n" "n"}}
+    t(5);
+    return _n;
+  }
+
+  set n(int? x) {
+    {{probe "Box.n" "n"}}
+    t(6);
+    _n = x;
+  }
+{{- end}}
 }
 
 void fixture() {
@@ -62,7 +77,15 @@ void fixture() {
   final m = n{{.Op}};
   t(2);
 {{- end}}
-{{- else if eq .Variant "question-question-eq" "null-assign"}}
+{{- else if eq .Variant "null-assign"}}
+  // o.n ??= x: the getter always runs; the setter (and the right operand) only when it gave null.
+  final o = Box();
+  if (d()) {
+    o.n = 5;
+  }
+  o.n ??= (d() ? 6 : 7);
+  t(2);
+{{- else if eq .Variant "question-question-eq"}}
   // The right operand is not evaluated when the left one is not null.
   int? a = d() ? 5 : null;
   a ??= (d() ? 6 : 7);
@@ -84,10 +107,6 @@ void fixture() {
   t(2);
   b.f += 1;
   t(3);
-{{- else if eq .Variant "assign"}}
-  var x = 1;
-  x = d() ? 6 : 3;
-  t(2);
 {{- else if eq .Variant "compound"}}
   var x = d() ? 6 : 3;
   x += 2;

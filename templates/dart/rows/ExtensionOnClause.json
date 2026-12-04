@@ -1,3 +1,3 @@
 [
-  {"kind": "ExtensionOnClause", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a type relation of a declaration header; it is not executed itself", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ExtensionOnClause", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the on type decides which extension member a call reaches: two extensions with one member name on different types, called through receivers of each static type", "template": "extension.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]
