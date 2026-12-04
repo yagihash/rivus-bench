@@ -144,6 +144,9 @@ type Lang struct {
 	// Spans, if not nil, adds the whole-run and per-function lines to the cfg (§2.4).
 	Spans func(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error)
 	Meta  func(root string) ([]byte, error)
+	// Select, if not nil, finds the select statement of a fixture: the id of the function
+	// holding it and its position (file:line:col of the keyword), for the choices of a row with a ready set.
+	Select func(src []byte) (fid, site string, err error)
 	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
 	Flows func(artifact string, sources []int) (FlowObs, error)
 }
@@ -250,6 +253,13 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 		Marks []int    `json:"marks"`
 	}
 	joined := Joined(runs[0])
+	choiceFn, choices, err := Choices(l, src, row)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", id, err)
+	}
+	if err := CheckReady(id, choices, runs[0]); err != nil {
+		return nil, nil, err
+	}
 	for _, fid := range sortedIDs(proj) {
 		var pr []projRun
 		for _, m := range proj[fid] {
@@ -262,6 +272,9 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 		if joined[fid] {
 			line["activations"] = "joined"
 		}
+		if fid == choiceFn && choices != nil {
+			line["choices"] = choices
+		}
 		b, err := Canon(line)
 		if err != nil {
 			return nil, nil, err
@@ -271,21 +284,50 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 	return cfg, calls, nil
 }
 
-// CheckReady is the run check of a nondeterministic row with a ready set (not part of the
-// truth): every case a run took (rt.Chose) is one the row says is ready, and the runs took one.
-func CheckReady(id string, row table.Row, runs []rt.Run) error {
+// Choice is the ready set of one select statement, from the table: the cases select may take.
+type Choice struct {
+	Site     string `json:"site"` // file:line:col of the select keyword
+	Possible []int  `json:"possible"`
+}
+
+// Choices is the choices of the function holding the select statement of a fixture whose row
+// has a ready set (nil for any other row), with the id of that function.
+func Choices(l Lang, src string, row table.Row) (fid string, cs []Choice, err error) {
 	if len(row.Ready) == 0 {
+		return "", nil, nil
+	}
+	if l.Select == nil {
+		return "", nil, fmt.Errorf("the row has a ready set, which %s has no select statement for", l.Name)
+	}
+	fid, site, err := l.Select([]byte(src))
+	if err != nil {
+		return "", nil, err
+	}
+	p := append([]int{}, row.Ready...)
+	sort.Ints(p)
+	return fid, []Choice{{Site: site, Possible: p}}, nil
+}
+
+// CheckReady is the run check of a row with choices (not part of the truth): every case a
+// run took (rt.Chose) is in the choices, and the runs took one. It checks against the
+// choices that the truth carries.
+func CheckReady(id string, cs []Choice, runs []rt.Run) error {
+	if len(cs) == 0 {
 		return nil
 	}
 	ok := map[int]bool{}
-	for _, n := range row.Ready {
-		ok[n] = true
+	var possible []int
+	for _, c := range cs {
+		for _, n := range c.Possible {
+			ok[n] = true
+		}
+		possible = append(possible, c.Possible...)
 	}
 	took := 0
 	for _, r := range runs {
 		for _, n := range r.Chose {
 			if !ok[n] {
-				return fmt.Errorf("%s: a run took case %d, which is not in the ready set %v of the row", id, n, row.Ready)
+				return fmt.Errorf("%s: a run took case %d, which is not in the ready set %v of the row", id, n, possible)
 			}
 			took++
 		}
@@ -455,9 +497,6 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 					return
 				}
 				runs = append(runs, rs)
-			}
-			if errs[i] = CheckReady(id, row, runs[0]); errs[i] != nil {
-				return
 			}
 			if outs[i].cfg, outs[i].calls, errs[i] = Fixture(l, id, string(src), row, runs); errs[i] == nil {
 				if m, ok := meaning[id]; ok {

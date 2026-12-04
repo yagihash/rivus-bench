@@ -187,3 +187,37 @@ func sortedIDs(m map[string][]rt.CFGRun) []string {
 	sort.Strings(ids)
 	return ids
 }
+
+// goSelect finds the one select statement of a fixture: the function holding it and the
+// position of its keyword, as file:line:col of the committed source.
+func goSelect(src []byte) (string, string, error) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "fixture.go", src, 0)
+	if err != nil {
+		return "", "", err
+	}
+	var sels []token.Position
+	ast.Inspect(f, func(n ast.Node) bool {
+		if s, ok := n.(*ast.SelectStmt); ok {
+			sels = append(sels, fset.Position(s.Select))
+		}
+		return true
+	})
+	if len(sels) != 1 {
+		return "", "", fmt.Errorf("a row with a ready set needs exactly one select statement, found %d", len(sels))
+	}
+	spans, err := funcSpans(src)
+	if err != nil {
+		return "", "", err
+	}
+	best := -1
+	for i, sp := range spans {
+		if sels[0].Line > sp.start && sels[0].Line < sp.end && (best < 0 || sp.end-sp.start < spans[best].end-spans[best].start) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return "", "", fmt.Errorf("the select statement on line %d is in no probed function", sels[0].Line)
+	}
+	return spans[best].id, fmt.Sprintf("fixture.go:%d:%d", sels[0].Line, sels[0].Column), nil
+}
