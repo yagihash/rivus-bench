@@ -1,6 +1,12 @@
 package main
 
-import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{if eq .Variant "goexit"}}import (
+	"runtime"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+{{- else}}import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- end}}
 
 {{- if eq .Variant "basic"}}
 
@@ -136,5 +142,41 @@ func fixture() {
 
 func tryRecover() any {
 	return recover()
+}
+{{- else if eq .Variant "goexit"}}
+
+// runtime.Goexit runs the deferred calls of the callee and of the callers up to the start
+// of the goroutine, then ends it. recover returns nil during it, so the panic path is not
+// taken.
+func fixture() {
+	rt.T(1)
+	defer func() {
+		rt.T(7)
+		if recover() != nil {
+			rt.T(8)
+		}
+	}()
+	callee()
+	rt.T(2)
+}
+
+func callee() {
+	rt.T(3)
+	defer note(1)
+	defer func() {
+		rt.T(5)
+		if recover() != nil {
+			rt.T(6)
+		}
+	}()
+	if rt.D() {
+		rt.T(4)
+		runtime.Goexit()
+	}
+	rt.T(9)
+}
+
+func note(n int) {
+	rt.T(10 + n)
 }
 {{- end}}

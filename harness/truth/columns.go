@@ -46,14 +46,22 @@ var constructs = map[string]func(ast.Node) bool{
 	"range-func":   func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
 	"go":           func(n ast.Node) bool { _, ok := n.(*ast.GoStmt); return ok },    // the go statement that starts the goroutine
 	// the runtime runs deferred calls where the function exits: a return statement, the
-	// closing brace of a function declaration, or the panic call that starts unwinding
+	// closing brace of a function declaration, or the panic or runtime.Goexit call that
+	// starts unwinding
 	"defer": func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.ReturnStmt, *closeBrace:
 			return true
 		case *ast.CallExpr:
-			id, ok := x.Fun.(*ast.Ident)
-			return ok && id.Name == "panic"
+			if id, ok := x.Fun.(*ast.Ident); ok {
+				return id.Name == "panic"
+			}
+			sel, ok := x.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return false
+			}
+			pkg, ok := sel.X.(*ast.Ident)
+			return ok && pkg.Name == "runtime" && sel.Sel.Name == "Goexit"
 		}
 		return false
 	},

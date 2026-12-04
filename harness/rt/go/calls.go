@@ -49,11 +49,12 @@ func SetFixtureFile(name string) { fixtureFile = name }
 // P is the call probe: the generated fixture calls it as the first statement
 // of every function it defines, with the callee id "<file>:<line>:<col> Name".
 //
-// The fixture writes "defer rt.P(id)()": P runs at once, and the function it returns
-// runs when the callee exits, so the activation gets its own end (§2.4): panic if the
-// callee is unwinding because of a panic, goexit if runtime.Goexit runs the hook, else
-// return. A panic is recovered there and raised again with the same value; the probe's defer is the first one of the callee,
-// so it runs after the callee's own deferred calls, which may recover the panic.
+// The fixture writes "defer rt.P(id)()": P runs at once, and the function it returns runs
+// when the callee exits, so the activation gets its own end (§2.4): panic if the callee is
+// unwinding because of a panic, goexit if runtime.Goexit runs the hook, else return. A
+// panic is recovered there and raised again with the same value; the probe's defer is the
+// first one of the callee, so it runs after the callee's own deferred calls, which may
+// recover the panic.
 //
 // P walks the stack, skipping P and the callee's frame.
 //   - The immediate caller is in the fixture file: the site is that frame's line.
@@ -109,6 +110,10 @@ func P(callee string) func() {
 // frame that called the hook is runtime.Goexit (recover() gives nil there, as on a normal
 // return, so the stack is the only way to tell). A hook run by the function's own return,
 // even inside a deferred call of a goroutine that is exiting, has another caller.
+//
+// This relies on a runtime detail: runtime.Goexit calls the deferred functions directly, so
+// the hook's caller is runtime.Goexit itself. It is load-bearing, and TestGoexit
+// (calls_test.go) is the guard: run it on every toolchain bump.
 func goexiting() bool {
 	var pcs [3]uintptr
 	n := runtime.Callers(3, pcs[:]) // skip runtime.Callers, goexiting and the hook: the caller of the hook
@@ -208,7 +213,7 @@ func closeBodies(i int, end string) {
 		case onStack(b.fn) > 0:
 			acts[b.act].End = end
 		default:
-			fail(fmt.Errorf("rt: %s: the range body returned and then a panic left the iterator with no mark in between; the end of the body cannot be told (put a rt.T after each yield call)", acts[b.act].Callee))
+			fail(fmt.Errorf("rt: %s: the range body returned and then a panic or Goexit left the iterator with no mark in between; the end of the body cannot be told (put a rt.T after each yield call)", acts[b.act].Callee))
 			acts[b.act].End = EndReturn
 		}
 	}
