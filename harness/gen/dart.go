@@ -31,8 +31,10 @@ var probeRe = regexp.MustCompile(`^(\s*)@@PROBE (.*)\|(.*)@@$`)
 
 // eprobe is the template function {{eprobe "name" "token"}} for a function whose body is an
 // expression (`=>`), which has no statement position for a probe. It stands in the
-// expression, as the first element of a record: `=> ({{eprobe "f" "f"}}, x + 1).$2`. The
-// generator replaces the record by `x + 1` and marks the line (see ExprMark), where line:col is the first whole-word occurrence of the token before it on the same line.
+// expression, as the first element of a record: `=> ({{eprobe "f" "f"}}, x + 1).$2`.
+// The generator replaces the record by `x + 1` and marks the line (see ExprMark). The
+// probe's position line:col is that of the first whole-word occurrence of the token
+// before it on the same line. A line holds at most one expression probe.
 func eprobe(name string, token ...string) string {
 	t := name[strings.LastIndex(name, ".")+1:]
 	if len(token) > 0 {
@@ -149,6 +151,10 @@ func FillProbes(src []byte) ([]byte, []string) {
 					exprSwitch = exprSwitch[:len(exprSwitch)-1]
 				}
 			}
+		}
+		if m == nil && strings.Count(l, "@@EPROBE") > 1 {
+			bad(i, "more than one expression probe on a line (one ` // @p` marker per line): %q", tl)
+			continue
 		}
 		if m == nil && strings.Contains(l, "@@EPROBE") {
 			loc := eprobeRe.FindStringSubmatchIndex(l)
@@ -424,7 +430,23 @@ func buildDart(src []byte, variants []string) (map[string][]byte, []string) {
 		driver = bytes.Replace(driver, []byte("runDriver(args, fixture)"), []byte("runDriver(args, fixture, flows: flowVariants)"), 1)
 	}
 	probed, perrs := FillProbes([]byte(full))
+	perrs = append(perrs, Wrapped(probed)...)
 	return map[string][]byte{dartFile: probed, "main.dart": driver}, append(problems, perrs...)
+}
+
+// wrapperRe matches what harness/wrap adds to a Dart copy: the activation and the end hooks.
+var wrapperRe = regexp.MustCompile(`\bfinal \$a\b|\bpe\(|\bpx\(`)
+
+// Wrapped returns an error for each line of a generated Dart fixture that holds the
+// end-recording wrapper, which only take-truth adds, to a copy (§2.4).
+func Wrapped(src []byte) []string {
+	var errs []string
+	for i, l := range strings.Split(string(src), "\n") {
+		if wrapperRe.MatchString(code(l)) {
+			errs = append(errs, fmt.Sprintf("%s:%d: the end-recording wrapper is not part of a committed fixture", dartFile, i+1))
+		}
+	}
+	return errs
 }
 
 // CountDart returns the static number of d() sites and t() marks of a Dart fixture.
