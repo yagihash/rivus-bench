@@ -202,15 +202,22 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 				ms = append(ms, m)
 			}
 		}
-		if len(ms) == len(l.Modes) {
-			return nil
+		extra := map[string]any{}
+		if row.Order != "" {
+			extra["order"] = row.Order
 		}
-		return map[string]any{"modes": ms}
+		if len(ms) < len(l.Modes) {
+			extra["modes"] = ms
+		}
+		return extra
 	})
 	if err != nil {
 		return nil, nil, err
 	}
 	m := map[string]any{"fixture": id, "func": entry, "runs": cfgRuns(runs[0])}
+	if row.Order != "" {
+		m["order"] = row.Order // the template forced one order of its goroutines (§2.1)
+	}
 	if l.Spans != nil {
 		m["scope"] = "run" // the whole run, then one line per function (§2.4)
 	}
@@ -242,6 +249,9 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 			pr = append(pr, projRun{m.D, m.End, m.Marks})
 		}
 		line := map[string]any{"fixture": id, "func": fid, "runs": pr, "scope": "func"}
+		if row.Order != "" {
+			line["order"] = row.Order
+		}
 		if joined[fid] {
 			line["activations"] = "joined"
 		}

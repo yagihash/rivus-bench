@@ -87,13 +87,16 @@ type Act struct {
 	Entry  int    // len(Marks) when it started: the marks of its function from here on are its own
 	End    string // how this call ended: return or panic (not how the run ended)
 	Nested bool   // another activation of the same function was still open when it started
+
+	goroutine bool // started by a go statement
 }
 
 // RunSeq runs f once with prefix as the decision sequence (the fresh_process path).
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	marks, lines, seq, cur, count, sinks = nil, nil, prefix, 0, 0, nil
-	calls, callSet, pending, runErr = nil, nil, deferStmt{}, nil
+	calls, callSet, pending, pendingGo, runErr = nil, nil, deferStmt{}, 0, nil
 	acts, open, bodies = nil, map[string]int{}, nil
+	live.Store(0)
 	end := EndReturn
 	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as
 	// EndGoexit) instead of stopping the driver's goroutine and the process with it.
@@ -114,6 +117,9 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 		finished = true
 	}()
 	<-done
+	if err := WaitGoroutines(); err != nil {
+		return Run{}, err
+	}
 	if count > MaxD {
 		return Run{}, fmt.Errorf("rt: %d D() calls in one run (limit %d)", count, MaxD)
 	}
@@ -122,6 +128,9 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	}
 	if pending.line != 0 {
 		return Run{}, errUnusedDefer(pending.line)
+	}
+	if pendingGo != 0 {
+		return Run{}, fmt.Errorf("rt: the go statement at line %d started no goroutine of a fixture function", pendingGo)
 	}
 	for _, a := range acts {
 		if a.End == "" {
