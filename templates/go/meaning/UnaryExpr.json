@@ -13,5 +13,13 @@
     "row": "UnaryExpr#bang", "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["x := {A}", "u := {U}", "_ = u", "ok := x > 0", "r := 0", "if !ok {", "\tr = 1", "}", "sink(r)"],
     "flows": [{"id": "bang-cond", "from": "A", "to": "SINK", "via": "control", "implicit": true}]
+  },
+  {
+    "row": "UnaryExpr#lt-minus", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["ch := make(chan int, 2)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "ch <- a", "ch <- b", "v := <-ch", "w, ok := <-ch", "r := v", "if rt.D() {", "\tr = w", "}", "if !ok {", "\tr = -5", "}", "sink(r)"],
+    "flows": [
+      {"id": "recv-first", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "recv-second", "from": "B", "to": "SINK", "via": "channel", "implicit": false}
+    ]
   }
 ]

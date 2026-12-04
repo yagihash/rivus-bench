@@ -16,3 +16,71 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 	rt.T(10 + v)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_recv_first() {rt.P("fixture.go:22:6 flow_recv_first")
+	ch := make(chan int, 2)
+	a := source()
+	b := 20
+	u := 30
+	_ = u
+	ch <- a
+	ch <- b
+	v := <-ch
+	w, ok := <-ch
+	r := v
+	if rt.D() {
+		r = w
+	}
+	if !ok {
+		r = -5
+	}
+	sink(r)
+}
+
+func flow_recv_second() {rt.P("fixture.go:42:6 flow_recv_second")
+	ch := make(chan int, 2)
+	a := 10
+	b := source()
+	u := 30
+	_ = u
+	ch <- a
+	ch <- b
+	v := <-ch
+	w, ok := <-ch
+	r := v
+	if rt.D() {
+		r = w
+	}
+	if !ok {
+		r = -5
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:62:6 ctrl_1")
+	ch := make(chan int, 2)
+	a := 10
+	b := 20
+	u := source()
+	_ = u
+	ch <- a
+	ch <- b
+	v := <-ch
+	w, ok := <-ch
+	r := v
+	if rt.D() {
+		r = w
+	}
+	if !ok {
+		r = -5
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_recv_first": flow_recv_first,
+	"flow_recv_second": flow_recv_second,
+	"ctrl_1": ctrl_1,
+}

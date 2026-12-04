@@ -1,0 +1,2 @@
+{"fixture":"sendstmt--handoff","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:64:2","source":"fixture.go:58:7"}
+{"fixture":"sendstmt--handoff","flow":true,"func":"flow_handoff_recv","id":"handoff-recv","implicit":false,"sink":"fixture.go:52:2","source":"fixture.go:45:7"}

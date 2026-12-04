@@ -1,0 +1,2 @@
+{"fixture":"sliceexpr--string","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:39:2","source":"fixture.go:33:7"}
+{"fixture":"sliceexpr--string","flow":true,"func":"flow_string_substring","id":"string-substring","implicit":false,"sink":"fixture.go:28:2","source":"fixture.go:21:7"}

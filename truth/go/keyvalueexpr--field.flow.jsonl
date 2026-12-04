@@ -1,0 +1,2 @@
+{"fixture":"keyvalueexpr--field","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:45:24"}
+{"fixture":"keyvalueexpr--field","flow":true,"func":"flow_field_key","id":"field-key","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:39:17"}

@@ -1,0 +1,51 @@
+[
+  {
+    "row": "IndexExpr#slice", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["s := []int{{A}, 7}", "i := {B} & 1", "u := {U}", "_ = u", "r := s[0]", "if rt.D() {", "\tr = s[i]", "}", "sink(r)"],
+    "flows": [
+      {"id": "slice-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "slice-index", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  },
+  {
+    "row": "IndexExpr#array", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "body": ["var a [2]int", "a[0] = {A}", "a[1] = {B}", "c := {C}", "u := {U}", "_ = u", "p := &a", "if rt.D() {", "\tp[0] = c", "}", "r := a[0]", "if rt.D() {", "\tr = a[1]", "}", "sink(r)"],
+    "flows": [
+      {"id": "array-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "array-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "array-pointer", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "IndexExpr#map", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "body": ["m := map[int]int{0: {A}, 1: 7}", "i := {B} & 1", "n := map[int]int{}", "j := {C} & 1", "u := {U}", "_ = u", "n[j] = 9", "r := m[0]", "if rt.D() {", "\tr = m[i]", "}", "if rt.D() {", "\tr = n[0]", "}", "sink(r)"],
+    "flows": [
+      {"id": "map-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "map-read-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true},
+      {"id": "map-write-key", "from": "C", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  },
+  {
+    "row": "IndexExpr#string", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "u := {U}", "_ = u", "c := byte(x)", "s := string([]byte{c})", "b := s[0]", "r := int(b)", "sink(r)"],
+    "flows": [
+      {"id": "string-byte", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "IndexExpr#generic-func", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowIdent[T any](v T) T {", "\treturn v", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "r := flowIdent[int](x)", "sink(r)"],
+    "flows": [
+      {"id": "generic-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "IndexExpr#generic-type", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["type flowBox[T any] struct {", "\tv T", "\tw T", "}"],
+    "body": ["x := {A}", "y := {B}", "b := flowBox[int]{v: x, w: y}", "r := b.v", "sink(r)"],
+    "flows": [
+      {"id": "generic-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]
