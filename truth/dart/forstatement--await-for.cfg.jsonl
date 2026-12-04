@@ -1,2 +1,2 @@
 {"fixture":"forstatement--await-for","func":"fixture.dart:5:14 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false,true]],"end":"return","marks":[1,2,4,2,3,9]},{"d":[[false,false]],"end":"return","marks":[1,2,4,2,4,9]}],"scope":"run"}
-{"fixture":"forstatement--await-for","func":"fixture.dart:5:14 fixture","runs":[{"d":[[true]],"marks":[1,2,3,9]},{"d":[[false,true]],"marks":[1,2,4,2,3,9]},{"d":[[false,false]],"marks":[1,2,4,2,4,9]}],"scope":"func"}
+{"fixture":"forstatement--await-for","func":"fixture.dart:5:14 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false,true]],"end":"return","marks":[1,2,4,2,3,9]},{"d":[[false,false]],"end":"return","marks":[1,2,4,2,4,9]}],"scope":"func"}

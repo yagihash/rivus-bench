@@ -203,14 +203,20 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 	}
 	type projRun struct {
 		D     [][]bool `json:"d"`
+		End   string   `json:"end,omitempty"`
 		Marks []int    `json:"marks"`
 	}
+	joined := Joined(runs[0])
 	for _, fid := range sortedIDs(proj) {
 		var pr []projRun
 		for _, m := range proj[fid] {
-			pr = append(pr, projRun{m.D, m.Marks})
+			pr = append(pr, projRun{m.D, m.End, m.Marks})
 		}
-		b, err := Canon(map[string]any{"fixture": id, "func": fid, "runs": pr, "scope": "func"})
+		line := map[string]any{"fixture": id, "func": fid, "runs": pr, "scope": "func"}
+		if joined[fid] {
+			line["activations"] = "joined"
+		}
+		b, err := Canon(line)
 		if err != nil {
 			return nil, nil, err
 		}

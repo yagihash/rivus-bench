@@ -56,7 +56,7 @@ func dartRuns(marks []int, end string, ans ...bool) rt.Run {
 	for i := range lines {
 		lines[i] = 3 // inside f
 	}
-	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}}
+	return rt.Run{Marks: marks, Lines: lines, End: end, Answered: ans, Calls: []rt.Call{{Callee: "fixture.dart:1:6 f"}}, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: end}}}
 }
 
 // wrapProbes turns the hand-written probe lines `p('<id>');` of a test source into what the
@@ -84,13 +84,13 @@ func TestDartFixtureModes(t *testing.T) {
 	if strings.Contains(string(cfg), "modes") {
 		t.Errorf("equal modes recorded as modes: %s", cfg)
 	}
-	b := []rt.Run{{Marks: []int{1, 2}, Lines: []int{3, 3}, End: "return", Answered: []bool{}, Calls: a[0].Calls}}
+	b := []rt.Run{{Marks: []int{1, 2}, Lines: []int{3, 3}, End: "return", Answered: []bool{}, Calls: a[0].Calls, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: "return"}}}}
 	cfg, _, err = Fixture(DartLang, "x--y", dartFSrc, table.Row{}, [][]rt.Run{a, b})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := `{"fixture":"x--y","func":"fixture.dart:1:6 f","modes":{"asserts":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"no_asserts":[{"d":[[]],"end":"return","marks":[1,2]}]},"runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"scope":"run"}
-{"fixture":"x--y","func":"fixture.dart:1:6 f","runs":[{"d":[[false]],"marks":[1]},{"d":[[true]],"marks":[1,2]}],"scope":"func"}` + "\n"
+{"fixture":"x--y","func":"fixture.dart:1:6 f","runs":[{"d":[[false]],"end":"throw","marks":[1]},{"d":[[true]],"end":"return","marks":[1,2]}],"scope":"func"}` + "\n"
 	if string(cfg) != want {
 		t.Errorf("got  %s\nwant %s", cfg, want)
 	}
@@ -186,7 +186,7 @@ func TestDartProjections(t *testing.T) {
 		t.Fatalf("%+v", spans)
 	}
 	calls := []rt.Call{{Callee: "fixture.dart:1:6 f"}, {File: "fixture.dart", Line: 5, Callee: "fixture.dart:13:6 g"}, {File: "fixture.dart", Line: 10, Callee: "fixture.dart:6:11 f"}}
-	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls}
+	run := rt.Run{Marks: []int{1, 10, 2, 3}, Lines: []int{3, 15, 8, 11}, End: "return", Answered: []bool{}, Calls: calls, Acts: []rt.Act{{Callee: "fixture.dart:1:6 f", End: "return"}, {Callee: "fixture.dart:13:6 g", Entry: 1, End: "return"}, {Callee: "fixture.dart:6:11 f", Entry: 2, End: "return"}}}
 	proj, err := DartProjections([]byte(wrapProbes(dartProbed)), []rt.Run{run})
 	if err != nil {
 		t.Fatal(err)

@@ -1,5 +1,5 @@
 {"fixture":"deferstmt--basic","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,true]],"end":"return","marks":[1,2,3,5,11]},{"d":[[true,true]],"end":"return","marks":[1,2,3,20,5,11]},{"d":[[false,false]],"end":"return","marks":[1,2,4,5,11]},{"d":[[true,false]],"end":"return","marks":[1,2,4,20,5,11]}],"scope":"run"}
-{"fixture":"deferstmt--basic","func":"fixture.go:22:6 note","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[11]}],"scope":"func"}
-{"fixture":"deferstmt--basic","func":"fixture.go:26:6 other","runs":[{"d":[[true,false],[true,true]],"marks":[20]}],"scope":"func"}
-{"fixture":"deferstmt--basic","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,true],[true,true]],"marks":[1,2,3]},{"d":[[false,false],[true,false]],"marks":[1,2,4]}],"scope":"func"}
-{"fixture":"deferstmt--basic","func":"fixture.go:8:8 func-lit","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[5]}],"scope":"func"}
+{"fixture":"deferstmt--basic","func":"fixture.go:22:6 note","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"deferstmt--basic","func":"fixture.go:26:6 other","runs":[{"d":[[true,false],[true,true]],"end":"return","marks":[20]}],"scope":"func"}
+{"fixture":"deferstmt--basic","func":"fixture.go:5:6 fixture","runs":[{"d":[[false,true],[true,true]],"end":"return","marks":[1,2,3]},{"d":[[false,false],[true,false]],"end":"return","marks":[1,2,4]}],"scope":"func"}
+{"fixture":"deferstmt--basic","func":"fixture.go:8:8 func-lit","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"end":"return","marks":[5]}],"scope":"func"}
