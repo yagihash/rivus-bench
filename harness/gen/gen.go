@@ -163,9 +163,11 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 	})
 }
 
-// InsertProbes writes defer rt.P("fixture.go:<line>:<col> <Name>")() right after the opening
-// brace of every function declaration and function literal, and rt.PB("...") (no defer)
-// after that of every range-over-func loop body.
+// InsertProbes writes the entry probe rt.P("fixture.go:<line>:<col> <Name>") right after the
+// opening brace of every function declaration and function literal, and rt.PB("...")
+// after that of every range-over-func loop body. The committed fixture holds no `defer`
+// of the probe: harness/wrap makes it `defer rt.P("...")()` (the exit hook that records how
+// the call ends, §2.4) on the copy take-truth runs.
 // The text goes on the brace's line, so no line moves; the brace has to end its line so
 // that no column moves either. Positions come from the source before the insertion.
 // It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
@@ -203,8 +205,8 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			continue
 		}
 		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name)
-		text := fmt.Sprintf("defer rt.P(%q)()", id)
-		if s.name == "range-body" { // a defer in a loop body belongs to the enclosing function (§2.3)
+		text := fmt.Sprintf("rt.P(%q)", id)
+		if s.name == "range-body" { // the wrapper must not defer it: a defer in a loop body belongs to the enclosing function (§2.3)
 			text = fmt.Sprintf("rt.PB(%q)", id)
 		}
 		edits = append(edits, edit{lb.Offset + 1, text})
@@ -229,7 +231,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 }
 
 // Unprobed lists the function declarations, function literals and range-over-func loop
-// bodies of a generated fixture whose first statement is not a `defer rt.P(...)()` probe.
+// bodies of a generated fixture whose first statement is not a probe, rt.P(...) or rt.PB(...).
 func Unprobed(src []byte) []string {
 	fset, f, err := parse(src)
 	if err != nil {
@@ -240,14 +242,12 @@ func Unprobed(src []byte) []string {
 		if len(b.List) == 0 {
 			return false
 		}
-		switch st := b.List[0].(type) {
-		case *ast.DeferStmt:
-			return isProbe(st.Call)
-		case *ast.ExprStmt: // rt.PB("<id>"), the probe of a range body
-			c, ok := st.X.(*ast.CallExpr)
-			return ok && isRT(c, "PB")
+		st, ok := b.List[0].(*ast.ExprStmt) // rt.P("<id>") or rt.PB("<id>")
+		if !ok {
+			return false
 		}
-		return false
+		c, ok := st.X.(*ast.CallExpr)
+		return ok && isRT(c, "P", "PB")
 	}
 	ast.Inspect(f, func(n ast.Node) bool {
 		var b *ast.BlockStmt
@@ -268,12 +268,6 @@ func Unprobed(src []byte) []string {
 		return true
 	})
 	return errs
-}
-
-// isProbe reports whether c is the call "rt.P(id)()" of a probe: the exit hook P returns.
-func isProbe(c *ast.CallExpr) bool {
-	p, ok := c.Fun.(*ast.CallExpr)
-	return ok && len(c.Args) == 0 && isRT(p, "P")
 }
 
 func isRT(c *ast.CallExpr, names ...string) bool {
@@ -353,7 +347,7 @@ func Check(src []byte) []string {
 	}
 	for _, decl := range f.Decls {
 		ast.Inspect(decl, func(x ast.Node) bool {
-			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S") && !isProbe(c) {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S") {
 				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true

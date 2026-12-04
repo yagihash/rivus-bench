@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // GoLang is the Go part of the truth flow: each fixture is built to a binary, which
@@ -18,6 +20,7 @@ var GoLang = Lang{
 	Name:    "go",
 	File:    "fixture.go",
 	Modes:   []string{"run"},
+	Wrap:    wrap.Go,
 	Build:   goBuild,
 	Run:     goRun,
 	Resolve: Resolve,
@@ -25,9 +28,31 @@ var GoLang = Lang{
 	Meta:    goMeta,
 }
 
-func goBuild(root, id, tmp string, _ []byte) (string, error) {
+// goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay),
+// which stands in the temporary directory.
+func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(tmp, id+".src")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	copyPath := filepath.Join(dir, "fixture.go")
+	if err := os.WriteFile(copyPath, wrapped, 0o644); err != nil {
+		return "", err
+	}
+	overlay, err := json.Marshal(map[string]map[string]string{"Replace": {filepath.Join(abs, "fixtures", "go", id, "fixture.go"): copyPath}})
+	if err != nil {
+		return "", err
+	}
+	overlayPath := filepath.Join(dir, "overlay.json")
+	if err := os.WriteFile(overlayPath, overlay, 0o644); err != nil {
+		return "", err
+	}
 	bin := filepath.Join(tmp, id)
-	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-o", bin, "./fixtures/go/"+id)
+	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./fixtures/go/"+id)
 	cmd.Dir = root
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, b)

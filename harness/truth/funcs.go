@@ -18,7 +18,7 @@ type funcSpan struct {
 }
 
 // funcSpans lists the functions of a fixture: every block whose first statement is a
-// `defer rt.P("<id>")()` probe (a range body: `rt.PB("<id>")`) is a function body (declaration, function literal, range-over-func
+// probe `rt.P("<id>")` (a range body: `rt.PB("<id>")`) is a function body (declaration, function literal, range-over-func
 // loop body, §2.3), and <id> is its callee id in the calls truth.
 func funcSpans(src []byte) ([]funcSpan, error) {
 	fset := token.NewFileSet()
@@ -33,19 +33,15 @@ func funcSpans(src []byte) ([]funcSpan, error) {
 		if !ok || len(b.List) == 0 {
 			return true
 		}
-		var c *ast.CallExpr
-		name := "P"
-		switch st := b.List[0].(type) {
-		case *ast.DeferStmt: // defer rt.P("<id>")()
-			c, _ = st.Call.Fun.(*ast.CallExpr)
-		case *ast.ExprStmt: // rt.PB("<id>"), the probe of a range body
-			c, _ = st.X.(*ast.CallExpr)
-			name = "PB"
+		st, ok := b.List[0].(*ast.ExprStmt) // rt.P("<id>"), or rt.PB("<id>") for a range body
+		if !ok {
+			return true
 		}
+		c, _ := st.X.(*ast.CallExpr)
 		if c == nil || len(c.Args) != 1 {
 			return true
 		}
-		if s, ok := c.Fun.(*ast.SelectorExpr); !ok || s.Sel.Name != name {
+		if s, ok := c.Fun.(*ast.SelectorExpr); !ok || (s.Sel.Name != "P" && s.Sel.Name != "PB") {
 			return true
 		}
 		lit, ok := c.Args[0].(*ast.BasicLit)

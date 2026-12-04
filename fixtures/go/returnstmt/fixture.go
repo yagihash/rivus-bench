@@ -2,7 +2,7 @@ package main
 
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
-func fixture() {defer rt.P("fixture.go:5:6 fixture")()
+func fixture() {rt.P("fixture.go:5:6 fixture")
 	rt.T(1)
 	n, ok := pick()
 	rt.T(100 + n)
@@ -12,7 +12,7 @@ func fixture() {defer rt.P("fixture.go:5:6 fixture")()
 	rt.T(9)
 }
 
-func pick() (n int, ok bool) {defer rt.P("fixture.go:15:6 pick")()
+func pick() (n int, ok bool) {rt.P("fixture.go:15:6 pick")
 	if rt.D() {
 		return 1, true
 	}
