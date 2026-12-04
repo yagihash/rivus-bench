@@ -1,0 +1,2 @@
+{"fixture":"foreachpartswithpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:31:5","source":"fixture.dart:29:13"}
+{"fixture":"foreachpartswithpattern","flow":true,"func":"flow_foreachpat_second","id":"foreachpat-second","implicit":false,"sink":"fixture.dart:22:5","source":"fixture.dart:19:19"}
