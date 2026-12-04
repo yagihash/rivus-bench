@@ -14,7 +14,27 @@
         "todo": 1,
         "n/a": 0,
         "total": 1
-      }
+      },
+      "groups": [
+        {
+          "id": "statements",
+          "counts": {
+            "template": 1,
+            "todo": 1,
+            "n/a": 0,
+            "total": 2
+          }
+        },
+        {
+          "id": "expressions",
+          "counts": {
+            "template": 0,
+            "todo": 1,
+            "n/a": 1,
+            "total": 2
+          }
+        }
+      ]
     }
   ]
 }
