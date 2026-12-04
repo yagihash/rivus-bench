@@ -1,0 +1,10 @@
+[
+  {
+    "row": "ThisExpression", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Cell{V} {", "  int v = 0;", "  Cell{V} put(int x) {", "    @@PROBE Cell{V}.put|put@@", "    this.v = x;", "    return this;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final c = Cell{V}();", "final d1 = c.put(a);", "final r = d1.v;", "{SINK}(r);"],
+    "flows": [
+      {"id": "this-field-chain", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

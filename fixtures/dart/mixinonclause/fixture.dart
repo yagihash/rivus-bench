@@ -70,3 +70,25 @@ void fixture() {
   }
   t(9);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_mixin_on_super_arg() {
+  final $a = p('fixture.dart:76:6 flow_mixin_on_super_arg'); try {
+  final a = source();
+  final u = 20;
+  final h = AB();
+  final r = h.pass(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+void ctrl_1() {
+  final $a = p('fixture.dart:85:6 ctrl_1'); try {
+  final a = 10;
+  final u = source();
+  final h = AB();
+  final r = h.pass(a);
+  sink(r);
+} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on_super_arg': flow_mixin_on_super_arg, 'ctrl_1': ctrl_1};

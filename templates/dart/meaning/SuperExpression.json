@@ -1,0 +1,10 @@
+[
+  {
+    "row": "SuperExpression", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Up{V} {", "  int pass(int x) {", "    @@PROBE Up{V}.pass|pass@@", "    return x;", "  }", "}", "class Down{V} extends Up{V} {", "  @override", "  int pass(int x) {", "    @@PROBE Down{V}.pass|pass@@", "    return super.pass(x);", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final o = Down{V}();", "final r = o.pass(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "super-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]
