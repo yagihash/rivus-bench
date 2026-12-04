@@ -1,8 +1,8 @@
 [
-  {"kind": "MethodInvocation", "variant": "call-object", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodInvocation", "variant": "cascade", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "call-object", "split": "hand", "source": "grammar", "state": "template", "reason": "call() written out: an ordinary method call, on an object and with ?.", "template": "member.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "cascade", "split": "hand", "source": "grammar", "state": "template", "reason": "a method called in a cascade section", "template": "member.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "MethodInvocation", "variant": "function", "split": "hand", "source": "grammar", "state": "template", "reason": "what is called: a function by name, with and without type arguments", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodInvocation", "variant": "implicit-call", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "MethodInvocation", "variant": "implicit-call", "split": "hand", "source": "grammar", "state": "template", "reason": "an object called like a function runs its call()", "template": "member.tmpl", "implicit_calls": ["call"], "fresh_process": false},
   {"kind": "MethodInvocation", "variant": "method", "split": "hand", "source": "grammar", "state": "template", "reason": "a plain instance method called explicitly on an object", "template": "method.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "MethodInvocation", "variant": "null-aware", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "MethodInvocation", "variant": "null-aware", "split": "hand", "source": "grammar", "state": "template", "reason": "the arguments and the call are skipped when the receiver is null", "template": "member.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

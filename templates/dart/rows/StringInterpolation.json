@@ -1,3 +1,3 @@
 [
-  {"kind": "StringInterpolation", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "StringInterpolation", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "an interpolated object's toString() runs when the string is built", "template": "interpolation.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
 ]

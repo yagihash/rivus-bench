@@ -1,0 +1,9 @@
+[
+  {
+    "row": "AssignmentExpression#compound", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final a = {A};", "final u = {U};", "var b = mk();", "b += a;", "final r = b.v;", "{SINK}(r);"],
+    "flows": [
+      {"id": "operator-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

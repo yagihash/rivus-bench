@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:11:11 Box.v","fixture":"propertyaccess--null-aware","implicit":true,"kind":"getter","site":"fixture.dart:78:16"}
+{"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--null-aware","implicit":false,"site":"fixture.dart:77:24"}
+{"callee":"fixture.dart:68:5 arg","fixture":"propertyaccess--null-aware","implicit":false,"site":"fixture.dart:79:13"}

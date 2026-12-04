@@ -1,0 +1,50 @@
+import '../../../harness/rt/dart/rt.dart';
+
+class Tag {
+  final int n;
+  Tag(this.n);
+
+  @override
+  String toString() {
+    {{probe "Tag.toString" "toString"}}
+    t(2);
+    return 'tag$n';
+  }
+}
+
+int m3() {
+  {{probe "m3"}}
+  t(3);
+  return 3;
+}
+
+int m4() {
+  {{probe "m4"}}
+  t(4);
+  return 4;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "StringInterpolation"}}
+  // toString() of the interpolated object runs when the string is built, in order.
+  final a = Tag(1);
+  final s = 'a $a b ${m3()} c';
+  if (d()) {
+    final u = '$a$a';
+  }
+{{- else if eq .Kind "InterpolationExpression"}}
+  // $name and ${expr}: the expression is evaluated when the string is built, a condition inside too.
+  final a = Tag(2);
+  final s = 'x ${d() ? m3() : m4()} y ${a.n} z $a';
+{{- else}}
+  // The text between the interpolations makes no call; the expressions run in written order.
+  final s = 'one ${m3()} two ${m4()} three';
+  final t2 = 'plain text';
+  if (d()) {
+    final u = 'again ${m4()}';
+  }
+{{- end}}
+  t(9);
+}

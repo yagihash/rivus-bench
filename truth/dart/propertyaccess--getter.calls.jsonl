@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:11:11 Box.v","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"fixture.dart:78:18"}
+{"callee":"fixture.dart:23:11 Box.w","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"fixture.dart:79:24"}
+{"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--getter","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--getter","implicit":false,"site":"fixture.dart:79:19"}
