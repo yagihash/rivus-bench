@@ -24,3 +24,23 @@ Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 
 | IfStmt | statements | else | hand | grammar | todo |  |  |  | 0 | no: todo |
 | IfStmt | statements | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 2 | 1 | yes (1 file, 2 flows) |
 | fmt String | - | - | - | trap | todo |  |  |  | 0 | no: todo |
+
+## Rust
+
+Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 1 n/a). Trap rows: 0.
+
+Flow truth: 0 rows with, 5 without (n/a 1, todo 4).
+
+| category | template | nondeterministic | todo | n/a |
+|---|---|---|---|---|
+| expressions | 0 | 0 | 3 | 0 |
+| patterns | 0 | 0 | 1 | 0 |
+| lexical | 0 | 0 | 0 | 1 |
+
+| kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
+|---|---|---|---|---|---|---|---|---|---|---|
+| expressions/if-expr.IfExpression | expressions | if | hand | grammar | todo |  |  |  | 0 | no: todo |
+| expressions/if-expr.IfExpression | expressions | if-let | hand | grammar | todo |  |  |  | 0 | no: todo |
+| expressions/if-expr.IfExpression | expressions | let-chain | hand | grammar | todo |  |  |  | 0 | no: todo |
+| patterns.TuplePattern | patterns | - | - | grammar | todo |  |  |  | 0 | no: todo |
+| tokens.INTEGER_LITERAL | lexical | - | - | grammar | n/a: lexical production (a token, literal form or character class): no control flow or calls of its own; the expression that contains it is a row of its own |  |  |  | 0 | no: n/a |

@@ -1,0 +1,4 @@
+[
+  {"kind": "expressions/loop-expr.PredicateLoopExpression", "variant": "while", "split": "hand", "source": "grammar", "state": "todo", "reason": "a boolean condition tested before each iteration", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/loop-expr.PredicateLoopExpression", "variant": "while-let", "split": "hand", "source": "grammar", "state": "todo", "reason": "a refutable pattern tested before each iteration", "template": "", "implicit_calls": [], "fresh_process": false}
+]

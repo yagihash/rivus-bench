@@ -1,0 +1,3 @@
+[
+  {"kind": "identifiers.RESERVED_RAW_IDENTIFIER", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "lexical production (a name); the paths and declarations that use it are rows of their own", "template": "", "implicit_calls": [], "fresh_process": false}
+]

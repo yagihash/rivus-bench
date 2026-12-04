@@ -115,3 +115,17 @@ func TestCheckFlowReasons(t *testing.T) {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 }
+
+// A Rust kind has slashes (a Reference id): its file name has "__" for each, and LoadDir reads it back.
+func TestLoadDirSlashKind(t *testing.T) {
+	const kind = "expressions/if-expr.IfExpression"
+	dir := dirWith(t, map[string]string{"expressions__if-expr.IfExpression.json": "[" + rowJSON(kind, "-") + "]"})
+	rows, err := LoadDir(dir)
+	if err != nil || len(rows) != 1 || rows[0].Kind != kind {
+		t.Fatalf("LoadDir: %v, %v", rows, err)
+	}
+	bad := dirWith(t, map[string]string{"expressions__if-expr.Other.json": "[" + rowJSON(kind, "-") + "]"})
+	if _, err := LoadDir(bad); err == nil || !strings.Contains(err.Error(), "the file name says") {
+		t.Errorf("LoadDir of a mismatched file: %v", err)
+	}
+}

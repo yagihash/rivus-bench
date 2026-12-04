@@ -8,6 +8,8 @@ import "strings"
 var categoryOrder = map[string][]string{
 	"go":   {"statements", "expressions", "declarations", "types", "other"},
 	"dart": {"statements", "expressions", "declarations", "patterns", "types", "async", "other"},
+	// the Rust Reference chapters (a kind is chapter/path.Production)
+	"rust": {"expressions", "statements", "patterns", "items", "types", "paths", "attributes", "macros", "lexical", "other"},
 }
 
 type rule struct {
@@ -34,6 +36,17 @@ var categoryRules = map[string][]rule{
 		{suffix: "Decl", cat: "declarations"}, {suffix: "Spec", cat: "declarations"},
 		{exact: "Field", cat: "declarations"}, {exact: "FieldList", cat: "declarations"},
 		{exact: "File", cat: "declarations"}, {exact: "Package", cat: "declarations"},
+	},
+	"rust": {
+		{prefix: "expressions", cat: "expressions"}, {prefix: "statements", cat: "statements"},
+		{prefix: "patterns", cat: "patterns"}, {prefix: "items", cat: "items"},
+		{prefix: "crates-and-source-files", cat: "items"}, {prefix: "visibility-and-privacy", cat: "items"},
+		{prefix: "types", cat: "types"}, {prefix: "trait-bounds", cat: "types"}, {prefix: "paths", cat: "paths"},
+		{prefix: "attributes", cat: "attributes"}, {prefix: "conditional-compilation", cat: "attributes"},
+		{prefix: "macros", cat: "macros"}, {prefix: "procedural-macros", cat: "macros"}, {prefix: "inline-assembly", cat: "macros"},
+		{prefix: "tokens", cat: "lexical"}, {prefix: "whitespace", cat: "lexical"}, {prefix: "comments", cat: "lexical"},
+		{prefix: "identifiers", cat: "lexical"}, {prefix: "keywords", cat: "lexical"}, {prefix: "input-format", cat: "lexical"},
+		{prefix: "shebang", cat: "lexical"}, {prefix: "notation", cat: "lexical"},
 	},
 	"dart": {
 		{exact: "AwaitExpression", cat: "async"}, {exact: "YieldStatement", cat: "async"},
