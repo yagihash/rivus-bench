@@ -151,10 +151,22 @@ func FillProbes(src []byte) ([]byte, []string) {
 			bad(i, "bad probe name %q", name)
 			continue
 		}
-		decl := lines[i-1]
-		if k := findWord(decl, tok); k < 0 {
-			bad(i, "%q not found on the declaration line above: %q", tok, strings.TrimSpace(decl))
-		} else if strings.ContainsFunc(decl, func(r rune) bool { return r > 127 }) {
+		// The declaration may span lines (a constructor with an initializer list, one
+		// call per line): the header is the lines back to the one that ends a statement
+		// or a block, and the token is the first whole word in it, the last line first.
+		first := i - 1
+		for first > 0 && !endsHeader(lines[first-1]) {
+			first--
+		}
+		at, k := -1, -1
+		for j := i - 1; j >= first && k < 0; j-- {
+			if k = findWord(lines[j], tok); k >= 0 {
+				at = j
+			}
+		}
+		if k < 0 {
+			bad(i, "%q not found on the declaration line above: %q", tok, strings.TrimSpace(lines[i-1]))
+		} else if strings.ContainsFunc(lines[at], func(r rune) bool { return r > 127 }) {
 			bad(i, "the declaration line must be ASCII (columns are counted in bytes)")
 		} else {
 			end := BodyEnd(lines, i)
@@ -162,11 +174,18 @@ func FillProbes(src []byte) ([]byte, []string) {
 				bad(i, "the closing brace of %s must start its line", name)
 				continue
 			}
-			lines[i] = fmt.Sprintf("%sfinal $a = p('%s:%d:%d %s'); try {", m[1], dartFile, i, k+1, name)
+			lines[i] = fmt.Sprintf("%sfinal $a = p('%s:%d:%d %s'); try {", m[1], dartFile, at+1, k+1, name)
 			lines[end] = strings.Replace(lines[end], "}", "} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }", 1)
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
+}
+
+// endsHeader reports whether the line ends a statement or a block (or is empty), so
+// that the next line starts a declaration.
+func endsHeader(l string) bool {
+	c := strings.TrimSpace(code(l))
+	return c == "" || strings.HasSuffix(c, ";") || strings.HasSuffix(c, "{") || strings.HasSuffix(c, "}")
 }
 
 // BodyEnd (exported for the tests of the truth package) is the index of the line that closes the function body whose probe is on line

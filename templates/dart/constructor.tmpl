@@ -1,0 +1,193 @@
+{{- define "m"}}
+int m{{.}}() {
+  {{probe (printf "m%s" .)}}
+  t({{.}});
+  return {{.}};
+}
+{{- end -}}
+import '../../../harness/rt/dart/rt.dart';
+
+// A new object runs its constructor in this order: the field initializers of the class body,
+// the initializer list as written, the super constructor, then the body. Each step is a call
+// mN() with its own mark, so that the order shows in the control flow.
+{{- if eq .Kind "ConstructorDeclaration"}}
+{{- if eq .Variant "generative"}}
+class Pt {
+  int x = m2();
+  final int w;
+  int y;
+
+  Pt(int v)
+      : w = v,
+        y = m3() {
+    {{probe "Pt"}}
+    t(4);
+  }
+
+  Pt.origin()
+      : w = 0,
+        y = m5() {
+    {{probe "Pt.origin" "origin"}}
+    t(6);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var pt = Pt(1);
+  if (d()) {
+    pt = Pt.origin();
+  }
+  t(9);
+}
+{{- else if eq .Variant "const"}}
+class K {
+  final int a;
+  final int b;
+  const K(this.a) : b = 2;
+
+  int get sum {
+    {{probe "K.sum" "sum"}}
+    t(3);
+    return a + b;
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  // A constant object is built at compile time: no constructor runs for it.
+  final a = m2();
+  final k = d()
+      ? const K(1)
+      : K(a);
+  var s = k.sum;
+  t(9);
+}
+{{- else if eq .Variant "factory"}}
+abstract class Shape {
+  int get n;
+
+  factory Shape(int n) {
+    {{probe "Shape"}}
+    t(2);
+    if (d()) {
+      return Circle(n);
+    }
+    return Square(n);
+  }
+}
+
+class Circle implements Shape {
+  final int n;
+  Circle(this.n) {
+    {{probe "Circle"}}
+    t(3);
+  }
+}
+
+class Square implements Shape {
+  final int n;
+  Square(this.n) {
+    {{probe "Square"}}
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var s = Shape(1);
+  t(9);
+}
+{{- else if eq .Variant "redirecting-factory"}}
+class Dot {
+  final int n;
+
+  factory Dot(int n) = Dot._;
+  factory Dot.big(int n) = Dot.named;
+
+  Dot._(this.n) {
+    {{probe "Dot._" "_"}}
+    t(2);
+  }
+
+  Dot.named(this.n) {
+    {{probe "Dot.named" "named"}}
+    t(3);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var a = Dot(1);
+  if (d()) {
+    a = Dot.big(2);
+  }
+  t(9);
+}
+{{- else if eq .Variant "initializer-list"}}
+class Acc {
+  int c = m2();
+  final int a;
+  final int b;
+
+  Acc(int v)
+      : a = m3(),
+        assert(v >= 0),
+        b = d()
+            ? m4()
+            : m5() {
+    {{probe "Acc"}}
+    t(6);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var o = Acc(1);
+  t(9);
+}
+{{- else if eq .Variant "super-parameters"}}
+class Base {
+  final int a;
+  final int b;
+  Base(this.a, this.b) {
+    {{probe "Base"}}
+    t(3);
+  }
+}
+
+class Derived extends Base {
+  Derived(super.a, super.b) {
+    {{probe "Derived"}}
+    t(4);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  final a = m2();
+  var o = Derived(a, 1);
+  t(9);
+}
+{{- end}}
+{{- if eq .Variant "generative"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "5"}}
+{{- else if eq .Variant "const"}}
+{{template "m" "2"}}
+{{- else if eq .Variant "initializer-list"}}
+{{template "m" "2"}}
+{{template "m" "3"}}
+{{template "m" "4"}}
+{{template "m" "5"}}
+{{- else if eq .Variant "super-parameters"}}
+{{template "m" "2"}}
+{{- end}}
+{{- end}}
