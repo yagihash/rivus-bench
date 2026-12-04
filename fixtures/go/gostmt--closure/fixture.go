@@ -9,7 +9,7 @@ func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 	x := 1
 	done := make(chan struct{})
-	rt.G(12); go func() {rt.P("fixture.go:12:5 func-lit")
+	rt.G(12); go func() {rt.P("fixture.go:12:15 func-lit")
 		rt.T(5)
 		if rt.D() {
 			x = 2
