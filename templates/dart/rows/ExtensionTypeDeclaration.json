@@ -1,3 +1,3 @@
 [
-  {"kind": "ExtensionTypeDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ExtensionTypeDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "an extension type's members are found by the static type, on a representation that is the plain int at run time", "template": "extension.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]

@@ -1,0 +1,81 @@
+import '../../../harness/rt/dart/rt.dart';
+
+class Base {
+  String who() {
+    {{probe "Base.who" "who"}}
+    t(2);
+    return 'base';
+  }
+
+  int pass(int v) {
+    {{probe "Base.pass" "pass"}}
+    return v;
+  }
+}
+
+// Each mixin calls super.who(): which who() that reaches depends on the order of the mixins.
+mixin A on Base {
+  String who() {
+    {{probe "A.who" "who"}}
+    t(3);
+    return super.who() + 'a';
+  }
+
+  int pass(int v) {
+    {{probe "A.pass" "pass"}}
+    return super.pass(v);
+  }
+
+  int get weight => ({{eprobe "A.weight" "weight"}}, 1).$2;
+}
+
+mixin B on Base {
+  String who() {
+    {{probe "B.who" "who"}}
+    t(4);
+    return super.who() + 'b';
+  }
+}
+{{if eq .Kind "MixinDeclaration"}}
+// A mixin without an on clause: its members join the class that applies it.
+mixin Tally {
+  int n = 0;
+
+  int bump(int by) {
+    {{probe "Tally.bump" "bump"}}
+    n += by;
+    t(5);
+    return n;
+  }
+}
+
+class Counter with Tally {}
+{{end}}
+{{- if eq .Kind "ClassTypeAlias"}}
+class AB = Base with A, B;
+class BA = Base with B, A;
+{{- else}}
+class AB extends Base with A, B {}
+
+class BA extends Base with B, A {}
+{{- end}}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  // The last mixin applied is the first in the dispatch.
+  Base x = AB();
+  if (d()) {
+    x = BA();
+  }
+  final s = x.who();
+  final q = x.pass(2);
+  if (d()) {
+    final w = AB().weight;
+  }
+{{- if eq .Kind "MixinDeclaration"}}
+  final c = Counter();
+  c.bump(1);
+{{- end}}
+  t(9);
+}

@@ -1,3 +1,3 @@
 [
-  {"kind": "ExtensionDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ExtensionDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a member of the class wins over an extension member of the same name; the extension adds the others", "template": "extension.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]
