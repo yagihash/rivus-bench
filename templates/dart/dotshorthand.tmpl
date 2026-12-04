@@ -1,0 +1,64 @@
+import '../../../harness/rt/dart/rt.dart';
+
+enum Level { low, high }
+
+class Cfg {
+  final int n;
+
+  Cfg(this.n) {
+    {{probe "Cfg.new" "Cfg"}}
+    t(2);
+  }
+
+  Cfg.named(this.n) {
+    {{probe "Cfg.named" "named"}}
+    t(3);
+  }
+
+  static Cfg make(int n) {
+    {{probe "Cfg.make" "make"}}
+    t(4);
+    return Cfg(n);
+  }
+
+  static Cfg get std {
+    {{probe "Cfg.std" "std"}}
+    t(5);
+    return Cfg(0);
+  }
+}
+
+int pick(Level l) {
+  {{probe "pick"}}
+  if (l == Level.high) {
+    t(6);
+  } else {
+    t(7);
+  }
+  return 0;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "DotShorthandInvocation"}}
+  // The type of the context gives the class: .make() is Cfg.make().
+  final Cfg a = .make(1);
+  if (d()) {
+    final Cfg b = .make(2);
+  }
+{{- else if eq .Kind "DotShorthandPropertyAccess"}}
+  // .std is the static getter Cfg.std; .high is an enum value, read without a call.
+  final Cfg a = d() ? .std : Cfg(1);
+  pick(.high);
+  pick(.low);
+{{- else}}
+  // .new() and .named() are constructors of the context type.
+  final Cfg a = .new(1);
+  final Cfg b = .named(2);
+  if (d()) {
+    final Cfg c = .named(3);
+  }
+{{- end}}
+  t(9);
+}

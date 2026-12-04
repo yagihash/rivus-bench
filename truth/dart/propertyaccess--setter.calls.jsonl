@@ -1,0 +1,6 @@
+{"callee":"fixture.dart:11:11 Box.v","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:81:10"}
+{"callee":"fixture.dart:17:7 Box.v=","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:79:8"}
+{"callee":"fixture.dart:17:7 Box.v=","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:81:10"}
+{"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:79:3"}
+{"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:81:5"}
+{"callee":"fixture.dart:68:5 arg","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:78:13"}

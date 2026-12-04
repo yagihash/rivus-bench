@@ -37,7 +37,24 @@ var dartConstructs = map[string]dartConstruct{
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
+		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !explicitCall("", text, e.Callee)
+	},
+	// a setter call: the property name at the site (`v = 1`), or the operator of a compound assignment (`v += 1`)
+	"setter": func(text string, e Edge) bool {
+		n := calleeName(e.Callee)
+		return e.Stmt == 0 && e.Via == "" && strings.HasSuffix(n, "=") && (wordAt(text, strings.TrimSuffix(n, "=")) || compoundRe.MatchString(text))
+	},
+	// an operator method called by the operator token at the site (`+`, `+=`, `[`)
+	"operator": func(text string, e Edge) bool {
+		n := calleeName(e.Callee)
+		if strings.HasPrefix(n, "[]") {
+			n = "["
+		}
+		return e.Stmt == 0 && e.Via == "" && !wordChar(n[0]) && strings.HasPrefix(text, n)
+	},
+	// call() of an object called like a function: the "(" of the arguments is the site
+	"call": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && calleeName(e.Callee) == "call" && argListRe.MatchString(text)
 	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
@@ -46,10 +63,17 @@ var dartConstructs = map[string]dartConstruct{
 	},
 }
 
+// wordChar reports whether c can be part of a word.
+func wordChar(c byte) bool {
+	return c == '_' || c == '$' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
 // wordAt reports whether text starts with the whole word w.
 func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
+
+var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
 
 var sdkCallRe = regexp.MustCompile(`^\.?[\w$]+\s*(?:<[^>()]*>)?\s*\(`)
 
@@ -85,7 +109,14 @@ func tornOff(src, name string) bool {
 // C())` calls the iterator of C there), and an object's call() stays implicit.
 func explicitCall(src, text, callee string) bool {
 	name := calleeName(callee)
-	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(name) + `\s*(?:<[^>()]*>)?\s*\(`)
+	// an unnamed constructor is written as the class (`Cfg(1)`); a dot shorthand starts with "."
+	written := regexp.QuoteMeta(name)
+	if name == "new" {
+		if cls := callee[strings.LastIndex(callee, " ")+1:]; strings.Contains(cls, ".") {
+			written = `(?:new|` + regexp.QuoteMeta(cls[:strings.LastIndex(cls, ".")]) + `)`
+		}
+	}
+	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
 		return true
 	}

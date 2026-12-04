@@ -1,3 +1,3 @@
 [
-  {"kind": "IndexExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "IndexExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "[] and []= are operator methods of the object; a compound assignment and ?[] included", "template": "member.tmpl", "implicit_calls": ["operator"], "fresh_process": false}
 ]

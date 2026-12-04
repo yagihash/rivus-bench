@@ -1,0 +1,2 @@
+{"fixture":"propertyaccess--setter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:105:3","source":"fixture.dart:101:13"}
+{"fixture":"propertyaccess--setter","flow":true,"func":"flow_set_get","id":"set-get","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:90:13"}

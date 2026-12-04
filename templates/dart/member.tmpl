@@ -1,0 +1,185 @@
+import '../../../harness/rt/dart/rt.dart';
+
+// A class whose members are reached through every form of member access: the getter, the
+// setter, the operators and call() are called by the runtime, not written as calls.
+class Box {
+  int _v = 1;
+  Box? next;
+
+  Box();
+
+  int get v {
+    {{probe "Box.v" "v"}}
+    t(2);
+    return _v;
+  }
+
+  set v(int x) {
+    {{probe "Box.v=" "v"}}
+    t(3);
+    _v = x;
+  }
+
+  int get w => ({{eprobe "Box.w" "w"}}, _v + 1).$2;
+
+  static int get sg {
+    {{probe "Box.sg" "sg"}}
+    t(4);
+    return 7;
+  }
+
+  int m(int a) {
+    {{probe "Box.m" "m"}}
+    t(5);
+    return a;
+  }
+
+  Box operator +(int by) {
+    {{probe "Box.+" "+"}}
+    t(6);
+    return Box().._v = _v + by;
+  }
+
+  int operator [](int i) {
+    {{probe "Box.[]" "[]"}}
+    t(7);
+    return _v + i;
+  }
+
+  void operator []=(int i, int x) {
+    {{probe "Box.[]=" "[]="}}
+    t(8);
+    _v = x;
+  }
+
+  int call(int x) {
+    {{probe "Box.call" "call"}}
+    t(10);
+    return x + _v;
+  }
+}
+
+Box mk() {
+  {{probe "mk"}}
+  t(11);
+  return Box();
+}
+
+int arg() {
+  {{probe "arg"}}
+  t(12);
+  return 1;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "MethodInvocation"}}
+{{- if eq .Variant "call-object"}}
+  // call() named: an ordinary method call, on an object and on a nullable one.
+  final b = mk();
+  final r = b.call(1);
+  final Box? n = d() ? b : null;
+  final a = arg();
+  final q = n?.call(a);
+{{- else if eq .Variant "implicit-call"}}
+  // An object called like a function runs its call().
+  final b = mk();
+  final r = b(2);
+  if (d()) {
+    final a = arg();
+    final q = b(a);
+  }
+{{- else if eq .Variant "null-aware"}}
+  // The arguments are not evaluated when the receiver is null.
+  final Box? b = d() ? mk() : null;
+  final a = arg();
+  final r = b?.m(a);
+{{- else}}
+  // Sections of a cascade are called on the receiver; the section's result is dropped.
+  final a = arg();
+  final b = mk()
+    ..m(a)
+    ..m(2);
+  if (d()) {
+    b.m(3);
+  }
+{{- end}}
+{{- else if eq .Kind "CascadeExpression"}}
+  // A method, a setter and an index section on one receiver; ?.. skips all sections on null.
+  final a = arg();
+  final b = mk()
+    ..m(1)
+    ..v = a
+    ..[0] = 2;
+  final Box? n = d() ? b : null;
+  n
+    ?..m(a)
+    ..v = 4;
+{{- else if eq .Kind "PropertyAccess"}}
+{{- if eq .Variant "getter"}}
+  // A getter on an expression, one with a block body and one with =>.
+  final x = mk().v;
+  final y = d() ? mk().w : 0;
+{{- else if eq .Variant "null-aware"}}
+  final Box? b = d() ? mk() : null;
+  final x = b?.v;
+  final a = arg();
+  final y = b?.next?.m(a);
+{{- else}}
+  // The setter side of a property access.
+  final a = arg();
+  mk().v = a;
+  if (d()) {
+    mk().v += 2;
+  }
+{{- end}}
+{{- else if eq .Kind "PrefixedIdentifier"}}
+  // prefix.name where the prefix is a variable and where it is a class (a static getter).
+  final b = mk();
+  final x = b.v;
+  final y = Box.sg;
+  if (d()) {
+    final z = b.w;
+  }
+{{- else if eq .Kind "IndexExpression"}}
+  // [] reads and []= writes call the operators; a compound assignment calls both; ?[] skips on null.
+  final b = mk();
+  final i = d() ? 1 : 0;
+  final x = b[i];
+  final a = arg();
+  b[i] = a;
+  if (d()) {
+    b[i] += 1;
+  }
+  final Box? n = d() ? b : null;
+  final y = n?[a];
+{{- else if eq .Kind "AssignmentExpression"}}
+{{- if eq .Variant "compound"}}
+  // x += 1 on an object calls its operator + and assigns the result.
+  var b = mk();
+  final a = arg();
+  b += a;
+  if (d()) {
+    b += 2;
+  }
+{{- else}}
+  // A setter is called by =, by a compound assignment (its getter too).
+  final b = mk();
+  final a = arg();
+  b.v = a;
+  if (d()) {
+    b.v += 2;
+  }
+{{- end}}
+{{- else if eq .Kind "ImplicitCallReference"}}
+  // An object where a function is expected is torn off at its call(); the function runs it.
+  final b = mk();
+  final int Function(int) f = b;
+  final r = f(1);
+  if (d()) {
+    [1].forEach(f);
+  }
+{{- end}}
+  t(9);
+}
