@@ -1,0 +1,63 @@
+import '../../../harness/rt/dart/rt.dart';
+
+class Box {
+  int v = 1;
+
+  // An instance getter wins over an extension member of the same name.
+  int get twice {
+    {{probe "Box.twice" "twice"}}
+    t(2);
+    return v * 2;
+  }
+}
+
+extension BoxExt on Box {
+  int get twice {
+    {{probe "BoxExt.twice" "twice"}}
+    t(3);
+    return v * 3;
+  }
+
+  int thrice() {
+    {{probe "BoxExt.thrice" "thrice"}}
+    t(4);
+    return v * 3;
+  }
+
+  int add(int by) {
+    {{probe "BoxExt.add" "add"}}
+    return v + by;
+  }
+
+  int get plusOne => ({{eprobe "BoxExt.plusOne" "plusOne"}}, v + 1).$2;
+}
+{{if eq .Kind "ExtensionTypeDeclaration"}}
+// An extension type is its representation at run time; its members are chosen by the static type.
+extension type Meters(int n) implements int {
+  int doubled() {
+    {{probe "Meters.doubled" "doubled"}}
+    t(5);
+    return n * 2;
+  }
+}
+{{end}}
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  final b = Box();
+{{- if eq .Kind "ExtensionOverride"}}
+  // The override names the extension, so its twice is read, not the class's.
+  final x = BoxExt(b).twice;
+  final y = BoxExt(b).plusOne;
+{{- else}}
+  // The instance twice wins; thrice() and plusOne are found in the extension.
+  final x = b.twice;
+  final y = d() ? b.thrice() : b.plusOne;
+{{- end}}
+  final w = b.add(2);
+{{- if eq .Kind "ExtensionTypeDeclaration"}}
+  final m = Meters(2);
+  final z = m.doubled();
+{{- end}}
+  t(9);
+}

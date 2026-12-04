@@ -103,7 +103,7 @@ Grammar rows: 89 (41 template, 37 todo, 11 n/a). Trap rows: 0.
 
 ## Dart
 
-Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
+Grammar rows: 274 (168 template, 78 todo, 28 n/a). Trap rows: 0.
 
 | kind | variant | split | source | state | fixture | D() | T | implicit |
 |---|---|---|---|---|---|---|---|---|
@@ -161,7 +161,7 @@ Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
 | BinaryExpression | tilde-slash | machine | grammar | template | fixtures/dart/binaryexpression--tilde-slash | 1 | 3 | 0 |
 | Block | - | - | grammar | template | fixtures/dart/block | 0 | 3 | 0 |
 | BlockClassBody | - | - | grammar | todo |  |  |  | 0 |
-| BlockEnumBody | - | - | grammar | todo |  |  |  | 0 |
+| BlockEnumBody | - | - | grammar | template | fixtures/dart/blockenumbody | 2 | 6 | 1 |
 | BlockFunctionBody | async | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | async-star | hand | grammar | todo |  |  |  | 0 |
 | BlockFunctionBody | sync | hand | grammar | template | fixtures/dart/blockfunctionbody--sync | 1 | 4 | 0 |
@@ -175,7 +175,7 @@ Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
 | CatchClause | - | - | grammar | template | fixtures/dart/catchclause | 2 | 7 | 0 |
 | CatchClauseParameter | - | - | grammar | template | fixtures/dart/catchclauseparameter | 1 | 5 | 0 |
 | ClassDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| ClassTypeAlias | - | - | grammar | todo |  |  |  | 0 |
+| ClassTypeAlias | - | - | grammar | template | fixtures/dart/classtypealias | 2 | 5 | 1 |
 | Comment | - | - | grammar | n/a: a comment is not executable syntax; it has no control flow, calls or value flow |  |  |  | 0 |
 | CommentReference | - | - | grammar | n/a: a [name] reference inside a doc comment; part of a comment, not executable syntax |  |  |  | 0 |
 | CompilationUnit | - | - | grammar | todo |  |  |  | 0 |
@@ -204,20 +204,20 @@ Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
 | DottedName | - | - | grammar | n/a: part of a conditional import/export directive; resolved at compile time, no runtime behaviour |  |  |  | 0 |
 | DoubleLiteral | - | - | grammar | template | fixtures/dart/doubleliteral | 0 | 2 | 0 |
 | EmptyClassBody | - | - | grammar | todo |  |  |  | 0 |
-| EmptyEnumBody | - | - | grammar | todo |  |  |  | 0 |
+| EmptyEnumBody | - | - | grammar | n/a: the parser reads `enum E;` as an empty body, but the compiler rejects it ("An enum declaration can't be empty", Dart 3.14.1), so no program that runs holds this node |  |  |  | 0 |
 | EmptyFunctionBody | - | - | grammar | todo |  |  |  | 0 |
 | EmptyStatement | - | - | grammar | template | fixtures/dart/emptystatement | 0 | 2 | 0 |
-| EnumConstantArguments | - | - | grammar | todo |  |  |  | 0 |
-| EnumConstantDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| EnumDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| EnumConstantArguments | - | - | grammar | template | fixtures/dart/enumconstantarguments | 2 | 6 | 1 |
+| EnumConstantDeclaration | - | - | grammar | template | fixtures/dart/enumconstantdeclaration | 2 | 6 | 1 |
+| EnumDeclaration | - | - | grammar | template | fixtures/dart/enumdeclaration | 1 | 4 | 0 |
 | ExportDirective | - | - | grammar | n/a: a directive that wires libraries together at compile time; it has no control flow, calls or value flow |  |  |  | 0 |
 | ExpressionFunctionBody | - | - | grammar | template | fixtures/dart/expressionfunctionbody | 1 | 2 | 0 |
 | ExpressionStatement | - | - | grammar | template | fixtures/dart/expressionstatement | 1 | 2 | 0 |
 | ExtendsClause | - | - | grammar | todo |  |  |  | 0 |
-| ExtensionDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ExtensionDeclaration | - | - | grammar | template | fixtures/dart/extensiondeclaration | 1 | 5 | 1 |
 | ExtensionOnClause | - | - | grammar | n/a: a type relation of a declaration header; it is not executed itself |  |  |  | 0 |
-| ExtensionOverride | - | - | grammar | todo |  |  |  | 0 |
-| ExtensionTypeDeclaration | - | - | grammar | todo |  |  |  | 0 |
+| ExtensionOverride | - | - | grammar | template | fixtures/dart/extensionoverride | 0 | 5 | 1 |
+| ExtensionTypeDeclaration | - | - | grammar | template | fixtures/dart/extensiontypedeclaration | 1 | 6 | 1 |
 | FieldDeclaration | - | - | grammar | todo |  |  |  | 0 |
 | FieldFormalParameter | - | - | grammar | todo |  |  |  | 0 |
 | ForEachPartsWithDeclaration | - | - | grammar | template | fixtures/dart/foreachpartswithdeclaration | 1 | 5 | 0 |
@@ -286,8 +286,8 @@ Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
 | MethodInvocation | implicit-call | hand | grammar | todo |  |  |  | 0 |
 | MethodInvocation | method | hand | grammar | template | fixtures/dart/methodinvocation--method | 1 | 4 | 0 |
 | MethodInvocation | null-aware | hand | grammar | todo |  |  |  | 0 |
-| MixinDeclaration | - | - | grammar | todo |  |  |  | 0 |
-| MixinOnClause | - | - | grammar | todo |  |  |  | 0 |
+| MixinDeclaration | - | - | grammar | template | fixtures/dart/mixindeclaration | 2 | 6 | 1 |
+| MixinOnClause | - | - | grammar | template | fixtures/dart/mixinonclause | 2 | 5 | 1 |
 | NameWithTypeParameters | - | - | grammar | todo |  |  |  | 0 |
 | NamedArgument | - | - | grammar | template | fixtures/dart/namedargument | 1 | 5 | 0 |
 | NamedType | - | - | grammar | n/a: a type; its runtime effects (type tests, casts, reified type arguments) are covered by the kinds that use it: IsExpression, AsExpression, CatchClause, InstanceCreationExpression, TypeLiteral |  |  |  | 0 |
@@ -379,5 +379,5 @@ Grammar rows: 274 (157 template, 90 todo, 27 n/a). Trap rows: 0.
 | WhenClause | - | - | grammar | template | fixtures/dart/whenclause | 2 | 4 | 0 |
 | WhileStatement | - | - | grammar | template | fixtures/dart/whilestatement | 1 | 3 | 0 |
 | WildcardPattern | - | - | grammar | todo |  |  |  | 0 |
-| WithClause | - | - | grammar | todo |  |  |  | 0 |
+| WithClause | - | - | grammar | template | fixtures/dart/withclause | 2 | 5 | 1 |
 | YieldStatement | - | - | grammar | todo |  |  |  | 0 |

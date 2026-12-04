@@ -1,3 +1,3 @@
 [
-  {"kind": "BlockEnumBody", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "BlockEnumBody", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the body of an enhanced enum holds members that run on the constant picked", "template": "enum.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]
