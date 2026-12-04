@@ -268,3 +268,19 @@ func TestDartGeneratorConstructs(t *testing.T) {
 		t.Error("an await for was claimed as yield*")
 	}
 }
+
+// A getter and a setter of one name at one site (`x.v += 1`) are told apart by the callee's declaration.
+func TestResolveDartSetterVersusGetter(t *testing.T) {
+	src := "class B {\n  int get v => 1;\n  set v(int x) {}\n}\nvoid f(B b) {\n  b.v += 2;\n}\n"
+	edges := []Edge{
+		{Line: 6, Col: 5, Callee: "fixture.dart:2:11 B.v"},
+		{Line: 6, Col: 5, Callee: "fixture.dart:3:7 B.v"},
+	}
+	res, err := ResolveDart([]byte(src), []string{"getter", "setter"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res[0].Kind != "getter" || res[1].Kind != "setter" {
+		t.Errorf("kinds = %q, %q; want getter, setter", res[0].Kind, res[1].Kind)
+	}
+}

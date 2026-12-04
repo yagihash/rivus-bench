@@ -1,0 +1,2 @@
+{"fixture":"assignmentexpression--compound","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:106:3","source":"fixture.dart:102:13"}
+{"fixture":"assignmentexpression--compound","flow":true,"func":"flow_operator_arg","id":"operator-arg","implicit":false,"sink":"fixture.dart:96:3","source":"fixture.dart:91:13"}

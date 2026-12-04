@@ -1,0 +1,7 @@
+{"callee":"fixture.dart:17:7 Box.v","fixture":"cascadeexpression","implicit":true,"kind":"setter","site":"fixture.dart:81:7"}
+{"callee":"fixture.dart:17:7 Box.v","fixture":"cascadeexpression","implicit":true,"kind":"setter","site":"fixture.dart:86:7"}
+{"callee":"fixture.dart:31:7 Box.m","fixture":"cascadeexpression","implicit":false,"site":"fixture.dart:80:7"}
+{"callee":"fixture.dart:31:7 Box.m","fixture":"cascadeexpression","implicit":false,"site":"fixture.dart:85:8"}
+{"callee":"fixture.dart:49:17 Box.[]=","fixture":"cascadeexpression","implicit":true,"kind":"operator","site":"fixture.dart:82:7"}
+{"callee":"fixture.dart:62:5 mk","fixture":"cascadeexpression","implicit":false,"site":"fixture.dart:79:13"}
+{"callee":"fixture.dart:68:5 arg","fixture":"cascadeexpression","implicit":false,"site":"fixture.dart:78:13"}

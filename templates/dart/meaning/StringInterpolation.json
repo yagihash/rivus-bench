@@ -1,0 +1,9 @@
+[
+  {
+    "row": "StringInterpolation", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final a = {A};", "final u = {U};", "final o = Tag(a);", "final s = 'v${o}';", "final p = s.substring(4);", "final r = int.parse(p);", "{SINK}(r);"],
+    "flows": [
+      {"id": "to-string", "from": "A", "to": "SINK", "via": "interpolation", "implicit": true}
+    ]
+  }
+]

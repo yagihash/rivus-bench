@@ -37,27 +37,41 @@ var dartConstructs = map[string]dartConstruct{
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
 	// the body of a sync* generator, which runs when a for-in loop asks its iterator for the first element: the site is the
 	// iterable of the loop, the caller the SDK's iterator of sync*
-	"sync-star-iterate": func(_ string, e Edge) bool { return e.Stmt == 0 && e.Via == "std" && e.ViaEntry == "_SyncStarIterator.moveNext" },
+	"sync-star-iterate": func(_ string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "std" && e.ViaEntry == "_SyncStarIterator.moveNext"
+	},
 	// the body of an async* generator, which runs when an `await for` listens to its stream: the site is the `await` of the loop
-	"await-for": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "await for") },
+	"await-for": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "await for")
+	},
 	// the body of a generator that a `yield*` of another generator runs: the site is the `yield*`
 	"yield-star": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "yield*") },
 	// the body of an async* generator that an SDK stream consumer (`await s.toList()`) starts: the stack of the run ends at
 	// the `await` where the function is suspended, so that is the site
-	"await-std": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "std" && strings.HasPrefix(text, "await ") },
+	"await-std": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "std" && strings.HasPrefix(text, "await ")
+	},
 	// a getter call: the name at the site, not called
 	"getter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && !explicitCall("", text, e.Callee) && !assignRe.MatchString(text)
+		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !e.Setter && !explicitCall("", text, e.Callee)
 	},
-	// a setter call: the name at the site, assigned
+	// a setter call (the callee is declared `set`): the name at the site, assigned (`v = 1`,
+	// `x.v += 1`), or the operator of a compound assignment (`v += 1` on a variable)
 	"setter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text)
+		return e.Stmt == 0 && e.Via == "" && e.Setter && (wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text) || compoundRe.MatchString(text))
 	},
-	// an operator method: the operator token at the site; a constant pattern's == is
-	// reported at the constant (`case const Num(5)`), which is not the token
+	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`); a
+	// constant pattern's == is reported at the constant (`case const Num(5)`), which is not the token
 	"operator": func(text string, e Edge) bool {
 		n := calleeName(e.Callee)
-		return e.Stmt == 0 && e.Via == "" && (strings.HasPrefix(text, n) || n == "==")
+		if strings.HasPrefix(n, "[]") {
+			n = "["
+		}
+		return e.Stmt == 0 && e.Via == "" && !wordChar(n[0]) && (strings.HasPrefix(text, n) || n == "==")
+	},
+	// call() of an object called like a function: the "(" of the arguments is the site
+	"call": func(text string, e Edge) bool {
+		return e.Stmt == 0 && e.Via == "" && calleeName(e.Callee) == "call" && argListRe.MatchString(text)
 	},
 	// the implicit super() of a generative constructor: the run reports the site of the
 	// subclass constructor's call, which names another class
@@ -76,12 +90,28 @@ var dartConstructs = map[string]dartConstruct{
 	},
 }
 
+// declaredSet reports whether the callee id "fixture.dart:L:C name" is declared with `set`.
+func declaredSet(lines []string, callee string) bool {
+	var l, c int
+	if _, err := fmt.Sscanf(callee, "fixture.dart:%d:%d", &l, &c); err != nil || l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1])+1 {
+		return false
+	}
+	return strings.HasSuffix(strings.TrimSpace(lines[l-1][:c-1]), "set")
+}
+
+// wordChar reports whether c can be part of a word.
+func wordChar(c byte) bool {
+	return c == '_' || c == '$' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
 // wordAt reports whether text starts with the whole word w.
 func wordAt(text, w string) bool {
 	return regexp.MustCompile(`^` + regexp.QuoteMeta(w) + `\b`).MatchString(text)
 }
 
-var assignRe = regexp.MustCompile(`^[\w$]+\s*=[^=]`)
+var compoundRe = regexp.MustCompile(`^(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)=`)
+
+var assignRe = regexp.MustCompile(`^[\w$]+\s*(?:\?\?|[-+*/%&|^]|~/|<<|>>>?)?=[^=]`)
 
 var superCallRe = regexp.MustCompile(`^[\w$]+\s*\(`)
 
@@ -119,7 +149,14 @@ func tornOff(src, name string) bool {
 // C())` calls the iterator of C there), and an object's call() stays implicit.
 func explicitCall(src, text, callee string) bool {
 	name := calleeName(callee)
-	re := regexp.MustCompile(`^(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + regexp.QuoteMeta(name) + `\s*(?:<[^>()]*>)?\s*\(`)
+	// an unnamed constructor is written as the class (`Cfg(1)`); a dot shorthand starts with "."
+	written := regexp.QuoteMeta(name)
+	if name == "new" {
+		if cls := callee[strings.LastIndex(callee, " ")+1:]; strings.Contains(cls, ".") {
+			written = `(?:new|` + regexp.QuoteMeta(cls[:strings.LastIndex(cls, ".")]) + `)`
+		}
+	}
+	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
 		return true
 	}
@@ -168,6 +205,7 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
 		}
 		text := lines[e.Line-1][e.Col-1:]
+		e.Setter = declaredSet(lines, e.Callee)
 		r := Resolved{Edge: e, StmtCol: stmtCol}
 		if e.Via != "" || e.Stmt != 0 || !explicitCall(string(src), text, e.Callee) {
 			r.Implicit = true

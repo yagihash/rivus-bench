@@ -1,3 +1,3 @@
 [
-  {"kind": "InterpolationExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "InterpolationExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the expression is evaluated when the string is built; a condition inside decides the call", "template": "interpolation.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
 ]

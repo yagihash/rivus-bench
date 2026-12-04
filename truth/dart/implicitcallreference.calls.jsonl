@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:55:7 Box.call","fixture":"implicitcallreference","implicit":true,"kind":"call","site":"fixture.dart:80:14"}
+{"callee":"fixture.dart:55:7 Box.call","fixture":"implicitcallreference","implicit":true,"kind":"std-callback","site":"fixture.dart:82:9","via":"std","via_entry":"List.forEach"}
+{"callee":"fixture.dart:62:5 mk","fixture":"implicitcallreference","implicit":false,"site":"fixture.dart:78:13"}

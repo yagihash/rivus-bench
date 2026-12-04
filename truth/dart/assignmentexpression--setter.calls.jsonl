@@ -1,0 +1,5 @@
+{"callee":"fixture.dart:11:11 Box.v","fixture":"assignmentexpression--setter","implicit":true,"kind":"getter","site":"fixture.dart:82:7"}
+{"callee":"fixture.dart:17:7 Box.v","fixture":"assignmentexpression--setter","implicit":true,"kind":"setter","site":"fixture.dart:80:5"}
+{"callee":"fixture.dart:17:7 Box.v","fixture":"assignmentexpression--setter","implicit":true,"kind":"setter","site":"fixture.dart:82:9"}
+{"callee":"fixture.dart:62:5 mk","fixture":"assignmentexpression--setter","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:68:5 arg","fixture":"assignmentexpression--setter","implicit":false,"site":"fixture.dart:79:13"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:37:16 Box.+","fixture":"assignmentexpression--compound","implicit":true,"kind":"operator","site":"fixture.dart:80:5"}
+{"callee":"fixture.dart:37:16 Box.+","fixture":"assignmentexpression--compound","implicit":true,"kind":"operator","site":"fixture.dart:82:7"}
+{"callee":"fixture.dart:62:5 mk","fixture":"assignmentexpression--compound","implicit":false,"site":"fixture.dart:78:11"}
+{"callee":"fixture.dart:68:5 arg","fixture":"assignmentexpression--compound","implicit":false,"site":"fixture.dart:79:13"}
