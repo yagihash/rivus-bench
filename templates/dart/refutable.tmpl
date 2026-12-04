@@ -1,0 +1,117 @@
+import '../../../harness/rt/dart/rt.dart';
+
+// Refutable patterns in switch and if-case. The value comes from d(), so both the
+// matching and the failing path run.
+class Num {
+  final int v;
+  const Num(this.v);
+
+  // A relational pattern calls this operator on the value: an implicit call.
+  bool operator <(Num o) {
+    {{probe "Num.<" "<"}}
+    t(7);
+    return v < o.v;
+  }
+
+  // A constant pattern compares the constant with the value through this operator.
+  @override
+  bool operator ==(Object o) {
+    {{probe "Num.==" "=="}}
+    t(8);
+    return o is Num && o.v == v;
+  }
+
+  @override
+  int get hashCode => ({{eprobe "Num.hashCode" "hashCode"}}, v).$2;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "ConstantPattern"}}
+  const five = Num(5);
+  const six = Num(6);
+  final v = d() ? five : six;
+  switch (v) {
+    case const Num(5) when d():
+      t(2);
+    case const Num(5):
+      t(3);
+    default:
+      t(4);
+  }
+{{- else if eq .Kind "RelationalPattern"}}
+  const two = Num(2);
+  const nine = Num(9);
+  final v = d() ? two : nine;
+  if (v case < const Num(5) when d()) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Kind "NullCheckPattern"}}
+  final v = d() ? 5 : null;
+  switch (v) {
+    case var x? when d():
+      t(2);
+    case var x?:
+      t(3);
+    default:
+      t(4);
+  }
+{{- else if eq .Kind "NullAssertPattern"}}
+  // A null value throws, and nothing catches it: the run ends with a throw.
+  final Object? v = d() ? 5 : null;
+  if (v case var x!) {
+    t(2);
+  }
+  t(3);
+{{- else if eq .Kind "CastPattern"}}
+  // A failed cast throws, and nothing catches it: the run ends with a throw.
+  final Object v = d() ? 5 : 'five';
+  if (v case var x as int when d()) {
+    t(2);
+  } else {
+    t(3);
+  }
+{{- else if eq .Kind "LogicalAndPattern"}}
+  final v = d() ? 7 : (d() ? 2 : 12);
+  switch (v) {
+    case > 1 && < 10 when d():
+      t(2);
+    case > 1 && < 10:
+      t(3);
+    default:
+      t(4);
+  }
+{{- else if eq .Kind "LogicalOrPattern"}}
+  final v = d() ? 1 : (d() ? 2 : 3);
+  switch (v) {
+    case 1 || 2 when d():
+      t(2);
+    case 1 || 2:
+      t(3);
+    default:
+      t(4);
+  }
+{{- else if eq .Kind "WildcardPattern"}}
+  final v = d() ? 5 : 6;
+  switch (v) {
+    case 5 when d():
+      t(2);
+    case _:
+      t(3);
+  }
+{{- else if eq .Kind "ParenthesizedPattern"}}
+  final v = d() ? 7 : (d() ? 0 : 12);
+  switch (v) {
+    case (> 1 && < 10) || 0 when d():
+      t(2);
+    case (> 1 && < 10) || 0:
+      t(3);
+    default:
+      t(4);
+  }
+{{- end}}
+  t(9);
+}

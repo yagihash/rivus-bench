@@ -60,13 +60,14 @@ var dartConstructs = map[string]dartConstruct{
 	"setter": func(text string, e Edge) bool {
 		return e.Stmt == 0 && e.Via == "" && e.Setter && (wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text) || compoundRe.MatchString(text))
 	},
-	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`)
+	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`); a
+	// constant pattern's == is reported at the constant (`case const Num(5)`), which is not the token
 	"operator": func(text string, e Edge) bool {
 		n := calleeName(e.Callee)
 		if strings.HasPrefix(n, "[]") {
 			n = "["
 		}
-		return e.Stmt == 0 && e.Via == "" && !wordChar(n[0]) && strings.HasPrefix(text, n)
+		return e.Stmt == 0 && e.Via == "" && !wordChar(n[0]) && (strings.HasPrefix(text, n) || n == "==")
 	},
 	// call() of an object called like a function: the "(" of the arguments is the site
 	"call": func(text string, e Edge) bool {
