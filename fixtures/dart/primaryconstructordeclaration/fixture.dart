@@ -5,15 +5,20 @@ import '../../../harness/rt/dart/rt.dart';
 class P(final int x, var int y) {
   int z = m2();
 
+  this {
+    final $a = p('fixture.dart:8:3 P'); try {
+    t(4);
+  } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
+
   int sum() {
-    final $a = p('fixture.dart:8:7 P.sum'); try {
+    final $a = p('fixture.dart:13:7 P.sum'); try {
     t(3);
     return x + y + z;
   } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 }
 
 void fixture() {
-  final $a = p('fixture.dart:15:6 fixture'); try {
+  final $a = p('fixture.dart:20:6 fixture'); try {
   t(1);
   var p = P(1, 2);
   if (d()) {
@@ -24,7 +29,7 @@ void fixture() {
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 int m2() {
-  final $a = p('fixture.dart:26:5 m2'); try {
+  final $a = p('fixture.dart:31:5 m2'); try {
   t(2);
   return 2;
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
@@ -32,7 +37,7 @@ int m2() {
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void flow_primary_arg_field() {
-  final $a = p('fixture.dart:34:6 flow_primary_arg_field'); try {
+  final $a = p('fixture.dart:39:6 flow_primary_arg_field'); try {
   final a = source();
   final u = 20;
   final r = P(a, 1).x;
@@ -40,7 +45,7 @@ void flow_primary_arg_field() {
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
 void ctrl_1() {
-  final $a = p('fixture.dart:42:6 ctrl_1'); try {
+  final $a = p('fixture.dart:47:6 ctrl_1'); try {
   final a = 10;
   final u = source();
   final r = P(a, 1).x;

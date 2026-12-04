@@ -13,6 +13,11 @@ import '../../../harness/rt/dart/rt.dart';
 class P(final int x, var int y) {
   int z = m2();
 
+  this {
+    {{probe "P" "this"}}
+    t(4);
+  }
+
   int sum() {
     {{probe "P.sum" "sum"}}
     t(3);

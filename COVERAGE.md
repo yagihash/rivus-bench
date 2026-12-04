@@ -319,7 +319,7 @@ Grammar rows: 277 (230 template, 18 todo, 29 n/a). Trap rows: 0.
 | PrefixExpression | tilde | machine | grammar | template | fixtures/dart/prefixexpression--tilde | 1 | 3 | 0 |
 | PrefixedIdentifier | - | - | grammar | template | fixtures/dart/prefixedidentifier | 1 | 12 | 1 |
 | PrimaryConstructorBody | - | - | grammar | template | fixtures/dart/primaryconstructorbody | 1 | 5 | 0 |
-| PrimaryConstructorDeclaration | - | - | grammar | template | fixtures/dart/primaryconstructordeclaration | 1 | 4 | 0 |
+| PrimaryConstructorDeclaration | - | - | grammar | template | fixtures/dart/primaryconstructordeclaration | 1 | 5 | 0 |
 | PrimaryConstructorName | - | - | grammar | template | fixtures/dart/primaryconstructorname | 1 | 4 | 0 |
 | PropertyAccess | getter | hand | grammar | template | fixtures/dart/propertyaccess--getter | 1 | 12 | 1 |
 | PropertyAccess | null-aware | hand | grammar | template | fixtures/dart/propertyaccess--null-aware | 1 | 12 | 1 |
