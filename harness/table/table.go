@@ -28,6 +28,10 @@ type Row struct {
 	// Order is "forced" for a template that has goroutines and fixes their order with
 	// synchronization it owns (DESIGN.md §2.1); the truth records it.
 	Order string `json:"order,omitempty"`
+	// FlowReason says why a row has no value-flow truth (DESIGN.md §4.1, "Rows without a
+	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, and on
+	// an n/a row (its reason is the n/a reason).
+	FlowReason string `json:"flow_reason,omitempty"`
 	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
 	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
 	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).
@@ -80,6 +84,9 @@ func (r Row) ID() string {
 	}
 	return r.Kind + "#" + r.Variant
 }
+
+// FlowReasons is the fixed set of reasons for a row without value-flow truth (DESIGN.md §4.1).
+var FlowReasons = []string{"no-value", "same-path", "nondeterministic", "trap", "todo"}
 
 // weakReasons are reasons that say nothing (DESIGN.md §5); "hard" is not a reason.
 var weakReasons = map[string]bool{"hard": true, "complex": true, "difficult": true}
@@ -168,6 +175,9 @@ func Validate(rows []Row, kinds []string) []string {
 		}
 		if !oneOf(r.State, "template", "todo", "n/a") {
 			bad("unknown state %q", r.State)
+		}
+		if r.FlowReason != "" && (!oneOf(r.FlowReason, FlowReasons...) || r.State == "n/a") {
+			bad("flow_reason %q is not one of %v on a non-n/a row", r.FlowReason, FlowReasons)
 		}
 		if r.Order != "" && (r.Order != "forced" || r.State != "template") {
 			bad("order is %q only on a template row", "forced")

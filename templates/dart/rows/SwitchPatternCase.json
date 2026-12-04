@@ -1,4 +1,4 @@
 [
-  {"kind": "SwitchPatternCase", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "the pattern and the guard", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "SwitchPatternCase", "variant": "guard", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "SwitchPatternCase", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "the pattern and the guard", "flow_reason": "todo", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchPatternCase", "variant": "guard", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

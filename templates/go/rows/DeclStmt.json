@@ -1,5 +1,5 @@
 [
-  {"kind": "DeclStmt", "variant": "var", "split": "hand", "source": "grammar", "state": "template", "reason": "a local declaration is a var, a const or a type", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "DeclStmt", "variant": "const", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "DeclStmt", "variant": "type", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "DeclStmt", "variant": "var", "split": "hand", "source": "grammar", "state": "template", "reason": "a local declaration is a var, a const or a type", "flow_reason": "todo", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "DeclStmt", "variant": "const", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "DeclStmt", "variant": "type", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "declstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

@@ -1,7 +1,7 @@
 [
-  {"kind": "ForStmt", "variant": "infinite", "split": "hand", "source": "grammar", "state": "template", "reason": "a for with init and post but no condition: only a break leaves it", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ForStmt", "variant": "bare", "split": "hand", "source": "grammar", "state": "template", "reason": "a for with no init, cond or post: the counter lives outside and only a break leaves", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ForStmt", "variant": "cond", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ForStmt", "variant": "three-clause", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ForStmt", "variant": "loopvar-closure", "split": "hand", "source": "grammar", "state": "template", "reason": "since Go 1.22 each iteration has its own loop variable, which a closure captures and the body can change", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ForStmt", "variant": "infinite", "split": "hand", "source": "grammar", "state": "template", "reason": "a for with init and post but no condition: only a break leaves it", "flow_reason": "todo", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStmt", "variant": "bare", "split": "hand", "source": "grammar", "state": "template", "reason": "a for with no init, cond or post: the counter lives outside and only a break leaves", "flow_reason": "todo", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStmt", "variant": "cond", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStmt", "variant": "three-clause", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForStmt", "variant": "loopvar-closure", "split": "hand", "source": "grammar", "state": "template", "reason": "since Go 1.22 each iteration has its own loop variable, which a closure captures and the body can change", "flow_reason": "todo", "template": "forstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

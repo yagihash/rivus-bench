@@ -1,3 +1,3 @@
 [
-  {"kind": "FunctionExpressionInvocation", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a closure called at once, `(() {...})()`, and one called through a variable", "template": "closure.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "FunctionExpressionInvocation", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a closure called at once, `(() {...})()`, and one called through a variable", "flow_reason": "todo", "template": "closure.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

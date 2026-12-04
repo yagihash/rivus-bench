@@ -1,3 +1,3 @@
 [
-  {"kind": "return-in-finally", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `finally { return }`", "template": "", "fixtures": ["trystatement--finally-return-return", "trystatement--finally-return-throw"], "grep": "(?s)\\bfinally\\s*\\{[^}]*?\\breturn\\b", "implicit_calls": [], "fresh_process": false}
+  {"kind": "return-in-finally", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `finally { return }`", "flow_reason": "trap", "template": "", "fixtures": ["trystatement--finally-return-return", "trystatement--finally-return-throw"], "grep": "(?s)\\bfinally\\s*\\{[^}]*?\\breturn\\b", "implicit_calls": [], "fresh_process": false}
 ]

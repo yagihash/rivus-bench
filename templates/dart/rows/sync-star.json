@@ -1,3 +1,3 @@
 [
-  {"kind": "sync-star", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `sync*`", "template": "", "fixtures": ["blockfunctionbody--sync-star"], "grep": "\\bsync\\*", "implicit_calls": ["sync-star-iterate"], "fresh_process": false}
+  {"kind": "sync-star", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: `sync*`", "flow_reason": "trap", "template": "", "fixtures": ["blockfunctionbody--sync-star"], "grep": "\\bsync\\*", "implicit_calls": ["sync-star-iterate"], "fresh_process": false}
 ]

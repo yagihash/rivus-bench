@@ -1,4 +1,4 @@
 [
-  {"kind": "ImportDirective", "variant": "deferred", "split": "hand", "source": "grammar", "state": "template", "reason": "`deferred as p` declares p.loadLibrary(), a call that returns a Future at run time", "template": "unit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ImportDirective", "variant": "deferred", "split": "hand", "source": "grammar", "state": "template", "reason": "`deferred as p` declares p.loadLibrary(), a call that returns a Future at run time", "flow_reason": "todo", "template": "unit.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "ImportDirective", "variant": "plain", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a plain import only wires libraries together at compile time; the deferred form is the other variant", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

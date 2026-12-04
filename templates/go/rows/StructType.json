@@ -1,7 +1,7 @@
 [
-  {"kind": "StructType", "variant": "promoted", "split": "hand", "source": "grammar", "state": "template", "reason": "embedding promotes the methods and fields of the embedded type to the outer type; the call site names the outer type", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "StructType", "variant": "shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "StructType", "variant": "pointer", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "StructType", "variant": "interface", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "StructType", "variant": "embedded-interface", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "StructType", "variant": "promoted", "split": "hand", "source": "grammar", "state": "template", "reason": "embedding promotes the methods and fields of the embedded type to the outer type; the call site names the outer type", "flow_reason": "todo", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StructType", "variant": "shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StructType", "variant": "pointer", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StructType", "variant": "interface", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "StructType", "variant": "embedded-interface", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "structtype.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

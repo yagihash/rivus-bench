@@ -1,5 +1,5 @@
 [
-  {"kind": "ExprStmt", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "an expression statement is a call whose result is dropped", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ExprStmt", "variant": "receive", "split": "hand", "source": "grammar", "state": "template", "reason": "a receive can stand as a statement and its value is dropped", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ExprStmt", "variant": "builtin", "split": "hand", "source": "grammar", "state": "template", "reason": "only some builtin calls may stand as statements", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ExprStmt", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "an expression statement is a call whose result is dropped", "flow_reason": "todo", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ExprStmt", "variant": "receive", "split": "hand", "source": "grammar", "state": "template", "reason": "a receive can stand as a statement and its value is dropped", "flow_reason": "todo", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ExprStmt", "variant": "builtin", "split": "hand", "source": "grammar", "state": "template", "reason": "only some builtin calls may stand as statements", "flow_reason": "todo", "template": "exprstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

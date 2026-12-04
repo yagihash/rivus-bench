@@ -1,3 +1,3 @@
 [
-  {"kind": "FunctionTypeAlias", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a function is an Op only if its type matches the alias", "template": "typealias.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "FunctionTypeAlias", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a function is an Op only if its type matches the alias", "flow_reason": "todo", "template": "typealias.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

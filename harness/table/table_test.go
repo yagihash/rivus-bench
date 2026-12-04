@@ -2,6 +2,7 @@ package table
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -114,5 +115,17 @@ func TestValidateOperators(t *testing.T) {
 	}
 	if _, err := OperatorVariant("$"); err == nil {
 		t.Error("unnamed symbol accepted")
+	}
+}
+
+func TestFlowReasonValues(t *testing.T) {
+	rows := []Row{
+		{Kind: "A", Variant: "-", Split: "machine", Source: "grammar", State: "template", FlowReason: "hard"},
+		{Kind: "B", Variant: "-", Split: "machine", Source: "grammar", State: "n/a", Reason: "x", FlowReason: "todo"},
+		{Kind: "C", Variant: "-", Split: "machine", Source: "grammar", State: "template", FlowReason: "no-value"},
+	}
+	got := strings.Join(Validate(rows, []string{"A", "B", "C"}), "\n")
+	if !strings.Contains(got, "A: flow_reason") || !strings.Contains(got, "B: flow_reason") || strings.Contains(got, "C:") {
+		t.Errorf("got:\n%s", got)
 	}
 }

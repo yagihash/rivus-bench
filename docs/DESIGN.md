@@ -284,6 +284,18 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
 - **Map keys.** A key reaches the *variable* that `range` gives for it (`via: key`, a copy), and nothing else explicit: a key is never the result of a read. A key does decide which entry a read returns or a write changes, and that is a flow of its own, `implicit: true`, `via: index-select`, from the key operand to the result of the read (and from the key operand of a write to the reads after it). It is written only where the check can see it: the key is made from the source with `& 1` and the sink changes with the source: either the map has entries at both 0 and 1, or the key selects between a present entry and a missing key whose comma-ok `ok` branch gives a different value (`AssignStmt#comma-ok`) (a map keyed by the constants the other slots take would never change). A missing key gives the zero value, which is what the comma-ok `ok` flag shows. Map iteration order is not decided by the language, so a `range` over a map in a variant has one entry.
 - **Implicit flows** (control dependence: an `if` or `switch` on the source, a comma-ok flag, a type switch) are written with `implicit: true` where the run shows them.
 - **Rows without a table.** A row may have no meaning entry when no value moves in it differently from the rows that have one (for example the `select` forms whose order is not decided, `go` loops, range-over-func forms other than the plain iterator, rows whose fixture has no import the variant would need). Its cfg and calls truth are unchanged.
+- **Why a row has no flow truth (`flow_reason`).** `COVERAGE.md` shows for every row whether it has value-flow truth (a meaning entry) and, when it has none, one reason from a fixed set. The reason of a template or trap row is the `flow_reason` field of its row in `templates/<lang>/rows/<Kind>.json`; an `n/a` row has none of its own (its `n/a` reason is the reason). The set is small and closed (the table checker rejects any other value):
+
+  | `flow_reason` | meaning |
+  |---|---|
+  | `no-value` | the row moves no value: nothing in its syntax carries a value from one place to another |
+  | `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it) |
+  | `nondeterministic` | the value that reaches the sink depends on an order the language does not decide (`select`, goroutines): no truth is written, as no deterministic one exists |
+  | `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
+  | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
+  | `n/a` | derived, not written: the row's state is `n/a` |
+
+  A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
 
 Limits: the run proves a flow exists on some path; it cannot prove "no flow" for all inputs. Controls are therefore chosen so that the absence is by construction (the slot is overwritten or never read), and the check is only a sanity test.
 

@@ -101,3 +101,32 @@ func LoadMeaningDir(dir string) ([]Meaning, error) {
 	sort.SliceStable(all, func(i, j int) bool { return all[i].Row < all[j].Row })
 	return all, nil
 }
+
+// CheckFlowReasons checks the rows of one language against its meaning entries: a row has a
+// meaning entry (value-flow truth) or, unless it is n/a, a flow_reason, never both. It
+// returns every problem, sorted.
+func CheckFlowReasons(rows []Row, ms []Meaning) []string {
+	has := map[string]bool{}
+	for _, m := range ms {
+		has[m.Row] = true
+	}
+	var errs []string
+	seen := map[string]bool{}
+	for _, r := range rows {
+		id := r.ID()
+		seen[id] = true
+		switch {
+		case has[id] && (r.FlowReason != "" || r.State == "n/a"):
+			errs = append(errs, id+": has a meaning entry and no flow truth reason is allowed")
+		case !has[id] && r.State != "n/a" && r.FlowReason == "":
+			errs = append(errs, id+": no meaning entry and no flow_reason")
+		}
+	}
+	for _, m := range ms {
+		if !seen[m.Row] {
+			errs = append(errs, m.Row+": meaning entry of a row that is not in the table")
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}

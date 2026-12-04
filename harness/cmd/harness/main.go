@@ -137,6 +137,12 @@ func run(args []string, stdout, stderr *os.File) int {
 			return 1
 		}
 		errs = append(errs, table.ValidateOperators(rows, ops)...)
+		ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		errs = append(errs, table.CheckFlowReasons(rows, ms)...)
 	}
 	if len(errs) > 0 {
 		for _, e := range errs {
