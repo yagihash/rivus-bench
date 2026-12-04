@@ -37,6 +37,15 @@ func TestFillProbesInitializerList(t *testing.T) {
 	}
 }
 
+// The initializer list may start on the line after the header's last parameter: `:` ends the header.
+func TestFillProbesInitializerListColonOwnLine(t *testing.T) {
+	src := "class D extends B {\n  D.other(int v) :\n      super.other(v) {\n" + probe("D.other", "other") + "\n    t(1);\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 || !strings.Contains(string(out), "p('fixture.dart:2:5 D.other')") {
+		t.Errorf("%v\n%s", errs, out)
+	}
+}
+
 func TestFillProbesErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"token missing":    "void f() {\n" + probe("g") + "\n}\n",

@@ -7,7 +7,7 @@
     {
       "customType": "regex",
       "description": "The Dart SDK that CI installs with setup-dart.",
-      "fileMatch": ["^\\.github/workflows/ci\\.yml$"],
+      "managerFilePatterns": ["^\\.github/workflows/ci\\.yml$"],
       "matchStrings": ["sdk: (?<currentValue>\\S+) # renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)"]
     }
   ],

@@ -205,18 +205,34 @@ func FillProbes(src []byte) ([]byte, []string) {
 		for first > 0 && !endsHeader(lines[first-1]) {
 			first--
 		}
-		// a constructor's initializer list (a line that starts with ":") is not the declaration: its own
-		// calls (`super.other(`) may carry the token
-		last := i - 1
+		// a constructor's initializer list (everything after the header's top-level ":") is not the declaration:
+		// its own calls (`super.other(`) may carry the token
+		last, lastEnd := i-1, -1 // lastEnd: the part of lines[last] that is searched (-1: all of it)
+		depth := 0
+	scan:
 		for j := first; j < i; j++ {
-			if strings.HasPrefix(strings.TrimSpace(code(lines[j])), ":") {
-				last = j - 1
-				break
+			cj := code(lines[j])
+			for c := 0; c < len(cj); c++ {
+				switch cj[c] {
+				case '(', '[', '{':
+					depth++
+				case ')', ']', '}':
+					depth--
+				case ':':
+					if depth == 0 {
+						last, lastEnd = j, c
+						break scan
+					}
+				}
 			}
 		}
 		at, k := -1, -1
 		for j := last; j >= first && k < 0; j-- {
-			if k = findWord(lines[j], tok); k >= 0 {
+			text := lines[j]
+			if j == last && lastEnd >= 0 {
+				text = code(text)[:lastEnd]
+			}
+			if k = findWord(text, tok); k >= 0 {
 				at = j
 			}
 		}
