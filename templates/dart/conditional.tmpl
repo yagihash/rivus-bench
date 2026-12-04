@@ -1,0 +1,34 @@
+import '../../../harness/rt/dart/rt.dart';
+
+int pick(int n) {
+  {{probe "pick"}}
+  t(n);
+  return n;
+}
+
+int early() {
+  {{probe "early"}}
+  if (d()) {
+    t(3);
+    return 1;
+  }
+  t(4);
+  return 2;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "ConditionalExpression"}}
+  final a = d()
+      ? pick(2)
+      : 3;
+  final b = d() ? (d() ? 10 : 20) : 30;
+  t(a + b);
+{{- else}}
+  // return leaves early on one path and at the end on the other.
+  final r = early();
+  t(r + 10);
+{{- end}}
+  t(9);
+}

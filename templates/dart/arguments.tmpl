@@ -1,0 +1,133 @@
+import '../../../harness/rt/dart/rt.dart';
+{{if eq .Kind "RegularFormalParameter"}}
+int sum(int a, int b) {
+  {{probe "sum"}}
+  t(2);
+  return a + b;
+}
+
+// A parameter without a type, and one with a function type.
+int twice(x) {
+  {{probe "twice"}}
+  t(3);
+  return x * 2;
+}
+
+typedef Thunk = int Function();
+
+int run(Thunk f) {
+  {{probe "run"}}
+  t(4);
+  return f();
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var r = sum(1, 2);
+  if (d()) {
+    r = twice(r);
+  }
+  t(9);
+}
+{{- else if eq .Kind "FormalParameterList"}}
+void none() {
+  {{probe "none"}}
+  t(2);
+}
+
+// Required, optional positional and named parameters.
+int mix(int a, [int b = 2]) {
+  {{probe "mix"}}
+  t(3);
+  return a + b;
+}
+
+int named(int a, {int c = 3}) {
+  {{probe "named"}}
+  t(4);
+  return a + c;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  none();
+  var r = mix(1);
+  if (d()) {
+    r = named(1, c: 7);
+  }
+  t(9);
+}
+{{- else if eq .Kind "FormalParameterDefaultClause"}}
+// The default is used when the argument is left out.
+int grow(int a, [int b = 10]) {
+  {{probe "grow"}}
+  if (b > 10) {
+    t(2);
+  } else {
+    t(3);
+  }
+  return a + b;
+}
+
+int scale({int by = 2}) {
+  {{probe "scale"}}
+  t(4);
+  return by;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  if (d()) {
+    grow(1, 20);
+  } else {
+    grow(1);
+  }
+  scale();
+  t(9);
+}
+{{- else}}
+// The arguments are evaluated in the order written, also when the names are in another order.
+int n(int v) {
+  {{probe "n"}}
+  t(v);
+  return v;
+}
+
+int box({int w = 1, int h = 2}) {
+  {{probe "box"}}
+  t(5);
+  return w * h;
+}
+
+int pair(int a, int b) {
+  {{probe "pair"}}
+  t(6);
+  return a - b;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+{{- if eq .Kind "NamedArgument"}}
+  var r = box(
+    h: n(2),
+    w: n(3),
+  );
+  if (d()) {
+    r = box(w: 4);
+  }
+{{- else}}
+  var r = pair(
+    n(2),
+    n(3),
+  );
+  if (d()) {
+    r = pair(4, 5);
+  }
+{{- end}}
+  t(9);
+}
+{{- end}}

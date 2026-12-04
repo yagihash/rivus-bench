@@ -1,1 +1,1 @@
-{"callee":"fixture.dart:6:5 init","fixture":"toplevelvariabledeclaration","implicit":false,"site":"fixture.dart:4:9"}
+{"callee":"fixture.dart:6:5 init","fixture":"toplevelvariabledeclaration","implicit":true,"kind":"lazy-init","site":"fixture.dart:16:13","stmt":"fixture.dart:4:1"}

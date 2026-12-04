@@ -1,0 +1,58 @@
+import '../../../harness/rt/dart/rt.dart';
+{{if eq .Kind "FunctionDeclaration"}}
+int twice(int x) {
+  {{probe "twice"}}
+  t(2);
+  return x * 2;
+}
+
+void note() {
+  {{probe "note"}}
+  t(3);
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  if (d()) {
+    note();
+  }
+  var r = twice(4);
+  t(9);
+}
+{{- else if eq .Kind "BlockFunctionBody"}}
+// A block body without a modifier runs synchronously: it returns early or falls through.
+int pick(int x) {
+  {{probe "pick"}}
+  if (d()) {
+    t(2);
+    return x;
+  }
+  t(3);
+  return -x;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var r = pick(1);
+  t(9);
+}
+{{- else}}
+// A call by name, with and without type arguments.
+T first<T>(T a, T b) {
+  {{probe "first"}}
+  t(2);
+  return a;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var a = first<int>(1, 2);
+  if (d()) {
+    var b = first('a', 'b');
+  }
+  t(9);
+}
+{{- end}}

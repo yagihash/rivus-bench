@@ -2,6 +2,7 @@ package truth
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -38,11 +40,19 @@ type driverOut struct {
 	} `json:"runs"`
 }
 
+// driveTimeout bounds one driver process, so a hanging fixture fails fast instead of waiting for the job limit.
+const driveTimeout = 60 * time.Second
+
 func drive(bin string, args ...string) ([]rt.Run, error) {
 	var stdout, stderr bytes.Buffer
-	cmd := exec.Command(bin, args...)
+	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			err = fmt.Errorf("timed out after %s: %w", driveTimeout, err)
+		}
 		return nil, fmt.Errorf("driver %v: %w: %s", args, err, strings.TrimSpace(stderr.String()))
 	}
 	var o driverOut

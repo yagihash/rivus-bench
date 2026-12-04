@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:19:12 func-lit","fixture":"functionexpression","implicit":false,"site":"fixture.dart:29:6"}
+{"callee":"fixture.dart:32:18 func-lit","fixture":"functionexpression","implicit":true,"kind":"std-callback","site":"fixture.dart:32:10","via":"std","via_entry":"List.forEach"}
+{"callee":"fixture.dart:7:13 func-lit","fixture":"functionexpression","implicit":false,"site":"fixture.dart:12:6"}
+{"callee":"fixture.dart:7:13 func-lit","fixture":"functionexpression","implicit":false,"site":"fixture.dart:14:8"}

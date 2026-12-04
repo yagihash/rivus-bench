@@ -1,0 +1,30 @@
+import '../../../harness/rt/dart/rt.dart';
+
+class Counter {
+  int n = 0;
+
+  int bump(int by) {
+    {{probe "Counter.bump" "bump"}}
+    n += by;
+    t(2);
+    return n;
+  }
+
+  void reset() {
+    {{probe "Counter.reset" "reset"}}
+    n = 0;
+    t(3);
+  }
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  var c = Counter();
+  c.bump(1);
+  if (d()) {
+    c.reset();
+  }
+  var r = c.bump(2);
+  t(9);
+}

@@ -151,3 +151,24 @@ func TestVariants(t *testing.T) {
 		t.Errorf("CountDart counted %d d() sites past the marker", d)
 	}
 }
+
+func TestFillProbesExpressionBody(t *testing.T) {
+	src := "int f(int a) => (" + eprobe("f") + ", a + 1).$2;\nvar g = (int a) => (" + eprobe("func-lit", "(int a)") + ", a).$2;\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) != 0 {
+		t.Fatal(errs)
+	}
+	want := "int f(int a) => (p('fixture.dart:1:5 f'), a + 1).$2;\nvar g = (int a) => (p('fixture.dart:2:9 func-lit'), a).$2;\n"
+	if string(out) != want {
+		t.Errorf("got  %q\nwant %q", out, want)
+	}
+	for name, src := range map[string]string{
+		"token after the probe": "int f(int a) => (" + eprobe("f", "a + 1") + ", a + 1).$2;\n",
+		"not a function":        "var x = (" + eprobe("f") + ", 1);\n",
+		"two probes":            "int f() => (" + eprobe("f") + ", " + eprobe("f") + ").$2;\n",
+	} {
+		if _, errs := FillProbes([]byte(src)); len(errs) == 0 {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}
