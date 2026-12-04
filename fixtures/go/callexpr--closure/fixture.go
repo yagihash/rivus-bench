@@ -60,12 +60,12 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 	x := 1
 	// A function literal called where it is written, and one called later; both see x as it is when they run.
 	n := func(k int) int {rt.P("fixture.go:62:7 func-lit")
-		rt.T(5)
+		rt.T(13)
 		return x + k
 	}(1)
 	rt.T(100 + n)
 	add := func() {rt.P("fixture.go:67:9 func-lit")
-		rt.T(6)
+		rt.T(14)
 		x++
 	}
 	if rt.D() {

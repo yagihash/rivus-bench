@@ -1,1 +1,1 @@
-{"callee":"fixture.go:21:6 receiver","fixture":"sendstmt--handoff","implicit":true,"kind":"go","order":"forced","site":"fixture.go:11:12"}
+{"callee":"fixture.go:29:6 receiver","fixture":"sendstmt--handoff","implicit":true,"kind":"go","order":"forced","site":"fixture.go:15:12"}

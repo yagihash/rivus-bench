@@ -1,3 +1,3 @@
 [
-  {"kind": "fmt-error", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "fmt calls the Error method of an operand that is an error (Sprint, Sprintf with %v); no call to Error is written", "template": "fmterror.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
+  {"kind": "fmt-error", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "fmt calls the Error method of an operand that is an error (Sprint, Sprintf with %v and %s, Errorf with %w, Println); no call to Error is written by those, and the Error() read back through the unwrapped error is an explicit call", "template": "fmterror.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
 ]
