@@ -1,0 +1,16 @@
+[
+  {
+    "row": "YieldStatement#yield", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["Iterable<int> gen(int v) sync* {", "  @@PROBE gen|gen@@", "  yield v;", "}", "final a = {A};", "final u = {U};", "var r = 0;", "for (final x in gen(a)) {", "  r = x;", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "yield-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "YieldStatement#yield-star", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["Iterable<int> inner(int v) sync* {", "  @@PROBE inner|inner@@", "  yield v;", "}", "Iterable<int> outer(int v) sync* {", "  @@PROBE outer|outer@@", "  yield* inner(v);", "}", "final a = {A};", "final u = {U};", "var r = 0;", "for (final x in outer(a)) {", "  r = x;", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "yield-star-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

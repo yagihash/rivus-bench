@@ -1,3 +1,4 @@
 [
-  {"kind": "YieldStatement", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "YieldStatement", "variant": "yield", "split": "hand", "source": "grammar", "state": "template", "reason": "a yield suspends a generator and hands one value to the consumer", "template": "async.tmpl", "implicit_calls": ["sync-star-iterate", "await-for"], "fresh_process": false},
+  {"kind": "YieldStatement", "variant": "yield-star", "split": "hand", "source": "grammar", "state": "template", "reason": "yield* runs another generator or stream inside this one and passes its values on", "template": "async.tmpl", "implicit_calls": ["std-callback", "await-std", "yield-star"], "fresh_process": false}
 ]
