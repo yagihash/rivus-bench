@@ -1,0 +1,3 @@
+{"fixture":"funclit--immediate","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:51:2","source":"fixture.go:46:7"}
+{"fixture":"funclit--immediate","flow":true,"func":"flow_immediate_arg","id":"immediate-arg","implicit":false,"sink":"fixture.go:29:2","source":"fixture.go:22:7"}
+{"fixture":"funclit--immediate","flow":true,"func":"flow_immediate_capture","id":"immediate-capture","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:34:7"}

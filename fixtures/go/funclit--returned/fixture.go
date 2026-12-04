@@ -22,3 +22,35 @@ func counter() func() int {rt.P("fixture.go:18:6 counter")
 		return n
 	}
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flowCounter(n int) func() int {rt.P("fixture.go:28:6 flowCounter")
+	return func() int {rt.P("fixture.go:29:9 func-lit")
+		n++
+		return n
+	}
+}
+
+func flow_returned_capture() {rt.P("fixture.go:35:6 flow_returned_capture")
+	a := source()
+	u := 20
+	_ = u
+	c := flowCounter(a)
+	r := c()
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
+	a := 10
+	u := source()
+	_ = u
+	c := flowCounter(a)
+	r := c()
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_returned_capture": flow_returned_capture,
+	"ctrl_1": ctrl_1,
+}

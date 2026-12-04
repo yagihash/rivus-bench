@@ -61,3 +61,44 @@ func fixture() {rt.P("fixture.go:49:6 fixture")
 	rt.T(10 + t.n)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowAcc struct{ base int }
+
+func (a flowAcc) add(n int) int {rt.P("fixture.go:69:18 flowAcc.add")
+	return a.base + n
+}
+
+func flow_bound_receiver() {rt.P("fixture.go:73:6 flow_bound_receiver")
+	acc := flowAcc{base: source()}
+	f := acc.add
+	acc.base = 20
+	n := 30
+	r := f(n)
+	sink(r)
+}
+
+func flow_bound_arg() {rt.P("fixture.go:82:6 flow_bound_arg")
+	acc := flowAcc{base: 10}
+	f := acc.add
+	acc.base = 20
+	n := source()
+	r := f(n)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:91:6 ctrl_1")
+	acc := flowAcc{base: 10}
+	f := acc.add
+	acc.base = source()
+	n := 30
+	r := f(n)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_bound_receiver": flow_bound_receiver,
+	"flow_bound_arg": flow_bound_arg,
+	"ctrl_1": ctrl_1,
+}

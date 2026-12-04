@@ -1,0 +1,3 @@
+{"fixture":"compositelit--struct","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:69:2","source":"fixture.go:63:7"}
+{"fixture":"compositelit--struct","flow":true,"func":"flow_struct_first","id":"struct-first","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:40:17"}
+{"fixture":"compositelit--struct","flow":true,"func":"flow_struct_second","id":"struct-second","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:51:24"}

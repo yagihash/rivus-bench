@@ -15,3 +15,44 @@ func fixture() {rt.P("fixture.go:6:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_immediate_arg() {rt.P("fixture.go:21:6 flow_immediate_arg")
+	x := source()
+	k := 20
+	u := 30
+	_ = u
+	r := func(n int) int {rt.P("fixture.go:26:7 func-lit")
+		return n + k
+	}(x)
+	sink(r)
+}
+
+func flow_immediate_capture() {rt.P("fixture.go:32:6 flow_immediate_capture")
+	x := 10
+	k := source()
+	u := 30
+	_ = u
+	r := func(n int) int {rt.P("fixture.go:37:7 func-lit")
+		return n + k
+	}(x)
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+	x := 10
+	k := 20
+	u := source()
+	_ = u
+	r := func(n int) int {rt.P("fixture.go:48:7 func-lit")
+		return n + k
+	}(x)
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_immediate_arg": flow_immediate_arg,
+	"flow_immediate_capture": flow_immediate_capture,
+	"ctrl_1": ctrl_1,
+}

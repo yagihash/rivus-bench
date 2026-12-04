@@ -1,0 +1,3 @@
+{"fixture":"selectorexpr--method-expr","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:99:2","source":"fixture.go:96:7"}
+{"fixture":"selectorexpr--method-expr","flow":true,"func":"flow_expr_arg","id":"expr-arg","implicit":false,"sink":"fixture.go:89:2","source":"fixture.go:85:7"}
+{"fixture":"selectorexpr--method-expr","flow":true,"func":"flow_expr_receiver","id":"expr-receiver","implicit":false,"sink":"fixture.go:79:2","source":"fixture.go:73:23"}

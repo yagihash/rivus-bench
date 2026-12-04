@@ -1,0 +1,2 @@
+{"fixture":"compositelit--elided","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:46:27"}
+{"fixture":"compositelit--elided","flow":true,"func":"flow_elided_field","id":"elided-field","implicit":false,"sink":"fixture.go:42:2","source":"fixture.go:40:20"}
