@@ -1,0 +1,1 @@
+{"callee":"fixture.dart:6:13 gen","fixture":"blockfunctionbody--async-star","implicit":true,"kind":"await-std","site":"fixture.dart:22:11","via":"std","via_entry":"Stream.toList"}
