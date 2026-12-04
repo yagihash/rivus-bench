@@ -1,6 +1,6 @@
 [
-  {"kind": "expressions/match-expr.MatchExpression", "variant": "basic", "split": "hand", "source": "grammar", "state": "todo", "reason": "arms tried in order, the first matching arm runs", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "expressions/match-expr.MatchExpression", "variant": "guard", "split": "hand", "source": "grammar", "state": "todo", "reason": "an arm with an if guard", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/match-expr.MatchExpression", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "arms tried in order, the first matching arm runs", "template": "matchexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/match-expr.MatchExpression", "variant": "guard", "split": "hand", "source": "grammar", "state": "template", "reason": "an arm with an if guard", "template": "matchexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
   {"kind": "expressions/match-expr.MatchExpression", "variant": "binding", "split": "hand", "source": "grammar", "state": "todo", "reason": "an @ binding in an arm pattern", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "expressions/match-expr.MatchExpression", "variant": "or-pattern", "split": "hand", "source": "grammar", "state": "todo", "reason": "an arm with | alternatives", "template": "", "implicit_calls": [], "fresh_process": false},
   {"kind": "expressions/match-expr.MatchExpression", "variant": "range-pattern", "split": "hand", "source": "grammar", "state": "todo", "reason": "an arm with a range pattern", "template": "", "implicit_calls": [], "fresh_process": false}

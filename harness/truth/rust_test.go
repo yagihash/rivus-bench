@@ -84,6 +84,32 @@ func TestResolveRustFor(t *testing.T) {
 	}
 }
 
+const rustTrySrc = `fn run() {
+    let v = step()?;
+}
+`
+
+// TestResolveRustTry: try-from claims a from called through std at the start of an operand that ends in `?`,
+// and gives the `?` as stmt; a from that is not made by a `?` is claimed by nobody.
+func TestResolveRustTry(t *testing.T) {
+	kinds := []string{"try-from"}
+	res, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from", Via: "std"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "try-from" || !r.Implicit || r.Stmt != 2 || r.StmtCol != 20 || r.ViaSyntax != "try-operator" {
+		t.Errorf("%+v", r)
+	}
+	for _, e := range []Edge{
+		{Line: 2, Col: 13, Callee: "fixture.rs:9:8 into", Via: "std"}, // not a from
+		{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from"},             // no std frame: not what `?` makes
+	} {
+		if _, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},

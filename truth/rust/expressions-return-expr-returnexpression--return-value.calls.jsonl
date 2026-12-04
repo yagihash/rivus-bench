@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:21:4 check","fixture":"expressions-return-expr-returnexpression--return-value","implicit":false,"site":"fixture.rs:35:5"}
+{"callee":"fixture.rs:4:4 find","fixture":"expressions-return-expr-returnexpression--return-value","implicit":false,"site":"fixture.rs:34:13"}

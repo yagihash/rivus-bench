@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:15:4 run","fixture":"expressions-operator-expr-trypropagationexpression--option","implicit":false,"site":"fixture.rs:26:13"}
+{"callee":"fixture.rs:5:4 step","fixture":"expressions-operator-expr-trypropagationexpression--option","implicit":false,"site":"fixture.rs:18:13"}

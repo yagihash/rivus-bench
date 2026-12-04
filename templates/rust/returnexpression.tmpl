@@ -1,0 +1,61 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "return" -}}
+// Leaves the loop and the function at once: the call ends with `return` before the closing brace.
+fn early() {
+    {{probe "early"}}
+    t(10);
+    let mut n = 0;
+    loop {
+        t(11);
+        if n >= 1 || d() {
+            t(12);
+            return;
+        }
+        n += 1;
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    early();
+    t(9);
+}
+{{- else if eq .Variant "return-value" -}}
+// Returns n + 1 from inside the loop, or 0 when the loop ends.
+fn find(limit: u32) -> u32 {
+    {{probe "find"}}
+    t(10);
+    let mut n = 0;
+    while n < limit {
+        t(11);
+        if d() {
+            t(12);
+            return n + 1;
+        }
+        n += 1;
+    }
+    t(13);
+    0
+}
+
+// The call of this function ends with `panic` when v is 2; the driver catches it.
+fn check(v: u32) {
+    {{probe "check"}}
+    t(20);
+    if v > 1 {
+        t(21);
+        panic!("too big");
+    }
+    t(22);
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let v = find(2);
+    check(v);
+    t(9);
+}
+{{- end}}
