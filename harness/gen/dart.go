@@ -235,9 +235,15 @@ func FillProbes(src []byte) ([]byte, []string) {
 		for j := last; j >= first && k < 0; j-- {
 			text := lines[j]
 			if j == last && lastEnd >= 0 {
-				text = text[:rawOffset(text, lastEnd)]
+				// search the code only (a token inside an earlier string literal is not the
+				// parameter), then map the hit back to the raw line
+				if k = findWord(code(text)[:lastEnd], tok); k >= 0 {
+					k = rawOffset(text, k)
+				}
+			} else {
+				k = findWord(text, tok)
 			}
-			if k = findWord(text, tok); k >= 0 {
+			if k >= 0 {
 				at = j
 			}
 		}
