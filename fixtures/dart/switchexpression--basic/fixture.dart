@@ -23,7 +23,8 @@ void fixture() {
 
 void flow_expr_a() {
   p('fixture.dart:24:6 flow_expr_a');
-  final s = 40;
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
   final u = 50;
   final x = switch (s) {
     < 0 => source(),
@@ -34,8 +35,9 @@ void flow_expr_a() {
 }
 
 void flow_expr_b() {
-  p('fixture.dart:36:6 flow_expr_b');
-  final s = 40;
+  p('fixture.dart:37:6 flow_expr_b');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
   final u = 50;
   final x = switch (s) {
     < 0 => 10,
@@ -46,8 +48,9 @@ void flow_expr_b() {
 }
 
 void flow_expr_default() {
-  p('fixture.dart:48:6 flow_expr_default');
-  final s = 40;
+  p('fixture.dart:50:6 flow_expr_default');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
   final u = 50;
   final x = switch (s) {
     < 0 => 10,
@@ -58,8 +61,9 @@ void flow_expr_default() {
 }
 
 void flow_expr_scrutinee() {
-  p('fixture.dart:60:6 flow_expr_scrutinee');
-  final s = source();
+  p('fixture.dart:63:6 flow_expr_scrutinee');
+  final w = source();
+  final s = d() ? w : (d() ? -w : 0);
   final u = 50;
   final x = switch (s) {
     < 0 => 10,
@@ -70,8 +74,9 @@ void flow_expr_scrutinee() {
 }
 
 void ctrl_1() {
-  p('fixture.dart:72:6 ctrl_1');
-  final s = 40;
+  p('fixture.dart:76:6 ctrl_1');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
   final u = source();
   final x = switch (s) {
     < 0 => 10,

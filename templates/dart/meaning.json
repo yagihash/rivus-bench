@@ -30,7 +30,7 @@
   },
   {
     "row": "SwitchStatement#pattern", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final s = {S};", "final u = {U};", "switch (s) {", "  case < 0:", "    x = {A};", "  case >= 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
+    "body": ["int x;", "final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "switch (s) {", "  case < 0:", "    x = {A};", "  case >= 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "switch-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "switch-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
@@ -40,7 +40,7 @@
   },
   {
     "row": "SwitchExpression#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
-    "body": ["final s = {S};", "final u = {U};", "final x = switch (s) {", "  < 0 => {A},", "  >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
+    "body": ["final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "final x = switch (s) {", "  < 0 => {A},", "  >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
     "flows": [
       {"id": "expr-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "expr-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
