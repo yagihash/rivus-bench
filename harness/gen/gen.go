@@ -14,6 +14,7 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -378,6 +379,13 @@ func Check(src []byte) []string {
 	if d > MaxD {
 		errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls per run counting loops %d times (limit %d)", file, d, K, MaxD))
 	}
+	for _, decl := range f.Decls { // the value-flow variants (§4): a run reaches one of them
+		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Recv == nil && fd.Body != nil && flowFuncRe.MatchString(fd.Name.Name) {
+			if n := count(fd.Name.Name, nil); n > MaxDVariant {
+				errs = append(errs, fmt.Sprintf("%s: %d rt.D() calls in the variant (limit %d)", fd.Name.Name, n, MaxDVariant))
+			}
+		}
+	}
 	var lines []int
 	for l, c := range perLine {
 		if c > 1 {
@@ -390,6 +398,8 @@ func Check(src []byte) []string {
 	}
 	return errs
 }
+
+var flowFuncRe = regexp.MustCompile(`^(flow_\w+|ctrl_1)$`)
 
 // reachesD reports whether the fixture function name calls rt.D() itself or through another fixture function.
 func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool) bool {
@@ -416,9 +426,20 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 	if lang == "dart" {
 		return buildDart(src, variants)
 	}
-	problems := Check(src)
-	probed, perrs := InsertProbes(src)
+	full := src
 	driver, _ := driverFS.ReadFile("driver.tmpl")
+	if len(variants) > 0 {
+		// the driver reaches the variants through this map (§4: the table is checked by running)
+		var names []string
+		for _, v := range variants {
+			n := variantName(v)
+			names = append(names, "\t\""+n+"\": "+n+",\n")
+		}
+		full = append(append([]byte{}, src...), []byte("\n"+FlowMarker+"\n\n"+strings.Join(variants, "\n")+"\nvar flowVariants = map[string]func(){\n"+strings.Join(names, "")+"}\n")...)
+		driver = bytes.Replace(driver, []byte("rt.RunFlows(nil, ss)"), []byte("rt.RunFlows(flowVariants, ss)"), 1)
+	}
+	problems := Check(full)
+	probed, perrs := InsertProbes(full)
 	return map[string][]byte{"fixture.go": probed, "main.go": driver}, append(problems, perrs...)
 }
 
@@ -435,7 +456,7 @@ func Generate(root, lang string) []string {
 	}
 	variants := map[string][]string{}
 	for _, m := range meanings {
-		variants[m.Row] = Variants(m)
+		variants[m.Row] = VariantsOf(lang, m)
 	}
 	out := filepath.Join(root, "fixtures", lang)
 	var errs []string
@@ -509,7 +530,8 @@ func Generate(root, lang string) []string {
 // Count returns the static number of rt.D() call sites and rt.T marks of a fixture
 // (each site once, loops not multiplied; COVERAGE.md shows them).
 func Count(src []byte) (d, t int, err error) {
-	_, f, err := parse(src)
+	text, _, _ := strings.Cut(string(src), FlowMarker) // the variants are not part of the row's run
+	_, f, err := parse([]byte(text))
 	if err != nil {
 		return 0, 0, err
 	}
