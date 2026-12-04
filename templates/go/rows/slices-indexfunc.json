@@ -1,0 +1,3 @@
+[
+  {"kind": "slices-indexfunc", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "slices.IndexFunc calls the predicate it is given; the source does not call it", "template": "slicesindexfunc.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+]
