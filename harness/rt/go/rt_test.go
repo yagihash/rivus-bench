@@ -149,6 +149,38 @@ func TestUnboundedLoop(t *testing.T) {
 	}
 }
 
+func TestRunFlows(t *testing.T) {
+	v := map[string]func(){
+		"through": func() { Sink(Source()) },
+		"branch": func() {
+			if D() {
+				Sink(Source())
+			}
+			Sink(7)
+		},
+	}
+	got, err := RunFlows(v, []int{-1, 6})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][][][]int{
+		"through": {{{-1}}, {{6}}},
+		"branch":  {{{7}, {-1, 7}}, {{7}, {6, 7}}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if Source() != -1 {
+		t.Error("the source value stays set after the check")
+	}
+	if s, err := ParseSources("-1, 6"); err != nil || !reflect.DeepEqual(s, []int{-1, 6}) {
+		t.Errorf("ParseSources: %v, %v", s, err)
+	}
+	if _, err := ParseSources("1,x"); err == nil {
+		t.Error("a bad source value must fail")
+	}
+}
+
 // The package initialization of a fixture runs before the first run: what it did stays at the
 // start of every run, and its calls are marked Init.
 func TestPreludeOfPackageInitialization(t *testing.T) {

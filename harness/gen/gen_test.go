@@ -221,3 +221,73 @@ func TestSplitFilesAndPackageOfItsOwn(t *testing.T) {
 		}
 	}
 }
+
+// A range over a function of the standard library (iter.Seq results) is a range-over-func
+// loop like one over the fixture's own iterator: its body is probed with rt.PB.
+func TestRangeStdIterators(t *testing.T) {
+	src := `package main
+
+import (
+	"maps"
+	"slices"
+	rt "x/rt"
+)
+
+func fixture() {
+	for range slices.Values([]int{1}) {
+		rt.T(1)
+	}
+	for range maps.Keys(map[int]int{1: 1}) {
+		rt.T(2)
+	}
+	for range []int{1} {
+		rt.T(3)
+	}
+}
+`
+	out, errs := InsertProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if n := strings.Count(string(out), "rt.PB("); n != 2 {
+		t.Errorf("%d range bodies probed, want 2 (the slice loop is not one):\n%s", n, out)
+	}
+	if u := Unprobed(out); len(u) != 0 {
+		t.Errorf("unprobed: %v", u)
+	}
+}
+
+func TestGoVariants(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "COND", "U", "SINK"}, Control: "U", Body: []string{"x := {A}", "if {COND} > 0 {", "\tx = 1", "}", "{SINK}(x)"},
+		Flows: []table.Flow{{ID: "a-b", From: "A", To: "SINK", Via: "assign"}}}
+	vs := VariantsOf("go", m)
+	if len(vs) != 2 || vs[0] != "func flow_a_b() {\n\tx := source()\n\tif 20 > 0 {\n\t\tx = 1\n\t}\n\tsink(x)\n}\n" || !strings.HasPrefix(vs[1], "func ctrl_1() {") ||
+		variantName(vs[0]) != "flow_a_b" || variantName(vs[1]) != "ctrl_1" {
+		t.Errorf("variants: %q", vs)
+	}
+	files, errs := build("go", []byte(head+"func fixture() {\n\trt.T(1)\n}\n"), vs)
+	if len(errs) != 0 {
+		t.Fatalf("build: %v", errs)
+	}
+	fx, drv := string(files["fixture.go"]), string(files["main.go"])
+	for _, w := range []string{FlowMarker, `rt.P("fixture.go:`, "func flow_a_b() {rt.P(", `"ctrl_1": ctrl_1,`} {
+		if !strings.Contains(fx, w) {
+			t.Errorf("fixture lacks %q:\n%s", w, fx)
+		}
+	}
+	if !strings.Contains(drv, "rt.RunFlows(flowVariants, ss)") {
+		t.Error("the driver does not reach the variants")
+	}
+	if d, tt, _ := Count(files["fixture.go"]); d != 0 || tt != 1 {
+		t.Errorf("Count past the marker: %d d, %d t", d, tt)
+	}
+	// more than MaxDVariant d() sites in one variant is an error; a fixture without variants has no map
+	_, errs = build("go", []byte(head+"func fixture() {\n\trt.T(1)\n}\n"), []string{"func flow_x() {\n\tif rt.D() {\n\t}\n\tif rt.D() {\n\t}\n\tif rt.D() {\n\t}\n\tif rt.D() {\n\t}\n}\n"})
+	if len(errs) != 1 || !strings.Contains(errs[0], "flow_x: 4 rt.D() calls in the variant") {
+		t.Errorf("errors: %v", errs)
+	}
+	files, _ = build("go", []byte(head+"func fixture() {\n\trt.T(1)\n}\n"), nil)
+	if strings.Contains(string(files["fixture.go"]), "flowVariants") || !strings.Contains(string(files["main.go"]), "rt.RunFlows(nil, ss)") {
+		t.Error("a fixture without variants must not reach for them")
+	}
+}
