@@ -1,5 +1,5 @@
 {"fixture":"enumconstantdeclaration","func":"fixture.dart:31:6 fixture","runs":[{"d":[[false,true],[true,true]],"end":"return","marks":[1,2,3,5,9]},{"d":[[false,false],[true,false]],"end":"return","marks":[1,2,4,9]}],"scope":"run"}
-{"fixture":"enumconstantdeclaration","func":"fixture.dart:12:7 Level.bump","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[2]}],"scope":"func"}
-{"fixture":"enumconstantdeclaration","func":"fixture.dart:18:14 Level.label","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"marks":[]}],"scope":"func"}
-{"fixture":"enumconstantdeclaration","func":"fixture.dart:20:9 Level.other","runs":[{"d":[[false,true],[true,true]],"marks":[3]},{"d":[[false,false],[true,false]],"marks":[4]}],"scope":"func"}
-{"fixture":"enumconstantdeclaration","func":"fixture.dart:31:6 fixture","runs":[{"d":[[false,true],[true,true]],"marks":[1,5,9]},{"d":[[false,false],[true,false]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"enumconstantdeclaration","func":"fixture.dart:12:7 Level.bump","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"enumconstantdeclaration","func":"fixture.dart:18:14 Level.label","runs":[{"d":[[false,false],[false,true],[true,false],[true,true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"enumconstantdeclaration","func":"fixture.dart:20:9 Level.other","runs":[{"d":[[false,true],[true,true]],"end":"return","marks":[3]},{"d":[[false,false],[true,false]],"end":"return","marks":[4]}],"scope":"func"}
+{"fixture":"enumconstantdeclaration","func":"fixture.dart:31:6 fixture","runs":[{"d":[[false,true],[true,true]],"end":"return","marks":[1,5,9]},{"d":[[false,false],[true,false]],"end":"return","marks":[1,9]}],"scope":"func"}

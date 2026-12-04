@@ -1,5 +1,5 @@
 {"fixture":"methodinvocation--null-aware","func":"fixture.dart:74:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,11,12,5,9]},{"d":[[false]],"end":"return","marks":[1,12,9]}],"scope":"run"}
-{"fixture":"methodinvocation--null-aware","func":"fixture.dart:31:7 Box.m","runs":[{"d":[[true]],"marks":[5]}],"scope":"func"}
-{"fixture":"methodinvocation--null-aware","func":"fixture.dart:62:5 mk","runs":[{"d":[[true]],"marks":[11]}],"scope":"func"}
-{"fixture":"methodinvocation--null-aware","func":"fixture.dart:68:5 arg","runs":[{"d":[[false],[true]],"marks":[12]}],"scope":"func"}
-{"fixture":"methodinvocation--null-aware","func":"fixture.dart:74:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"methodinvocation--null-aware","func":"fixture.dart:31:7 Box.m","runs":[{"d":[[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"methodinvocation--null-aware","func":"fixture.dart:62:5 mk","runs":[{"d":[[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"methodinvocation--null-aware","func":"fixture.dart:68:5 arg","runs":[{"d":[[false],[true]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"methodinvocation--null-aware","func":"fixture.dart:74:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}

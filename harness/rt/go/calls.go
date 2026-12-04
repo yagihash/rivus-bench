@@ -66,13 +66,121 @@ func SetFixtureFile(name string) { fixtureFile = name }
 //   - No fixture frame at all (the driver calls the fixture's entry function,
 //     or a goroutine starts): the call is recorded with File "" and Line 0.
 func P(callee string) func() {
+	i, _ := enter(callee)
+	open[callee]++
+	acts[i].Nested = open[callee] > 1
+	return func() {
+		end := EndReturn
+		v := recover()
+		if v != nil {
+			end = EndPanic
+		}
+		acts[i].End = end
+		open[callee]--
+		closeBodies(i, v != nil)
+		if v != nil {
+			panic(v)
+		}
+	}
+}
+
+// PB is the probe of a range-over-func loop body, written as its first statement. The
+// body has no function of its own to defer in (a defer there belongs to the enclosing
+// function), so PB records only the entry and the end comes from these events (§2.4): the
+// next entry of the same body, the next mark made with the body off the stack (a mark of
+// the iterator or of the enclosing function), the exit of a function that started the
+// body, where a panic ends it as panic if the body is on the stack (the panic comes from
+// the body) and fails the run if it is not (the body returned and the iterator panicked
+// with no mark in between: the events cannot tell).
+func PB(callee string) {
+	i, fn := enter(callee)
+	for _, b := range bodies {
+		if acts[b.act].Callee == callee {
+			acts[b.act].End = EndReturn // the body returned before it was entered again
+		}
+	}
+	keep := bodies[:0]
+	for _, b := range bodies {
+		if acts[b.act].End == "" {
+			keep = append(keep, b)
+		}
+	}
+	bodies = append(keep, body{i, fn})
+	if onStack(fn) > 1 {
+		fail(fmt.Errorf("rt: the range body %s is entered while another activation of it is running (recursion through a loop body is not supported)", callee))
+	}
+}
+
+// body is an open range-over-func body activation: its act and the name of its function.
+type body struct {
+	act int
+	fn  string
+}
+
+var bodies []body
+
+// onStack counts the frames of the function fn on the stack.
+func onStack(fn string) int {
+	var pcs [512]uintptr
+	n := runtime.Callers(2, pcs[:])
+	frames := runtime.CallersFrames(pcs[:n])
+	c := 0
+	for {
+		f, more := frames.Next()
+		if f.Function == fn {
+			c++
+		}
+		if !more {
+			return c
+		}
+	}
+}
+
+// bodiesOff closes (as return) the open bodies that are not on the stack: a mark made now
+// is not the body's, so the body has returned.
+func bodiesOff() {
+	keep := bodies[:0]
+	for _, b := range bodies {
+		if onStack(b.fn) == 0 {
+			acts[b.act].End = EndReturn
+		} else {
+			keep = append(keep, b)
+		}
+	}
+	bodies = keep
+}
+
+// closeBodies ends the bodies opened since activation i started, when i exits: they cannot
+// be running any more. When i exits by panic, a body on the stack was the origin of the
+// panic (or a callee of it); one off the stack is the case the events cannot tell apart.
+func closeBodies(i int, panicking bool) {
+	keep := bodies[:0]
+	for _, b := range bodies {
+		switch {
+		case b.act < i:
+			keep = append(keep, b)
+		case !panicking:
+			acts[b.act].End = EndReturn
+		case onStack(b.fn) > 0:
+			acts[b.act].End = EndPanic
+		default:
+			fail(fmt.Errorf("rt: %s: the range body returned and then a panic left the iterator with no mark in between; the end of the body cannot be told (put a rt.T after each yield call)", acts[b.act].Callee))
+			acts[b.act].End = EndReturn
+		}
+	}
+	bodies = keep
+}
+
+// enter records the call and opens the activation, for P and PB; it returns the act and
+// the name of the callee's function.
+func enter(callee string) (int, string) {
 	var pcs [256]uintptr
-	n := runtime.Callers(2, pcs[:]) // skip runtime.Callers and P: the first frame is the callee
+	n := runtime.Callers(3, pcs[:]) // skip runtime.Callers, enter and P/PB: the first frame is the callee
 	if n == len(pcs) {
 		fail(errDeepStack)
 	}
 	frames := runtime.CallersFrames(pcs[:n])
-	frames.Next() // the callee's own frame
+	cf, _ := frames.Next() // the callee's own frame
 	c := Call{Callee: callee}
 	if pending.line != 0 {
 		if n == pending.depth+1 { // called by the frame whose deferred calls are running
@@ -116,20 +224,8 @@ func P(callee string) func() {
 		calls = append(calls, c)
 	}
 	i := len(acts)
-	acts = append(acts, Act{Callee: callee, Entry: len(marks), Nested: open[callee] > 0})
-	open[callee]++
-	return func() {
-		end := EndReturn
-		v := recover()
-		if v != nil {
-			end = EndPanic
-		}
-		acts[i].End = end
-		open[callee]--
-		if v != nil {
-			panic(v)
-		}
-	}
+	acts = append(acts, Act{Callee: callee, Entry: len(marks)})
+	return i, cf.Function
 }
 
 var (

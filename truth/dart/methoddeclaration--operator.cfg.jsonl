@@ -1,4 +1,4 @@
 {"fixture":"methoddeclaration--operator","func":"fixture.dart:15:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2,9]}],"scope":"run"}
-{"fixture":"methoddeclaration--operator","func":"fixture.dart:12:8 Box.==","runs":[{"d":[[true]],"marks":[]}],"scope":"func"}
-{"fixture":"methoddeclaration--operator","func":"fixture.dart:15:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
-{"fixture":"methoddeclaration--operator","func":"fixture.dart:6:7 Box.+","runs":[{"d":[[false],[true]],"marks":[2]}],"scope":"func"}
+{"fixture":"methoddeclaration--operator","func":"fixture.dart:12:8 Box.==","runs":[{"d":[[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"methoddeclaration--operator","func":"fixture.dart:15:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"methoddeclaration--operator","func":"fixture.dart:6:7 Box.+","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
