@@ -106,3 +106,7 @@ The Dart table is complete (no `todo` rows), so the fixture count is final for s
 | **job total** (setup to complete) | **3 min 0 s** |
 
 The truth take is 76% of the job. The truth files went from 288 (run 47241806912, take 60 s) to 597 (take 137 s); the take also now runs each fixture with asserts on and off and checks flows, so the growth is not strictly per file. The job stays well inside the 10-minute budget (about 30%). No fix is needed. If the margin ever matters, the take could compile the fixtures in parallel; that is a harness change, not a workflow change.
+
+## The Dart truth is taken once (PR of 2026-12-04)
+
+The `dart` job's "Check the Dart truth" step now runs `take-truth -lang dart -twice=false`: one take compared with the committed truth by `git diff --exit-code truth/dart`, instead of two takes (DESIGN.md §6). Before this the step used the default `-twice`, so it took twice (the 2 min 17 s above). One take should be about half of that, so the step is expected at roughly 1 min 10 s and the job at roughly 2 min. The new time is not measured yet: it is filled in from the first CI run of this change.
