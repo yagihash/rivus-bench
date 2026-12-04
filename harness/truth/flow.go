@@ -13,7 +13,7 @@ import (
 // variantSpan returns the line index of the declaration of the variant function name and of
 // the line that closes it (a lone "}" at the start of the line).
 func variantSpan(lines []string, name string) (from, to int, err error) {
-	decl := regexp.MustCompile(`\b` + name + `\(\) \{$`)
+	decl := regexp.MustCompile(`\b` + name + `\(\) (?:async )?\{$`)
 	for i, l := range lines {
 		if decl.MatchString(l) {
 			for j := i + 1; j < len(lines); j++ {

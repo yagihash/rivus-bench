@@ -1,0 +1,2 @@
+{"fixture":"fielddeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:48:13"}
+{"fixture":"fielddeclaration","flow":true,"func":"flow_field_write_read","id":"field-write-read","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:37:13"}

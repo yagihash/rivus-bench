@@ -102,4 +102,4 @@ void ctrl_1() {
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, void Function()> flowVariants = {'flow_switch_a': flow_switch_a, 'flow_switch_b': flow_switch_b, 'flow_switch_default': flow_switch_default, 'flow_switch_scrutinee': flow_switch_scrutinee, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_switch_a': flow_switch_a, 'flow_switch_b': flow_switch_b, 'flow_switch_default': flow_switch_default, 'flow_switch_scrutinee': flow_switch_scrutinee, 'ctrl_1': ctrl_1};

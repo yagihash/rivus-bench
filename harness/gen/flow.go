@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -14,31 +15,73 @@ const FlowMarker = "// --- value-flow variants (templates/<lang>/meaning.json) -
 // MaxDVariant is the limit of d() sites in one variant function (§4).
 const MaxDVariant = 3
 
-// variant renders one function of a meaning entry: source() at slot from ("" for none),
-// sink at SINK, in the other slots the constant 10*(i+1) of the slot's position i in Slots. The probe line is filled in by FillProbes.
+// fill puts the variant into one line of the table: the source at slot from ("" for none),
+// sink at SINK, in the other slots the constant 10*(i+1) of the slot's position i in Slots
+// (so that a branch changes what the sink sees), the variant's name at {V}.
+func fill(m table.Meaning, l, name, from string) string {
+	for i, s := range m.Slots {
+		v := strconv.Itoa(10 * (i + 1))
+		if s == from {
+			v = "source()"
+		} else if s == "SINK" {
+			v = "sink"
+		}
+		l = strings.ReplaceAll(l, "{"+s+"}", v)
+	}
+	return strings.ReplaceAll(l, "{V}", name)
+}
+
+// variant renders the declarations (if per variant) and one function of a meaning entry. The probe line is filled in by FillProbes.
 func variant(m table.Meaning, name, from string) string {
 	var b strings.Builder
-	b.WriteString("void " + name + "() {\n  @@PROBE " + name + "|" + name + "@@\n")
-	for _, l := range m.Body {
-		for i, s := range m.Slots {
-			v := strconv.Itoa(10 * (i + 1)) // its own constant, so that a branch changes what the sink sees
-			if s == from {
-				v = "source()"
-			} else if s == "SINK" {
-				v = "sink"
-			}
-			l = strings.ReplaceAll(l, "{"+s+"}", v)
+	if perVariant(m) {
+		for _, l := range m.Decls {
+			b.WriteString(fill(m, l, name, from) + "\n")
 		}
-		b.WriteString("  " + l + "\n")
+		if len(m.Decls) > 0 {
+			b.WriteString("\n")
+		}
+	}
+	sig := "void " + name + "() {"
+	if m.Async {
+		sig = "Future<void> " + name + "() async {"
+	}
+	b.WriteString(sig + "\n  @@PROBE " + name + "|" + name + "@@\n")
+	for _, l := range m.Body {
+		b.WriteString("  " + fill(m, l, name, from) + "\n")
 	}
 	return b.String() + "}\n"
 }
 
-// Variants returns the variant functions of a row: one per flow, then the control.
+// perVariant tells whether the declarations of the entry use a slot or {V}; if not, one block serves all variants.
+func perVariant(m table.Meaning) bool {
+	d := strings.Join(m.Decls, "\n")
+	if strings.Contains(d, "{V}") {
+		return true
+	}
+	for _, s := range m.Slots {
+		if strings.Contains(d, "{"+s+"}") {
+			return true
+		}
+	}
+	return false
+}
+
+// Variants returns the variant functions of a row: one per flow, then the control. The
+// entry's shared declarations (no slot, no {V}) come first, before the first variant.
 func Variants(m table.Meaning) []string {
 	var vs []string
 	for _, f := range m.Flows {
 		vs = append(vs, variant(m, table.FuncName(f.ID), f.From))
 	}
-	return append(vs, variant(m, table.CtrlName, m.Control))
+	vs = append(vs, variant(m, table.CtrlName, m.Control))
+	if len(m.Decls) > 0 && !perVariant(m) {
+		vs[0] = strings.Join(m.Decls, "\n") + "\n\n" + vs[0]
+	}
+	return vs
 }
+
+var nameRe = regexp.MustCompile(`(?m)^(?:void|Future<void>) (\w+)\(\) (?:async )?\{$`)
+
+// variantName is the function name of a rendered variant.
+func variantName(v string) string { return nameRe.FindStringSubmatch(v)[1] }

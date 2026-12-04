@@ -24,12 +24,17 @@ type Flow struct {
 // Body is the code of the variant functions, with {SLOT} placeholders. A slot of a variant
 // becomes source() (the From slot), sink (the To slot) or 0 (the others). Control is a slot
 // that no flow reads: the generator puts the source there for the row's control variant.
+// Decls (Dart) are top-level declarations: written once per variant when they use a {SLOT}
+// or {V} (so names can be made unique), otherwise once per entry. Async (Dart) makes the
+// variants `Future<void> name() async`.
 type Meaning struct {
 	Row     string   `json:"row"` // Kind#Variant, as Row.ID
 	Rows    []string `json:"rows,omitempty"`
 	Slots   []string `json:"slots"`
 	Control string   `json:"control"`
 	Body    []string `json:"body"`
+	Decls   []string `json:"decls,omitempty"` // Dart: top-level declarations of the variants; {V} becomes the variant's function name
+	Async   bool     `json:"async,omitempty"` // Dart: the variants are Future<void> name() async
 	Flows   []Flow   `json:"flows"`
 }
 

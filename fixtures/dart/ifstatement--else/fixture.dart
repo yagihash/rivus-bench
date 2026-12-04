@@ -65,4 +65,4 @@ void ctrl_1() {
   sink(x);
 } catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); } }
 
-final Map<String, void Function()> flowVariants = {'flow_else_then': flow_else_then, 'flow_else_else': flow_else_else, 'flow_else_cond': flow_else_cond, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_else_then': flow_else_then, 'flow_else_else': flow_else_else, 'flow_else_cond': flow_else_cond, 'ctrl_1': ctrl_1};
