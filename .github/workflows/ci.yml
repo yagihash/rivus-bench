@@ -168,6 +168,10 @@ jobs:
       - name: Check the Rust table
         run: go run ./harness/cmd/harness check-grammar -lang rust
 
+      # The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed above. The go job does not run it.
+      - name: Test the Rust runtime
+        run: go test ./harness/rt/rust
+
       # COVERAGE.md is not committed; here it only has to render, with the Rust section.
       - name: Check that the coverage renders with the Rust section
         run: |
@@ -196,10 +200,12 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      # harness/rt/rust is not tested here: it runs cargo, and this job has no Rust toolchain (the rust job tests it). No other package
+      # needs cargo here (the Rust tests of harness/truth and grammar/rust use the preinstalled `stable` toolchain or skip).
       # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
       # "Check the truth" below (two takes, Same, equality with the committed files; the step also catches stale files via git diff).
       - name: Test
-        run: go test -gcflags=all=-l ./harness/... ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
+        run: go test -gcflags=all=-l $(go list ./harness/... | grep -v '/harness/rt/rust$') ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
 
       # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
       - name: Test the Go runtime with -race
