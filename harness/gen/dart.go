@@ -115,6 +115,9 @@ const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dar
 
 var (
 	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:[A-Za-z_]\w*\s*:\s*)?(?:else\s+)?(?:if|for|await\s+for|while|switch|catch|on|else|do|try|finally)\b`)
+	// classRe matches a class header, whose primary constructor's parameters `class P(final int x) {` are not a
+	// function body: the constructor's body is the `this : ... {` member.
+	classRe = regexp.MustCompile(`^(?:(?:abstract|base|final|interface|sealed|mixin|const)\s+)*class\s`)
 	// switchRe matches a line that opens the body of a switch, as a statement or an expression
 	// (`final v = switch (o) {`, `return switch (o) {`).
 	switchRe = regexp.MustCompile(`\bswitch\s*\(.*\)\s*\{$`)
@@ -178,7 +181,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 				bad(i, "a probe must stand alone on its line")
 			} else if arrowRe.MatchString(armBody(cl, inSwitchExpr)) {
 				bad(i, "function with an expression body (=>) without an expression probe ({{eprobe}}): %q", tl)
-			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
+			} else if (declRe.MatchString(cl) || fnRe.MatchString(cl)) && !ctrlRe.MatchString(cl) && !switchRe.MatchString(cl) && !classRe.MatchString(cl) && !strings.Contains(lineAt(lines, i+1), "@@PROBE") {
 				bad(i, "function, closure or constructor without a probe on the next line: %q", tl)
 			}
 			continue

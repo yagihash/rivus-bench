@@ -1,0 +1,4 @@
+{"fixture":"primaryconstructorbody","func":"fixture.dart:18:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,2,4,9]}],"scope":"run"}
+{"fixture":"primaryconstructorbody","func":"fixture.dart:18:6 fixture","runs":[{"d":[[false],[true]],"marks":[1,9]}],"scope":"func"}
+{"fixture":"primaryconstructorbody","func":"fixture.dart:25:5 m2","runs":[{"d":[[false],[true]],"marks":[2]}],"scope":"func"}
+{"fixture":"primaryconstructorbody","func":"fixture.dart:8:3 Q","runs":[{"d":[[true]],"marks":[3]},{"d":[[false]],"marks":[4]}],"scope":"func"}

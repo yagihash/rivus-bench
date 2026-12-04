@@ -144,13 +144,13 @@ var (
 )
 
 // tornOff reports whether the fixture refers to name as a value (`apply(name, 1)`,
-// `var g = name;`, `name<int>;`), not only by calling or declaring it.
+// `var g = name;`, `name<int>;`, `C.new;` for the unnamed constructor C), not only by calling or declaring it.
 func tornOff(src, name string) bool {
-	return regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b(?:\s*<[^>()]*>)?\s*[,;)]`).MatchString(src)
+	return regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b(?:\s*<[^>()]*>)?(?:\s*\.\s*new\b)?\s*[,;)]`).MatchString(src)
 }
 
 // explicitCall reports whether text, the source from a site on, is a call of the callee:
-// [qualifier.]name[<type args>]( by its name; a call of a closure (the callee is a function
+// [qualifier[<type args>].]name[<type args>]( by its name; a call of a closure (the callee is a function
 // literal) through a variable or at once, `(expr)(`; or a call of a tear-off, which the
 // fixture refers to as a value, through a variable or parameter. Nothing else is made
 // explicit by its shape: the site of an implicit call can start like a call (`for (var x in
@@ -164,7 +164,7 @@ func explicitCall(src, text, callee string) bool {
 			written = `(?:new|` + regexp.QuoteMeta(cls[:strings.LastIndex(cls, ".")]) + `)`
 		}
 	}
-	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
+	re := regexp.MustCompile(`^\.?(?:[\w$]+\s*(?:<[^>()]*>)?\s*\.\s*|new\s+|const\s+)*` + written + `\s*(?:<[^>()]*>)?\s*\(`)
 	if re.MatchString(text) {
 		return true
 	}

@@ -238,3 +238,16 @@ func TestCheckDartUnsupported(t *testing.T) {
 		t.Errorf("plain interpolation: %v", errs)
 	}
 }
+
+// A class header with a primary constructor ends in `) {` but is not a function body; the
+// constructor's body is the `this : ... {` member, which takes the probe.
+func TestFillProbesPrimaryConstructor(t *testing.T) {
+	src := "class Q(final int x) {\n  this : assert(x > 0) {\n    " + probe("Q", "this") + "\n  }\n}\n"
+	out, errs := FillProbes([]byte(src))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if !strings.Contains(string(out), "p('fixture.dart:2:3 Q');") {
+		t.Errorf("wrong position:\n%s", out)
+	}
+}
