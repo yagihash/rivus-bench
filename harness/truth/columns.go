@@ -41,6 +41,7 @@ var constructs = map[string]func(ast.Node) bool{
 	// a method or function of the fixture that a std function calls back (errors.Is calling Is and Unwrap, sort.Slice calling its comparator)
 	"std-callback": func(n ast.Node) bool { _, ok := n.(*ast.CallExpr); return ok },
 	"range-func":   func(n ast.Node) bool { _, ok := n.(*ast.RangeStmt); return ok }, // the loop calling the iterator
+	"go":           func(n ast.Node) bool { _, ok := n.(*ast.GoStmt); return ok },    // the go statement that starts the goroutine
 	// the runtime runs deferred calls where the function exits: a return statement, the
 	// closing brace of a function declaration, or the panic call that starts unwinding
 	"defer": func(n ast.Node) bool {
@@ -143,6 +144,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 	}
 	deferred := map[*ast.CallExpr]bool{}
+	started := map[*ast.CallExpr]bool{}
 	defers := map[int][]*ast.DeferStmt{}
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch x := n.(type) {
@@ -153,8 +155,10 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				defers[l] = append(defers[l], x)
 			}
 			return true
+		case *ast.GoStmt:
+			started[x.Call] = true // runs in the new goroutine: the line holds no such call
 		case *ast.CallExpr:
-			if isRT(x) || deferred[x] {
+			if isRT(x) || deferred[x] || started[x] {
 				return true
 			}
 			// The runtime reports the line of the opening parenthesis, which is not the line

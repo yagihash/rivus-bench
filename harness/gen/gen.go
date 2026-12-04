@@ -193,7 +193,8 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 // the call ends, §2.4) on the copy take-truth runs.
 // The text goes on the brace's line, so no line moves; the brace has to end its line so
 // that no column moves either. Positions come from the source before the insertion.
-// It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S).
+// It also writes "; defer rt.S(<line>)" after each defer statement (see rt.S) and "rt.G(<line>); "
+// in front of each go statement (see rt.G).
 // Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) {
 	fset, f, err := parse(src)
@@ -220,6 +221,26 @@ func InsertProbes(src []byte) ([]byte, []string) {
 		text string
 	}
 	var edits []edit
+	// rt.G(<line>); goes in front of each go statement and moves what follows it on that line:
+	// the ids of the probes are the columns of the committed fixture, so they count it
+	type goMark struct{ line, off, width int }
+	var goMarks []goMark
+	ast.Inspect(f, func(n ast.Node) bool {
+		if x, ok := n.(*ast.GoStmt); ok {
+			p := fset.Position(x.Pos())
+			goMarks = append(goMarks, goMark{p.Line, p.Offset, len(fmt.Sprintf("rt.G(%d); ", p.Line))})
+		}
+		return true
+	})
+	shifted := func(p token.Position) int {
+		col := p.Column
+		for _, g := range goMarks {
+			if g.line == p.Line && g.off <= p.Offset {
+				col += g.width
+			}
+		}
+		return col
+	}
 	for _, s := range all {
 		p := fset.Position(s.pos)
 		lb := fset.Position(s.body.Lbrace)
@@ -227,7 +248,7 @@ func InsertProbes(src []byte) ([]byte, []string) {
 			errs = append(errs, fmt.Sprintf("%s:%d:%d: the opening brace of %s must end its line", file, lb.Line, lb.Column, s.name))
 			continue
 		}
-		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, p.Column, s.name)
+		id := fmt.Sprintf("%s:%d:%d %s", file, p.Line, shifted(p), s.name)
 		text := fmt.Sprintf("rt.P(%q)", id)
 		if s.name == "range-body" { // the wrapper must not defer it: a defer in a loop body belongs to the enclosing function (§2.3)
 			text = fmt.Sprintf("rt.PB(%q)", id)
@@ -235,9 +256,13 @@ func InsertProbes(src []byte) ([]byte, []string) {
 		edits = append(edits, edit{lb.Offset + 1, text})
 	}
 	// rt.S marks each defer statement; its text goes on the statement's line after it
+	// rt.G marks each go statement, in front of it on its line (a goroutine's own stack does not show the statement)
 	ast.Inspect(f, func(n ast.Node) bool {
-		if d, ok := n.(*ast.DeferStmt); ok {
-			edits = append(edits, edit{fset.Position(d.End()).Offset, fmt.Sprintf("; defer rt.S(%d)", fset.Position(d.Pos()).Line)})
+		switch x := n.(type) {
+		case *ast.DeferStmt:
+			edits = append(edits, edit{fset.Position(x.End()).Offset, fmt.Sprintf("; defer rt.S(%d)", fset.Position(x.Pos()).Line)})
+		case *ast.GoStmt:
+			edits = append(edits, edit{fset.Position(x.Pos()).Offset, fmt.Sprintf("rt.G(%d); ", fset.Position(x.Pos()).Line)})
 		}
 		return true
 	})
@@ -370,7 +395,7 @@ func Check(src []byte) []string {
 	}
 	for _, decl := range f.Decls {
 		ast.Inspect(decl, func(x ast.Node) bool {
-			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S") {
+			if c, ok := x.(*ast.CallExpr); ok && !isRT(c, "D", "T", "P", "PB", "S", "G") {
 				perLine[fset.Position(c.Pos()).Line]++
 			}
 			return true

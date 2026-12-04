@@ -1,0 +1,3 @@
+{"fixture":"gostmt--waitgroup","func":"fixture.go:9:6 fixture","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[1,5,2]},{"d":[[true]],"end":"return","marks":[1,5,6,2]}],"scope":"run"}
+{"fixture":"gostmt--waitgroup","func":"fixture.go:18:6 worker","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[5]},{"d":[[true]],"end":"return","marks":[5,6]}],"scope":"func"}
+{"fixture":"gostmt--waitgroup","func":"fixture.go:9:6 fixture","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2]}],"scope":"func"}
