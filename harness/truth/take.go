@@ -152,7 +152,7 @@ type Lang struct {
 }
 
 // Langs are the languages whose truth can be taken, by name.
-var Langs = map[string]Lang{"go": GoLang, "dart": DartLang}
+var Langs = map[string]Lang{"go": GoLang, "dart": DartLang, "rust": RustLang}
 
 // edgesOf merges the calls of runs into edges, in first-seen order, and returns the
 // fixture's entry function.
