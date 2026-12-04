@@ -1,10 +1,10 @@
-// Package traps checks the source: trap rows of templates/dart/rows against the committed fixtures.
+// Package traps checks the source: trap rows of templates/<lang>/rows against the committed fixtures and truth.
 //
 // A trap row names the fixtures that show it and a regexp (grep); the test greps each fixture's
 // own code for the regexp (the probe wrapper that harness generate adds, with its try / catch /
 // rethrow / finally, is cut off first). It also checks the row's implicit_calls against the calls
 // truth: every kind a trap row lists is an implicit call (implicit: true) of that kind in the
-// committed truth/dart/<fixture>.calls.jsonl of every fixture the row names, so the trap shows
+// committed truth/<lang>/<fixture>.calls.jsonl of every fixture the row names (Go: its own fixture), so the trap shows
 // in what the run saw, not only in the source.
 package traps
 
@@ -43,14 +43,13 @@ func code(t *testing.T, path string) string {
 	return s
 }
 
-const (
-	fixtures = "../../fixtures/dart"
-	truthDir = "../../truth/dart"
-)
+const root = "../.."
 
-// dartTraps are the source: trap rows of templates/dart/rows.
-func dartTraps(t *testing.T) []table.Row {
-	rows, err := table.LoadDir("../../templates/dart/rows")
+var langs = []string{"dart", "go"}
+
+// trapRows are the source: trap rows of templates/<lang>/rows.
+func trapRows(t *testing.T, lang string) []table.Row {
+	rows, err := table.LoadDir(filepath.Join(root, "templates", lang, "rows"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,10 +62,18 @@ func dartTraps(t *testing.T) []table.Row {
 	return out
 }
 
-// TestTrapsPresent: every trap row that points at fixtures names fixtures that exist and whose
+// fixtureIDs are the fixtures that show a trap row: those it names, or its own.
+func fixtureIDs(r table.Row) []string {
+	if r.Pointer() {
+		return r.Fixtures
+	}
+	return []string{gen.ID(r)}
+}
+
+// TestTrapsPresent (Dart): every trap row that points at fixtures names fixtures that exist and whose
 // own code matches the row's grep.
 func TestTrapsPresent(t *testing.T) {
-	traps := dartTraps(t)
+	traps := trapRows(t, "dart")
 	if len(traps) == 0 {
 		t.Fatal("no trap rows in templates/dart/rows")
 	}
@@ -84,7 +91,7 @@ func TestTrapsPresent(t *testing.T) {
 			continue
 		}
 		for _, f := range r.Fixtures {
-			path := filepath.Join(fixtures, f, "fixture.dart")
+			path := filepath.Join(root, "fixtures", "dart", f, "fixture.dart")
 			if _, err := os.Stat(path); err != nil {
 				t.Errorf("trap %s: fixture %s does not exist", r.Kind, f)
 				continue
@@ -97,8 +104,8 @@ func TestTrapsPresent(t *testing.T) {
 }
 
 // implicitKinds returns the kinds of the implicit calls in a fixture's committed calls truth.
-func implicitKinds(t *testing.T, fixture string) map[string]bool {
-	f, err := os.Open(filepath.Join(truthDir, fixture+".calls.jsonl"))
+func implicitKinds(t *testing.T, lang, fixture string) map[string]bool {
+	f, err := os.Open(filepath.Join(root, "truth", lang, fixture+".calls.jsonl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,12 +132,14 @@ func implicitKinds(t *testing.T, fixture string) map[string]bool {
 
 // TestTrapsImplicitCalls: the implicit calls a trap row expects are in the calls truth of each of its fixtures.
 func TestTrapsImplicitCalls(t *testing.T) {
-	for _, r := range dartTraps(t) {
-		for _, f := range r.Fixtures {
-			have := implicitKinds(t, f)
-			for _, k := range r.ImplicitCalls {
-				if !have[k] {
-					t.Errorf("trap %s: fixture %s: no implicit call of kind %q in %s.calls.jsonl", r.Kind, f, k, f)
+	for _, lang := range langs {
+		for _, r := range trapRows(t, lang) {
+			for _, f := range fixtureIDs(r) {
+				have := implicitKinds(t, lang, f)
+				for _, k := range r.ImplicitCalls {
+					if !have[k] {
+						t.Errorf("%s trap %s: fixture %s: no implicit call of kind %q in %s.calls.jsonl", lang, r.Kind, f, k, f)
+					}
 				}
 			}
 		}

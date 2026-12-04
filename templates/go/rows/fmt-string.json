@@ -1,0 +1,3 @@
+[
+  {"kind": "fmt-string", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "fmt calls the String method of an operand that has one (Sprint with %v, Sprintf with %v and %s); no call to String is written", "template": "fmtstring.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
+]
