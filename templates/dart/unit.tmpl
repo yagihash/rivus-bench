@@ -1,0 +1,57 @@
+{{- if eq .Kind "ImportDirective"}}
+import 'dart:math' deferred as lib;
+{{end -}}
+import '../../../harness/rt/dart/rt.dart';
+{{if eq .Kind "CompilationUnit"}}
+// The unit is the file: its top-level variables are initialized lazily, at the first read.
+int g = init();
+
+int init() {
+  {{probe "init"}}
+  t(3);
+  return 5;
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  t(2);
+  final x = g;
+  t(4);
+  t(9);
+}
+{{- else if eq .Kind "ImportDirective"}}
+// A deferred library is loaded by lib.loadLibrary(); its names are usable only after that.
+Future<void> fixture() async {
+  {{probe "fixture"}}
+  t(1);
+  if (d()) {
+    await lib.loadLibrary();
+    t(2);
+  }
+  t(9);
+}
+{{- else}}
+int m2() {
+  {{probe "m2"}}
+  t(2);
+  return 2;
+}
+
+// `A();` has the empty body `;`: the field initializer is all that runs.
+class A {
+  int a = m2();
+
+  A();
+}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  final a = A();
+  if (d()) {
+    t(3 + a.a);
+  }
+  t(9);
+}
+{{- end}}
