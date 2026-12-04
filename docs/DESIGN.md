@@ -332,7 +332,7 @@ The open decisions of the first version of this design, with the user's answers 
 | 1 | This design. |
 | 2 | **Go, about 10 control-flow syntax kinds end to end** (lister, table, generator, harness, truth, CI job; for example `if`, `for`, `range` variants, `switch`, type switch, `defer`, `goto`/labels, `break`/`continue`, `return`), which measures the CI time. In the same stage, **only the Dart lister** (with the `analyzer` dependency) runs in CI and writes `grammar/dart/kinds.txt`, to learn early whether the analyzer can enumerate the kinds and how many there are. No Dart fixtures. |
 | 3 | Dart, finished (table, fixtures, truth, CI). |
-| 4 | The rest of Go. |
+| 4 | The rest of Go: the remaining kinds, and **Go's value flow** (the meaning tables for Go, the flow variants and `flow.jsonl` truth, and the run check of §4, done like Dart's in stage 3). |
 | 5 | Rust. |
 
-Each stage starts only after the user reviews the previous one.
+Go's value flow is built in stage 4, not in stage 2: stage 2 gives Go control flow and observed calls only. Each stage starts only after the user reviews the previous one.

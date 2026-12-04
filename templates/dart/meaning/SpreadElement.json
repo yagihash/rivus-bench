@@ -1,0 +1,10 @@
+[
+  {
+    "row": "SpreadElement", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final a = [{A}];", "final b = [{B}];", "final u = {U};", "final l = [...a, ...?b];", "{SINK}(l[0] + l[1]);"],
+    "flows": [
+      {"id": "spread-all", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "spread-aware", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]
