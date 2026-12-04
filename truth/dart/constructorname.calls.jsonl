@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:13:8 Pair.of","fixture":"constructorname","implicit":false,"site":"fixture.dart:24:13"}
+{"callee":"fixture.dart:13:8 Pair.of","fixture":"constructorname","implicit":false,"site":"fixture.dart:26:9"}
+{"callee":"fixture.dart:8:3 Pair","fixture":"constructorname","implicit":false,"site":"fixture.dart:22:11"}
