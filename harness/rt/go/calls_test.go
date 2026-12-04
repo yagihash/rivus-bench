@@ -73,7 +73,7 @@ func TestDeferred(t *testing.T) {
 		t.Fatalf("%+v", r.Calls)
 	}
 	c := r.Calls[0]
-	if c.Callee != callee("deferred") || c.Via != "" || c.ViaEntry != "" || c.File != "calls_test.go" {
+	if c.Callee != callee("deferred") || c.Via != "" || c.File != "calls_test.go" {
 		t.Fatalf("%+v", c)
 	}
 	// Recorded as the runtime reports it: the line of the closing brace.
@@ -121,7 +121,7 @@ func TestStringer(t *testing.T) {
 		ln = here() + 1
 		fmt.Fprintln(io.Discard, S{})
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("S.String"), Via: "std", ViaEntry: "fmt.Fprintln"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("S.String"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}
@@ -133,7 +133,7 @@ func TestPrintln(t *testing.T) {
 		ln = here() + 1
 		fmt.Println(S{})
 	})
-	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "fmt.Println" || r.Calls[0].Line != ln || r.Calls[0].Via != "std" {
+	if len(r.Calls) != 1 || r.Calls[0].Line != ln || r.Calls[0].Via != "std" {
 		t.Fatalf("%+v", r.Calls)
 	}
 }
@@ -145,7 +145,7 @@ func TestSortSlice(t *testing.T) {
 		ln = here() + 1
 		sort.Slice(xs, func(i, j int) bool { defer rt.P(callee("less"))(); return xs[i] < xs[j] })
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std", ViaEntry: "sort.Slice"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("less"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}
@@ -156,7 +156,7 @@ func TestSlicesSortFunc(t *testing.T) {
 		xs := []string{"b", "a"}
 		slices.SortFunc(xs, func(a, b string) int { defer rt.P(callee("cmp"))(); return strings.Compare(a, b) })
 	})
-	if len(r.Calls) != 1 || r.Calls[0].ViaEntry != "slices.SortFunc" {
+	if len(r.Calls) != 1 || r.Calls[0].Via != "std" {
 		t.Fatalf("%+v", r.Calls)
 	}
 }
@@ -269,7 +269,7 @@ func TestReflectCall(t *testing.T) {
 		ln = here() + 1
 		fn.Call(nil)
 	})
-	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("direct"), Via: "std", ViaEntry: "reflect.Value.Call"}}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("direct"), Via: "std"}}
 	if !reflect.DeepEqual(r.Calls, want) {
 		t.Fatalf("%+v", r.Calls)
 	}
@@ -390,5 +390,58 @@ func TestRangeBodyEnds(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "cannot be told") {
 		t.Errorf("want the ambiguity error, got %v", err)
+	}
+}
+
+func exits() { defer rt.P(callee("exits"))(); rt.T(2); runtime.Goexit() }
+
+// runtime.Goexit runs the deferred calls and stops the goroutine: every call it unwinds
+// ends as goexit, a call that returns inside a deferred call of the exiting goroutine
+// still returns, and so does the run end as goexit (not return, not panic).
+func TestGoexit(t *testing.T) {
+	r := run(t, func() {
+		defer rt.P(callee("entry"))()
+		defer direct() // a deferred call that returns normally while Goexit unwinds
+		rt.T(1)
+		exits()
+		rt.T(3) // not reached
+	})
+	want := []rt.Act{
+		{Callee: callee("entry"), Entry: 0, End: "goexit"},
+		{Callee: callee("exits"), Entry: 1, End: "goexit"},
+		{Callee: callee("direct"), Entry: 2, End: "return"},
+	}
+	if !reflect.DeepEqual(r.Acts, want) || r.End != rt.EndGoexit || !reflect.DeepEqual(r.Marks, []int{1, 2}) {
+		t.Fatalf("%+v end %s marks %v", r.Acts, r.End, r.Marks)
+	}
+}
+
+// bareLoop ranges over a std iterator: nothing of the fixture lies between the body and
+// the function with the loop.
+func bareLoop(f func(), mark bool) {
+	defer rt.P(callee("bare"))()
+	defer func() { recover() }()
+	for range slices.Values([]int{0}) {
+		rt.PB(callee("body"))
+		f()
+	}
+	if mark {
+		rt.T(5)
+	}
+}
+
+// The body of a std iterator ends at the mark after the loop. Without one, a body that
+// returned and a body that panicked and was recovered by the enclosing function look the
+// same, so the run fails.
+func TestRangeBodyOfStdIterator(t *testing.T) {
+	r := run(t, func() { bareLoop(func() {}, true) })
+	if a := r.Acts[len(r.Acts)-1]; a.Callee != callee("body") || a.End != "return" {
+		t.Errorf("%+v", r.Acts)
+	}
+	for _, f := range []func(){func() {}, func() { panic("x") }} {
+		_, err := rt.RunSeq(nil, func() { bareLoop(f, false) })
+		if err == nil || !strings.Contains(err.Error(), "not a probed function") {
+			t.Errorf("want the error about the iterator, got %v", err)
+		}
 	}
 }
