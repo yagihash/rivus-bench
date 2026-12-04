@@ -1,0 +1,103 @@
+package table
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+// kindFiles lists the <Kind>.json files of a directory (sorted by name). Anything else in
+// it, a subdirectory included, is an error: a stray file would silently never be read.
+func kindFiles(dir string) (kinds []string, err error) {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range ents {
+		k, ok := strings.CutSuffix(e.Name(), ".json")
+		if !ok || e.IsDir() || k == "" {
+			return nil, fmt.Errorf("%s: stray entry %q (only <Kind>.json files are allowed)", dir, e.Name())
+		}
+		kinds = append(kinds, k)
+	}
+	return kinds, nil
+}
+
+// kindOf is the kind of a Kind#Variant row id.
+func kindOf(id string) string { k, _, _ := strings.Cut(id, "#"); return k }
+
+// LoadDir reads templates/<lang>/rows: one <Kind>.json per syntax kind, each file an array
+// of the rows of that kind. The rows come back sorted by kind, then variant, whatever the
+// order inside the files.
+func LoadDir(dir string) ([]Row, error) {
+	kinds, err := kindFiles(dir)
+	if err != nil {
+		return nil, err
+	}
+	var all []Row
+	owner := map[string]string{}
+	for _, k := range kinds {
+		path := filepath.Join(dir, k+".json")
+		rows, err := Load(path)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			if f, dup := owner[r.Kind]; dup && f != path {
+				return nil, fmt.Errorf("%s: kind %s is also in %s", path, r.Kind, f)
+			}
+			if r.Kind != k {
+				return nil, fmt.Errorf("%s: row %s has kind %q, the file name says %q", path, r.ID(), r.Kind, k)
+			}
+			owner[r.Kind] = path
+		}
+		all = append(all, rows...)
+	}
+	sort.SliceStable(all, func(i, j int) bool {
+		if all[i].Kind != all[j].Kind {
+			return all[i].Kind < all[j].Kind
+		}
+		return all[i].Variant < all[j].Variant
+	})
+	return all, nil
+}
+
+// LoadMeaningDir reads templates/<lang>/meaning: one <Kind>.json per syntax kind. Every
+// entry (every row of a class entry) must belong to the file's kind. The entries come back
+// sorted by row. A missing directory is an empty table.
+func LoadMeaningDir(dir string) ([]Meaning, error) {
+	kinds, err := kindFiles(dir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	var all []Meaning
+	owner := map[string]string{}
+	seen := map[string]string{}
+	for _, k := range kinds {
+		path := filepath.Join(dir, k+".json")
+		ms, err := LoadMeaning(path)
+		if err != nil {
+			return nil, err
+		}
+		for _, m := range ms {
+			kind := kindOf(m.Row)
+			if f, dup := owner[kind]; dup && f != path {
+				return nil, fmt.Errorf("%s: kind %s is also in %s", path, kind, f)
+			}
+			if kind != k {
+				return nil, fmt.Errorf("%s: row %s has kind %q, the file name says %q", path, m.Row, kind, k)
+			}
+			if f, dup := seen[m.Row]; dup {
+				return nil, fmt.Errorf("%s: row %s is also in %s", path, m.Row, f)
+			}
+			owner[kind], seen[m.Row] = path, path
+		}
+		all = append(all, ms...)
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].Row < all[j].Row })
+	return all, nil
+}

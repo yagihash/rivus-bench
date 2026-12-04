@@ -79,7 +79,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		}
 		return 0
 	}
-	rows, err := table.Load(filepath.Join(*root, "templates", *lang, "table.json"))
+	rows, err := table.LoadDir(filepath.Join(*root, "templates", *lang, "rows"))
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

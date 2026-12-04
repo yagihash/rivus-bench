@@ -1,0 +1,8 @@
+[
+  {"kind": "TryStatement", "variant": "catch", "split": "hand", "source": "grammar", "state": "template", "reason": "the catch, on, finally and catch+finally forms", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TryStatement", "variant": "on-catch", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TryStatement", "variant": "finally", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TryStatement", "variant": "catch-finally", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TryStatement", "variant": "finally-return-throw", "split": "hand", "source": "grammar", "state": "template", "reason": "a return in finally replaces a throw or an earlier return", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "TryStatement", "variant": "finally-return-return", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "trystatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

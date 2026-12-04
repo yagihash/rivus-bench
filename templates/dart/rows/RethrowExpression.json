@@ -1,0 +1,3 @@
+[
+  {"kind": "RethrowExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "throwexpression.tmpl", "implicit_calls": [], "fresh_process": false}
+]

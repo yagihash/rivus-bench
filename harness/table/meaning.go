@@ -17,7 +17,7 @@ type Flow struct {
 	Implicit bool   `json:"implicit"`
 }
 
-// Meaning is the entry of one row in templates/<lang>/meaning.json (docs/DESIGN.md §4).
+// Meaning is the entry of one row in templates/<lang>/meaning/<Kind>.json (docs/DESIGN.md §4).
 // Rows instead of Row is a class of operator rows (BinaryExpression#plus, ...): the entry is
 // copied once per row, and {OP} in Body becomes the row's operator lexeme (a short
 // "operator class" list that shares one meaning between operators that behave alike).

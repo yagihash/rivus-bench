@@ -1,0 +1,3 @@
+[
+  {"kind": "ShowCombinator", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a name filter of an import/export directive; resolved at compile time, no runtime behaviour", "template": "", "implicit_calls": [], "fresh_process": false}
+]

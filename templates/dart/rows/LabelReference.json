@@ -1,0 +1,3 @@
+[
+  {"kind": "LabelReference", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+]

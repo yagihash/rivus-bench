@@ -1,0 +1,3 @@
+[
+  {"kind": "LabeledStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "labeledstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+]

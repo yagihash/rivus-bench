@@ -1,0 +1,3 @@
+[
+  {"kind": "Field", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a part of other kinds (struct types, signatures); covered by the kinds that contain it", "template": "", "implicit_calls": [], "fresh_process": false}
+]

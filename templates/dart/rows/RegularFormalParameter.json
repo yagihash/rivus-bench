@@ -1,0 +1,3 @@
+[
+  {"kind": "RegularFormalParameter", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a parameter with a type, without one and of a function type", "template": "arguments.tmpl", "implicit_calls": [], "fresh_process": false}
+]

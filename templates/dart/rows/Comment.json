@@ -1,0 +1,3 @@
+[
+  {"kind": "Comment", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a comment is not executable syntax; it has no control flow, calls or value flow", "template": "", "implicit_calls": [], "fresh_process": false}
+]

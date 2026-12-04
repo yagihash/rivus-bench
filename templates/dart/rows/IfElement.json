@@ -1,0 +1,4 @@
+[
+  {"kind": "IfElement", "variant": "case", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IfElement", "variant": "if", "split": "hand", "source": "grammar", "state": "todo", "reason": "with or without a case pattern", "template": "", "implicit_calls": [], "fresh_process": false}
+]

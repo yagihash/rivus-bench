@@ -1,0 +1,6 @@
+[
+  {"kind": "BlockFunctionBody", "variant": "async", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BlockFunctionBody", "variant": "async-star", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BlockFunctionBody", "variant": "sync", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: no modifier, so the body runs at the call; an early return leaves it", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BlockFunctionBody", "variant": "sync-star", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+]

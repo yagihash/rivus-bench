@@ -1,0 +1,23 @@
+[
+  {"kind": "BinaryExpression", "variant": "bang-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "percent", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "amp", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "amp-amp", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "star", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "plus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "slash", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "lt", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "lt-lt", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "lt-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "eq-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "gt", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "gt-eq", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "gt-gt", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "gt-gt-gt", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "question-question", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "caret", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "bar", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "bar-bar", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BinaryExpression", "variant": "tilde-slash", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false}
+]
