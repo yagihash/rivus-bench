@@ -1,0 +1,3 @@
+[
+  {"kind": "fmt-gostring", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "fmt calls the GoString method of an operand that is a fmt.GoStringer for %#v only; no call to GoString is written", "template": "fmtgostring.tmpl", "implicit_calls": ["tostring"], "fresh_process": false}
+]

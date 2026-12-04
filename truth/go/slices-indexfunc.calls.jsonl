@@ -1,0 +1,1 @@
+{"callee":"fixture.go:12:10 func-lit","fixture":"slices-indexfunc","implicit":true,"kind":"std-callback","site":"fixture.go:21:7","via":"std","via_entry":"slices.IndexFunc"}

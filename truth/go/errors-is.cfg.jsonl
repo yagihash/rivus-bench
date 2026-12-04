@@ -1,0 +1,4 @@
+{"fixture":"errors-is","func":"fixture.go:37:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,10,11,2]},{"d":[[false]],"end":"return","marks":[1,10,12,13,2]}],"scope":"run"}
+{"fixture":"errors-is","func":"fixture.go:22:16 Outer.Is","runs":[{"d":[[true]],"end":"return","marks":[10,11]},{"d":[[false]],"end":"return","marks":[10,12]}],"scope":"func"}
+{"fixture":"errors-is","func":"fixture.go:32:16 Outer.Unwrap","runs":[{"d":[[false]],"end":"return","marks":[13]}],"scope":"func"}
+{"fixture":"errors-is","func":"fixture.go:37:6 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2]}],"scope":"func"}

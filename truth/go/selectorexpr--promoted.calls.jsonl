@@ -1,0 +1,4 @@
+{"callee":"fixture.go:23:15 Base.Name","fixture":"selectorexpr--promoted","implicit":false,"site":"fixture.go:58:7"}
+{"callee":"fixture.go:23:15 Base.Name","fixture":"selectorexpr--promoted","implicit":false,"site":"fixture.go:62:7"}
+{"callee":"fixture.go:28:16 Base.Bump","fixture":"selectorexpr--promoted","implicit":false,"site":"fixture.go:56:3"}
+{"callee":"fixture.go:44:15 Over.Name","fixture":"selectorexpr--promoted","implicit":false,"site":"fixture.go:60:7"}

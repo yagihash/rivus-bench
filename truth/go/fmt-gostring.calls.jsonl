@@ -1,0 +1,1 @@
+{"callee":"fixture.go:12:12 G.GoString","fixture":"fmt-gostring","implicit":true,"kind":"tostring","site":"fixture.go:25:7","via":"std","via_entry":"fmt.Sprintf"}

@@ -1,0 +1,2 @@
+{"fixture":"unaryexpr--lt-minus","func":"fixture.go:7:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,15,9]},{"d":[[false]],"end":"return","marks":[1,16,9]}],"scope":"run"}
+{"fixture":"unaryexpr--lt-minus","func":"fixture.go:7:6 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,15,9]},{"d":[[false]],"end":"return","marks":[1,16,9]}],"scope":"func"}
