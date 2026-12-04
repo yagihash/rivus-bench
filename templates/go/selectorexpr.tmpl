@@ -1,0 +1,123 @@
+package main
+
+{{- if eq .Variant "package-qualified"}}
+
+import (
+	"math"
+	"strconv"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+{{- else}}
+
+import rt "github.com/yagihash/rivus-bench/harness/rt/go"
+{{- end}}
+
+{{- if ne .Variant "package-qualified"}}
+
+type T struct {
+	n int
+}
+
+func (t T) Get() int {
+	rt.T(5)
+	return t.n
+}
+
+func (t *T) Inc() {
+	rt.T(6)
+	t.n++
+}
+
+type Base struct {
+	n int
+}
+
+func (b Base) Name() int {
+	rt.T(7)
+	return 1
+}
+
+func (b *Base) Bump() {
+	rt.T(8)
+	b.n++
+}
+
+// Wrapper reaches Base's field and methods without naming Base: they are promoted.
+type Wrapper struct {
+	Base
+	extra int
+}
+
+// Over declares its own Name, which hides the promoted one; Base.Name is still reachable.
+type Over struct {
+	Base
+}
+
+func (o Over) Name() int {
+	rt.T(9)
+	return 2
+}
+{{- end}}
+
+func fixture() {
+	rt.T(1)
+{{- if eq .Variant "field"}}
+	t := T{1}
+	p := &t
+	if rt.D() {
+		// p.n is (*p).n: the selector goes through the pointer.
+		p.n = 2
+	}
+	rt.T(10 + t.n)
+	rt.T(10 + p.n)
+{{- else if eq .Variant "method-value"}}
+	t := T{1}
+	// t.Get is evaluated now: the receiver is copied into the method value.
+	f := t.Get
+	t.n = 2
+	g := t.Inc
+	if rt.D() {
+		g()
+	}
+	n := f()
+	rt.T(10 + n)
+	rt.T(10 + t.n)
+{{- else if eq .Variant "method-expr"}}
+	t := T{1}
+	// T.Get is a function whose first parameter is the receiver.
+	f := T.Get
+	if rt.D() {
+		t.n = 2
+	}
+	n := f(t)
+	rt.T(10 + n)
+	(*T).Inc(&t)
+	rt.T(10 + t.n)
+{{- else if eq .Variant "package-qualified"}}
+	// strconv.Itoa and math.MaxInt8 are qualified by the package name: the callee is not
+	// a function of the fixture, so no call edge is recorded.
+	n := 1
+	if rt.D() {
+		n = math.MaxInt8
+	}
+	s := strconv.Itoa(n)
+	rt.T(10 + len(s))
+{{- else if eq .Variant "promoted"}}
+	var w Wrapper
+	var o Over
+	// w.n is w.Base.n and w.Name is w.Base.Name; o.Name is Over's own, o.Base.Name the promoted one.
+	w.n = 1
+	if rt.D() {
+		w.Bump()
+	}
+	a := w.Name()
+	rt.T(10 + a)
+	b := o.Name()
+	rt.T(10 + b)
+	c := o.Base.Name()
+	rt.T(10 + c)
+	rt.T(10 + w.n)
+{{- end}}
+	rt.T(9)
+}
