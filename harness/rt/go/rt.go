@@ -7,7 +7,7 @@
 //	go test -gcflags=all=-l ./...
 //
 // Otherwise frames of inlined functions (the callee, or std functions such as
-// fmt.Println) may be missing and the sites and via_entry values change.
+// fmt.Println) may be missing and the sites change.
 package rt
 
 import (
@@ -27,6 +27,11 @@ const MaxD = 8
 const (
 	EndReturn = "return"
 	EndPanic  = "panic"
+	// EndGoexit is the end of a call (or a run) that runtime.Goexit unwinds: its deferred
+	// calls run, then the goroutine stops, with no panic value to recover and no return.
+	// It is its own end, not `return` (the function did not reach its return) and not
+	// `panic` (recover() gives nil), so the truth says what happened (§2.4).
+	EndGoexit = "goexit"
 )
 
 var (
@@ -94,6 +99,7 @@ type Run struct {
 	Calls    []Call // deduplicated, in the order first observed
 	End      string
 	Answered []bool // the decision sequence the run really answered
+	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
 	Acts     []Act  // every activation of a probed function, in the order of entry
 }
 
@@ -110,7 +116,7 @@ type Act struct {
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	start()
 	marks, lines = append([]int(nil), prelude.marks...), append([]int(nil), prelude.lines...)
-	seq, cur, count = prefix, 0, 0
+	seq, cur, count, sinks = prefix, 0, 0, nil
 	calls, callSet = append([]Call(nil), prelude.calls...), map[Call]bool{}
 	for _, c := range calls {
 		callSet[c] = true
@@ -118,16 +124,25 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	pending, runErr = deferStmt{}, nil
 	acts, open, bodies = append([]Act(nil), prelude.acts...), map[string]int{}, nil
 	end := EndReturn
-	func() {
+	// f runs in a goroutine of its own, so that a runtime.Goexit in it ends the run (as
+	// EndGoexit) instead of stopping the driver's goroutine and the process with it.
+	done := make(chan struct{})
+	go func() {
+		finished := false
+		defer close(done)
 		defer func() {
 			if v := recover(); v != nil {
 				if _, ok := v.(tooManyD); !ok {
 					end = EndPanic
 				}
+			} else if !finished {
+				end = EndGoexit
 			}
 		}()
 		f()
+		finished = true
 	}()
+	<-done
 	if count > MaxD {
 		return Run{}, fmt.Errorf("rt: %d D() calls in one run (limit %d)", count, MaxD)
 	}
@@ -156,7 +171,11 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if as == nil {
 		as = []Act{}
 	}
-	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Acts: as}, nil
+	sk := sinks
+	if sk == nil {
+		sk = []int{}
+	}
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, Acts: as}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.

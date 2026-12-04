@@ -56,12 +56,12 @@ func TestResolveExplicitColumn(t *testing.T) {
 }
 
 func TestResolveImplicit(t *testing.T) {
-	edge := Edge{Line: 13, Callee: "x T.String", Via: "std", ViaEntry: "fmt.Println"}
+	edge := Edge{Line: 13, Callee: "x T.String", Via: "std"}
 	got, err := Resolve([]byte(src), []string{"tostring"}, []Edge{edge})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r := got[0]; r.Col != 2 || !r.Implicit || r.Kind != "tostring" {
+	if r := got[0]; r.Col != 2 || !r.Implicit || r.Kind != "tostring" || r.ViaEntry != "fmt.Println" {
 		t.Errorf("got %+v", r)
 	}
 	// the construct must be on the line: the range statement of line 14

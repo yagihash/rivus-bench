@@ -34,15 +34,14 @@ type driverOut struct {
 		} `json:"acts"`
 		Answered []bool `json:"answered"`
 		Calls    []struct {
-			Callee   string `json:"callee"`
-			File     string `json:"file"`
-			Line     int    `json:"line"`
-			Col      int    `json:"col"`
-			Via      string `json:"via"`
-			ViaEntry string `json:"via_entry"`
-			Stmt     int    `json:"stmt"`
-			Ctor     string `json:"ctor"`
-			Init     bool   `json:"init"`
+			Callee string `json:"callee"`
+			File   string `json:"file"`
+			Line   int    `json:"line"`
+			Col    int    `json:"col"`
+			Via    string `json:"via"`
+			Stmt   int    `json:"stmt"`
+			Ctor   string `json:"ctor"`
+			Init   bool   `json:"init"`
 		} `json:"calls"`
 		End   string `json:"end"`
 		Lines []int  `json:"lines"`
@@ -76,7 +75,7 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 			run.Acts = append(run.Acts, rt.Act{Callee: a.Callee, Entry: a.Entry, End: a.End, Nested: a.Nested})
 		}
 		for _, c := range r.Calls {
-			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init})
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init})
 		}
 		runs = append(runs, run)
 	}
@@ -161,7 +160,7 @@ func edgesOf(runs []rt.Run) (edges []Edge, entry string) {
 				entry = c.Callee
 				continue
 			}
-			e := Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init}
+			e := Edge{Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init}
 			if !seen[e] { // an explicit call and a deferred one of the same line stay two edges (Stmt)
 				seen[e] = true
 				edges = append(edges, e)
