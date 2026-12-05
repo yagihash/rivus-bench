@@ -43,10 +43,10 @@ git diff --exit-code fixtures/rust
 
 # The truth is committed from macOS and checked here on linux/amd64. One take compared with the committed files (no -twice): the diff is the
 # determinism check, and a second take on the same machine would double the longest step without seeing more (a toolchain change moves the truth
-# only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats).
+# only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats). The truth of a row with `arch`
+# (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
+# so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 group "Check the Rust truth"
-# The truth of a row with `arch` (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac
-# leaves those files as committed, so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 go run ./harness/cmd/harness take-truth -lang rust -twice=false
 check_clean truth/rust
 
