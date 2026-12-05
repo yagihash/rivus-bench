@@ -266,10 +266,10 @@ func TestTakeRustStdCallbackFails(t *testing.T) {
 pub fn fixture() {
     {{probe "fixture"}}
     let mut v = [2, 1];
-    v.sort_by(|a, b| {
+    v.sort_by_key(|a| {
         {{probe "closure" "|"}}
         t(1);
-        a.cmp(b)
+        *a
     });
 }
 `)
@@ -451,6 +451,26 @@ func TestResolveRustClosureCall(t *testing.T) {
 	for _, e := range []Edge{{Line: 5, Col: 1, Callee: e.Callee}, {Line: 4, Col: 1, Callee: e.Callee, Via: "std"}} {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
+		}
+	}
+}
+
+// std-callback: the call is made from std (`via: "std"`), the site is the call that runs the closure, and via_entry is that call as
+// std documents it, read from the source. A name that is not in the table, a call std makes for a `for` loop and a call with no `via` are not claimed.
+func TestResolveRustStdCallback(t *testing.T) {
+	src := "let n = wi.fold(0, |acc, x| {\nlet r = o.map(|x| {\nlet r = o.and_then(|x| {\nfor x in wi.map(double) {\n"
+	kinds := []string{"std-callback"}
+	e := Edge{Line: 1, Col: 12, Callee: "fixture.rs:1:24 closure", Via: "std"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{e})
+	if err != nil || !res[0].Implicit || res[0].Kind != "std-callback" || res[0].ViaEntry != "Iterator::fold" || res[0].ViaSyntax != "" {
+		t.Errorf("fold: %+v %v", res, err)
+	}
+	if res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 11, Callee: "fixture.rs:2:18 closure", Via: "std"}}); err != nil || res[0].ViaEntry != "Option::map" {
+		t.Errorf("Option::map: %+v %v", res, err)
+	}
+	for _, e := range []Edge{{Line: 3, Col: 11, Callee: "x closure", Via: "std"}, {Line: 4, Col: 10, Callee: "fixture.rs:9:4 double", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
+			t.Errorf("%+v was claimed", e)
 		}
 	}
 }
