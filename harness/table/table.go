@@ -16,12 +16,15 @@ import (
 
 // Row is one row of the table: a kind, or one split of a kind.
 type Row struct {
-	Kind          string   `json:"kind"`
-	Variant       string   `json:"variant"` // "-" when the kind is not split
-	Split         string   `json:"split"`   // machine | hand
-	Source        string   `json:"source"`  // grammar | trap
-	State         string   `json:"state"`   // template | nondeterministic | todo | n/a
-	Reason        string   `json:"reason"`
+	Kind    string `json:"kind"`
+	Variant string `json:"variant"` // "-" when the kind is not split
+	Split   string `json:"split"`   // machine | hand
+	Source  string `json:"source"`  // grammar | trap
+	State   string `json:"state"`   // template | nondeterministic | todo | n/a
+	Reason  string `json:"reason"`
+	// Structural marks an n/a grammar row that is a part of other productions or an alternation of
+	// them, with a fixed-form reason (part.go); it is counted apart from the n/a rows a person judged.
+	Structural    bool     `json:"structural,omitempty"`
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
 	FreshProcess  bool     `json:"fresh_process"`
