@@ -83,7 +83,7 @@ pub fn fixture() {
     let _s = (D { id: 13 }).get(false);
     t(9);
 }
-{{- else if eq .Variant "tail-temporary"}}
+{{- else if eq .Variant "tail-temporary" -}}
 impl D {
     fn get(&self, ok: bool) -> Option<i32> {
         {{probe "get"}}
@@ -105,7 +105,7 @@ pub fn fixture() {
     tail();
     t(9);
 }
-{{- else if eq .Variant "drop-unwind"}}
+{{- else if eq .Variant "drop-unwind" -}}
 // The value is dropped while the panic unwinds the function.
 fn risky() {
     {{probe "risky"}}
