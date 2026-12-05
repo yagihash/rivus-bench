@@ -4,7 +4,7 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-timings file|-]
+//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-timings file|-]
 package main
 
 import (
@@ -39,6 +39,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
 	timings := fs.String("timings", "", "take-truth -lang rust: write the build and run seconds per fixture (JSON lines, then a summary line) to this file, `-` for stderr, and print the slowest 20 as a table on stderr")
 	only := fs.String("only", "", "take-truth: take only the fixtures whose directory name matches one of these globs (comma-separated); the other fixtures' truth files are left as they are")
+	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/_inputs.json and whose truth files exist")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
@@ -98,13 +99,20 @@ func run(args []string, stdout, stderr *os.File) int {
 		if *timings != "" {
 			tm = &truth.Timings{}
 		}
-		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only)}
+		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip}
+		if *skip && *lang != "rust" {
+			fmt.Fprintln(stderr, "take-truth: -skip-unchanged is for -lang rust only")
+			return 2
+		}
+		opt.Stats = &truth.TakeStats{}
 		if *only != "" && len(opt.Only) == 0 {
 			fmt.Fprintln(stderr, "take-truth: -only has no pattern")
 			return 2
 		}
 		take := func(root string) (map[string][]byte, error) {
-			return truth.TakeWith(root, l, truth.TakeOptions{Only: opt.Only})
+			o := opt
+			o.Timings, o.Stats = nil, nil
+			return truth.TakeWith(root, l, o)
 		}
 		start := time.Now()
 		// with -twice only the first take is timed
@@ -118,6 +126,9 @@ func run(args []string, stdout, stderr *os.File) int {
 		}
 		if err == nil {
 			err = truth.WriteLang(*root, *lang, files)
+		}
+		if err == nil && *lang == "rust" {
+			fmt.Fprintf(stderr, "take-truth rust: took %d fixtures, left %d as committed\n", opt.Stats.Taken, opt.Stats.Left)
 		}
 		if err == nil && tm != nil {
 			err = writeTimings(*timings, *root, tm, wall, stderr)
