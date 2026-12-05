@@ -50,6 +50,9 @@ struct State {
     error: Option<String>,
     // Set on the state of a thread started by `spawn` / `Scope::spawn`.
     child: Option<Spawn>,
+    // Set while the closure of `scope` runs on the spawner: where `scope` was called. The closure is called by std, through the
+    // wrapper, so its first frame has no fixture frame above it and would look as if the driver called it.
+    scope_site: Option<Spawn>,
     // Children spawned and not yet joined (merged).
     live: usize,
     // Two children were alive at once: the order of the marks is the scheduler's.
@@ -520,7 +523,7 @@ pub fn p(callee: &str) -> Act {
         match call {
             Ok(mut c) => {
                 // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site.
-                if let (true, Some(sp)) = (c.file.is_empty(), s.child) {
+                if let (true, Some(sp)) = (c.file.is_empty(), s.child.or(s.scope_site)) {
                     (c.file, c.line, c.col, c.via_std, c.via_entry) = (s.fixture.clone(), sp.line, sp.col, true, sp.entry.to_string());
                 }
                 if !s.calls.contains(&c) {
@@ -672,12 +675,20 @@ impl<T> ScopedJoinHandle<'_, T> {
 
 /// `std::thread::scope`: the children not joined by hand are joined at its end, in the order
 /// they were spawned; a panic of one of them panics here, as in std.
+#[track_caller]
 pub fn scope<'env, F, T>(f: F) -> T
 where
     F: for<'scope> FnOnce(Scope<'scope, 'env>) -> T,
 {
+    let loc = panic::Location::caller();
     let slots: std::sync::Arc<Mutex<Vec<Slot>>> = Default::default();
-    let out = std::thread::scope(|inner| f(Scope { inner, slots: slots.clone() }));
+    let out = std::thread::scope(|inner| {
+        let site = Spawn { line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
+        let outer = with_state("scope", |s| s.scope_site.replace(site));
+        let out = f(Scope { inner, slots: slots.clone() });
+        with_state("scope", |s| s.scope_site = outer);
+        out
+    });
     let mut panicked = false;
     for slot in lock(&slots).drain(..) {
         if let Some((log, p)) = lock(&slot).take() {
