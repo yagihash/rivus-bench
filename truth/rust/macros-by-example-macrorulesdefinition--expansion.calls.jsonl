@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:7:4 step","fixture":"macros-by-example-macrorulesdefinition--expansion","implicit":false,"site":"fixture.rs:32:20"}
+{"callee":"fixture.rs:7:4 step","fixture":"macros-by-example-macrorulesdefinition--expansion","implicit":true,"kind":"macro-expansion","site":"fixture.rs:33:13","stmt":"fixture.rs:33:13"}
+{"callee":"fixture.rs:7:4 step","fixture":"macros-by-example-macrorulesdefinition--expansion","implicit":true,"kind":"macro-expansion","site":"fixture.rs:35:9","stmt":"fixture.rs:35:9"}

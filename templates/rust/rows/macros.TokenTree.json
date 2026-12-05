@@ -1,3 +1,3 @@
 [
-  {"kind": "macros.TokenTree", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "macros.TokenTree", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of macros.MacroInvocation#statement: covered by the row of macros.MacroInvocation#statement", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

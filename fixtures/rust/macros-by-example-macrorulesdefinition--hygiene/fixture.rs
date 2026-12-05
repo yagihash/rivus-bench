@@ -1,0 +1,41 @@
+use crate::rt::{d, p, t};
+
+// The macros of these fixtures say `#[collapse_debuginfo(yes)]`: the debug info of what they expand to is the invocation, so the call that the
+// transcriber writes is found by the backtrace at the invocation site (`name!(`), where no call is written: the kind `macro-expansion`.
+// Without the attribute the site is the call's own tokens in the transcriber (`CollapseDebuginfoAttribute#no`). Calls in the arguments of an
+// invocation keep their own position, and are explicit calls.
+fn step(n: i32) -> i32 {
+    let _a = p("fixture.rs:7:4 step");
+    t(n);
+    n
+}
+
+// A name that the transcriber declares is not the name of the caller, even when they are spelled alike: `x` in `shadow!` is not the `x` of
+// `fixture`, so `step(x)` in the argument sees the caller's `x` (the mark is 5, not 100). A name that comes in as `$i:ident` is the caller's,
+// and `make!(y, 6)` declares a `y` that `fixture` can use.
+#[collapse_debuginfo(yes)]
+macro_rules! shadow {
+    ($e:expr) => { {
+        let x = 100;
+        $e + x
+    } };
+}
+
+#[collapse_debuginfo(yes)]
+macro_rules! make {
+    ($i:ident, $v:expr) => {
+        let $i = step($v);
+    };
+}
+
+pub fn fixture() {
+    let _a = p("fixture.rs:31:8 fixture");
+    t(1);
+    let x = 5;
+    let r = shadow!(step(x));
+    make!(y, 6);
+    if d() {
+        t(r + y);
+    }
+    t(9);
+}

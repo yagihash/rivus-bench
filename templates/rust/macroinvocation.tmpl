@@ -1,0 +1,104 @@
+use crate::rt::{d, p, t};
+
+// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros here say
+// `#[collapse_debuginfo(yes)]` (see `MacroRulesDefinition`), so the call that a transcriber writes is found at the invocation. A marker `t(n)` is
+// never written in a transcriber: `Location::caller()` in expanded code is the outermost invocation, so the mark would be taken for one of the caller.
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+{{if eq .Variant "expression" -}}
+// In expression position the expansion is one expression: it is the value of a `let`, an operand, an argument and a condition.
+#[collapse_debuginfo(yes)]
+macro_rules! add {
+    ($a:expr, $b:expr) => {
+        step($a)
+            + step($b)
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let x = add!(2, 3);
+    if add!(4, 5) > x {
+        t(6);
+    }
+    if d() {
+        t(x + add!(7, 8));
+    }
+    t(9);
+}
+{{- else if eq .Variant "statement" -}}
+// In statement position the expansion is any number of statements, and the three delimiters are all allowed: with braces the invocation is a
+// statement without a `;`.
+#[collapse_debuginfo(yes)]
+macro_rules! both {
+    ($a:expr, $b:expr) => {
+        step($a);
+        step($b);
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    both!(2, 3);
+    both![4, 5];
+    both! { 6, 7 }
+    if d() {
+        both!(10, 11);
+    }
+    t(9);
+}
+{{- else if eq .Variant "item" -}}
+// In item position the expansion is items. The function that it declares is called by its name (an item's name in a transcriber is not hygienic, and
+// a name that the macro writes is the one the caller sees). The call that its body makes is found at its own tokens in the transcriber, also with
+// `collapse_debuginfo(yes)` (checked on the toolchain: the collapse is for statements and expressions expanded in a body, and the body of a function
+// that a macro declares keeps its own positions), so it is an explicit call and `declare!` has no `macro-expansion` call.
+#[collapse_debuginfo(yes)]
+macro_rules! declare {
+    ($n:expr) => {
+        fn alpha() -> i32 {
+            {{probe "alpha"}}
+            step($n)
+        }
+    };
+}
+
+declare!(2);
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    alpha();
+    if d() {
+        alpha();
+    }
+    t(9);
+}
+{{- else -}}
+// In pattern position the expansion is a pattern: no call is written there, and what changes is which arm the value goes to.
+macro_rules! low {
+    () => {
+        0..=2
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let n = if d() { 1 } else { 5 };
+    match n {
+        low!() => {
+            step(2);
+        }
+        _ => {
+            step(3);
+        }
+    }
+    t(9);
+}
+{{- end}}
