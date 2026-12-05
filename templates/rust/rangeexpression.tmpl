@@ -1,0 +1,53 @@
+use crate::rt::{d, p, t};
+
+fn lo() -> i32 {
+    {{probe "lo"}}
+    t(5);
+    1
+}
+
+fn hi() -> i32 {
+    {{probe "hi"}}
+    t(6);
+    3
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut n = 0;
+    if d() {
+        n = 1;
+    }
+{{- if eq .Kind "expressions/range-expr.RangeExpr"}}
+    // a..b: both operands are evaluated, the start first; the end is not in the range.
+    let r = (lo() + n)
+        ..hi();
+    t(100 + r.start * 10 + r.end);
+{{- else if eq .Kind "expressions/range-expr.RangeFromExpr"}}
+    // a..: no end.
+    let r = (lo() + n)..;
+    t(100 + r.start);
+{{- else if eq .Kind "expressions/range-expr.RangeToExpr"}}
+    // ..b: no start; the end is not in the range.
+    let r = ..(hi() + n);
+    t(100 + r.end);
+{{- else if eq .Kind "expressions/range-expr.RangeFullExpr"}}
+    // ..: the whole of a slice.
+    let a = [10, 20, 30, 40];
+    let s = &a[..];
+    t(100 + s.len() as i32 + n);
+{{- else if eq .Kind "expressions/range-expr.RangeInclusiveExpr"}}
+    // a..=b: the end is in the range.
+    let r = (lo() + n)
+        ..=hi();
+    let s = *r.start();
+    let e = *r.end();
+    t(100 + s * 10 + e);
+{{- else}}
+    // ..=b: no start; the end is in the range.
+    let r = ..=(hi() + n);
+    t(100 + r.end);
+{{- end}}
+    t(9);
+}
