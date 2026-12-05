@@ -83,6 +83,24 @@ fn scope_joins_at_its_end_in_spawn_order() {
     assert!(!r.nondeterministic);
 }
 
+// The closure given to `scope` is called by std, through the wrapper: its first call has the `scope` call as its site.
+#[test]
+fn the_scope_closure_is_called_from_the_scope_site() {
+    let scope_line = std::cell::Cell::new(0);
+    let runs = rt::explore(F, &|| {
+        let _a = rt::p("main").guard();
+        scope_line.set(line!() + 1);
+        rt::scope(|_s| {
+            let _b = rt::p("body").guard();
+            rt::t(2);
+        });
+    })
+    .unwrap();
+    let r = &runs[0];
+    assert_eq!(site(&r.calls, "body"), (scope_line.get(), 9, true, "std::thread::scope".to_string()));
+    assert_eq!(r.acts[0].callee, "main");
+}
+
 #[test]
 fn scope_end_joins_and_reports_a_panic() {
     let r = rt::run_seq(&[], F, &|| {

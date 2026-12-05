@@ -55,6 +55,13 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		m := rustMacro(text)
 		return e.Via == "" && rustCalleeIs(e, "eq") && (m == "assert_eq" || m == "assert_ne")
 	},
+	"thread-spawn": func(pre, text string, e Edge) bool {
+		return e.Via == "std" && rustSpawnRe.MatchString(text) && !rustScopedRe.MatchString(pre)
+	},
+	"thread-scope": func(pre, text string, e Edge) bool {
+		// a scoped child (`s.spawn(f)`), or the closure that `scope(|s| ..)` itself runs
+		return e.Via == "std" && (rustSpawnRe.MatchString(text) && rustScopedRe.MatchString(pre) || rustScopeRe.MatchString(text) && !rustScopedRe.MatchString(pre))
+	},
 	"for-into-iter": func(pre, _ string, e Edge) bool {
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
 	},
@@ -254,6 +261,15 @@ func rustMacro(text string) string {
 var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
 	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
 
+// The thread traps (§2.7) call the harness wrappers of `std::thread::spawn` and `std::thread::scope`. The wrapper records the
+// spawn site, since a child's backtrace ends in std's thread entry: the child's first call has `via: std` and the site is
+// the start of the method or function name, `spawn(child)` of `spawn(child)` or of `s.spawn(child)`, where `s` is the scope handle.
+var (
+	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
+	rustScopedRe = regexp.MustCompile(`\w\.$`)
+	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
+)
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -380,6 +396,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
 				}
+			}
+			switch r.Kind { // the cause is the spawn, which is the site; the entry is the std function the wrapper stands for
+			case "thread-spawn":
+				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::spawn"
+			case "thread-scope":
+				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::scope"
 			}
 			if r.Kind == "derive" { // the cause is the trait in the derive attribute above the type
 				tr := rustDeriveTraits[name]
