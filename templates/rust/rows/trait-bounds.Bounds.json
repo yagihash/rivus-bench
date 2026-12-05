@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.Bounds", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "trait-bounds.Bounds", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of trait-bounds.TraitBound, trait-bounds.LifetimeBounds: covered by the row of trait-bounds.TraitBound, trait-bounds.LifetimeBounds", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
