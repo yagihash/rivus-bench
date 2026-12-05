@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rivus-bench coverage</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -19,10 +16,10 @@
 {{- range .Langs}}
 <div class="lang" id="grid-{{.ID}}">
 <h2>{{.Title}}</h2>
-<p class="count"><strong>{{.Done}} of {{.Of}}</strong> rows have truth{{if .NA}}, and {{.NA}} more are n/a{{end}}.</p>
+<p class="count"><strong>{{.Done}} of {{.Of}}</strong> grammar rows have truth{{if .NA}}, and {{.NA}} more are n/a{{end}}{{if .TrapOf}}; trap rows: {{.TrapDone}} of {{.TrapOf}} have truth{{end}}.</p>
 <div class="specimen" role="group" aria-label="{{.Title}}: one cell per row">
-{{- range .Cats}}
-<div class="cat"><div class="cells">{{range .Rows}}<a class="cell {{stateClass .}}" href="#{{.ID}}" tabindex="-1" title="{{cellLabel .}}" aria-label="{{cellLabel .}}"></a>{{end}}</div><span class="catname">{{.Name}}</span></div>
+{{- range $c, $cat := .Cats}}
+<div class="cat"><div class="cells">{{range $i, $r := $cat.Rows}}{{with $r}}<a class="cell {{stateClass .}}" href="#{{.ID}}" {{if and (eq $c 0) (eq $i 0)}}tabindex="0" {{end}}title="{{cellLabel .}}" aria-label="{{cellLabel .}}"></a>{{end}}{{end}}</div><span class="catname">{{$cat.Name}}</span><span class="catcount">{{$cat.Template}} fixture, {{$cat.Nondet}} language-decided, {{$cat.Todo}} todo, {{$cat.NA}} n/a</span></div>
 {{- end}}
 </div>
 </div>
@@ -123,7 +120,10 @@
       c.addEventListener("focus", function () { show(c); });
       c.addEventListener("mouseleave", function () { tip.hidden = true; });
       c.addEventListener("blur", function () { tip.hidden = true; });
+      c.addEventListener("click", function () { setTimeout(reveal, 0); });
     });
+    if (!cells.length) return;
+    cells.forEach(function (c) { c.tabIndex = -1; });
     cells[0].tabIndex = 0;
     g.addEventListener("keydown", function (e) {
       var i = cells.indexOf(document.activeElement);
