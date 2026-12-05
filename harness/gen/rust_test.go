@@ -21,6 +21,14 @@ func TestFillProbesRust(t *testing.T) {
 	}
 }
 
+// A closure with a return type has a block body: it is not taken for one with an expression, and needs its probe.
+func TestFillProbesRustReturnType(t *testing.T) {
+	src := "fn f() {\n    " + probe("f") + "\n    let g = |x: i32| -> i32 {\n        " + probe("closure", "|") + "\n        x\n    };\n}\n"
+	if _, errs := FillProbesRust([]byte(src)); len(errs) > 0 {
+		t.Fatal(errs)
+	}
+}
+
 // A `const fn` cannot call the probe: it has none, and the fn after it still needs one.
 func TestFillProbesRustConstFn(t *testing.T) {
 	ok := "pub const fn sq(x: i32) -> i32 {\n    x * x\n}\n\nconst unsafe extern \"C\" fn u() {\n}\n"
@@ -34,13 +42,14 @@ func TestFillProbesRustConstFn(t *testing.T) {
 
 func TestFillProbesRustErrors(t *testing.T) {
 	for name, src := range map[string]string{
-		"a function without a probe":      "fn f() {\n    t(1);\n}\n",
-		"a closure without a probe":       "fn f() {\n    " + probe("f") + "\n    g(|x| {\n        x\n    });\n}\n",
-		"a closure with an expression":    "fn f() {\n    " + probe("f") + "\n    let g = |x| x + 1;\n}\n",
-		"the token is not found":          "fn f() {\n    " + probe("f", "zzz") + "\n}\n",
-		"the probe does not follow a {":   "fn f()\n    " + probe("f") + "\n",
-		"the closing brace shares a line": "fn f() {\n    " + probe("f") + "\n    t(1); }\n",
-		"a string before the token":       "#[doc = \"hello\"] fn g(x: i32) {\n    " + probe("g") + "\n}\n",
+		"a function without a probe":                "fn f() {\n    t(1);\n}\n",
+		"a closure without a probe":                 "fn f() {\n    " + probe("f") + "\n    g(|x| {\n        x\n    });\n}\n",
+		"a closure with a return type but no probe": "fn f() {\n    " + probe("f") + "\n    let g = |x: i32| -> i32 {\n        x\n    };\n}\n",
+		"a closure with an expression":              "fn f() {\n    " + probe("f") + "\n    let g = |x| x + 1;\n}\n",
+		"the token is not found":                    "fn f() {\n    " + probe("f", "zzz") + "\n}\n",
+		"the probe does not follow a {":             "fn f()\n    " + probe("f") + "\n",
+		"the closing brace shares a line":           "fn f() {\n    " + probe("f") + "\n    t(1); }\n",
+		"a string before the token":                 "#[doc = \"hello\"] fn g(x: i32) {\n    " + probe("g") + "\n}\n",
 	} {
 		if _, errs := FillProbesRust([]byte(src)); len(errs) == 0 {
 			t.Errorf("%s: want an error", name)

@@ -5,7 +5,7 @@ struct S {
 }
 
 impl S {
-    // `self`: the method takes the value and the caller cannot use it afterwards.
+    // `self`: the method takes the value, and the call moves it.
     fn m(self) -> i32 {
         let _a = p("fixture.rs:9:8 m");
         t(5);

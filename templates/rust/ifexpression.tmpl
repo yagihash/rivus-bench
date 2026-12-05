@@ -57,9 +57,12 @@ pub fn fixture() {
 {{- else if eq .Variant "if-let-or-pattern"}}
     let mut o = Some(1);
     if d() {
+        o = Some(2);
+    }
+    if d() {
         o = Some(3);
     }
-    // The pattern has alternatives: the branch is taken when one of them matches, and the `else` branch when none does.
+    // The pattern has alternatives: the branch is taken when either one matches (`Some(1)` or `Some(2)`), and the `else` branch when none does (`Some(3)`).
     if let Some(1) | Some(2) = o {
         t(2);
     } else {

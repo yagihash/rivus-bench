@@ -6,7 +6,7 @@ struct S {
 
 impl S {
 {{- if eq .Variant "by-value"}}
-    // `self`: the method takes the value and the caller cannot use it afterwards.
+    // `self`: the method takes the value, and the call moves it.
     fn m(self) -> i32 {
 {{- else if eq .Variant "by-ref"}}
     fn m(&self) -> i32 {
