@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:16:8 name","fixture":"items-implementations-traitimpl--override-default","implicit":false,"site":"fixture.rs:9:14"}
+{"callee":"fixture.rs:27:8 name","fixture":"items-implementations-traitimpl--override-default","implicit":false,"site":"fixture.rs:36:14"}
+{"callee":"fixture.rs:33:8 speak","fixture":"items-implementations-traitimpl--override-default","implicit":false,"site":"fixture.rs:44:18"}
+{"callee":"fixture.rs:6:8 speak","fixture":"items-implementations-traitimpl--override-default","implicit":false,"site":"fixture.rs:43:19"}

@@ -1,0 +1,5 @@
+{"fixture":"items-generics-typeparam--bound","func":"fixture.rs:32:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,5,7,6,103,9]}],"scope":"run"}
+{"fixture":"items-generics-typeparam--bound","func":"fixture.rs:18:8 name","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"items-generics-typeparam--bound","func":"fixture.rs:26:4 pick","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"items-generics-typeparam--bound","func":"fixture.rs:32:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,103,9]}],"scope":"func"}
+{"fixture":"items-generics-typeparam--bound","func":"fixture.rs:9:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

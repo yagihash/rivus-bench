@@ -1,3 +1,4 @@
 [
-  {"kind": "items/functions.TypedSelf", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/functions.TypedSelf", "variant": "box", "split": "hand", "source": "grammar", "state": "template", "reason": "`self: Box<Self>`: the receiver is a box", "template": "selfparam.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.TypedSelf", "variant": "typed-ref", "split": "hand", "source": "grammar", "state": "template", "reason": "`self: &Self`: the receiver with its type written", "template": "selfparam.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
