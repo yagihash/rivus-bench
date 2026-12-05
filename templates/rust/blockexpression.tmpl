@@ -1,6 +1,19 @@
 use crate::rt::{d, p, t};
+{{if ne .Variant "value"}}
+// A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
+// run give the order of the drops (the calls of `drop` are made by the compiler, at the end of the scope).
+struct D {
+    id: i32,
+}
 
-pub fn fixture() {
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.id);
+    }
+}
+{{end}}
+{{if eq .Variant "value"}}pub fn fixture() {
     {{probe "fixture"}}
     t(1);
     let mut a = 1;
@@ -16,3 +29,58 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+{{- else if eq .Variant "drop-locals" -}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    {
+        // The locals of a block are dropped in the reverse order of their declaration.
+        let x = D { id: 11 };
+        let _b = D { id: 12 };
+        let _c = D { id: 13 };
+        t(2);
+    }
+    t(9);
+}
+{{- else if eq .Variant "drop-moved" -}}
+// A parameter is dropped at the end of the function it was moved into.
+fn consume(_v: D) {
+    {{probe "consume"}}
+    t(5);
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = D { id: 11 };
+    let b = D { id: 12 };
+    let c = D { id: 13 };
+    // A value that was moved away is not dropped at the end of its scope.
+    consume(a);
+    if d() {
+        // `drop` is a function of std: it takes the value and ends its scope.
+        drop(b);
+        t(2);
+    }
+    t(9);
+}
+{{- else if eq .Variant "statement-temporary" -}}
+impl D {
+    fn get(&self, ok: bool) -> Option<i32> {
+        {{probe "get"}}
+        if ok { Some(self.id) } else { None }
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    (D { id: 11 }).get(d());
+    t(2);
+    let _r = (D { id: 12 })
+        .get(true);
+    t(3);
+    let _s = (D { id: 13 }).get(false);
+    t(9);
+}
+{{- end}}

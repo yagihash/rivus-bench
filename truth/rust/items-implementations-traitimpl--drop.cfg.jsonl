@@ -1,0 +1,3 @@
+{"fixture":"items-implementations-traitimpl--drop","func":"fixture.rs:16:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,12,9,11]},{"d":[[false]],"end":"return","marks":[1,9,11]}],"scope":"run"}
+{"fixture":"items-implementations-traitimpl--drop","func":"fixture.rs:10:8 drop","runs":[{"d":[[false],[true]],"end":"return","marks":[11]},{"d":[[true]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"items-implementations-traitimpl--drop","func":"fixture.rs:16:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}

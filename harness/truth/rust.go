@@ -52,10 +52,15 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
 	},
 	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
-	// `drop`: the Drop::drop of a type written in the fixture, called by the compiler's drop glue when a value goes out of scope
-	// (the closing brace of its block, or the end of its statement for a temporary). The glue frames are skipped, so no `via`;
-	// the site is the line the backtrace gives (docs/RUST-BACKTRACE.md). The source at the site calls no API.
-	"drop": func(_, _ string, e Edge) bool { return e.Via == "" && rustCalleeIs(e, "drop") },
+	"drop": func(_, text string, e Edge) bool {
+		if !rustCalleeIs(e, "drop") {
+			return false
+		}
+		if e.Via == "std" { // the value was moved into std's drop: `drop(x)`
+			return rustDropCallRe.MatchString(text)
+		}
+		return e.Via == "" && rustDropEndRe.MatchString(text)
+	},
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
@@ -110,6 +115,19 @@ func init() {
 		}
 	}
 }
+
+// rustDropEndRe matches the text from the site of a `Drop::drop` that drop glue calls (checked on the toolchain, also while a
+// panic unwinds): the frame above the glue is the fixture function at the end of the scope that owned the value, with no std
+// frame between (no `via`). The site is the closing `}` of the block or function (locals, parameters, fields, and the
+// temporaries of an `if let` condition, which end at the `}` of the then block), or the `;` that ends the statement
+// whose temporary it is. The cause is that end, which is the site: `stmt` is the site. The call has no
+// `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
+var rustDropEndRe = regexp.MustCompile(`^[};]`)
+
+// rustDropCallRe matches the text from the site of an explicit drop: `drop(x)` of the prelude, or the path of std's
+// `mem::drop`. The value goes into std's function, which ends its scope: `via: "std"`, and the source calls an API, so the
+// call has a `via_entry` (the path std documents) and no `via_syntax`. The frames of std are never read for it.
+var rustDropCallRe = regexp.MustCompile(`^(?:(?:std|core)::)?(?:mem::)?drop\s*\(`)
 
 // rustTryRe matches the text from the site of a `?`: the operand, which ends in `?`. The `From::from` call of `?` on a Result
 // is made from std's `FromResidual::from_residual`, which the operator calls (checked on the toolchain), so it is `via: "std"`
@@ -211,6 +229,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
+			}
+			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
+				r.Stmt, r.StmtCol = e.Line, e.Col
+				if e.Via == "std" {
+					r.ViaEntry = "std::mem::drop"
+				}
 			}
 			switch r.Kind {
 			case "for-iter-callback":

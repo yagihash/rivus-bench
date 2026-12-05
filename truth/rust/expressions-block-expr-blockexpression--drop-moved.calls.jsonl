@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--drop-moved","implicit":true,"kind":"drop","site":"fixture.rs:20:1","stmt":"fixture.rs:20:1"}
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--drop-moved","implicit":true,"kind":"drop","site":"fixture.rs:32:9","stmt":"fixture.rs:32:9","via":"std","via_entry":"std::mem::drop"}
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--drop-moved","implicit":true,"kind":"drop","site":"fixture.rs:36:1","stmt":"fixture.rs:36:1"}
+{"callee":"fixture.rs:17:4 consume","fixture":"expressions-block-expr-blockexpression--drop-moved","implicit":false,"site":"fixture.rs:29:5"}

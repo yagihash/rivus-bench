@@ -1,1 +1,1 @@
-{"callee":"fixture.rs:11:8 drop","fixture":"patterns-identifierpattern--default-binding-mode","implicit":true,"kind":"drop","site":"fixture.rs:35:1"}
+{"callee":"fixture.rs:11:8 drop","fixture":"patterns-identifierpattern--default-binding-mode","implicit":true,"kind":"drop","site":"fixture.rs:35:1","stmt":"fixture.rs:35:1"}
