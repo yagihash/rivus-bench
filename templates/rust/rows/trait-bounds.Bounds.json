@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.Bounds", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "trait-bounds.Bounds", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of items/generics.TypeParam#bound, items/generics.TypeBoundWhereClauseItem#assoc-type: covered by the row of items/generics.TypeParam#bound, items/generics.TypeBoundWhereClauseItem#assoc-type", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

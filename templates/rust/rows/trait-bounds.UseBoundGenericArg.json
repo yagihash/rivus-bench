@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.UseBoundGenericArg", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "trait-bounds.UseBoundGenericArg", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of types/impl-trait.ImplTraitType#use-bound: covered by the row of types/impl-trait.ImplTraitType#use-bound", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

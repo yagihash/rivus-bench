@@ -1,0 +1,4 @@
+{"fixture":"trait-bounds-traitbound--maybe-sized","func":"fixture.rs:23:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,5,101,9]}],"scope":"run"}
+{"fixture":"trait-bounds-traitbound--maybe-sized","func":"fixture.rs:17:4 pick","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"trait-bounds-traitbound--maybe-sized","func":"fixture.rs:23:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}
+{"fixture":"trait-bounds-traitbound--maybe-sized","func":"fixture.rs:9:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
