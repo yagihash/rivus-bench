@@ -131,3 +131,19 @@ func TestLexicalCategory(t *testing.T) {
 		}
 	}
 }
+
+// The committed Rust tables: every template or trap row has a meaning entry or a flow_reason (Render fails otherwise), and
+// the Rust section shows the flow column, with the proving entry as the one row that has flow truth.
+func TestCommittedRustFlowColumn(t *testing.T) {
+	got, err := Render("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rust, ok := strings.Cut(string(got), "\n## Rust\n")
+	if !ok {
+		t.Fatal("no Rust section")
+	}
+	if !strings.Contains(rust, "| flow truth |") || !strings.Contains(rust, "assignmentexpression--value | 1 | 5 | 0 | yes (1 file, 1 flows) |") {
+		t.Error("the Rust flow column or the proving entry is missing")
+	}
+}
