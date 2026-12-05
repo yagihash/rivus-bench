@@ -1,0 +1,3 @@
+{"fixture":"expressions-method-call-expr-methodcallexpression--inherent","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,101,9]}],"scope":"run"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--inherent","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--inherent","func":"fixture.rs:8:8 get","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

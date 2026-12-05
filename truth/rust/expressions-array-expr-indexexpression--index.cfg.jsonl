@@ -1,0 +1,3 @@
+{"fixture":"expressions-array-expr-indexexpression--index","func":"fixture.rs:18:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,6,120,9]}],"scope":"run"}
+{"fixture":"expressions-array-expr-indexexpression--index","func":"fixture.rs:11:8 index","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"expressions-array-expr-indexexpression--index","func":"fixture.rs:18:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,6,120,9]}],"scope":"func"}

@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:15:8 deref","fixture":"expressions-field-expr-fieldexpression--deref","implicit":true,"kind":"auto-deref","site":"fixture.rs:29:13","stmt":"fixture.rs:29:14"}

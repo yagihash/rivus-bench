@@ -1,23 +1,48 @@
 use crate::rt::{d, p, t};
+{{- if eq .Variant "deref"}}
+use std::ops::Deref;
+{{- end}}
 
 struct Inner {
     y: i32,
 }
-
+{{if eq .Variant "field"}}
 struct Outer {
     x: i32,
     inner: Inner,
 }
+{{else}}
+// W derefs to Inner: `w.y` is a field of Inner, reached by calling deref (an implicit call).
+struct W {
+    inner: Inner,
+}
 
+impl Deref for W {
+    type Target = Inner;
+    fn deref(&self) -> &Inner {
+        {{probe "deref"}}
+        t(6);
+        &self.inner
+    }
+}
+{{end}}
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
+{{- if eq .Variant "field"}}
     let mut o = Outer { x: 1, inner: Inner { y: 2 } };
     if d() {
         o.inner.y = 5;
     }
     // A field of a field; reading a field calls nothing.
     let v = o.x + o.inner.y;
+{{- else}}
+    let mut w = W { inner: Inner { y: 2 } };
+    if d() {
+        w.inner.y = 5;
+    }
+    let v = w.y;
+{{- end}}
     t(100 + v);
     t(9);
 }
