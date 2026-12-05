@@ -1,0 +1,3 @@
+{"fixture":"inline-assembly-asmargs--basic","func":"fixture.rs:22:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,4,9]},{"d":[[false]],"end":"return","marks":[1,2,3,9]}],"scope":"run"}
+{"fixture":"inline-assembly-asmargs--basic","func":"fixture.rs:22:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,4,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"inline-assembly-asmargs--basic","func":"fixture.rs:7:4 copy","runs":[{"d":[[false],[true]],"end":"return","marks":[2,3]}],"scope":"func"}

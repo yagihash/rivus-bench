@@ -80,6 +80,8 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	},
 	// a call that the transcriber of a `#[collapse_debuginfo(yes)]` macro writes: the backtrace has the invocation, `name!(`, as its position
 	"macro-expansion": func(_, text string, e Edge) bool { return e.Via == "" && rustMacroInvocationRe.MatchString(text) },
+	// a call that the machine code of an `asm!` block makes (`bl` or `call` of a `sym` operand): the backtrace has the invocation, `asm!(`, as its position
+	"asm-call": func(_, text string, e Edge) bool { return e.Via == "" && rustAsmInvocationRe.MatchString(text) },
 	// a call made by the code that a derive *macro* of a crate of the fixture returned: the tokens have the span of the call site, which is the macro's name in the derive list
 	"proc-macro-derive": func(pre, text string, e Edge) bool {
 		return e.Via == "" && rustProcDeriveHeadRe.MatchString(pre) && rustProcDeriveNameRe.MatchString(text)
@@ -255,6 +257,10 @@ var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 // Only a macro of the fixture is read this way: a macro of std (`vec![`, `println!(`) is a trap row of its own, and its call is made from std.
 var rustMacroInvocationRe = regexp.MustCompile(`^(?:\w+::)*\w+!\s*[(\[{]`)
 
+// rustAsmInvocationRe matches the text from the site of an `asm-call` call: the path of the `asm!` macro and its opening delimiter. The source has
+// no call there (the callee is named by a `sym` operand and called by an instruction), and the cause is the invocation, so stmt is the site.
+var rustAsmInvocationRe = regexp.MustCompile(`^(?:\w+::)*asm!\s*[(\[{]`)
+
 // rustProcDeriveHeadRe matches the text in front of a name in a `#[derive(A, B)]` list, and rustProcDeriveNameRe the name at the site. The code that a
 // procedural derive returns is made from text, so its tokens have the span of the call site and the backtrace puts its calls at the macro's name in the
 // list (checked on the toolchain); the source writes no call there. The cause is the derive, which is the site. Which derive of the list is not read from the
@@ -427,7 +433,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
 			switch r.Kind {
-			case "fmt", "clone", "macro-eq", "macro-expansion", "proc-macro-derive": // the cause is the macro invocation, which is the site; std documents the macro by its path
+			case "fmt", "clone", "macro-eq", "macro-expansion", "proc-macro-derive", "asm-call": // the cause is the macro invocation, which is the site; std documents the macro by its path
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)

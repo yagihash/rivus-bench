@@ -1,3 +1,3 @@
 [
-  {"kind": "inline-assembly.ClobberAbi", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "inline-assembly.ClobberAbi", "variant": "clobber-abi", "split": "hand", "source": "grammar", "state": "template", "reason": "`clobber_abi(\"C\")`: the registers that a call of the C ABI may change", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

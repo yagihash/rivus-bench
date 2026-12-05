@@ -1,0 +1,145 @@
+use crate::rt::{d, p, t};
+{{- $pre := "let r: u64;" -}}
+{{- $post := "" -}}
+{{- $args := "" -}}
+{{- $v := .Variant -}}
+{{- if or (eq $v "basic") (eq $v "in-out") }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "multi-template" }}{{ $args = `"mov {0}, {1}",
+        "nop",
+        out(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "raw-string" }}{{ $args = `r"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "macro" }}{{ $args = `concat!("mov {0}, ", "{1}"),
+        out(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "attr-format-string" }}{{ $args = `#[cfg(all())] "mov {0}, {1}",
+        out(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "attr-operand" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        #[cfg(all())] in(reg) x` }}
+{{- else if eq $v "lateout" }}{{ $args = `"mov {0}, {1}",
+        lateout(reg) r,
+        in(reg) x` }}
+{{- else if eq $v "inout" }}{{ $args = `"mov {0}, {0}",
+        inout(reg) r` }}{{ $pre = "let mut r = x;" }}
+{{- else if eq $v "inlateout" }}{{ $args = `"mov {0}, {0}",
+        inlateout(reg) r` }}{{ $pre = "let mut r = x;" }}
+{{- else if eq $v "arrow" }}{{ $args = `"mov {0}, {0}",
+        inout(reg) x => r` }}
+{{- else if eq $v "vector" }}{{ $args = `#[cfg(target_arch = "aarch64")] "fmov {0:s}, {0:s}",
+        #[cfg(target_arch = "x86_64")] "movaps {0}, {0}",
+        #[cfg(target_arch = "aarch64")] inout(vreg) f,
+        #[cfg(target_arch = "x86_64")] inout(xmm_reg) f` }}{{ $pre = "let mut f = x as f32;" }}{{ $post = "let r = f as u64;" }}
+{{- else if eq $v "explicit-register" }}{{ $args = `#[cfg(target_arch = "aarch64")] "mov {0}, x9",
+        #[cfg(target_arch = "x86_64")] "mov {0}, r9",
+        out(reg) r,
+        #[cfg(target_arch = "aarch64")] in("x9") x,
+        #[cfg(target_arch = "x86_64")] in("r9") x` }}
+{{- else if eq $v "named" }}{{ $args = `"mov {dst}, {src}",
+        dst = out(reg) r,
+        src = in(reg) x` }}
+{{- else if eq $v "const" }}{{ $args = `#[cfg(target_arch = "aarch64")] "add {0}, {1}, {2}",
+        #[cfg(target_arch = "x86_64")] "mov {0}, {1}",
+        #[cfg(target_arch = "x86_64")] "add {0}, {2}",
+        out(reg) r,
+        in(reg) x,
+        const 7` }}
+{{- else if eq $v "sym" }}{{ $args = `#[cfg(target_arch = "aarch64")] "bl {0}",
+        #[cfg(target_arch = "x86_64")] "call {0}",
+        sym mark,
+        clobber_abi("C")` }}{{ $pre = "let r = x;" }}
+{{- else if eq $v "label" }}{{ $args = `#[cfg(target_arch = "aarch64")] "cbz {0}, {1}",
+        #[cfg(target_arch = "x86_64")] "test {0}, {0}",
+        #[cfg(target_arch = "x86_64")] "jz {1}",
+        in(reg) x,
+        label { t(5); }` }}{{ $pre = "let r = x;" }}
+{{- else if eq $v "clobber-abi" }}{{ $args = `#[cfg(target_arch = "aarch64")] "mov x9, {0}",
+        #[cfg(target_arch = "x86_64")] "mov r9, {0}",
+        in(reg) x,
+        #[cfg(target_arch = "aarch64")] out("x9") r,
+        #[cfg(target_arch = "x86_64")] out("r9") r,
+        clobber_abi("C")` }}
+{{- else if eq $v "options" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(pure, nomem, nostack, preserves_flags)` }}
+{{- else if eq $v "pure" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(pure, nomem)` }}
+{{- else if eq $v "raw" }}{{ $args = `#[cfg(target_arch = "aarch64")] "mov x9, x10",
+        #[cfg(target_arch = "x86_64")] "mov r9, r10",
+        #[cfg(target_arch = "aarch64")] out("x9") r,
+        #[cfg(target_arch = "x86_64")] out("r9") r,
+        #[cfg(target_arch = "aarch64")] in("x10") x,
+        #[cfg(target_arch = "x86_64")] in("r10") x,
+        options(raw)` }}
+{{- else if eq $v "att_syntax" }}{{ $args = `#[cfg(target_arch = "aarch64")] "mov {0}, {1}",
+        #[cfg(target_arch = "x86_64")] "mov {1}, {0}",
+        out(reg) r,
+        in(reg) x,
+        #[cfg(target_arch = "x86_64")] options(att_syntax)` }}
+{{- else if eq $v "nomem" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(nomem)` }}
+{{- else if eq $v "readonly" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(readonly)` }}
+{{- else if eq $v "nostack" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(nostack)` }}
+{{- else if eq $v "preserves_flags" }}{{ $args = `"mov {0}, {1}",
+        out(reg) r,
+        in(reg) x,
+        options(preserves_flags)` }}
+{{- end }}
+
+// Inline assembly: an `asm!` block in a function; the instructions are the ones of the machine. The truth must be the same on aarch64 and on x86_64,
+// so the block is one invocation, and what the instruction set decides (the mnemonic, a register name) is an operand or a template string with a
+// `#[cfg(target_arch)]` attribute: the invocation has one position, and the marks and the calls are those of a register move whose result the caller's decision
+// reads (`mov` has the same spelling in both syntaxes). The operand or the option that the variant names is the form that the row is about.
+{{- if eq $v "sym" }}
+
+extern "C"
+fn mark() {
+    {{probe "mark"}}
+    t(5);
+}
+{{ end }}
+fn copy(x: u64) -> u64 {
+    {{probe "copy"}}
+    t(2);
+    {{$pre}}
+    unsafe {
+        core::arch::asm!(
+        {{$args}},
+        );
+    }
+{{- if $post }}
+    {{$post}}
+{{- end }}
+    t(3);
+    r
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 0;
+    if d() {
+        x = 5;
+    }
+    let y = copy(x);
+    if y > 3 {
+        t(4);
+    }
+    t(9);
+}

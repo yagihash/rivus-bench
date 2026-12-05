@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:14:4 copy","fixture":"inline-assembly-regoperand--sym","implicit":false,"site":"fixture.rs:37:13"}
+{"callee":"fixture.rs:9:4 mark","fixture":"inline-assembly-regoperand--sym","implicit":true,"kind":"asm-call","site":"fixture.rs:19:9","stmt":"fixture.rs:19:9"}

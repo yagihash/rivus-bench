@@ -1,0 +1,4 @@
+{"fixture":"inline-assembly-regoperand--sym","func":"fixture.rs:30:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,5,3,4,9]},{"d":[[false]],"end":"return","marks":[1,2,5,3,9]}],"scope":"run"}
+{"fixture":"inline-assembly-regoperand--sym","func":"fixture.rs:14:4 copy","runs":[{"d":[[false],[true]],"end":"return","marks":[2,3]}],"scope":"func"}
+{"fixture":"inline-assembly-regoperand--sym","func":"fixture.rs:30:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,4,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"inline-assembly-regoperand--sym","func":"fixture.rs:9:4 mark","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}

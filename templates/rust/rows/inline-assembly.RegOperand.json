@@ -1,3 +1,6 @@
 [
-  {"kind": "inline-assembly.RegOperand", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "inline-assembly.RegOperand", "variant": "direction", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of inline-assembly.DirSpec#in-out, inline-assembly.DualDirSpec#inout: covered by the row of inline-assembly.DirSpec#in-out, inline-assembly.DualDirSpec#inout", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "inline-assembly.RegOperand", "variant": "const", "split": "hand", "source": "grammar", "state": "template", "reason": "a `const` operand: the value is written into the template", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "inline-assembly.RegOperand", "variant": "sym", "split": "hand", "source": "grammar", "state": "template", "reason": "a `sym` operand: the assembly calls a function by its symbol, and the call shows in the truth", "template": "asm.tmpl", "implicit_calls": ["asm-call"], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "inline-assembly.RegOperand", "variant": "label", "split": "hand", "source": "grammar", "state": "template", "reason": "a `label` operand: a jump to a block of Rust code, taken by the value of the register", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
