@@ -428,3 +428,26 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 		}
 	}
 }
+
+// TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
+func TestRustMetaOverflowChecks(t *testing.T) {
+	if !gen.RustOverflowChecks() {
+		t.Fatal("the fixture profile turns overflow checks off")
+	}
+	b, err := os.ReadFile(filepath.Join("..", "..", "truth", "rust", "_meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"overflow_checks":true`) {
+		t.Fatalf("truth/rust/_meta.json has no overflow_checks:true: %s", b)
+	}
+}
+
+// With the setting off in the environment and not in the committed _meta.json, the meta fails.
+func TestRustMetaOverflowChecksOff(t *testing.T) {
+	needCargo(t)
+	t.Setenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS", "false")
+	if _, err := rustMeta(filepath.Join("..", "..")); err == nil || !strings.Contains(err.Error(), "overflow") {
+		t.Fatalf("want an overflow_checks error, got %v", err)
+	}
+}
