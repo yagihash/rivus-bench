@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.LifetimeBounds", "variant": "outlives", "split": "hand", "source": "grammar", "state": "template", "reason": "a lifetime bound `'b: 'a` in the parameter list: the function may return either reference", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "trait-bounds.LifetimeBounds", "variant": "outlives", "split": "hand", "source": "grammar", "state": "template", "reason": "a lifetime bound `'b: 'a` in the parameter list: the function may return either reference", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path"}
 ]

@@ -1,0 +1,2 @@
+{"fixture":"types-impl-trait-impltraittypeonebound--return","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:65:5","source":"fixture.rs:62:18"}
+{"fixture":"types-impl-trait-impltraittypeonebound--return","flow":true,"func":"flow_call_return","id":"call-return","implicit":false,"sink":"fixture.rs:56:5","source":"fixture.rs:52:18"}

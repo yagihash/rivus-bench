@@ -33,3 +33,35 @@ pub fn fixture() {
     t(100 + a + b);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+trait FlN {
+    fn fl_n(&self) -> i64;
+}
+struct FlDog { v: i64 }
+struct FlCat { v: i64 }
+impl FlN for FlDog {
+    fn fl_n(&self) -> i64 { self.v }
+}
+impl FlN for FlCat {
+    fn fl_n(&self) -> i64 { self.v + 1 }
+}
+
+pub fn flow_receiver() {
+    let _a = p("fixture.rs:53:8 flow_receiver");
+    let dog = FlDog { v: source() };
+    let u: i64 = 20;
+    let r = <FlDog as FlN>::fl_n(&dog);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:61:8 ctrl_1");
+    let dog = FlDog { v: 10 };
+    let u: i64 = source();
+    let r = <FlDog as FlN>::fl_n(&dog);
+    sink(r);
+}
