@@ -1,3 +1,3 @@
 [
-  {"kind": "crates-and-source-files.Crate", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "alternation of other productions: each alternative is a row of its own", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "crates-and-source-files.Crate", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the root of a source file, `InnerAttribute* Item*`: a sequence with no parent that is its own run-time form, not a choice; the file is the fixture itself, and its attributes and items are rows of their own", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
