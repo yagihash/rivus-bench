@@ -21,6 +21,7 @@ use std::backtrace::Backtrace;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::panic::{self, AssertUnwindSafe};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::Mutex;
 
 /// The number of d() calls above which a run is aborted with an error.
@@ -41,6 +42,8 @@ struct State {
     count: usize,
     marks: Vec<i32>,
     lines: Vec<u32>,
+    // What sink() received in this run (§4).
+    sinks: Vec<i64>,
     fixture: String,
     calls: Vec<Call>,
     acts: Vec<ActRec>,
@@ -125,6 +128,8 @@ pub struct Run {
     pub marks: Vec<i32>,
     /// `lines[i]` is the line of the t() call that made `marks[i]`.
     pub lines: Vec<u32>,
+    /// What `sink()` received, in order (the value-flow check, §4).
+    pub sinks: Vec<i64>,
     /// The decision sequence the run really answered.
     pub answered: Vec<bool>,
     pub end: &'static str,
@@ -275,7 +280,7 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     check_late()?;
     let mut answered = vec![false; s.count];
     answered[..prefix.len().min(s.count)].copy_from_slice(&prefix[..prefix.len().min(s.count)]);
-    Ok(Run { marks: s.marks, lines: s.lines, answered, end, panic, calls: s.calls, acts: s.acts, nondeterministic: s.nondet })
+    Ok(Run { marks: s.marks, lines: s.lines, sinks: s.sinks, answered, end, panic, calls: s.calls, acts: s.acts, nondeterministic: s.nondet })
 }
 
 /// Runs `f` once with `prefix` as the decision sequence (the fresh_process path).
@@ -339,6 +344,64 @@ pub fn driver(args: &[String], fixture: &str, entry: &dyn Fn()) -> Result<String
     };
     let runs: Vec<String> = runs.iter().map(Run::json).collect();
     Ok(format!("{{\"mode\":\"{mode}\",\"runs\":[{}]}}", runs.join(",")))
+}
+
+/// Parses the source values of "--flows": "-1,6,-37".
+pub fn parse_sources(s: &str) -> Result<Vec<i64>, String> {
+    s.split(',').map(|x| x.trim().parse::<i64>().map_err(|_| format!("rt: bad source value {x:?} in {s:?}"))).collect()
+}
+
+static SOURCE: AtomicI64 = AtomicI64::new(-1);
+
+/// The source of the value-flow variants (§4): the value of the current pass of the check
+/// (-1 outside it). The variants call it as `source()`.
+pub fn source() -> i64 {
+    SOURCE.load(Ordering::SeqCst)
+}
+
+/// The sink of the value-flow variants: records what it receives in the current run.
+pub fn sink(v: i64) {
+    with_state("sink()", |s| {
+        if s.child.is_some() {
+            s.error.get_or_insert("rt: sink() called on a spawned thread (only the spawner records)".to_string());
+        } else {
+            s.sinks.push(v);
+        }
+    });
+}
+
+/// The value-flow check (§4): every variant is explored once per source value. The result
+/// is, per variant (sorted by name) and source value, the sink traces of its runs (one list
+/// of the values the sink received per run, in the order of the decision sequences), as the
+/// JSON `{"flows":{"flow_x":[[[1,2],[3]],..]}}`. The harness decides whether they differ.
+pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64]) -> Result<String, String> {
+    let mut vs: Vec<&(&str, &dyn Fn())> = variants.iter().collect();
+    vs.sort_by_key(|v| v.0);
+    let mut out = vec![];
+    for (name, f) in vs.iter().map(|v| (v.0, v.1)) {
+        let mut per = vec![];
+        for &v in sources {
+            SOURCE.store(v, Ordering::SeqCst);
+            let runs = explore(fixture, f).map_err(|e| format!("{name} (source {v}): {e}"))?;
+            let traces: Vec<String> = runs
+                .iter()
+                .map(|r| format!("[{}]", r.sinks.iter().map(i64::to_string).collect::<Vec<_>>().join(",")))
+                .collect();
+            per.push(format!("[{}]", traces.join(",")));
+        }
+        out.push(format!("\"{name}\":[{}]", per.join(",")));
+    }
+    SOURCE.store(-1, Ordering::SeqCst);
+    Ok(format!("{{\"flows\":{{{}}}}}", out.join(",")))
+}
+
+/// The driver of a fixture with value-flow variants: `--flows <values>` runs them (the
+/// check of §4), anything else is `driver`.
+pub fn driver_flows(args: &[String], fixture: &str, entry: &dyn Fn(), variants: &[(&str, &dyn Fn())]) -> Result<String, String> {
+    match args.iter().position(|a| a == "--flows") {
+        Some(i) => run_flows(fixture, variants, &parse_sources(args.get(i + 1).map_or("", |s| s))?),
+        None => driver(args, fixture, entry),
+    }
 }
 
 // ---------------------------------------------------------------------------------------
@@ -790,6 +853,26 @@ mod tests {
             panic!("boom");
         }
         t(4);
+    }
+
+    #[test]
+    fn flows_run_once_per_source_value() {
+        fn through() {
+            let x = source();
+            if d() {
+                sink(x & 20);
+            } else {
+                sink(10);
+            }
+        }
+        fn constant() {
+            let _ = source();
+            sink(7);
+        }
+        let out = run_flows("rt.rs", &[("flow_b", &constant), ("flow_a", &through)], &[-1, 6]).unwrap();
+        assert_eq!(out, r#"{"flows":{"flow_a":[[[10],[20]],[[10],[4]]],"flow_b":[[[7]],[[7]]]}}"#);
+        assert_eq!(source(), -1);
+        assert!(parse_sources("1,x").is_err());
     }
 
     fn summary(runs: &[Run]) -> Vec<(String, &'static str, Vec<i32>)> {
