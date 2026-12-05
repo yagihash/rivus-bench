@@ -432,3 +432,17 @@ The open decisions of the first version of this design, with the user's answers 
 | 9 | Close the first goal: check across the three languages that the formats and DESIGN.md match the code, the total CI time, and the end conditions of the first goal. |
 
 Go's value flow is built in stage 4, not in stage 2: stage 2 gives Go control flow and observed calls only. Each stage starts only after the user reviews the previous one.
+
+### Stage 5 check (rust-ci, PR #161, on main at e7054f5 plus that PR)
+
+The goals document is not in the repository, so conditions 0 to 6 below are the stage 2 to 4 lists (PRs #84, #141, #150) applied to Rust; each points to what shows it. The numbers come from `harness coverage` and the committed files.
+
+0. **Toolchain pinned and recorded.** `rust-toolchain.toml` (1.100.0, `rust-docs`, #153's pin `cefc683`); `truth/rust/_meta.json` has `"toolchain":"1.100.0 (0ef1bc386 2026-11-09)"`, `"edition":"2024"`. The `rust` job installs the pinned toolchain.
+1. **Lister and table.** The lister over the Reference in `rust-docs` is `grammar/rust` (#152); `grammar/rust/kinds.txt` is checked against it in CI. The table `templates/rust/rows` has 365 grammar rows (18 `template`, 264 `todo`, 83 `n/a`), all with the reason checked by `check-grammar -lang rust` (#155). `todo` is allowed until stage 7; it is not 0 and is not meant to be yet.
+2. **Runtime.** `harness/rt/rust/src/rt.rs`: marks, `d()`, the explorer, the `catch_unwind` driver (#151), the call probe `p()` over `Backtrace` with a strict frame parser (#154, `docs/RUST-BACKTRACE.md`); `cargo test` in that directory, run through its Go wrapper in the `rust` job.
+3. **Fixtures for about 10 control-flow kinds.** `harness generate -lang rust` (#157) writes 18 fixtures in `fixtures/rust` from the templates `if`, `if let`, `loop`, `while`, `while let`, `for`, `match`, `break`, `continue`, `return` and `?` (`templates/rust/*.tmpl`, #157, #159, #160). The `rust` job runs `generate` and `git diff --exit-code fixtures/rust`.
+4. **Truth by running.** `harness take-truth -lang rust` (#158, `harness/truth/rust.go`) gives 18 `cfg` and 18 `calls` files in `truth/rust`, none by hand. The `rust` job takes twice and diffs against the committed files; the truth committed from macOS equals the one taken on linux/amd64.
+5. **The risks of §8: backtrace, columns, lister, CI time.** Backtrace format: workable on macOS and on Linux (`docs/RUST-BACKTRACE.md`, with the Linux run added by #161). Columns: carried by the frame parser and the `calls` truth (the fixture positions are in the committed files). Lister: item 1. CI time: `docs/CI-TIME.md`, about 42 s for the job now, projected about 3.2 min at the end state, whole CI within 10 minutes.
+6. **CI.** The `rust` job (#156, extended by #160 and #161) runs: the lister diff, `check-grammar`, the runtime tests, the Rust parts of the harness tests, the trap check (no Rust trap rows yet: stage 7), `generate` + diff, `take-truth -twice` + diff, and the coverage render with the Rust section.
+
+Open items, not fixed in stage 5: (a) there are no Rust trap rows, so the trap check has nothing to look at for Rust (stage 7); (b) no Rust value flow (stage 8); (c) the `TestTakeRustMatchesCommitted` test is skipped in CI because the take step does the same; (d) the Linux check is on ubuntu-latest linux/amd64 only.

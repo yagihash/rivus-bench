@@ -3,8 +3,10 @@
 This is the check of the risks in DESIGN.md §8 item 6 (and §2.3, Rust) for stage 5. The runtime is
 `harness/rt/rust/src/rt.rs`; its tests are `cargo test` there (unit tests on texts captured from the
 toolchain in `testdata/`, and live tests in `tests/probe.rs`). Checked with rustc 1.100.0
-(`0ef1bc386 2026-11-09`), edition 2024, aarch64-apple-darwin; the committed truth is made on CI (linux),
-whose DWARF reading is the same code in std's `backtrace` module, but this was not run there yet.
+(`0ef1bc386 2026-11-09`), edition 2024, aarch64-apple-darwin; the committed truth is made on macOS and checked on CI (linux/amd64, ubuntu-latest) by the `rust` job.
+The Linux run is in: the live tests of `tests/probe.rs` passed on Linux with the parser unchanged, and `take-truth -lang rust -twice` on
+Linux gave a truth identical to the one from macOS (no diff). The backtrace text parsed as-is; `testdata/` did not have to be captured again
+(run 47466366873 of PR #161).
 
 **Verdict: workable.** `std::backtrace::Backtrace::force_capture()` gives the callee, the call site and
 the column on this toolchain. The option of DESIGN.md §8.6 (`#[track_caller]`, `site: null`) is not needed.
@@ -57,5 +59,6 @@ fixture can `catch_unwind` its own panics and an attribution error must not look
   `panic` when the thread is unwinding and was not at the entry, else `return`. A function that is left by
   `std::process::exit` or an abort does not end (and the run is over anyway). `async` bodies (the guard
   would end at the first `.await`'s creation, not at completion) are for the stage that adds `async`.
-- Linux was not run. If the text there has another shape, the strict parser fails on CI and the captured
-  texts must be redone on CI.
+- Linux was run (the `rust` job, ubuntu-latest, linux/amd64, run 47466366873 of PR #161): the backtrace text has the shape the strict
+  parser takes, so `testdata/` (captured on macOS) was not captured again, and the truth taken there equals the committed one. Another
+  Linux libc or architecture is not checked.
