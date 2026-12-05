@@ -841,3 +841,16 @@ func TestResolveRustAllocSiteIsTheCall(t *testing.T) {
 		t.Error("the static's type must not be claimed as a site")
 	}
 }
+
+func TestRustDropEntry(t *testing.T) {
+	for text, want := range map[string]string{"drop(b);": "std::mem::drop", "std::mem::drop(b);": "std::mem::drop", "core::mem::drop(b);": "core::mem::drop"} {
+		if got := rustDropEntry(text); got != want {
+			t.Errorf("%q: %q, want %q", text, got, want)
+		}
+	}
+	src := "fn f() {\n    core::mem::drop(b);\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"dealloc"}, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:12:4 dealloc", Via: "std"}})
+	if err != nil || res[0].ViaEntry != "core::mem::drop" {
+		t.Errorf("%+v %v", res, err)
+	}
+}
