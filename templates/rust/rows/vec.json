@@ -1,3 +1,3 @@
 [
-  {"kind": "vec", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "vec![x; n] fills the vector with the Clone::clone of the fixture type, called from std's from_elem; the vec![a, b] list form calls nothing", "template": "vec.tmpl", "implicit_calls": ["clone"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "vec", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "vec![x; n] fills the vector with the Clone::clone of the fixture type, called from std's from_elem; the vec![a, b] list form calls nothing", "template": "vec.tmpl", "implicit_calls": ["clone"], "fresh_process": false}
 ]

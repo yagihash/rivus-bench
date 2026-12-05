@@ -36,3 +36,106 @@ pub fn fixture() {
     t(2);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_display() {
+    let _a = p("fixture.rs:44:8 flow_display");
+    use std::fmt::Write;
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:48:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:56:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:63:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    let x = P { v: source() };
+    let y = P { v: 20 };
+    let z = P { v: 30 };
+    let mut s = String::new();
+    let r = write!(s, "{}", x);
+    let q = write!(s, "{:?}", y);
+}
+
+pub fn flow_debug() {
+    let _a = p("fixture.rs:77:8 flow_debug");
+    use std::fmt::Write;
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:81:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:89:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:96:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    let x = P { v: 10 };
+    let y = P { v: source() };
+    let z = P { v: 30 };
+    let mut s = String::new();
+    let r = write!(s, "{}", x);
+    let q = write!(s, "{:?}", y);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:110:8 ctrl_1");
+    use std::fmt::Write;
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:114:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:122:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:129:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    let x = P { v: 10 };
+    let y = P { v: 20 };
+    let z = P { v: source() };
+    let mut s = String::new();
+    let r = write!(s, "{}", x);
+    let q = write!(s, "{:?}", y);
+}

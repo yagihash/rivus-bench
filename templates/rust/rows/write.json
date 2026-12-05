@@ -1,3 +1,3 @@
 [
-  {"kind": "write", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "write! into a String (std::fmt::Write) formats with the Display::fmt or Debug::fmt of the fixture type, called from std's formatting code", "template": "write.tmpl", "implicit_calls": ["fmt"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "write", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "write! into a String (std::fmt::Write) formats with the Display::fmt or Debug::fmt of the fixture type, called from std's formatting code", "template": "write.tmpl", "implicit_calls": ["fmt"], "fresh_process": false}
 ]

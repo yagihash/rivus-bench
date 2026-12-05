@@ -1,0 +1,3 @@
+{"fixture":"println","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:109:9","source":"fixture.rs:130:20"}
+{"fixture":"println","flow":true,"func":"flow_debug","id":"debug","implicit":false,"sink":"fixture.rs:78:9","source":"fixture.rs:98:20"}
+{"fixture":"println","flow":true,"func":"flow_display","id":"display","implicit":false,"sink":"fixture.rs:47:9","source":"fixture.rs:66:20"}

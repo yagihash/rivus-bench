@@ -1,3 +1,3 @@
 [
-  {"kind": "panic", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "panic! with a format string formats its message with the Display::fmt of the fixture type; the run ends with the panic", "template": "panic.tmpl", "implicit_calls": ["fmt"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "panic", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "panic! with a format string formats its message with the Display::fmt of the fixture type; the run ends with the panic", "template": "panic.tmpl", "implicit_calls": ["fmt"], "fresh_process": false}
 ]

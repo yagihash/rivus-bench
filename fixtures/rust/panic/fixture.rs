@@ -32,3 +32,65 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_display() {
+    let _a = p("fixture.rs:40:8 flow_display");
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:43:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:51:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:58:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    let x = P { v: source() };
+    let z = P { v: 20 };
+    panic!("{} went wrong", x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:69:8 ctrl_1");
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:72:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:80:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:87:12 fmt");
+            rec(self.v);
+            f.write_str("P")
+        }
+    }
+    let x = P { v: 10 };
+    let z = P { v: source() };
+    panic!("{} went wrong", x);
+}
