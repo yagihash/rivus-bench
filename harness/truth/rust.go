@@ -72,6 +72,10 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		}
 		return e.Via == "" && rustDeriveFieldRe.MatchString(text)
 	},
+	"std-callback": func(pre, text string, e Edge) bool {
+		_, ok := rustStdEntry(text)
+		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
+	},
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
@@ -154,6 +158,30 @@ func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
 	return 0, 0, false
 }
 
+// rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
+// start of the name.
+var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
+
+// rustStdEntries is the std function that the source calls where std runs a fixture function (kind `std-callback`), by the name written
+// at the site, which is the call that runs the function, not an adapter that only builds a lazy iterator (`map`, `filter` and
+// `take_while` on an iterator run nothing; the call that drives them does): a consumer of Iterator, or a method of a slice or an
+// Option that takes the closure itself. The name is as std documents it (`Iterator::fold`, not the path of the type that implements it)
+// and is taken from the source, never from the frames of std (§2.3). A name that exists on more than one type (`map` on Option and
+// Result) is not listed: the template has to use the one that is.
+var rustStdEntries = map[string]string{
+	"collect": "Iterator::collect", "count": "Iterator::count", "fold": "Iterator::fold", "for_each": "Iterator::for_each", "sum": "Iterator::sum",
+	"sort_by": "slice::sort_by", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
+}
+
+func rustStdEntry(text string) (string, bool) {
+	m := rustStdCallbackRe.FindStringSubmatch(text)
+	if m == nil {
+		return "", false
+	}
+	entry, ok := rustStdEntries[m[1]]
+	return entry, ok
+}
+
 // rustDropEndRe matches the text from the site of a `Drop::drop` that drop glue calls (checked on the toolchain, also while a
 // panic unwinds): the frame above the glue is the fixture function at the end of the scope that owned the value, with no std
 // frame between (no `via`). The site is the closing `}` of the block or function (locals, parameters, fields, and the
@@ -227,6 +255,24 @@ var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
+// rustClosureCall tells whether the text at a site is a call `f(` of a closure that an earlier line binds to the variable:
+// `let mut f = move |x| {`. The call is written in the source as a call (explicit, §2.6) and the closure has no name to look for
+// (its id is `fixture.rs:L:C closure`), so the binding is what ties the variable to the callee, as for a function pointer. A closure
+// that std calls is reached through `via: "std"` and never takes this path.
+func rustClosureCall(before []string, text string, e Edge) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil || !strings.HasSuffix(e.Callee, " closure") {
+		return false
+	}
+	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:move\s+)?\|`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -260,7 +306,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -293,6 +339,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				} else {
 					return nil, fmt.Errorf("%s: no #[derive(%s)] above the type of the field at the site", at, tr)
 				}
+			}
+			if r.Kind == "std-callback" { // the source calls the std function at the site: via_entry, no via_syntax
+				r.ViaEntry, _ = rustStdEntry(text)
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
