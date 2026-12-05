@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:9:4 step","fixture":"attributes-debugger-collapsedebuginfoattribute--external","implicit":false,"site":"fixture.rs:18:9"}
+{"callee":"fixture.rs:9:4 step","fixture":"attributes-debugger-collapsedebuginfoattribute--external","implicit":true,"kind":"macro-expansion","site":"fixture.rs:26:5","stmt":"fixture.rs:26:5"}

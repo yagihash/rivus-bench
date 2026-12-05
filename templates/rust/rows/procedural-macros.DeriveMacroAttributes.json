@@ -1,3 +1,3 @@
 [
-  {"kind": "procedural-macros.DeriveMacroAttributes", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "procedural-macros.DeriveMacroAttributes", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of procedural-macros.ProcMacroDeriveAttribute#helper-attribute: covered by the row of procedural-macros.ProcMacroDeriveAttribute#helper-attribute", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

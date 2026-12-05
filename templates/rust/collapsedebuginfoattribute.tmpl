@@ -1,8 +1,17 @@
+{{if eq .Variant "external" -}}
 use crate::rt::{d, p, t};
+use ext::from_crate;
+{{- else -}}
+use crate::rt::{d, p, t};
+{{- end}}
 
 // `#[collapse_debuginfo]` on a macro says which position the debug info of its expansion has: the invocation (`yes`), or the tokens of the
 // transcriber (`no`, which is what a macro has without the attribute). Nothing runs differently; what moves is the site that the backtrace gives
 // for the call that the transcriber writes: the invocation `go!(2)` with `yes`, the call `step($n)` in the transcriber with `no`.
+{{- if eq .Variant "external"}}
+// `external` is `yes` for a macro that is defined in another crate and `no` for one of this crate: the crate `ext/` of this fixture has the macro
+// `from_crate!`, which says `external` and is collapsed here, and `go!` of this file says it too and is not.
+{{- end}}
 fn step(n: i32) -> i32 {
     {{probe "step"}}
     t(n);
@@ -20,8 +29,32 @@ pub fn fixture() {
     {{probe "fixture"}}
     t(1);
     go!(2);
+{{- if eq .Variant "external"}}
+    from_crate!(step, 4);
+{{- end}}
     if d() {
         go!(3);
     }
     t(9);
 }
+{{- if eq .Variant "external"}}
+
+//file: ext/Cargo.toml
+[package]
+name = "ext"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+//file: ext/src/lib.rs
+#[macro_export]
+#[collapse_debuginfo(external)]
+macro_rules! from_crate {
+    ($f:path, $n:expr) => {
+        $f($n)
+    };
+}
+{{- end}}

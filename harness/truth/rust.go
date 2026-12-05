@@ -80,6 +80,10 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	},
 	// a call that the transcriber of a `#[collapse_debuginfo(yes)]` macro writes: the backtrace has the invocation, `name!(`, as its position
 	"macro-expansion": func(_, text string, e Edge) bool { return e.Via == "" && rustMacroInvocationRe.MatchString(text) },
+	// a call made by the code that a derive *macro* of a crate of the fixture returned: the tokens have the span of the call site, which is the macro's name in the derive list
+	"proc-macro-derive": func(pre, text string, e Edge) bool {
+		return e.Via == "" && rustProcDeriveHeadRe.MatchString(pre) && rustProcDeriveNameRe.MatchString(text)
+	},
 	"derive": func(pre, text string, e Edge) bool {
 		n, _ := rustCalleeName(e.Callee)
 		tr := rustDeriveTraits[n]
@@ -251,6 +255,15 @@ var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 // Only a macro of the fixture is read this way: a macro of std (`vec![`, `println!(`) is a trap row of its own, and its call is made from std.
 var rustMacroInvocationRe = regexp.MustCompile(`^(?:\w+::)*\w+!\s*[(\[{]`)
 
+// rustProcDeriveHeadRe matches the text in front of a name in a `#[derive(A, B)]` list, and rustProcDeriveNameRe the name at the site. The code that a
+// procedural derive returns is made from text, so its tokens have the span of the call site and the backtrace puts its calls at the macro's name in the
+// list (checked on the toolchain); the source writes no call there. The cause is the derive, which is the site. Which derive of the list is not read from the
+// source: a list with two macros that generate calls is not told apart by this kind.
+var (
+	rustProcDeriveHeadRe = regexp.MustCompile(`#\[derive\([\w:, ]*$`)
+	rustProcDeriveNameRe = regexp.MustCompile(`^\w+\s*[,)]`)
+)
+
 // rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§2.6): the backtrace gives the start of
 // the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
 var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
@@ -414,7 +427,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
 			switch r.Kind {
-			case "fmt", "clone", "macro-eq", "macro-expansion": // the cause is the macro invocation, which is the site; std documents the macro by its path
+			case "fmt", "clone", "macro-eq", "macro-expansion", "proc-macro-derive": // the cause is the macro invocation, which is the site; std documents the macro by its path
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
@@ -487,7 +500,7 @@ func rustFlags(id string) string {
 
 // rustBuild builds the fixture with its fixture.rs replaced by the wrapped copy. The copy stands in a
 // temporary tree with the layout of the repository, so that the driver's relative path to the
-// runtime holds: the committed Cargo.toml and main.rs, the wrapped fixture.rs and a link to harness/.
+// runtime holds: the committed files of the fixture directory, the wrapped fixture.rs and a link to harness/.
 // Every fixture has its own target directory, so that the builds of several fixtures run at once
 // without waiting for each other's lock on a shared one.
 func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
@@ -496,14 +509,24 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.MkdirAll(fx, 0o755); err != nil {
 		return "", err
 	}
-	for _, f := range []string{"Cargo.toml", "main.rs"} {
-		b, err := os.ReadFile(filepath.Join(root, "fixtures", "rust", id, f))
+	// everything in the fixture directory but fixture.rs: Cargo.toml, main.rs and the crates that it brings, when it has any (gen.rustCrateDirs)
+	src := filepath.Join(root, "fixtures", "rust", id)
+	err := filepath.WalkDir(src, func(path string, e os.DirEntry, err error) error {
+		rel, rerr := filepath.Rel(src, path)
+		if err != nil || rerr != nil || rel == "fixture.rs" {
+			return err
+		}
+		if e.IsDir() {
+			return os.MkdirAll(filepath.Join(fx, rel), 0o755)
+		}
+		b, err := os.ReadFile(path)
 		if err != nil {
-			return "", err
+			return err
 		}
-		if err := os.WriteFile(filepath.Join(fx, f), b, 0o644); err != nil {
-			return "", err
-		}
+		return os.WriteFile(filepath.Join(fx, rel), b, 0o644)
+	})
+	if err != nil {
+		return "", err
 	}
 	if err := os.WriteFile(filepath.Join(fx, "fixture.rs"), wrapped, 0o644); err != nil {
 		return "", err

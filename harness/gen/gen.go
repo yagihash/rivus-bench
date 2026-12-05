@@ -549,7 +549,13 @@ func Generate(root, lang string) []string {
 			files["main.go"] = bytes.Replace(files["main.go"], []byte("rt.Explore(fixture)"), []byte("rt.ExploreND(fixture)"), 1)
 		}
 		if lang == "rust" {
-			files["Cargo.toml"] = cargoToml(id)
+			var crates []string
+			for _, c := range rustCrateDirs {
+				if _, ok := files[c+"/Cargo.toml"]; ok {
+					crates = append(crates, c)
+				}
+			}
+			files["Cargo.toml"] = cargoToml(id, crates)
 		}
 		dir := filepath.Join(out, id)
 		if err := os.RemoveAll(dir); err != nil { // not a file left from an earlier template
