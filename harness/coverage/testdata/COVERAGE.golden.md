@@ -7,14 +7,14 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 ## Go
 
-Grammar rows: 5 (2 template, 1 nondeterministic, 1 todo, 1 n/a). Trap rows: 1.
+Grammar rows: 5 (2 template, 1 nondeterministic, 1 todo, 1 n/a: judged by a person, 0 n/a: structural). Trap rows: 1.
 
 Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 2).
 
-| category | template | nondeterministic | todo | n/a |
-|---|---|---|---|---|
-| statements | 1 | 1 | 1 | 0 |
-| expressions | 1 | 0 | 0 | 1 |
+| category | template | nondeterministic | todo | n/a: judged | structural |
+|---|---|---|---|---|---|
+| statements | 1 | 1 | 1 | 0 | 0 |
+| expressions | 1 | 0 | 0 | 1 | 0 |
 
 | kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -27,15 +27,15 @@ Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 
 
 ## Rust
 
-Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 0 n/a, 1 lexical). Trap rows: 0.
+Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 0 n/a: judged by a person, 1 n/a: lexical, 0 n/a: structural). Trap rows: 0.
 
 Flow truth: 0 rows with, 5 without (n/a 1, todo 4).
 
-| category | template | nondeterministic | todo | n/a | lexical |
-|---|---|---|---|---|---|
-| expressions | 0 | 0 | 3 | 0 | 0 |
-| patterns | 0 | 0 | 1 | 0 | 0 |
-| lexical | 0 | 0 | 0 | 0 | 1 |
+| category | template | nondeterministic | todo | n/a: judged | lexical | structural |
+|---|---|---|---|---|---|---|
+| expressions | 0 | 0 | 3 | 0 | 0 | 0 |
+| patterns | 0 | 0 | 1 | 0 | 0 | 0 |
+| lexical | 0 | 0 | 0 | 0 | 1 | 0 |
 
 | kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
 |---|---|---|---|---|---|---|---|---|---|---|

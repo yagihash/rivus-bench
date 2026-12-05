@@ -42,7 +42,7 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper", Via: "std"}}); err == nil {
 		t.Error("a std call was classified without a kind")
 	}
-	if _, err := ResolveRust([]byte(rustSrc), []string{"drop"}, nil); err == nil || !strings.Contains(err.Error(), "unknown kind") {
+	if _, err := ResolveRust([]byte(rustSrc), []string{"nonesuch"}, nil); err == nil || !strings.Contains(err.Error(), "unknown kind") {
 		t.Errorf("an unknown kind: %v", err)
 	}
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 99, Col: 1, Callee: "x"}}); err == nil {
@@ -116,6 +116,26 @@ func TestResolveRustTry(t *testing.T) {
 	for _, e := range []Edge{
 		{Line: 2, Col: 13, Callee: "fixture.rs:9:8 into", Via: "std"}, // not a from
 		{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from"},             // no std frame: not what `?` makes
+	} {
+		if _, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
+// TestResolveRustDrop: drop claims a drop called by the glue (no std frame) and nothing else.
+func TestResolveRustDrop(t *testing.T) {
+	kinds := []string{"drop"}
+	res, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{{Line: 3, Col: 1, Callee: "fixture.rs:9:8 drop"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "drop" || !r.Implicit || r.ViaSyntax != "" {
+		t.Errorf("%+v", r)
+	}
+	for _, e := range []Edge{
+		{Line: 3, Col: 1, Callee: "fixture.rs:9:8 drop", Via: "std"}, // called from std, not by the glue
+		{Line: 3, Col: 1, Callee: "fixture.rs:9:8 other"},
 	} {
 		if _, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{e}); err == nil {
 			t.Errorf("claimed %+v", e)

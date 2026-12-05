@@ -52,6 +52,10 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
 	},
 	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
+	// `drop`: the Drop::drop of a type written in the fixture, called by the compiler's drop glue when a value goes out of scope
+	// (the closing brace of its block, or the end of its statement for a temporary). The glue frames are skipped, so no `via`;
+	// the site is the line the backtrace gives (docs/RUST-BACKTRACE.md). The source at the site calls no API.
+	"drop": func(_, _ string, e Edge) bool { return e.Via == "" && rustCalleeIs(e, "drop") },
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},

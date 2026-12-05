@@ -21,7 +21,7 @@ type Badge struct {
 // Color thresholds: the share of the countable rows (all but n/a) that have a template.
 // All done is brightgreen; otherwise >= 75% green, >= 50% yellow, >= 25% orange, else red.
 func color(c Counts) string {
-	n := c.Total - c.NA - c.Lexical
+	n := c.countable()
 	switch {
 	case n <= 0:
 		return "lightgrey"
@@ -42,23 +42,21 @@ func color(c Counts) string {
 func Badges(sum Summary) map[string]Badge {
 	out := map[string]Badge{}
 	for _, c := range sum.Categories {
-		out[c.ID] = badge(c.ID, c.Grammar)
+		out[c.ID] = badge("all", c.Grammar)
 		for _, g := range c.Groups {
-			out[c.ID+"-"+g.ID] = badge(c.ID+" "+g.ID, g.Counts)
+			out[c.ID+"-"+g.ID] = badge(g.ID, g.Counts)
 		}
 		if c.Trap.Total > 0 {
-			out[c.ID+"-traps"] = badge(c.ID+" traps", c.Trap)
+			out[c.ID+"-traps"] = badge("traps", c.Trap)
 		}
 	}
 	return out
 }
 
+// msg is "done/total": rows with a template (deterministic or not) over the countable rows.
+// The full breakdown (nondeterministic, todo) stays on the coverage page.
 func msg(c Counts) string {
-	m := fmt.Sprintf("%d/%d template", c.Template, c.Total-c.NA-c.Lexical)
-	if c.Nondeterministic > 0 {
-		m += fmt.Sprintf(", %d nondeterministic", c.Nondeterministic)
-	}
-	return m + fmt.Sprintf(", %d todo", c.Todo)
+	return fmt.Sprintf("%d/%d", c.Template+c.Nondeterministic, c.countable())
 }
 
 func badge(label string, c Counts) Badge {
