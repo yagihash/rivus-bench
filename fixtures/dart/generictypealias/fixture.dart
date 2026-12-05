@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A function type is reified: a function is an Op only if its type matches the alias.
 typedef Op = int Function(int);

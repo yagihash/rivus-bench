@@ -24,15 +24,16 @@ func takeDart(t *testing.T, fixture, kinds string) (string, error) {
 			t.Fatal(err)
 		}
 	}
-	rtSrc, err := os.ReadFile("../rt/dart/rt.dart")
+	rtSrc, err := os.ReadFile("../rt/dart/lib/rt.dart")
 	if err != nil {
 		t.Fatal(err)
 	}
-	put("harness/rt/dart/rt.dart", string(rtSrc))
+	put("harness/rt/dart/lib/rt.dart", string(rtSrc))
+	put("harness/rt/dart/pubspec.yaml", "name: rivus_bench_rt\nenvironment:\n  sdk: ^3.14.0\n")
 	put("grammar/dart/pubspec.yaml", "environment:\n  sdk: ^3.14.0\n")
 	put("templates/dart/rows/K.json", `[{"kind":"K","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[`+kinds+`],"fresh_process":true}]`)
-	put("fixtures/dart/k/fixture.dart", ("import '../../../harness/rt/dart/rt.dart';\n\n" + fixture))
-	put("fixtures/dart/k/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
+	put("fixtures/dart/k/fixture.dart", ("import 'package:rivus_bench_rt/rt.dart';\n\n" + fixture))
+	put("fixtures/dart/k/main.dart", "import 'package:rivus_bench_rt/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
 	files, err := Take(root, DartLang)
 	return string(files["k.calls.jsonl"]), err
 }
