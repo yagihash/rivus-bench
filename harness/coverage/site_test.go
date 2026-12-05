@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 func TestColor(t *testing.T) {
@@ -70,6 +72,17 @@ func TestReadmeBadgesExist(t *testing.T) {
 			t.Errorf("README links to badges/%s.json, which Badges does not produce", m[1])
 		}
 	}
+	// And the reverse: every badge with something to count is linked (the "other" ones are left out).
+	linked := map[string]bool{}
+	for _, m := range links {
+		linked[m[1]] = true
+	}
+	for name, b := range have {
+		if strings.HasSuffix(name, "-other") || b.Message == "0/0" || linked[name] {
+			continue
+		}
+		t.Errorf("badge %s (%s) is not linked from the README", name, b.Message)
+	}
 }
 
 func TestWriteSite(t *testing.T) {
@@ -88,7 +101,7 @@ func testSummary() Summary {
 	return Summary{Categories: []Category{
 		{ID: "go", Title: "Go", Rows: []RowInfo{
 			{Kind: "IfStmt", Variant: "-", Category: "statements", Source: "grammar", State: "template", Fixture: "ifstmt", Truth: []string{"ifstmt.cfg.jsonl"}, Flow: "yes", ID: "go-ifstmt"},
-			{Kind: "Odd", Variant: "a|b", Category: "other", Source: "grammar", State: "n/a", NAKind: "judged", Reason: "x <b>|</b> y", Flow: "n/a", ID: "go-odd--a-b"},
+			{Kind: "Odd", Variant: "a|b", Category: "other", Source: "grammar", State: "n/a", NAKind: "judged", Reason: "x <b>|</b> y q \"z\"", Flow: "n/a", ID: "go-odd--a-b"},
 			{Kind: "Sel", Variant: "-", Category: "other", Source: "grammar", State: "nondeterministic", Fixture: "sel", Flow: "nondeterministic", ID: "go-sel"},
 		}},
 		{ID: "dart", Title: "Dart", Rows: []RowInfo{{Kind: "Block", Variant: "-", Category: "statements", Source: "grammar", State: "todo", Flow: "todo", ID: "dart-block"}}},
@@ -108,7 +121,7 @@ func TestHTMLRows(t *testing.T) {
 		`href="https://github.com/yagihash/rivus-bench/blob/main/truth/go/ifstmt.cfg.jsonl"`,
 		`class="state nondeterministic"`, `class="state na-judged"`, `class="state todo"`,
 		"truth for what the language decides", "not written yet",
-		"x &lt;b&gt;|&lt;/b&gt; y", // a reason with < and | is escaped, and shown in full
+		"x &lt;b&gt;|&lt;/b&gt; y q &#34;z&#34;", // a reason with < and | is escaped, and shown in full
 	} {
 		if !strings.Contains(got, w) {
 			t.Errorf("missing %q", w)
@@ -215,21 +228,45 @@ func TestFlowLine(t *testing.T) {
 }
 
 // The page works without JavaScript (every row is in the HTML, the filters start hidden), loads nothing
-// but the two Plex families, and escapes the data.
+// from outside the repository, and escapes the data.
 func TestPageStatic(t *testing.T) {
 	b, err := HTML(testSummary())
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := string(b)
+	if !strings.Contains(got, "x &lt;b&gt;|&lt;/b&gt; y q &#34;z&#34;") || strings.Contains(got, "<b>") {
+		t.Error("a reason with <, \" and | is not escaped")
+	}
+	if !strings.Contains(got, `tabindex="0"`) {
+		t.Error("the first cell of a grid is not focusable without JavaScript")
+	}
 	for _, w := range []string{`id="filters" class="filters" hidden`, `prefers-reduced-motion`} {
 		if !strings.Contains(got+string(siteCSS), w) {
 			t.Errorf("missing %q", w)
 		}
 	}
 	for _, m := range regexp.MustCompile(`(?:src|href)="(https?://[^"]+)"`).FindAllStringSubmatch(got, -1) {
-		if !strings.HasPrefix(m[1], "https://fonts.") && !strings.HasPrefix(m[1], repoURL) {
+		if !strings.HasPrefix(m[1], repoURL) {
 			t.Errorf("external request to %s", m[1])
 		}
+	}
+}
+
+func TestFlowWordsComplete(t *testing.T) {
+	for _, r := range table.FlowReasons {
+		if flowWords[r] == "" {
+			t.Errorf("flowWords has no entry for %q", r)
+		}
+	}
+}
+
+func TestCategoryCounts(t *testing.T) {
+	b, err := HTML(testSummary())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `<span class="catcount">1 fixture, 0 language-decided, 0 todo, 0 n/a</span>`) {
+		t.Error("no per-category counts")
 	}
 }

@@ -16,7 +16,6 @@ them; see [docs/DESIGN.md](docs/DESIGN.md).
 | paths | – | – | [![rust-paths](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-paths.json)](https://yagihash.github.io/rivus-bench/) |
 | attributes | – | – | [![rust-attributes](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-attributes.json)](https://yagihash.github.io/rivus-bench/) |
 | macros | – | – | [![rust-macros](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-macros.json)](https://yagihash.github.io/rivus-bench/) |
-| lexical | – | – | [![rust-lexical](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-lexical.json)](https://yagihash.github.io/rivus-bench/) |
 | traps | [![go-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fgo-traps.json)](https://yagihash.github.io/rivus-bench/) | [![dart-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fdart-traps.json)](https://yagihash.github.io/rivus-bench/) | – |
 
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).

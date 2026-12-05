@@ -80,13 +80,16 @@ type LangView struct {
 	Cats      []CatView // the rows by category, in order
 	Done, Of  int       // grammar rows with truth, of the rows that are not n/a
 	NA        int       // grammar rows that are n/a
+	TrapDone  int       // trap rows with truth, of TrapOf (the rows that are not n/a)
+	TrapOf    int
 	Flow      FlowCounts
 }
 
 // CatView is the run of cells of one category.
 type CatView struct {
-	Name string
-	Rows []RowInfo
+	Name                       string
+	Template, Nondet, Todo, NA int
+	Rows                       []RowInfo
 }
 
 // flowWords says each flow reason (table.FlowReasons) in words for the page.
@@ -125,12 +128,24 @@ func (l LangView) FlowLine() string {
 
 func newLangView(c Category) LangView {
 	l := LangView{ID: c.ID, Title: c.Title, Rows: c.Rows, Flow: c.Flow,
-		Done: c.Grammar.Template + c.Grammar.Nondeterministic, Of: c.Grammar.countable(), NA: c.Grammar.Total - c.Grammar.countable()}
+		Done: c.Grammar.Template + c.Grammar.Nondeterministic, Of: c.Grammar.countable(), NA: c.Grammar.Total - c.Grammar.countable(),
+		TrapDone: c.Trap.Template + c.Trap.Nondeterministic, TrapOf: c.Trap.countable()}
 	for _, r := range c.Rows {
 		if n := len(l.Cats); n == 0 || l.Cats[n-1].Name != r.Category {
 			l.Cats = append(l.Cats, CatView{Name: r.Category})
 		}
-		l.Cats[len(l.Cats)-1].Rows = append(l.Cats[len(l.Cats)-1].Rows, r)
+		cv := &l.Cats[len(l.Cats)-1]
+		cv.Rows = append(cv.Rows, r)
+		switch r.State {
+		case "template":
+			cv.Template++
+		case "nondeterministic":
+			cv.Nondet++
+		case "todo":
+			cv.Todo++
+		default:
+			cv.NA++
+		}
 	}
 	return l
 }
