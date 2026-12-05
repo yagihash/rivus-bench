@@ -1,5 +1,5 @@
 {"fixture":"thread-scope","func":"fixture.rs:17:8 fixture","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[1,2,10,3,4,9]},{"d":[[true]],"end":"return","marks":[1,2,10,3,4,11,9]}],"scope":"run"}
 {"fixture":"thread-scope","func":"fixture.rs:11:4 last","order":"forced","runs":[{"d":[[true]],"end":"return","marks":[11]}],"scope":"func"}
 {"fixture":"thread-scope","func":"fixture.rs:17:8 fixture","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
-{"fixture":"thread-scope","func":"fixture.rs:20:12 closure","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[2,3,4]}],"scope":"func"}
+{"fixture":"thread-scope","func":"fixture.rs:20:25 closure","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[2,3,4]}],"scope":"func"}
 {"fixture":"thread-scope","func":"fixture.rs:5:4 child","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[10]}],"scope":"func"}

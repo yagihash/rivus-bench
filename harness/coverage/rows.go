@@ -20,6 +20,8 @@ type RowInfo struct {
 	Category string `json:"category"`
 	Source   string `json:"source"` // grammar | trap
 	State    string `json:"state"`  // template | nondeterministic | todo | n/a
+	// Arch is the machine the row's truth is taken on, for a row that is for one machine only.
+	Arch string `json:"arch,omitempty"`
 	// NAKind tells the n/a rows apart: judged (by a person), structural or lexical.
 	NAKind string `json:"na_kind,omitempty"`
 	Reason string `json:"reason,omitempty"`
@@ -70,7 +72,7 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowI
 			cat = KindCategory(lang, r.Kind)
 		}
 		fid := gen.ID(r)
-		ri := RowInfo{Kind: r.Kind, Variant: r.Variant, Category: cat, Source: r.Source, State: r.State,
+		ri := RowInfo{Kind: r.Kind, Variant: r.Variant, Category: cat, Source: r.Source, State: r.State, Arch: r.Arch,
 			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", ID: lang + "-" + fid}
 		if reason := flowReason(r, has); reason != "" {
 			ri.Flow = reason

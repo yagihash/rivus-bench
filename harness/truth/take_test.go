@@ -1,6 +1,8 @@
 package truth
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -70,5 +72,26 @@ func TestChoices(t *testing.T) {
 	}
 	if _, _, err := Choices(DartLang, src, table.Row{Ready: []int{1}}); err == nil {
 		t.Error("a language with no select must fail")
+	}
+}
+
+func TestKeepCommitted(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "truth", "rust")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.cfg.jsonl"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string][]byte{}
+	if err := keepCommitted(root, "rust", "a", files); err != nil {
+		t.Fatal(err)
+	}
+	if string(files["a.cfg.jsonl"]) != "x\n" || len(files) != 1 {
+		t.Errorf("files = %v: the committed file is kept, the missing ones are not made up", files)
+	}
+	if err := keepCommitted(root, "rust", "none", files); err != nil || len(files) != 1 {
+		t.Errorf("a fixture with no committed truth: %v %v", err, files)
 	}
 }

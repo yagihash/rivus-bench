@@ -1,3 +1,3 @@
 [
-  {"kind": "inline-assembly.AsmArgs", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "inline-assembly.AsmArgs", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the arguments in grammar order: template strings, positional then named operands, a trailing comma", "template": "asmargs.tmpl", "implicit_calls": [], "fresh_process": false, "arch": "x86_64", "flow_reason": "todo"}
 ]

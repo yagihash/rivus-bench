@@ -465,6 +465,7 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	type out struct{ cfg, calls, flow []byte }
 	outs := make([]out, len(ids))
 	errs := make([]error, len(ids))
+	kept := make([]bool, len(ids))
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, runtime.NumCPU()) // bounded workers
 	for i, id := range ids {
@@ -476,6 +477,10 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			row, ok := byID[id]
 			if !ok {
 				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
+				return
+			}
+			if !row.OnHost() {
+				kept[i] = true // the truth of this machine only: CI takes it, the files stay as committed (DESIGN.md §2.6)
 				return
 			}
 			src, err := os.ReadFile(filepath.Join(root, "fixtures", l.Name, id, l.File))
@@ -532,6 +537,12 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 			msgs = append(msgs, errs[i].Error())
 			continue
 		}
+		if kept[i] {
+			if err := keepCommitted(root, l.Name, id, files); err != nil {
+				msgs = append(msgs, err.Error())
+			}
+			continue
+		}
 		files[id+".cfg.jsonl"], files[id+".calls.jsonl"] = outs[i].cfg, outs[i].calls
 		if outs[i].flow != nil {
 			files[id+".flow.jsonl"] = outs[i].flow
@@ -544,6 +555,22 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 		return nil, err
 	}
 	return files, nil
+}
+
+// keepCommitted copies the committed truth files of a fixture that this machine does not run (a row with `arch`) into files, so that the
+// take neither deletes nor changes them. A fixture whose truth is not committed yet has none: CI on its machine takes it.
+func keepCommitted(root, lang, id string, files map[string][]byte) error {
+	for _, ext := range []string{".cfg.jsonl", ".calls.jsonl", ".flow.jsonl"} {
+		b, err := os.ReadFile(filepath.Join(root, "truth", lang, id+ext))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		files[id+ext] = b
+	}
+	return nil
 }
 
 // WriteLang writes the files to truth/<lang> and removes the cfg/calls/flow files of

@@ -27,20 +27,24 @@ Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 
 
 ## Rust
 
-Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 0 n/a: judged by a person, 1 n/a: lexical, 0 n/a: structural). Trap rows: 0.
+Grammar rows: 6 (1 template, 0 nondeterministic, 4 todo, 0 n/a: judged by a person, 1 n/a: lexical, 0 n/a: structural). Trap rows: 0.
 
-Flow truth: 0 rows with, 5 without (n/a 1, todo 4).
+Flow truth: 0 rows with, 6 without (n/a 1, todo 5).
 
-| category | template | nondeterministic | todo | n/a: judged | lexical | structural |
-|---|---|---|---|---|---|---|
-| expressions | 0 | 0 | 3 | 0 | 0 | 0 |
-| patterns | 0 | 0 | 1 | 0 | 0 | 0 |
-| lexical | 0 | 0 | 0 | 0 | 1 | 0 |
+1 of the template rows are for x86_64 only (the `arch` field): their truth is taken in CI, not on every machine.
+
+| category | template | nondeterministic | todo | n/a: judged | lexical | structural | x86_64 only |
+|---|---|---|---|---|---|---|---|
+| expressions | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
+| patterns | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| macros | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| lexical | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
 | kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
 |---|---|---|---|---|---|---|---|---|---|---|
 | expressions/if-expr.IfExpression | expressions | if | hand | grammar | todo |  |  |  | 0 | no: todo |
 | expressions/if-expr.IfExpression | expressions | if-let | hand | grammar | todo |  |  |  | 0 | no: todo |
 | expressions/if-expr.IfExpression | expressions | let-chain | hand | grammar | todo |  |  |  | 0 | no: todo |
+| inline-assembly.RegOperand | macros | - | - | grammar | template (x86_64 only) | fixtures/rust/inline-assembly-regoperand | 1 | 2 | 0 | no: todo |
 | patterns.TuplePattern | patterns | - | - | grammar | todo |  |  |  | 0 | no: todo |
 | tokens.INTEGER_LITERAL | lexical | - | - | grammar | n/a: lexical production (a token, literal form or character class): no control flow or calls of its own; the expression that contains it is a row of its own |  |  |  | 0 | no: n/a |

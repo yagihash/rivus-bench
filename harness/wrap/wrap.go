@@ -53,7 +53,8 @@ func Apply(src []byte, edits []Edit) ([]byte, *Map, error) {
 }
 
 // Back maps a 1-based column of a line of the wrapped source to the committed source. A
-// position inside text the wrapper added has no place there and is an error.
+// position inside text the wrapper added has no place there and is an error; the start of text
+// that replaced something is the start of what it replaced.
 func (m *Map) Back(line, col int) (int, error) {
 	if m == nil || col < 1 {
 		return col, nil
@@ -62,6 +63,9 @@ func (m *Map) Back(line, col int) (int, error) {
 	for _, e := range m.byLine[line] {
 		from := e.Off + delta // where the edit's text starts in the wrapped line
 		if w < from {
+			break
+		}
+		if w == from && e.Del > 0 { // the first byte of replaced text is the first byte of what it replaced
 			break
 		}
 		if w < from+len(e.Text) {

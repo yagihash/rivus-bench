@@ -1,0 +1,65 @@
+use crate::rt::{d, p, t};
+#[cfg(target_arch = "x86_64")]
+use std::arch::asm;
+
+// x86_64 only (the row has `arch`): the truth is taken in CI. On another machine the block is not there and `fixture` only marks.
+{{if eq .Variant "string" -}}
+// A template string is one or more string literals, joined with newlines: each is a line of assembly.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "add {x}, 1",
+                "add {x}, 2",
+                x = inout(reg) x,
+                options(nomem, nostack),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "raw" -}}
+// A raw string literal is a template string too: no escape is read in it.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                r"add {x}, 1",
+                r"add {x}, 2",
+                x = inout(reg) x,
+                options(nomem, nostack),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else -}}
+// A macro invocation that expands to a string literal is a template string too (`concat!`, whose arguments are literals).
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                concat!("add {x}, ", "1"),
+                x = inout(reg) x,
+                options(nomem, nostack),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- end}}

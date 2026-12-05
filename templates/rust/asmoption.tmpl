@@ -1,0 +1,165 @@
+use crate::rt::{d, p, t};
+#[cfg(target_arch = "x86_64")]
+use std::arch::asm;
+
+// x86_64 only (the row has `arch`): the truth is taken in CI. On another machine the block is not there and `fixture` only marks.
+// An option tells the compiler what the block does not do, or how the template is written; the run is the same as without it, except `noreturn`.
+{{if eq .Variant "pure" -}}
+// `pure`: the block has no side effect and its outputs depend only on its inputs, so the compiler may drop it or run it fewer times. It needs `nomem` or `readonly`, and an output.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let a: u64 = if d() { 5 } else { 7 };
+        let y: u64;
+        unsafe {
+            asm!(
+                "lea {o}, [{a} + 1]",
+                a = in(reg) a,
+                o = lateout(reg) y,
+                options(pure, nomem),
+            );
+        }
+        t(100 + y as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "readonly" -}}
+// `readonly`: the block reads memory but does not write it. The address is an input, and the value is read through it.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let v: u64 = if d() { 5 } else { 7 };
+        let y: u64;
+        unsafe {
+            asm!(
+                "mov {o}, qword ptr [{p}]",
+                p = in(reg) &v,
+                o = lateout(reg) y,
+                options(readonly, nostack),
+            );
+        }
+        t(100 + y as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "noreturn" -}}
+// `noreturn`: the block never falls through; it is an expression of type `!`, and the code after it is not reached from it. The template
+// leaves through a `label` operand, which here ends the run of `fixture`: `t(9)` runs only when `d()` kept the asm out of the run.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    if d() {
+        unsafe {
+            asm!(
+                "jmp {l}",
+                l = label {
+                    t(2);
+                    return;
+                },
+                options(noreturn),
+            );
+        }
+    }
+    t(9);
+}
+{{- else if eq .Variant "nomem" -}}
+// `nomem`: the block does not read or write memory, so the compiler keeps values of memory in registers across it.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "add {x}, 1",
+                x = inout(reg) x,
+                options(nomem),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "preserves-flags" -}}
+// `preserves_flags`: the block does not change the arithmetic flags (`lea` does not), so the compiler keeps them across it.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "lea {x}, [{x} + 1]",
+                x = inout(reg) x,
+                options(nomem, nostack, preserves_flags),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "nostack" -}}
+// `nostack`: the block does not push to the stack, so the compiler may use the red zone below the stack pointer and need not align it.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "add {x}, 1",
+                x = inout(reg) x,
+                options(nostack),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "att-syntax" -}}
+// `att_syntax`: the template is AT&T syntax (source first, `$` for an immediate), not the Intel syntax that `asm!` reads by default.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "addq $5, {x}",
+                x = inout(reg) x,
+                options(nomem, nostack, att_syntax),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- else -}}
+// `raw`: the template is not a format string, so a `{` in it is a character of the assembly (here a comment) and no operand is named in it: the register is explicit.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = if d() { 5 } else { 7 };
+        unsafe {
+            asm!(
+                "add rax, 1 # {not an operand}",
+                inout("rax") x,
+                options(nomem, nostack, raw),
+            );
+        }
+        t(100 + x as i32);
+    }
+    t(9);
+}
+{{- end}}

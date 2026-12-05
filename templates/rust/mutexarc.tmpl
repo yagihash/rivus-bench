@@ -1,4 +1,4 @@
-use crate::rt::{d, p, spawn, t};
+use crate::rt::{d, p, t};
 
 use std::sync::{Arc, Mutex};
 
@@ -23,7 +23,7 @@ pub fn fixture() {
     let m = Mutex::new(Counter { n: 0 });
     let shared = Arc::new(m);
     let theirs = Arc::clone(&shared);
-    let h = spawn(move || {
+    let h = std::thread::spawn(move || {
         {{probe "closure" "move"}}
         bump(&theirs);
         t(11);
