@@ -1,4 +1,4 @@
-use crate::rt::{{"{"}}{{if not (or (eq .Variant "deref") (eq .Variant "deref-mut"))}}d, {{end}}p, t};
+use crate::rt::{{rtuse}};
 
 {{if eq .Variant "builtin" -}}
 // `*` on a reference or a Box of std is built in and calls nothing of the fixture.

@@ -1,7 +1,7 @@
 use crate::rt::{d, p, t};
 
 // A call that is resolved by symbol: `greet` is defined with `#[unsafe(no_mangle)]` (edition 2024) and the same crate declares it
-// again in an `unsafe extern "C"` block. The source of `unsafe { greet() }` reaches only the declaration, an item with no body;
+// again in an `unsafe extern "C"` block. The source of `unsafe { ffi::greet() }` reaches only the declaration, an item with no body;
 // the linker connects it to the definition by the symbol name. The probe stands in the definition, which is the observed frame.
 #[unsafe(no_mangle)]
 pub extern "C"
