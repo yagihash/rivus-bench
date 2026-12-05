@@ -120,9 +120,10 @@ func init() {
 // panic unwinds): the frame above the glue is the fixture function at the end of the scope that owned the value, with no std
 // frame between (no `via`). The site is the closing `}` of the block or function (locals, parameters, fields, and the
 // temporaries of an `if let` condition, which end at the `}` of the then block), or the `;` that ends the statement
-// whose temporary it is. The cause is that end, which is the site: `stmt` is the site. The call has no
+// whose temporary it is. The temporary of the tail expression of a block (no `;`) ends at the last character of the expression,
+// which is the last one on its line. The cause is that end, which is the site: `stmt` is the site. The call has no
 // `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
-var rustDropEndRe = regexp.MustCompile(`^[};]`)
+var rustDropEndRe = regexp.MustCompile(`^(?:[};]|\S$)`)
 
 // rustDropCallRe matches the text from the site of an explicit drop: `drop(x)` of the prelude, or the path of std's
 // `mem::drop`. The value goes into std's function, which ends its scope: `via: "std"`, and the source calls an API, so the

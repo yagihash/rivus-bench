@@ -1,5 +1,25 @@
 use crate::rt::{d, p, t};
+{{if or (eq .Variant "if-let-temporary") (eq .Variant "let-chain")}}
+// A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
+// run give the order of the drops. `get` borrows the value: a value that is made in the expression that calls it is a temporary.
+struct D {
+    id: i32,
+}
 
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.id);
+    }
+}
+
+impl D {
+    fn get(&self, ok: bool) -> Option<i32> {
+        {{probe "get"}}
+        if ok { Some(self.id) } else { None }
+    }
+}
+{{end}}
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
@@ -13,6 +33,23 @@ pub fn fixture() {
         o = Some(1);
     }
     if let Some(x) = o {
+        t(2);
+    } else {
+        t(3);
+    }
+{{- else if eq .Variant "if-let-temporary"}}
+    // Edition 2024: the temporary of the scrutinee is dropped before the `else` branch (in 2021 it lived to the end of the whole `if let`).
+    if let Some(_v) = (D { id: 11 }).get(d()) {
+        t(2);
+    } else {
+        t(3);
+    }
+{{- else if eq .Variant "let-chain"}}
+    // Each condition fails once. The temporary of a `let` is dropped before the `else` branch, or at the end of the block.
+    if let Some(_a) = (D { id: 11 }).get(d())
+        && d()
+        && let Some(_b) = (D { id: 12 }).get(d())
+    {
         t(2);
     } else {
         t(3);

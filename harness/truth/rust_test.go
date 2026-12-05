@@ -353,7 +353,7 @@ const rustDropSrc = `fn run() {
     drop(a);
     (D { id: 2 }).get();
     std::mem::drop(b);
-    helper(c);
+    helper(c)
 }
 `
 
@@ -368,6 +368,7 @@ func TestResolveRustDrop(t *testing.T) {
 	}{
 		{Edge{Line: 7, Col: 1, Callee: callee}, ""},
 		{Edge{Line: 4, Col: 24, Callee: callee}, ""},
+		{Edge{Line: 6, Col: 13, Callee: callee}, ""}, // the last character of a tail expression
 		{Edge{Line: 3, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
 		{Edge{Line: 5, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
 	} {

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--tail-temporary","implicit":true,"kind":"drop","site":"fixture.rs:28:27","stmt":"fixture.rs:28:27"}
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--tail-temporary","implicit":true,"kind":"drop","site":"fixture.rs:29:1","stmt":"fixture.rs:29:1"}
+{"callee":"fixture.rs:17:8 get","fixture":"expressions-block-expr-blockexpression--tail-temporary","implicit":false,"site":"fixture.rs:28:20"}
+{"callee":"fixture.rs:24:4 tail","fixture":"expressions-block-expr-blockexpression--tail-temporary","implicit":false,"site":"fixture.rs:34:5"}
