@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:16:4 peek","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"fixture.rs:34:13"}
+{"callee":"fixture.rs:22:4 bump","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"fixture.rs:36:5"}
+{"callee":"fixture.rs:8:8 drop","fixture":"types-pointer-referencetype--borrowed","implicit":true,"kind":"drop","site":"fixture.rs:39:1","stmt":"fixture.rs:39:1"}

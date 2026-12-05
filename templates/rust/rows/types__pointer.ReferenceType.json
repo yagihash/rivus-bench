@@ -1,3 +1,3 @@
 [
-  {"kind": "types/pointer.ReferenceType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "types/pointer.ReferenceType", "variant": "borrowed", "split": "hand", "source": "grammar", "state": "template", "reason": "a reference does not own the value: no drop where it ends or in a callee that takes it", "template": "referencetype.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
 ]
