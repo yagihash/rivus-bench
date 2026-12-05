@@ -19,3 +19,46 @@ pub fn fixture() {
     t(100 + b);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:27:8 flow_arg");
+    let base: i64 = 20;
+    let u: i64 = 30;
+    let f = |x: i64| {
+        let _a = p("fixture.rs:31:13 closure");
+        x - base
+    };
+    let a: i64 = source();
+    let r = f(a);
+    sink(r);
+}
+
+pub fn flow_capture() {
+    let _a = p("fixture.rs:40:8 flow_capture");
+    let base: i64 = source();
+    let u: i64 = 30;
+    let f = |x: i64| {
+        let _a = p("fixture.rs:44:13 closure");
+        x - base
+    };
+    let a: i64 = 10;
+    let r = f(a);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:53:8 ctrl_1");
+    let base: i64 = 20;
+    let u: i64 = source();
+    let f = |x: i64| {
+        let _a = p("fixture.rs:57:13 closure");
+        x - base
+    };
+    let a: i64 = 10;
+    let r = f(a);
+    sink(r);
+}
