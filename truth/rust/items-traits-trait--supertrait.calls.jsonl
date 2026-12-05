@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:18:8 name","fixture":"items-traits-trait--supertrait","implicit":false,"site":"fixture.rs:11:14"}
+{"callee":"fixture.rs:8:8 greet","fixture":"items-traits-trait--supertrait","implicit":false,"site":"fixture.rs:30:17"}

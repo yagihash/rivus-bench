@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:17:8 name","fixture":"types-trait-object-traitobjecttypeonebound--default-method","implicit":false,"site":"fixture.rs:10:14"}
+{"callee":"fixture.rs:27:8 name","fixture":"types-trait-object-traitobjecttypeonebound--default-method","implicit":false,"site":"fixture.rs:10:14"}
+{"callee":"fixture.rs:7:8 speak","fixture":"types-trait-object-traitobjecttypeonebound--default-method","implicit":false,"site":"fixture.rs:43:15"}
