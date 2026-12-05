@@ -17,6 +17,16 @@ type Flow struct {
 	Implicit bool   `json:"implicit"`
 }
 
+// ViaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
+// Rust tables use. A new value is added here and in the document.
+var ViaValues = map[string]bool{
+	"assert": true, "assign": true, "call": true, "call-arg": true, "capture": true, "channel": true,
+	"compare": true, "control": true, "conversion": true, "deref": true, "elem": true,
+	"fallthrough": true, "field": true, "format": true, "future": true, "index-select": true,
+	"interpolation": true, "key": true, "operand": true, "receiver": true, "recover": true,
+	"return": true, "std-callback": true, "throw": true, "tostring": true,
+}
+
 // Meaning is the entry of one row in templates/<lang>/meaning/<Kind>.json (docs/DESIGN.md §4).
 // Rows instead of Row is a class of operator rows (BinaryExpression#plus, ...): the entry is
 // copied once per row, and {OP} in Body becomes the row's operator lexeme (a short
@@ -81,6 +91,9 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			fn := FuncName(f.ID)
 			if funcs[fn] || !slot[f.From] || f.To != "SINK" || f.From == m.Control || f.Via == "" {
 				return nil, fmt.Errorf("%s: %s: bad flow %q (duplicate id, unknown slot, a flow from the control slot, or no via)", path, m.Row, f.ID)
+			}
+			if !ViaValues[f.Via] {
+				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to ViaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
 			}
 			funcs[fn] = true
 		}
