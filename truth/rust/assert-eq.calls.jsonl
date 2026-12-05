@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:19:8 fmt","fixture":"assert-eq","implicit":true,"kind":"fmt","site":"fixture.rs:39:5","stmt":"fixture.rs:39:5","via":"std","via_entry":"std::assert_eq"}
+{"callee":"fixture.rs:27:8 eq","fixture":"assert-eq","implicit":true,"kind":"macro-eq","site":"fixture.rs:39:5","stmt":"fixture.rs:39:5"}

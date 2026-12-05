@@ -48,6 +48,13 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	"fmt": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustCalleeIs(e, "fmt") && rustFmtMacros[rustMacro(text)]
 	},
+	"clone": func(_, text string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "clone") && rustMacro(text) == "vec"
+	},
+	"macro-eq": func(_, text string, e Edge) bool {
+		m := rustMacro(text)
+		return e.Via == "" && rustCalleeIs(e, "eq") && (m == "assert_eq" || m == "assert_ne")
+	},
 	"for-into-iter": func(pre, _ string, e Edge) bool {
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
 	},
@@ -368,7 +375,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
 			switch r.Kind {
-			case "fmt": // the cause is the macro invocation, which is the site; std documents the macro by its path
+			case "fmt", "clone", "macro-eq": // the cause is the macro invocation, which is the site; std documents the macro by its path
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
