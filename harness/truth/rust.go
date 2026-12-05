@@ -177,6 +177,22 @@ func rustFnPointerCall(before []string, text, name string) bool {
 	return false
 }
 
+// rustUseAliasCall tells whether the text at a site is a call `alias(` of a name that an earlier line of the fixture brings in with
+// `use path::name as alias;`: the source writes the alias, the backtrace has the function's own name.
+func rustUseAliasCall(before []string, text, name string) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil {
+		return false
+	}
+	bind := regexp.MustCompile(`^\s*use\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\s+as\s+` + m[1] + `\s*;`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
@@ -212,7 +228,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {

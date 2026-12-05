@@ -1,0 +1,39 @@
+use crate::rt::{d, p, t};
+
+// A function of the fixture that is exported with a symbol name and declared again in an `extern` block: the call through the block ends
+// at the function's own body, so it is seen like any call (a foreign function that is not Rust code has no probe and no edge).
+#[unsafe(export_name = "twice")]
+extern "C"
+fn twice(x: i32) -> i32 {
+    {{probe "twice"}}
+    t(2);
+    x * 2
+}
+
+mod ffi {
+    unsafe extern "C" {
+{{- if eq .Variant "safe"}}
+        // `safe` says that the declaration can be called without `unsafe`.
+        pub safe fn twice(x: i32) -> i32;
+{{- else}}
+        // An item of the block is `unsafe` unless it says `safe`: the call needs an `unsafe` block.
+        pub unsafe fn twice(x: i32) -> i32;
+{{- end}}
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+    if d() {
+        x = 5;
+    }
+{{- if eq .Variant "safe"}}
+    let y = ffi::twice(x);
+{{- else}}
+    let y = unsafe { ffi::twice(x) };
+{{- end}}
+    t(100 + y);
+    t(9);
+}

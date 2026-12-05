@@ -1,0 +1,31 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "self-as" -}}
+// `extern crate self as name` names the crate itself, so a path through it reaches the function of the fixture.
+extern crate self as me;
+
+fn helper(x: i32) -> i32 {
+    {{probe "helper"}}
+    t(2);
+    x + 1
+}
+{{- else -}}
+// `extern crate` of std is implicit in every crate; naming it adds nothing to the run, and `as` only gives it another name.
+extern crate std as stdlib;
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+    if d() {
+        x = 5;
+    }
+{{- if eq .Variant "self-as"}}
+    let y = me::fixture::helper(x);
+    t(100 + y);
+{{- else}}
+    t(100 + stdlib::cmp::max(x, 3));
+{{- end}}
+    t(9);
+}

@@ -1,3 +1,3 @@
 [
-  {"kind": "items/use-declarations.UseTree", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/use-declarations.UseTree", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of items/use-declarations.UseDeclaration#alias, items/use-declarations.UseDeclaration#glob, items/use-declarations.UseDeclaration#tree: covered by the row of items/use-declarations.UseDeclaration#alias, items/use-declarations.UseDeclaration#glob, items/use-declarations.UseDeclaration#tree", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
