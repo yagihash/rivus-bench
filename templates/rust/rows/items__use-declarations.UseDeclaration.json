@@ -1,3 +1,5 @@
 [
-  {"kind": "items/use-declarations.UseDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/use-declarations.UseDeclaration", "variant": "alias", "split": "hand", "source": "grammar", "state": "template", "reason": "use ... as: another name for a function", "template": "usedeclaration.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/use-declarations.UseDeclaration", "variant": "glob", "split": "hand", "source": "grammar", "state": "template", "reason": "use m::*", "template": "usedeclaration.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/use-declarations.UseDeclaration", "variant": "tree", "split": "hand", "source": "grammar", "state": "template", "reason": "a use tree with nested braces and self", "template": "usedeclaration.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

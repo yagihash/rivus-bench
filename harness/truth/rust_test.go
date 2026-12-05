@@ -112,6 +112,18 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	}
 }
 
+// A call through the alias of `use path::name as alias;` is written as a call of the alias: explicit; another name is not.
+func TestResolveRustUseAlias(t *testing.T) {
+	src := "use m::helper as first;\n\nfn fixture() {\n    first(1);\n    other(1);\n}\n"
+	callee := "fixture.rs:3:4 helper"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 4, Col: 5, Callee: callee}}); err != nil || res[0].Implicit {
+		t.Errorf("a call of the alias: %v %v", res, err)
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 5, Col: 5, Callee: callee}}); err == nil {
+		t.Error("a call of a name that is no alias of the callee was taken for explicit")
+	}
+}
+
 const rustForSrc = `fn next_fn() {
     for x in w.iter() {
     }
