@@ -11,7 +11,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/coverage"
 	"github.com/yagihash/rivus-bench/harness/gen"
@@ -133,6 +135,17 @@ func run(args []string, stdout, stderr *os.File) int {
 	errs = append(errs, table.ValidatePartReasons(rows)...)
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
+		out, err := exec.Command("rustc", "--print", "sysroot").Output()
+		if err != nil {
+			fmt.Fprintln(stderr, "rustc --print sysroot:", err)
+			return 1
+		}
+		rhs, err := table.LoadReferenceRHS(filepath.Join(strings.TrimSpace(string(out)), "share", "doc", "rust", "html", "reference"))
+		if err != nil {
+			fmt.Fprintln(stderr, err, "(is the rust-docs component installed?)")
+			return 1
+		}
+		errs = append(errs, table.ValidatePartCovers(rows, rhs)...)
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", "rust", "operators.txt"))
 		if err != nil {
 			fmt.Fprintln(stderr, err)
