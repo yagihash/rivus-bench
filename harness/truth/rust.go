@@ -161,14 +161,14 @@ func rustCallRe(name string) *regexp.Regexp {
 }
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
-// to the callee: `let f: fn(i32) -> i32 = name;`. The call is written in the source as a call (explicit, §2.6); that the variable is the
+// to the callee: `let f: fn(i32) -> i32 = name;`, or a later `f = name;` (a pointer that holds either of two functions has an edge to each). The call is written in the source as a call (explicit, §2.6); that the variable is the
 // function item is read from its `let`, so a call that the source does not show as one (`for x in make()`) is not taken for it.
 func rustFnPointerCall(before []string, text, name string) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
 	if m == nil {
 		return false
 	}
-	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
+	bind := regexp.MustCompile(`(?:\blet\s+(?:mut\s+)?|^\s*)` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
 	for _, l := range before {
 		if bind.MatchString(l) {
 			return true
