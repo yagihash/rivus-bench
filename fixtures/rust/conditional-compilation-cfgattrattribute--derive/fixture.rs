@@ -45,3 +45,51 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_cfg_attr_derive_clone() {
+    let _a = p("fixture.rs:53:8 flow_cfg_attr_derive_clone");
+    struct Part {
+        v: i64,
+    }
+    impl Clone for Part {
+        fn clone(&self) -> Part {
+            let _a = p("fixture.rs:59:12 clone");
+            Part { v: self.v }
+        }
+    }
+    #[cfg_attr(debug_assertions, derive(Clone))]
+    struct Whole {
+        a: Part,
+        b: Part,
+    }
+    let w = Whole { a: Part { v: source() }, b: Part { v: 20 } };
+    let c = w.clone();
+    let r = c.a.v;
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:75:8 ctrl_1");
+    struct Part {
+        v: i64,
+    }
+    impl Clone for Part {
+        fn clone(&self) -> Part {
+            let _a = p("fixture.rs:81:12 clone");
+            Part { v: self.v }
+        }
+    }
+    #[cfg_attr(debug_assertions, derive(Clone))]
+    struct Whole {
+        a: Part,
+        b: Part,
+    }
+    let w = Whole { a: Part { v: 10 }, b: Part { v: source() } };
+    let c = w.clone();
+    let r = c.a.v;
+    sink(r);
+}

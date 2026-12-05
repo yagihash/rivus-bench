@@ -57,3 +57,58 @@ pub fn fixture() {
     let m = frag!(pat n => 1..=5);
     t(8 + a + b + p + m + c.n);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_block_fragment() {
+    let _a = p("fixture.rs:65:8 flow_block_fragment");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let u: i64 = 30;
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let m = arm!(y & 1 => 1);
+    sink(r + m);
+}
+
+pub fn flow_pat_fragment() {
+    let _a = p("fixture.rs:82:8 flow_pat_fragment");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let u: i64 = 30;
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let m = arm!(y & 1 => 1);
+    sink(r + m);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:99:8 ctrl_1");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+    }
+    let x: i64 = 10;
+    let y: i64 = 20;
+    let u: i64 = source();
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let m = arm!(y & 1 => 1);
+    sink(r + m);
+}

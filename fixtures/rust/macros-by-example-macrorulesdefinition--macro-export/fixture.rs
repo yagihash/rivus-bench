@@ -29,3 +29,35 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+#[macro_export]
+macro_rules! flow_macro_export_arg_exp {
+    ($e:expr) => { $e };
+}
+
+pub fn flow_macro_export_arg() {
+    let _a = p("fixture.rs:42:8 flow_macro_export_arg");
+    let x: i64 = source();
+    let y: i64 = 20;
+    let other = crate::flow_macro_export_arg_exp!(y);
+    let r = crate::flow_macro_export_arg_exp!(x);
+    sink(r);
+}
+
+#[macro_export]
+macro_rules! ctrl_1_exp {
+    ($e:expr) => { $e };
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:56:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    let other = crate::ctrl_1_exp!(y);
+    let r = crate::ctrl_1_exp!(x);
+    sink(r);
+}

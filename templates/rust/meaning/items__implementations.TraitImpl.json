@@ -1,30 +1,6 @@
 [
-  {
-    "row": "items/implementations.TraitImpl#drop", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": [
-      "use std::cell::Cell;",
-      "// `drop` runs at the end of the owner's scope; what it writes reaches only what is still alive (the cell).",
-      "struct Dr<'a> {",
-      "    v: i64,",
-      "    out: &'a Cell<i64>,",
-      "}",
-      "impl Drop for Dr<'_> {",
-      "    fn drop(&mut self) {",
-      "        @@PROBE drop|drop@@",
-      "        self.out.set(self.v);",
-      "    }",
-      "}",
-      "let cell = Cell::new(0);",
-      "{",
-      "    let _x = Dr { v: {A}, out: &cell };",
-      "    let y = Dr { v: {B}, out: &cell };",
-      "    // A forgotten value is never dropped.",
-      "    std::mem::forget(y);",
-      "}",
-      "{SINK}(cell.get());"
-    ],
-    "flows": [
-      {"id": "drop-field", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
-    ]
-  }
+  {"row": "items/implementations.TraitImpl#drop", "slots": ["A", "B", "SINK"], "control": "B", "body": ["use std::cell::Cell;", "// `drop` runs at the end of the owner's scope; what it writes reaches only what is still alive (the cell).", "struct Dr<'a> {", "    v: i64,", "    out: &'a Cell<i64>,", "}", "impl Drop for Dr<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        self.out.set(self.v);", "    }", "}", "let cell = Cell::new(0);", "{", "    let _x = Dr { v: {A}, out: &cell };", "    let y = Dr { v: {B}, out: &cell };", "    // A forgotten value is never dropped.", "    std::mem::forget(y);", "}", "{SINK}(cell.get());"], "flows": [{"id": "drop-field", "from": "A", "to": "SINK", "via": "deref", "implicit": true}]},
+  {"row": "items/implementations.TraitImpl#derive-clone", "slots": ["A", "U", "SINK"], "control": "U", "body": ["struct Id {", "    n: i64,", "}", "impl Clone for Id {", "    fn clone(&self) -> Id {", "        @@PROBE clone|clone@@", "        Id { n: self.n }", "    }", "}", "#[derive(Clone)]", "struct Pair {", "    id: Id,", "    other: Id,", "}", "let a = Pair { id: Id { n: {A} }, other: Id { n: {U} } };", "let b = a.clone();", "let r = b.id.n;", "{SINK}(r);"], "flows": [{"id": "derive-clone", "from": "A", "to": "SINK", "via": "call", "implicit": true}]},
+  {"row": "items/implementations.TraitImpl#derive-partial-eq", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["struct Id {", "    n: i64,", "}", "impl PartialEq for Id {", "    fn eq(&self, other: &Id) -> bool {", "        @@PROBE eq|eq@@", "        {SINK}(self.n + other.n);", "        true", "    }", "}", "#[derive(PartialEq)]", "struct Pair {", "    id: Id,", "}", "let a = Pair { id: Id { n: {A} } };", "let b = Pair { id: Id { n: {B} } };", "let u: i64 = {U};", "let same = a == b;"], "flows": [{"id": "derive-eq-left", "from": "A", "to": "SINK", "via": "compare", "implicit": true}, {"id": "derive-eq-right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}]},
+  {"row": "items/implementations.TraitImpl#derive-debug", "slots": ["A", "U", "SINK"], "control": "U", "body": ["use std::fmt;", "struct Id {", "    n: i64,", "}", "impl fmt::Debug for Id {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        {SINK}(self.n);", "        f.write_str(\"Id\")", "    }", "}", "#[derive(Debug)]", "struct Pair {", "    id: Id,", "}", "let a = Pair { id: Id { n: {A} } };", "let b = Pair { id: Id { n: {U} } };", "let s = format!(\"{:?}\", a);"], "flows": [{"id": "derive-debug", "from": "A", "to": "SINK", "via": "format", "implicit": true}]}
 ]

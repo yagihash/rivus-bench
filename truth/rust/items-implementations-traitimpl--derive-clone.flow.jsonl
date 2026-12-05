@@ -1,0 +1,2 @@
+{"fixture":"items-implementations-traitimpl--derive-clone","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:74:5","source":"fixture.rs:71:53"}
+{"fixture":"items-implementations-traitimpl--derive-clone","flow":true,"func":"flow_derive_clone","id":"derive-clone","implicit":true,"sink":"fixture.rs:52:5","source":"fixture.rs:49:32"}

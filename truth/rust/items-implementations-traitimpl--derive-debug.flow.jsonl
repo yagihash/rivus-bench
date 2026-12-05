@@ -1,0 +1,2 @@
+{"fixture":"items-implementations-traitimpl--derive-debug","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:65:13","source":"fixture.rs:74:32"}
+{"fixture":"items-implementations-traitimpl--derive-debug","flow":true,"func":"flow_derive_debug","id":"derive-debug","implicit":true,"sink":"fixture.rs:43:13","source":"fixture.rs:51:32"}

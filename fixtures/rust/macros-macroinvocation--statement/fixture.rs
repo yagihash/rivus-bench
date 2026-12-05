@@ -30,3 +30,31 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_stmt_store() {
+    let _a = p("fixture.rs:38:8 flow_stmt_store");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let out;
+    store!(out, x, y);
+    sink(out);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:50:8 ctrl_1");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let out;
+    store!(out, x, y);
+    sink(out);
+}

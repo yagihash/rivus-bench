@@ -36,3 +36,37 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_expansion_arg() {
+    let _a = p("fixture.rs:44:8 flow_expansion_arg");
+    macro_rules! twice {
+        ($e:expr) => { { let a = $e; let b = $e; a + b } };
+    }
+    macro_rules! first {
+        ($a:expr, $b:expr) => { $a };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let r = twice!(x);
+    let q = first!(r, y);
+    sink(q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:59:8 ctrl_1");
+    macro_rules! twice {
+        ($e:expr) => { { let a = $e; let b = $e; a + b } };
+    }
+    macro_rules! first {
+        ($a:expr, $b:expr) => { $a };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let r = twice!(x);
+    let q = first!(r, y);
+    sink(q);
+}

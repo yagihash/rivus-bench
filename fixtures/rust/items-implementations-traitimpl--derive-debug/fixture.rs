@@ -26,3 +26,51 @@ pub fn fixture() {
     t(100 + s.len() as i32);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_derive_debug() {
+    let _a = p("fixture.rs:34:8 flow_derive_debug");
+    use std::fmt;
+    struct Id {
+        n: i64,
+    }
+    impl fmt::Debug for Id {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:41:12 fmt");
+            sink(self.n);
+            f.write_str("Id")
+        }
+    }
+    #[derive(Debug)]
+    struct Pair {
+        id: Id,
+    }
+    let a = Pair { id: Id { n: source() } };
+    let b = Pair { id: Id { n: 20 } };
+    let s = format!("{:?}", a);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:56:8 ctrl_1");
+    use std::fmt;
+    struct Id {
+        n: i64,
+    }
+    impl fmt::Debug for Id {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:63:12 fmt");
+            sink(self.n);
+            f.write_str("Id")
+        }
+    }
+    #[derive(Debug)]
+    struct Pair {
+        id: Id,
+    }
+    let a = Pair { id: Id { n: 10 } };
+    let b = Pair { id: Id { n: source() } };
+    let s = format!("{:?}", a);
+}

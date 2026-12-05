@@ -31,3 +31,35 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_pattern_arm() {
+    let _a = p("fixture.rs:39:8 flow_pattern_arm");
+    macro_rules! low {
+        () => { 0..=2 };
+    }
+    let n = source() & 3;
+    let y: i64 = 20;
+    let r = match n {
+        low!() => 100,
+        _ => 200,
+    };
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:53:8 ctrl_1");
+    macro_rules! low {
+        () => { 0..=2 };
+    }
+    let n = 10 & 3;
+    let y: i64 = source();
+    let r = match n {
+        low!() => 100,
+        _ => 200,
+    };
+    sink(r);
+}

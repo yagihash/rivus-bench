@@ -1,0 +1,4 @@
+{"fixture":"macros-by-example-macrorulesdefinition--recursive","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:96:5","source":"fixture.rs:93:18"}
+{"fixture":"macros-by-example-macrorulesdefinition--recursive","flow":true,"func":"flow_recur_first","id":"recur-first","implicit":false,"sink":"fixture.rs:51:5","source":"fixture.rs:45:18"}
+{"fixture":"macros-by-example-macrorulesdefinition--recursive","flow":true,"func":"flow_recur_last","id":"recur-last","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:77:18"}
+{"fixture":"macros-by-example-macrorulesdefinition--recursive","flow":true,"func":"flow_recur_second","id":"recur-second","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:61:18"}

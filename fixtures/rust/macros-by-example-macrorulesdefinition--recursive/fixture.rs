@@ -31,3 +31,67 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_recur_first() {
+    let _a = p("fixture.rs:39:8 flow_recur_first");
+    macro_rules! sum {
+        ($n:expr) => { $n };
+        ($n:expr, $($rest:expr),+) => { $n + sum!($($rest),+) };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let z: i64 = 30;
+    let u: i64 = 40;
+    let other = sum!(u);
+    let r = sum!(x, y, z);
+    sink(r);
+}
+
+pub fn flow_recur_second() {
+    let _a = p("fixture.rs:54:8 flow_recur_second");
+    macro_rules! sum {
+        ($n:expr) => { $n };
+        ($n:expr, $($rest:expr),+) => { $n + sum!($($rest),+) };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let z: i64 = 30;
+    let u: i64 = 40;
+    let other = sum!(u);
+    let r = sum!(x, y, z);
+    sink(r);
+}
+
+pub fn flow_recur_last() {
+    let _a = p("fixture.rs:69:8 flow_recur_last");
+    macro_rules! sum {
+        ($n:expr) => { $n };
+        ($n:expr, $($rest:expr),+) => { $n + sum!($($rest),+) };
+    }
+    let x: i64 = 10;
+    let y: i64 = 20;
+    let z: i64 = source();
+    let u: i64 = 40;
+    let other = sum!(u);
+    let r = sum!(x, y, z);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:84:8 ctrl_1");
+    macro_rules! sum {
+        ($n:expr) => { $n };
+        ($n:expr, $($rest:expr),+) => { $n + sum!($($rest),+) };
+    }
+    let x: i64 = 10;
+    let y: i64 = 20;
+    let z: i64 = 30;
+    let u: i64 = source();
+    let other = sum!(u);
+    let r = sum!(x, y, z);
+    sink(r);
+}

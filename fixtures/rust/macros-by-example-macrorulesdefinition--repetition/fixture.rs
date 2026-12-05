@@ -51,3 +51,43 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_repeat_first() {
+    let _a = p("fixture.rs:59:8 flow_repeat_first");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let z: i64 = 30;
+    let r = tail!(x, y, z);
+    sink(r);
+}
+
+pub fn flow_repeat_second() {
+    let _a = p("fixture.rs:71:8 flow_repeat_second");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+    }
+    let x: i64 = 10;
+    let y: i64 = 20;
+    let z: i64 = source();
+    let r = tail!(x, y, z);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:83:8 ctrl_1");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let z: i64 = 30;
+    let r = tail!(x, y, z);
+    sink(r);
+}

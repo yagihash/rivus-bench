@@ -34,3 +34,41 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_item_call() {
+    let _a = p("fixture.rs:42:8 flow_item_call");
+    macro_rules! declare {
+        () => {
+            fn alpha(n: i64) -> i64 {
+                let _a = p("fixture.rs:46:16 alpha");
+                n + 1
+            }
+        };
+    }
+    declare!();
+    let x: i64 = source();
+    let y: i64 = 20;
+    let r = alpha(x);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:59:8 ctrl_1");
+    macro_rules! declare {
+        () => {
+            fn alpha(n: i64) -> i64 {
+                let _a = p("fixture.rs:63:16 alpha");
+                n + 1
+            }
+        };
+    }
+    declare!();
+    let x: i64 = 10;
+    let y: i64 = source();
+    let r = alpha(x);
+    sink(r);
+}

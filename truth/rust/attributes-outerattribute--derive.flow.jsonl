@@ -1,0 +1,2 @@
+{"fixture":"attributes-outerattribute--derive","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:97:5","source":"fixture.rs:94:53"}
+{"fixture":"attributes-outerattribute--derive","flow":true,"func":"flow_derive_clone_field","id":"derive-clone-field","implicit":true,"sink":"fixture.rs:75:5","source":"fixture.rs:72:34"}

@@ -31,3 +31,37 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_macro_use_arg() {
+    let _a = p("fixture.rs:39:8 flow_macro_use_arg");
+    #[macro_use]
+    mod defs {
+        macro_rules! from_module {
+            ($e:expr) => { $e };
+        }
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let other = from_module!(y);
+    let r = from_module!(x);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:54:8 ctrl_1");
+    #[macro_use]
+    mod defs {
+        macro_rules! from_module {
+            ($e:expr) => { $e };
+        }
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let other = from_module!(y);
+    let r = from_module!(x);
+    sink(r);
+}
