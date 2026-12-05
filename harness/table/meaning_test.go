@@ -1,6 +1,11 @@
 package table
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func TestOperatorLexemeInvertsVariant(t *testing.T) {
 	for _, lex := range []string{"+", "??=", ">>>=", "~/", "&&", "!="} {
@@ -24,5 +29,23 @@ func TestExpandRows(t *testing.T) {
 	}
 	if _, err := expandRows([]Meaning{{Row: "B#plus", Rows: []string{"B#minus"}}}); err == nil {
 		t.Error("want an error for both row and rows")
+	}
+}
+
+func TestViaVocabulary(t *testing.T) {
+	load := func(via string) error {
+		p := filepath.Join(t.TempDir(), "K.json")
+		body := `[{"row":"K#a","slots":["A","SINK","U"],"control":"U","body":["x"],"flows":[{"id":"f","from":"A","to":"SINK","via":"` + via + `","implicit":false}]}]`
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := LoadMeaning(p)
+		return err
+	}
+	if err := load("assign"); err != nil {
+		t.Errorf("assign: %v", err)
+	}
+	if err := load("made-up"); err == nil || !strings.Contains(err.Error(), "unknown via") {
+		t.Errorf("made-up: want an unknown via error, got %v", err)
 	}
 }
