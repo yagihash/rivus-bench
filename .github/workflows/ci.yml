@@ -68,9 +68,8 @@ jobs:
 
       - uses: yagihash/actions/check-actions-security@9523f466327c0906d3401ad46cb5c20ff6d75ab6 # v0.3.0
 
-  # Stage 3: the Dart grammar, fixtures and truth. The lister rewrites grammar/dart/kinds.txt (and pub get may touch pubspec.lock), and the job
-  # fails when that differs from what is committed, so kinds.txt cannot be edited by hand or left stale after a bump. The same goes for the
-  # fixtures and the truth.
+  # Stage 3: the Dart grammar, fixtures and truth. What the job checks is in scripts/ci/dart.sh; this file keeps the triggers, permissions,
+  # toolchains and actions.
   dart:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -93,48 +92,15 @@ jobs:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
 
-      - run: dart pub get
-        working-directory: grammar/dart
-
-      - run: dart run bin/list_kinds.dart > kinds.txt
-        working-directory: grammar/dart
-
-      - name: Check that grammar/dart is up to date
-        run: git diff --exit-code grammar/dart/
-
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
 
-      # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
-      # The harness/truth tests that need dart also skip in the go job. TestTakeDartMatchesCommitted is skipped: it only repeats "Check the Dart truth" below.
-      - name: Test the Dart runtime and truth
-        run: go test ./harness/rt/dart && go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
+      - name: Run the Dart checks
+        run: ./scripts/ci/dart.sh
 
-      - name: Check the Dart table
-        run: go run ./harness/cmd/harness check-grammar -lang dart
-
-      # Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
-      - name: Check that the experiments are still experiments
-        run: go run ./harness/cmd/harness check-experiments -lang dart
-
-      - name: Check the Dart fixtures
-        run: |
-          go run ./harness/cmd/harness generate -lang dart
-          git add -N fixtures/dart
-          git diff --exit-code fixtures/dart
-
-      # One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
-      - name: Check the Dart truth
-        run: |
-          go run ./harness/cmd/harness take-truth -lang dart -twice=false
-          git add -N truth/dart
-          git diff --exit-code truth/dart
-
-  # Stage 5: the Rust grammar and table. The lister rewrites grammar/rust/kinds.txt from the Reference in the `rust-docs` component of the toolchain
-  # that rust-toolchain.toml names, and the job fails when that differs from what is committed. Later steps (the Rust runtime tests, `generate`
-  # and `take-truth` with their diffs) are added when what they run is on main.
+  # Stage 5: the Rust grammar, fixtures and truth. What the job checks is in scripts/ci/rust.sh.
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -159,52 +125,10 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Check that grammar/rust is up to date
-        run: |
-          go run ./grammar/rust > grammar/rust/kinds.txt
-          git add -N grammar/rust/
-          git diff --exit-code grammar/rust/
+      - name: Run the Rust checks
+        run: ./scripts/ci/rust.sh
 
-      - name: Check the Rust table
-        run: go run ./harness/cmd/harness check-grammar -lang rust
-
-      # The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed above. The go job does not run it.
-      - name: Test the Rust runtime
-        run: go test ./harness/rt/rust
-
-      # The Rust parts of the harness tests (resolver, projections, take, wrap, the trap rows' fixtures). They use the pinned toolchain here
-      # (RUSTUP_TOOLCHAIN from rust-toolchain.toml; without it they use `stable`, see needCargo). TestTakeRustMatchesCommitted is skipped: it only repeats
-      # "Check the Rust truth" below. The trap check has no Rust trap rows yet (they come with stage 7); it runs so that it starts to
-      # count when they are added.
-      - name: Test the Rust parts of the harness
-        run: |
-          RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
-          export RUSTUP_TOOLCHAIN
-          echo "toolchain: $RUSTUP_TOOLCHAIN"
-          go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted
-          go test ./harness/wrap -run Rust
-          go test ./harness/traps
-
-      - name: Check the Rust fixtures
-        run: |
-          go run ./harness/cmd/harness generate -lang rust
-          git add -N fixtures/rust
-          git diff --exit-code fixtures/rust
-
-      # The truth is committed from macOS and checked here on linux/amd64. Two takes (-twice) compared with each other and with the files.
-      - name: Check the Rust truth
-        run: |
-          go run ./harness/cmd/harness take-truth -lang rust -twice
-          git add -N truth/rust
-          git diff --exit-code truth/rust
-
-      # COVERAGE.md is not committed; here it only has to render, with the Rust section.
-      - name: Check that the coverage renders with the Rust section
-        run: |
-          go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
-          grep -q '^## Rust$' "$RUNNER_TEMP/coverage/COVERAGE.md"
-
-  # Stage 2: the Go grammar, fixtures and truth. Each step fails when what is committed is stale or hand-edited. linux/amd64 is the reference platform.
+  # Stage 2: the Go grammar, fixtures and truth. What the job checks is in scripts/ci/go.sh.
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -223,47 +147,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Vet
-        run: go vet ./...
-
-      # harness/rt/rust is not tested here: it runs cargo, and this job has no Rust toolchain (the rust job tests it). No other package
-      # needs cargo here (the Rust tests of harness/truth and grammar/rust use the preinstalled `stable` toolchain or skip).
-      # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
-      # "Check the truth" below (two takes, Same, equality with the committed files; the step also catches stale files via git diff).
-      - name: Test
-        run: |
-          mapfile -t pkgs < <(go list ./harness/... | grep -v '/harness/rt/rust$')
-          go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
-
-      # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
-      - name: Test the Go runtime with -race
-        run: go test -race -gcflags=all=-l ./harness/rt/go/...
-
-      # `git add -N` makes files that were generated but never committed show in `git diff`.
-      # check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
-      - name: Check the grammar
-        run: |
-          go run ./grammar/go > grammar/go/kinds.txt
-          go run ./grammar/go -operators > grammar/go/operators.txt
-          git add -N grammar/go/
-          git diff --exit-code grammar/go/
-          go run ./harness/cmd/harness check-grammar -lang go
-
-      - name: Check the fixtures
-        run: |
-          go run ./harness/cmd/harness generate -lang go
-          git add -N fixtures/
-          git diff --exit-code fixtures/
-
-      # COVERAGE.md is not committed (it is published after merge); here it only has to render.
-      - name: Check that the coverage renders
-        run: go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
-
-      - name: Check the truth
-        run: |
-          go run ./harness/cmd/harness take-truth -lang go -twice
-          git add -N truth/
-          git diff --exit-code truth/
+      - name: Run the Go checks
+        run: ./scripts/ci/go.sh
 
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.

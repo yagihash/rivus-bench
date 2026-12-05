@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# The commands of the `rust` job of .github/workflows/ci.yml (Stage 5: the Rust grammar, fixtures and truth). The toolchain of
+# rust-toolchain.toml is installed by a step of the job before this script. The lister rewrites grammar/rust/kinds.txt from the Reference
+# in the `rust-docs` component of that toolchain, and the job fails when that differs from what is committed.
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+
+group "Check that grammar/rust is up to date"
+go run ./grammar/rust > grammar/rust/kinds.txt
+git add -N grammar/rust/
+git diff --exit-code grammar/rust/
+
+group "Check the Rust table"
+go run ./harness/cmd/harness check-grammar -lang rust
+
+# The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed by the job. The go job does not run it.
+group "Test the Rust runtime"
+go test ./harness/rt/rust
+
+# The Rust parts of the harness tests (resolver, projections, take, wrap, the trap rows' fixtures). They use the pinned toolchain here
+# (RUSTUP_TOOLCHAIN from rust-toolchain.toml; without it they use `stable`, see needCargo). TestTakeRustMatchesCommitted is skipped: it only repeats
+# "Check the Rust truth" below. The trap check has no Rust trap rows yet (they come with stage 7); it runs so that it starts to
+# count when they are added.
+group "Test the Rust parts of the harness"
+RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+export RUSTUP_TOOLCHAIN
+echo "toolchain: $RUSTUP_TOOLCHAIN"
+go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted
+go test ./harness/wrap -run Rust
+go test ./harness/traps
+
+group "Check the Rust fixtures"
+go run ./harness/cmd/harness generate -lang rust
+git add -N fixtures/rust
+git diff --exit-code fixtures/rust
+
+# The truth is committed from macOS and checked here on linux/amd64. Two takes (-twice) compared with each other and with the files.
+group "Check the Rust truth"
+go run ./harness/cmd/harness take-truth -lang rust -twice
+git add -N truth/rust
+git diff --exit-code truth/rust
+
+# COVERAGE.md is not committed; here it only has to render, with the Rust section.
+group "Check that the coverage renders with the Rust section"
+go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
+grep -q '^## Rust$' "$RUNNER_TEMP/coverage/COVERAGE.md"
