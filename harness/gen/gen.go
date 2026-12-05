@@ -76,7 +76,52 @@ func Render(name, text string, r table.Row) ([]byte, error) {
 // leaving `d` out when the rest of the fixture never calls it, so a template needs no list of variants that use `d`.
 const rtUseMarker = "\x00rtuse\x00"
 
-var callsD = regexp.MustCompile(`\bd\(\)`)
+var callD = regexp.MustCompile(`\bd\(\)`)
+
+// callsD reports whether src calls the runtime function `d()`. It ignores comments (`//`, and `/* */` which nests in Rust)
+// and method calls (`x.d()`). The one limit left: `d` passed by name (`f(d)`) is not a call and is missed, so the
+// import is left out there. String literals are not scanned either (a comment marker inside one is taken as a comment).
+func callsD(src []byte) bool {
+	var code []byte
+	for i := 0; i < len(src); {
+		switch {
+		case bytes.HasPrefix(src[i:], []byte("//")):
+			for i < len(src) && src[i] != '\n' {
+				i++
+			}
+		case bytes.HasPrefix(src[i:], []byte("/*")):
+			depth := 0
+			for i < len(src) {
+				if bytes.HasPrefix(src[i:], []byte("/*")) {
+					depth++
+					i += 2
+				} else if bytes.HasPrefix(src[i:], []byte("*/")) {
+					depth--
+					i += 2
+					if depth == 0 {
+						break
+					}
+				} else {
+					i++
+				}
+			}
+			code = append(code, ' ')
+		default:
+			code = append(code, src[i])
+			i++
+		}
+	}
+	for _, m := range callD.FindAllIndex(code, -1) {
+		j := m[0]
+		for j > 0 && (code[j-1] == ' ' || code[j-1] == '\t' || code[j-1] == '\n') {
+			j--
+		}
+		if j == 0 || code[j-1] != '.' {
+			return true
+		}
+	}
+	return false
+}
 
 func resolveRtUse(out []byte) []byte {
 	m := []byte(rtUseMarker)
@@ -84,7 +129,7 @@ func resolveRtUse(out []byte) []byte {
 		return out
 	}
 	list := "{p, t}"
-	if callsD.Match(bytes.ReplaceAll(out, m, nil)) {
+	if callsD(bytes.ReplaceAll(out, m, nil)) {
 		list = "{d, p, t}"
 	}
 	return bytes.ReplaceAll(out, m, []byte(list))

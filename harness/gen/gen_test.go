@@ -321,3 +321,39 @@ func TestGoVariants(t *testing.T) {
 		t.Error("a fixture without variants must not reach for them")
 	}
 }
+
+func TestResolveRtUse(t *testing.T) {
+	m := rtUseMarker
+	for _, c := range []struct{ name, in, want string }{
+		{"no marker", "use rt::{d, p, t};\nd();\n", "use rt::{d, p, t};\nd();\n"},
+		{"without d", "use rt::" + m + ";\np();\n", "use rt::{p, t};\np();\n"},
+		{"with d", "use rt::" + m + ";\nd();\n", "use rt::{d, p, t};\nd();\n"},
+		{"d in comment", "use rt::" + m + ";\n// d()\n", "use rt::{p, t};\n// d()\n"},
+	} {
+		if got := string(resolveRtUse([]byte(c.in))); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestCallsD(t *testing.T) {
+	for _, c := range []struct {
+		name, src string
+		want      bool
+	}{
+		{"call", "fn main() { d(); }", true},
+		{"call after comment", "// d()\nd();", true},
+		{"line comment", "p(); // d()\n", false},
+		{"block comment", "p(); /* d() */", false},
+		{"nested block comment", "/* a /* d() */ d() */ p();", false},
+		{"method call", "x.d();", false},
+		{"method call after space", "x\n  .d();", false},
+		{"method and call", "x.d(); d();", true},
+		{"longer name", "end(); odd();", false},
+		{"by name (known limit)", "f(d);", false},
+	} {
+		if got := callsD([]byte(c.src)); got != c.want {
+			t.Errorf("%s: callsD(%q) = %v, want %v", c.name, c.src, got, c.want)
+		}
+	}
+}
