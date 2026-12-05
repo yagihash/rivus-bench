@@ -1,6 +1,6 @@
-use crate::rt::{{"{"}}{{if not (or (eq .Variant "index") (eq .Variant "index-mut"))}}d, {{end}}p, t};
+use crate::rt::{{rtuse}};
 {{- if or (eq .Variant "index") (eq .Variant "index-mut")}}
-use std::ops::{{"{"}}Index{{if eq .Variant "index-mut"}}, IndexMut{{end}}};
+use std::ops::{{if eq .Variant "index-mut"}}{Index, IndexMut}{{else}}Index{{end}};
 
 // A type of the fixture with its own Index: `b[i]` calls index, or index_mut when it is assigned to (an implicit call).
 struct B {
