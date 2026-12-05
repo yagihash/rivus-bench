@@ -1,3 +1,6 @@
 [
-  {"kind": "expressions/array-expr.IndexExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/array-expr.IndexExpression", "variant": "array", "split": "hand", "source": "grammar", "state": "template", "reason": "a[i] on an array: built in", "template": "indexexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/array-expr.IndexExpression", "variant": "array-oob", "split": "hand", "source": "grammar", "state": "template", "reason": "a[i] out of bounds panics", "template": "indexexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/array-expr.IndexExpression", "variant": "index", "split": "hand", "source": "grammar", "state": "template", "reason": "a[i] on a fixture type: Index::index, an implicit call", "template": "indexexpression.tmpl", "implicit_calls": ["op-index"], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/array-expr.IndexExpression", "variant": "index-mut", "split": "hand", "source": "grammar", "state": "template", "reason": "a[i] = e on a fixture type: IndexMut::index_mut, an implicit call", "template": "indexexpression.tmpl", "implicit_calls": ["op-index"], "fresh_process": false, "flow_reason": "todo"}
 ]

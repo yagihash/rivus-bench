@@ -1,0 +1,55 @@
+use crate::rt::{p, t};
+
+struct W(i32);
+
+enum E {
+    V(i32),
+}
+
+fn one() -> i32 {
+    {{probe "one"}}
+    t(5);
+    1
+}
+
+fn two() -> i32 {
+    {{probe "two"}}
+    t(7);
+    2
+}
+
+fn double(x: i32) -> i32 {
+    {{probe "double"}}
+    t(6);
+    x * 2
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "fn"}}
+    // A call of a function: the argument is evaluated first.
+    let v = double(
+        one(),
+    );
+    t(100 + v);
+{{- else if eq .Variant "constructor"}}
+    // A tuple struct and an enum variant are built by a call-shaped expression; it calls no function of the fixture, only its argument does.
+    let w = W(
+        one(),
+    );
+    let e = E::V(
+        two(),
+    );
+    let E::V(x) = e;
+    t(100 + w.0 * 10 + x);
+{{- else}}
+    // A function pointer holds a function item; calling it calls that function.
+    let f: fn(i32) -> i32 = double;
+    let v = f(
+        one(),
+    );
+    t(100 + v);
+{{- end}}
+    t(9);
+}

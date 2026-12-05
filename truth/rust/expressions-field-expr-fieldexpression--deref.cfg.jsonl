@@ -1,0 +1,3 @@
+{"fixture":"expressions-field-expr-fieldexpression--deref","func":"fixture.rs:22:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,6,102,9]},{"d":[[true]],"end":"return","marks":[1,6,105,9]}],"scope":"run"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","func":"fixture.rs:15:8 deref","runs":[{"d":[[false],[true]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","func":"fixture.rs:22:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,102,9]},{"d":[[true]],"end":"return","marks":[1,105,9]}],"scope":"func"}

@@ -34,8 +34,12 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	if err != nil || len(res) != 1 || res[0].Implicit {
 		t.Fatalf("explicit call: %v %v", res, err)
 	}
-	// a call through a function value is no call of the callee's name: it is implicit, and no kind claims it
-	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err == nil || !strings.Contains(err.Error(), "need exactly one") {
+	// a call through a variable that is bound to the callee (`let f = helper; f()`) is written as a call: explicit
+	if res, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a function pointer: %v %v", res, err)
+	}
+	// but not when the variable is bound to another function: the call is implicit, and no kind claims it
+	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 other"}}); err == nil || !strings.Contains(err.Error(), "need exactly one") {
 		t.Errorf("a call that is not written as one: %v", err)
 	}
 	// a call made from std is implicit whatever the source looks like
@@ -302,13 +306,15 @@ const rustOpSrc = `fn f() {
     l += r;
     let _n = -l;
     *w = 7;
+    let _i = b[1];
+    let _f = w.y;
 }
 `
 
 // TestResolveRustOperators: op-binary and op-comparison claim a call of the method that the operator at the start of the
 // site names, give the operator as stmt and the syntax as via_syntax (with or without a std frame), and nothing else.
 func TestResolveRustOperators(t *testing.T) {
-	kinds := []string{"op-binary", "op-comparison", "op-compound", "op-unary", "op-deref"}
+	kinds := []string{"op-binary", "op-comparison", "op-compound", "op-unary", "op-deref", "op-index", "auto-deref"}
 	for _, c := range []struct {
 		e                 Edge
 		kind, syntax      string
@@ -319,6 +325,8 @@ func TestResolveRustOperators(t *testing.T) {
 		{Edge{Line: 5, Col: 5, Callee: "fixture.rs:9:8 add_assign"}, "op-compound", "compound-assignment", 5, 7},
 		{Edge{Line: 6, Col: 14, Callee: "fixture.rs:9:8 neg"}, "op-unary", "unary-operator", 6, 14},
 		{Edge{Line: 7, Col: 5, Callee: "fixture.rs:9:8 deref_mut"}, "op-deref", "deref-operator", 7, 5},
+		{Edge{Line: 8, Col: 15, Callee: "fixture.rs:9:8 index"}, "op-index", "index-operator", 8, 15},
+		{Edge{Line: 9, Col: 14, Callee: "fixture.rs:9:8 deref"}, "auto-deref", "auto-deref", 9, 15},
 	} {
 		res, err := ResolveRust([]byte(rustOpSrc), []string{c.kind}, []Edge{c.e})
 		if err != nil {

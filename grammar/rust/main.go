@@ -15,6 +15,7 @@
 package main
 
 import (
+	"bytes"
 	"flag"
 	"fmt"
 	"io"
@@ -34,6 +35,13 @@ import (
 // links (`href="#grammar-Name"`), not ids.
 var productionID = regexp.MustCompile(`<span\b[^>]*\bid="grammar-([A-Za-z0-9_]+)"[^>]*>(?:<a\b[^>]*>[^<]*</a>|[^<]*)</span>[\s\x{a0}]*→`)
 
+// grammarBlock marks a chapter that has a syntax block (any `class="grammar-…"` element). A chapter
+// with one that yields no production means the markup of the definitions changed.
+var grammarBlock = regexp.MustCompile(`class="grammar-`)
+
+// maxDrop is how many productions fewer than the committed kinds.txt the lister may list before it fails.
+const maxDrop = 5
+
 // skipped are the pages that repeat the chapters' productions.
 var skipped = map[string]bool{"print.html": true, "grammar.html": true}
 
@@ -52,7 +60,7 @@ func productions(dir string) ([]string, error) {
 	if _, err := os.Stat(dir); err != nil {
 		return nil, fmt.Errorf("Reference not found (is the rust-docs component installed?): %w", err)
 	}
-	var out []string
+	var out, lost []string
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -70,13 +78,20 @@ func productions(dir string) ([]string, error) {
 			return err
 		}
 		chapter := strings.TrimSuffix(rel, ".html")
-		for _, m := range productionID.FindAllSubmatch(b, -1) {
+		found := productionID.FindAllSubmatch(b, -1)
+		for _, m := range found {
 			out = append(out, chapter+"."+string(m[1]))
+		}
+		if len(found) == 0 && grammarBlock.Match(b) {
+			lost = append(lost, chapter)
 		}
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	if len(lost) > 0 {
+		return nil, fmt.Errorf("chapters with a grammar block but no production (the Reference format changed): %s", strings.Join(lost, ", "))
 	}
 	slices.Sort(out)
 	out = slices.Compact(out)
@@ -86,7 +101,20 @@ func productions(dir string) ([]string, error) {
 	return out, nil
 }
 
-func write(w io.Writer, dir string, operators bool) error {
+// checkDrop fails when lines has more than maxDrop fewer productions than the committed list at
+// baseline. A missing or empty baseline (the file being regenerated) is not checked.
+func checkDrop(lines []string, baseline string) error {
+	b, err := os.ReadFile(baseline)
+	if err != nil || len(bytes.TrimSpace(b)) == 0 {
+		return nil
+	}
+	if n := len(strings.Split(strings.TrimSpace(string(b)), "\n")); len(lines) < n-maxDrop {
+		return fmt.Errorf("%d productions, %d in %s (more than %d fewer): the Reference format changed?", len(lines), n, baseline, maxDrop)
+	}
+	return nil
+}
+
+func write(w io.Writer, dir string, operators bool, baseline string) error {
 	if dir == "" {
 		var err error
 		if dir, err = referenceDir(); err != nil {
@@ -101,6 +129,11 @@ func write(w io.Writer, dir string, operators bool) error {
 	if err != nil {
 		return err
 	}
+	if !operators {
+		if err := checkDrop(lines, baseline); err != nil {
+			return err
+		}
+	}
 	_, err = fmt.Fprintln(w, strings.Join(lines, "\n"))
 	return err
 }
@@ -108,8 +141,9 @@ func write(w io.Writer, dir string, operators bool) error {
 func main() {
 	dir := flag.String("reference", "", "Reference directory (default: from `rustc --print sysroot`)")
 	operators := flag.Bool("operators", false, "print the machine-split variants (operators.txt) instead of the productions")
+	baseline := flag.String("baseline", "grammar/rust/kinds.txt", "committed list the production count is checked against")
 	flag.Parse()
-	if err := write(os.Stdout, *dir, *operators); err != nil {
+	if err := write(os.Stdout, *dir, *operators, *baseline); err != nil {
 		fmt.Fprintln(os.Stderr, "rust:", err)
 		os.Exit(1)
 	}

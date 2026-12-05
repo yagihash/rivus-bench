@@ -91,6 +91,10 @@ var rustOpKinds = map[string]rustOpKind{
 	"op-unary": {"unary-operator", regexp.MustCompile(`^([-!])\w`), map[string]string{"-": "neg", "!": "not"}},
 	// `*w` calls deref, or deref_mut when it is assigned to (the source does not tell them apart, the callee does)
 	"op-deref": {"deref-operator", regexp.MustCompile(`^(\*)\w`), map[string]string{"*": "deref|deref_mut"}},
+	// `b[i]` calls index, or index_mut when it is assigned to; the site the backtrace gives is the `[` (checked on the toolchain), which is the cause
+	"op-index": {"index-operator", regexp.MustCompile(`^(\[)\s*[\w(]`), map[string]string{"[": "index|index_mut"}},
+	// `w.f` and `w.m()` where w is a fixture type that derefs to the type with the field or method: the deref call is made at the start of the expression, the cause is the `.`
+	"auto-deref": {"auto-deref", regexp.MustCompile(`^\w+(\.)\w+`), map[string]string{".": "deref|deref_mut"}},
 	"op-comparison": {"comparison-operator", regexp.MustCompile(rustOperand + `(==|!=|<=|>=|<|>)\s*[\w(]`),
 		map[string]string{"==": "eq", "!=": "eq", "<": "partial_cmp", "<=": "partial_cmp", ">": "partial_cmp", ">=": "partial_cmp"}},
 }
@@ -150,6 +154,25 @@ func rustCallRe(name string) *regexp.Regexp {
 	return regexp.MustCompile(`^(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
 }
 
+// rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
+// to the callee: `let f: fn(i32) -> i32 = name;`. The call is written in the source as a call (explicit, §2.6); that the variable is the
+// function item is read from its `let`, so a call that the source does not show as one (`for x in make()`) is not taken for it.
+func rustFnPointerCall(before []string, text, name string) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil {
+		return false
+	}
+	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
+var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -183,7 +206,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !rustCallRe(name).MatchString(text) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
