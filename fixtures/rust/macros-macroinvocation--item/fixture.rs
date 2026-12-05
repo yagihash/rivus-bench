@@ -1,0 +1,36 @@
+use crate::rt::{d, p, t};
+
+// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros here say
+// `#[collapse_debuginfo(yes)]` (see `MacroRulesDefinition`), so the call that a transcriber writes is found at the invocation. A marker `t(n)` is
+// never written in a transcriber: `Location::caller()` in expanded code is the outermost invocation, so the mark would be taken for one of the caller.
+fn step(n: i32) -> i32 {
+    let _a = p("fixture.rs:6:4 step");
+    t(n);
+    n
+}
+
+// In item position the expansion is items. The function that it declares is called by its name (an item's name in a transcriber is not hygienic, and
+// a name that the macro writes is the one the caller sees). The call that its body makes is found at its own tokens in the transcriber, also with
+// `collapse_debuginfo(yes)` (checked on the toolchain: the collapse is for statements and expressions expanded in a body, and the body of a function
+// that a macro declares keeps its own positions), so it is an explicit call and `declare!` has no `macro-expansion` call.
+#[collapse_debuginfo(yes)]
+macro_rules! declare {
+    ($n:expr) => {
+        fn alpha() -> i32 {
+            let _a = p("fixture.rs:19:12 alpha");
+            step($n)
+        }
+    };
+}
+
+declare!(2);
+
+pub fn fixture() {
+    let _a = p("fixture.rs:28:8 fixture");
+    t(1);
+    alpha();
+    if d() {
+        alpha();
+    }
+    t(9);
+}
