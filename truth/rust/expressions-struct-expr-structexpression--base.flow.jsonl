@@ -1,0 +1,3 @@
+{"fixture":"expressions-struct-expr-structexpression--base","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:74:5","source":"fixture.rs:69:18"}
+{"fixture":"expressions-struct-expr-structexpression--base","flow":true,"func":"flow_base","id":"base","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:60:18"}
+{"fixture":"expressions-struct-expr-structexpression--base","flow":true,"func":"flow_written","id":"written","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:51:18"}
