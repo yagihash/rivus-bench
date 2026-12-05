@@ -1,5 +1,48 @@
 use crate::rt::{d, p, t};
+{{if eq .Variant "drop-old"}}
+// A type of the fixture with its own `Drop`: the mark in `drop` is the id of the value that is dropped.
+struct D {
+    id: i32,
+}
 
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.id);
+    }
+}
+
+struct S {
+    f: D,
+}
+
+fn consume(_v: D) {
+    {{probe "consume"}}
+    t(5);
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut a = D { id: 11 };
+    t(a.id);
+    // `=` drops the old value of the place, after the right operand was evaluated.
+    a = D { id: 12 };
+    t(a.id);
+    let mut b = D { id: 13 };
+    if d() {
+        consume(b);
+        t(2);
+    }
+    // The old value is dropped only if it was not moved away.
+    b = D { id: 14 };
+    t(b.id);
+    let mut s = S { f: D { id: 15 } };
+    s.f = D { id: 16 };
+    t(s.f.id);
+    t(9);
+}
+{{- else}}
 // `=` stores the value of the right operand, which is evaluated first, in the place of the left one.
 fn value() -> i32 {
     {{probe "value"}}
@@ -20,3 +63,4 @@ pub fn fixture() {
     t(100 + x);
     t(9);
 }
+{{- end}}
