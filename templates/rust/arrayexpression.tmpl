@@ -1,0 +1,31 @@
+use crate::rt::{p, t};
+
+fn one() -> i32 {
+    {{probe "one"}}
+    t(5);
+    1
+}
+
+fn two() -> i32 {
+    {{probe "two"}}
+    t(6);
+    2
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "list"}}
+    // The elements are evaluated in the order they are written.
+    let a = [
+        two(),
+        one(),
+    ];
+    t(100 + a[0] * 10 + a[1]);
+{{- else}}
+    // [x; N] evaluates x once and copies the value N times.
+    let a = [two(); 3];
+    t(100 + a[0] + a[1] + a[2]);
+{{- end}}
+    t(9);
+}

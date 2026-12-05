@@ -91,6 +91,19 @@ const rustTrySrc = `fn run() {
 
 // TestResolveRustTry: try-from claims a from called through std at the start of an operand that ends in `?`,
 // and gives the `?` as stmt; a from that is not made by a `?` is claimed by nobody.
+func TestResolveRustTryNestedFails(t *testing.T) {
+	src := "fn run() {\n    let v = a()?.b()?;\n}\n"
+	_, err := ResolveRust([]byte(src), []string{"try-from"}, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from", Via: "std"}})
+	if err == nil || !strings.Contains(err.Error(), "nested") {
+		t.Errorf("a nested `?` was not refused: %v", err)
+	}
+	// two statements on a line are not nested
+	src = "fn run() {\n    let v = a()?; let w = b()?;\n}\n"
+	if _, err := ResolveRust([]byte(src), []string{"try-from"}, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from", Via: "std"}}); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestResolveRustTry(t *testing.T) {
 	kinds := []string{"try-from"}
 	res, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from", Via: "std"}})

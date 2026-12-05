@@ -72,32 +72,144 @@ func TestReadmeBadgesExist(t *testing.T) {
 	}
 }
 
-func TestHTML(t *testing.T) {
-	got := string(HTML([]byte("# T\n\ntext `a<b`\n\n| k | v |\n|---|---|\n| x | <y> |\n")))
-	for _, w := range []string{"<h1>T</h1>", "<code>a&lt;b</code>", "<th>k</th>", "<td>&lt;y&gt;</td>", "</tbody></table>"} {
-		if !strings.Contains(got, w) {
-			t.Errorf("missing %q in %s", w, got)
-		}
-	}
-}
-
 func TestWriteSite(t *testing.T) {
 	dir := t.TempDir()
 	if err := WriteSite("../..", dir); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"index.html", "COVERAGE.md", "coverage.json", "badges/go.json"} {
+	for _, f := range []string{"index.html", "site.css", "COVERAGE.md", "coverage.json", "badges/go.json"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Error(err)
 		}
 	}
 }
 
-func TestHTMLParagraphsAndPipes(t *testing.T) {
-	got := string(HTML([]byte("one\ntwo `x`\n\nthree\n\n| k | v |\n|---|---|\n| a\\|b | c |\n")))
-	for _, w := range []string{"<p>one two <code>x</code></p>", "<p>three</p>", "<td>a|b</td><td>c</td>"} {
+func testSummary() Summary {
+	return Summary{Categories: []Category{
+		{ID: "go", Title: "Go", Rows: []RowInfo{
+			{Kind: "IfStmt", Variant: "-", Category: "statements", Source: "grammar", State: "template", Fixture: "ifstmt", Truth: []string{"ifstmt.cfg.jsonl"}, Flow: "yes", ID: "go-ifstmt"},
+			{Kind: "Odd", Variant: "a|b", Category: "other", Source: "grammar", State: "n/a", NAKind: "judged", Reason: "x <b>|</b> y", Flow: "n/a", ID: "go-odd--a-b"},
+			{Kind: "Sel", Variant: "-", Category: "other", Source: "grammar", State: "nondeterministic", Fixture: "sel", Flow: "nondeterministic", ID: "go-sel"},
+		}},
+		{ID: "dart", Title: "Dart", Rows: []RowInfo{{Kind: "Block", Variant: "-", Category: "statements", Source: "grammar", State: "todo", Flow: "todo", ID: "dart-block"}}},
+		{ID: "rust", Title: "Rust"},
+	}}
+}
+
+func TestHTMLRows(t *testing.T) {
+	b, err := HTML(testSummary())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(b)
+	for _, w := range []string{
+		`id="go-ifstmt"`, `id="go-odd--a-b"`, `id="dart-block"`,
+		`href="https://github.com/yagihash/rivus-bench/tree/main/fixtures/go/ifstmt"`,
+		`href="https://github.com/yagihash/rivus-bench/blob/main/truth/go/ifstmt.cfg.jsonl"`,
+		`class="state nondeterministic"`, `class="state na-judged"`, `class="state todo"`,
+		"truth for what the language decides", "not written yet",
+		"x &lt;b&gt;|&lt;/b&gt; y", // a reason with < and | is escaped, and shown in full
+	} {
 		if !strings.Contains(got, w) {
-			t.Errorf("missing %q in %s", w, got)
+			t.Errorf("missing %q", w)
 		}
+	}
+	if strings.Contains(got, "<b>") {
+		t.Error("a reason was not escaped")
+	}
+}
+
+// The data behind the site: every row of every language has a unique anchor, and the
+// order is category, kind, variant.
+func TestRowInfos(t *testing.T) {
+	sum, err := BuildSummary("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sum.Categories) != 3 {
+		t.Fatalf("%d languages", len(sum.Categories))
+	}
+	seen := map[string]bool{}
+	for _, c := range sum.Categories {
+		n := 0
+		for _, r := range c.Rows {
+			if seen[r.ID] {
+				t.Errorf("duplicate row id %s", r.ID)
+			}
+			seen[r.ID] = true
+			if r.State == "n/a" && (r.NAKind == "" || r.Reason == "") {
+				t.Errorf("%s: n/a without kind or reason", r.ID)
+			}
+			if r.Fixture != "" && len(r.Truth) == 0 {
+				t.Errorf("%s: fixture without truth", r.ID)
+			}
+			n++
+		}
+		if want := c.Grammar.Total + c.Trap.Total; n != want {
+			t.Errorf("%s: %d rows, counts say %d", c.ID, n, want)
+		}
+	}
+}
+
+var hrefRe = regexp.MustCompile(`<a class="cell [^"]*" href="#([^"]+)"`)
+var rowIDRe = regexp.MustCompile(`<tr id="([^"]+)"`)
+
+// One cell per table row, and each cell links to the id of its row.
+func TestGridCellsMatchRows(t *testing.T) {
+	for name, sum := range map[string]Summary{"fixture": testSummary(), "repo": mustSummary(t)} {
+		b, err := HTML(sum)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cells, rows := map[string]int{}, map[string]bool{}
+		for _, m := range hrefRe.FindAllStringSubmatch(string(b), -1) {
+			cells[m[1]]++
+		}
+		for _, m := range rowIDRe.FindAllStringSubmatch(string(b), -1) {
+			rows[m[1]] = true
+		}
+		if len(rows) == 0 || len(cells) != len(rows) {
+			t.Errorf("%s: %d cells, %d rows", name, len(cells), len(rows))
+		}
+		for id, n := range cells {
+			if n != 1 || !rows[id] {
+				t.Errorf("%s: cell %s: %d times, row exists %v", name, id, n, rows[id])
+			}
+		}
+	}
+}
+
+func mustSummary(t *testing.T) Summary {
+	sum, err := BuildSummary("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sum
+}
+
+// The n/a kinds and the nondeterministic rows look different, by class (a pattern in the CSS).
+func TestStatesTold(t *testing.T) {
+	sum := testSummary()
+	sum.Categories[0].Rows = append(sum.Categories[0].Rows,
+		RowInfo{Kind: "S", Variant: "-", Category: "other", Source: "grammar", State: "n/a", NAKind: "structural", Reason: "r", Flow: "n/a", ID: "go-s"},
+		RowInfo{Kind: "L", Variant: "-", Category: "other", Source: "grammar", State: "n/a", NAKind: "lexical", Reason: "r", Flow: "n/a", ID: "go-l"})
+	b, err := HTML(sum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []string{"template", "nondeterministic", "todo", "na-judged", "na-structural", "na-lexical"} {
+		if !strings.Contains(string(b), `<a class="cell `+c+`"`) {
+			t.Errorf("no cell of state %s", c)
+		}
+		if !strings.Contains(string(siteCSS), ".cell."+c) {
+			t.Errorf("no style for %s", c)
+		}
+	}
+}
+
+func TestFlowLine(t *testing.T) {
+	l := LangView{Flow: FlowCounts{With: 3, Without: 7, Reasons: map[string]int{"n/a": 4, "todo": 1, "no-value": 2}}}
+	if got, want := l.FlowLine(), "4 n/a rows, 2 no value moves, 1 not written yet"; got != want {
+		t.Errorf("FlowLine = %q, want %q", got, want)
 	}
 }
