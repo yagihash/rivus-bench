@@ -59,7 +59,8 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "std" && rustSpawnRe.MatchString(text) && !rustScopedRe.MatchString(pre)
 	},
 	"thread-scope": func(pre, text string, e Edge) bool {
-		return e.Via == "std" && rustSpawnRe.MatchString(text) && rustScopedRe.MatchString(pre)
+		// a scoped child (`s.spawn(f)`), or the closure that `scope(|s| ..)` itself runs
+		return e.Via == "std" && (rustSpawnRe.MatchString(text) && rustScopedRe.MatchString(pre) || rustScopeRe.MatchString(text) && !rustScopedRe.MatchString(pre))
 	},
 	"for-into-iter": func(pre, _ string, e Edge) bool {
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
@@ -183,6 +184,7 @@ var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": tr
 var (
 	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
 	rustScopedRe = regexp.MustCompile(`\w\.$`)
+	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
 )
 
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.

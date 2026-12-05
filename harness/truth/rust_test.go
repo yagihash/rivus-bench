@@ -171,7 +171,7 @@ func TestResolveRustMacroCalls(t *testing.T) {
 }
 
 func TestResolveRustThreads(t *testing.T) {
-	const src = "fn f() {\n    let h = spawn(child);\n    let g = s.spawn(child);\n}\n"
+	const src = "fn f() {\n    let h = spawn(child);\n    let g = s.spawn(child);\n    scope(|s| {\n    });\n}\n"
 	kinds := []string{"thread-spawn", "thread-scope"}
 	res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child", Via: "std"}, {Line: 3, Col: 15, Callee: "fixture.rs:9:4 child", Via: "std"}})
 	if err != nil {
@@ -181,6 +181,9 @@ func TestResolveRustThreads(t *testing.T) {
 		if r := res[i]; r.Kind != want[0] || r.ViaEntry != want[1] || r.Stmt != i+2 || r.StmtCol != r.Col {
 			t.Errorf("%+v", r)
 		}
+	}
+	if res, err := ResolveRust([]byte(src), []string{"thread-scope"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:4:11 closure", Via: "std"}}); err != nil || res[0].ViaEntry != "std::thread::scope" {
+		t.Errorf("scope closure: %v %+v", err, res)
 	}
 	// a child called with no std frame, or a call that is not a spawn, is claimed by no thread kind
 	for _, e := range []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child"}, {Line: 2, Col: 17, Callee: "fixture.rs:9:4 child", Via: "std"}} {
