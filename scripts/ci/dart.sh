@@ -33,9 +33,9 @@ git add -N fixtures/dart
 git diff --exit-code fixtures/dart
 
 # The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
-# run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it.
+# run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.
 group "Analyze one Dart fixture"
-(cd fixtures/dart && dart pub get && dart analyze adjacentstrings)
+(cd fixtures/dart && dart pub get && dart analyze --no-fatal-warnings adjacentstrings)
 git diff --exit-code fixtures/dart
 
 # One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
