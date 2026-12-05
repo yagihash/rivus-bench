@@ -1,0 +1,56 @@
+use crate::rt::{d, p, t};
+{{- if or (eq .Variant "index") (eq .Variant "index-mut")}}
+use std::ops::{Index, IndexMut};
+
+// A type of the fixture with its own Index: `b[i]` calls index, or index_mut when it is assigned to (an implicit call).
+struct B {
+    v: [i32; 3],
+}
+
+impl Index<usize> for B {
+    type Output = i32;
+    fn index(&self, i: usize) -> &i32 {
+        {{probe "index"}}
+        t(6);
+        &self.v[i]
+    }
+}
+{{if eq .Variant "index-mut"}}
+impl IndexMut<usize> for B {
+    fn index_mut(&mut self, i: usize) -> &mut i32 {
+        {{probe "index_mut"}}
+        t(7);
+        &mut self.v[i]
+    }
+}
+{{end}}
+{{- end}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "array"}}
+    // Indexing an array is built in: nothing of the fixture is called.
+    let a = [10, 20, 30];
+    let mut i = 0;
+    if d() {
+        i = 1;
+    }
+    t(100 + a[i]);
+{{- else if eq .Variant "array-oob"}}
+    // An index that is out of bounds panics, which ends the run: the index comes from a decision, so the compiler does not see it.
+    let a = [10, 20, 30];
+    let mut i = 1;
+    if d() {
+        i = 5;
+    }
+    t(100 + a[i]);
+{{- else if eq .Variant "index"}}
+    let b = B { v: [10, 20, 30] };
+    t(100 + b[1]);
+{{- else}}
+    let mut b = B { v: [10, 20, 30] };
+    b[1] = 25;
+    t(100 + b.v[1]);
+{{- end}}
+    t(9);
+}

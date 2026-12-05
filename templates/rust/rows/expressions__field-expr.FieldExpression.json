@@ -1,3 +1,4 @@
 [
+  {"kind": "expressions/field-expr.FieldExpression", "variant": "deref", "split": "hand", "source": "grammar", "state": "template", "reason": "e.f where e derefs to the struct through a Deref of the fixture: an implicit call", "template": "fieldexpression.tmpl", "implicit_calls": ["auto-deref"], "fresh_process": false, "flow_reason": "todo"},
   {"kind": "expressions/field-expr.FieldExpression", "variant": "field", "split": "hand", "source": "grammar", "state": "template", "reason": "e.f on a struct of the fixture: no call", "template": "fieldexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

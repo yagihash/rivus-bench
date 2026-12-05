@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:21:4 double","fixture":"expressions-call-expr-callexpression--fn-pointer","implicit":false,"site":"fixture.rs:32:13"}
+{"callee":"fixture.rs:9:4 one","fixture":"expressions-call-expr-callexpression--fn-pointer","implicit":false,"site":"fixture.rs:33:9"}
