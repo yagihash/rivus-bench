@@ -1,0 +1,2 @@
+{"fixture":"items-unions-union--fields","func":"fixture.rs:10:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,127,9]},{"d":[[true]],"end":"return","marks":[1,128,9]}],"scope":"run"}
+{"fixture":"items-unions-union--fields","func":"fixture.rs:10:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,127,9]},{"d":[[true]],"end":"return","marks":[1,128,9]}],"scope":"func"}
