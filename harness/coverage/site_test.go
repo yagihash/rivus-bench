@@ -239,7 +239,7 @@ func TestPageStatic(t *testing.T) {
 		t.Error("a reason with <, \" and | is not escaped")
 	}
 	// Go has two categories; Go and Dart have rows, Rust has none: one tab stop per grid with cells.
-	if g := strings.Count(got, `tabindex="0"`); g != 2 {
+	if g := len(regexp.MustCompile(`<a class="cell [^>]*tabindex="0"`).FindAllString(got, -1)); g != 2 {
 		t.Errorf("want one tabindex=0 per grid with cells (2), got %d", g)
 	}
 	for _, w := range []string{`id="filters" class="filters" hidden`, `prefers-reduced-motion`} {
