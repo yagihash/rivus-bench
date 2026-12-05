@@ -1,0 +1,3 @@
+{"fixture":"expressions-operator-expr-dereferenceexpression--deref","func":"fixture.rs:18:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,6,106,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-dereferenceexpression--deref","func":"fixture.rs:11:8 deref","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-dereferenceexpression--deref","func":"fixture.rs:18:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,106,9]}],"scope":"func"}

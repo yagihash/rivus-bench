@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:11:8 deref","fixture":"expressions-operator-expr-dereferenceexpression--deref","implicit":true,"kind":"op-deref","site":"fixture.rs:22:13","stmt":"fixture.rs:22:13"}

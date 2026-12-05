@@ -1,0 +1,51 @@
+use crate::rt::{d, p, t};
+
+{{- $tr := ""}}{{$m := ""}}
+{{- if eq .Variant "plus-eq"}}{{$tr = "AddAssign"}}{{$m = "add_assign"}}
+{{- else if eq .Variant "minus-eq"}}{{$tr = "SubAssign"}}{{$m = "sub_assign"}}
+{{- else if eq .Variant "star-eq"}}{{$tr = "MulAssign"}}{{$m = "mul_assign"}}
+{{- else if eq .Variant "slash-eq"}}{{$tr = "DivAssign"}}{{$m = "div_assign"}}
+{{- else if eq .Variant "percent-eq"}}{{$tr = "RemAssign"}}{{$m = "rem_assign"}}
+{{- else if eq .Variant "amp-eq"}}{{$tr = "BitAndAssign"}}{{$m = "bitand_assign"}}
+{{- else if eq .Variant "bar-eq"}}{{$tr = "BitOrAssign"}}{{$m = "bitor_assign"}}
+{{- else if eq .Variant "caret-eq"}}{{$tr = "BitXorAssign"}}{{$m = "bitxor_assign"}}
+{{- else if eq .Variant "lt-lt-eq"}}{{$tr = "ShlAssign"}}{{$m = "shl_assign"}}
+{{- else if eq .Variant "gt-gt-eq"}}{{$tr = "ShrAssign"}}{{$m = "shr_assign"}}
+{{- end}}
+// The operator is {{.Op}} (the lexeme of the row's variant). On a type of the fixture it calls the method of
+// std::ops::{{$tr}} that the fixture implements: an implicit call.
+struct P {
+    v: u8,
+}
+
+impl std::ops::{{$tr}} for P {
+    fn {{$m}}(&mut self, o: P) {
+        {{probe $m}}
+        t(6);
+        self.v {{.Op}} o.v;
+    }
+}
+
+// On u8 the operator is built in: no function of the fixture is called by it, apart from the call that is the right
+// operand. The left operand is 255 or 6: `+=` and `*=` overflow on 255, which panics in a debug build.
+fn right() -> u8 {
+    {{probe "right"}}
+    t(5);
+    2
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut l = P { v: 6 };
+    let r = P { v: 2 };
+    l {{.Op}} r;
+    let mut a: u8 = 6;
+    if d() {
+        a = 255;
+    }
+    a {{.Op}}
+        right();
+    t(100 + a as i32);
+    t(9);
+}

@@ -286,13 +286,16 @@ const rustOpSrc = `fn f() {
     let _q = l + r;
     let _c = l <= r;
     let _x = a && b;
+    l += r;
+    let _n = -l;
+    *w = 7;
 }
 `
 
 // TestResolveRustOperators: op-binary and op-comparison claim a call of the method that the operator at the start of the
 // site names, give the operator as stmt and the syntax as via_syntax (with or without a std frame), and nothing else.
 func TestResolveRustOperators(t *testing.T) {
-	kinds := []string{"op-binary", "op-comparison"}
+	kinds := []string{"op-binary", "op-comparison", "op-compound", "op-unary", "op-deref"}
 	for _, c := range []struct {
 		e                 Edge
 		kind, syntax      string
@@ -300,6 +303,9 @@ func TestResolveRustOperators(t *testing.T) {
 	}{
 		{Edge{Line: 2, Col: 14, Callee: "fixture.rs:9:8 add"}, "op-binary", "binary-operator", 2, 16},
 		{Edge{Line: 3, Col: 14, Callee: "fixture.rs:9:8 partial_cmp", Via: "std"}, "op-comparison", "comparison-operator", 3, 16},
+		{Edge{Line: 5, Col: 5, Callee: "fixture.rs:9:8 add_assign"}, "op-compound", "compound-assignment", 5, 7},
+		{Edge{Line: 6, Col: 14, Callee: "fixture.rs:9:8 neg"}, "op-unary", "unary-operator", 6, 14},
+		{Edge{Line: 7, Col: 5, Callee: "fixture.rs:9:8 deref_mut"}, "op-deref", "deref-operator", 7, 5},
 	} {
 		res, err := ResolveRust([]byte(rustOpSrc), []string{c.kind}, []Edge{c.e})
 		if err != nil {
@@ -313,6 +319,7 @@ func TestResolveRustOperators(t *testing.T) {
 		{Line: 2, Col: 14, Callee: "fixture.rs:9:8 sub"},            // not the method of +
 		{Line: 3, Col: 14, Callee: "fixture.rs:9:8 eq", Via: "std"}, // not the method of <=
 		{Line: 4, Col: 14, Callee: "fixture.rs:9:8 bitand"},         // `&&` is no operator of a fixture impl
+		{Line: 5, Col: 5, Callee: "fixture.rs:9:8 add"},             // `+=` calls add_assign, not add
 	} {
 		if _, err := ResolveRust([]byte(rustOpSrc), kinds, []Edge{e}); err == nil {
 			t.Errorf("claimed %+v", e)

@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/operator-expr.AssignmentExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/operator-expr.AssignmentExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "assignmentexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

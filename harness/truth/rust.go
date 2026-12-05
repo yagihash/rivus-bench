@@ -62,7 +62,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 // of std between them (`a < b` calls std's provided `PartialOrd::lt`, which calls the `partial_cmp` of the fixture: the call
 // is `via: "std"`). The site the backtrace gives is the start of the expression, the left operand; the cause is the operator, so
 // stmt is its column. Only the shape of the source is read: re matches the text from the site and its group 1 is the operator;
-// callee is the name of the method that the operator calls in a fixture impl (what the row's impl writes, not the std method that
+// callee is the name of the method (or, with `|`, one of the methods) that the operator calls in a fixture impl (what the row's impl writes, not the std method that
 // the operator is defined by: `<` is read as `partial_cmp`, the only method of PartialOrd that the fixtures write).
 // via_syntax is the name of the syntax: the source calls no API for the call.
 type rustOpKind struct {
@@ -77,6 +77,11 @@ const rustOperand = `^\w+(?:\.\w+)*\s*`
 var rustOpKinds = map[string]rustOpKind{
 	"op-binary": {"binary-operator", regexp.MustCompile(rustOperand + `(<<|>>|[-+*/%&|^])\s*[\w(]`),
 		map[string]string{"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "rem", "&": "bitand", "|": "bitor", "^": "bitxor", "<<": "shl", ">>": "shr"}},
+	"op-compound": {"compound-assignment", regexp.MustCompile(rustOperand + `(<<=|>>=|[-+*/%&|^]=)\s*[\w(]`),
+		map[string]string{"+=": "add_assign", "-=": "sub_assign", "*=": "mul_assign", "/=": "div_assign", "%=": "rem_assign", "&=": "bitand_assign", "|=": "bitor_assign", "^=": "bitxor_assign", "<<=": "shl_assign", ">>=": "shr_assign"}},
+	"op-unary": {"unary-operator", regexp.MustCompile(`^([-!])\w`), map[string]string{"-": "neg", "!": "not"}},
+	// `*w` calls deref, or deref_mut when it is assigned to (the source does not tell them apart, the callee does)
+	"op-deref": {"deref-operator", regexp.MustCompile(`^(\*)\w`), map[string]string{"*": "deref|deref_mut"}},
 	"op-comparison": {"comparison-operator", regexp.MustCompile(rustOperand + `(==|!=|<=|>=|<|>)\s*[\w(]`),
 		map[string]string{"==": "eq", "!=": "eq", "<": "partial_cmp", "<=": "partial_cmp", ">": "partial_cmp", ">=": "partial_cmp"}},
 }
@@ -85,7 +90,15 @@ func init() {
 	for k, o := range rustOpKinds {
 		rustConstructs[k] = func(_, text string, e Edge) bool {
 			m := o.re.FindStringSubmatch(text)
-			return m != nil && rustCalleeIs(e, o.callee[m[1]])
+			if m == nil {
+				return false
+			}
+			for _, name := range strings.Split(o.callee[m[1]], "|") {
+				if rustCalleeIs(e, name) {
+					return true
+				}
+			}
+			return false
 		}
 	}
 }
