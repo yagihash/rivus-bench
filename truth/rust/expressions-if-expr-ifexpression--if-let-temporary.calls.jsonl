@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-if-expr-ifexpression--if-let-temporary","implicit":true,"kind":"drop","site":"fixture.rs:29:5","stmt":"fixture.rs:29:5"}
+{"callee":"fixture.rs:17:8 get","fixture":"expressions-if-expr-ifexpression--if-let-temporary","implicit":false,"site":"fixture.rs:27:38"}

@@ -66,6 +66,10 @@ func TestCheckRust(t *testing.T) {
 	if errs := CheckRust([]byte("fn fixture() {\n    while let Some(x) = v.pop() {\n    }\n}\n")); len(errs) != 0 {
 		t.Errorf("while let: %v", errs)
 	}
+	// a let chain: the patterns of the `let`s that follow `&&` are no calls either
+	if errs := CheckRust([]byte("fn fixture() {\n    if let Some(a) = v.get(1)\n        && c\n        && let Some(b) = w.get(2)\n    {\n    }\n}\n")); len(errs) != 0 {
+		t.Errorf("let chain: %v", errs)
+	}
 	if errs := CheckRust([]byte("fn fixture<'a>(s: &'a str) {\n    let c = '(';\n    let s = \"f(g()) {\"; // h(i())\n}\n")); len(errs) != 0 {
 		t.Errorf("%v", errs)
 	}

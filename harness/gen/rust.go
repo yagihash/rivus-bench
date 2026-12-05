@@ -107,8 +107,8 @@ var (
 	closureExprRe  = regexp.MustCompile(`(?:[(,=]\s*|\bmove\s+)\|[^|]*\|\s*(?:->[^{]*)?[^\s{>-]`)
 	probeRustRe    = regexp.MustCompile(`^(\s*)@@PROBE ([^|]*)\|(.*)@@$`)
 	guardRe        = regexp.MustCompile(`\.guard\(\)`)
-	// patHeadRe is the pattern of an `if let` / `while let`: `Some(x)` there is no call.
-	patHeadRe = regexp.MustCompile(`\b(if|while) let .*? = `)
+	// patHeadRe is the pattern of an `if let` / `while let`, or of a `let` that a chain continues with (`&& let`): `Some(x)` there is no call.
+	patHeadRe = regexp.MustCompile(`(\b(?:if|while)|&&) let .*? = `)
 )
 
 // endsHeaderRust reports whether the line ends a statement or a block (or is empty), so that the next line starts a declaration.
