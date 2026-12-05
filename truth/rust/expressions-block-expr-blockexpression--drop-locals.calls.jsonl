@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-block-expr-blockexpression--drop-locals","implicit":true,"kind":"drop","site":"fixture.rs:25:5","stmt":"fixture.rs:25:5"}

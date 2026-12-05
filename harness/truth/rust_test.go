@@ -42,7 +42,7 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper", Via: "std"}}); err == nil {
 		t.Error("a std call was classified without a kind")
 	}
-	if _, err := ResolveRust([]byte(rustSrc), []string{"drop"}, nil); err == nil || !strings.Contains(err.Error(), "unknown kind") {
+	if _, err := ResolveRust([]byte(rustSrc), []string{"nonesuch"}, nil); err == nil || !strings.Contains(err.Error(), "unknown kind") {
 		t.Errorf("an unknown kind: %v", err)
 	}
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 99, Col: 1, Callee: "x"}}); err == nil {
@@ -324,5 +324,53 @@ func TestResolveRustOperators(t *testing.T) {
 		if _, err := ResolveRust([]byte(rustOpSrc), kinds, []Edge{e}); err == nil {
 			t.Errorf("claimed %+v", e)
 		}
+	}
+}
+
+const rustDropSrc = `fn run() {
+    let a = D { id: 1 };
+    drop(a);
+    (D { id: 2 }).get();
+    std::mem::drop(b);
+    helper(c);
+}
+`
+
+// TestResolveRustDrop: `drop` claims the Drop::drop that drop glue calls at the end of a scope (`}`) or of a statement
+// (`;`), with no via, and the one that std's `drop` calls, with its via_entry. The cause is the site. Nothing else is claimed.
+func TestResolveRustDrop(t *testing.T) {
+	kinds := []string{"drop"}
+	const callee = "fixture.rs:9:8 drop"
+	for _, c := range []struct {
+		e        Edge
+		viaEntry string
+	}{
+		{Edge{Line: 7, Col: 1, Callee: callee}, ""},
+		{Edge{Line: 4, Col: 24, Callee: callee}, ""},
+		{Edge{Line: 3, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
+		{Edge{Line: 5, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
+	} {
+		res, err := ResolveRust([]byte(rustDropSrc), kinds, []Edge{c.e})
+		if err != nil {
+			t.Fatalf("%+v: %v", c.e, err)
+		}
+		if r := res[0]; r.Kind != "drop" || !r.Implicit || r.Stmt != c.e.Line || r.StmtCol != c.e.Col || r.ViaEntry != c.viaEntry {
+			t.Errorf("%+v: %+v", c.e, r)
+		}
+	}
+	for _, e := range []Edge{
+		{Line: 7, Col: 1, Callee: "fixture.rs:9:8 other"}, // not a drop
+		{Line: 6, Col: 5, Callee: callee},                 // not the end of a scope or statement
+		{Line: 6, Col: 5, Callee: callee, Via: "std"},     // std's, but not `drop(x)`
+		{Line: 7, Col: 1, Callee: callee, Via: "std"},     // a drop that std makes at a scope end (a Vec of values): not read
+		{Line: 3, Col: 5, Callee: callee},                 // `drop(a)` with no std frame
+	} {
+		if _, err := ResolveRust([]byte(rustDropSrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+	// a listed kind that nothing uses fails
+	if _, err := ResolveRust([]byte(rustDropSrc), kinds, nil); err == nil || !strings.Contains(err.Error(), "not observed") {
+		t.Errorf("unused kind: %v", err)
 	}
 }

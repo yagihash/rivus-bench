@@ -1,3 +1,3 @@
 [
-  {"kind": "items/implementations.TraitImpl", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/implementations.TraitImpl", "variant": "drop", "split": "hand", "source": "grammar", "state": "template", "reason": "an impl of Drop for a type of the fixture: its drop is called by the compiler when the value goes out of scope", "template": "traitimpl.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
 ]

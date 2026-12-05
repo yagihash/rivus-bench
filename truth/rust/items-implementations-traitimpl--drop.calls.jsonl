@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"items-implementations-traitimpl--drop","implicit":true,"kind":"drop","site":"fixture.rs:23:5","stmt":"fixture.rs:23:5"}
+{"callee":"fixture.rs:10:8 drop","fixture":"items-implementations-traitimpl--drop","implicit":true,"kind":"drop","site":"fixture.rs:25:1","stmt":"fixture.rs:25:1"}
