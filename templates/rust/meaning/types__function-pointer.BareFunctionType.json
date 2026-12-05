@@ -1,0 +1,18 @@
+[
+  {
+    "row": "types/function-pointer.BareFunctionType#basic", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["fn fl_inc(x: i64) -> i64 { x + 1 }", "fn fl_dec(x: i64) -> i64 { x - 1 }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let f: fn(i64) -> i64 = if crate::rt::d() {", "    fl_inc", "} else {", "    fl_dec", "};", "let r = f(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "types/function-pointer.BareFunctionType#qualified", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["extern \"C\" fn fl_ext(x: i64) -> i64 { x }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let f: unsafe extern \"C\" fn(i64) -> i64 = fl_ext;", "let r = unsafe { f(a) };", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]
