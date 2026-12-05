@@ -148,11 +148,11 @@ var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 // `derive` is a call made by an impl that `#[derive(Trait)]` generated. The impl is a function of the fixture without a probe, so it makes no edge
 // itself: what is seen is the call it makes into a field type's impl (the `Part` of the template, which writes the trait by hand), and the
 // position that the backtrace gives for it is the field it is made for (checked on the toolchain: `a: Part,`, its start, not the derive).
-// The cause is the derive, so stmt is the trait's name in the `#[derive(...)]` above the struct that has the field; the trait is the one whose
+// The cause is the derive, so stmt is the trait's name in the `#[derive(...)]` (or the `derive(...)` of a `#[cfg_attr(pred, derive(...))]`) above the struct that has the field; the trait is the one whose
 // method the callee is (rustDeriveCallee). Both are read from the source lines (rustDeriveStmt), which is why the kind is claimed in ResolveRust.
 var (
 	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\w`)
-	rustDeriveAttrRe  = regexp.MustCompile(`^\s*#\[derive\(([\w:, ]*)\)\]`)
+	rustDeriveAttrRe  = regexp.MustCompile(`^\s*#\[(?:cfg_attr\([^\]]*?\bderive|derive)\(([\w:, ]*)\)`)
 	rustDeriveCallee  = map[string]string{"Clone": "clone", "PartialEq": "eq", "PartialOrd": "partial_cmp", "Ord": "cmp", "Hash": "hash", "Default": "default"}
 )
 
@@ -303,7 +303,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 // with its reason. Every other warning of rustc fails the build: a fixture that warns binds a name it never uses, or has a branch
 // that cannot run, and that is a mistake of the template.
 var rustAllowedLints = map[string][]struct{ Lint, Reason string }{
-	"patterns-groupedpattern": {{"unused_parens", "the row is about the parentheses of a grouped pattern, and `Some((n))` is the one that groups a plain binding"}},
+	"conditional-compilation-cfgselect--item":       {{"unreachable_cfg_select_predicates", "the row is the arm order of cfg_select!: the arms after the first true one are never reached, and that is what it shows"}},
+	"conditional-compilation-cfgselect--expression": {{"unreachable_cfg_select_predicates", "the row is the arm order of cfg_select!: the arms after the first true one are never reached, and that is what it shows"}},
+	"patterns-groupedpattern":                       {{"unused_parens", "the row is about the parentheses of a grouped pattern, and `Some((n))` is the one that groups a plain binding"}},
 }
 
 // rustFlags is the RUSTFLAGS of the build of a fixture: warnings are errors, except the lints listed for it.

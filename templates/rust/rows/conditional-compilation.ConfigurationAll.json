@@ -1,3 +1,3 @@
 [
-  {"kind": "conditional-compilation.ConfigurationAll", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "conditional-compilation.ConfigurationAll", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of conditional-compilation.CfgAttribute#item: covered by the row of conditional-compilation.CfgAttribute#item", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

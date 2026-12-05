@@ -1,0 +1,131 @@
+use crate::rt::{d, p, t};
+
+// The truth is taken on macOS and checked on linux, so the predicates here are the ones that do not depend on the target: `debug_assertions`
+// (fixtures are built in debug), `true`, `false`, and `all`, `any` and `not` of them. `target_os` and the like would change the truth.
+{{if eq .Variant "item" -}}
+// An item with a `cfg` that is false is removed before anything else sees it: two functions with the same name are one function, and a call
+// goes to the one that is left. Each predicate form is a pair of functions.
+#[cfg(debug_assertions)]
+fn option() -> i32 {
+    {{probe "option"}}
+    t(2);
+    1
+}
+
+#[cfg(not(debug_assertions))]
+fn option() -> i32 {
+    {{probe "option"}}
+    t(3);
+    0
+}
+
+#[cfg(all(debug_assertions, any(false, not(false))))]
+fn nested() -> i32 {
+    {{probe "nested"}}
+    t(4);
+    1
+}
+
+#[cfg(any(false, all(true, not(true))))]
+fn nested() -> i32 {
+    {{probe "nested"}}
+    t(5);
+    0
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = option();
+    let b = nested();
+    if d() {
+        t(6 + a + b);
+    }
+    t(9);
+}
+{{- else if eq .Variant "statement" -}}
+// A statement, a `let`, a block and an expression in a call can carry a `cfg`: the one that is false is not there, so its calls do not run
+// and the code after it does not see what it declared.
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(debug_assertions)]
+    step(2);
+    #[cfg(not(debug_assertions))]
+    step(3);
+    #[cfg(any())]
+    let v = step(4);
+    #[cfg(all())]
+    let v = step(5);
+    #[cfg(false)]
+    {
+        step(6);
+    }
+    if d() {
+        step(v + 3);
+    }
+    t(9);
+}
+{{- else if eq .Variant "match-arm" -}}
+// An arm of a `match` with a false `cfg` is not an arm: its pattern does not match and its body is not there.
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let n = if d() { 1 } else { 2 };
+    match n {
+        #[cfg(not(debug_assertions))]
+        1 => {
+            step(3);
+        }
+        #[cfg(debug_assertions)]
+        1 => {
+            step(4);
+        }
+        #[cfg(any())]
+        _ => {
+            step(5);
+        }
+        _ => {
+            step(6);
+        }
+    }
+    t(9);
+}
+{{- else -}}
+// `cfg!` is the same predicate as a bool in an expression: both branches are compiled and type-checked, and the value decides which runs
+// (the code of the false one stays in the program, unlike `#[cfg]`, which removes it).
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    if cfg!(debug_assertions) {
+        step(2);
+    } else {
+        step(3);
+    }
+    if cfg!(all(debug_assertions, not(true))) {
+        step(4);
+    }
+    if d() && cfg!(any(false, debug_assertions)) {
+        step(5);
+    }
+    t(9);
+}
+{{- end}}

@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:22:4 nested","fixture":"conditional-compilation-cfgattribute--item","implicit":false,"site":"fixture.rs:39:13"}
+{"callee":"fixture.rs:8:4 option","fixture":"conditional-compilation-cfgattribute--item","implicit":false,"site":"fixture.rs:38:13"}
