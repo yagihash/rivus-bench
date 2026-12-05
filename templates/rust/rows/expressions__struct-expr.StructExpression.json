@@ -1,3 +1,5 @@
 [
-  {"kind": "expressions/struct-expr.StructExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/struct-expr.StructExpression", "variant": "base", "split": "hand", "source": "grammar", "state": "template", "reason": "S { f: e, ..base }: the other fields from a base value", "template": "structexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/struct-expr.StructExpression", "variant": "fields", "split": "hand", "source": "grammar", "state": "template", "reason": "S { f: e }: fields in written order", "template": "structexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/struct-expr.StructExpression", "variant": "shorthand", "split": "hand", "source": "grammar", "state": "template", "reason": "S { f }: field init shorthand", "template": "structexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

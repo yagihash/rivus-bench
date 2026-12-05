@@ -1,0 +1,49 @@
+use crate::rt::{p, t};
+
+struct P {
+    x: i32,
+    y: i32,
+}
+
+fn one() -> i32 {
+    {{probe "one"}}
+    t(5);
+    1
+}
+
+fn two() -> i32 {
+    {{probe "two"}}
+    t(6);
+    2
+}
+
+fn base() -> P {
+    {{probe "base"}}
+    t(7);
+    P { x: 30, y: 40 }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "fields"}}
+    // The fields are evaluated in the order they are written, not in the order of the declaration.
+    let s = P {
+        y: two(),
+        x: one(),
+    };
+{{- else if eq .Variant "shorthand"}}
+    // `P { x, y }` is `P { x: x, y: y }`.
+    let x = one();
+    let y = two();
+    let s = P { x, y };
+{{- else}}
+    // `..base` takes the other fields from another value, evaluated after the fields that are written.
+    let s = P {
+        x: one(),
+        ..base()
+    };
+{{- end}}
+    t(100 + s.x * 10 + s.y / 10);
+    t(9);
+}

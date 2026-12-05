@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.ObsoleteRangePattern", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "patterns.ObsoleteRangePattern", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a...b is a hard error in edition 2024 (E0783: `...` range patterns are deprecated), checked on the pinned toolchain", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
