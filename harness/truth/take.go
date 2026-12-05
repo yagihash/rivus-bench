@@ -34,19 +34,21 @@ type driverOut struct {
 		} `json:"acts"`
 		Answered []bool `json:"answered"`
 		Calls    []struct {
-			Callee string `json:"callee"`
-			File   string `json:"file"`
-			Line   int    `json:"line"`
-			Col    int    `json:"col"`
-			Via    string `json:"via"`
-			Stmt   int    `json:"stmt"`
-			Ctor   string `json:"ctor"`
-			Init   bool   `json:"init"`
+			Callee   string `json:"callee"`
+			File     string `json:"file"`
+			Line     int    `json:"line"`
+			Col      int    `json:"col"`
+			Via      string `json:"via"`
+			ViaEntry string `json:"via_entry"`
+			Stmt     int    `json:"stmt"`
+			Ctor     string `json:"ctor"`
+			Init     bool   `json:"init"`
 		} `json:"calls"`
-		Chose []int  `json:"chose"`
-		End   string `json:"end"`
-		Lines []int  `json:"lines"`
-		Marks []int  `json:"marks"`
+		Chose            []int  `json:"chose"`
+		End              string `json:"end"`
+		Lines            []int  `json:"lines"`
+		Marks            []int  `json:"marks"`
+		Nondeterministic bool   `json:"nondeterministic"`
 	} `json:"runs"`
 }
 
@@ -74,12 +76,12 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 	}
 	var runs []rt.Run
 	for _, r := range o.Runs {
-		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered, Chose: r.Chose}
+		run := rt.Run{Marks: r.Marks, Lines: r.Lines, End: r.End, Answered: r.Answered, Chose: r.Chose, Nondeterministic: r.Nondeterministic}
 		for _, a := range r.Acts {
 			run.Acts = append(run.Acts, rt.Act{Callee: a.Callee, Entry: a.Entry, End: a.End, Nested: a.Nested})
 		}
 		for _, c := range r.Calls {
-			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init})
+			run.Calls = append(run.Calls, rt.Call{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, ViaEntry: c.ViaEntry, Stmt: c.Stmt, Ctor: c.Ctor, Init: c.Init})
 		}
 		runs = append(runs, run)
 	}
@@ -198,10 +200,16 @@ func Fixture(l Lang, id, src string, row table.Row, runs [][]rt.Run) (cfg, calls
 			in[i][e] = true
 		}
 	}
+	if err := checkThreads(l, id, row, runs); err != nil {
+		return nil, nil, err
+	}
 	// resolve the union once, so that a kind seen in one mode only still counts
 	res, err := l.Resolve([]byte(src), row.ImplicitCalls, union)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", id, err)
+	}
+	if err := checkViaEntry(id, union, res, runs); err != nil {
+		return nil, nil, err
 	}
 	calls, err = callLines(id, l.File, res, func(i int) map[string]any {
 		var ms []string
@@ -580,6 +588,45 @@ func Same(a, b map[string][]byte) error {
 	for _, n := range names {
 		if !bytes.Equal(a[n], b[n]) {
 			return fmt.Errorf("determinism: %s differs between two takes", n)
+		}
+	}
+	return nil
+}
+
+// checkThreads compares what a Rust run saw of its threads with the row (§2.7): the runtime sets `nondeterministic` when two
+// spawned threads were alive at once, and the take decides from the row's state, so the two must agree.
+func checkThreads(l Lang, id string, row table.Row, runs [][]rt.Run) error {
+	seen := false
+	for _, rs := range runs {
+		for _, r := range rs {
+			seen = seen || r.Nondeterministic
+		}
+	}
+	want := row.State == "nondeterministic"
+	if seen && !want {
+		return fmt.Errorf("%s: two spawned threads were alive at once, and the row's state is %q, not nondeterministic", id, row.State)
+	}
+	if l.Name == "rust" && want && !seen {
+		return fmt.Errorf("%s: the row is nondeterministic, and no run had two spawned threads alive at once", id)
+	}
+	return nil
+}
+
+// checkViaEntry compares the via_entry the Rust runtime wrote for a thread wrapper's call with the one read from the source:
+// the truth takes the source's, and a difference means the wrapper and the row's kind disagree.
+func checkViaEntry(id string, union []Edge, res []Resolved, runs [][]rt.Run) error {
+	for i, e := range union {
+		if i >= len(res) {
+			break
+		}
+		for _, rs := range runs {
+			for _, r := range rs {
+				for _, c := range r.Calls {
+					if c.ViaEntry != "" && c.Line == e.Line && c.Col == e.Col && c.Callee == e.Callee && c.ViaEntry != res[i].ViaEntry {
+						return fmt.Errorf("%s: %s: the runtime says via_entry %q and the source says %q", id, e.Callee, c.ViaEntry, res[i].ViaEntry)
+					}
+				}
+			}
 		}
 	}
 	return nil

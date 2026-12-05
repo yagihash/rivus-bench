@@ -254,7 +254,6 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     let res = panic::catch_unwind(AssertUnwindSafe(f));
     let s = STATE.with(|s| std::mem::take(&mut *s.borrow_mut())); // also ends the run
     let msg = PANIC.with(|p| p.borrow_mut().take());
-    let res_ok = res.is_ok();
     let (end, panic) = match res {
         Ok(()) => (END_RETURN, None),
         Err(e) if e.is::<TooManyD>() => (END_RETURN, None), // reported below
@@ -269,7 +268,8 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     if let Some(a) = s.acts.iter().find(|a| a.end.is_empty()) {
         return Err(format!("rt: the activation of {} did not end before the run did", a.callee));
     }
-    if res_ok && s.live > 0 {
+    // also when the run ended in a panic: the marks of a child that was never joined are not in the log (§2.7)
+    if s.live > 0 {
         return Err(format!("rt: {} spawned thread(s) were not joined before the run ended", s.live));
     }
     check_late()?;
@@ -682,13 +682,19 @@ where
 {
     let loc = panic::Location::caller();
     let slots: std::sync::Arc<Mutex<Vec<Slot>>> = Default::default();
-    let out = std::thread::scope(|inner| {
-        let site = Spawn { line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
-        let outer = with_state("scope", |s| s.scope_site.replace(site));
-        let out = f(Scope { inner, slots: slots.clone() });
-        with_state("scope", |s| s.scope_site = outer);
-        out
-    });
+    // A panic of the body: std joins the children and rethrows it. The children's logs are merged before it goes on.
+    let out = panic::catch_unwind(AssertUnwindSafe(|| {
+        std::thread::scope(|inner| {
+            let site = Spawn { line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
+            let outer = with_state("scope", |s| s.scope_site.replace(site));
+            let body = panic::catch_unwind(AssertUnwindSafe(|| f(Scope { inner, slots: slots.clone() })));
+            with_state("scope", |s| s.scope_site = outer);
+            match body {
+                Ok(v) => v,
+                Err(e) => panic::resume_unwind(e),
+            }
+        })
+    }));
     let mut panicked = false;
     for slot in lock(&slots).drain(..) {
         if let Some((log, p)) = lock(&slot).take() {
@@ -696,6 +702,10 @@ where
             panicked |= p;
         }
     }
+    let out = match out {
+        Ok(v) => v,
+        Err(e) => panic::resume_unwind(e),
+    };
     if panicked {
         panic!("a scoped thread panicked");
     }
