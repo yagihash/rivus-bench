@@ -276,6 +276,18 @@ func TestValidatePartCovers(t *testing.T) {
 	if errs := ValidatePartCovers([]Row{part("c.Mid", "c.Top"), part("c.Leaf", "c.Top#v"), part("c.Leaf", "c.Mid")}, rhs); len(errs) != 0 {
 		t.Errorf("direct and indirect use: %v", errs)
 	}
+	// Two chapters define Leaf; Top links only to c's, so a part row of d.Leaf is not covered by it (and c.Leaf is).
+	two := map[string]string{
+		"c.Top":  `<a href="c.html#grammar-Leaf">Leaf</a>`,
+		"c.Leaf": `x`,
+		"d.Leaf": `x`,
+	}
+	if errs := ValidatePartCovers([]Row{part("c.Leaf", "c.Top")}, two); len(errs) != 0 {
+		t.Errorf("the linked chapter: %v", errs)
+	}
+	if errs := ValidatePartCovers([]Row{part("d.Leaf", "c.Top")}, two); len(errs) != 1 {
+		t.Errorf("a same-named production of another chapter: got %v, want one problem", errs)
+	}
 	for name, bad := range map[string]Row{
 		"not used":     part("c.Lone", "c.Top"),
 		"not a kind":   part("c.Mid", "c.Nothing"),

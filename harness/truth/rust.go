@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
@@ -397,7 +398,7 @@ func rustClosureCall(before []string, text string, e Edge) bool {
 		return false
 	}
 	b := rustClosureBindRe.FindStringSubmatchIndex(before[l-1])
-	return b != nil && before[l-1][b[2]:b[3]] == m[1] && b[4]+1 == c
+	return b != nil && before[l-1][b[2]:b[3]] == m[1] && utf8.RuneCountInString(before[l-1][:b[4]])+1 == c
 }
 
 var rustAsmRe = regexp.MustCompile(`^asm!\(`)

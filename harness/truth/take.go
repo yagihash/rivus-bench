@@ -642,16 +642,24 @@ func checkThreads(l Lang, id string, row table.Row, runs [][]rt.Run) error {
 // checkViaEntry compares the via_entry the Rust runtime wrote for a thread wrapper's call with the one read from the source:
 // the truth takes the source's, and a difference means the wrapper and the row's kind disagree.
 func checkViaEntry(id string, union []Edge, res []Resolved, runs [][]rt.Run) error {
-	for i, e := range union {
-		if i >= len(res) {
-			break
-		}
-		for _, rs := range runs {
-			for _, r := range rs {
-				for _, c := range r.Calls {
-					if c.ViaEntry != "" && c.Line == e.Line && c.Col == e.Col && c.Callee == e.Callee && c.ViaEntry != res[i].ViaEntry {
+	for _, rs := range runs {
+		for _, r := range rs {
+			for _, c := range r.Calls {
+				if c.ViaEntry == "" {
+					continue
+				}
+				matched := false
+				for i, e := range union {
+					if i >= len(res) || c.Line != e.Line || c.Col != e.Col || c.Callee != e.Callee {
+						continue
+					}
+					matched = true
+					if c.ViaEntry != res[i].ViaEntry {
 						return fmt.Errorf("%s: %s: the runtime says via_entry %q and the source says %q", id, e.Callee, c.ViaEntry, res[i].ViaEntry)
 					}
+				}
+				if !matched {
+					return fmt.Errorf("%s: %s (site fixture.rs:%d:%d): the runtime says via_entry %q, and no edge of the union matches the call", id, c.Callee, c.Line, c.Col, c.ViaEntry)
 				}
 			}
 		}
