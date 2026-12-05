@@ -103,8 +103,10 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	},
 	// a call resolved by symbol: decided in ResolveRust, which reads the attributes of the callee's definition
 	"extern-symbol": func(_, _ string, _ Edge) bool { return false },
-	"async-poll":    func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
-	"await-poll":    func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
+	// a function that an `asm!` block calls with its `call` instruction (`sym f` operand, DESIGN.md §2.6): the backtrace position is the start of the macro
+	"asm-call":   func(_, text string, e Edge) bool { return e.Via == "" && rustAsmRe.MatchString(text) },
+	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
+	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
@@ -286,13 +288,14 @@ func rustMacro(text string) string {
 var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
 	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
 
-// The thread traps (§2.7) call the harness wrappers of `std::thread::spawn` and `std::thread::scope`. The wrapper records the
-// spawn site, since a child's backtrace ends in std's thread entry: the child's first call has `via: std` and the site is
-// the start of the method or function name, `spawn(child)` of `spawn(child)` or of `s.spawn(child)`, where `s` is the scope handle.
+// The thread traps (§2.7) call `std::thread::spawn` and `std::thread::scope`; the take's copy calls the harness wrappers
+// instead (harness/wrap). The wrapper records the spawn site, since a child's backtrace ends in std's thread entry: the child's
+// first call has `via: std` and the site is the start of the path or method name, `std::thread::spawn(child)` of
+// `std::thread::spawn(child)` or `spawn(child)` of `s.spawn(child)`, where `s` is the scope handle.
 var (
-	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
+	rustSpawnRe  = regexp.MustCompile(`^(?:std::thread::)?spawn\s*\(`)
 	rustScopedRe = regexp.MustCompile(`\w\.$`)
-	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
+	rustScopeRe  = regexp.MustCompile(`^(?:std::thread::)?scope\s*\(`)
 )
 
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
@@ -387,6 +390,22 @@ func rustClosureCall(before []string, text string, e Edge) bool {
 	return b != nil && before[l-1][b[2]:b[3]] == m[1] && b[4]+1 == c
 }
 
+var rustAsmRe = regexp.MustCompile(`^asm!\(`)
+
+// rustAsmSym reports whether the `asm!` that starts at lines[i] (one operand per line, closed by a line that is `)` and a `;`) has a `sym name` operand.
+func rustAsmSym(lines []string, i int, name string) bool {
+	re := regexp.MustCompile(`\bsym\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\b`)
+	for ; i < len(lines); i++ {
+		if re.MatchString(lines[i]) {
+			return true
+		}
+		if strings.HasPrefix(strings.TrimSpace(lines[i]), ");") {
+			return false
+		}
+	}
+	return false
+}
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -437,6 +456,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
 			}
 			if r.Kind == "extern-symbol" { // the cause is the call, which is the site
+				r.Stmt, r.StmtCol = e.Line, e.Col
+			}
+			if r.Kind == "asm-call" { // the cause is the asm block, which is the site; the call is in its template, and the `sym` operand names the callee
+				if !rustAsmSym(lines, e.Line-1, name) {
+					return nil, fmt.Errorf("%s: no `sym %s` operand in the asm! block at the site", at, name)
+				}
 				r.Stmt, r.StmtCol = e.Line, e.Col
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site

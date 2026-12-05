@@ -1,4 +1,4 @@
-use crate::rt::{d, p, spawn, t};
+use crate::rt::{d, p, t};
 
 use std::sync::mpsc;
 
@@ -27,13 +27,13 @@ pub fn fixture() {
     let tx = ch.0;
     let rx = ch.1;
     let tx2 = tx.clone();
-    let a = spawn(move || {
-        let _a = p("fixture.rs:30:19 closure");
+    let a = std::thread::spawn(move || {
+        let _a = p("fixture.rs:30:32 closure");
         first(tx);
     });
     let _w = rx.recv();
-    let b = spawn(move || {
-        let _a = p("fixture.rs:35:19 closure");
+    let b = std::thread::spawn(move || {
+        let _a = p("fixture.rs:35:32 closure");
         second(tx2);
     });
     let _w2 = rx.recv();

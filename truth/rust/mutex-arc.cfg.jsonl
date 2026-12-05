@@ -1,4 +1,4 @@
 {"fixture":"mutex-arc","func":"fixture.rs:20:8 fixture","order":"forced","runs":[{"d":[[false]],"end":"return","marks":[1,10,11,9]},{"d":[[true]],"end":"return","marks":[1,10,11,10,9]}],"scope":"run"}
 {"fixture":"mutex-arc","func":"fixture.rs:12:4 bump","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[10]}],"scope":"func"}
 {"fixture":"mutex-arc","func":"fixture.rs:20:8 fixture","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
-{"fixture":"mutex-arc","func":"fixture.rs:26:19 closure","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"mutex-arc","func":"fixture.rs:26:32 closure","order":"forced","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}

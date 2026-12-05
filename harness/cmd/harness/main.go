@@ -135,6 +135,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	errs = append(errs, table.ValidatePartReasons(rows)...)
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
+		errs = append(errs, table.ValidateArch(*root, "rust", rows)...)
 		out, err := exec.Command("rustc", "--print", "sysroot").Output()
 		if err != nil {
 			fmt.Fprintln(stderr, "rustc --print sysroot:", err)

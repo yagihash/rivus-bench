@@ -1,7 +1,7 @@
-use crate::rt::{d, p, scope, t};
+use crate::rt::{d, p, t};
 
-// `scope` is the harness wrapper of `std::thread::scope`: the children of the scope that are not joined by hand are joined at its
-// end, in the order they were spawned. One thread is alive at a time (a child is joined before the next spawn).
+// The children of the scope that are not joined by hand are joined at its end, in the order they were spawned. One thread is
+// alive at a time (a child is joined before the next spawn).
 fn child() -> i32 {
     let _a = p("fixture.rs:5:4 child");
     t(10);
@@ -17,8 +17,8 @@ fn last() -> i32 {
 pub fn fixture() {
     let _a = p("fixture.rs:17:8 fixture");
     t(1);
-    scope(|s| {
-        let _a = p("fixture.rs:20:12 closure");
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:20:25 closure");
         t(2);
         let h = s.spawn(child);
         let r = h.join();
