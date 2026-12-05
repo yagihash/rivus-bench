@@ -1,0 +1,17 @@
+[
+  {"row": "expressions/if-expr.IfExpression#if", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let x: i64 = if d() || {C} < 0 {", "    {A}", "} else {", "    {B}", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "if-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "if-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "if-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/if-expr.IfExpression#if-let", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let o: Option<i64> = if d() || {C} < 0 {", "    None", "} else {", "    Some({A})", "};", "let mut x: i64 = {B};", "let _u: i64 = {U};", "if let Some(v) = o {", "    x = v;", "}", "{SINK}(x);"], "flows": [
+    {"id": "let-payload", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "let-kept", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+    {"id": "let-tag", "from": "C", "to": "SINK", "via": "variant", "implicit": true}]},
+  {"row": "expressions/if-expr.IfExpression#let-chain", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let o1: Option<i64> = if d() {", "    Some({A})", "} else {", "    None", "};", "let o2: Option<i64> = if d() {", "    Some({B})", "} else {", "    None", "};", "let mut x: i64 = {E};", "let _u: i64 = {U};", "if let Some(a) = o1 && let Some(b) = o2 {", "    x = a + b;", "}", "{SINK}(x);"], "flows": [
+    {"id": "chain-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "chain-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "chain-kept", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}]},
+  {"row": "expressions/if-expr.IfExpression#if-let-or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let r: Result<i64, i64> = if d() {", "    Ok({A})", "} else {", "    Err({B})", "};", "let o: Option<Result<i64, i64>> = if d() {", "    Some(r)", "} else {", "    None", "};", "let _u: i64 = {U};", "let x: i64 = if let Some(Ok(v) | Err(v)) = o {", "    v", "} else {", "    0", "};", "{SINK}(x);"], "flows": [
+    {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false}]}
+]

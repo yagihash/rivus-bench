@@ -1,0 +1,10 @@
+[
+  {"row": "expressions/loop-expr.ContinueExpression#continue", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let mut x: i64 = {B};", "let _u: i64 = {U};", "let mut i: i64 = 0;", "while i < 2 {", "    i += 1;", "    if k {", "        continue;", "    }", "    x = {A};", "}", "{SINK}(x);"], "flows": [
+    {"id": "continue-rest", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "continue-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+    {"id": "continue-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/loop-expr.ContinueExpression#continue-label", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let mut x: i64 = {B};", "let _u: i64 = {U};", "let mut i: i64 = 0;", "'outer: while i < 2 {", "    i += 1;", "    let mut j: i64 = 0;", "    while j < 2 {", "        j += 1;", "        if k {", "            continue 'outer;", "        }", "        x = {A};", "    }", "}", "{SINK}(x);"], "flows": [
+    {"id": "label-rest", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "label-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+    {"id": "label-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]}
+]

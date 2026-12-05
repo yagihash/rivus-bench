@@ -1,0 +1,4 @@
+{"fixture":"expressions-operator-expr-lazybooleanexpression--bar-bar","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:74:5","source":"fixture.rs:70:14"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--bar-bar","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:35:14"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--bar-bar","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:47:14"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--bar-bar","flow":true,"func":"flow_short_circuit","id":"short-circuit","implicit":true,"sink":"fixture.rs:63:5","source":"fixture.rs:57:14"}

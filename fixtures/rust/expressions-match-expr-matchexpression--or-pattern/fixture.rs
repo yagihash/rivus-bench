@@ -24,3 +24,52 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_or_arm() {
+    let _a = p("fixture.rs:32:8 flow_or_arm");
+    let c: i64 = if d() {
+        1
+    } else {
+        5
+    };
+    let x: i64 = match c {
+        1 | 2 => source(),
+        _ => 20,
+    };
+    let _u: i64 = 30;
+    sink(x);
+}
+
+pub fn flow_or_rest() {
+    let _a = p("fixture.rs:47:8 flow_or_rest");
+    let c: i64 = if d() {
+        1
+    } else {
+        5
+    };
+    let x: i64 = match c {
+        1 | 2 => 10,
+        _ => source(),
+    };
+    let _u: i64 = 30;
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:62:8 ctrl_1");
+    let c: i64 = if d() {
+        1
+    } else {
+        5
+    };
+    let x: i64 = match c {
+        1 | 2 => 10,
+        _ => 20,
+    };
+    let _u: i64 = source();
+    sink(x);
+}

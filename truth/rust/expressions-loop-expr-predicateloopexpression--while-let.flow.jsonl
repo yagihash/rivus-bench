@@ -1,0 +1,4 @@
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:77:19"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_payload","id":"let-payload","implicit":false,"sink":"fixture.rs:34:5","source":"fixture.rs:26:14"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_skip","id":"let-skip","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:44:22"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_tag","id":"let-tag","implicit":true,"sink":"fixture.rs:66:5","source":"fixture.rs:55:40"}

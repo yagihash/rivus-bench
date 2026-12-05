@@ -270,6 +270,136 @@ Compared with stage 6 (158 fixtures, 1 min 31 s, take 49 s): the fixtures more t
 
 **Budget:** the take is 48 s, far under the 6 minutes at which the design asks for a decision (drop `-twice`, which the job already does, or split the take by fixture directory into a matrix of `rust` jobs, a `.github/workflows/` change). The job is about 15% of the ~10 minute budget and the whole CI about 23% of it. No fix is made; `scripts/ci/` and `.github/workflows/` are unchanged. The take is expected to grow when the Rust value flow (stage 8) adds a run check on top of it; re-measure then.
 
+## The Rust take after the first value-flow variants (stage 8 mid-point; run 47577026371, main at a219e58, 2026-12-05)
+
+**Result: the 5 minutes is not CI. The take in CI is 63 s (the job 1 min 48 s), and the projected take at the end of stage 8 is about 1.2 to 1.5 minutes in CI, far under the 6 minutes at which a fix is asked for.** On the Mac of this session the take is 84 s (one take), and the flow variants do not change it. The 4 min 44 s of the developer's Mac is **not reproduced** here (see "Is the 5 minutes CI or the Mac?"), so what makes it long there is unknown. No fix is made in this task.
+
+What was measured: the four groups of meaning tables (00206 to 00209) and the timing tool (00216) are on main. Run 47577026371 is the `CI` run (success) of the merge of #269 (`cage/00207-graceful-newt/4`, the last table merge) on main at a219e58; its `rust` job is job 145852703707, toolchain 1.100.0 (`0ef1bc386 2026-11-09`), edition 2024, ubuntu-latest (linux/amd64). The numbers of "Check the Rust truth" are the `-timings` summary that `scripts/ci/rust.sh` prints into that log (only the 20 slowest fixtures and the summary are in the log, so a CI median and p90 are **unknown**). The Mac numbers come from `take-truth -lang rust -twice=false -timings` run in the sandbox of the session, on the same commit with a clean tree (the take left `truth/` as committed).
+
+### Is the 5 minutes CI or the Mac?
+
+| | CI (run 47577026371) | Mac (this session's sandbox) |
+|---|---|---|
+| host | linux/amd64, ubuntu-latest | darwin/arm64, macOS 26.7.3 (Darwin 25.6.0), 12 logical CPUs (`os.cpu_count()`); the chip model and memory are unknown (`sysctl` is blocked in the sandbox) |
+| fixtures taken | 333 (all; 28 x86_64-only rows are taken here) | 305 (the 28 `arch` rows are copied from the committed truth) |
+| variants (flow) | 542, in 171 fixtures | 542, in the same 171 fixtures |
+| **job** (start to complete) | **1 min 48 s** (108 s) | not applicable |
+| step "Run the Rust checks" | 76 s (22:28:41 to 22:29:57) | not applicable |
+| of which "Check the Rust truth" (`take-truth` + diff) | **63 s** (22:28:53.5 to 22:29:56.8; the harness says the take took 63.0 s) | **84 s** (3 takes: 83.8, 83.6, 85.0 s wall) |
+| summed build seconds | 237.0 s (0.71 s per fixture) | 108 to 114 s (0.36 s per fixture) |
+| summed run seconds | 10.3 s (0.031 s per fixture) | 860 to 883 s (2.8 s per fixture) |
+| build share of the summed time | 96% | 11% |
+
+(The summed seconds are wall-clock seconds of each fixture's own steps while the other workers run, so they are more than the take's wall time: 247 s over the 4 vCPUs of the runner is 63 s; 980 s over 12 CPUs is 84 s.)
+
+The rest of the CI job (other steps of the 108 s): job setup, sensor and checkout 10 s, toolchain install 12 s, `setup-go` 3 s, and 76 s for the checks of which 63 s is the take. The other `rust` jobs of main today show the run-to-run spread: the job took between 77 s and 175 s (23 successful runs of main from c91f099 to a219e58, median about 100 s), and the step "Run the Rust checks" between 51 s and 147 s (5f15b19, the stage 7 point, was 56 s; a219e58 is 76 s). One run per point, so a difference of 20 s between two runs is inside this spread.
+
+The Mac is **not** where the 4 min 44 s comes from, as far as this sandbox shows: one take is 84 s here, and `take-truth` defaults to `-twice=true` (two takes), so the full command is about 2 min 50 s here (the stage 7 note measured 2 min 53 s on a developer's Mac for two takes of 333 fixtures, the same as now). The developer's 4 min 44 s is about 1.7 times that. **Unknown** why: the sandbox may be faster than a normal terminal (or slower, e.g. exec checks of new binaries are done differently), the developer's machine and its load are not known, and whether that number was one take or two is not known. What can be said is that on this Mac the take does not depend on the flow variants (next sections), so they are not what made it grow between 2 min 53 s and 4 min 44 s on that machine.
+
+A control on the Mac of the session: the same take on the stage 7 tree (`git archive 5f15b19`, 333 fixtures, no flow) took **84.5 s**, and on a219e58 **83.6 s**. So the flow variants add nothing visible to the Mac take.
+
+### Per fixture: the 20 slowest, and the distribution
+
+Mac (305 fixtures; second of the three takes, 83.6 s; the first, 83.8 s, has the same shape):
+
+| # | fixture | build s | run s | total s | variants |
+|---|---|---|---|---|---|
+| 1 | `procedural-macros-procmacroderiveattribute--derive` | 3.33 | 3.04 | 6.37 | 0 |
+| 2 | `procedural-macros-procmacroderiveattribute--helper-attribute` | 3.32 | 3.04 | 6.36 | 0 |
+| 3 | `expressions-closure-expr-closureexpression--std-iterator` | 1.06 | 3.16 | 4.22 | 4 |
+| 4 | `expressions-array-expr-arrayexpression--repeat` | 1.05 | 2.88 | 3.93 | 2 |
+| 5 | `conditional-compilation-cfgattrattribute--derive` | 1.03 | 2.62 | 3.65 | 0 |
+| 6 | `expressions-operator-expr-compoundassignmentexpression--minus-eq` | 0.32 | 3.12 | 3.44 | 5 |
+| 7 | `expressions-array-expr-indexexpression--index` | 1.03 | 2.38 | 3.41 | 3 |
+| 8 | `expressions-match-expr-matchexpression--binding` | 0.31 | 3.09 | 3.40 | 3 |
+| 9 | `expressions-block-expr-blockexpression--value` | 0.31 | 3.05 | 3.36 | 2 |
+| 10 | `expressions-block-expr-blockexpression--drop-unwind` | 0.30 | 3.06 | 3.36 | 0 |
+| 11 | `items-use-declarations-usedeclaration--glob` | 0.30 | 3.00 | 3.30 | 0 |
+| 12 | `patterns-referencepattern` | 0.31 | 2.99 | 3.30 | 3 |
+| 13 | `types-function-pointer-barefunctiontype--basic` | 0.31 | 2.99 | 3.30 | 2 |
+| 14 | `items-static-items-staticitem--no-drop` | 0.30 | 2.96 | 3.26 | 0 |
+| 15 | `expressions-operator-expr-trypropagationexpression--result` | 0.32 | 2.93 | 3.24 | 4 |
+| 16 | `expressions-return-expr-returnexpression--return` | 0.31 | 2.94 | 3.24 | 4 |
+| 17 | `macros-by-example-macrorulesdefinition--hygiene` | 0.30 | 2.94 | 3.24 | 0 |
+| 18 | `expressions-array-expr-indexexpression--index-mut` | 0.30 | 2.94 | 3.24 | 3 |
+| 19 | `expressions-operator-expr-compoundassignmentexpression--bar-eq` | 0.31 | 2.92 | 3.23 | 5 |
+| 20 | `expressions-range-expr-rangeinclusiveexpr` | 0.31 | 2.92 | 3.23 | 3 |
+
+CI (333 fixtures; the 20 slowest of the log; the 19th and 20th are 0.86 and 0.85 s):
+
+| # | fixture | build s | run s | total s | variants |
+|---|---|---|---|---|---|
+| 1 | `thread-two-live` | 1.04 | 0.01 | 1.05 | 0 |
+| 2 | `expressions-match-expr-matchexpression--basic` | 0.96 | 0.02 | 0.99 | 4 |
+| 3 | `expressions-loop-expr-predicateloopexpression--while-let-or-pattern` | 0.91 | 0.07 | 0.98 | 4 |
+| 4 | `expressions-match-expr-matchexpression--binding` | 0.96 | 0.02 | 0.98 | 3 |
+| 5 | `expressions-operator-expr-compoundassignmentexpression--minus-eq` | 0.93 | 0.05 | 0.97 | 5 |
+| 6 | `expressions-closure-expr-closureexpression--std-iterator` | 0.83 | 0.11 | 0.94 | 4 |
+| 7 | `items-generics-genericparams--mixed` | 0.89 | 0.04 | 0.93 | 2 |
+| 8 | `expressions-match-expr-matchexpression--guard` | 0.88 | 0.04 | 0.93 | 4 |
+| 9 | `expressions-operator-expr-compoundassignmentexpression--lt-lt-eq` | 0.84 | 0.05 | 0.89 | 5 |
+| 10 | `expressions-loop-expr-breakexpression--break-value` | 0.85 | 0.04 | 0.89 | 4 |
+| 11 | `expressions-match-expr-matchexpression--guard-let-chain` | 0.78 | 0.11 | 0.89 | 4 |
+| 12 | `statements-letstatement--or-pattern` | 0.83 | 0.06 | 0.88 | 3 |
+| 13 | `expressions-operator-expr-trypropagationexpression--result` | 0.80 | 0.08 | 0.88 | 4 |
+| 14 | `expressions-return-expr-returnexpression--return-value` | 0.83 | 0.05 | 0.87 | 4 |
+| 15 | `types-impl-trait-impltraittypeonebound--return` | 0.83 | 0.04 | 0.87 | 2 |
+| 16 | `items-traits-trait--supertrait` | 0.79 | 0.07 | 0.87 | 2 |
+| 17 | `procedural-macros-procmacroderiveattribute--derive` | 0.85 | 0.01 | 0.86 | 0 |
+| 18 | `items-functions-functionparampattern--or-pattern` | 0.75 | 0.11 | 0.86 | 3 |
+| 19 | `expressions-operator-expr-compoundassignmentexpression--gt-gt-eq` | 0.79 | 0.07 | 0.86 | 5 |
+| 20 | `inline-assembly-registerclass` | 0.83 | 0.02 | 0.85 | 0 |
+
+Distribution:
+
+| | build s | run s | total s |
+|---|---|---|---|
+| Mac, 305 fixtures: median | 0.31 | 2.86 | 3.17 |
+| Mac: p90 | 0.32 | 2.90 | 3.21 |
+| Mac: max | 3.33 (the two `procmacroderiveattribute` rows, which build a proc-macro crate) | 3.16 | 6.37 |
+| CI, 333 fixtures: mean (sum / count) | 0.71 | 0.031 | 0.74 |
+| CI: median, p90 | unknown (not in the log) | unknown | unknown; the mean is 0.74 and the 20th slowest is 0.85, so the total is a narrow band |
+| CI: max | 1.04 (`thread-two-live`) | 0.11 (`closureexpression--std-iterator`, `guard-let-chain`, `functionparampattern--or-pattern`) | 1.05 |
+
+What the tables show: on the Mac, the distribution is a floor. Nearly every fixture builds in 0.3 s (the median and p90 differ by 0.01 s) and runs in 2.9 s, and the slow ones are the few that build more (1.0 to 1.5 s for a few rows, cause not looked at; 3.3 s for the two proc-macro rows). The 2.9 s per run does not depend on the number of variants (median run: 2.86 s with 0 variants, 2.87 s with 2, 2.85 s with 3, 2.87 s with 4, 2.82 s with 5), so it is not the flow check. A hello world built by `rustc` in the same sandbox takes 0.30 s for its first execution and 0.00 s for the next ones, so a part of the floor looks like a cost per new binary (the OS checks it at its first run); that is about a tenth of 2.9 s, and the rest of the floor is **unknown** (the run is several driver processes: the decision sequences and the flow check). In CI the floor is the build: 0.7 to 1.0 s per fixture (cargo and the link), and the runs are 0.01 to 0.11 s.
+
+### Compared with the end of stage 7
+
+| | stage 7 (run 47537378896, 5f15b19) | now (run 47577026371, a219e58) |
+|---|---|---|
+| fixtures | 333 (319 grammar rows, 14 trap rows) | 333 (no new fixture directory; 175 fixture directories changed, 171 of them got flow variants) |
+| flow variants | 0 | 542 in 171 fixtures (2 to 5 per fixture, 3.2 on average; each variant is run once per source value of `FlowSources`, `-1, 6, -37, 1000`, with all decision sequences) |
+| `take-truth` in CI | 48 s | 63 s (+15 s, +31%) |
+| step "Run the Rust checks" | 56 s (`rust` job 1 min 31 s) | 76 s (job 1 min 48 s) |
+| `take-truth` on this Mac | 84.5 s (333 fixtures) | 83.6 s (305 fixtures: the same set minus the 28 x86_64 rows is taken in both) |
+
+- **Build per fixture.** The stage 7 run has no per-fixture numbers (the timing tool came later), so the growth of the build per fixture in CI is **unknown**; the take's 48 s on 4 vCPUs is about 190 s of work, 0.58 s per fixture if all of it were build, against 0.71 s measured now, which would be +0.13 s per fixture. That is a derived number, not a measurement, and it is within the run-to-run spread of the job. On the Mac, the build of a fixture with flow variants is no longer than one without: the sum is 0.33 s per fixture for the 171 with flow, 0.39 s for the 134 without (the latter includes the proc-macro rows). The variants add no visible build cost.
+- **Run time of the flow variants.** In CI the sum of run seconds is 10.3 s for 333 fixtures. The 20 slowest runs (0.04 to 0.11 s, all fixtures with flow variants) against 0.01 to 0.02 s for the fixtures with no variant (`thread-two-live`, `procmacroderiveattribute--derive`, `registerclass`) suggest that the 171 flow fixtures cost about 0.05 s each of run time and the other 162 about 0.015 s each: about 8 s of the 10.3 s, which is 2 s of the take's wall time on 4 vCPUs. That split is an estimate from the 20 slowest and the total, not a measurement of all fixtures. On the Mac, the run seconds are 2.86 s per flow fixture and 2.77 s per fixture without: +0.08 s per fixture, 0.03 s per variant, in a number that is 97% floor (2.86 of 2.9 s).
+- **So the +15 s of the take in CI** is explained only in part: about 2 s by the runs of the flow variants, the rest (13 s) is build and the runner's spread (the step that holds the take ranged over 51 to 147 s in the runs above). The measured evidence is that the flow check is small, and the only controlled comparison (the Mac, same machine) says that nothing grew.
+
+### Mac only: debug info, `dsymutil`, and `-C split-debuginfo`
+
+- The fixtures' dev profile has `debug = 1` (line tables, the call probe needs them, RUST-BACKTRACE.md) and no `split-debuginfo` in `Cargo.toml`; on macOS cargo's default for it is `unpacked` (the debug info stays in the object files; no `.dSYM`). The summary line says: `debuginfo 1, split-debuginfo default; dsymutil: no (no .dSYM produced)`, `dsym_produced: 0` over the 305 fixtures. So **`dsymutil` is not run**, and the share of the build it takes is 0.
+- Tried once each, not committed (`CARGO_PROFILE_DEV_SPLIT_DEBUGINFO` in the environment, which cargo reads over the manifest):
+  - `unpacked` (the same as the default): take 85.0 s wall, build sum 110.5 s, run sum 883 s (default: 83.6 s, 108.4 s, 860 s). No difference.
+  - `off`: every run fails at the first fixture's call probe ("was not called from a function of fixture.rs with a known position": the backtrace has no line positions), so there is no usable take. The wall time before the failures was 84.5 s, the same as the default.
+  - `packed` (rustc runs `dsymutil`): the same failure, and 84.0 s. Whether `packed` fails because of the sandbox (the `.dSYM` is not found or not readable) or in general is **unknown**; the share of `dsymutil` in the build of `packed` is therefore **unknown**.
+  Since the default does not run `dsymutil` and is the only setting that works here, there is nothing to take from the debug info format on this Mac. The linker on the Mac is the system `ld` (the default of `cc`, no `-fuse-ld`).
+- Linux (CI): the summary says `linker: lld (-fuse-ld in the link command of rustc (program cc))`, `debuginfo 1`, `split-debuginfo default`; so the CI link already goes through `lld`, and switching to it is not a lever there.
+
+### Projection to the end of stage 8, and what dominates
+
+The coverage of main (`harness coverage`, the Rust section) says: flow truth for 171 rows, and without it 385 (n/a 223, no-value 36, same-path 33, nondeterministic 1, **todo 92**). The 333 fixtures are the 171 with flow, 36 + 33 + 1 with a reason for none, and the 92 `todo` rows. If every `todo` row gets flow truth, the end of stage 8 is **263 fixtures with flow** (92 more, x1.54), about 3.2 variants each: **about 830 variants** (542 + 290). The number of fixtures does not change.
+
+| | now | end of stage 8 (projected) |
+|---|---|---|
+| fixtures / with flow / variants | 333 / 171 / 542 | 333 / 263 / about 830 |
+| `take-truth` in CI | 63 s | **about 65 to 71 s** (about 2 s per 92 flow fixtures from the run estimate; 8 s if all of the +15 s since stage 7 is attributed to the flow variants: 0.09 s per flow fixture) |
+| `take-truth` on this Mac | 84 s | about 85 s (+0.08 s per flow fixture / 12 CPUs, about 1 s) |
+| the `rust` job in CI | 1 min 48 s | about 2 min (run-to-run spread 1 min 20 s to 2 min 50 s) |
+
+**The projected take in CI is not over 6 minutes** (about 1.2 minutes), so no fix is asked for by these numbers, and `scripts/ci/` and `.github/workflows/` are unchanged. **What dominates:** in CI the build (96% of the summed seconds, 0.7 to 1.0 s per fixture of cargo and link; the flow variants are about 3%); on the Mac of this session the run (89%), as a floor of 2.9 s per fixture that does not depend on the variants and is not explained (a tenth of it is the first-exec cost of a new binary). The flow check of stage 8 itself is small on both. The levers for the build are the tasks after this one (condition 7.2 to 7.4); `lld` is already used, and the probe needs the line tables, so debug info cannot be dropped. The lever for a developer's Mac is not known until the 4 min 44 s is reproduced: the first thing to measure there is the per-fixture `run_s` of the `-timings` file, which says at once whether it is the floor above (the run) or the build.
+
 ## `take-truth -timings` (the measuring tool of goals.md §3 condition 7.1)
 
 `harness take-truth -lang rust -timings <file>` (`-` for stderr) writes, for the first take (not the `-twice` repeat), one JSON line per fixture

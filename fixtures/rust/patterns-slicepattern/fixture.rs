@@ -40,3 +40,31 @@ pub fn fixture() {
     t(5);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_slice_first() {
+    let _a = p("fixture.rs:48:8 flow_slice_first");
+    let arr: [i64; 2] = [source(), 20];
+    let _u: i64 = 30;
+    let [p, q] = arr;
+    sink(p + q);
+}
+
+pub fn flow_slice_second() {
+    let _a = p("fixture.rs:56:8 flow_slice_second");
+    let arr: [i64; 2] = [10, source()];
+    let _u: i64 = 30;
+    let [p, q] = arr;
+    sink(p + q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:64:8 ctrl_1");
+    let arr: [i64; 2] = [10, 20];
+    let _u: i64 = source();
+    let [p, q] = arr;
+    sink(p + q);
+}

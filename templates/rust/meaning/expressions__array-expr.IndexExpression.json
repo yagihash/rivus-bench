@@ -1,0 +1,29 @@
+[
+  {
+    "row": "expressions/array-expr.IndexExpression#array", "slots": ["A", "B", "C", "D", "SINK"], "control": "D",
+    "body": ["let _k = {D};", "let a = [{A}, {B}];", "let i = ({C} & 1) as usize;", "sink(a[0] * 100000 + a[1] * 100 + a[i]);"],
+    "flows": [
+      {"id": "first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "select", "from": "C", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/array-expr.IndexExpression#index", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvX([i64; 2]);", "", "impl std::ops::Index<usize> for OvX {", "    type Output = i64;", "    fn index(&self, i: usize) -> &i64 {", "        @@PROBE index|index@@", "        &self.0[i]", "    }", "}"],
+    "body": ["let _k = {C};", "let arr = [{A}, {B}];", "let x = OvX(arr);", "sink(x[0] * 100 + x[1]);"],
+    "flows": [
+      {"id": "first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/array-expr.IndexExpression#index-mut", "slots": ["A", "B", "C", "SINK"], "control": "A",
+    "decls": ["struct OvX([i64; 2]);", "", "impl std::ops::Index<usize> for OvX {", "    type Output = i64;", "    fn index(&self, i: usize) -> &i64 {", "        @@PROBE index|index@@", "        &self.0[i]", "    }", "}", "", "impl std::ops::IndexMut<usize> for OvX {", "    fn index_mut(&mut self, i: usize) -> &mut i64 {", "        @@PROBE index_mut|index_mut@@", "        &mut self.0[i]", "    }", "}"],
+    "body": ["let arr = [{A}, {B}];", "let mut x = OvX(arr);", "x[0] = {C};", "sink(x[0] * 100 + x[1]);"],
+    "flows": [
+      {"id": "written", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

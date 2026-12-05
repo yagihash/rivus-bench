@@ -1,0 +1,14 @@
+[
+  {"row": "expressions/loop-expr.BreakExpression#break", "slots": ["A", "E", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let _u: i64 = {U};", "let mut x: i64;", "loop {", "    x = {A};", "    if k {", "        break;", "    }", "    x = {E};", "    break;", "}", "{SINK}(x);"], "flows": [
+    {"id": "break-early", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "break-late", "from": "E", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "break-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/loop-expr.BreakExpression#break-label", "slots": ["A", "F", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let _u: i64 = {U};", "let mut x: i64;", "'outer: loop {", "    loop {", "        x = {A};", "        if k {", "            break 'outer;", "        }", "        break;", "    }", "    x = {F};", "    break;", "}", "{SINK}(x);"], "flows": [
+    {"id": "label-outer", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "label-after", "from": "F", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "label-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/loop-expr.BreakExpression#break-value", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let _u: i64 = {U};", "let x: i64 = 'b: {", "    if k {", "        break 'b {A};", "    }", "    {B}", "};", "{SINK}(x);"], "flows": [
+    {"id": "value-break", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "value-tail", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "value-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]}
+]

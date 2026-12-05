@@ -1,0 +1,4 @@
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:127:5","source":"fixture.rs:126:19"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_first","id":"guard-first","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:49:14"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_none","id":"guard-none","implicit":false,"sink":"fixture.rs:106:5","source":"fixture.rs:103:17"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_second","id":"guard-second","implicit":false,"sink":"fixture.rs:85:5","source":"fixture.rs:75:14"}

@@ -1,4 +1,4 @@
 [
-  {"kind": "expressions/operator-expr.LazyBooleanExpression", "variant": "amp-amp", "split": "hand", "source": "grammar", "state": "template", "reason": "&&: the right operand runs only if the left one is true", "template": "lazybooleanexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "expressions/operator-expr.LazyBooleanExpression", "variant": "bar-bar", "split": "hand", "source": "grammar", "state": "template", "reason": "||: the right operand runs only if the left one is false", "template": "lazybooleanexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "expressions/operator-expr.LazyBooleanExpression", "variant": "amp-amp", "split": "hand", "source": "grammar", "state": "template", "reason": "&&: the right operand runs only if the left one is true", "template": "lazybooleanexpression.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.LazyBooleanExpression", "variant": "bar-bar", "split": "hand", "source": "grammar", "state": "template", "reason": "||: the right operand runs only if the left one is false", "template": "lazybooleanexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

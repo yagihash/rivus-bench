@@ -8,3 +8,23 @@ pub fn fixture() {
     let _r = &raw mut x;
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_write() {
+    let _a = p("fixture.rs:16:8 flow_write");
+    let mut x: i64 = 10;
+    let p = &raw mut x;
+    unsafe { *p = source(); }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:24:8 ctrl_1");
+    let mut x: i64 = source();
+    let p = &raw mut x;
+    unsafe { *p = 20; }
+    sink(x);
+}

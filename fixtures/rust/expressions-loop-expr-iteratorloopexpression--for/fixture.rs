@@ -61,3 +61,51 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_for_first() {
+    let _a = p("fixture.rs:69:8 flow_for_first");
+    let arr: [i64; 2] = [source(), 20];
+    let mut x: i64 = 30;
+    let _u: i64 = 40;
+    for v in arr {
+        x += v;
+    }
+    sink(x);
+}
+
+pub fn flow_for_second() {
+    let _a = p("fixture.rs:80:8 flow_for_second");
+    let arr: [i64; 2] = [10, source()];
+    let mut x: i64 = 30;
+    let _u: i64 = 40;
+    for v in arr {
+        x += v;
+    }
+    sink(x);
+}
+
+pub fn flow_for_init() {
+    let _a = p("fixture.rs:91:8 flow_for_init");
+    let arr: [i64; 2] = [10, 20];
+    let mut x: i64 = source();
+    let _u: i64 = 40;
+    for v in arr {
+        x += v;
+    }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:102:8 ctrl_1");
+    let arr: [i64; 2] = [10, 20];
+    let mut x: i64 = 30;
+    let _u: i64 = source();
+    for v in arr {
+        x += v;
+    }
+    sink(x);
+}
