@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:15:4 make","fixture":"statements-expressionstatement--drop-value","implicit":false,"site":"fixture.rs:24:5"}
+{"callee":"fixture.rs:15:4 make","fixture":"statements-expressionstatement--drop-value","implicit":false,"site":"fixture.rs:27:9"}
+{"callee":"fixture.rs:9:8 drop","fixture":"statements-expressionstatement--drop-value","implicit":true,"kind":"drop","site":"fixture.rs:24:13","stmt":"fixture.rs:24:13"}
+{"callee":"fixture.rs:9:8 drop","fixture":"statements-expressionstatement--drop-value","implicit":true,"kind":"drop","site":"fixture.rs:27:17","stmt":"fixture.rs:27:17"}

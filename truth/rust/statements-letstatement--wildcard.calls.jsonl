@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"statements-letstatement--wildcard","implicit":true,"kind":"drop","site":"fixture.rs:25:21","stmt":"fixture.rs:25:21"}
+{"callee":"fixture.rs:16:4 make","fixture":"statements-letstatement--wildcard","implicit":false,"site":"fixture.rs:25:13"}
