@@ -99,6 +99,8 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		_, ok := rustStdEntry(text)
 		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
 	},
+	// a function that an `asm!` block calls with its `call` instruction (`sym f` operand, DESIGN.md §2.6): the backtrace position is the start of the macro
+	"asm-call":   func(_, text string, e Edge) bool { return e.Via == "" && rustAsmRe.MatchString(text) },
 	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
 	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
 	"try-from": func(_, text string, e Edge) bool {
@@ -383,6 +385,22 @@ func rustClosureCall(before []string, text string, e Edge) bool {
 	return b != nil && before[l-1][b[2]:b[3]] == m[1] && b[4]+1 == c
 }
 
+var rustAsmRe = regexp.MustCompile(`^asm!\(`)
+
+// rustAsmSym reports whether the `asm!` that starts at lines[i] (one operand per line, closed by a line that is `)` and a `;`) has a `sym name` operand.
+func rustAsmSym(lines []string, i int, name string) bool {
+	re := regexp.MustCompile(`\bsym\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\b`)
+	for ; i < len(lines); i++ {
+		if re.MatchString(lines[i]) {
+			return true
+		}
+		if strings.HasPrefix(strings.TrimSpace(lines[i]), ");") {
+			return false
+		}
+	}
+	return false
+}
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -430,6 +448,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			r.Kind = ks[0]
 			if strings.HasPrefix(r.Kind, "for-") { // the cause is the loop: its `for` keyword, which the header regexp found in front of the site
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
+			}
+			if r.Kind == "asm-call" { // the cause is the asm block, which is the site; the call is in its template, and the `sym` operand names the callee
+				if !rustAsmSym(lines, e.Line-1, name) {
+					return nil, fmt.Errorf("%s: no `sym %s` operand in the asm! block at the site", at, name)
+				}
+				r.Stmt, r.StmtCol = e.Line, e.Col
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
 				if strings.Count(rustTryStmtRe.FindString(text), "?") > 1 {
