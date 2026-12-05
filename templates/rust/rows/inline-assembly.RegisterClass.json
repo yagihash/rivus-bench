@@ -1,4 +1,3 @@
 [
-  {"kind": "inline-assembly.RegisterClass", "variant": "reg", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of inline-assembly.AsmArgs#basic: covered by the row of inline-assembly.AsmArgs#basic", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "inline-assembly.RegisterClass", "variant": "vector", "split": "hand", "source": "grammar", "state": "template", "reason": "a class of the floating-point registers, spelled `vreg` on aarch64 and `xmm_reg` on x86_64", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.RegisterClass", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

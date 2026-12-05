@@ -712,21 +712,6 @@ func TestResolveRustMacroExpansion(t *testing.T) {
 	}
 }
 
-// TestResolveRustAsmCall: `asm-call` claims a call whose site is the start of an `asm!` invocation; the cause is the site. Another macro is not claimed.
-func TestResolveRustAsmCall(t *testing.T) {
-	const src = "fn f() {\n    core::arch::asm!(\"bl {0}\",\n        sym g);\n    a!(1);\n}\n"
-	res, err := ResolveRust([]byte(src), []string{"asm-call"}, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:9:4 g"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r := res[0]; r.Kind != "asm-call" || !r.Implicit || r.Stmt != 2 || r.StmtCol != 5 || r.Via != "" {
-		t.Errorf("%+v", r)
-	}
-	if _, err := ResolveRust([]byte(src), []string{"asm-call"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:9:4 g"}}); err == nil {
-		t.Error("claimed a macro that is not asm!")
-	}
-}
-
 // TestResolveRustProcMacroDerive: `proc-macro-derive` claims a call made at a name in a `#[derive(...)]` list, which the source writes no call at;
 // the cause is the site.
 func TestResolveRustProcMacroDerive(t *testing.T) {

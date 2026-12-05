@@ -1,3 +1,3 @@
 [
-  {"kind": "inline-assembly.AsmAttrOperand", "variant": "attr-operand", "split": "hand", "source": "grammar", "state": "template", "reason": "an outer attribute (`#[cfg(all())]`) on an operand", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.AsmAttrOperand", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

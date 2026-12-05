@@ -1,4 +1,3 @@
 [
-  {"kind": "inline-assembly.AsmArgs", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "`asm!(\"mov {0}, {1}\", out(reg) r, in(reg) x)`: one template string and two operands", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "inline-assembly.AsmArgs", "variant": "multi-template", "split": "hand", "source": "grammar", "state": "template", "reason": "several template strings, joined by newlines", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.AsmArgs", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

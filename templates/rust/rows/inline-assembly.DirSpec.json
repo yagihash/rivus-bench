@@ -1,4 +1,3 @@
 [
-  {"kind": "inline-assembly.DirSpec", "variant": "in-out", "split": "hand", "source": "grammar", "state": "template", "reason": "`in` and `out`: an input register and an output register", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "inline-assembly.DirSpec", "variant": "lateout", "split": "hand", "source": "grammar", "state": "template", "reason": "`lateout`: the output may share a register with an input", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.DirSpec", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

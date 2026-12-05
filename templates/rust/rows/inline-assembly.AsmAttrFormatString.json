@@ -1,3 +1,3 @@
 [
-  {"kind": "inline-assembly.AsmAttrFormatString", "variant": "attr-format-string", "split": "hand", "source": "grammar", "state": "template", "reason": "an outer attribute (`#[cfg(all())]`) on the template string", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.AsmAttrFormatString", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
