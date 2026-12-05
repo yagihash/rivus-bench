@@ -18,8 +18,8 @@
 <h2>{{.Title}}</h2>
 <p class="count"><strong>{{.Done}} of {{.Of}}</strong> grammar rows have truth{{if .NA}}, and {{.NA}} more are n/a{{end}}{{if .TrapOf}}; trap rows: {{.TrapDone}} of {{.TrapOf}} have truth{{end}}.</p>
 <div class="specimen" role="group" aria-label="{{.Title}}: one cell per row">
-{{- range .Cats}}
-<div class="cat"><div class="cells">{{range $i, $r := .Rows}}{{with $r}}<a class="cell {{stateClass .}}" href="#{{.ID}}" {{if eq $i 0}}tabindex="0" {{end}}title="{{cellLabel .}}" aria-label="{{cellLabel .}}"></a>{{end}}{{end}}</div><span class="catname">{{.Name}}</span><span class="catcount">{{.Template}} fixture, {{.Nondet}} language-decided, {{.Todo}} todo, {{.NA}} n/a</span></div>
+{{- range $c, $cat := .Cats}}
+<div class="cat"><div class="cells">{{range $i, $r := $cat.Rows}}{{with $r}}<a class="cell {{stateClass .}}" href="#{{.ID}}" {{if and (eq $c 0) (eq $i 0)}}tabindex="0" {{end}}title="{{cellLabel .}}" aria-label="{{cellLabel .}}"></a>{{end}}{{end}}</div><span class="catname">{{$cat.Name}}</span><span class="catcount">{{$cat.Template}} fixture, {{$cat.Nondet}} language-decided, {{$cat.Todo}} todo, {{$cat.NA}} n/a</span></div>
 {{- end}}
 </div>
 </div>
@@ -123,6 +123,7 @@
       c.addEventListener("click", function () { setTimeout(reveal, 0); });
     });
     if (!cells.length) return;
+    cells.forEach(function (c) { c.tabIndex = -1; });
     cells[0].tabIndex = 0;
     g.addEventListener("keydown", function (e) {
       var i = cells.indexOf(document.activeElement);

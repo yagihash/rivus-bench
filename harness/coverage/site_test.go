@@ -238,8 +238,9 @@ func TestPageStatic(t *testing.T) {
 	if !strings.Contains(got, "x &lt;b&gt;|&lt;/b&gt; y q &#34;z&#34;") || strings.Contains(got, "<b>") {
 		t.Error("a reason with <, \" and | is not escaped")
 	}
-	if !strings.Contains(got, `tabindex="0"`) {
-		t.Error("the first cell of a grid is not focusable without JavaScript")
+	// Go has two categories; Go and Dart have rows, Rust has none: one tab stop per grid with cells.
+	if g := strings.Count(got, `tabindex="0"`); g != 2 {
+		t.Errorf("want one tabindex=0 per grid with cells (2), got %d", g)
 	}
 	for _, w := range []string{`id="filters" class="filters" hidden`, `prefers-reduced-motion`} {
 		if !strings.Contains(got+string(siteCSS), w) {
