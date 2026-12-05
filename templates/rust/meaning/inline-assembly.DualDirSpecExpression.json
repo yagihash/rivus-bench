@@ -1,0 +1,3 @@
+[
+  {"row": "inline-assembly.DualDirSpecExpression", "slots": ["A", "B", "SINK"], "control": "B", "body": ["#[cfg(target_arch = \"x86_64\")]", "{", "    let a: u64 = {A} as u64;", "    let w: u64 = {B} as u64;", "    let b: u64;", "    unsafe {", "        asm!(", "            \"add {r}, 10\",", "            r = inout(reg) a => b,", "            options(nomem, nostack),", "        );", "    }", "    {SINK}(b as i64);", "}"], "flows": [{"id": "asm-inout-expr", "from": "A", "to": "SINK", "via": "asm-out", "implicit": false}]}
+]

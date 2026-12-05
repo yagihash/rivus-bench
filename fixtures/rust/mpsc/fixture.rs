@@ -44,3 +44,41 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_mpsc_send() {
+    let _a = p("fixture.rs:52:8 flow_mpsc_send");
+    let x: i64 = source();
+    let y: i64 = 20;
+    let ch = std::sync::mpsc::channel::<i64>();
+    let tx = ch.0;
+    let rx = ch.1;
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:59:32 closure");
+        let _s = tx.send(x);
+    });
+    let _r = h.join();
+    let got = rx.recv();
+    let v = got.unwrap();
+    sink(v);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:69:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    let ch = std::sync::mpsc::channel::<i64>();
+    let tx = ch.0;
+    let rx = ch.1;
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:76:32 closure");
+        let _s = tx.send(x);
+    });
+    let _r = h.join();
+    let got = rx.recv();
+    let v = got.unwrap();
+    sink(v);
+}

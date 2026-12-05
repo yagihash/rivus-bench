@@ -1,3 +1,3 @@
 [
-  {"kind": "mutex-arc", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "an Arc<Mutex<_>> shared with a spawned thread: the child locks it and the spawner joins it before it locks, so one thread is alive at a time", "template": "mutexarc.tmpl", "implicit_calls": ["thread-spawn"], "fresh_process": false, "flow_reason": "todo", "order": "forced"}
+  {"kind": "mutex-arc", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "an Arc<Mutex<_>> shared with a spawned thread: the child locks it and the spawner joins it before it locks, so one thread is alive at a time", "template": "mutexarc.tmpl", "implicit_calls": ["thread-spawn"], "fresh_process": false, "order": "forced"}
 ]

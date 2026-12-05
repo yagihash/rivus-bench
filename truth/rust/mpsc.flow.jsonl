@@ -1,0 +1,2 @@
+{"fixture":"mpsc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:72:18"}
+{"fixture":"mpsc","flow":true,"func":"flow_mpsc_send","id":"mpsc-send","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:54:18"}
