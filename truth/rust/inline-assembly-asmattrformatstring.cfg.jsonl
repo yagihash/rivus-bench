@@ -1,0 +1,2 @@
+{"fixture":"inline-assembly-asmattrformatstring","func":"fixture.rs:7:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,106,9]},{"d":[[false]],"end":"return","marks":[1,108,9]}],"scope":"run"}
+{"fixture":"inline-assembly-asmattrformatstring","func":"fixture.rs:7:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,106,9]},{"d":[[false]],"end":"return","marks":[1,108,9]}],"scope":"func"}
