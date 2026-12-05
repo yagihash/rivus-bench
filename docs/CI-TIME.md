@@ -245,3 +245,27 @@ The whole `CI` run took 2 min 38 s (the `dart` job, 2 min 27 s, was the longest;
 Compared with stage 5 (18 fixtures, 42 s, take 5 s): the fixtures grew x8.8 and the take x9.8 (5 s to 49 s, about 0.3 s per fixture per take), so it scales linearly with the count, as projected (the projection for the end state was ~85 s for the take). The take is 54% of the job; the fixed part (setup, toolchain, `setup-go`, post) is about 30 s. The Rust parts of the harness tests did not grow (2 s). The stage 5 projection of ~3.2 min for about 300 fixtures still holds: at the stage 7 count the take is expected around 1.5 min, the job around 2.5 min.
 
 **Budget:** the job is 15% of the ~10 minute budget, and the whole CI is about 26% of it. It is well within the budget, so no fix is made and `scripts/ci/` and `.github/workflows/` are unchanged. If the take passes 6 minutes after stages 7 and 8, the options stay those named above: drop `-twice` as the Dart job does, or split the take by fixture directory into a matrix (that one is a `.github/workflows/` change and needs the user's approval). Cargo build output is not cached: a cold build of the small fixtures is what the 49 s measures, and a cache restore would cost a part of it.
+
+## The Rust job at the stage 7 fixture count (run 47537378896, main at 5f15b19, 2026-12-05)
+
+Stage 7 (Rust items, types, paths, attributes, macros, closures, `async` and the std macro traps) is merged and the Rust table has no `todo` row, so the fixture count is final for the grammar rows. Run 47537378896 is the `CI` run of the merge of #243 on main (success). Toolchain 1.100.0, edition 2024, ubuntu-latest. Size: **333 Rust fixtures** (dirs in `fixtures/rust`: 319 grammar rows and 14 trap rows; 158 at stage 6) and 667 files in `truth/rust` (333 `calls`, 333 `cfg`, `_meta.json`; no flow yet). 28 of the template rows are x86_64 only, and their truth is taken in this job. Step times from `gh run view --json jobs` (1 s resolution); the parts of "Run the Rust checks" are the `::group::` timestamps of `scripts/ci/rust.sh` in the job log.
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout | 15 s |
+| `rustup toolchain install` (1.100.0 with `rust-docs`) | 11 s |
+| `setup-go` | 4 s |
+| lister + diff (`grammar/rust`, `operators.txt`) | 4 s |
+| `check-grammar` | 1 s |
+| `go test ./harness/rt/rust` | 1 s |
+| Rust parts of the harness tests (truth, wrap, traps) | 2 s |
+| `generate -lang rust` + diff | <1 s |
+| `take-truth -lang rust -twice=false` + diff (build and run once) | 48 s |
+| coverage render, post steps | ~5 s |
+| **job total** (job start to complete) | **1 min 31 s** |
+
+The whole `CI` run took 2 min 21 s (the `dart` job, 2 min 13 s, was the longest; `go` 1 min 42 s; `rust` 1 min 31 s).
+
+Compared with stage 6 (158 fixtures, 1 min 31 s, take 49 s): the fixtures more than doubled (x2.1) and the take did not grow (49 s to 48 s). So the stage 6 reading of "linear in the fixture count" does not hold between these two points; the take is not dominated by a per-fixture cost that this measurement can see (the fixtures added in stage 7 are mostly small, and runner variance at 1 s resolution is a few seconds per step). Only one run was measured, so no rate per fixture is claimed. A local `take-truth -lang rust -twice` on a developer's Mac (a cold target directory per fixture, two takes) took 2 min 53 s.
+
+**Budget:** the take is 48 s, far under the 6 minutes at which the design asks for a decision (drop `-twice`, which the job already does, or split the take by fixture directory into a matrix of `rust` jobs, a `.github/workflows/` change). The job is about 15% of the ~10 minute budget and the whole CI about 23% of it. No fix is made; `scripts/ci/` and `.github/workflows/` are unchanged. The take is expected to grow when the Rust value flow (stage 8) adds a run check on top of it; re-measure then.
