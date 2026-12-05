@@ -185,8 +185,6 @@ func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
 	return 0, 0, false
 }
 
-// rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
-// start of the name.
 // rustPollRe matches the text from the site of a `Future::poll` that the fixture's own executor calls (`async-poll`): the callee is the body of an
 // async fn or block, which the compiler turns into a future and which runs from its first statement at the first poll. Std's
 // `Pin` forwarding sits between the call and the body, and its frames are skipped as glue, so the call has no `via`; the source
@@ -200,14 +198,17 @@ var rustPollRe = regexp.MustCompile(`^poll\s*\(`)
 // is skipped). A future that is polled again after `Pending` is the same edge at the same site.
 var rustAwaitRe = regexp.MustCompile(`^await\b`)
 
+// rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
+// start of the name.
 var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
 
 // rustStdEntries is the std function that the source calls where std runs a fixture function (kind `std-callback`), by the name written
 // at the site, which is the call that runs the function, not an adapter that only builds a lazy iterator (`map`, `filter` and
 // `take_while` on an iterator run nothing; the call that drives them does): a consumer of Iterator, or a method of a slice or an
 // Option that takes the closure itself. The name is as std documents it (`Iterator::fold`, not the path of the type that implements it)
-// and is taken from the source, never from the frames of std (§2.3). A name that exists on more than one type (`map` on Option and
-// Result) is not listed: the template has to use the one that is.
+// and is taken from the source, never from the frames of std (§2.3). A name that exists on more than one type (`map` on Option, Result and
+// Iterator; `unwrap_or_else` on Option and Result) is listed once, for the type the templates use (`Option::map`): the text at the site
+// does not tell the type, so a template that calls the other one gets the wrong entry, and has to use the listed type.
 var rustStdEntries = map[string]string{
 	"collect": "Iterator::collect", "count": "Iterator::count", "fold": "Iterator::fold", "for_each": "Iterator::for_each", "sum": "Iterator::sum",
 	"sort_by": "slice::sort_by", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
@@ -301,14 +302,19 @@ func rustCalleeIs(e Edge, name string) bool {
 // rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
 // site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
 // the backtrace gives is the start of the callee's name (docs/RUST-BACKTRACE.md), which for a path
-// call may be the start of the path, and for a qualified path (`<Dog as Named>::name(`) the `<`.
+// call may be the start of the path, and for a qualified path (`<Dog as Named>::name(`) the `<`. The type of a qualified path and the
+// arguments of a turbofish may have parentheses (`<(A, B) as Trait>::f(`, `f::<(A, B)>(`); they are read up to the `>` that is followed by `::` or `(`.
 func rustCallRe(name string) *regexp.Regexp {
-	return regexp.MustCompile(`^(?:(?:\w+|<[^()]*?>)::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
+	return regexp.MustCompile(`^(?:(?:\w+|<[^;{}]*?>)::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^;{}]*?>)?\s*\(`)
 }
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
-// to the callee (`let f: fn(i32) -> i32 = name;`, or a later `f = name;`: a pointer that holds either of two functions has an edge to each) or that is a parameter of the enclosing function. The call is written in the source as a call (explicit, §2.6); that the variable is the
-// function item is read from its `let`, so a call that the source does not show as one (`for x in make()`) is not taken for it.
+// to the callee (`let f: fn(i32) -> i32 = name;`, or a later `f = name;`: a pointer that holds either of two functions has an edge to each) or that is a parameter of the enclosing function.
+// The call is written in the source as a call (explicit, §2.6); that the variable is the function item is read from its `let`, so a
+// call that the source does not show as one (`for x in make()`) is not taken for it. The limits: the `let` form is tied to the callee by
+// name, but a parameter is not (the function it holds is what the caller passes, which this function alone does not show), so the
+// call of a parameter is explicit whatever its callee is; and the parameter is looked for in the signature of the nearest `fn`
+// above the site, which may span several lines (up to its `{` or `;`), so a closure or nested fn between the two is read as the enclosing one.
 func rustFnPointerCall(before []string, text, name string) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
 	if m == nil {
@@ -320,12 +326,17 @@ func rustFnPointerCall(before []string, text, name string) bool {
 			return true
 		}
 	}
-	// or a parameter of the enclosing function (`fn apply<F: Fn(i32) -> i32>(f: F)`, a function passed by the caller): the call is
-	// written as one, and the nearest `fn` line above is the function that holds the parameter
 	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + m[1] + `\s*:`)
 	for i := len(before) - 1; i >= 0; i-- {
 		if rustFnLineRe.MatchString(before[i]) {
-			return param.MatchString(before[i])
+			sig := ""
+			for k := i; k < len(before); k++ {
+				sig += before[k] + "\n"
+				if strings.ContainsAny(before[k], "{;") {
+					break
+				}
+			}
+			return param.MatchString(sig)
 		}
 	}
 	return false
@@ -351,22 +362,25 @@ var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
-// rustClosureCall tells whether the text at a site is a call `f(` of a closure that an earlier line binds to the variable:
+// rustClosureBindRe matches a `let` that binds a variable (group 1) to a closure: the `|` that starts the closure is group 2.
+var rustClosureBindRe = regexp.MustCompile(`\blet\s+(?:mut\s+)?(\w+)\b[^=;]*=\s*(?:move\s+)?(\|)`)
+
+// rustClosureCall tells whether the text at a site is a call `f(` of the closure that an earlier line binds to the variable:
 // `let mut f = move |x| {`. The call is written in the source as a call (explicit, §2.6) and the closure has no name to look for
-// (its id is `fixture.rs:L:C closure`), so the binding is what ties the variable to the callee, as for a function pointer. A closure
-// that std calls is reached through `via: "std"` and never takes this path.
+// (its id is `fixture.rs:L:C closure`, the position of its first `|`), so the binding is what ties the variable to the callee, as for a
+// function pointer: the `|` of the binding has to be at the position of the callee id, so a variable that is shadowed or bound to
+// another closure is not taken for this one. A closure that std calls is reached through `via: "std"` and never takes this path.
 func rustClosureCall(before []string, text string, e Edge) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
 	if m == nil || !strings.HasSuffix(e.Callee, " closure") {
 		return false
 	}
-	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:move\s+)?\|`)
-	for _, l := range before {
-		if bind.MatchString(l) {
-			return true
-		}
+	var l, c int
+	if _, err := fmt.Sscanf(e.Callee, "fixture.rs:%d:%d closure", &l, &c); err != nil || l < 1 || l > len(before) {
+		return false
 	}
-	return false
+	b := rustClosureBindRe.FindStringSubmatchIndex(before[l-1])
+	return b != nil && before[l-1][b[2]:b[3]] == m[1] && b[4]+1 == c
 }
 
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
@@ -544,13 +558,26 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	target := filepath.Join(tmp, id+".target")
 	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
 	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
-	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never", "RUSTFLAGS="+rustFlags(id))
+	cmd.Env = rustBuildEnv(os.Environ(), target, id)
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
 	}
 	return filepath.Join(target, "debug", id), nil
+}
+
+// rustBuildEnv is the environment of the build of a fixture: env with the target directory and the RUSTFLAGS of the fixture. Cargo
+// reads CARGO_ENCODED_RUSTFLAGS before RUSTFLAGS, so one from the caller's environment is dropped: it could turn the checks
+// off (`-C overflow-checks=off`) or the warnings into non-errors without the take noticing.
+func rustBuildEnv(env []string, target, id string) []string {
+	var out []string
+	for _, kv := range env {
+		if !strings.HasPrefix(kv, "CARGO_ENCODED_RUSTFLAGS=") && !strings.HasPrefix(kv, "RUSTFLAGS=") {
+			out = append(out, kv)
+		}
+	}
+	return append(out, "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never", "RUSTFLAGS="+rustFlags(id))
 }
 
 var (

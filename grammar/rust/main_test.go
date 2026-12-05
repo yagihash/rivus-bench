@@ -155,7 +155,7 @@ func TestBaselineEmptiedByRedirect(t *testing.T) {
 	dir := t.TempDir()
 	run := func(args ...string) {
 		t.Helper()
-		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com"}, args...)...)
+		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...)
 		cmd.Dir = dir
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
@@ -167,7 +167,7 @@ func TestBaselineEmptiedByRedirect(t *testing.T) {
 	}
 	run("init", "-q")
 	run("add", "kinds.txt")
-	run("commit", "-q", "-m", "x")
+	run("commit", "-q", "-m", "x", "--author=t <t@example.com>")
 	if err := os.WriteFile(base, nil, 0o644); err != nil { // what the shell redirect does
 		t.Fatal(err)
 	}

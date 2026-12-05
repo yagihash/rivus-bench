@@ -1,3 +1,3 @@
 [
-  {"kind": "macros.MacroInvocationSemi", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of macros.MacroInvocation#statement, macros.MacroInvocation#item: covered by the row of macros.MacroInvocation#statement, macros.MacroInvocation#item", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "macros.MacroInvocationSemi", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "the form of a macro invocation that ends in `;` or is delimited by braces, in a statement or an item position; the Reference gives it apart from `MacroInvocation` (the grammar does not use it): the rows macros.MacroInvocation#statement and #item are it", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
