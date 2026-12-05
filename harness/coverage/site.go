@@ -1,13 +1,13 @@
 package coverage
 
 import (
+	"bytes"
+	_ "embed"
 	"encoding/json"
 	"fmt"
-	"html"
+	"html/template"
 	"os"
 	"path/filepath"
-	"regexp"
-	"strings"
 )
 
 // Badge is a shields.io endpoint JSON (https://shields.io/badges/endpoint-badge).
@@ -63,108 +63,81 @@ func badge(label string, c Counts) Badge {
 	return Badge{1, label, msg(c), color(c)}
 }
 
-var codeSpan = regexp.MustCompile("`([^`]*)`")
+const repoURL = "https://github.com/yagihash/rivus-bench"
 
-func inline(s string) string {
-	return codeSpan.ReplaceAllString(html.EscapeString(s), "<code>$1</code>")
+//go:embed site/index.html.tmpl
+var pageTmpl string
+
+//go:embed site/site.css
+var siteCSS []byte
+
+// LangView is one language of the page.
+type LangView struct {
+	ID, Title string
+	Rows      []RowInfo
 }
 
-func cells(line string) []string {
-	line = strings.TrimSpace(line)
-	line = strings.TrimSuffix(strings.TrimPrefix(line, "|"), "|")
-	var parts []string
-	var cur strings.Builder
-	for i := 0; i < len(line); i++ {
-		switch {
-		case line[i] == '\\' && i+1 < len(line) && line[i+1] == '|':
-			cur.WriteByte('|')
-			i++
-		case line[i] == '|':
-			parts = append(parts, strings.TrimSpace(cur.String()))
-			cur.Reset()
-		default:
-			cur.WriteByte(line[i])
-		}
-	}
-	return append(parts, strings.TrimSpace(cur.String()))
+// Page is the data of index.html.
+type Page struct {
+	Langs []LangView
 }
 
-// HTML renders COVERAGE.md (headings, paragraphs, code spans and pipe tables only) as one static page.
-func HTML(md []byte) []byte {
-	var b strings.Builder
-	b.WriteString("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>rivus-bench coverage</title>\n")
-	b.WriteString("<style>body{font:14px/1.5 sans-serif;margin:2em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 6px;text-align:left}code{background:#f4f4f4}</style>\n</head><body>\n")
-	inTable := false
-	var para []string // consecutive non-blank lines of one paragraph
-	flush := func() {
-		if len(para) > 0 {
-			b.WriteString("<p>" + inline(strings.Join(para, " ")) + "</p>\n")
-			para = nil
+var pageFuncs = template.FuncMap{
+	"stateWord": func(r RowInfo) string {
+		switch r.State {
+		case "template":
+			return "fixture and truth"
+		case "nondeterministic":
+			return "truth for what the language decides"
+		case "todo":
+			return "not written yet"
 		}
-	}
-	closeTable := func() {
-		flush()
-		if inTable {
-			b.WriteString("</tbody></table>\n")
-			inTable = false
+		return "n/a"
+	},
+	"stateClass": func(r RowInfo) string {
+		if r.State == "n/a" {
+			return "na-" + r.NAKind
 		}
-	}
-	for _, line := range strings.Split(string(md), "\n") {
-		switch {
-		case strings.HasPrefix(line, "|"):
-			flush()
-			if strings.HasPrefix(line, "|---") {
-				continue
-			}
-			tag, row := "td", cells(line)
-			if !inTable {
-				b.WriteString("<table><thead>")
-				tag, inTable = "th", true
-			}
-			b.WriteString("<tr>")
-			for _, c := range row {
-				b.WriteString("<" + tag + ">" + inline(c) + "</" + tag + ">")
-			}
-			b.WriteString("</tr>")
-			if tag == "th" {
-				b.WriteString("</thead><tbody>")
-			}
-			b.WriteString("\n")
-			continue
-		case strings.HasPrefix(line, "## "):
-			closeTable()
-			b.WriteString("<h2>" + inline(line[3:]) + "</h2>\n")
-		case strings.HasPrefix(line, "# "):
-			closeTable()
-			b.WriteString("<h1>" + inline(line[2:]) + "</h1>\n")
-		case strings.TrimSpace(line) != "":
-			if inTable {
-				closeTable()
-			}
-			para = append(para, strings.TrimSpace(line))
-		default:
-			closeTable()
-		}
-	}
-	closeTable()
-	b.WriteString("</body></html>\n")
-	return []byte(b.String())
+		return r.State
+	},
+	"fixtureURL": func(lang, id string) string { return repoURL + "/tree/main/fixtures/" + lang + "/" + id },
+	"truthURL":   func(lang, file string) string { return repoURL + "/blob/main/truth/" + lang + "/" + file },
 }
 
-// WriteSite writes the GitHub Pages site to dir: index.html (COVERAGE.md), COVERAGE.md, coverage.json and badges/<name>.json.
+// HTML renders the coverage site page from the per-row data.
+func HTML(sum Summary) ([]byte, error) {
+	t, err := template.New("index").Funcs(pageFuncs).Parse(pageTmpl)
+	if err != nil {
+		return nil, err
+	}
+	var p Page
+	for _, c := range sum.Categories {
+		p.Langs = append(p.Langs, LangView{c.ID, c.Title, c.Rows})
+	}
+	var b bytes.Buffer
+	if err := t.Execute(&b, p); err != nil {
+		return nil, err
+	}
+	return b.Bytes(), nil
+}
+
+// WriteSite writes the GitHub Pages site to dir: index.html, site.css, COVERAGE.md, coverage.json and badges/<name>.json.
 func WriteSite(root, dir string) error {
 	if err := WriteDir(root, dir); err != nil {
 		return err
 	}
-	md, err := os.ReadFile(filepath.Join(dir, "COVERAGE.md"))
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), HTML(md), 0o644); err != nil {
-		return err
-	}
 	sum, err := BuildSummary(root)
 	if err != nil {
+		return err
+	}
+	page, err := HTML(sum)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), page, 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "site.css"), siteCSS, 0o644); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "badges"), 0o755); err != nil {
