@@ -23,12 +23,16 @@ go test ./harness/rt/rust
 # "Check the Rust truth" below. The trap check has no Rust trap rows yet (they come with stage 7); it runs so that it starts to
 # count when they are added.
 group "Test the Rust parts of the harness"
-RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
-export RUSTUP_TOOLCHAIN
-echo "toolchain: $RUSTUP_TOOLCHAIN"
-go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted
-go test ./harness/wrap -run Rust
-go test ./harness/traps
+# The variable is set for these three commands only; the other parts get the pin from rust-toolchain.toml, as cargo runs in the repository.
+toolchain=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+if ! [[ "$toolchain" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+  echo "error: cannot read a version from the channel line of rust-toolchain.toml (got '$toolchain')" >&2
+  exit 1
+fi
+echo "toolchain: $toolchain"
+RUSTUP_TOOLCHAIN=$toolchain go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted
+RUSTUP_TOOLCHAIN=$toolchain go test ./harness/wrap -run Rust
+RUSTUP_TOOLCHAIN=$toolchain go test ./harness/traps
 
 group "Check the Rust fixtures"
 go run ./harness/cmd/harness generate -lang rust
