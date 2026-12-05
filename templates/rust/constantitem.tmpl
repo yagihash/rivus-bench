@@ -1,0 +1,49 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "drop-per-use" -}}
+// A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
+struct D(i32);
+
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.0);
+    }
+}
+
+// Every use of a constant is a new value, made where it is used: the `let` has one that lives to the end of the function, and the
+// field read has a temporary that is dropped at the end of its statement.
+const C: D = D(7);
+{{- else -}}
+// A `const fn` is evaluated at compile time where a constant needs it; its body has no probe, and there is no call of it at run time.
+const fn len_of(x: usize) -> usize {
+    x + 1
+}
+{{- if eq .Variant "const-eval"}}
+
+const LEN: usize = len_of(2);
+{{- else}}
+
+const _: usize = len_of(5);
+{{- end}}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "drop-per-use"}}
+    let _a = C;
+    let n = C.0;
+    t(100 + n);
+{{- else if eq .Variant "const-eval"}}
+    let a = [0; LEN];
+    t(100 + a.len() as i32);
+{{- else}}
+    let mut n = 1;
+    if d() {
+        n = 2;
+    }
+    t(100 + n);
+{{- end}}
+    t(9);
+}
