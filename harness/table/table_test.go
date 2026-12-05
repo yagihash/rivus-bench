@@ -209,3 +209,35 @@ func TestRustMachineRows(t *testing.T) {
 		t.Error("a hand row of a machine-split kind is not found")
 	}
 }
+
+func TestValidatePartReasons(t *testing.T) {
+	r := func(kind, variant, state, reason string) Row {
+		x := row(kind, variant, state, reason)
+		x.Source = "grammar"
+		return x
+	}
+	base := []Row{
+		r("e.Match", "basic", "todo", "x"),
+		r("e.Match", "guard", "todo", "x"),
+		r("e.Arm", "-", "n/a", PartReason("e.Match")),
+		r("e.Guard", "-", "n/a", PartReason("e.Match#guard")),
+		r("e.Any", "-", "n/a", AlternationReason),
+		r("e.Gone", "-", "n/a", "own reason"),
+	}
+	if errs := ValidatePartReasons(base); len(errs) != 0 {
+		t.Fatalf("good table: %v", errs)
+	}
+	for name, bad := range map[string]Row{
+		"missing kind":        r("e.P", "-", "n/a", PartReason("e.Nothing")),
+		"n/a kind":            r("e.P", "-", "n/a", PartReason("e.Gone")),
+		"missing variant":     r("e.P", "-", "n/a", PartReason("e.Match#nothing")),
+		"n/a variant":         r("e.P", "-", "n/a", PartReason("e.Arm#x")),
+		"itself":              r("e.P", "-", "n/a", PartReason("e.P")),
+		"worded by hand":      r("e.P", "-", "n/a", "part of e.Match: it is inside"),
+		"alternation by hand": r("e.P", "-", "n/a", "alternation of things"),
+	} {
+		if errs := ValidatePartReasons(append(append([]Row{}, base...), bad)); len(errs) != 1 {
+			t.Errorf("%s: got %v, want one problem", name, errs)
+		}
+	}
+}
