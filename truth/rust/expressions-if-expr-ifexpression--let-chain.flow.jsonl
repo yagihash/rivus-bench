@@ -1,0 +1,4 @@
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:119:5","source":"fixture.rs:115:19"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_first","id":"chain-first","implicit":false,"sink":"fixture.rs:59:5","source":"fixture.rs:45:14"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_kept","id":"chain-kept","implicit":false,"sink":"fixture.rs:99:5","source":"fixture.rs:94:22"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_second","id":"chain-second","implicit":false,"sink":"fixture.rs:79:5","source":"fixture.rs:70:14"}

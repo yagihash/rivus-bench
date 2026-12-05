@@ -1,0 +1,26 @@
+[
+  {
+    "row": "expressions/call-expr.CallExpression#fn", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["fn ov_first(a: i64, _b: i64) -> i64 {", "    @@PROBE ov_first|ov_first@@", "    a", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let r = ov_first(a, b);", "sink(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/call-expr.CallExpression#fn-pointer", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["fn ov_first(a: i64, _b: i64) -> i64 {", "    @@PROBE ov_first|ov_first@@", "    a", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let f: fn(i64, i64) -> i64 = ov_first;", "let r = f(a, b);", "sink(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/call-expr.CallExpression#constructor", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct OvT(i64, i64);"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let t = OvT(a, b);", "sink(t.0);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

@@ -23,3 +23,28 @@ pub fn fixture() {
     t(100 + a[0] * 10 + a[1]);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_first() {
+    let _a = p("fixture.rs:31:8 flow_first");
+    let _k = 30;
+    let a = [source(), 20];
+    sink(a[0] ^ a[1]);
+}
+
+pub fn flow_second() {
+    let _a = p("fixture.rs:38:8 flow_second");
+    let _k = 30;
+    let a = [10, source()];
+    sink(a[0] ^ a[1]);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:45:8 ctrl_1");
+    let _k = source();
+    let a = [10, 20];
+    sink(a[0] ^ a[1]);
+}

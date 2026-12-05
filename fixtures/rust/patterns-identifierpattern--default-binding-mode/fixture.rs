@@ -33,3 +33,85 @@ pub fn fixture() {
     t(4);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_dbm_ref() {
+    let _a = p("fixture.rs:41:8 flow_dbm_ref");
+    let mut o: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let r: i64 = match &o {
+        Some(v) => *v,
+        None => 0,
+    };
+    match &mut o {
+        Some(v) => {
+            *v = 20;
+        }
+        None => {}
+    }
+    let x: i64 = match o {
+        Some(w) => w,
+        None => 0,
+    };
+    let _u: i64 = 30;
+    let z: i64 = r + x;
+    sink(z);
+}
+
+pub fn flow_dbm_mut() {
+    let _a = p("fixture.rs:67:8 flow_dbm_mut");
+    let mut o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let r: i64 = match &o {
+        Some(v) => *v,
+        None => 0,
+    };
+    match &mut o {
+        Some(v) => {
+            *v = source();
+        }
+        None => {}
+    }
+    let x: i64 = match o {
+        Some(w) => w,
+        None => 0,
+    };
+    let _u: i64 = 30;
+    let z: i64 = r + x;
+    sink(z);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:93:8 ctrl_1");
+    let mut o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let r: i64 = match &o {
+        Some(v) => *v,
+        None => 0,
+    };
+    match &mut o {
+        Some(v) => {
+            *v = 20;
+        }
+        None => {}
+    }
+    let x: i64 = match o {
+        Some(w) => w,
+        None => 0,
+    };
+    let _u: i64 = source();
+    let z: i64 = r + x;
+    sink(z);
+}

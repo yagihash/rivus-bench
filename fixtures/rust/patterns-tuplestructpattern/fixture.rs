@@ -48,3 +48,33 @@ pub fn fixture() {
     t(5);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct W(i64, i64);
+
+pub fn flow_struct_first() {
+    let _a = p("fixture.rs:58:8 flow_struct_first");
+    let w = W(source(), 20);
+    let _u: i64 = 30;
+    let W(p, q) = w;
+    sink(p + q);
+}
+
+pub fn flow_struct_second() {
+    let _a = p("fixture.rs:66:8 flow_struct_second");
+    let w = W(10, source());
+    let _u: i64 = 30;
+    let W(p, q) = w;
+    sink(p + q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:74:8 ctrl_1");
+    let w = W(10, 20);
+    let _u: i64 = source();
+    let W(p, q) = w;
+    sink(p + q);
+}

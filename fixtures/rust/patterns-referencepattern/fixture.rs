@@ -58,3 +58,37 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_ref_copy() {
+    let _a = p("fixture.rs:66:8 flow_ref_copy");
+    let mut x: i64 = source();
+    let r: &i64 = &x;
+    let &y = r;
+    x = 20;
+    let _u: i64 = 30;
+    sink(y + x);
+}
+
+pub fn flow_ref_owner() {
+    let _a = p("fixture.rs:76:8 flow_ref_owner");
+    let mut x: i64 = 10;
+    let r: &i64 = &x;
+    let &y = r;
+    x = source();
+    let _u: i64 = 30;
+    sink(y + x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:86:8 ctrl_1");
+    let mut x: i64 = 10;
+    let r: &i64 = &x;
+    let &y = r;
+    x = 20;
+    let _u: i64 = source();
+    sink(y + x);
+}

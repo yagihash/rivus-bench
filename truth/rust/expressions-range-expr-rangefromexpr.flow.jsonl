@@ -1,0 +1,2 @@
+{"fixture":"expressions-range-expr-rangefromexpr","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:42:14"}
+{"fixture":"expressions-range-expr-rangefromexpr","flow":true,"func":"flow_start","id":"start","implicit":false,"sink":"fixture.rs:37:5","source":"fixture.rs:35:18"}

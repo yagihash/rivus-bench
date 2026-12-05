@@ -1,0 +1,23 @@
+[
+  {"row": "expressions/match-expr.MatchExpression#basic", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let c: i64 = if d() {", "    {C}", "} else {", "    -5", "};", "let x: i64 = match c {", "    0.. => {A},", "    _ => {B},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "arm-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "arm-last", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "arm-select", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/match-expr.MatchExpression#guard", "slots": ["A", "B", "G", "U", "SINK"], "control": "U", "body": ["let g: i64 = if d() {", "    {G}", "} else {", "    -5", "};", "let x: i64 = match 5 {", "    _ if g >= 0 => {A},", "    _ => {B},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "guard-pass", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "guard-fail", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "guard-cond", "from": "G", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/match-expr.MatchExpression#binding", "slots": ["B", "C", "U", "SINK"], "control": "U", "body": ["let c: i64 = if d() {", "    {C}", "} else {", "    -5", "};", "let x: i64 = match c {", "    n @ 0.. => n,", "    _ => {B},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "at-value", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "at-other", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]},
+  {"row": "expressions/match-expr.MatchExpression#or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let c: i64 = if d() {", "    1", "} else {", "    5", "};", "let x: i64 = match c {", "    1 | 2 => {A},", "    _ => {B},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "or-arm", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "or-rest", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]},
+  {"row": "expressions/match-expr.MatchExpression#range-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let c: i64 = if d() {", "    1", "} else {", "    5", "};", "let x: i64 = match c {", "    0..=2 => {A},", "    _ => {B},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "range-arm", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "range-rest", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]},
+  {"row": "expressions/match-expr.MatchExpression#guard-let-chain", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let o: Option<i64> = if d() {", "    Some({A})", "} else {", "    None", "};", "let g: Option<i64> = if d() {", "    Some({B})", "} else {", "    None", "};", "let x: i64 = match o {", "    Some(v) if let Some(w) = g => v + w,", "    Some(v) => v,", "    None => {E},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "guard-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "guard-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "guard-none", "from": "E", "to": "SINK", "via": "variant", "implicit": false}]}
+]

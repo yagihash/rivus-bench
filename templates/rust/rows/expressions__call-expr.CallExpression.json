@@ -1,5 +1,5 @@
 [
-  {"kind": "expressions/call-expr.CallExpression", "variant": "constructor", "split": "hand", "source": "grammar", "state": "template", "reason": "a tuple struct or enum variant built by a call-shaped expression: no function is called", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "expressions/call-expr.CallExpression", "variant": "fn", "split": "hand", "source": "grammar", "state": "template", "reason": "a call of a function", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "expressions/call-expr.CallExpression", "variant": "fn-pointer", "split": "hand", "source": "grammar", "state": "template", "reason": "a call through a function pointer", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "expressions/call-expr.CallExpression", "variant": "constructor", "split": "hand", "source": "grammar", "state": "template", "reason": "a tuple struct or enum variant built by a call-shaped expression: no function is called", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/call-expr.CallExpression", "variant": "fn", "split": "hand", "source": "grammar", "state": "template", "reason": "a call of a function", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/call-expr.CallExpression", "variant": "fn-pointer", "split": "hand", "source": "grammar", "state": "template", "reason": "a call through a function pointer", "template": "callexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

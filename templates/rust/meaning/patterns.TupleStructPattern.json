@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.TupleStructPattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "decls": ["struct W(i64, i64);"], "body": ["let w = W({A}, {B});", "let _u: i64 = {U};", "let W(p, q) = w;", "{SINK}(p + q);"], "flows": [
+    {"id": "struct-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+    {"id": "struct-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}]}
+]

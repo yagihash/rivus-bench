@@ -1,0 +1,3 @@
+{"fixture":"patterns-identifierpattern--at-binding","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:82:19"}
+{"fixture":"patterns-identifierpattern--at-binding","flow":true,"func":"flow_at_miss","id":"at-miss","implicit":false,"sink":"fixture.rs:68:5","source":"fixture.rs:65:14"}
+{"fixture":"patterns-identifierpattern--at-binding","flow":true,"func":"flow_at_whole","id":"at-whole","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:44:9"}

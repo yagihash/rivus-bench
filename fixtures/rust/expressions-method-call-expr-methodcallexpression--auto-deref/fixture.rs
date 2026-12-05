@@ -41,3 +41,57 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvM(i64);
+
+impl OvM {
+    fn add(&self, v: i64) -> i64 {
+        let _a = p("fixture.rs:52:8 add");
+        self.0 + v
+    }
+
+    fn set(&mut self, v: i64) {
+        let _a = p("fixture.rs:57:8 set");
+        self.0 = v;
+    }
+}
+
+pub fn flow_receiver() {
+    let _a = p("fixture.rs:63:8 flow_receiver");
+    let _k = 30;
+    let a: i64 = source();
+    let b: i64 = 20;
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink(q);
+}
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:75:8 flow_arg");
+    let _k = 30;
+    let a: i64 = 10;
+    let b: i64 = source();
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink(q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:87:8 ctrl_1");
+    let _k = source();
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink(q);
+}

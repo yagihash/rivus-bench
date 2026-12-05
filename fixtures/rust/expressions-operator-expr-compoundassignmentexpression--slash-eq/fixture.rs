@@ -36,3 +36,86 @@ pub fn fixture() {
     t(100 + a as i32);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvA(i64);
+
+impl std::ops::DivAssign for OvA {
+    fn div_assign(&mut self, o: OvA) {
+        let _a = p("fixture.rs:47:8 div_assign");
+        self.0 /= o.0;
+    }
+}
+
+pub fn flow_left() {
+    let _a = p("fixture.rs:53:8 flow_left");
+    let mut x: i64 = source();
+    let y: i64 = 20;
+    let _k = 30;
+    x /= y;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let mut w = OvA(d);
+    let v = OvA(e);
+    w /= v;
+    sink(x ^ w.0);
+}
+
+pub fn flow_right() {
+    let _a = p("fixture.rs:67:8 flow_right");
+    let mut x: i64 = 10;
+    let y: i64 = source();
+    let _k = 30;
+    x /= y;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let mut w = OvA(d);
+    let v = OvA(e);
+    w /= v;
+    sink(x ^ w.0);
+}
+
+pub fn flow_ovl_left() {
+    let _a = p("fixture.rs:81:8 flow_ovl_left");
+    let mut x: i64 = 10;
+    let y: i64 = 20;
+    let _k = 30;
+    x /= y;
+    let d: i64 = source();
+    let e: i64 = 50;
+    let mut w = OvA(d);
+    let v = OvA(e);
+    w /= v;
+    sink(x ^ w.0);
+}
+
+pub fn flow_ovl_right() {
+    let _a = p("fixture.rs:95:8 flow_ovl_right");
+    let mut x: i64 = 10;
+    let y: i64 = 20;
+    let _k = 30;
+    x /= y;
+    let d: i64 = 40;
+    let e: i64 = source();
+    let mut w = OvA(d);
+    let v = OvA(e);
+    w /= v;
+    sink(x ^ w.0);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:109:8 ctrl_1");
+    let mut x: i64 = 10;
+    let y: i64 = 20;
+    let _k = source();
+    x /= y;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let mut w = OvA(d);
+    let v = OvA(e);
+    w /= v;
+    sink(x ^ w.0);
+}
