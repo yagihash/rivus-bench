@@ -11,11 +11,19 @@ issuer := "https://token.actions.githubusercontent.com"
 # Enabling auto-merge needs write access to the contents; GitHub then merges as this App.
 permissions := {"contents": "write", "pull_requests": "write"}
 
-# Only that workflow, as defined on main (pull_request_target and check_run run the default branch's definition, which a pull
+# Only those workflows, as defined on main (pull_request_target and check_run run the default branch's definition, which a pull
 # request cannot change), in its own environment, which only main may use. The owner and repository IDs are pinned (immutable subject
 # claims), so a recycled name cannot satisfy the rule.
 allow if {
 	input.sub == "repo:yagihash@1553908/rivus-bench@1482321062:environment:auto-merge"
-	input.event_name in {"pull_request_target", "check_run"}
-	input.job_workflow_ref == "yagihash/rivus-bench/.github/workflows/auto-merge.yml@refs/heads/main"
+	some event, workflow in allowed_workflows
+	input.event_name == event
+	input.job_workflow_ref == workflow
+}
+
+# Each event only from its own workflow file (auto-merge-on-gate.yml is the check_run workaround, split off because a
+# check_run run of auto-merge.yml ended in startup_failure).
+allowed_workflows := {
+	"pull_request_target": "yagihash/rivus-bench/.github/workflows/auto-merge.yml@refs/heads/main",
+	"check_run": "yagihash/rivus-bench/.github/workflows/auto-merge-on-gate.yml@refs/heads/main",
 }
