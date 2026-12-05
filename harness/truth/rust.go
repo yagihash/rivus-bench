@@ -404,12 +404,16 @@ func rustClosureCall(before []string, text string, e Edge) bool {
 
 var rustAsmRe = regexp.MustCompile(`^asm!\(`)
 
+// rustAsmSymRe is a `sym` operand; group 1 is the last segment of its path.
+var rustAsmSymRe = regexp.MustCompile(`\bsym\s+(?:\w+::)*(\w+)\b`)
+
 // rustAsmSym reports whether the `asm!` that starts at lines[i] (one operand per line, closed by a line that is `)` and a `;`) has a `sym name` operand.
 func rustAsmSym(lines []string, i int, name string) bool {
-	re := regexp.MustCompile(`\bsym\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\b`)
 	for ; i < len(lines); i++ {
-		if re.MatchString(lines[i]) {
-			return true
+		for _, m := range rustAsmSymRe.FindAllStringSubmatch(lines[i], -1) {
+			if m[1] == name {
+				return true
+			}
 		}
 		if strings.HasPrefix(strings.TrimSpace(lines[i]), ");") {
 			return false
