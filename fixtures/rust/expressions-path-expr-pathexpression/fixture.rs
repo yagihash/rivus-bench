@@ -36,3 +36,42 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+static mut OVG: i64 = 0;
+
+pub fn flow_local() {
+    let _a = p("fixture.rs:46:8 flow_local");
+    let x: i64 = source();
+    let _k = 20;
+    let c: i64 = 30;
+    unsafe { OVG = c; }
+    let g = unsafe { OVG };
+    let y = x;
+    sink(y ^ g);
+}
+
+pub fn flow_static() {
+    let _a = p("fixture.rs:57:8 flow_static");
+    let x: i64 = 10;
+    let _k = 20;
+    let c: i64 = source();
+    unsafe { OVG = c; }
+    let g = unsafe { OVG };
+    let y = x;
+    sink(y ^ g);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:68:8 ctrl_1");
+    let x: i64 = 10;
+    let _k = source();
+    let c: i64 = 30;
+    unsafe { OVG = c; }
+    let g = unsafe { OVG };
+    let y = x;
+    sink(y ^ g);
+}
