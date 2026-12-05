@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:12:8 new","fixture":"items-implementations-inherentimpl","implicit":false,"site":"fixture.rs:28:13"}
+{"callee":"fixture.rs:18:8 get","fixture":"items-implementations-inherentimpl","implicit":false,"site":"fixture.rs:29:15"}

@@ -1,0 +1,3 @@
+{"fixture":"trait-bounds-lifetime--lifetime","func":"fixture.rs:9:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,103,9]}],"scope":"run"}
+{"fixture":"trait-bounds-lifetime--lifetime","func":"fixture.rs:3:4 pick","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"trait-bounds-lifetime--lifetime","func":"fixture.rs:9:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,103,9]}],"scope":"func"}
