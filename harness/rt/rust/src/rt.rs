@@ -552,16 +552,17 @@ const DRIVER: &str = concat!(module_path!(), "::");
 // bookkeeping, std's and the probes', so the fixture's allocator is called only while the fixture has armed the gate (`arm(true)`
 // .. `arm(false)`), and never from inside itself: whatever its probe allocates goes to `System`.
 
-static ARMED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
 thread_local! {
+    // Per thread: an allocation of another thread while this one is armed is not the fixture's and is not counted.
+    static ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     // Const-initialized and with no destructor: reading it never allocates.
     static BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Opens or closes the region where the fixture's allocator is called.
+/// Opens or closes the region where the fixture's allocator is called, for the calling thread only: a thread the fixture spawns is
+/// not armed, so its allocations are not counted.
 pub fn arm(on: bool) {
-    ARMED.store(on, std::sync::atomic::Ordering::SeqCst);
+    ARMED.with(|a| a.set(on));
 }
 
 /// The `#[global_allocator]` static of a fixture: `Gate(Counting)` forwards to `Counting` only while armed and not already inside it.
@@ -569,7 +570,7 @@ pub struct Gate<A>(pub A);
 
 impl<A> Gate<A> {
     fn enter() -> bool {
-        ARMED.load(std::sync::atomic::Ordering::SeqCst) && BUSY.try_with(|b| !b.replace(true)).unwrap_or(false)
+        ARMED.try_with(|a| a.get()).unwrap_or(false) && BUSY.try_with(|b| !b.replace(true)).unwrap_or(false)
     }
     fn leave() {
         let _ = BUSY.try_with(|b| b.set(false));
