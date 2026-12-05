@@ -461,6 +461,8 @@ func TestResolveRustStdCallback(t *testing.T) {
 		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
 			t.Errorf("%+v was claimed", e)
 		}
+	}
+}
 
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
