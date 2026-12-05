@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A super formal parameter passes its argument to the super constructor. The initializer
 // list has no super(...) entry, so the super constructor is called implicitly, after the list.

@@ -1,0 +1,8 @@
+[
+  {"row": "statements.ExpressionStatement#with-block", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let mut x: i64 = {B};", "let _u: i64 = {U};", "if d() || {C} < 0 {", "    x = {A};", "}", "{SINK}(x);"], "flows": [
+    {"id": "block-write", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "block-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+    {"id": "block-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "statements.ExpressionStatement#item", "slots": ["A", "U", "SINK"], "control": "U", "body": ["fn inner(v: i64, w: i64) -> i64 {", "    @@PROBE inner|inner@@", "    let _w = w;", "    v", "}", "let r = inner({A}, {U});", "{SINK}(r);"], "flows": [
+    {"id": "item-call", "from": "A", "to": "SINK", "via": "call", "implicit": false}]}
+]

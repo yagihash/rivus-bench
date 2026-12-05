@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // Objects are made by a creation expression (written with `new`, `const` or neither), whose
 // constructor name may carry a selector; a constructor can also be torn off and called later.

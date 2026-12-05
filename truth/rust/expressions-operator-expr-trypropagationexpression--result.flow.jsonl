@@ -1,0 +1,4 @@
+{"fixture":"expressions-operator-expr-trypropagationexpression--result","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:140:5","source":"fixture.rs:134:19"}
+{"fixture":"expressions-operator-expr-trypropagationexpression--result","flow":true,"func":"flow_try_early_return","id":"try-early-return","implicit":true,"sink":"fixture.rs:117:5","source":"fixture.rs:105:41"}
+{"fixture":"expressions-operator-expr-trypropagationexpression--result","flow":true,"func":"flow_try_err","id":"try-err","implicit":false,"sink":"fixture.rs:94:5","source":"fixture.rs:83:13"}
+{"fixture":"expressions-operator-expr-trypropagationexpression--result","flow":true,"func":"flow_try_ok","id":"try-ok","implicit":false,"sink":"fixture.rs:71:5","source":"fixture.rs:62:12"}

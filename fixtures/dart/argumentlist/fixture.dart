@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // The arguments are evaluated in the order written, also when the names are in another order.
 int n(int v) {

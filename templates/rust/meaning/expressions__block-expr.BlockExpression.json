@@ -1,0 +1,4 @@
+[
+  {"row": "expressions/block-expr.BlockExpression#value", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {", "    let _s: i64 = {B};", "    {A}", "};", "{SINK}(x);"], "flows": [
+    {"id": "tail-value", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}
+]

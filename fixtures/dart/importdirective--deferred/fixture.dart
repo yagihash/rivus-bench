@@ -1,5 +1,5 @@
 import 'dart:math' deferred as lib;
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A deferred library is loaded by lib.loadLibrary(); its names are usable only after that.
 Future<void> fixture() async {
