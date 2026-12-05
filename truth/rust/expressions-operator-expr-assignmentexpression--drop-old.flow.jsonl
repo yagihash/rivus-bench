@@ -1,0 +1,2 @@
+{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:91:5","source":"fixture.rs:89:17"}
+{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":true,"func":"flow_drop_old","id":"drop-old","implicit":true,"sink":"fixture.rs:69:5","source":"fixture.rs:64:25"}

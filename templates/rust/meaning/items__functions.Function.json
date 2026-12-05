@@ -1,0 +1,23 @@
+[
+  {
+    "row": "items/functions.Function#async-fn", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": [
+      "async fn {V}_step(n: i64) -> i64 {",
+      "    @@PROBE {V}_step|{V}_step@@",
+      "    n + 1",
+      "}"
+    ],
+    "body": [
+      "let mut x: i64 = {A};",
+      "let w: i64 = {B};",
+      "let fut = {V}_step(x);",
+      "x = w;",
+      "let kept = x;",
+      "let r = block_on(fut);",
+      "{SINK}(r);"
+    ],
+    "flows": [
+      {"id": "async-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+{"fixture":"expressions-await-expr-awaitexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:155:5","source":"fixture.rs:147:18"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_output","id":"await-output","implicit":false,"sink":"fixture.rs:101:5","source":"fixture.rs:91:18"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_pending","id":"await-pending","implicit":false,"sink":"fixture.rs:128:5","source":"fixture.rs:119:18"}

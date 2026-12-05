@@ -69,3 +69,88 @@ pub fn fixture() {
     t(100 + r);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+async fn flow_await_output_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:77:10 flow_await_output_leaf");
+    n + 1
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:83:10 flow_await_output_held");
+    let y = Yield { ready: false }.await;
+    n + y as i64
+}
+
+pub fn flow_await_output() {
+    let _a = p("fixture.rs:89:8 flow_await_output");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let u: i64 = 30;
+    let unused = flow_await_output_leaf(u);
+    let fut = async move {
+        let one = flow_await_output_leaf(a).await;
+        let two = flow_await_output_held(b).await;
+        one + two
+    };
+    let r = block_on(fut);
+    sink(r);
+}
+
+async fn flow_await_pending_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:104:10 flow_await_pending_leaf");
+    n + 1
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_pending_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:110:10 flow_await_pending_held");
+    let y = Yield { ready: false }.await;
+    n + y as i64
+}
+
+pub fn flow_await_pending() {
+    let _a = p("fixture.rs:116:8 flow_await_pending");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let u: i64 = 30;
+    let unused = flow_await_pending_leaf(u);
+    let fut = async move {
+        let one = flow_await_pending_leaf(a).await;
+        let two = flow_await_pending_held(b).await;
+        one + two
+    };
+    let r = block_on(fut);
+    sink(r);
+}
+
+async fn ctrl_1_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:131:10 ctrl_1_leaf");
+    n + 1
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_1_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:137:10 ctrl_1_held");
+    let y = Yield { ready: false }.await;
+    n + y as i64
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:143:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let u: i64 = source();
+    let unused = ctrl_1_leaf(u);
+    let fut = async move {
+        let one = ctrl_1_leaf(a).await;
+        let two = ctrl_1_held(b).await;
+        one + two
+    };
+    let r = block_on(fut);
+    sink(r);
+}

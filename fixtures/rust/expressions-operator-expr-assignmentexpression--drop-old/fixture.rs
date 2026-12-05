@@ -42,3 +42,51 @@ pub fn fixture() {
     t(s.f.id);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_drop_old() {
+    let _a = p("fixture.rs:50:8 flow_drop_old");
+    use std::cell::Cell;
+    struct Dr<'a> {
+        v: i64,
+        out: &'a Cell<i64>,
+    }
+    impl Drop for Dr<'_> {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:58:12 drop");
+            self.out.set(self.v);
+        }
+    }
+    let cell = Cell::new(0);
+    let mut a = Dr { v: source(), out: &cell };
+    let seen = a.v;
+    // `=` drops the old value at once; the new one is dropped at the end of the function, after the sink.
+    a = Dr { v: 20, out: &cell };
+    let kept = a.v;
+    sink(cell.get());
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:72:8 ctrl_1");
+    use std::cell::Cell;
+    struct Dr<'a> {
+        v: i64,
+        out: &'a Cell<i64>,
+    }
+    impl Drop for Dr<'_> {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:80:12 drop");
+            self.out.set(self.v);
+        }
+    }
+    let cell = Cell::new(0);
+    let mut a = Dr { v: 10, out: &cell };
+    let seen = a.v;
+    // `=` drops the old value at once; the new one is dropped at the end of the function, after the sink.
+    a = Dr { v: source(), out: &cell };
+    let kept = a.v;
+    sink(cell.get());
+}

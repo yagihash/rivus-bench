@@ -52,3 +52,39 @@ pub fn fixture() {
     t(100 + r);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+async fn flow_async_arg_step(n: i64) -> i64 {
+    let _a = p("fixture.rs:60:10 flow_async_arg_step");
+    n + 1
+}
+
+pub fn flow_async_arg() {
+    let _a = p("fixture.rs:65:8 flow_async_arg");
+    let mut x: i64 = source();
+    let w: i64 = 20;
+    let fut = flow_async_arg_step(x);
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink(r);
+}
+
+async fn ctrl_1_step(n: i64) -> i64 {
+    let _a = p("fixture.rs:76:10 ctrl_1_step");
+    n + 1
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:81:8 ctrl_1");
+    let mut x: i64 = 10;
+    let w: i64 = source();
+    let fut = ctrl_1_step(x);
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink(r);
+}

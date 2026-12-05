@@ -51,3 +51,29 @@ pub fn fixture() {
     t(100 + r);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_move_capture() {
+    let _a = p("fixture.rs:59:8 flow_move_capture");
+    let mut x: i64 = source();
+    let w: i64 = 20;
+    let fut = async move { x + 1 };
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:70:8 ctrl_1");
+    let mut x: i64 = 10;
+    let w: i64 = source();
+    let fut = async move { x + 1 };
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink(r);
+}

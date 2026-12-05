@@ -1,0 +1,30 @@
+[
+  {
+    "row": "items/implementations.TraitImpl#drop", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": [
+      "use std::cell::Cell;",
+      "// `drop` runs at the end of the owner's scope; what it writes reaches only what is still alive (the cell).",
+      "struct Dr<'a> {",
+      "    v: i64,",
+      "    out: &'a Cell<i64>,",
+      "}",
+      "impl Drop for Dr<'_> {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        self.out.set(self.v);",
+      "    }",
+      "}",
+      "let cell = Cell::new(0);",
+      "{",
+      "    let _x = Dr { v: {A}, out: &cell };",
+      "    let y = Dr { v: {B}, out: &cell };",
+      "    // A forgotten value is never dropped.",
+      "    std::mem::forget(y);",
+      "}",
+      "{SINK}(cell.get());"
+    ],
+    "flows": [
+      {"id": "drop-field", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
+]
