@@ -13,6 +13,7 @@ func TestColor(t *testing.T) {
 		want string
 	}{
 		{Counts{Template: 10, Total: 12, NA: 2}, "brightgreen"},
+		{Counts{Template: 10, Total: 14, NA: 1, Lexical: 1, Structural: 2}, "brightgreen"},
 		{Counts{Template: 8, Total: 10}, "green"},
 		{Counts{Template: 5, Total: 10}, "yellow"},
 		{Counts{Template: 3, Total: 10}, "orange"},
