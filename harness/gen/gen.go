@@ -429,7 +429,7 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 		return buildDart(src, variants)
 	}
 	if lang == "rust" {
-		return buildRust(src)
+		return buildRust(src, variants)
 	}
 	src, extra, err := splitFiles(src)
 	if err != nil {

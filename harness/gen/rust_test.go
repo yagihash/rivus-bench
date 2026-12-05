@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/yagihash/rivus-bench/harness/table"
 	"os"
 	"path/filepath"
 	"strings"
@@ -158,14 +159,14 @@ func TestCheckRustUnusedImport(t *testing.T) {
 // and Cargo.toml has a path dependency for each. Any other file is an error.
 func TestBuildRustCrates(t *testing.T) {
 	const fixture = "pub fn fixture() {\n    @@PROBE fixture|fixture@@\n}\n"
-	files, problems := buildRust([]byte(fixture + "\n//file: pm/Cargo.toml\n[package]\n//file: pm/src/lib.rs\nfn f() {}\n"))
+	files, problems := buildRust([]byte(fixture + "\n//file: pm/Cargo.toml\n[package]\n//file: pm/src/lib.rs\nfn f() {}\n"), nil)
 	if len(problems) != 0 {
 		t.Fatalf("problems: %v", problems)
 	}
 	if string(files["pm/src/lib.rs"]) != "fn f() {}\n" || files["pm/Cargo.toml"] == nil || files["fixture.rs"] == nil {
 		t.Errorf("files: %v", files)
 	}
-	if _, problems := buildRust([]byte(fixture + "\n//file: other/lib.rs\nfn f() {}\n")); len(problems) != 1 || !strings.Contains(problems[0], "crate directories") {
+	if _, problems := buildRust([]byte(fixture + "\n//file: other/lib.rs\nfn f() {}\n"), nil); len(problems) != 1 || !strings.Contains(problems[0], "crate directories") {
 		t.Errorf("a file outside the crate directories: %v", problems)
 	}
 	toml := string(cargoToml("x", []string{"ext", "pm"}))
@@ -194,5 +195,34 @@ func TestCommittedRustFixturesAreWrapperFree(t *testing.T) {
 				t.Errorf("%s holds %s", f, m)
 			}
 		}
+	}
+}
+
+// The value-flow variants of a Rust row (§4.2): public functions after the marker, each with a probe, and the
+// committed driver is the one of a row without variants. A variant with more than MaxDVariant d() sites fails.
+func TestBuildRustVariants(t *testing.T) {
+	m := table.Meaning{Row: "k#v", Slots: []string{"A", "SINK"}, Control: "A", Body: []string{"let x: i64 = 1;", "{SINK}(x);"},
+		Flows: []table.Flow{{ID: "a-b", From: "A", To: "SINK", Via: "assign"}}}
+	src := "use crate::rt::{p, t};\n\npub fn fixture() {\n    " + probe("fixture") + "\n    t(1);\n}\n"
+	files, errs := buildRust([]byte(src), VariantsOf("rust", m))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	fx := string(files["fixture.rs"])
+	for _, w := range []string{FlowMarker, "pub fn flow_a_b() {", "pub fn ctrl_1() {", `let _a = p("fixture.rs:`, "use crate::rt::{sink, source};"} {
+		if !strings.Contains(fx, w) {
+			t.Errorf("missing %q in\n%s", w, fx)
+		}
+	}
+	if d, tt, _ := CountRust([]byte(fx)); d != 0 || tt != 1 {
+		t.Errorf("the variants are counted: d=%d t=%d", d, tt)
+	}
+	plain, _ := buildRust([]byte(src), nil)
+	if string(plain["main.rs"]) != string(files["main.rs"]) {
+		t.Error("the committed driver differs for a row with variants")
+	}
+	m.Body = []string{"if d() { if d() { if d() { if d() {", "{SINK}(1);", "}}}}"}
+	if _, errs := buildRust([]byte(src), VariantsOf("rust", m)); len(errs) == 0 {
+		t.Error("4 d() sites in a variant were accepted")
 	}
 }

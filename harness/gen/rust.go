@@ -130,7 +130,7 @@ var (
 	dRustRe         = regexp.MustCompile(`\bd\(\)`)
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
-	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true}
+	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true, "source": true, "sink": true}
 	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
 	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
 	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
@@ -333,13 +333,28 @@ func unusedImportsRust(src []byte) []string {
 	return errs
 }
 
-func buildRust(src []byte) (map[string][]byte, []string) {
+func buildRust(src []byte, variants []string) (map[string][]byte, []string) {
 	src, extra, err := splitFiles(src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
 	problems := CheckRust(src)
-	probed, perrs := FillProbesRust(src)
+	full := string(src)
+	for _, v := range variants {
+		// each variant is checked alone: the d() limit of §2.1 counts one run, and a run reaches one variant
+		name := variantName(v)
+		for _, p := range CheckRust([]byte(v)) {
+			problems = append(problems, name+": "+p)
+		}
+		if d, _, _ := CountRust([]byte(v)); d > MaxDVariant {
+			problems = append(problems, fmt.Sprintf("%s: %d d() sites (limit %d per variant)", name, d, MaxDVariant))
+		}
+	}
+	if len(variants) > 0 {
+		// the variants are public: the driver of the take's copy calls them (§4.2); the committed driver does not
+		full += "\n" + FlowMarker + "\n\nuse crate::rt::{sink, source};\n\n" + strings.Join(variants, "\n")
+	}
+	probed, perrs := FillProbesRust([]byte(full))
 	perrs = append(perrs, WrappedRust(probed)...)
 	files := map[string][]byte{rustFile: probed, "main.rs": driverRust}
 	for name, text := range extra {
@@ -365,7 +380,8 @@ func WrappedRust(src []byte) []string {
 
 // CountRust returns the static number of d() sites and t() marks of a Rust fixture.
 func CountRust(src []byte) (d, t int, err error) {
-	for _, l := range strings.Split(string(src), "\n") {
+	text, _, _ := strings.Cut(string(src), FlowMarker) // the variants are not part of the row's run
+	for _, l := range strings.Split(text, "\n") {
 		l = codeRust(l)
 		d += len(dRustRe.FindAllString(l, -1))
 		t += len(tRustRe.FindAllString(l, -1))
