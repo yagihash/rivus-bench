@@ -8,8 +8,9 @@ package ghmint
 # GITHUB_TOKEN starts no other workflow, so tagpr would not run on the merge.
 issuer := "https://token.actions.githubusercontent.com"
 
-# Enabling auto-merge needs write access to the contents; GitHub then merges as this App.
-permissions := {"contents": "write", "pull_requests": "write"}
+# Enabling auto-merge needs write access to the contents; GitHub then merges as this App. A pull request that changes
+# .github/workflows/ needs the workflows permission as well: without it, auto-merge cannot be enabled on such a pull request.
+permissions := {"contents": "write", "pull_requests": "write", "workflows": "write"}
 
 # Only those workflows, as defined on main (pull_request_target and check_run run the default branch's definition, which a pull
 # request cannot change), in its own environment, which only main may use. The owner and repository IDs are pinned (immutable subject
