@@ -12,6 +12,10 @@ go run ./grammar/rust > grammar/rust/kinds.txt
 `-operators` prints instead the variants of the productions split by machine (`<Kind> <lexeme>`,
 `operators.txt`, DESIGN.md §1.3), from the alternatives of their right-hand sides; `split.go` lists which productions.
 
+The production count is checked against the committed `kinds.txt` (default: from the module root, so the working
+directory does not matter; read from `HEAD` when the shell redirect above has just emptied it; a missing file is an
+error; `-baseline ""` turns the check off).
+
 `-reference <dir>` reads another Reference directory. `kinds.txt` is committed;
 `go test ./grammar/rust` fails when it no longer matches the toolchain's Reference
 (and skips that check when `rust-docs` is not installed).

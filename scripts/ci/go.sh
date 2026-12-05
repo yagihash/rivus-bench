@@ -14,6 +14,10 @@ go vet ./...
 group "Test"
 # go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
 all=$(go list ./harness/...)
+if [ -z "$all" ]; then
+  echo "error: go list ./harness/... printed no packages" >&2
+  exit 1
+fi
 mapfile -t pkgs < <(grep -v '/harness/rt/rust$' <<<"$all" || true)
 if [ "${#pkgs[@]}" -eq 0 ]; then
   echo "error: no packages to test under ./harness/..." >&2

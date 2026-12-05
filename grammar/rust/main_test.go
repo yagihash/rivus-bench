@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"slices"
 	"strings"
 	"testing"
@@ -137,8 +138,55 @@ func TestFailsOnLostProductions(t *testing.T) {
 	if err := checkDrop(few[:len(few)-1], base); err == nil {
 		t.Error("no error for a drop beyond the margin")
 	}
-	if err := checkDrop(nil, dir+"/missing"); err != nil {
-		t.Errorf("a missing baseline failed: %v", err)
+	if err := checkDrop(nil, dir+"/missing"); err == nil {
+		t.Error("a missing baseline was skipped silently")
+	}
+	if err := checkDrop(nil, ""); err != nil {
+		t.Errorf("an empty -baseline did not turn the check off: %v", err)
+	}
+}
+
+// TestBaselineEmptiedByRedirect: `go run ./grammar/rust > kinds.txt` empties the baseline before it is read;
+// the committed list is then taken from HEAD.
+func TestBaselineEmptiedByRedirect(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	dir := t.TempDir()
+	run := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com"}, args...)...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	base := dir + "/kinds.txt"
+	if err := os.WriteFile(base, []byte(strings.Repeat("a.A\n", 20)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run("init", "-q")
+	run("add", "kinds.txt")
+	run("commit", "-q", "-m", "x")
+	if err := os.WriteFile(base, nil, 0o644); err != nil { // what the shell redirect does
+		t.Fatal(err)
+	}
+	if err := checkDrop(make([]string, 20-maxDrop), base); err != nil {
+		t.Errorf("a drop within the margin failed: %v", err)
+	}
+	if err := checkDrop(make([]string, 20-maxDrop-1), base); err == nil {
+		t.Error("the drop check did not run on an emptied baseline")
+	}
+}
+
+// TestModuleRoot: the default baseline is found from a subdirectory of the module.
+func TestModuleRoot(t *testing.T) {
+	root, err := moduleRoot() // the test runs in grammar/rust
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(root + "/grammar/rust/kinds.txt"); err != nil {
+		t.Errorf("the default baseline is not below the module root %s: %v", root, err)
 	}
 }
 

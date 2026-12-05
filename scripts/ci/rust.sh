@@ -6,7 +6,9 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 group "Check that grammar/rust is up to date"
-go run ./grammar/rust > grammar/rust/kinds.txt
+# Write to a temp file and move it: a shell redirect onto kinds.txt would empty the baseline of the lister's drop check before it runs.
+go run ./grammar/rust > "$RUNNER_TEMP/kinds.txt"
+mv "$RUNNER_TEMP/kinds.txt" grammar/rust/kinds.txt
 go run ./grammar/rust -operators > grammar/rust/operators.txt
 git add -N grammar/rust/
 git diff --exit-code grammar/rust/
