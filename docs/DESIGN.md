@@ -251,7 +251,7 @@ The set of mark sequences over all explored decision sequences, for the whole ru
 
 ### 2.7 Rust: threads
 
-`rt.rs` keeps its state per thread (`thread_local!`: the mark log, the activations, the open-call map, the decision sequence, the panic message). Decided by the user (2026-12-05); this section is the design the wrapper and the rows follow (rows `thread-spawn` and `thread-scope`, templates `threadspawn.tmpl` and `threadscope.tmpl`).
+`rt.rs` keeps its state per thread (`thread_local!`: the mark log, the activations, the open-call map, the decision sequence, the panic message). Decided by the user (2026-12-05); this section is the design the wrapper and the rows follow (rows `thread-spawn`, `thread-scope`, `mpsc` and `mutex-arc` as `template`, and `thread-two-live` as `nondeterministic`: a channel or a mutex that is only used between a child and its spawner after the join forces the order, two live threads do not).
 
 **What happens on another thread today.** `t()`, `d()` and `p()` go through `with_state`, which panics with "called outside a run" on a thread where the driver did not start a run, so nothing is recorded quietly; the panic ends the child, and `join` returns `Err` (or the fixture unwraps it and the run ends as a fixture panic). Even with the state handed over, a child's backtrace starts at std's thread entry and has no fixture frame above the closure, so its first call would look as if the driver called it (empty `file`, line 0), with no edge from the spawn site.
 

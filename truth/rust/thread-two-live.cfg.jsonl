@@ -1,0 +1,6 @@
+{"fixture":"thread-two-live","func":"fixture.rs:23:8 fixture","omitted":"nondeterministic","scope":"run"}
+{"fixture":"thread-two-live","func":"fixture.rs:16:4 second","runs":[{"d":[[false],[true]],"end":"return","marks":[20,21]}],"scope":"func"}
+{"fixture":"thread-two-live","func":"fixture.rs:23:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"thread-two-live","func":"fixture.rs:30:19 closure","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"thread-two-live","func":"fixture.rs:35:19 closure","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"thread-two-live","func":"fixture.rs:9:4 first","runs":[{"d":[[false],[true]],"end":"return","marks":[10,11]}],"scope":"func"}
