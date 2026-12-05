@@ -1,0 +1,4 @@
+{"fixture":"expressions-loop-expr-iteratorloopexpression--for","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:110:5","source":"fixture.rs:106:19"}
+{"fixture":"expressions-loop-expr-iteratorloopexpression--for","flow":true,"func":"flow_for_first","id":"for-first","implicit":false,"sink":"fixture.rs:77:5","source":"fixture.rs:71:26"}
+{"fixture":"expressions-loop-expr-iteratorloopexpression--for","flow":true,"func":"flow_for_init","id":"for-init","implicit":false,"sink":"fixture.rs:99:5","source":"fixture.rs:94:22"}
+{"fixture":"expressions-loop-expr-iteratorloopexpression--for","flow":true,"func":"flow_for_second","id":"for-second","implicit":false,"sink":"fixture.rs:88:5","source":"fixture.rs:82:30"}

@@ -10,3 +10,75 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_while_body() {
+    let _a = p("fixture.rs:18:8 flow_while_body");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        2
+    };
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < n {
+        x = source();
+        i += 1;
+    }
+    sink(x);
+}
+
+pub fn flow_while_skip() {
+    let _a = p("fixture.rs:35:8 flow_while_skip");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        2
+    };
+    let mut x: i64 = source();
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < n {
+        x = 10;
+        i += 1;
+    }
+    sink(x);
+}
+
+pub fn flow_while_cond() {
+    let _a = p("fixture.rs:52:8 flow_while_cond");
+    let n: i64 = if d() || source() < 0 {
+        0
+    } else {
+        2
+    };
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < n {
+        x = 10;
+        i += 1;
+    }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:69:8 ctrl_1");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        2
+    };
+    let mut x: i64 = 20;
+    let _u: i64 = source();
+    let mut i: i64 = 0;
+    while i < n {
+        x = 10;
+        i += 1;
+    }
+    sink(x);
+}
