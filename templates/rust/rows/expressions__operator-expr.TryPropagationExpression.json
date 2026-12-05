@@ -1,4 +1,4 @@
 [
-  {"kind": "expressions/operator-expr.TryPropagationExpression", "variant": "result", "split": "hand", "source": "grammar", "state": "todo", "reason": "? on a Result: returns Err through From::from", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "expressions/operator-expr.TryPropagationExpression", "variant": "option", "split": "hand", "source": "grammar", "state": "todo", "reason": "? on an Option: returns None", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/operator-expr.TryPropagationExpression", "variant": "result", "split": "hand", "source": "grammar", "state": "template", "reason": "? on a Result: returns Err through From::from", "template": "tryexpression.tmpl", "implicit_calls": ["try-from"], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/operator-expr.TryPropagationExpression", "variant": "option", "split": "hand", "source": "grammar", "state": "template", "reason": "? on an Option: returns None", "template": "tryexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

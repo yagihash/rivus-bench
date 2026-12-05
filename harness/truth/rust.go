@@ -52,7 +52,16 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
 	},
 	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
+	"try-from": func(_, text string, e Edge) bool {
+		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
+	},
 }
+
+// rustTryRe matches the text from the site of a `?`: the operand, which ends in `?`. The `From::from` call of `?` on a Result
+// is made from std's `FromResidual::from_residual`, which the operator calls (checked on the toolchain), so it is `via: "std"`
+// with `via_syntax: "try-operator"`: the source calls no API for it. The site the backtrace gives is the start of the operand, `step()?`. The cause is the `?` itself, so stmt is its column. Only an
+// impl written in the fixture is a callee the probe sees: std's own conversions (the identity `From<T> for T`) are no edges.
+var rustTryRe = regexp.MustCompile(`^[^?;{}"]*\?`)
 
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
@@ -118,8 +127,14 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if strings.HasPrefix(r.Kind, "for-") { // the cause is the loop: its `for` keyword, which the header regexp found in front of the site
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
 			}
-			if r.Kind == "for-iter-callback" {
+			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
+				r.Stmt, r.StmtCol = e.Line, e.Col+len(rustTryRe.FindString(text))-1
+			}
+			switch r.Kind {
+			case "for-iter-callback":
 				r.ViaSyntax = "for-iteration"
+			case "try-from":
+				r.ViaSyntax = "try-operator"
 			}
 			used[r.Kind] = true
 		}
