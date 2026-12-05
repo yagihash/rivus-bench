@@ -179,6 +179,24 @@ func rustFnPointerCall(before []string, text, name string) bool {
 
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
+// rustClosureCall tells whether the text at a site is a call `f(` of a closure that an earlier line binds to the variable:
+// `let mut f = move |x| {`. The call is written in the source as a call (explicit, §2.6) and the closure has no name to look for
+// (its id is `fixture.rs:L:C closure`), so the binding is what ties the variable to the callee, as for a function pointer. A closure
+// that std calls is reached through `via: "std"` and never takes this path.
+func rustClosureCall(before []string, text string, e Edge) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil || !strings.HasSuffix(e.Callee, " closure") {
+		return false
+	}
+	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:move\s+)?\|`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -212,7 +230,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {

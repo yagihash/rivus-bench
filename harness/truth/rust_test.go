@@ -429,6 +429,21 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 	}
 }
 
+// A closure has no name to look for: its call `f(x)` is explicit when an earlier line binds the variable to a closure,
+// and a closure that std calls (or one that the variable is not bound to) is not.
+func TestResolveRustClosureCall(t *testing.T) {
+	src := "let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:15 closure\");\n};\nf(1);\ng(2);\n"
+	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:15 closure"}
+	if res, err := ResolveRust([]byte(src), nil, []Edge{e}); err != nil || res[0].Implicit {
+		t.Errorf("a call of a closure through its variable: %v %v", res, err)
+	}
+	for _, e := range []Edge{{Line: 5, Col: 1, Callee: e.Callee}, {Line: 4, Col: 1, Callee: e.Callee, Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
+			t.Errorf("%+v was taken for an explicit call", e)
+		}
+	}
+}
+
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {

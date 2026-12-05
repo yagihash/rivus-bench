@@ -1,0 +1,67 @@
+use crate::rt::{d, p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "fn"}}
+    // Fn: the closure only reads what it captures (a shared borrow), so it can be called again and again.
+    let base = 10;
+    let add = |x: i32, (lo, hi): (i32, i32)| {
+        {{probe "closure" "|"}}
+        t(2);
+        if d() {
+            t(3);
+        }
+        x + base + lo + hi
+    };
+    let a = add(1, (2, 3));
+    t(100 + a);
+    let b = add(4, (5, 6));
+    t(100 + b);
+{{- else if eq .Variant "fn-mut"}}
+    // FnMut: the closure changes what it captures (a unique borrow), so it has to be `mut` to be called.
+    let mut total = 0;
+    let mut bump = |by: i32| {
+        {{probe "closure" "|"}}
+        t(2);
+        total += by;
+        if d() {
+            t(3);
+        }
+    };
+    bump(1);
+    bump(2);
+    t(100 + total);
+{{- else if eq .Variant "fn-once"}}
+    // FnOnce: the closure moves what it captures out of itself, so it can be called once.
+    let s = String::from("ab");
+    let eat = || {
+        {{probe "closure" "|"}}
+        t(2);
+        let owned = s;
+        if d() {
+            t(3);
+        }
+        owned.len()
+    };
+    let n = eat();
+    t(100 + n as i32);
+{{- else}}
+    // move: the closure owns a copy of the captured value, so changing it leaves the original alone.
+    let mut n = 1;
+    let mut count = move || {
+        {{probe "closure" "|"}}
+        t(2);
+        n += 1;
+        if d() {
+            t(3);
+        }
+        n
+    };
+    let a = count();
+    let b = count();
+    t(100 + a + b);
+    t(200 + n);
+{{- end}}
+    t(9);
+}

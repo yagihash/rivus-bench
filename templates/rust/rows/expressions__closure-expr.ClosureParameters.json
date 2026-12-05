@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/closure-expr.ClosureParameters", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/closure-expr.ClosureParameters", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of expressions/closure-expr.ClosureExpression: covered by the row of expressions/closure-expr.ClosureExpression", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
