@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:3:4 one","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"fixture.rs:21:9"}
+{"callee":"fixture.rs:9:4 two","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"fixture.rs:20:9"}

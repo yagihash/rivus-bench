@@ -1,0 +1,4 @@
+{"fixture":"expressions-struct-expr-structexpression--fields","func":"fixture.rs:26:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,6,5,110,9]}],"scope":"run"}
+{"fixture":"expressions-struct-expr-structexpression--fields","func":"fixture.rs:14:4 two","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"expressions-struct-expr-structexpression--fields","func":"fixture.rs:26:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,110,9]}],"scope":"func"}
+{"fixture":"expressions-struct-expr-structexpression--fields","func":"fixture.rs:8:4 one","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

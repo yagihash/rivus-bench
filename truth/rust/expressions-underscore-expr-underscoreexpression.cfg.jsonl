@@ -1,0 +1,3 @@
+{"fixture":"expressions-underscore-expr-underscoreexpression","func":"fixture.rs:9:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,9]}],"scope":"run"}
+{"fixture":"expressions-underscore-expr-underscoreexpression","func":"fixture.rs:3:4 one","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-underscore-expr-underscoreexpression","func":"fixture.rs:9:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}
