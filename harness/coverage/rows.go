@@ -1,0 +1,98 @@
+package coverage
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+// TrapCategory is the category of the trap rows.
+const TrapCategory = "traps"
+
+// RowInfo is one row of the table as coverage.json (and the site) show it.
+type RowInfo struct {
+	Kind     string `json:"kind"`
+	Variant  string `json:"variant"` // "-" when the kind is not split
+	Category string `json:"category"`
+	Source   string `json:"source"` // grammar | trap
+	State    string `json:"state"`  // template | nondeterministic | todo | n/a
+	// NAKind tells the n/a rows apart: judged (by a person), structural or lexical.
+	NAKind string `json:"na_kind,omitempty"`
+	Reason string `json:"reason,omitempty"`
+	// Fixture is the fixture id (a directory of fixtures/<lang>); a trap row that points at the
+	// fixtures of other rows lists them in Fixtures instead.
+	Fixture  string   `json:"fixture,omitempty"`
+	Fixtures []string `json:"fixtures,omitempty"`
+	// Truth is the names of the truth files of the row under truth/<lang>.
+	Truth []string `json:"truth,omitempty"`
+	// Flow is "yes" for a row with value-flow truth, else the reason for none.
+	Flow string `json:"flow"`
+	// ID is the anchor of the row on the site.
+	ID string `json:"id"`
+}
+
+func naKind(lang string, r table.Row) string {
+	switch {
+	case r.State != "n/a":
+		return ""
+	case isLexical(lang, r):
+		return "lexical"
+	case r.Structural:
+		return "structural"
+	}
+	return "judged"
+}
+
+// buildRows returns the rows of a language ordered by category, then kind, then variant (traps last).
+func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowInfo, error) {
+	files := map[string][]string{} // truth files by fixture id
+	ents, err := os.ReadDir(filepath.Join(root, "truth", lang))
+	if err != nil && !os.IsNotExist(err) {
+		return nil, err
+	}
+	for _, e := range ents {
+		if id, _, ok := strings.Cut(e.Name(), "."); ok && !strings.HasPrefix(e.Name(), "_") {
+			files[id] = append(files[id], e.Name())
+		}
+	}
+	rank := map[string]int{TrapCategory: 1 << 20}
+	for i, c := range categoryOrder[lang] {
+		rank[c] = i
+	}
+	out := make([]RowInfo, 0, len(rows))
+	for _, r := range rows {
+		cat := TrapCategory
+		if r.Source != "trap" {
+			cat = KindCategory(lang, r.Kind)
+		}
+		fid := gen.ID(r)
+		ri := RowInfo{Kind: r.Kind, Variant: r.Variant, Category: cat, Source: r.Source, State: r.State,
+			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", ID: lang + "-" + fid}
+		if reason := flowReason(r, has); reason != "" {
+			ri.Flow = reason
+		}
+		switch {
+		case r.Pointer():
+			ri.Fixtures = append([]string(nil), r.Fixtures...)
+		case r.Generated():
+			ri.Fixture = fid
+			ri.Truth = files[fid]
+		}
+		out = append(out, ri)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if rank[a.Category] != rank[b.Category] {
+			return rank[a.Category] < rank[b.Category]
+		}
+		if a.Kind != b.Kind {
+			return a.Kind < b.Kind
+		}
+		return a.Variant < b.Variant
+	})
+	return out, nil
+}
