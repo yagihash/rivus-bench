@@ -101,17 +101,58 @@ func productions(dir string) ([]string, error) {
 	return out, nil
 }
 
+// readBaseline returns the committed list at path. The documented `go run ./grammar/rust > grammar/rust/kinds.txt`
+// empties the file before the lister runs, so an empty file is read from HEAD (git show) instead. A missing
+// file is an error: a check that is skipped silently checks nothing.
+func readBaseline(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("baseline: %w (-baseline \"\" turns the check off)", err)
+	}
+	if len(bytes.TrimSpace(b)) > 0 {
+		return string(b), nil
+	}
+	cmd := exec.Command("git", "show", "HEAD:./"+filepath.Base(path))
+	cmd.Dir = filepath.Dir(path)
+	out, err := cmd.Output()
+	if err != nil || len(bytes.TrimSpace(out)) == 0 {
+		return "", fmt.Errorf("baseline %s is empty and not in HEAD either (-baseline \"\" turns the check off)", path)
+	}
+	return string(out), nil
+}
+
 // checkDrop fails when lines has more than maxDrop fewer productions than the committed list at
-// baseline. A missing or empty baseline (the file being regenerated) is not checked.
+// baseline. An empty baseline path turns the check off.
 func checkDrop(lines []string, baseline string) error {
-	b, err := os.ReadFile(baseline)
-	if err != nil || len(bytes.TrimSpace(b)) == 0 {
+	if baseline == "" {
 		return nil
 	}
-	if n := len(strings.Split(strings.TrimSpace(string(b)), "\n")); len(lines) < n-maxDrop {
+	b, err := readBaseline(baseline)
+	if err != nil {
+		return err
+	}
+	if n := len(strings.Split(strings.TrimSpace(b), "\n")); len(lines) < n-maxDrop {
 		return fmt.Errorf("%d productions, %d in %s (more than %d fewer): the Reference format changed?", len(lines), n, baseline, maxDrop)
 	}
 	return nil
+}
+
+// moduleRoot returns the directory with go.mod, searching upwards from the current directory.
+func moduleRoot() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", fmt.Errorf("go.mod not found above the current directory; pass -baseline")
+		}
+		dir = parent
+	}
 }
 
 func write(w io.Writer, dir string, operators bool, baseline string) error {
@@ -141,8 +182,18 @@ func write(w io.Writer, dir string, operators bool, baseline string) error {
 func main() {
 	dir := flag.String("reference", "", "Reference directory (default: from `rustc --print sysroot`)")
 	operators := flag.Bool("operators", false, "print the machine-split variants (operators.txt) instead of the productions")
-	baseline := flag.String("baseline", "grammar/rust/kinds.txt", "committed list the production count is checked against")
+	baseline := flag.String("baseline", "", "committed list the production count is checked against (default: grammar/rust/kinds.txt in the module root; \"\" turns the check off)")
 	flag.Parse()
+	set := false
+	flag.Visit(func(f *flag.Flag) { set = set || f.Name == "baseline" })
+	if !set && !*operators {
+		root, err := moduleRoot()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "rust:", err)
+			os.Exit(1)
+		}
+		*baseline = filepath.Join(root, "grammar", "rust", "kinds.txt")
+	}
 	if err := write(os.Stdout, *dir, *operators, *baseline); err != nil {
 		fmt.Fprintln(os.Stderr, "rust:", err)
 		os.Exit(1)
