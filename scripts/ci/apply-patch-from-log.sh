@@ -4,7 +4,7 @@
 # "<job>\t<step>\t<timestamp> "; that prefix is cut off.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-tmp=$(mktemp)
+tmp=$(mktemp "${TMPDIR:-/tmp}/patch.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 awk -F'\t' 'NF >= 3 { sub(/^[^ ]* /, "", $3); print $3 }' | awk '/^-----BEGIN PATCH-----$/{on=1;next} /^-----END PATCH-----$/{on=0} on' | base64 -d | gunzip > "$tmp" || true
 if ! [ -s "$tmp" ]; then
