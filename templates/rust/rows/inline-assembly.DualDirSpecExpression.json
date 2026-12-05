@@ -1,4 +1,3 @@
 [
-  {"kind": "inline-assembly.DualDirSpecExpression", "variant": "single", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of inline-assembly.DualDirSpec#inout: covered by the row of inline-assembly.DualDirSpec#inout", "template": "", "implicit_calls": [], "fresh_process": false},
-  {"kind": "inline-assembly.DualDirSpecExpression", "variant": "arrow", "split": "hand", "source": "grammar", "state": "template", "reason": "`inout(reg) x => r`: the value that goes in and the place that the result goes to are two expressions", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "inline-assembly.DualDirSpecExpression", "variant": "arrow", "split": "hand", "source": "grammar", "state": "template", "reason": "`inout(reg) x => r`: the value that goes in and the place that the result goes to are two expressions (the form with one expression is the row of inline-assembly.DualDirSpec#inout)", "template": "asm.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
