@@ -204,7 +204,7 @@ func Section(root, lang, title string) (string, error) {
 	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a: judged by a person%s). Trap rows: %d.\n\n",
 		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], lex, sources["trap"])
 	b.WriteString(flow.line())
-	b.WriteString("| category | template | nondeterministic | todo | n/a |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
+	b.WriteString("| category | template | nondeterministic | todo | n/a: judged |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
 			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
@@ -252,6 +252,9 @@ type Counts struct {
 	Structural int `json:"structural"`
 	Total      int `json:"total"`
 }
+
+// countable is the rows the badges count: all but the n/a ones of every kind.
+func (c Counts) countable() int { return c.Total - c.NA - c.Lexical - c.Structural }
 
 // Group is the grammar rows of one syntax category (categories.go) of a language.
 type Group struct {

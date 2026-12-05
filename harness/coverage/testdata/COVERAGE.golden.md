@@ -11,7 +11,7 @@ Grammar rows: 5 (2 template, 1 nondeterministic, 1 todo, 1 n/a: judged by a pers
 
 Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 2).
 
-| category | template | nondeterministic | todo | n/a | structural |
+| category | template | nondeterministic | todo | n/a: judged | structural |
 |---|---|---|---|---|---|
 | statements | 1 | 1 | 1 | 0 | 0 |
 | expressions | 1 | 0 | 0 | 1 | 0 |
@@ -31,7 +31,7 @@ Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 0 n/a: judged by a pers
 
 Flow truth: 0 rows with, 5 without (n/a 1, todo 4).
 
-| category | template | nondeterministic | todo | n/a | lexical | structural |
+| category | template | nondeterministic | todo | n/a: judged | lexical | structural |
 |---|---|---|---|---|---|---|
 | expressions | 0 | 0 | 3 | 0 | 0 | 0 |
 | patterns | 0 | 0 | 1 | 0 | 0 | 0 |
