@@ -46,6 +46,18 @@ pub fn fixture() {
     };
     let n = eat();
     t(100 + n as i32);
+{{- else if eq .Variant "return-type"}}
+    // A return type makes the body a block: `|x: i32| -> i32 { .. }`.
+    let inc = |x: i32| -> i32 {
+        {{probe "closure" "|"}}
+        t(2);
+        if d() {
+            t(3);
+        }
+        x + 1
+    };
+    let a = inc(1);
+    t(100 + a);
 {{- else if eq .Variant "std-iterator"}}
     // The closures are run by std. map and filter are lazy: they run when count drives the iteration, one element at a
     // time through both, so the marks alternate. fold and for_each run theirs themselves.
@@ -80,9 +92,9 @@ pub fn fixture() {
         t(6);
     });
 {{- else if eq .Variant "std-sort-by"}}
-    // sort_by calls the comparator; how many times and with which pairs is std's choice (insertion sort on three elements), so a
-    // toolchain bump may change this truth.
-    let mut v = vec![3, 1, 2];
+    // sort_by calls the comparator. Two elements need exactly one comparison in every sort algorithm, so the truth does not depend on
+    // the sort that std uses.
+    let mut v = vec![2, 1];
     v.sort_by(|a, b| {
         {{probe "closure" "|"}}
         t(2);

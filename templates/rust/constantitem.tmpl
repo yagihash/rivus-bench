@@ -1,4 +1,8 @@
+{{if or (eq .Variant "drop-per-use") (eq .Variant "const-eval") -}}
+use crate::rt::{p, t};
+{{- else -}}
 use crate::rt::{d, p, t};
+{{- end}}
 
 {{if eq .Variant "drop-per-use" -}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
