@@ -1,0 +1,105 @@
+use crate::rt::{p, t};
+
+trait Named {
+    fn name(&self) -> i32;
+}
+
+struct Dog;
+
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+{{- if eq .Variant "arg"}}
+
+struct Cat;
+
+impl Named for Cat {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(6);
+        2
+    }
+}
+
+// `impl Named` in argument position is an anonymous type parameter: one copy of `describe` per type it is called with.
+fn describe(x: impl Named) -> i32 {
+    {{probe "describe"}}
+    t(7);
+    x.name()
+}
+{{- else if eq .Variant "return"}}
+
+// `impl Named` in return position: the caller only knows it is a Named; the value is a Dog.
+fn make() -> impl Named {
+    {{probe "make"}}
+    t(7);
+    Dog
+}
+{{- else if eq .Variant "multiple"}}
+
+trait Loud {
+    fn volume(&self) -> i32;
+}
+
+impl Loud for Dog {
+    fn volume(&self) -> i32 {
+        {{probe "volume"}}
+        t(6);
+        2
+    }
+}
+
+fn describe(x: impl Named + Loud) -> i32 {
+    {{probe "describe"}}
+    t(7);
+    let n = x.name();
+    n + x.volume()
+}
+{{- else}}
+
+struct Ref<'a> {
+    dog: &'a Dog,
+}
+
+impl Named for Ref<'_> {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(6);
+        self.dog.name()
+    }
+}
+
+// `use<'a>` lists what the returned type captures: the lifetime `'a`, which it holds in `dog`.
+fn wrap<'a>(dog: &'a Dog) -> impl Named + use<'a> {
+    {{probe "wrap"}}
+    t(7);
+    Ref { dog }
+}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "arg"}}
+    let a = describe(Dog);
+    let b = describe(Cat);
+    t(100 + a + b);
+{{- else if eq .Variant "return"}}
+    let x = make();
+    let v = x.name();
+    t(100 + v);
+{{- else if eq .Variant "multiple"}}
+    let v = describe(Dog);
+    t(100 + v);
+{{- else}}
+    let dog = Dog;
+    let w = wrap(&dog);
+    let v = w.name();
+    t(100 + v);
+{{- end}}
+    t(9);
+}

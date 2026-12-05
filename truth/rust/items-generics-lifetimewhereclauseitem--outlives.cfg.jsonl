@@ -1,0 +1,3 @@
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","func":"fixture.rs:14:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,7,101,9]},{"d":[[false]],"end":"return","marks":[1,7,102,9]}],"scope":"run"}
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","func":"fixture.rs:14:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,101,9]},{"d":[[false]],"end":"return","marks":[1,102,9]}],"scope":"func"}
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","func":"fixture.rs:4:4 longer","runs":[{"d":[[false],[true]],"end":"return","marks":[7]}],"scope":"func"}
