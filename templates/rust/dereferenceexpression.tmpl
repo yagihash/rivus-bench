@@ -1,0 +1,56 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "builtin" -}}
+// `*` on a reference or a Box of std is built in and calls nothing of the fixture.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 6;
+    if d() {
+        x = 7;
+    }
+    let r = &x;
+    let b = Box::new(x);
+    t(100 + *r);
+    t(200 + *b);
+    t(9);
+}
+{{- else -}}
+// A smart pointer of the fixture: `*w` calls the method of std::ops::Deref{{if eq .Variant "deref-mut"}}Mut (and Deref, which it needs){{end}} that the fixture implements,
+// an implicit call.
+struct W {
+    v: i32,
+}
+
+impl std::ops::Deref for W {
+    type Target = i32;
+    fn deref(&self) -> &i32 {
+        {{probe "deref"}}
+        t(6);
+        &self.v
+    }
+}
+{{if eq .Variant "deref-mut"}}
+impl std::ops::DerefMut for W {
+    fn deref_mut(&mut self) -> &mut i32 {
+        {{probe "deref_mut"}}
+        t(7);
+        &mut self.v
+    }
+}
+{{end}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "deref"}}
+    let w = W { v: 6 };
+    let v = *w;
+    t(100 + v);
+{{- else}}
+    let mut w = W { v: 6 };
+    *w = 7;
+    t(100 + w.v);
+{{- end}}
+    t(9);
+}
+{{- end}}

@@ -1,0 +1,2 @@
+{"fixture":"expressions-operator-expr-typecastexpression","func":"fixture.rs:5:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,105,202,9]},{"d":[[true]],"end":"return","marks":[1,144,247,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-typecastexpression","func":"fixture.rs:5:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,105,202,9]},{"d":[[true]],"end":"return","marks":[1,144,247,9]}],"scope":"func"}
