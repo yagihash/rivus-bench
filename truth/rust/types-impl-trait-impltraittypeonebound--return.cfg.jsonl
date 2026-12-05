@@ -1,0 +1,4 @@
+{"fixture":"types-impl-trait-impltraittypeonebound--return","func":"fixture.rs:24:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,5,101,9]}],"scope":"run"}
+{"fixture":"types-impl-trait-impltraittypeonebound--return","func":"fixture.rs:10:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"types-impl-trait-impltraittypeonebound--return","func":"fixture.rs:18:4 make","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"types-impl-trait-impltraittypeonebound--return","func":"fixture.rs:24:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}

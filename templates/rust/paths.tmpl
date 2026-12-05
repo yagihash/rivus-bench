@@ -1,0 +1,124 @@
+use crate::rt::{p, t};
+{{if eq .Variant "qualified-call" -}}
+trait Named {
+    fn id(&self) -> i32;
+}
+
+trait Loud {
+    fn id(&self) -> i32;
+}
+
+struct Dog;
+
+impl Named for Dog {
+    fn id(&self) -> i32 {
+        {{probe "id"}}
+        t(5);
+        1
+    }
+}
+
+impl Loud for Dog {
+    fn id(&self) -> i32 {
+        {{probe "id"}}
+        t(6);
+        2
+    }
+}
+{{- else if eq .Variant "qualified-type" -}}
+trait Shape {
+    type Unit;
+
+    fn area(&self) -> Self::Unit;
+}
+
+struct Square;
+
+impl Shape for Square {
+    type Unit = i32;
+
+    fn area(&self) -> i32 {
+        {{probe "area"}}
+        t(5);
+        4
+    }
+}
+
+// `<S as Shape>::Unit` names the associated type of S through the trait that has it.
+fn area_of<S: Shape>(s: &S) -> <S as Shape>::Unit {
+    {{probe "area_of"}}
+    t(6);
+    s.area()
+}
+{{- else if eq .Variant "self-type" -}}
+struct Dog {
+    n: i32,
+}
+
+impl Dog {
+    fn make(n: i32) -> Self {
+        {{probe "make"}}
+        t(5);
+        Self { n }
+    }
+
+    // `Self` is the type of the impl, in the return type and in the path `Self::make`.
+    fn twice() -> Self {
+        {{probe "twice"}}
+        t(6);
+        Self::make(2)
+    }
+}
+{{- else -}}
+trait Named {
+    fn name(&self) -> i32;
+}
+
+struct Dog;
+
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+{{- if eq .Variant "turbofish"}}
+
+fn pick<T: Named>(x: &T) -> i32 {
+    {{probe "pick"}}
+    t(6);
+    x.name()
+}
+{{- else}}
+
+fn len<const N: usize>(_a: [i32; N]) -> i32 {
+    {{probe "len"}}
+    t(6);
+    N as i32
+}
+{{- end}}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "qualified-call"}}
+    let a = <Dog as Named>::id(&Dog);
+    let b = <Dog as Loud>::id(&Dog);
+    t(100 + a + b);
+{{- else if eq .Variant "qualified-type"}}
+    let v = area_of(&Square);
+    t(100 + v);
+{{- else if eq .Variant "self-type"}}
+    let dog = Dog::twice();
+    t(100 + dog.n);
+{{- else if eq .Variant "turbofish"}}
+    let v = pick::<Dog>(&Dog);
+    t(100 + v);
+{{- else}}
+    let v = len::<3>([1, 2, 3]);
+    t(100 + v);
+{{- end}}
+    t(9);
+}
