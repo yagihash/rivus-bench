@@ -223,6 +223,7 @@ func TestValidatePartReasons(t *testing.T) {
 		r("e.Guard", "-", "n/a", PartReason("e.Match#guard")),
 		r("e.Any", "-", "n/a", AlternationReason),
 		r("e.Gone", "-", "n/a", "own reason"),
+		r("e.Match", "dead", "n/a", "own reason"),
 	}
 	if errs := ValidatePartReasons(base); len(errs) != 0 {
 		t.Fatalf("good table: %v", errs)
@@ -231,7 +232,7 @@ func TestValidatePartReasons(t *testing.T) {
 		"missing kind":        r("e.P", "-", "n/a", PartReason("e.Nothing")),
 		"n/a kind":            r("e.P", "-", "n/a", PartReason("e.Gone")),
 		"missing variant":     r("e.P", "-", "n/a", PartReason("e.Match#nothing")),
-		"n/a variant":         r("e.P", "-", "n/a", PartReason("e.Arm#x")),
+		"n/a variant":         r("e.P", "-", "n/a", PartReason("e.Match#dead")),
 		"itself":              r("e.P", "-", "n/a", PartReason("e.P")),
 		"worded by hand":      r("e.P", "-", "n/a", "part of e.Match: it is inside"),
 		"alternation by hand": r("e.P", "-", "n/a", "alternation of things"),
