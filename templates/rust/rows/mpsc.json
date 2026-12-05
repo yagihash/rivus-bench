@@ -1,0 +1,3 @@
+[
+  {"kind": "mpsc", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "an mpsc channel between a spawned thread and its spawner: the child sends, the spawner joins it and then receives, so one thread is alive at a time; the message is dropped on the receiving thread", "template": "mpsc.tmpl", "implicit_calls": ["thread-spawn", "drop"], "fresh_process": false, "flow_reason": "todo", "order": "forced"}
+]
