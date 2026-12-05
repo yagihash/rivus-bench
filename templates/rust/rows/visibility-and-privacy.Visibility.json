@@ -1,3 +1,3 @@
 [
-  {"kind": "visibility-and-privacy.Visibility", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "visibility-and-privacy.Visibility", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "visibility decides only which module may name an item, and it is settled at compile time: a fixture with `pub`, `pub(crate)`, `pub(super)` or `pub(in path)` on the callee gave the calls and marks of the program with a private one called from the same module (checked on the toolchain), so no run shows the form", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

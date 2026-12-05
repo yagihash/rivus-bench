@@ -1,4 +1,4 @@
 [
-  {"kind": "items/functions.FunctionParamPattern", "variant": "pattern", "split": "hand", "source": "grammar", "state": "todo", "reason": "a plain pattern as a parameter", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "items/functions.FunctionParamPattern", "variant": "pattern", "split": "hand", "source": "grammar", "state": "template", "reason": "a plain pattern as a parameter: a tuple taken apart, with a Drop part, so that the drop order of the bound parts shows", "template": "functionparampattern.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"},
   {"kind": "items/functions.FunctionParamPattern", "variant": "or-pattern", "split": "hand", "source": "grammar", "state": "template", "reason": "an or-pattern in parentheses as a parameter, irrefutable as a whole", "template": "functionparampattern.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
