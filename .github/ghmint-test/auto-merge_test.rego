@@ -1,3 +1,4 @@
+# Run: opa test .github/ghmint .github/ghmint-test (not in .github/ghmint/: ghmint validation treats every file there as a policy).
 package ghmint_test
 
 import data.ghmint
