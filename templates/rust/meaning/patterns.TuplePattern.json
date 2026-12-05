@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.TuplePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let t: (i64, i64) = ({A}, {B});", "let _u: i64 = {U};", "let (p, q) = t;", "{SINK}(p + q);"], "flows": [
+    {"id": "tuple-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+    {"id": "tuple-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}]}
+]

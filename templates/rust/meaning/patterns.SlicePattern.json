@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.SlicePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let arr: [i64; 2] = [{A}, {B}];", "let _u: i64 = {U};", "let [p, q] = arr;", "{SINK}(p + q);"], "flows": [
+    {"id": "slice-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+    {"id": "slice-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}]}
+]

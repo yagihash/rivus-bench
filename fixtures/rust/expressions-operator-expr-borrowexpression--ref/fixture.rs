@@ -8,3 +8,23 @@ pub fn fixture() {
     let _r = &x;
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_read() {
+    let _a = p("fixture.rs:16:8 flow_read");
+    let x: i64 = source();
+    let _k = 20;
+    let r = &x;
+    sink(*r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:24:8 ctrl_1");
+    let x: i64 = 10;
+    let _k = source();
+    let r = &x;
+    sink(*r);
+}

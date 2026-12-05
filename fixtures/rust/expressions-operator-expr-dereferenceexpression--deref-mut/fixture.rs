@@ -31,3 +31,40 @@ pub fn fixture() {
     t(100 + w.v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvR(i64);
+
+impl std::ops::Deref for OvR {
+    type Target = i64;
+    fn deref(&self) -> &i64 {
+        let _a = p("fixture.rs:43:8 deref");
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for OvR {
+    fn deref_mut(&mut self) -> &mut i64 {
+        let _a = p("fixture.rs:50:8 deref_mut");
+        &mut self.0
+    }
+}
+
+pub fn flow_write() {
+    let _a = p("fixture.rs:56:8 flow_write");
+    let a: i64 = 10;
+    let mut w = OvR(a);
+    *w = source();
+    sink(w.0);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:64:8 ctrl_1");
+    let a: i64 = source();
+    let mut w = OvR(a);
+    *w = 20;
+    sink(w.0);
+}

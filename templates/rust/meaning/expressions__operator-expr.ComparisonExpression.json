@@ -1,0 +1,13 @@
+[
+  {
+    "rows": ["expressions/operator-expr.ComparisonExpression#eq-eq", "expressions/operator-expr.ComparisonExpression#bang-eq", "expressions/operator-expr.ComparisonExpression#lt", "expressions/operator-expr.ComparisonExpression#gt", "expressions/operator-expr.ComparisonExpression#lt-eq", "expressions/operator-expr.ComparisonExpression#gt-eq"], "slots": ["A", "B", "C", "PAD1", "E", "PAD2", "G", "SINK"], "control": "B",
+    "decls": ["struct OvC(i64);", "", "impl PartialEq for OvC {", "    fn eq(&self, o: &OvC) -> bool {", "        @@PROBE eq|eq@@", "        self.0 == o.0", "    }", "}", "", "impl PartialOrd for OvC {", "    fn partial_cmp(&self, o: &OvC) -> Option<std::cmp::Ordering> {", "        @@PROBE partial_cmp|partial_cmp@@", "        self.0.partial_cmp(&o.0)", "    }", "}"],
+    "body": ["let a: i64 = {A} & 3;", "let b: i64 = {C} & 3;", "let _k = {B};", "let r = (a {OP} b) as i64;", "let e: i64 = {E} & 3;", "let g: i64 = {G} & 3;", "let x = OvC(e);", "let y = OvC(g);", "let s = (x {OP} y) as i64;", "sink(r * 2 + s);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "E", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "G", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

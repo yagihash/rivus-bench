@@ -1,0 +1,20 @@
+[
+  {
+    "row": "expressions/operator-expr.LazyBooleanExpression#amp-amp", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "body": ["let a = ({A} & 1) == 0;", "let b = ({C} & 1) == 0;", "let _k = {B};", "let mut s: i64 = 0;", "let r = (a && b) as i64;", "let _t = a && { s = 1; true };", "sink(r * 2 + s);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "short-circuit", "from": "A", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/operator-expr.LazyBooleanExpression#bar-bar", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "body": ["let a = ({A} & 1) == 1;", "let b = ({C} & 1) == 1;", "let _k = {B};", "let mut s: i64 = 0;", "let r = (a || b) as i64;", "let _t = a || { s = 1; true };", "sink(r * 2 + s);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "short-circuit", "from": "A", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]
