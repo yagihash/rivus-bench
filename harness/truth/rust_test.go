@@ -459,6 +459,17 @@ func TestResolveRustDerive(t *testing.T) {
 			t.Errorf("%s: %+v", c.callee, r)
 		}
 	}
+	// a trait whose name is inside another's: the column is the entry's, not the first match
+	const ord = "struct Part;\n\n#[derive(PartialOrd, Ord)]\nstruct O {\n    a: Part,\n}\n"
+	for callee, col := range map[string]int{"partial_cmp": 10, "cmp": 22} {
+		res, err := ResolveRust([]byte(ord), kinds, []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:1:8 " + callee}})
+		if err != nil {
+			t.Fatalf("%s: %v", callee, err)
+		}
+		if r := res[0]; r.Stmt != 3 || r.StmtCol != col {
+			t.Errorf("%s: %+v, want column %d", callee, r, col)
+		}
+	}
 	for _, e := range []Edge{
 		{Line: 5, Col: 5, Callee: "fixture.rs:1:8 hash"},              // Hash is not in the list
 		{Line: 10, Col: 5, Callee: "fixture.rs:1:8 clone"},            // V derives only Debug
