@@ -150,3 +150,66 @@ func TestRowInfos(t *testing.T) {
 		}
 	}
 }
+
+var hrefRe = regexp.MustCompile(`<a class="cell [^"]*" href="#([^"]+)"`)
+var rowIDRe = regexp.MustCompile(`<tr id="([^"]+)"`)
+
+// One cell per table row, and each cell links to the id of its row.
+func TestGridCellsMatchRows(t *testing.T) {
+	for name, sum := range map[string]Summary{"fixture": testSummary(), "repo": mustSummary(t)} {
+		b, err := HTML(sum)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cells, rows := map[string]int{}, map[string]bool{}
+		for _, m := range hrefRe.FindAllStringSubmatch(string(b), -1) {
+			cells[m[1]]++
+		}
+		for _, m := range rowIDRe.FindAllStringSubmatch(string(b), -1) {
+			rows[m[1]] = true
+		}
+		if len(rows) == 0 || len(cells) != len(rows) {
+			t.Errorf("%s: %d cells, %d rows", name, len(cells), len(rows))
+		}
+		for id, n := range cells {
+			if n != 1 || !rows[id] {
+				t.Errorf("%s: cell %s: %d times, row exists %v", name, id, n, rows[id])
+			}
+		}
+	}
+}
+
+func mustSummary(t *testing.T) Summary {
+	sum, err := BuildSummary("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sum
+}
+
+// The n/a kinds and the nondeterministic rows look different, by class (a pattern in the CSS).
+func TestStatesTold(t *testing.T) {
+	sum := testSummary()
+	sum.Categories[0].Rows = append(sum.Categories[0].Rows,
+		RowInfo{Kind: "S", Variant: "-", Category: "other", Source: "grammar", State: "n/a", NAKind: "structural", Reason: "r", Flow: "n/a", ID: "go-s"},
+		RowInfo{Kind: "L", Variant: "-", Category: "other", Source: "grammar", State: "n/a", NAKind: "lexical", Reason: "r", Flow: "n/a", ID: "go-l"})
+	b, err := HTML(sum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []string{"template", "nondeterministic", "todo", "na-judged", "na-structural", "na-lexical"} {
+		if !strings.Contains(string(b), `<a class="cell `+c+`"`) {
+			t.Errorf("no cell of state %s", c)
+		}
+		if !strings.Contains(string(siteCSS), ".cell."+c) {
+			t.Errorf("no style for %s", c)
+		}
+	}
+}
+
+func TestFlowLine(t *testing.T) {
+	l := LangView{Flow: FlowCounts{With: 3, Without: 7, Reasons: map[string]int{"n/a": 4, "todo": 1, "no-value": 2}}}
+	if got, want := l.FlowLine(), "4 n/a rows, 2 no value moves, 1 not written yet"; got != want {
+		t.Errorf("FlowLine = %q, want %q", got, want)
+	}
+}
