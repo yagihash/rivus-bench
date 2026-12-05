@@ -1,0 +1,67 @@
+[
+  {
+    "row": "items/functions.Function#basic", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["fn fl_sub(a: i64, b: i64) -> i64 { a - b }"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let u: i64 = {U};", "let r = fl_sub(a, b);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg-first", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-second", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.Function#const", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["const fn fl_inc(a: i64) -> i64 { a + 1 }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = fl_inc(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.Function#unsafe", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["unsafe fn fl_id(a: i64) -> i64 { a }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = unsafe { fl_id(a) };", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.Function#extern", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["extern \"C\" fn fl_id(a: i64) -> i64 { a }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = fl_id(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.Function#unsafe-extern", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["unsafe extern \"C\" fn fl_id(a: i64) -> i64 { a }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = unsafe { fl_id(a) };", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.Function#async-fn", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": [
+      "async fn fl_double(a: i64) -> i64 { a * 2 }",
+      "",
+      "fn fl_run<F: std::future::Future>(f: F) -> F::Output {",
+      "    @@PROBE fl_run|fl_run@@",
+      "    let mut f = Box::pin(f);",
+      "    let waker = std::task::Waker::noop();",
+      "    let mut cx = std::task::Context::from_waker(waker);",
+      "    loop {",
+      "        let pinned = f.as_mut();",
+      "        let step = pinned.poll(&mut cx);",
+      "        if let std::task::Poll::Ready(v) = step {",
+      "            return v;",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let fut = fl_double(a);", "let r = fl_run(fut);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "future", "implicit": false}
+    ]
+  }
+]

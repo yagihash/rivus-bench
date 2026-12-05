@@ -1,3 +1,3 @@
 [
-  {"kind": "types/array.ArrayType", "variant": "drop-elements", "split": "hand", "source": "grammar", "state": "template", "reason": "the elements of an array are dropped in the order of their index", "template": "arraytype.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "types/array.ArrayType", "variant": "drop-elements", "split": "hand", "source": "grammar", "state": "template", "reason": "the elements of an array are dropped in the order of their index", "template": "arraytype.tmpl", "implicit_calls": ["drop"], "fresh_process": false}
 ]

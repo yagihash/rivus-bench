@@ -29,3 +29,35 @@ pub fn fixture() {
     t(200 + Square::SIDES);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+trait FlT {
+    type Out;
+    const K: i64;
+    fn fl_get(&self) -> Self::Out;
+}
+struct FlCell { v: i64 }
+impl FlT for FlCell {
+    type Out = i64;
+    const K: i64 = 3;
+    fn fl_get(&self) -> i64 { self.v + Self::K }
+}
+
+pub fn flow_receiver() {
+    let _a = p("fixture.rs:49:8 flow_receiver");
+    let c = FlCell { v: source() };
+    let u: i64 = 20;
+    let r = c.fl_get();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:57:8 ctrl_1");
+    let c = FlCell { v: 10 };
+    let u: i64 = source();
+    let r = c.fl_get();
+    sink(r);
+}

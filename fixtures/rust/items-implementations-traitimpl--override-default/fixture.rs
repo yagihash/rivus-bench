@@ -45,3 +45,69 @@ pub fn fixture() {
     t(100 + a + b);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+trait FlG {
+    fn fl_v(&self) -> i64;
+    fn fl_m(&self) -> i64 {
+        let _a = p("fixture.rs:55:8 FlG::fl_m");
+        self.fl_v()
+    }
+}
+struct FlX { v: i64 }
+struct FlY { v: i64 }
+impl FlG for FlX {
+    fn fl_v(&self) -> i64 { self.v }
+}
+impl FlG for FlY {
+    fn fl_v(&self) -> i64 { self.v }
+    fn fl_m(&self) -> i64 {
+        let _a = p("fixture.rs:67:8 FlY::fl_m");
+        self.fl_v() + 1
+    }
+}
+
+pub fn flow_default_body() {
+    let _a = p("fixture.rs:73:8 flow_default_body");
+    let x = FlX { v: source() };
+    let y = FlY { v: 20 };
+    let u: i64 = 30;
+    let r;
+    if crate::rt::d() {
+        r = x.fl_m();
+    } else {
+        r = y.fl_m();
+    }
+    sink(r);
+}
+
+pub fn flow_override_body() {
+    let _a = p("fixture.rs:87:8 flow_override_body");
+    let x = FlX { v: 10 };
+    let y = FlY { v: source() };
+    let u: i64 = 30;
+    let r;
+    if crate::rt::d() {
+        r = x.fl_m();
+    } else {
+        r = y.fl_m();
+    }
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:101:8 ctrl_1");
+    let x = FlX { v: 10 };
+    let y = FlY { v: 20 };
+    let u: i64 = source();
+    let r;
+    if crate::rt::d() {
+        r = x.fl_m();
+    } else {
+        r = y.fl_m();
+    }
+    sink(r);
+}
