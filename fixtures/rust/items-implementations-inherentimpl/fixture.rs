@@ -30,3 +30,30 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct FlCell { v: i64 }
+impl FlCell {
+    const K: i64 = 3;
+    fn fl_new(v: i64) -> FlCell { FlCell { v } }
+    fn fl_sum(&self) -> i64 { self.v + Self::K }
+}
+
+pub fn flow_new_sum() {
+    let _a = p("fixture.rs:45:8 flow_new_sum");
+    let c = FlCell::fl_new(source());
+    let u: i64 = 20;
+    let r = c.fl_sum();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:53:8 ctrl_1");
+    let c = FlCell::fl_new(10);
+    let u: i64 = source();
+    let r = c.fl_sum();
+    sink(r);
+}
