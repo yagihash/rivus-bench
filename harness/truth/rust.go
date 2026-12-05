@@ -542,9 +542,13 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	target := filepath.Join(tmp, id+".target")
+	linkEnv, err := rustLinkEnv(filepath.Dir(abs))
+	if err != nil {
+		return "", err
+	}
 	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
 	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
-	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never", "RUSTFLAGS="+rustFlags(id))
+	cmd.Env = append(append(os.Environ(), linkEnv...), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never", "RUSTFLAGS="+rustFlags(id))
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {
