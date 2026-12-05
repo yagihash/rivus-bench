@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.SlicePatternItems", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "part of patterns.SlicePattern: covered by the row of patterns.SlicePattern", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "patterns.SlicePatternItems", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of patterns.SlicePattern: covered by the row of patterns.SlicePattern", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

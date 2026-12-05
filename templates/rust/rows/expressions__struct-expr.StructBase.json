@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/struct-expr.StructBase", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "part of expressions/struct-expr.StructExpression: covered by the row of expressions/struct-expr.StructExpression", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/struct-expr.StructBase", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of expressions/struct-expr.StructExpression: covered by the row of expressions/struct-expr.StructExpression", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

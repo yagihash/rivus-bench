@@ -21,7 +21,7 @@ type Badge struct {
 // Color thresholds: the share of the countable rows (all but n/a) that have a template.
 // All done is brightgreen; otherwise >= 75% green, >= 50% yellow, >= 25% orange, else red.
 func color(c Counts) string {
-	n := c.Total - c.NA - c.Lexical
+	n := c.countable()
 	switch {
 	case n <= 0:
 		return "lightgrey"
@@ -54,7 +54,7 @@ func Badges(sum Summary) map[string]Badge {
 }
 
 func msg(c Counts) string {
-	m := fmt.Sprintf("%d/%d template", c.Template, c.Total-c.NA-c.Lexical)
+	m := fmt.Sprintf("%d/%d template", c.Template, c.countable())
 	if c.Nondeterministic > 0 {
 		m += fmt.Sprintf(", %d nondeterministic", c.Nondeterministic)
 	}
