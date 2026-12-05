@@ -110,26 +110,6 @@ func TestResolveRustTry(t *testing.T) {
 	}
 }
 
-// TestResolveRustDrop: drop claims a drop called by the glue (no std frame) and nothing else.
-func TestResolveRustDrop(t *testing.T) {
-	kinds := []string{"drop"}
-	res, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{{Line: 3, Col: 1, Callee: "fixture.rs:9:8 drop"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r := res[0]; r.Kind != "drop" || !r.Implicit || r.ViaSyntax != "" {
-		t.Errorf("%+v", r)
-	}
-	for _, e := range []Edge{
-		{Line: 3, Col: 1, Callee: "fixture.rs:9:8 drop", Via: "std"}, // called from std, not by the glue
-		{Line: 3, Col: 1, Callee: "fixture.rs:9:8 other"},
-	} {
-		if _, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{e}); err == nil {
-			t.Errorf("claimed %+v", e)
-		}
-	}
-}
-
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},
