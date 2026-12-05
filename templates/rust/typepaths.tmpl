@@ -1,0 +1,150 @@
+use crate::rt::{p, t};
+{{- if eq .Variant "module-path"}}
+
+mod shapes {
+    use crate::rt::{p, t};
+
+    pub struct Dog;
+
+    impl Dog {
+        pub fn name(&self) -> i32 {
+            {{probe "name"}}
+            t(5);
+            1
+        }
+    }
+}
+{{- else if eq .Variant "keywords"}}
+
+fn base() -> i32 {
+    {{probe "base"}}
+    t(5);
+    1
+}
+
+mod inner {
+    use crate::rt::{p, t};
+
+    pub fn call() -> i32 {
+        {{probe "call"}}
+        t(6);
+        super::base()
+    }
+}
+{{- else if eq .Variant "use-path"}}
+
+mod inner {
+    use crate::rt::{p, t};
+
+    pub fn call() -> i32 {
+        {{probe "call"}}
+        t(5);
+        1
+    }
+}
+
+use self::inner::call;
+{{- else if eq .Variant "fn-sugar"}}
+
+fn add(a: i32, b: i32) -> i32 {
+    {{probe "add"}}
+    t(5);
+    a + b
+}
+
+// `Fn(i32, i32) -> i32` is a path with a parenthesized list of argument types.
+fn apply<F: Fn(i32, i32) -> i32>(f: F) -> i32 {
+    {{probe "apply"}}
+    t(6);
+    f(1, 2)
+}
+{{- else}}
+
+trait Named {
+    fn name(&self) -> i32;
+}
+
+struct Dog;
+
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+{{- if eq .Variant "generic-segment"}}
+
+struct Wrapper<T> {
+    item: T,
+}
+
+impl<T: Named> Wrapper<T> {
+    fn call(&self) -> i32 {
+        {{probe "call"}}
+        t(6);
+        self.item.name()
+    }
+}
+{{- else}}
+
+trait Shape {
+    type Unit;
+
+    fn unit(&self) -> Self::Unit;
+}
+
+struct Square;
+
+impl Shape for Square {
+    type Unit = Dog;
+
+    fn unit(&self) -> Dog {
+        {{probe "unit"}}
+        t(6);
+        Dog
+    }
+}
+{{- if eq .Variant "binding"}}
+
+// `Unit = Dog` binds the associated type of the bound.
+fn name_of(s: &impl Shape<Unit = Dog>) -> i32 {
+{{- else}}
+
+// `Unit: Named` bounds the associated type of the bound.
+fn name_of(s: &impl Shape<Unit: Named>) -> i32 {
+{{- end}}
+    {{probe "name_of"}}
+    t(7);
+    let u = s.unit();
+    u.name()
+}
+{{- end}}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "module-path"}}
+    let d: self::shapes::Dog = self::shapes::Dog;
+    let v = d.name();
+    t(100 + v);
+{{- else if eq .Variant "keywords"}}
+    let v = self::inner::call();
+    t(100 + v);
+{{- else if eq .Variant "use-path"}}
+    let v = call();
+    t(100 + v);
+{{- else if eq .Variant "fn-sugar"}}
+    let v = apply(add);
+    t(100 + v);
+{{- else if eq .Variant "generic-segment"}}
+    let w: Wrapper::<Dog> = Wrapper { item: Dog };
+    let v = w.call();
+    t(100 + v);
+{{- else}}
+    let v = name_of(&Square);
+    t(100 + v);
+{{- end}}
+    t(9);
+}

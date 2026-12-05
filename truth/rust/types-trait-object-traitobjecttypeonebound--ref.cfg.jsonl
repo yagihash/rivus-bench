@@ -1,0 +1,5 @@
+{"fixture":"types-trait-object-traitobjecttypeonebound--ref","func":"fixture.rs:34:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,8,6,101,9]},{"d":[[false]],"end":"return","marks":[1,8,7,102,9]}],"scope":"run"}
+{"fixture":"types-trait-object-traitobjecttypeonebound--ref","func":"fixture.rs:10:8 name","runs":[{"d":[[true]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"types-trait-object-traitobjecttypeonebound--ref","func":"fixture.rs:20:8 name","runs":[{"d":[[false]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"types-trait-object-traitobjecttypeonebound--ref","func":"fixture.rs:27:4 call","runs":[{"d":[[false],[true]],"end":"return","marks":[8]}],"scope":"func"}
+{"fixture":"types-trait-object-traitobjecttypeonebound--ref","func":"fixture.rs:34:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,101,9]},{"d":[[false]],"end":"return","marks":[1,102,9]}],"scope":"func"}

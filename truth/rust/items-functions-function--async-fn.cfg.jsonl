@@ -1,0 +1,4 @@
+{"fixture":"items-functions-function--async-fn","func":"fixture.rs:47:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,10,12,2,102,9]}],"scope":"run"}
+{"fixture":"items-functions-function--async-fn","func":"fixture.rs:41:10 step","runs":[{"d":[[]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"items-functions-function--async-fn","func":"fixture.rs:47:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,102,9]}],"scope":"func"}
+{"fixture":"items-functions-function--async-fn","func":"fixture.rs:7:4 block_on","runs":[{"d":[[]],"end":"return","marks":[10,12]}],"scope":"func"}

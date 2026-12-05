@@ -1,0 +1,5 @@
+{"callee":"fixture.rs:30:8 poll","fixture":"expressions-await-expr-awaitexpression","implicit":true,"kind":"await-poll","site":"fixture.rs:54:38"}
+{"callee":"fixture.rs:30:8 poll","fixture":"expressions-await-expr-awaitexpression","implicit":true,"kind":"await-poll","site":"fixture.rs:57:43"}
+{"callee":"fixture.rs:42:10 leaf","fixture":"expressions-await-expr-awaitexpression","implicit":true,"kind":"await-poll","site":"fixture.rs:52:25"}
+{"callee":"fixture.rs:49:10 step","fixture":"expressions-await-expr-awaitexpression","implicit":true,"kind":"async-poll","site":"fixture.rs:16:25"}
+{"callee":"fixture.rs:7:4 block_on","fixture":"expressions-await-expr-awaitexpression","implicit":false,"site":"fixture.rs:68:13"}

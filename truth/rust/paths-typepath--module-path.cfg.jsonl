@@ -1,0 +1,3 @@
+{"fixture":"paths-typepath--module-path","func":"fixture.rs:17:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,101,9]}],"scope":"run"}
+{"fixture":"paths-typepath--module-path","func":"fixture.rs:17:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}
+{"fixture":"paths-typepath--module-path","func":"fixture.rs:9:16 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

@@ -1,0 +1,6 @@
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:64:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,10,12,2,5,6,11,12,11,3,11,12,11,4,116,9]},{"d":[[false]],"end":"return","marks":[1,10,12,2,5,6,11,12,11,3,109,9]}],"scope":"run"}
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:30:8 poll","runs":[{"d":[[false],[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:42:10 leaf","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:49:10 step","runs":[{"d":[[false]],"end":"return","marks":[2,6,3]},{"d":[[true]],"end":"return","marks":[2,6,3,4]}],"scope":"func"}
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:64:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,109,9]},{"d":[[true]],"end":"return","marks":[1,116,9]}],"scope":"func"}
+{"fixture":"expressions-await-expr-awaitexpression","func":"fixture.rs:7:4 block_on","runs":[{"d":[[false]],"end":"return","marks":[10,12,12]},{"d":[[true]],"end":"return","marks":[10,12,12,12]}],"scope":"func"}

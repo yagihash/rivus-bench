@@ -1,3 +1,3 @@
 [
-  {"kind": "paths.PathIdentSegment", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "paths.PathIdentSegment", "variant": "keywords", "split": "hand", "source": "grammar", "state": "template", "reason": "the `self` and `super` segments of a path: `self::inner::call()` calls a function that calls `super::base()`", "template": "typepaths.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

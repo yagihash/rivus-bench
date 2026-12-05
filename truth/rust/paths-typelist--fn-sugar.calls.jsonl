@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:4 apply","fixture":"paths-typelist--fn-sugar","implicit":false,"site":"fixture.rs:19:13"}
+{"callee":"fixture.rs:3:4 add","fixture":"paths-typelist--fn-sugar","implicit":false,"site":"fixture.rs:13:5"}
