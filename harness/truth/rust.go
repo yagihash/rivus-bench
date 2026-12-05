@@ -7,7 +7,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -106,6 +108,10 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		_, ok := rustStdEntry(text)
 		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
 	},
+	// a call resolved by symbol: decided in ResolveRust, which reads the attributes of the callee's definition
+	"extern-symbol": func(_, _ string, _ Edge) bool { return false },
+	// a function that an `asm!` block calls with its `call` instruction (`sym f` operand, DESIGN.md §2.6): the backtrace position is the start of the macro
+	"asm-call":   func(_, text string, e Edge) bool { return e.Via == "" && rustAsmRe.MatchString(text) },
 	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
 	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
 	"try-from": func(_, text string, e Edge) bool {
@@ -292,13 +298,14 @@ func rustMacro(text string) string {
 var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
 	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
 
-// The thread traps (§2.7) call the harness wrappers of `std::thread::spawn` and `std::thread::scope`. The wrapper records the
-// spawn site, since a child's backtrace ends in std's thread entry: the child's first call has `via: std` and the site is
-// the start of the method or function name, `spawn(child)` of `spawn(child)` or of `s.spawn(child)`, where `s` is the scope handle.
+// The thread traps (§2.7) call `std::thread::spawn` and `std::thread::scope`; the take's copy calls the harness wrappers
+// instead (harness/wrap). The wrapper records the spawn site, since a child's backtrace ends in std's thread entry: the child's
+// first call has `via: std` and the site is the start of the path or method name, `std::thread::spawn(child)` of
+// `std::thread::spawn(child)` or `spawn(child)` of `s.spawn(child)`, where `s` is the scope handle.
 var (
-	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
+	rustSpawnRe  = regexp.MustCompile(`^(?:std::thread::)?spawn\s*\(`)
 	rustScopedRe = regexp.MustCompile(`\w\.$`)
-	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
+	rustScopeRe  = regexp.MustCompile(`^(?:std::thread::)?scope\s*\(`)
 )
 
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
@@ -393,6 +400,22 @@ func rustClosureCall(before []string, text string, e Edge) bool {
 	return b != nil && before[l-1][b[2]:b[3]] == m[1] && b[4]+1 == c
 }
 
+var rustAsmRe = regexp.MustCompile(`^asm!\(`)
+
+// rustAsmSym reports whether the `asm!` that starts at lines[i] (one operand per line, closed by a line that is `)` and a `;`) has a `sym name` operand.
+func rustAsmSym(lines []string, i int, name string) bool {
+	re := regexp.MustCompile(`\bsym\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\b`)
+	for ; i < len(lines); i++ {
+		if re.MatchString(lines[i]) {
+			return true
+		}
+		if strings.HasPrefix(strings.TrimSpace(lines[i]), ");") {
+			return false
+		}
+	}
+	return false
+}
+
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
 // rustCalleeName is the name written at a call of the callee id "fixture.rs:L:C name": the last
@@ -426,11 +449,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
+		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(lines, e.Callee) && rustCallRe(name).MatchString(text)
+		if sym || e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if rustConstructs[k](pre, text, e) {
+				if rustConstructs[k](pre, text, e) || k == "extern-symbol" && sym {
 					ks = append(ks, k)
 				}
 			}
@@ -440,6 +464,15 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			r.Kind = ks[0]
 			if strings.HasPrefix(r.Kind, "for-") { // the cause is the loop: its `for` keyword, which the header regexp found in front of the site
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
+			}
+			if r.Kind == "extern-symbol" { // the cause is the call, which is the site
+				r.Stmt, r.StmtCol = e.Line, e.Col
+			}
+			if r.Kind == "asm-call" { // the cause is the asm block, which is the site; the call is in its template, and the `sym` operand names the callee
+				if !rustAsmSym(lines, e.Line-1, name) {
+					return nil, fmt.Errorf("%s: no `sym %s` operand in the asm! block at the site", at, name)
+				}
+				r.Stmt, r.StmtCol = e.Line, e.Col
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
 				if strings.Count(rustTryStmtRe.FindString(text), "?") > 1 {
@@ -674,4 +707,29 @@ func rustMeta(root string) ([]byte, error) {
 	}
 	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
 		"max_d": gen.MaxD, "overflow_checks": oc, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
+}
+
+var rustNoMangleRe = regexp.MustCompile(`^\s*#\[(?:unsafe\()?no_mangle\)?\]`)
+
+// rustNoMangleAt says whether the definition that the callee id "fixture.rs:L:C name" names has a `#[no_mangle]` attribute
+// (`#[unsafe(no_mangle)]` in edition 2024) in the lines above it, before the previous item: a call of it written through an
+// `extern` declaration is resolved by the linker, by symbol, and is the kind `extern-symbol` (§2.6).
+func rustNoMangleAt(lines []string, callee string) bool {
+	f := strings.Split(strings.Fields(callee)[0], ":")
+	if len(f) != 3 {
+		return false
+	}
+	l, err := strconv.Atoi(f[1])
+	if err != nil || l < 1 || l > len(lines) {
+		return false
+	}
+	for i := l - 2; i >= 0 && i >= l-5; i-- {
+		if rustNoMangleRe.MatchString(lines[i]) {
+			return true
+		}
+		if !strings.HasPrefix(strings.TrimSpace(lines[i]), "#[") && !strings.HasPrefix(strings.TrimSpace(lines[i]), "pub extern") && !strings.HasPrefix(strings.TrimSpace(lines[i]), "extern") {
+			return false
+		}
+	}
+	return false
 }

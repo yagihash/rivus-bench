@@ -28,6 +28,10 @@ type Row struct {
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
 	FreshProcess  bool     `json:"fresh_process"`
+	// Arch is set on a row whose template is in a #[cfg(target_arch = "<Arch>")] block (Rust inline
+	// assembly, DESIGN.md §2.6): its truth is taken only on that machine, in CI, and the take on
+	// another machine leaves the committed truth of the row as it is. Empty is every machine.
+	Arch string `json:"arch,omitempty"`
 	// Order is "forced" for a template that has goroutines and fixes their order with
 	// synchronization it owns (DESIGN.md §2.1); the truth records it.
 	Order string `json:"order,omitempty"`
@@ -207,6 +211,9 @@ func Validate(rows []Row, kinds []string) []string {
 		}
 		if len(r.Ready) > 0 && r.State != "nondeterministic" {
 			bad("ready is for a nondeterministic row")
+		}
+		if r.Arch != "" && (r.Arch != "x86_64" || r.State != "template" || r.Source != "grammar") {
+			bad("arch is %q only, on a grammar template row", "x86_64")
 		}
 		if r.Order != "" && (r.Order != "forced" || r.State != "template") {
 			bad("order is %q only on a template row", "forced")

@@ -1,4 +1,4 @@
-use crate::rt::{d, p, spawn, t};
+use crate::rt::{d, p, t};
 
 use std::sync::mpsc;
 
@@ -28,8 +28,8 @@ pub fn fixture() {
     let ch = mpsc::channel();
     let tx = ch.0;
     let rx = ch.1;
-    let h = spawn(move || {
-        let _a = p("fixture.rs:31:19 closure");
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:31:32 closure");
         let m = make(1);
         let _s = tx.send(m);
         t(11);

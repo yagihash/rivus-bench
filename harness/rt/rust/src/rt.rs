@@ -3,9 +3,9 @@
 //
 // The state is per thread (`thread_local!`) and lives for one run. A fixture that spawns a
 // thread with `std::thread::spawn` and calls `t()` or `d()` there gets an error (outside a
-// run), never a lost mark. A fixture that needs a second thread calls the wrappers `spawn`
-// and `scope` of this file instead (docs/DESIGN.md §2.7): the child gets a log of its own,
-// which the joiner appends to its own at `join`.
+// run), never a lost mark. The fixture calls std, and take-truth's copy calls the wrappers
+// `spawn` and `scope` of this file in their place (harness/wrap, docs/DESIGN.md §2.7): the
+// child gets a log of its own, which the joiner appends to its own at `join`.
 //
 // The driver writes one JSON document, the shape of the Go and Dart drivers:
 //
