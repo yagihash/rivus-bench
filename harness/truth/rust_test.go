@@ -451,3 +451,24 @@ func TestResolveRustStdCallback(t *testing.T) {
 		}
 	}
 }
+
+// async-poll and await-poll: the body of an async fn runs from the executor's `poll(` call, and an `.await` that polls a future
+// is at the `await` keyword. Both are calls with no `via` (the glue between them and the body is skipped).
+func TestResolveRustAsync(t *testing.T) {
+	src := "let step = this.poll(&mut cx);\nlet got = Yield { ready: false }.await;\n"
+	kinds := []string{"async-poll", "await-poll"}
+	p := Edge{Line: 1, Col: 17, Callee: "fixture.rs:9:10 step"}
+	a := Edge{Line: 2, Col: 34, Callee: "fixture.rs:5:8 poll"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{p, a})
+	if err != nil || res[0].Kind != "async-poll" || res[1].Kind != "await-poll" || !res[0].Implicit || !res[1].Implicit {
+		t.Errorf("%+v %v", res, err)
+	}
+	// std between the executor and the body is a call of std's, which no kind here claims
+	p.Via = "std"
+	if _, err := ResolveRust([]byte(src), kinds, []Edge{p, a}); err == nil {
+		t.Error("a call with via std was claimed")
+	}
+	if _, err := ResolveRust([]byte(src), kinds, []Edge{a}); err == nil || !strings.Contains(err.Error(), "not observed") {
+		t.Errorf("a kind that is not observed: %v", err)
+	}
+}
