@@ -20,9 +20,9 @@ var probeRust = regexp.MustCompile(`^\s*let _a = p\("[^"]*"\)(;)$`)
 // wrapped by text and is an error.
 var threadRust = regexp.MustCompile(`\bstd::thread::(?:spawn|scope)\s*\(`)
 
-// Rust wraps a Rust fixture. The edit is inside the probe's own line, after the call of p, where no
-// call site is, so the columns of the committed source come back unchanged; the map is still
-// returned, as for the other languages.
+// Rust wraps a Rust fixture. The probe edit (`.guard()`) is inside the probe's own line, after the call of p, where no
+// call site is. The thread edit replaces `std::thread` (11 bytes) with `crate::rt` (9), so the later columns of that line
+// move by -2 and the returned map is what takes them back to the committed source.
 func Rust(src []byte) ([]byte, *Map, error) {
 	var edits []Edit
 	for i, l := range strings.Split(string(src), "\n") {

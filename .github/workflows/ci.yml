@@ -19,6 +19,7 @@ jobs:
       pull-requests: read
     outputs:
       workflows: ${{ steps.filter.outputs.workflows }}
+      ghmint: ${{ steps.filter.outputs.ghmint }}
     steps:
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
 
@@ -49,6 +50,10 @@ jobs:
               - 'ghalint.yml'
               - '.github/ghalint.yaml'
               - '.github/ghalint.yml'
+            # The ghmint policies and their test.
+            ghmint:
+              - '.github/ghmint/**'
+              - '.github/ghmint-test/**'
 
   check-actions-security:
     needs: changes
@@ -67,6 +72,29 @@ jobs:
           persist-credentials: false
 
       - uses: yagihash/actions/check-actions-security@9523f466327c0906d3401ad46cb5c20ff6d75ab6 # v0.3.0
+
+  # The test of the ghmint policies (.github/ghmint-test). It runs only when the policies or the test changed.
+  ghmint-test:
+    needs: changes
+    if: needs.changes.outputs.ghmint == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: open-policy-agent/setup-opa@b2b258e089860efaadaaf71bf6e3aecb4a3eeff1 # v2.4.0
+        with:
+          version: 1.23.0 # renovate: datasource=github-releases depName=open-policy-agent/opa
+
+      - name: Test the ghmint policies
+        run: opa test .github/ghmint .github/ghmint-test
 
   # Stage 3: the Dart grammar, fixtures and truth. What the job checks is in scripts/ci/dart.sh; this file keeps the triggers, permissions,
   # toolchains and actions.
@@ -154,7 +182,7 @@ jobs:
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, dart, go, rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, go, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
