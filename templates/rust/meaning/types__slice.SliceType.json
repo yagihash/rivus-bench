@@ -1,0 +1,10 @@
+[
+  {
+    "row": "types/slice.SliceType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let arr: [i64; 2] = [{A}, {B}];", "let u: i64 = {U};", "let s: &[i64] = &arr;", "let x = s[0];", "let y = s[1];", "{SINK}(x - y);"],
+    "flows": [
+      {"id": "elem-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "elem-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

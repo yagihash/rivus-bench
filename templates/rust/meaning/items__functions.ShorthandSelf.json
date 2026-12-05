@@ -1,0 +1,27 @@
+[
+  {
+    "row": "items/functions.ShorthandSelf#by-value", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_take(self) -> i64 { self.v }", "}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_take();", "{SINK}(r);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.ShorthandSelf#by-ref", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_get(&self) -> i64 { self.v }", "}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.ShorthandSelf#by-mut-ref", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_add(&mut self, n: i64) { self.v += n; }", "}"],
+    "body": ["let mut c = FlCell { v: {A} };", "let n: i64 = {B};", "let u: i64 = {U};", "c.fl_add(n);", "{SINK}(c.v);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "arg", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  }
+]

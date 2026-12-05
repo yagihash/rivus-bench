@@ -1,0 +1,2 @@
+{"fixture":"paths-qualifiedpathinexpression--qualified-call","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:64:18"}
+{"fixture":"paths-qualifiedpathinexpression--qualified-call","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:55:26"}

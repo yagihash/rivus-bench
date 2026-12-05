@@ -1,0 +1,10 @@
+[
+  {
+    "row": "items/generics.ConstParam#array-len", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["fn fl_first<const N: usize>(a: [i64; N]) -> i64 { a[0] + N as i64 }"],
+    "body": ["let arr: [i64; 2] = [{A}, {U}];", "let r = fl_first(arr);", "{SINK}(r);"],
+    "flows": [
+      {"id": "elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
+  }
+]

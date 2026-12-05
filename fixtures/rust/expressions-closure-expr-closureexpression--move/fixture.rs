@@ -20,3 +20,33 @@ pub fn fixture() {
     t(200 + n);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_copy_at_creation() {
+    let _a = p("fixture.rs:28:8 flow_copy_at_creation");
+    let mut x: i64 = source();
+    let f = move || {
+        let _a = p("fixture.rs:31:18 closure");
+        x
+    };
+    x += 20;
+    let w = x;
+    let r = f();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:41:8 ctrl_1");
+    let mut x: i64 = 10;
+    let f = move || {
+        let _a = p("fixture.rs:44:18 closure");
+        x
+    };
+    x += source();
+    let w = x;
+    let r = f();
+    sink(r);
+}
