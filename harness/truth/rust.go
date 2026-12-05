@@ -150,9 +150,9 @@ func rustCalleeIs(e Edge, name string) bool {
 // rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
 // site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
 // the backtrace gives is the start of the callee's name (docs/RUST-BACKTRACE.md), which for a path
-// call may be the start of the path.
+// call may be the start of the path, and for a qualified path (`<Dog as Named>::name(`) the `<`.
 func rustCallRe(name string) *regexp.Regexp {
-	return regexp.MustCompile(`^(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
+	return regexp.MustCompile(`^(?:(?:\w+|<[^()]*?>)::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
 }
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds

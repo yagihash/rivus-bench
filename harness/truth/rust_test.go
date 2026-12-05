@@ -28,6 +28,17 @@ pub fn fixture() {
 }
 `
 
+// A qualified path `<Dog as Named>::helper(x)` is an explicit call whose site is the `<` (checked on the toolchain).
+func TestResolveRustQualifiedPathCall(t *testing.T) {
+	src := "fn f() {\n    let a = <Dog as Named>::helper(&Dog);\n    let b = x < y;\n}\n"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
+		t.Errorf("a qualified path call: %v %v", res, err)
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 13, Callee: "fixture.rs:3:4 helper"}}); err == nil {
+		t.Error("`x < y` was read as a call")
+	}
+}
+
 func TestResolveRustExplicitAndFailures(t *testing.T) {
 	edges := []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper"}}
 	res, err := ResolveRust([]byte(rustSrc), nil, edges)
