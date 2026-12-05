@@ -172,6 +172,32 @@ jobs:
       - name: Test the Rust runtime
         run: go test ./harness/rt/rust
 
+      # The Rust parts of the harness tests (resolver, projections, take, wrap, the trap rows' fixtures). They use the pinned toolchain here
+      # (RUSTUP_TOOLCHAIN from rust-toolchain.toml; without it they use `stable`, see needCargo). TestTakeRustMatchesCommitted is skipped: it only repeats
+      # "Check the Rust truth" below. The trap check has no Rust trap rows yet (they come with stage 7); it runs so that it starts to
+      # count when they are added.
+      - name: Test the Rust parts of the harness
+        run: |
+          RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          export RUSTUP_TOOLCHAIN
+          echo "toolchain: $RUSTUP_TOOLCHAIN"
+          go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted
+          go test ./harness/wrap -run Rust
+          go test ./harness/traps
+
+      - name: Check the Rust fixtures
+        run: |
+          go run ./harness/cmd/harness generate -lang rust
+          git add -N fixtures/rust
+          git diff --exit-code fixtures/rust
+
+      # The truth is committed from macOS and checked here on linux/amd64. Two takes (-twice) compared with each other and with the files.
+      - name: Check the Rust truth
+        run: |
+          go run ./harness/cmd/harness take-truth -lang rust -twice
+          git add -N truth/rust
+          git diff --exit-code truth/rust
+
       # COVERAGE.md is not committed; here it only has to render, with the Rust section.
       - name: Check that the coverage renders with the Rust section
         run: |

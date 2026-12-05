@@ -185,3 +185,37 @@ The `rust` job checks the Rust grammar and table only: `grammar/rust/kinds.txt` 
 | lister + diff, `check-grammar`, coverage render | 2 s |
 | post steps | 2 s |
 | **job total** (first step to complete) | **~20 s** |
+
+## The Rust job with the runtime, fixtures and truth (run 47466366873 of PR #161)
+
+The `rust` job now also runs the Rust parts of the harness tests (`go test ./harness/truth -run Rust -skip TestTakeRustMatchesCommitted`, `./harness/wrap -run Rust`, `./harness/traps`, with `RUSTUP_TOOLCHAIN` set from `rust-toolchain.toml`), `generate -lang rust` + `git diff --exit-code fixtures/rust`, and `take-truth -lang rust -twice` + `git diff --exit-code truth/rust`. `go test ./harness/rt/rust` (the `cargo test` of the runtime, through its Go wrapper) was already there. The truth was committed from macOS (aarch64-apple-darwin) and the take on ubuntu-latest (linux/amd64) gave no diff, so nothing in the harness had to change. No cargo cache is used: it is not needed.
+
+Size: 18 Rust fixtures (`fixtures/rust`), 37 files in `truth/rust` (18 `calls`, 18 `cfg`, `_meta.json`; no flow yet). Step times from `gh run view --json jobs` (1 s resolution):
+
+| Step | Measured |
+|---|---|
+| job setup, `cicd-sensor`, checkout | 11 s |
+| `rustup toolchain install` (1.100.0 with `rust-docs`) | 11 s |
+| `setup-go` | 4 s |
+| lister + diff, `check-grammar` | 4 s |
+| `go test ./harness/rt/rust` (`cargo test`, driver) | 1 s |
+| Rust parts of the harness tests (truth, wrap, traps) | 2 s |
+| `generate -lang rust` + diff | <1 s |
+| `take-truth -lang rust -twice` + diff (build, run, build and run again) | 5 s |
+| coverage render, post steps | 4 s |
+| **job total** (first step to complete) | **42 s** |
+
+### Projection to the full Rust table (stages 6 to 8)
+
+The Rust table has 365 grammar rows: 18 `template`, 264 `todo`, 83 `n/a` (`harness coverage`). The `n/a` rows have no fixture, so the end state has about 282 grammar fixtures, plus trap rows (Go has 13, Dart has some; Rust has none yet, so assume about 15): **about 300 fixtures, x16.7 from 18**. Only the steps that scale with the fixture count are multiplied, and each is taken as an upper bound (they contain fixed cost):
+
+| Step | Measured | Projected |
+|---|---|---|
+| `take-truth -twice` + diff | 5 s | ~85 s |
+| Rust parts of the harness tests | 2 s | ~35 s (they do not grow linearly; upper bound) |
+| `generate` + diff, lister, `check-grammar` | ~5 s | ~10 s |
+| flow truth (stage 8, about a third of the fixtures as in Go and Dart, run check on top of the take) | none yet | +30 s |
+| rest (setup, toolchain, `setup-go`, `cargo test`, post; fixed) | ~30 s | ~30 s |
+| **job total** | 42 s | **~3.2 min** |
+
+**Budget statement:** the three jobs run in parallel, so the whole CI is the longest of them. Last measured: Dart 1 min 47 s (final count), Go 1 min 20 s (final count), Rust projected at about 3.2 min at the end state. The whole CI is expected to stay within the 10-minute budget, at about a third of it. The projection is wide (it assumes the fixtures of stages 6 to 8 are as cheap to build as these 18, which are small control-flow fixtures; items, traits, closures and `async` fixtures compile a little longer). Re-measure when the Rust fixture count has roughly doubled (about 100); if the take dominates the job and passes 6 minutes, split it by fixture directory into a matrix of two `rust` jobs (grammar, runtime and tests in one, the take of the first and second half of `fixtures/rust` in the others), or drop `-twice` as the Dart job does (DESIGN.md §6): the diff against the committed truth is the determinism check.
