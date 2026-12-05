@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -160,5 +162,25 @@ func TestBuildRustCrates(t *testing.T) {
 	}
 	if strings.Contains(string(cargoToml("x", nil)), "[dependencies]") {
 		t.Errorf("a fixture with no crate has no dependencies")
+	}
+}
+
+// No committed Rust fixture holds a wrapper of the runtime: take-truth swaps std's thread entries for them in its copy
+// (harness/wrap, §2.7), so a fixture reads as the template wrote it.
+func TestCommittedRustFixturesAreWrapperFree(t *testing.T) {
+	files, _ := filepath.Glob("../../fixtures/rust/*/fixture.rs")
+	if len(files) == 0 {
+		t.Fatal("no committed Rust fixtures found")
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range []string{"rt::spawn", "rt::scope", "rt::{d, p, spawn", "spawn, t}", "scope, t}", ".guard()"} {
+			if strings.Contains(string(src), m) {
+				t.Errorf("%s holds %s", f, m)
+			}
+		}
 	}
 }

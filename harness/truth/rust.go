@@ -282,13 +282,14 @@ func rustMacro(text string) string {
 var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
 	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
 
-// The thread traps (§2.7) call the harness wrappers of `std::thread::spawn` and `std::thread::scope`. The wrapper records the
-// spawn site, since a child's backtrace ends in std's thread entry: the child's first call has `via: std` and the site is
-// the start of the method or function name, `spawn(child)` of `spawn(child)` or of `s.spawn(child)`, where `s` is the scope handle.
+// The thread traps (§2.7) call `std::thread::spawn` and `std::thread::scope`; the take's copy calls the harness wrappers
+// instead (harness/wrap). The wrapper records the spawn site, since a child's backtrace ends in std's thread entry: the child's
+// first call has `via: std` and the site is the start of the path or method name, `std::thread::spawn(child)` of
+// `std::thread::spawn(child)` or `spawn(child)` of `s.spawn(child)`, where `s` is the scope handle.
 var (
-	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
+	rustSpawnRe  = regexp.MustCompile(`^(?:std::thread::)?spawn\s*\(`)
 	rustScopedRe = regexp.MustCompile(`\w\.$`)
-	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
+	rustScopeRe  = regexp.MustCompile(`^(?:std::thread::)?scope\s*\(`)
 )
 
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
