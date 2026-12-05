@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // Only orders the language fixes: one isolate, and each future is awaited in turn.
 

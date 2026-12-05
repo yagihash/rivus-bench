@@ -19,7 +19,7 @@ import (
 )
 
 // The Dart truth is taken like the Go one (§2.3, §2.4) with the Dart SDK only. The
-// driver (harness/rt/dart/rt.dart) reports the real column of every call site from the
+// driver (harness/rt/dart/lib/rt.dart) reports the real column of every call site from the
 // stack trace, so nothing is restored from the source. Each fixture is compiled once to
 // a kernel file (`dart compile kernel`), which is then run in both assert modes and,
 // for fresh_process rows, once per sequence.
@@ -382,8 +382,9 @@ func dartFlows(dill string, sources []int) (FlowObs, error) {
 }
 
 // dartBuild compiles the wrapped copy of the fixture. The copy stands in a temporary tree
-// with the layout of the repository, so that the driver's relative import of the runtime
-// holds: the committed main.dart, the wrapped fixture.dart and a link to harness/.
+// with the layout of the repository: the committed main.dart, the wrapped fixture.dart, a link
+// to harness/ and a package_config.json that resolves package:rivus_bench_rt to the real runtime
+// package (written here, so that no pub run is needed).
 func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	dir := filepath.Join(tmp, id+".src")
 	fx := filepath.Join(dir, "fixtures", "dart", id)
@@ -405,6 +406,16 @@ func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	if err := os.Symlink(abs, filepath.Join(dir, "harness")); err != nil {
+		return "", err
+	}
+	lv := strings.Join(strings.SplitN(strings.TrimPrefix(gen.DartSDK, "^"), ".", 3)[:2], ".")
+	cfg := fmt.Sprintf(`{"configVersion":2,"packages":[{"name":"rivus_bench_rt","rootUri":%q,"packageUri":"lib/","languageVersion":%q},`+
+		`{"name":"rivus_bench_dart_fixtures","rootUri":"../","packageUri":"lib/","languageVersion":%q}]}`,
+		"file://"+filepath.ToSlash(filepath.Join(abs, "rt", "dart")), lv, lv)
+	if err := os.MkdirAll(filepath.Join(dir, "fixtures", "dart", ".dart_tool"), 0o755); err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "fixtures", "dart", ".dart_tool", "package_config.json"), []byte(cfg), 0o644); err != nil {
 		return "", err
 	}
 	dill := filepath.Join(tmp, id+".dill")

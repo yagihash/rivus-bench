@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -32,8 +33,16 @@ type out struct {
 	} `json:"runs"`
 }
 
+var pubGet sync.Once
+
 func run(t *testing.T, args ...string) (string, out) {
 	t.Helper()
+	// The fixture imports the runtime as package:rivus_bench_rt, which needs .dart_tool/package_config.json (offline: no dependency).
+	pubGet.Do(func() {
+		if b, err := exec.Command("dart", "pub", "get", "--offline").CombinedOutput(); err != nil {
+			t.Fatalf("dart pub get: %v: %s", err, b)
+		}
+	})
 	cmd := exec.Command("dart", append([]string{"run", "testdata/fixture.dart"}, args...)...)
 	var so, se bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &so, &se
