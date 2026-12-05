@@ -1,7 +1,7 @@
 use crate::rt::{d, p, t};
 
-// A `const fn` cannot call the probe (`p` is not `const`), so its body has none: a call made at run time is not seen, and the call made
-// by the evaluation of `NINE` at compile time is not a call of the program at all, so neither is in the truth.
+// A `const fn` cannot call the probe (`p` is not `const`), so its body has none and a call of it at run time would not be seen: the fixture
+// must not make one. It uses `square` only in a constant, which is evaluated at compile time and is not a call of the program.
 const fn square(x: i32) -> i32 {
     x * x
 }
@@ -15,8 +15,6 @@ pub fn fixture() {
     if d() {
         x = 5;
     }
-    t(100 + NINE);
-    let y = square(x);
-    t(200 + y);
+    t(100 + NINE + x);
     t(9);
 }
