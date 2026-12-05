@@ -1,0 +1,10 @@
+[
+  {
+    "row": "items/structs.StructStruct#drop-fields", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "struct FlPair {", "    a: FlD,", "    b: FlD,", "}", "let u: i64 = {U};", "let x = FlD { v: {B} };", "let y = FlD { v: {A} };", "let pair = FlPair { b: x, a: y };"],
+    "flows": [
+      {"id": "field-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "field-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
+]

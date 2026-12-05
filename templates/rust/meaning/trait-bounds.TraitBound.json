@@ -1,0 +1,11 @@
+[
+  {
+    "row": "trait-bounds.TraitBound#multiple", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "trait FlLoud {", "    fn fl_l(&self) -> i64;", "}", "struct FlDog { v: i64, w: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlLoud for FlDog {", "    fn fl_l(&self) -> i64 { self.w }", "}", "fn fl_both<T: FlN + FlLoud>(x: &T) -> i64 {", "    @@PROBE fl_both|fl_both@@", "    let a = x.fl_n();", "    let b = x.fl_l();", "    a - b", "}"],
+    "body": ["let dog = FlDog { v: {A}, w: {B} };", "let u: i64 = {U};", "let r = fl_both(&dog);", "{SINK}(r);"],
+    "flows": [
+      {"id": "first-bound", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "second-bound", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

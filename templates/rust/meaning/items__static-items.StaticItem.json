@@ -1,3 +1,10 @@
 [
-  {"row": "items/static-items.StaticItem#mut", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["static mut COUNT: i64 = 0;", "let u: i64 = {U};", "unsafe { COUNT = {A}; }", "unsafe { COUNT += {B}; }", "let v = unsafe { COUNT };", "{SINK}(v);"], "flows": [{"id": "static-store", "from": "A", "to": "SINK", "via": "assign", "implicit": false}, {"id": "static-op-assign", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]}
+  {
+    "row": "items/static-items.StaticItem#mut", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["static mut FL_S: i64 = 0;"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "unsafe {", "    FL_S = a;", "}", "let r = unsafe { FL_S };", "{SINK}(r);"],
+    "flows": [
+      {"id": "write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
 ]

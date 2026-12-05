@@ -1,4 +1,4 @@
 [
-  {"kind": "items/extern-crates.ExternCrate", "variant": "as", "split": "hand", "source": "grammar", "state": "template", "reason": "extern crate std as name: std under another name, the call into it is not observed", "template": "externcrate.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "items/extern-crates.ExternCrate", "variant": "self-as", "split": "hand", "source": "grammar", "state": "template", "reason": "extern crate self as name: a path through the name reaches the fixture's function", "template": "externcrate.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "items/extern-crates.ExternCrate", "variant": "as", "split": "hand", "source": "grammar", "state": "template", "reason": "extern crate std as name: std under another name, the call into it is not observed", "template": "externcrate.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "no-value"},
+  {"kind": "items/extern-crates.ExternCrate", "variant": "self-as", "split": "hand", "source": "grammar", "state": "template", "reason": "extern crate self as name: a path through the name reaches the fixture's function", "template": "externcrate.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "no-value"}
 ]

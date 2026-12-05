@@ -1,3 +1,10 @@
 [
-  {"row": "types/pointer.RawPointerType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let mut n: i64 = 0;", "let pa: *const i64 = &a;", "let pn: *mut i64 = &mut n;", "unsafe { *pn = *pa + {B}; }", "{SINK}(n);"], "flows": [{"id": "raw-read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}, {"id": "raw-write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}]}
+  {
+    "row": "types/pointer.RawPointerType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let a: i64 = {A};", "let mut m: i64 = {B};", "let u: i64 = {U};", "let r = &a as *const i64;", "let w = &mut m as *mut i64;", "unsafe {", "    *w += *r;", "}", "{SINK}(m);"],
+    "flows": [
+      {"id": "read-shared", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write-mut", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  }
 ]

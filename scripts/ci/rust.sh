@@ -47,8 +47,14 @@ git diff --exit-code fixtures/rust
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 group "Check the Rust truth"
-go run ./harness/cmd/harness take-truth -lang rust -twice=false
+go run ./harness/cmd/harness take-truth -lang rust -twice=false -timings "$RUNNER_TEMP/rust-timings.jsonl"
 check_clean truth/rust
+
+# docs/goals.md §3 condition 7.1: the build and run seconds per fixture (the slowest first), then the summary line with the host, rustc,
+# debuginfo / dsymutil and the linker. Only measures; nothing here fails the job.
+group "Rust take-truth timings (summary)"
+tail -n 1 "$RUNNER_TEMP/rust-timings.jsonl"
+head -n 20 "$RUNNER_TEMP/rust-timings.jsonl"
 
 # COVERAGE.md is not committed; here it only has to render, with the Rust section.
 group "Check that the coverage renders with the Rust section"

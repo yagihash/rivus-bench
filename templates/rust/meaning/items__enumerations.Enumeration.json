@@ -1,0 +1,18 @@
+[
+  {
+    "row": "items/enumerations.Enumeration#drop-fields", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "enum FlE {", "    One(FlD),", "    Two(FlD, FlD),", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };", "let y = FlD { v: {B} };", "let e = FlE::Two(x, y);"],
+    "flows": [
+      {"id": "payload-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "payload-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  },
+  {
+    "row": "items/enumerations.Enumeration#discriminant", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["enum FlK {", "    X = 1,", "    Y = 5,", "    Z,", "}"],
+    "body": ["let n: i64 = {A} & 1;", "let u: i64 = {U};", "let k = if n == 0 {", "    FlK::X", "} else {", "    FlK::Y", "};", "let r = k as i64;", "{SINK}(r);"],
+    "flows": [
+      {"id": "select", "from": "A", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

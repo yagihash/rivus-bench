@@ -18,3 +18,25 @@ pub fn fixture() {
     t(100 + NINE + x);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+const fn fl_inc(a: i64) -> i64 { a + 1 }
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:28:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let r = fl_inc(a);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:36:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let r = fl_inc(a);
+    sink(r);
+}

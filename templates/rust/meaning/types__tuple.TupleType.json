@@ -1,0 +1,10 @@
+[
+  {
+    "row": "types/tuple.TupleType#drop-elements", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };", "let y = FlD { v: {B} };", "let tup = (x, y);"],
+    "flows": [
+      {"id": "elem-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "elem-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
+]

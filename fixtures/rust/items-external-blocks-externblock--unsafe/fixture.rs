@@ -33,18 +33,31 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_extern_unsafe_call() {
-    let _a = p("fixture.rs:36:8 flow_extern_unsafe_call");
-    let a: i32 = source() as i32;
-    let b: i32 = 20 as i32;
-    let y = unsafe { ffi::twice(a) };
-    sink(y as i64);
+#[unsafe(export_name = "fl_twice")]
+extern "C"
+fn fl_twice(x: i64) -> i64 {
+    let _a = p("fixture.rs:38:4 fl_twice");
+    x * 2
+}
+
+mod fl_ffi {
+    unsafe extern "C" {
+        pub unsafe fn fl_twice(x: i64) -> i64;
+    }
+}
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:49:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let r = unsafe { fl_ffi::fl_twice(a) };
+    sink(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:44:8 ctrl_1");
-    let a: i32 = 10 as i32;
-    let b: i32 = source() as i32;
-    let y = unsafe { ffi::twice(a) };
-    sink(y as i64);
+    let _a = p("fixture.rs:57:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let r = unsafe { fl_ffi::fl_twice(a) };
+    sink(r);
 }
