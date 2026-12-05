@@ -9,6 +9,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 const rustSrc = `use crate::rt::{d, p, t};
@@ -628,5 +629,35 @@ func TestRustMetaOverflowChecksOff(t *testing.T) {
 	t.Setenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS", "false")
 	if _, err := rustMeta(filepath.Join("..", "..")); err == nil || !strings.Contains(err.Error(), "overflow") {
 		t.Fatalf("want an overflow_checks error, got %v", err)
+	}
+}
+
+// TestRustThreadFlagsAreRead: the take reads `nondeterministic` and `via_entry` of the Rust run and checks them against the
+// row's state and the source (§2.7), instead of ignoring them.
+func TestRustThreadFlagsAreRead(t *testing.T) {
+	two := [][]rt.Run{{{Nondeterministic: true}}}
+	one := [][]rt.Run{{{}}}
+	if err := checkThreads(RustLang, "x", table.Row{State: "template"}, two); err == nil || !strings.Contains(err.Error(), "not nondeterministic") {
+		t.Errorf("a flagged run of a template row: %v", err)
+	}
+	if err := checkThreads(RustLang, "x", table.Row{State: "nondeterministic"}, one); err == nil || !strings.Contains(err.Error(), "no run had two") {
+		t.Errorf("a nondeterministic row with no flagged run: %v", err)
+	}
+	if err := checkThreads(RustLang, "x", table.Row{State: "nondeterministic"}, two); err != nil {
+		t.Error(err)
+	}
+	if err := checkThreads(GoLang, "x", table.Row{State: "nondeterministic"}, one); err != nil {
+		t.Errorf("Go rows are not flagged by the runtime: %v", err)
+	}
+	edge := []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child"}}
+	runs := func(entry string) [][]rt.Run {
+		return [][]rt.Run{{{Calls: []rt.Call{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child", ViaEntry: entry}}}}}
+	}
+	res := []Resolved{{ViaEntry: "std::thread::spawn"}}
+	if err := checkViaEntry("x", edge, res, runs("std::thread::spawn")); err != nil {
+		t.Error(err)
+	}
+	if err := checkViaEntry("x", edge, res, runs("std::thread::scope")); err == nil || !strings.Contains(err.Error(), "via_entry") {
+		t.Errorf("a differing via_entry: %v", err)
 	}
 }
