@@ -45,6 +45,9 @@ var RustLang = Lang{
 // keyword. An iterator of std that calls a fixture function (`m.map(double)`) runs it from std's `Iterator::next`,
 // which the loop called: `via: "std"` and `via_syntax: "for-iteration"`, since the source calls no API for it.
 var rustConstructs = map[string]func(pre, text string, e Edge) bool{
+	"fmt": func(_, text string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "fmt") && rustFmtMacros[rustMacro(text)]
+	},
 	"for-into-iter": func(pre, _ string, e Edge) bool {
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
 	},
@@ -227,6 +230,23 @@ var rustTryRe = regexp.MustCompile(`^[^?;{}"]*\?`)
 // rustTryStmtRe matches the text from the site to the end of its statement (or block, or string), where a second `?` is a nested one.
 var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 
+// rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§2.6): the backtrace gives the start of
+// the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
+var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
+
+// rustMacro is the name of the macro invocation at the start of the text, or "".
+func rustMacro(text string) string {
+	if m := rustMacroRe.FindStringSubmatch(text); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// rustFmtMacros are the std macros that format through the `Display::fmt` / `Debug::fmt` of a fixture type. `assert_eq!` and
+// `assert_ne!` format both sides on a difference; `assert!` and `panic!` format their message; `dbg!` formats the value.
+var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
+	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -346,6 +366,13 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
+			}
+			switch r.Kind {
+			case "fmt": // the cause is the macro invocation, which is the site; std documents the macro by its path
+				r.Stmt, r.StmtCol = e.Line, e.Col
+				if e.Via == "std" {
+					r.ViaEntry = "std::" + rustMacro(text)
+				}
 			}
 			if r.Kind == "derive" { // the cause is the trait in the derive attribute above the type
 				tr := rustDeriveTraits[name]

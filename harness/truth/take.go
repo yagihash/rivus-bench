@@ -66,7 +66,10 @@ func drive(bin string, args ...string) ([]rt.Run, error) {
 		return nil, fmt.Errorf("driver %v: %w: %s", args, err, strings.TrimSpace(stderr.String()))
 	}
 	var o driverOut
-	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
+	// The driver's document is its last line; a fixture that prints (`println!` of a Rust trap) writes lines before it.
+	out := bytes.TrimRight(stdout.Bytes(), "\n")
+	out = out[bytes.LastIndexByte(out, '\n')+1:]
+	if err := json.Unmarshal(out, &o); err != nil {
 		return nil, fmt.Errorf("driver output: %w", err)
 	}
 	var runs []rt.Run

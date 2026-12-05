@@ -184,6 +184,29 @@ func TestResolveRustTry(t *testing.T) {
 	}
 }
 
+func TestResolveRustFmt(t *testing.T) {
+	const src = "fn f() {\n    println!(\"{}\", x);\n    let a = std::format!(\"{:?}\", x);\n    let b = vec![x; 2];\n}\n"
+	kinds := []string{"fmt"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:9:8 fmt", Via: "std"}, {Line: 3, Col: 13, Callee: "fixture.rs:9:8 fmt", Via: "std"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"std::println", "std::format"} {
+		if r := res[i]; r.Kind != "fmt" || !r.Implicit || r.Stmt != i+2 || r.StmtCol != r.Col || r.ViaEntry != want || r.ViaSyntax != "" {
+			t.Errorf("%+v", r)
+		}
+	}
+	for _, e := range []Edge{
+		{Line: 4, Col: 13, Callee: "fixture.rs:9:8 fmt", Via: "std"},  // vec! formats nothing
+		{Line: 2, Col: 5, Callee: "fixture.rs:9:8 clone", Via: "std"}, // not a fmt
+		{Line: 2, Col: 5, Callee: "fixture.rs:9:8 fmt"},               // no std frame: not what a macro makes
+	} {
+		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},

@@ -75,9 +75,6 @@ func TestTrapsPresent(t *testing.T) {
 
 func testPresent(t *testing.T, lang string) {
 	traps := trapRows(t, lang)
-	if len(traps) == 0 && lang == "rust" {
-		return // the Rust trap rows (std macros) come with stage 7
-	}
 	if len(traps) == 0 {
 		t.Fatalf("no trap rows in templates/%s/rows", lang)
 	}
