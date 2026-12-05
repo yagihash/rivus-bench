@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -119,5 +120,14 @@ func TestFlowReasonRequired(t *testing.T) {
 	}
 	if _, err := RenderJSON(root); err == nil {
 		t.Error("RenderJSON accepted a row without a flow truth reason")
+	}
+}
+
+// Every kind of a lexical chapter gets the lexical category, whatever the chapter list holds.
+func TestLexicalCategory(t *testing.T) {
+	for _, c := range lexical.Chapters {
+		if got := KindCategory("rust", c+".Anything"); got != "lexical" {
+			t.Errorf("%s: %s, want lexical", c, got)
+		}
 	}
 }

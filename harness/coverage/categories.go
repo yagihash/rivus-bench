@@ -1,6 +1,10 @@
 package coverage
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
+)
 
 // Syntax categories of the grammar rows: a handful per language, so a badge says where the gaps are.
 // A kind gets its category from the first matching rule; a kind no rule matches is "other",
@@ -44,9 +48,6 @@ var categoryRules = map[string][]rule{
 		{prefix: "types", cat: "types"}, {prefix: "trait-bounds", cat: "types"}, {prefix: "paths", cat: "paths"},
 		{prefix: "attributes", cat: "attributes"}, {prefix: "conditional-compilation", cat: "attributes"},
 		{prefix: "macros", cat: "macros"}, {prefix: "procedural-macros", cat: "macros"}, {prefix: "inline-assembly", cat: "macros"},
-		{prefix: "tokens", cat: "lexical"}, {prefix: "whitespace", cat: "lexical"}, {prefix: "comments", cat: "lexical"},
-		{prefix: "identifiers", cat: "lexical"}, {prefix: "keywords", cat: "lexical"}, {prefix: "input-format", cat: "lexical"},
-		{prefix: "shebang", cat: "lexical"},
 	},
 	"dart": {
 		{exact: "AwaitExpression", cat: "async"}, {exact: "YieldStatement", cat: "async"},
@@ -89,6 +90,13 @@ var categoryRules = map[string][]rule{
 		{exact: "ExtensionOverride", cat: "expressions"}, {exact: "InterpolationString", cat: "expressions"},
 		{prefix: "RecordLiteral", cat: "expressions"}, {exact: "ImplicitCallReference", cat: "expressions"},
 	},
+}
+
+// The lexical Rust rules come from the one list of lexical chapters, so the two cannot drift.
+func init() {
+	for _, c := range lexical.Chapters {
+		categoryRules["rust"] = append(categoryRules["rust"], rule{prefix: c, cat: "lexical"})
+	}
 }
 
 // KindCategory returns the category of a grammar row's kind.

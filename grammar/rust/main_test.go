@@ -39,7 +39,7 @@ func TestKinds(t *testing.T) {
 		t.Skip(err)
 	}
 	var buf bytes.Buffer
-	if err := write(&buf, "", false); err != nil {
+	if err := write(&buf, "", false, "kinds.txt"); err != nil {
 		t.Fatal(err)
 	}
 	want, err := os.ReadFile("kinds.txt")
@@ -107,7 +107,7 @@ func TestOperatorsList(t *testing.T) {
 		t.Skip(err)
 	}
 	var buf bytes.Buffer
-	if err := write(&buf, "", true); err != nil {
+	if err := write(&buf, "", true, ""); err != nil {
 		t.Fatal(err)
 	}
 	want, err := os.ReadFile("operators.txt")
@@ -116,5 +116,39 @@ func TestOperatorsList(t *testing.T) {
 	}
 	if string(want) != buf.String() {
 		t.Error("operators.txt differs from the lister output; regenerate: go run ./grammar/rust -operators > grammar/rust/operators.txt")
+	}
+}
+
+// TestFailsOnLostProductions: a chapter with a grammar block and no production, or far fewer
+// productions than the committed list, is an error and not a short list.
+func TestFailsOnLostProductions(t *testing.T) {
+	if _, err := productions("testdata/lost"); err == nil || !strings.Contains(err.Error(), "changed") {
+		t.Errorf("no error for a chapter whose markup lost its productions: %v", err)
+	}
+	dir := t.TempDir()
+	base := dir + "/kinds.txt"
+	if err := os.WriteFile(base, []byte(strings.Repeat("a.A\n", 20)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	few := make([]string, 20-maxDrop)
+	if err := checkDrop(few, base); err != nil {
+		t.Errorf("a drop within the margin failed: %v", err)
+	}
+	if err := checkDrop(few[:len(few)-1], base); err == nil {
+		t.Error("no error for a drop beyond the margin")
+	}
+	if err := checkDrop(nil, dir+"/missing"); err != nil {
+		t.Errorf("a missing baseline failed: %v", err)
+	}
+}
+
+// TestSplitErrors: an alternative with text the reader does not understand, and one with
+// not exactly one variant token, are errors.
+func TestSplitErrors(t *testing.T) {
+	for dir, want := range map[string]string{"split-unread": "unread text", "split-two": "want 1"} {
+		_, err := splitList("testdata/" + dir)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, want an error with %q", dir, err, want)
+		}
 	}
 }
