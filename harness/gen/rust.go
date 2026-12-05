@@ -42,8 +42,8 @@ panic = "unwind"
 
 // codeRust returns a line of Rust without the text of string and char literals (the quotes stay)
 // and without the // comment. A lifetime or loop label (`'a`) is not a char literal and stays.
-// Block comments, raw strings and strings that continue on the next line are not understood:
-// unsupportedRust finds them first.
+// A raw string without `#` (`r"a\n"`, `br"..."`, `cr"..."`) has no escapes and ends at the next quote. Block comments,
+// raw strings with `#` and strings that continue on the next line are not understood: unsupportedRust finds them first.
 func codeRust(l string) string {
 	var b strings.Builder
 	for i := 0; i < len(l); i++ {
@@ -51,9 +51,10 @@ func codeRust(l string) string {
 		case c == '/' && i+1 < len(l) && l[i+1] == '/':
 			return b.String()
 		case c == '"':
+			raw := rawRustStart(l, i)
 			b.WriteByte('"')
 			for i++; i < len(l) && l[i] != '"'; i++ {
-				if l[i] == '\\' {
+				if l[i] == '\\' && !raw {
 					i++
 				}
 			}
@@ -75,12 +76,24 @@ func codeRust(l string) string {
 	return b.String()
 }
 
+// rawRustStart tells whether the quote at l[i] opens a raw string: it follows `r`, `br` or `cr` that is no end of a longer word.
+func rawRustStart(l string, i int) bool {
+	j := i - 1
+	if j < 0 || l[j] != 'r' {
+		return false
+	}
+	if j--; j >= 0 && (l[j] == 'b' || l[j] == 'c') {
+		j--
+	}
+	return j < 0 || !(l[j] == '_' || l[j] >= 'a' && l[j] <= 'z' || l[j] >= 'A' && l[j] <= 'Z' || l[j] >= '0' && l[j] <= '9')
+}
+
 // CodeRust is codeRust for the other packages.
 func CodeRust(l string) string { return codeRust(l) }
 
 var (
-	// unsupportedRust matches what codeRust cannot strip: block comments and raw strings.
-	unsupportedRust = regexp.MustCompile(`/\*|\bb?r#*"`)
+	// unsupportedRust matches what codeRust cannot strip: block comments and raw strings with `#`.
+	unsupportedRust = regexp.MustCompile(`/\*|\b[bc]?r#+"`)
 	dRustRe         = regexp.MustCompile(`\bd\(\)`)
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)

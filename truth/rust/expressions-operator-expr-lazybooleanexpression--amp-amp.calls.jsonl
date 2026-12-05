@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:11:4 right","fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","implicit":false,"site":"fixture.rs:21:12"}
+{"callee":"fixture.rs:5:4 left","fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","implicit":false,"site":"fixture.rs:20:8"}
