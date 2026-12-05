@@ -100,6 +100,8 @@ var (
 	notACallRust    = map[string]bool{"if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true}
 	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
 	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
+	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
+	constFnRe = regexp.MustCompile(`\bconst\s+(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?fn\s+\w+`)
 	// fnEndRe is the last line of a function header that spans lines: `) -> T {`.
 	fnEndRe = regexp.MustCompile(`^\)\s*(?:->[^{]*)?\{$`)
 	// closureBlockRe is a closure with a block body, `|a, b| {` or `move || {`; closureExprRe one with an expression body, which has no statement for the probe.
@@ -122,7 +124,7 @@ func endsHeaderRust(l string) bool {
 // the token (the part after the last "." of the name when none is given) in the declaration above the
 // placeholder, which must end with "{". The text stays on the placeholder's line, so no line moves.
 // `let _a` is the activation: harness/wrap adds `.guard()` on the copy take-truth runs (§2.4).
-// It fails on a function or closure with a block body that has no probe, and on a closure
+// It fails on a function or closure with a block body that has no probe (a `const fn` has none: its body cannot call `p`), and on a closure
 // whose body is an expression: it has no statement for the probe.
 func FillProbesRust(src []byte) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
@@ -139,7 +141,7 @@ func FillProbesRust(src []byte) ([]byte, []string) {
 				bad(i, "a probe must stand alone on its line")
 			case closureExprRe.MatchString(cl) && !strings.HasPrefix(cl, "fn "):
 				bad(i, "closure with an expression body: write a block so that it can have a probe: %q", cl)
-			case (fnRustRe.MatchString(cl) || fnEndRe.MatchString(cl) || closureBlockRe.MatchString(cl)) && strings.HasSuffix(cl, "{") && !strings.Contains(lineAt(lines, i+1), "@@PROBE"):
+			case (fnRustRe.MatchString(cl) || fnEndRe.MatchString(cl) || closureBlockRe.MatchString(cl)) && strings.HasSuffix(cl, "{") && !strings.Contains(lineAt(lines, i+1), "@@PROBE") && !constFnRe.MatchString(cl):
 				bad(i, "function or closure without a probe on the next line: %q", cl)
 			}
 			continue

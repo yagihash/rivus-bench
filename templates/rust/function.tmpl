@@ -1,0 +1,68 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "basic" -}}
+// Parameters, a return type and a call that passes arguments.
+fn add(a: i32, b: i32) -> i32 {
+    {{probe "add"}}
+    t(2);
+    a + b
+}
+{{else if eq .Variant "const" -}}
+// A `const fn` cannot call the probe (`p` is not `const`), so its body has none: a call made at run time is not seen, and the call made
+// by the evaluation of `NINE` at compile time is not a call of the program at all, so neither is in the truth.
+const fn square(x: i32) -> i32 {
+    x * x
+}
+
+const NINE: i32 = square(3);
+{{else if eq .Variant "unsafe" -}}
+// An `unsafe fn` is called from an `unsafe` block; its own body needs a block for the unsafe operation (edition 2024).
+unsafe fn read(ptr: *const i32) -> i32 {
+    {{probe "read"}}
+    t(2);
+    unsafe { *ptr }
+}
+{{else if eq .Variant "extern" -}}
+// An `extern "C" fn` defined in Rust and called from Rust: an ordinary call with another calling convention. The ABI string is on a line of its
+// own: the probe's column is read from the line of the name, which a string in front of it would shift.
+extern "C"
+fn twice(x: i32) -> i32 {
+    {{probe "twice"}}
+    t(2);
+    x * 2
+}
+{{else if eq .Variant "unsafe-extern" -}}
+// All the qualifiers that a function of the fixture can have together, `unsafe extern "C" fn`.
+unsafe extern "C"
+fn read(ptr: *const i32) -> i32 {
+    {{probe "read"}}
+    t(2);
+    unsafe { *ptr }
+}
+{{end}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+    if d() {
+        x = 5;
+    }
+{{- if eq .Variant "basic"}}
+    let s = add(x, 2);
+    t(100 + s);
+{{- else if eq .Variant "const"}}
+    t(100 + NINE);
+    let y = square(x);
+    t(200 + y);
+{{- else if eq .Variant "unsafe"}}
+    let v = unsafe { read(&x) };
+    t(100 + v);
+{{- else if eq .Variant "extern"}}
+    let y = twice(x);
+    t(100 + y);
+{{- else if eq .Variant "unsafe-extern"}}
+    let v = unsafe { read(&x) };
+    t(100 + v);
+{{- end}}
+    t(9);
+}

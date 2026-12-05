@@ -1,3 +1,7 @@
 [
-  {"kind": "items/functions.Function", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/functions.Function", "variant": "basic", "split": "hand", "source": "grammar", "state": "template", "reason": "a function with parameters and a return type", "template": "function.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.Function", "variant": "const", "split": "hand", "source": "grammar", "state": "template", "reason": "const fn: evaluated at compile time where a constant needs it, no call at run time for that use; a body cannot carry a probe", "template": "function.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.Function", "variant": "unsafe", "split": "hand", "source": "grammar", "state": "template", "reason": "unsafe fn: called from an unsafe block", "template": "function.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.Function", "variant": "extern", "split": "hand", "source": "grammar", "state": "template", "reason": "extern \"C\" fn defined in Rust and called from Rust", "template": "function.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.Function", "variant": "unsafe-extern", "split": "hand", "source": "grammar", "state": "template", "reason": "unsafe extern \"C\" fn: the qualifiers together", "template": "function.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
