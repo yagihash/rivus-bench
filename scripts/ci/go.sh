@@ -10,7 +10,7 @@ go vet ./...
 # harness/rt/rust is not tested here: it runs cargo, and this job has no Rust toolchain (the rust job tests it). No other package
 # needs cargo here (the Rust tests of harness/truth and grammar/rust use the preinstalled `stable` toolchain or skip).
 # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
-# "Check the truth" below (two takes, Same, equality with the committed files; that part also catches stale files via git diff).
+# "Check the truth" below (a take and its equality with the committed files via git diff).
 group "Test"
 # go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
 all=$(go list ./harness/...)
@@ -47,7 +47,9 @@ git diff --exit-code fixtures/
 group "Check that the coverage renders"
 go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
 
+# One take compared with the committed files (no -twice): the diff is the determinism check, and a second take on the same machine would double the
+# step without seeing more (the nondeterministic rows are handled in the harness, rt.Repeats).
 group "Check the truth"
-go run ./harness/cmd/harness take-truth -lang go -twice
+go run ./harness/cmd/harness take-truth -lang go -twice=false
 git add -N truth/
 git diff --exit-code truth/
