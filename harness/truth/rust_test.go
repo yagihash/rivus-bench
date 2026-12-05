@@ -782,3 +782,21 @@ func TestRustThreadFlagsAreRead(t *testing.T) {
 		t.Errorf("a differing via_entry: %v", err)
 	}
 }
+
+// An `asm!` block that calls a function through `sym`: the site is the start of `asm!(`, the cause is the block, and the `sym` operand has to name the callee.
+func TestResolveRustAsmCall(t *testing.T) {
+	src := "unsafe {\n    asm!(\n        \"call {f}\",\n        f = sym callee,\n        clobber_abi(\"C\"),\n    );\n}\n"
+	e := Edge{Line: 2, Col: 5, Callee: "fixture.rs:9:4 callee"}
+	res, err := ResolveRust([]byte(src), []string{"asm-call"}, []Edge{e})
+	if err != nil || !res[0].Implicit || res[0].Kind != "asm-call" || res[0].Stmt != 2 || res[0].StmtCol != 5 {
+		t.Errorf("%+v %v", res, err)
+	}
+	other := Edge{Line: 2, Col: 5, Callee: "fixture.rs:9:4 other"}
+	if _, err := ResolveRust([]byte(src), []string{"asm-call"}, []Edge{other}); err == nil || !strings.Contains(err.Error(), "no `sym other` operand") {
+		t.Errorf("a callee that no sym operand names: %v", err)
+	}
+	e.Via = "std"
+	if _, err := ResolveRust([]byte(src), []string{"asm-call"}, []Edge{e}); err == nil {
+		t.Error("a call with via std was claimed")
+	}
+}

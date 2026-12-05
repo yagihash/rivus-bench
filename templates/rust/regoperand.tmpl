@@ -1,0 +1,86 @@
+use crate::rt::{d, p, t};
+#[cfg(target_arch = "x86_64")]
+use std::arch::asm;
+
+// x86_64 only (the row has `arch`): the truth is taken in CI. On another machine the block is not there and `fixture` only marks.
+{{if eq .Variant "sym" -}}
+// `sym` names a function; the asm block calls it with `call`, and the probe of the function sees a call from the block. The block says
+// `clobber_abi("C")`, because the callee may change every register of the C ABI, and without `nostack` the stack is aligned for the call.
+#[cfg(target_arch = "x86_64")]
+extern "C"
+fn callee(n: u64) -> u64 {
+    {{probe "callee"}}
+    t(2);
+    n + 1
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let a: u64 = if d() { 4 } else { 6 };
+        let y: u64;
+        unsafe {
+            asm!(
+                "call {f}",
+                f = sym callee,
+                in("rdi") a,
+                lateout("rax") y,
+                clobber_abi("C"),
+            );
+        }
+        t(100 + y as i32);
+    }
+    t(9);
+}
+{{- else if eq .Variant "const" -}}
+// `const` puts the value of a constant expression into the template, as an immediate; it needs no register and is not an input of the block.
+#[cfg(target_arch = "x86_64")]
+const BASE: u64 = 40;
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut y: u64 = if d() { 1 } else { 2 };
+        unsafe {
+            asm!(
+                "add {y}, {n}",
+                y = inout(reg) y,
+                n = const BASE + 2,
+                options(nomem, nostack),
+            );
+        }
+        t(100 + y as i32);
+    }
+    t(9);
+}
+{{- else -}}
+// `label { .. }` is a Rust block that the asm block can jump to: an edge from the block to the statements in braces, and after them the
+// run goes on after the `asm!`. `jnz` jumps when the input is not zero, so `d()` decides whether the block runs.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut hit = 0;
+        let c: u64 = d() as u64;
+        unsafe {
+            asm!(
+                "test {c}, {c}",
+                "jnz {l}",
+                c = in(reg) c,
+                l = label {
+                    hit = 1;
+                    t(2);
+                },
+                options(nomem, nostack),
+            );
+        }
+        t(3 + hit);
+    }
+    t(9);
+}
+{{- end}}
