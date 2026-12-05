@@ -27,15 +27,15 @@ Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 
 
 ## Rust
 
-Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 1 n/a). Trap rows: 0.
+Grammar rows: 5 (0 template, 0 nondeterministic, 4 todo, 0 n/a, 1 lexical). Trap rows: 0.
 
 Flow truth: 0 rows with, 5 without (n/a 1, todo 4).
 
-| category | template | nondeterministic | todo | n/a |
-|---|---|---|---|---|
-| expressions | 0 | 0 | 3 | 0 |
-| patterns | 0 | 0 | 1 | 0 |
-| lexical | 0 | 0 | 0 | 1 |
+| category | template | nondeterministic | todo | n/a | lexical |
+|---|---|---|---|---|---|
+| expressions | 0 | 0 | 3 | 0 | 0 |
+| patterns | 0 | 0 | 1 | 0 | 0 |
+| lexical | 0 | 0 | 0 | 0 | 1 |
 
 | kind | category | variant | split | source | state | fixture | D() | T | implicit | flow truth |
 |---|---|---|---|---|---|---|---|---|---|---|

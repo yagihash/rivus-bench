@@ -46,7 +46,7 @@ var categoryRules = map[string][]rule{
 		{prefix: "macros", cat: "macros"}, {prefix: "procedural-macros", cat: "macros"}, {prefix: "inline-assembly", cat: "macros"},
 		{prefix: "tokens", cat: "lexical"}, {prefix: "whitespace", cat: "lexical"}, {prefix: "comments", cat: "lexical"},
 		{prefix: "identifiers", cat: "lexical"}, {prefix: "keywords", cat: "lexical"}, {prefix: "input-format", cat: "lexical"},
-		{prefix: "shebang", cat: "lexical"}, {prefix: "notation", cat: "lexical"},
+		{prefix: "shebang", cat: "lexical"},
 	},
 	"dart": {
 		{exact: "AwaitExpression", cat: "async"}, {exact: "YieldStatement", cat: "async"},

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
@@ -129,7 +130,11 @@ func Section(root, lang, title string) (string, error) {
 			if cats[cat] == nil {
 				cats[cat] = &Counts{}
 			}
-			cats[cat].add(r.State)
+			cats[cat].addRow(lang, r)
+			if isLexical(lang, r) {
+				states["n/a"]--
+				states["lexical"]++
+			}
 		}
 		state, fix, d, t := r.State, "", "", ""
 		if r.State == "n/a" {
@@ -183,13 +188,21 @@ func Section(root, lang, title string) (string, error) {
 			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp), ft)
 	}
 	fmt.Fprintf(&b, "## %s\n\n", title)
-	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a). Trap rows: %d.\n\n",
-		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], sources["trap"])
+	lex, lexHead, lexSep := "", "", ""
+	if lang == "rust" {
+		lex, lexHead, lexSep = fmt.Sprintf(", %d lexical", states["lexical"]), " lexical |", "---|"
+	}
+	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a%s). Trap rows: %d.\n\n",
+		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], lex, sources["trap"])
 	b.WriteString(flow.line())
-	b.WriteString("| category | template | nondeterministic | todo | n/a |\n|---|---|---|---|---|\n")
+	b.WriteString("| category | template | nondeterministic | todo | n/a |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
-			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |\n", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
+			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
+			if lang == "rust" {
+				fmt.Fprintf(&b, " %d |", c.Lexical)
+			}
+			b.WriteString("\n")
 		}
 	}
 	b.WriteString("\n")
@@ -221,8 +234,10 @@ type Counts struct {
 	// Nondeterministic rows have a fixture and the truth that is deterministic (DESIGN.md §2.1).
 	Nondeterministic int `json:"nondeterministic"`
 	Todo             int `json:"todo"`
-	NA               int `json:"n/a"`
-	Total            int `json:"total"`
+	NA               int `json:"n/a"` // decided by a person, with a reason
+	// Lexical rows are n/a by the chapter they are in (Rust, grammar/rust/lexical), counted apart from NA.
+	Lexical int `json:"lexical,omitempty"`
+	Total   int `json:"total"`
 }
 
 // Group is the grammar rows of one syntax category (categories.go) of a language.
@@ -252,6 +267,21 @@ func (c *Counts) add(state string) {
 		c.Todo++
 	case "n/a":
 		c.NA++
+	}
+}
+
+// isLexical: a Rust n/a row of a lexical chapter, counted apart from the n/a rows a person
+// decided (DESIGN.md §1.3).
+func isLexical(lang string, r table.Row) bool {
+	return lang == "rust" && r.State == "n/a" && lexical.Is(r.Kind)
+}
+
+// addRow counts a grammar row; a lexical row is counted in Lexical, not in NA.
+func (c *Counts) addRow(lang string, r table.Row) {
+	c.add(r.State)
+	if isLexical(lang, r) {
+		c.NA--
+		c.Lexical++
 	}
 }
 
@@ -288,12 +318,12 @@ func BuildSummary(root string) (Summary, error) {
 				c.Trap.add(r.State)
 				continue
 			}
-			c.Grammar.add(r.State)
+			c.Grammar.addRow(l.Lang, r)
 			id := KindCategory(l.Lang, r.Kind)
 			if groups[id] == nil {
 				groups[id] = &Counts{}
 			}
-			groups[id].add(r.State)
+			groups[id].addRow(l.Lang, r)
 		}
 		for _, id := range categoryOrder[l.Lang] {
 			if g := groups[id]; g != nil {

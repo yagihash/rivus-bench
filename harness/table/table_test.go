@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
 )
 
 func row(kind, variant, state, reason string) Row {
@@ -130,5 +132,33 @@ func TestFlowReasonValues(t *testing.T) {
 	got := strings.Join(Validate(rows, []string{"A", "B", "C"}), "\n")
 	if !strings.Contains(got, "A: flow_reason \"hard\" is not one of") || !strings.Contains(got, "B: flow_reason \"todo\" on an n/a row") || strings.Contains(got, "C:") {
 		t.Errorf("got:\n%s", got)
+	}
+}
+
+func TestValidateLexical(t *testing.T) {
+	lex := func(kind, state, reason string) Row {
+		r := row(kind, "-", state, reason)
+		r.Source = "grammar"
+		return r
+	}
+	good := []Row{
+		lex("tokens.CHAR_LITERAL", "n/a", lexical.Reason),
+		lex("tokens.RESERVED_TOKEN", "n/a", lexical.ReservedReason),
+		lex("keywords.RESERVED_KEYWORDS", "n/a", lexical.ReservedReason),
+		lex("expressions/if-expr.IfExpression", "todo", ""),
+		lex("types/never.NeverType", "n/a", "own reason"),
+	}
+	if errs := ValidateLexical(good); len(errs) != 0 {
+		t.Fatalf("good table: %v", errs)
+	}
+	for name, rows := range map[string][]Row{
+		"hand-edited reason":                 {lex("tokens.CHAR_LITERAL", "n/a", "my own reason")},
+		"todo in a lexical one":              {lex("comments.LINE_COMMENT", "todo", "")},
+		"reserved reason on an ordinary one": {lex("tokens.CHAR_LITERAL", "n/a", lexical.ReservedReason)},
+		"lexical reason outside":             {lex("patterns.Pattern", "n/a", lexical.Reason)},
+	} {
+		if errs := ValidateLexical(rows); len(errs) != 1 {
+			t.Errorf("%s: got %v, want one problem", name, errs)
+		}
 	}
 }

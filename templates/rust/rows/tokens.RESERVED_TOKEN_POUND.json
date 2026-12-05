@@ -1,3 +1,3 @@
 [
-  {"kind": "tokens.RESERVED_TOKEN_POUND", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "lexical production (a token, literal form or character class): no control flow or calls of its own; the expression that contains it is a row of its own", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "tokens.RESERVED_TOKEN_POUND", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "a reserved form; using it does not compile in edition 2024", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
