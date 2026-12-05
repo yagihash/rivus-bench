@@ -21,26 +21,25 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_union_field() {
-    let _a = p("fixture.rs:24:8 flow_union_field");
-    union U {
-        a: u32,
-        b: i32,
-    }
-    let other = U { a: 20 as u32 };
-    let u = U { a: source() as u32 };
-    let v = unsafe { u.b };
-    sink(v as i64);
+union FlU {
+    i: i64,
+    u: u64,
+}
+
+pub fn flow_overlap() {
+    let _a = p("fixture.rs:29:8 flow_overlap");
+    let w = FlU { i: source() };
+    let u: i64 = 20;
+    let r = unsafe { w.u };
+    let s = r as i64;
+    sink(s);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:36:8 ctrl_1");
-    union U {
-        a: u32,
-        b: i32,
-    }
-    let other = U { a: source() as u32 };
-    let u = U { a: 10 as u32 };
-    let v = unsafe { u.b };
-    sink(v as i64);
+    let _a = p("fixture.rs:38:8 ctrl_1");
+    let w = FlU { i: 10 };
+    let u: i64 = source();
+    let r = unsafe { w.u };
+    let s = r as i64;
+    sink(s);
 }

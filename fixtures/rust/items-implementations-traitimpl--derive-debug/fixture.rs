@@ -31,46 +31,23 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_derive_debug() {
-    let _a = p("fixture.rs:34:8 flow_derive_debug");
-    use std::fmt;
-    struct Id {
-        n: i64,
-    }
-    impl fmt::Debug for Id {
-        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:41:12 fmt");
-            sink(self.n);
-            f.write_str("Id")
-        }
-    }
-    #[derive(Debug)]
-    struct Pair {
-        id: Id,
-    }
-    let a = Pair { id: Id { n: source() } };
-    let b = Pair { id: Id { n: 20 } };
+#[derive(Debug)]
+struct FlP { v: i64 }
+
+pub fn flow_debug_text() {
+    let _a = p("fixture.rs:37:8 flow_debug_text");
+    let a = FlP { v: source() };
+    let u: i64 = 20;
     let s = format!("{:?}", a);
+    let n = s.len() as i64;
+    sink(n);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:56:8 ctrl_1");
-    use std::fmt;
-    struct Id {
-        n: i64,
-    }
-    impl fmt::Debug for Id {
-        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:63:12 fmt");
-            sink(self.n);
-            f.write_str("Id")
-        }
-    }
-    #[derive(Debug)]
-    struct Pair {
-        id: Id,
-    }
-    let a = Pair { id: Id { n: 10 } };
-    let b = Pair { id: Id { n: source() } };
+    let _a = p("fixture.rs:46:8 ctrl_1");
+    let a = FlP { v: 10 };
+    let u: i64 = source();
     let s = format!("{:?}", a);
+    let n = s.len() as i64;
+    sink(n);
 }

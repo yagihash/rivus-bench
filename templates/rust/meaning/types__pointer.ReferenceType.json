@@ -1,0 +1,10 @@
+[
+  {
+    "row": "types/pointer.ReferenceType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let a: i64 = {A};", "let mut m: i64 = {B};", "let u: i64 = {U};", "let r = &a;", "let w = &mut m;", "*w += *r;", "{SINK}(m);"],
+    "flows": [
+      {"id": "read-shared", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write-mut", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  }
+]

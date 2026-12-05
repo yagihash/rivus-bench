@@ -30,46 +30,21 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_derive_clone() {
-    let _a = p("fixture.rs:33:8 flow_derive_clone");
-    struct Id {
-        n: i64,
-    }
-    impl Clone for Id {
-        fn clone(&self) -> Id {
-            let _a = p("fixture.rs:39:12 clone");
-            Id { n: self.n }
-        }
-    }
-    #[derive(Clone)]
-    struct Pair {
-        id: Id,
-        other: Id,
-    }
-    let a = Pair { id: Id { n: source() }, other: Id { n: 20 } };
+#[derive(Clone)]
+struct FlP { v: i64 }
+
+pub fn flow_clone() {
+    let _a = p("fixture.rs:36:8 flow_clone");
+    let a = FlP { v: source() };
+    let u: i64 = 20;
     let b = a.clone();
-    let r = b.id.n;
-    sink(r);
+    sink(b.v);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:55:8 ctrl_1");
-    struct Id {
-        n: i64,
-    }
-    impl Clone for Id {
-        fn clone(&self) -> Id {
-            let _a = p("fixture.rs:61:12 clone");
-            Id { n: self.n }
-        }
-    }
-    #[derive(Clone)]
-    struct Pair {
-        id: Id,
-        other: Id,
-    }
-    let a = Pair { id: Id { n: 10 }, other: Id { n: source() } };
+    let _a = p("fixture.rs:44:8 ctrl_1");
+    let a = FlP { v: 10 };
+    let u: i64 = source();
     let b = a.clone();
-    let r = b.id.n;
-    sink(r);
+    sink(b.v);
 }

@@ -1,0 +1,2 @@
+{"fixture":"items-generics-typeparam--default","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:70:5","source":"fixture.rs:68:18"}
+{"fixture":"items-generics-typeparam--default","flow":true,"func":"flow_field","id":"field","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:59:48"}

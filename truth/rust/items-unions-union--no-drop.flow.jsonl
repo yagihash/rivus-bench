@@ -1,2 +1,0 @@
-{"fixture":"items-unions-union--no-drop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:87:5","source":"fixture.rs:85:53"}
-{"fixture":"items-unions-union--no-drop","flow":true,"func":"flow_manual_drop","id":"manual-drop","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:57:53"}

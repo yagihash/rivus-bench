@@ -1,2 +1,2 @@
-{"fixture":"items-implementations-traitimpl--drop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:76:5","source":"fixture.rs:72:25"}
-{"fixture":"items-implementations-traitimpl--drop","flow":true,"func":"flow_drop_field","id":"drop-field","implicit":true,"sink":"fixture.rs:52:5","source":"fixture.rs:47:26"}
+{"fixture":"items-implementations-traitimpl--drop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:45:30","source":"fixture.rs:47:18"}
+{"fixture":"items-implementations-traitimpl--drop","flow":true,"func":"flow_field","id":"field","implicit":true,"sink":"fixture.rs:35:30","source":"fixture.rs:38:22"}
