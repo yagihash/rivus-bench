@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:9:15 closure","fixture":"expressions-closure-expr-closureexpression--std-sort-by","implicit":true,"kind":"std-callback","site":"fixture.rs:9:7","via":"std","via_entry":"slice::sort_by"}

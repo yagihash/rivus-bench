@@ -1,3 +1,5 @@
 [
-  {"kind": "items/functions.ShorthandSelf", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/functions.ShorthandSelf", "variant": "by-mut-ref", "split": "hand", "source": "grammar", "state": "template", "reason": "`&mut self`: the receiver is borrowed mutably", "template": "selfparam.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.ShorthandSelf", "variant": "by-ref", "split": "hand", "source": "grammar", "state": "template", "reason": "`&self`: the receiver is borrowed", "template": "selfparam.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/functions.ShorthandSelf", "variant": "by-value", "split": "hand", "source": "grammar", "state": "template", "reason": "`self`: the receiver is moved into the method", "template": "selfparam.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

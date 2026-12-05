@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:8:20 closure","fixture":"expressions-closure-expr-closureexpression--fn-mut","implicit":false,"site":"fixture.rs:16:5"}
+{"callee":"fixture.rs:8:20 closure","fixture":"expressions-closure-expr-closureexpression--fn-mut","implicit":false,"site":"fixture.rs:17:5"}

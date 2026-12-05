@@ -1,0 +1,101 @@
+use crate::rt::{d, p, t};
+use std::future::Future;
+use std::pin::Pin;
+use std::task::{Context, Poll, Waker};
+
+// A hand-written executor on the one thread: the waker does nothing, so a future that is pending is polled again at once.
+fn block_on<F: Future>(fut: F) -> F::Output {
+    {{probe "block_on"}}
+    t(10);
+    let mut pinned = Box::pin(fut);
+    let waker = Waker::noop();
+    let mut cx = Context::from_waker(waker);
+    loop {
+        t(12);
+        let this = pinned.as_mut();
+        let step = this.poll(&mut cx);
+        if let Poll::Ready(v) = step {
+            return v;
+        }
+    }
+}
+
+// A future written in the fixture: pending on the first poll, ready on the second.
+struct Yield {
+    ready: bool,
+}
+
+impl Future for Yield {
+    type Output = i32;
+    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<i32> {
+        {{probe "poll"}}
+        t(11);
+        if self.ready {
+            return Poll::Ready(7);
+        }
+        self.ready = true;
+        Poll::Pending
+    }
+}
+{{if eq .Kind "items/functions.Function"}}
+async fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(2);
+    n + 1
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let fut = step(1);
+    let r = block_on(fut);
+    t(100 + r);
+{{- else if eq .Kind "expressions/block-expr.AsyncBlockExpression"}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let n = 5;
+{{- if eq .Variant "move"}}
+    let fut = async move {
+{{- else}}
+    let fut = async {
+{{- end}}
+        {{probe "block" "async"}}
+        t(2);
+        n + 1
+    };
+    let r = block_on(fut);
+    t(100 + r);
+{{- else}}
+// An async fn that is ready at once: awaiting it polls it, and it runs to its end.
+async fn leaf(n: i32) -> i32 {
+    {{probe "leaf"}}
+    t(5);
+    n * 2
+}
+
+// The await points, in order: leaf (never pending), then a future that is pending once, then (if d()) a second one.
+async fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(2);
+    let first = leaf(n).await;
+    t(6);
+    let got = Yield { ready: false }.await;
+    t(3);
+    if d() {
+        let more = Yield { ready: false }.await;
+        t(4);
+        return first + got + more;
+    }
+    first + got
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let fut = step(1);
+    let r = block_on(fut);
+    t(100 + r);
+{{- end}}
+    t(9);
+}
