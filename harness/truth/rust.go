@@ -386,6 +386,17 @@ func rustMeta(root string) ([]byte, error) {
 	if m == nil {
 		return nil, fmt.Errorf("cannot read the version from %q", out)
 	}
+	oc := gen.RustOverflowChecks()
+	if env := os.Getenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS"); env != "" {
+		oc = env != "false"
+	}
+	if !oc {
+		// The CFG of the overflowing rows is the one with checks on (DESIGN.md §2.6): turning them off
+		// needs the committed _meta.json to say so.
+		if old, err := os.ReadFile(filepath.Join(root, "truth", "rust", "_meta.json")); err != nil || !bytes.Contains(old, []byte(`"overflow_checks":false`)) {
+			return nil, fmt.Errorf("the build profile turns overflow checks off, and truth/rust/_meta.json does not say \"overflow_checks\":false")
+		}
+	}
 	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
-		"max_d": gen.MaxD, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
+		"max_d": gen.MaxD, "overflow_checks": oc, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
 }
