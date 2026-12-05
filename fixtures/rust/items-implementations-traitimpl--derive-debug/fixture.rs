@@ -26,3 +26,28 @@ pub fn fixture() {
     t(100 + s.len() as i32);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+#[derive(Debug)]
+struct FlP { v: i64 }
+
+pub fn flow_debug_text() {
+    let _a = p("fixture.rs:37:8 flow_debug_text");
+    let a = FlP { v: source() };
+    let u: i64 = 20;
+    let s = format!("{:?}", a);
+    let n = s.len() as i64;
+    sink(n);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:46:8 ctrl_1");
+    let a = FlP { v: 10 };
+    let u: i64 = source();
+    let s = format!("{:?}", a);
+    let n = s.len() as i64;
+    sink(n);
+}

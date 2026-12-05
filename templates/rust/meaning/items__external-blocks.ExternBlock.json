@@ -1,0 +1,18 @@
+[
+  {
+    "row": "items/external-blocks.ExternBlock#safe", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["#[unsafe(export_name = \"fl_twice\")]", "extern \"C\"", "fn fl_twice(x: i64) -> i64 {", "    @@PROBE fl_twice|fl_twice@@", "    x * 2", "}", "", "mod fl_ffi {", "    unsafe extern \"C\" {", "        pub safe fn fl_twice(x: i64) -> i64;", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = fl_ffi::fl_twice(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/external-blocks.ExternBlock#unsafe", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["#[unsafe(export_name = \"fl_twice\")]", "extern \"C\"", "fn fl_twice(x: i64) -> i64 {", "    @@PROBE fl_twice|fl_twice@@", "    x * 2", "}", "", "mod fl_ffi {", "    unsafe extern \"C\" {", "        pub unsafe fn fl_twice(x: i64) -> i64;", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let r = unsafe { fl_ffi::fl_twice(a) };", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

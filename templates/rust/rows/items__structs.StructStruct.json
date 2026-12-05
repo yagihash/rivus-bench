@@ -1,4 +1,4 @@
 [
-  {"kind": "items/structs.StructStruct", "variant": "drop-fields", "split": "hand", "source": "grammar", "state": "template", "reason": "the fields of a struct are dropped in the order of their declaration, not of the expression that made the value", "template": "structstruct.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "items/structs.StructStruct", "variant": "unit", "split": "hand", "source": "grammar", "state": "template", "reason": "a unit struct: `;` in place of the fields, its value is its name", "template": "structstruct.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "items/structs.StructStruct", "variant": "drop-fields", "split": "hand", "source": "grammar", "state": "template", "reason": "the fields of a struct are dropped in the order of their declaration, not of the expression that made the value", "template": "structstruct.tmpl", "implicit_calls": ["drop"], "fresh_process": false},
+  {"kind": "items/structs.StructStruct", "variant": "unit", "split": "hand", "source": "grammar", "state": "template", "reason": "a unit struct: `;` in place of the fields, its value is its name", "template": "structstruct.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "no-value"}
 ]

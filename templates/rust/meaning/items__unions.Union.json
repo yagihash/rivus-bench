@@ -1,0 +1,10 @@
+[
+  {
+    "row": "items/unions.Union#fields", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["union FlU {", "    i: i64,", "    u: u64,", "}"],
+    "body": ["let w = FlU { i: {A} };", "let u: i64 = {U};", "let r = unsafe { w.u };", "let s = r as i64;", "{SINK}(s);"],
+    "flows": [
+      {"id": "overlap", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

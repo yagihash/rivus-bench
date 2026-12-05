@@ -1,0 +1,26 @@
+[
+  {
+    "row": "items/traits.Trait#assoc-items", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlT {", "    type Out;", "    const K: i64;", "    fn fl_get(&self) -> Self::Out;", "}", "struct FlCell { v: i64 }", "impl FlT for FlCell {", "    type Out = i64;", "    const K: i64 = 3;", "    fn fl_get(&self) -> i64 { self.v + Self::K }", "}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/traits.Trait#default-method", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlG {", "    fn fl_v(&self) -> i64;", "    fn fl_twice(&self) -> i64 {", "        @@PROBE FlG::fl_twice|fl_twice@@", "        self.fl_v() * 2", "    }", "}", "struct FlCell { v: i64 }", "impl FlG for FlCell {", "    fn fl_v(&self) -> i64 { self.v }", "}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_twice();", "{SINK}(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/traits.Trait#supertrait", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlSup {", "    fn fl_a(&self) -> i64;", "}", "trait FlSub: FlSup {", "    fn fl_b(&self) -> i64 {", "        @@PROBE FlSub::fl_b|fl_b@@", "        self.fl_a() + 1", "    }", "}", "struct FlCell { v: i64 }", "impl FlSup for FlCell {", "    fn fl_a(&self) -> i64 { self.v }", "}", "impl FlSub for FlCell {}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_b();", "{SINK}(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]

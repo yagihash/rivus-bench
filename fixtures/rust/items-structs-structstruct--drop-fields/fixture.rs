@@ -31,3 +31,55 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_field_first() {
+    let _a = p("fixture.rs:39:8 flow_field_first");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: i64 = 30;
+    let x = FlD { v: 20 };
+    let y = FlD { v: source() };
+    let pair = FlPair { b: x, a: y };
+}
+
+pub fn flow_field_second() {
+    let _a = p("fixture.rs:55:8 flow_field_second");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: i64 = 30;
+    let x = FlD { v: source() };
+    let y = FlD { v: 10 };
+    let pair = FlPair { b: x, a: y };
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:71:8 ctrl_1");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: i64 = source();
+    let x = FlD { v: 20 };
+    let y = FlD { v: 10 };
+    let pair = FlPair { b: x, a: y };
+}
