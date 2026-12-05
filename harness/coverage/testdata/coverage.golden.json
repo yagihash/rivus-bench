@@ -8,6 +8,7 @@
         "nondeterministic": 1,
         "todo": 1,
         "n/a": 1,
+        "structural": 0,
         "total": 5
       },
       "trap": {
@@ -15,6 +16,7 @@
         "nondeterministic": 0,
         "todo": 1,
         "n/a": 0,
+        "structural": 0,
         "total": 1
       },
       "flow": {
@@ -35,6 +37,7 @@
             "nondeterministic": 1,
             "todo": 1,
             "n/a": 0,
+            "structural": 0,
             "total": 3
           }
         },
@@ -45,6 +48,7 @@
             "nondeterministic": 0,
             "todo": 0,
             "n/a": 1,
+            "structural": 0,
             "total": 2
           }
         }
@@ -59,6 +63,7 @@
         "todo": 4,
         "n/a": 0,
         "lexical": 1,
+        "structural": 0,
         "total": 5
       },
       "trap": {
@@ -66,6 +71,7 @@
         "nondeterministic": 0,
         "todo": 0,
         "n/a": 0,
+        "structural": 0,
         "total": 0
       },
       "flow": {
@@ -84,6 +90,7 @@
             "nondeterministic": 0,
             "todo": 3,
             "n/a": 0,
+            "structural": 0,
             "total": 3
           }
         },
@@ -94,6 +101,7 @@
             "nondeterministic": 0,
             "todo": 1,
             "n/a": 0,
+            "structural": 0,
             "total": 1
           }
         },
@@ -105,6 +113,7 @@
             "todo": 0,
             "n/a": 0,
             "lexical": 1,
+            "structural": 0,
             "total": 1
           }
         }

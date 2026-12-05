@@ -22,10 +22,15 @@ func PartReason(covers ...string) string {
 	return partPrefix + list + partMiddle + list
 }
 
-// ValidatePartReasons checks every n/a Rust grammar row whose reason is a part reason: it has
-// exactly the fixed form, and each row id it names exists and is not itself n/a (a kind without
-// a variant needs one of its rows that is not n/a). Alternation reasons are not checked beyond
-// their fixed text, and a part reason on a row that is not n/a is a failure of Validate's own.
+// looksStructural reports whether a reason is worded like a structural one.
+func looksStructural(reason string) bool {
+	return strings.HasPrefix(reason, "alternation") || strings.HasPrefix(reason, partPrefix)
+}
+
+// ValidatePartReasons checks the structural rows (DESIGN.md §1.3): a row with structural set is
+// an n/a grammar row whose reason is AlternationReason or exactly the part form, and each row
+// id a part reason names exists and is not itself n/a (a kind without a variant needs one of
+// its rows that is not n/a). An n/a row without structural has no reason of that form.
 func ValidatePartReasons(rows []Row) []string {
 	byID := map[string]Row{}
 	live := map[string]bool{} // kinds with a row that is not n/a
@@ -37,14 +42,20 @@ func ValidatePartReasons(rows []Row) []string {
 	}
 	var errs []string
 	for _, r := range rows {
-		if r.Source != "grammar" || r.State != "n/a" {
-			continue
-		}
 		bad := func(format string, a ...any) { errs = append(errs, r.ID()+": "+fmt.Sprintf(format, a...)) }
-		if strings.HasPrefix(r.Reason, "alternation") && r.Reason != AlternationReason {
-			bad("an alternation row has the reason %q", AlternationReason)
-		}
-		if !strings.HasPrefix(r.Reason, partPrefix) {
+		switch {
+		case r.Structural && (r.Source != "grammar" || r.State != "n/a"):
+			bad("structural is for n/a grammar rows")
+			continue
+		case !r.Structural:
+			if r.Source == "grammar" && r.State == "n/a" && looksStructural(r.Reason) {
+				bad("the reason is worded like a structural one: set structural, or give a reason of your own")
+			}
+			continue
+		case r.Reason == AlternationReason:
+			continue
+		case !strings.HasPrefix(r.Reason, partPrefix):
+			bad("a structural row has the reason %q or %q", AlternationReason, PartReason("<kind>"))
 			continue
 		}
 		list, rest, ok := strings.Cut(strings.TrimPrefix(r.Reason, partPrefix), partMiddle)

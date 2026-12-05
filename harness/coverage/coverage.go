@@ -134,11 +134,17 @@ func Section(root, lang, title string) (string, error) {
 			if isLexical(lang, r) {
 				states["n/a"]--
 				states["lexical"]++
+			} else if r.State == "n/a" && r.Structural {
+				states["n/a"]--
+				states["structural"]++
 			}
 		}
 		state, fix, d, t := r.State, "", "", ""
 		if r.State == "n/a" {
 			state = "n/a: " + r.Reason
+			if r.Structural {
+				state = "n/a: structural: " + r.Reason
+			}
 		}
 		if r.Pointer() {
 			// a trap shown by the fixtures of other rows: no D()/T counts of its own
@@ -190,18 +196,22 @@ func Section(root, lang, title string) (string, error) {
 	fmt.Fprintf(&b, "## %s\n\n", title)
 	lex, lexHead, lexSep := "", "", ""
 	if lang == "rust" {
-		lex, lexHead, lexSep = fmt.Sprintf(", %d lexical", states["lexical"]), " lexical |", "---|"
+		lex, lexHead, lexSep = fmt.Sprintf(", %d n/a: lexical", states["lexical"]), " lexical |", "---|"
 	}
-	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a%s). Trap rows: %d.\n\n",
+	lex += fmt.Sprintf(", %d n/a: structural", states["structural"])
+	lexHead += " structural |"
+	lexSep += "---|"
+	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a: judged by a person%s). Trap rows: %d.\n\n",
 		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], lex, sources["trap"])
 	b.WriteString(flow.line())
-	b.WriteString("| category | template | nondeterministic | todo | n/a |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
+	b.WriteString("| category | template | nondeterministic | todo | n/a: judged |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
 			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
 			if lang == "rust" {
 				fmt.Fprintf(&b, " %d |", c.Lexical)
 			}
+			fmt.Fprintf(&b, " %d |", c.Structural)
 			b.WriteString("\n")
 		}
 	}
@@ -234,11 +244,17 @@ type Counts struct {
 	// Nondeterministic rows have a fixture and the truth that is deterministic (DESIGN.md §2.1).
 	Nondeterministic int `json:"nondeterministic"`
 	Todo             int `json:"todo"`
-	NA               int `json:"n/a"` // decided by a person, with a reason
+	NA               int `json:"n/a"` // judged by a person, with a free reason
 	// Lexical rows are n/a by the chapter they are in (Rust, grammar/rust/lexical), counted apart from NA.
 	Lexical int `json:"lexical,omitempty"`
-	Total   int `json:"total"`
+	// Structural rows are n/a parts of other productions and alternations of them (a fixed-form
+	// reason, DESIGN.md §1.3), counted apart from NA.
+	Structural int `json:"structural"`
+	Total      int `json:"total"`
 }
+
+// countable is the rows the badges count: all but the n/a ones of every kind.
+func (c Counts) countable() int { return c.Total - c.NA - c.Lexical - c.Structural }
 
 // Group is the grammar rows of one syntax category (categories.go) of a language.
 type Group struct {
@@ -276,12 +292,16 @@ func isLexical(lang string, r table.Row) bool {
 	return lang == "rust" && r.State == "n/a" && lexical.Is(r.Kind)
 }
 
-// addRow counts a grammar row; a lexical row is counted in Lexical, not in NA.
+// addRow counts a grammar row; a lexical or structural row is counted in its own field, not in NA.
 func (c *Counts) addRow(lang string, r table.Row) {
 	c.add(r.State)
-	if isLexical(lang, r) {
+	switch {
+	case isLexical(lang, r):
 		c.NA--
 		c.Lexical++
+	case r.State == "n/a" && r.Structural:
+		c.NA--
+		c.Structural++
 	}
 }
 
