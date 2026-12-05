@@ -55,3 +55,36 @@ pub fn fixture() {
     t(5);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct S {
+    a: i64,
+    b: i64,
+}
+
+pub fn flow_field_shorthand() {
+    let _a = p("fixture.rs:68:8 flow_field_shorthand");
+    let s = S { a: source(), b: 20 };
+    let _u: i64 = 30;
+    let S { a, b: r } = s;
+    sink(a + r);
+}
+
+pub fn flow_field_rename() {
+    let _a = p("fixture.rs:76:8 flow_field_rename");
+    let s = S { a: 10, b: source() };
+    let _u: i64 = 30;
+    let S { a, b: r } = s;
+    sink(a + r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:84:8 ctrl_1");
+    let s = S { a: 10, b: 20 };
+    let _u: i64 = source();
+    let S { a, b: r } = s;
+    sink(a + r);
+}
