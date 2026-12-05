@@ -128,7 +128,7 @@ func TestFlowReasonValues(t *testing.T) {
 		{Kind: "C", Variant: "-", Split: "machine", Source: "grammar", State: "template", FlowReason: "no-value"},
 	}
 	got := strings.Join(Validate(rows, []string{"A", "B", "C"}), "\n")
-	if !strings.Contains(got, "A: flow_reason") || !strings.Contains(got, "B: flow_reason") || strings.Contains(got, "C:") {
+	if !strings.Contains(got, "A: flow_reason \"hard\" is not one of") || !strings.Contains(got, "B: flow_reason \"todo\" on an n/a row") || strings.Contains(got, "C:") {
 		t.Errorf("got:\n%s", got)
 	}
 }

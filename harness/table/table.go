@@ -33,8 +33,8 @@ type Row struct {
 	// The run check (harness/truth) fails when a run takes another one.
 	Ready []int `json:"ready,omitempty"`
 	// FlowReason says why a row has no value-flow truth (DESIGN.md §4.1, "Rows without a
-	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, and on
-	// an n/a row (its reason is the n/a reason).
+	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, on
+	// an n/a row (its reason is the n/a reason) and on a todo row (it has no template yet).
 	FlowReason string `json:"flow_reason,omitempty"`
 	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
 	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
@@ -184,8 +184,12 @@ func Validate(rows []Row, kinds []string) []string {
 		if !oneOf(r.State, "template", "nondeterministic", "todo", "n/a") {
 			bad("unknown state %q", r.State)
 		}
-		if r.FlowReason != "" && (!oneOf(r.FlowReason, FlowReasons...) || r.State == "n/a") {
-			bad("flow_reason %q is not one of %v on a non-n/a row", r.FlowReason, FlowReasons)
+		if r.FlowReason != "" {
+			if r.State == "n/a" {
+				bad("flow_reason %q on an n/a row (its reason is the n/a reason)", r.FlowReason)
+			} else if !oneOf(r.FlowReason, FlowReasons...) {
+				bad("flow_reason %q is not one of %v", r.FlowReason, FlowReasons)
+			}
 		}
 		if r.State == "nondeterministic" {
 			if r.Template == "" || r.Pointer() {
