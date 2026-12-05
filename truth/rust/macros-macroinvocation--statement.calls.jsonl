@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:6:4 step","fixture":"macros-macroinvocation--statement","implicit":true,"kind":"macro-expansion","site":"fixture.rs:25:5","stmt":"fixture.rs:25:5"}
+{"callee":"fixture.rs:6:4 step","fixture":"macros-macroinvocation--statement","implicit":true,"kind":"macro-expansion","site":"fixture.rs:26:5","stmt":"fixture.rs:26:5"}
+{"callee":"fixture.rs:6:4 step","fixture":"macros-macroinvocation--statement","implicit":true,"kind":"macro-expansion","site":"fixture.rs:27:5","stmt":"fixture.rs:27:5"}
+{"callee":"fixture.rs:6:4 step","fixture":"macros-macroinvocation--statement","implicit":true,"kind":"macro-expansion","site":"fixture.rs:29:9","stmt":"fixture.rs:29:9"}
