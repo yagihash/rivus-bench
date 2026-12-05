@@ -182,7 +182,7 @@ func FillProbesRust(src []byte) ([]byte, []string) {
 // CheckRust returns the textual problems of a rendered Rust template: more than MaxD d()
 // sites per run (each counted K times for every loop around it; loop nesting is tracked
 // by braces, so a loop body must be a block), more than one call-looking token on a line
-// besides t/d/p and the keywords (an attribute line has none, and `all`, `any`, `not` are cfg combinators), and what codeRust cannot read.
+// besides t/d/p and the keywords (an attribute line has none, `all`, `any`, `not` are cfg combinators, and a macro invocation `name!(` is not one), and what codeRust cannot read.
 func CheckRust(src []byte) []string {
 	var errs []string
 	d := 0
@@ -235,7 +235,8 @@ func CheckRust(src []byte) []string {
 		n := 0
 		for _, m := range callRustRe.FindAllStringSubmatch(patHeadRe.ReplaceAllString(l, "$1 let _ = "), -1) {
 			// an attribute line has no call (`#[cfg(all(a, not(b)))]`), and `all`, `any` and `not` are the combinators of a cfg predicate
-			if !notACallRust[m[1]] && !strings.HasPrefix(rest, "#[") && !strings.HasPrefix(rest, "#![") {
+			// a macro invocation (`name!(`) is not a call either: what it expands to is what the truth is about, and the calls in its arguments count
+			if !notACallRust[m[1]] && !strings.Contains(m[0], "!") && !strings.HasPrefix(rest, "#[") && !strings.HasPrefix(rest, "#![") {
 				n++
 			}
 		}

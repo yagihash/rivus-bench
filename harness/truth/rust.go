@@ -52,7 +52,9 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
 	},
 	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
-	"derive":            func(_, _ string, _ Edge) bool { return false }, // claimed in ResolveRust: it reads the lines above the site
+	// a call that the transcriber of a `#[collapse_debuginfo(yes)]` macro writes: the backtrace has the invocation, `name!(`, as its position
+	"macro-expansion": func(_, text string, e Edge) bool { return e.Via == "" && rustMacroInvocationRe.MatchString(text) },
+	"derive":          func(_, _ string, _ Edge) bool { return false }, // claimed in ResolveRust: it reads the lines above the site
 	"drop": func(_, text string, e Edge) bool {
 		if !rustCalleeIs(e, "drop") {
 			return false
@@ -175,6 +177,11 @@ func rustDeriveStmt(lines []string, e Edge) (line, col int, ok bool) {
 	return 0, 0, false
 }
 
+// rustMacroInvocationRe matches the text from the site of a `macro-expansion` call: the path of the macro, `!`, and an opening delimiter. The
+// source writes no call there, and the cause is the invocation itself, so stmt is the site; there is no `via` (the frames of the expansion are the fixture's).
+// Only a macro of the fixture is read this way: a macro of std (`vec![`, `println!(`) is a trap row of its own, and its call is made from std.
+var rustMacroInvocationRe = regexp.MustCompile(`^(?:\w+::)*\w+!\s*[(\[{]`)
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -267,6 +274,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
+			}
+			if r.Kind == "macro-expansion" { // the cause is the invocation, which is the site
+				r.Stmt, r.StmtCol = e.Line, e.Col
 			}
 			if r.Kind == "derive" { // the cause is the trait's name in the derive list
 				r.Stmt, r.StmtCol = dl, dc
