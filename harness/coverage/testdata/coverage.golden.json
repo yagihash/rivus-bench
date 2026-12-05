@@ -52,6 +52,68 @@
             "total": 2
           }
         }
+      ],
+      "rows": [
+        {
+          "kind": "GoStmt",
+          "variant": "unsynchronized",
+          "category": "statements",
+          "source": "grammar",
+          "state": "nondeterministic",
+          "reason": "two goroutines run without synchronization: the interleaving of their marks is up to the scheduler",
+          "fixture": "gostmt--unsynchronized",
+          "flow": "nondeterministic",
+          "id": "go-gostmt--unsynchronized"
+        },
+        {
+          "kind": "IfStmt",
+          "variant": "else",
+          "category": "statements",
+          "source": "grammar",
+          "state": "todo",
+          "flow": "todo",
+          "id": "go-ifstmt--else"
+        },
+        {
+          "kind": "IfStmt",
+          "variant": "if",
+          "category": "statements",
+          "source": "grammar",
+          "state": "template",
+          "fixture": "ifstmt--if",
+          "flow": "yes",
+          "id": "go-ifstmt--if"
+        },
+        {
+          "kind": "BadExpr",
+          "variant": "-",
+          "category": "expressions",
+          "source": "grammar",
+          "state": "n/a",
+          "na_kind": "judged",
+          "reason": "a parser placeholder | not a program",
+          "flow": "n/a",
+          "id": "go-badexpr"
+        },
+        {
+          "kind": "BasicLit",
+          "variant": "-",
+          "category": "expressions",
+          "source": "grammar",
+          "state": "template",
+          "fixture": "basiclit",
+          "flow": "no-value",
+          "id": "go-basiclit"
+        },
+        {
+          "kind": "fmt String",
+          "variant": "-",
+          "category": "traps",
+          "source": "trap",
+          "state": "todo",
+          "flow": "todo",
+          "id": "go-fmt-string"
+        }
       ]
     },
     {
@@ -116,6 +178,58 @@
             "structural": 0,
             "total": 1
           }
+        }
+      ],
+      "rows": [
+        {
+          "kind": "expressions/if-expr.IfExpression",
+          "variant": "if",
+          "category": "expressions",
+          "source": "grammar",
+          "state": "todo",
+          "reason": "a plain boolean condition; the Reference production also covers if let and let chains, which have different control flow",
+          "flow": "todo",
+          "id": "rust-expressions-if-expr-ifexpression--if"
+        },
+        {
+          "kind": "expressions/if-expr.IfExpression",
+          "variant": "if-let",
+          "category": "expressions",
+          "source": "grammar",
+          "state": "todo",
+          "reason": "a refutable pattern as the condition",
+          "flow": "todo",
+          "id": "rust-expressions-if-expr-ifexpression--if-let"
+        },
+        {
+          "kind": "expressions/if-expr.IfExpression",
+          "variant": "let-chain",
+          "category": "expressions",
+          "source": "grammar",
+          "state": "todo",
+          "reason": "let conditions chained with \u0026\u0026 (edition 2024)",
+          "flow": "todo",
+          "id": "rust-expressions-if-expr-ifexpression--let-chain"
+        },
+        {
+          "kind": "patterns.TuplePattern",
+          "variant": "-",
+          "category": "patterns",
+          "source": "grammar",
+          "state": "todo",
+          "flow": "todo",
+          "id": "rust-patterns-tuplepattern"
+        },
+        {
+          "kind": "tokens.INTEGER_LITERAL",
+          "variant": "-",
+          "category": "lexical",
+          "source": "grammar",
+          "state": "n/a",
+          "na_kind": "lexical",
+          "reason": "lexical production (a token, literal form or character class): no control flow or calls of its own; the expression that contains it is a row of its own",
+          "flow": "n/a",
+          "id": "rust-tokens-integer-literal"
         }
       ]
     }

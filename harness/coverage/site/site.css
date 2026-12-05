@@ -1,0 +1,30 @@
+:root {
+  --paper: #EEF1EC;
+  --ink: #1E2A2F;
+  --measured: #2F6F5E;
+  --varies: #C98B1B;
+  --na: #8A6FA8;
+  --rule: rgba(30, 42, 47, .25);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1200px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 25px; line-height: 1.3; margin: 0 0 8px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 40px 0 12px; }
+p { max-width: 75ch; margin: 0 0 12px; }
+code, .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+a { color: var(--ink); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 2px;
+}
+.scroll { overflow-x: auto; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+thead th { position: sticky; top: 0; background: var(--paper); border-bottom: 1px solid var(--ink); font-weight: 600; white-space: nowrap; }
+tbody th { font-weight: 400; }
+td.state .reason { display: block; max-width: 60ch; }

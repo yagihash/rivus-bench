@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rivus-bench coverage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<header>
+<h1>rivus-bench</h1>
+<p class="lead">Ground truth for static analysis of Go, Dart and Rust: one fixture per syntax kind, truth taken by running it.</p>
+</header>
+<section id="rows">
+<h2>Rows</h2>
+<div class="scroll">
+<table id="rows-table">
+<thead><tr><th scope="col">Kind and variant</th><th scope="col">Language</th><th scope="col">Category</th><th scope="col">State</th><th scope="col">Flow truth</th><th scope="col">Fixture</th><th scope="col">Truth</th></tr></thead>
+<tbody>
+{{- range $l := .Langs}}{{range .Rows}}
+<tr id="{{.ID}}" data-lang="{{$l.ID}}" data-state="{{.State}}">
+<th scope="row"><code>{{.Kind}}</code>{{if ne .Variant "-"}} <code>{{.Variant}}</code>{{end}}</th>
+<td>{{$l.Title}}</td>
+<td>{{.Category}}</td>
+<td class="state {{stateClass .}}">{{stateWord .}}{{if .Reason}}{{if eq .State "n/a"}}: {{.NAKind}}{{end}}<span class="reason">{{.Reason}}</span>{{end}}</td>
+<td>{{if eq .Flow "yes"}}yes{{else}}no: {{.Flow}}{{end}}</td>
+<td>{{if .Fixture}}<a href="{{fixtureURL $l.ID .Fixture}}"><code>{{.Fixture}}</code></a>{{end}}{{range .Fixtures}}<a href="{{fixtureURL $l.ID .}}"><code>{{.}}</code></a> {{end}}</td>
+<td>{{range .Truth}}<a href="{{truthURL $l.ID .}}">{{.}}</a> {{end}}</td>
+</tr>
+{{- end}}{{end}}
+</tbody>
+</table>
+</div>
+</section>
+<section id="downloads">
+<h2>Downloads</h2>
+<p><a href="coverage.json">coverage.json</a>, <a href="COVERAGE.md">COVERAGE.md</a>, and the badge endpoints under <code>badges/</code>.</p>
+</section>
+</main>
+</body>
+</html>
