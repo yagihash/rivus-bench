@@ -39,6 +39,17 @@ func TestResolveRustQualifiedPathCall(t *testing.T) {
 	}
 }
 
+// A call through a parameter of the enclosing function, `f(1)` in `fn apply<F: Fn(i32) -> i32>(f: F)`, is written as a call: explicit.
+func TestResolveRustParamCall(t *testing.T) {
+	src := "fn apply<F: Fn(i32) -> i32>(f: F) -> i32 {\n    f(1)\n}\nfn other() {\n    g(2)\n}\n"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:9:4 add"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a parameter: %v %v", res, err)
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:9:4 add"}}); err == nil {
+		t.Error("a call of a name that is no parameter of its function was read as explicit")
+	}
+}
+
 func TestResolveRustExplicitAndFailures(t *testing.T) {
 	edges := []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper"}}
 	res, err := ResolveRust([]byte(rustSrc), nil, edges)
