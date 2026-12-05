@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 int twice(int x) => x * 2; // @p 20-25 fixture.dart:3:5 twice
 

@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A primary constructor is written in the class header: its parameters declare the fields,
 // and its initializers and body come in a `this` member of the class body.

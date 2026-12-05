@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // The initializer list runs as written, after the field initializers of the class body and
 // before the body; `this.a = ...` and `a = ...` are the same entry.

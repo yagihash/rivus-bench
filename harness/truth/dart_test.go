@@ -96,15 +96,16 @@ func TestTakeDartAssert(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	rtSrc, err := os.ReadFile("../rt/dart/rt.dart")
+	rtSrc, err := os.ReadFile("../rt/dart/lib/rt.dart")
 	if err != nil {
 		t.Fatal(err)
 	}
-	put("harness/rt/dart/rt.dart", string(rtSrc))
+	put("harness/rt/dart/lib/rt.dart", string(rtSrc))
+	put("harness/rt/dart/pubspec.yaml", "name: rivus_bench_rt\nenvironment:\n  sdk: ^3.14.0\n")
 	put("grammar/dart/pubspec.yaml", "environment:\n  sdk: ^3.14.0\n")
 	put("templates/dart/rows/AssertStatement.json", `[{"kind":"AssertStatement","variant":"-","split":"hand","source":"grammar","state":"template","reason":"","template":"x","implicit_calls":[],"fresh_process":true}]`)
-	put("fixtures/dart/assertstatement/fixture.dart", ("import '../../../harness/rt/dart/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n"))
-	put("fixtures/dart/assertstatement/main.dart", "import '../../../harness/rt/dart/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
+	put("fixtures/dart/assertstatement/fixture.dart", ("import 'package:rivus_bench_rt/rt.dart';\n\nvoid fixture() {\n  p('fixture.dart:3:6 fixture');\n  t(1);\n  assert(d());\n  t(2);\n}\n"))
+	put("fixtures/dart/assertstatement/main.dart", "import 'package:rivus_bench_rt/rt.dart';\nimport 'fixture.dart';\n\nFuture<void> main(List<String> args) => runDriver(args, fixture);\n")
 	files, err := Take(root, DartLang)
 	if err != nil {
 		t.Fatal(err)

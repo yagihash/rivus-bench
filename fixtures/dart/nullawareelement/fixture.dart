@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // Each mark of a literal is made by its own helper mN(), so that it has its own line.
 // Elements and fields are evaluated in the order they are written.

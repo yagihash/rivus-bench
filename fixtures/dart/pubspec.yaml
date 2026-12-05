@@ -1,6 +1,10 @@
 name: rivus_bench_dart_fixtures
-description: Generated Dart fixtures of rivus-bench. They use only the SDK.
+description: Generated Dart fixtures of rivus-bench. They use only the SDK and the runtime package.
 publish_to: none
 
 environment:
   sdk: ^3.14.0
+
+dependencies:
+  rivus_bench_rt:
+    path: ../../harness/rt/dart
