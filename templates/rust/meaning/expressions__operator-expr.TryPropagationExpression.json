@@ -1,0 +1,9 @@
+[
+  {"row": "expressions/operator-expr.TryPropagationExpression#result", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {", "    @@PROBE conv|conv@@", "    let v = r?;", "    *w = 5;", "    Ok(v)", "}", "let r: Result<i64, i64> = if d() || {C} < 0 {", "    Err({B})", "} else {", "    Ok({A})", "};", "let mut w: i64 = 0;", "let _u: i64 = {U};", "let o = conv(r, &mut w);", "let out = match o {", "    Ok(v) => v + w,", "    Err(e) => e,", "};", "{SINK}(out);"], "flows": [
+    {"id": "try-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "try-err", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+    {"id": "try-early-return", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/operator-expr.TryPropagationExpression#option", "slots": ["A", "C", "U", "SINK"], "control": "U", "body": ["fn conv(o: Option<i64>, w: &mut i64) -> Option<i64> {", "    @@PROBE conv|conv@@", "    let v = o?;", "    *w = 5;", "    Some(v)", "}", "let o: Option<i64> = if d() || {C} < 0 {", "    None", "} else {", "    Some({A})", "};", "let mut w: i64 = 0;", "let _u: i64 = {U};", "let r = conv(o, &mut w);", "let out = match r {", "    Some(v) => v + w,", "    None => w,", "};", "{SINK}(out);"], "flows": [
+    {"id": "try-some", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "try-none", "from": "C", "to": "SINK", "via": "control", "implicit": true}]}
+]

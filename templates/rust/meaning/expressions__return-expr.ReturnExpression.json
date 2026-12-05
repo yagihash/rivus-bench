@@ -1,0 +1,10 @@
+[
+  {"row": "expressions/return-expr.ReturnExpression#return", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["fn run(o: &mut i64) {", "    @@PROBE run|run@@", "    *o = {A};", "    if d() {", "        return;", "    }", "    if {C} < 0 {", "        return;", "    }", "    *o = {B};", "}", "let mut x: i64 = {U};", "run(&mut x);", "{SINK}(x);"], "flows": [
+    {"id": "return-early", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+    {"id": "return-late", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+    {"id": "return-skip", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "expressions/return-expr.ReturnExpression#return-value", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["fn run() -> i64 {", "    @@PROBE run|run@@", "    if d() {", "        return {A};", "    }", "    if {C} < 0 {", "        return 0;", "    }", "    {B}", "}", "let _u: i64 = {U};", "let r = run();", "{SINK}(r);"], "flows": [
+    {"id": "return-a", "from": "A", "to": "SINK", "via": "return", "implicit": false},
+    {"id": "return-tail", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+    {"id": "return-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]}
+]
