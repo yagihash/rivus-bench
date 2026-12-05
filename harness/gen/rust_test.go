@@ -83,3 +83,21 @@ func TestWrappedAndCountRust(t *testing.T) {
 		t.Errorf("d %d t %d", d, tt)
 	}
 }
+
+// TestCodeRustRaw: a raw string without `#` has no escapes (a backslash does not hide the closing quote) and is stripped
+// like any string; a word that merely ends in `r` before a quote is not one.
+func TestCodeRustRaw(t *testing.T) {
+	for in, want := range map[string]string{
+		`let v = r"a\";`:        `let v = r"";`,
+		`let v = br"a\" + f();`: `let v = br"" + f();`,
+		`let v = cr"x(y)";`:     `let v = cr"";`,
+		`let v = "a\"(" ;`:      `let v = "" ;`,
+	} {
+		if got := codeRust(in); got != want {
+			t.Errorf("codeRust(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if !unsupportedRust.MatchString(`let v = r#"a"#;`) || unsupportedRust.MatchString(`let v = r"a";`) {
+		t.Error("only a raw string with # is unsupported")
+	}
+}

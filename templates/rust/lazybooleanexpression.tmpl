@@ -1,0 +1,32 @@
+use crate::rt::{d, p, t};
+
+// Short-circuit: the right operand runs only if the left one does not decide the result. Both operands
+// are calls with a mark and a decision of their own.
+fn left() -> bool {
+    {{probe "left"}}
+    t(4);
+    d()
+}
+
+fn right() -> bool {
+    {{probe "right"}}
+    t(5);
+    d()
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "amp-amp"}}
+    if left()
+        && right() {
+{{- else}}
+    if left()
+        || right() {
+{{- end}}
+        t(2);
+    } else {
+        t(3);
+    }
+    t(9);
+}

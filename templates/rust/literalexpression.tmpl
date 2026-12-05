@@ -1,0 +1,33 @@
+use crate::rt::{p, t};
+
+// A literal has no control flow and calls nothing: the fixture only has the literal, bound to a variable.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "byte-literal"}}
+    let _v = b'a';
+{{- else if eq .Variant "byte-string-literal"}}
+    let _v = b"ab\n";
+{{- else if eq .Variant "c-string-literal"}}
+    let _v = c"ab\n";
+{{- else if eq .Variant "char-literal"}}
+    let _v = 'a';
+{{- else if eq .Variant "false"}}
+    let _v = false;
+{{- else if eq .Variant "float-literal"}}
+    let _v = 1.5e3_f64;
+{{- else if eq .Variant "integer-literal"}}
+    let _v = 0x2a_u8;
+{{- else if eq .Variant "raw-byte-string-literal"}}
+    let _v = br"a\n";
+{{- else if eq .Variant "raw-c-string-literal"}}
+    let _v = cr"a\n";
+{{- else if eq .Variant "raw-string-literal"}}
+    let _v = r"a\n";
+{{- else if eq .Variant "string-literal"}}
+    let _v = "ab\n";
+{{- else if eq .Variant "true"}}
+    let _v = true;
+{{- end}}
+    t(9);
+}

@@ -1,0 +1,4 @@
+{"fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","func":"fixture.rs:17:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,4,3,9]},{"d":[[true,true]],"end":"return","marks":[1,4,5,2,9]},{"d":[[true,false]],"end":"return","marks":[1,4,5,3,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","func":"fixture.rs:11:4 right","runs":[{"d":[[true,false],[true,true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","func":"fixture.rs:17:8 fixture","runs":[{"d":[[true,true]],"end":"return","marks":[1,2,9]},{"d":[[false],[true,false]],"end":"return","marks":[1,3,9]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-lazybooleanexpression--amp-amp","func":"fixture.rs:5:4 left","runs":[{"d":[[false],[true,false],[true,true]],"end":"return","marks":[4]}],"scope":"func"}
