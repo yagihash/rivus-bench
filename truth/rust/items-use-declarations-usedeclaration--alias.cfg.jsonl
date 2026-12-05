@@ -1,0 +1,3 @@
+{"fixture":"items-use-declarations-usedeclaration--alias","func":"fixture.rs:32:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,102,9]},{"d":[[true]],"end":"return","marks":[1,2,106,9]}],"scope":"run"}
+{"fixture":"items-use-declarations-usedeclaration--alias","func":"fixture.rs:32:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,102,9]},{"d":[[true]],"end":"return","marks":[1,106,9]}],"scope":"func"}
+{"fixture":"items-use-declarations-usedeclaration--alias","func":"fixture.rs:6:12 m::one","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}

@@ -1,0 +1,60 @@
+use crate::rt::{d, p, t};
+
+mod m {
+    use crate::rt::{p, t};
+
+    pub fn one(x: i32) -> i32 {
+        {{probe "m::one" "one"}}
+        t(2);
+        x + 1
+    }
+
+    pub fn two(x: i32) -> i32 {
+        {{probe "m::two" "two"}}
+        t(3);
+        x + 2
+    }
+
+    pub mod inner {
+        use crate::rt::{p, t};
+
+        pub fn three(x: i32) -> i32 {
+            {{probe "m::inner::three" "three"}}
+            t(4);
+            x + 3
+        }
+    }
+}
+{{if eq .Variant "alias"}}
+// `as` gives the name another name here; the call is of the function, found at its own position.
+use m::one as first;
+{{- else if eq .Variant "glob"}}
+// `*` brings in every public name of the module.
+use m::*;
+{{- else}}
+// A tree: one path with several names, a nested tree, and `self` for the module itself.
+use m::{inner::{self, three}, one, two};
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+    if d() {
+        x = 5;
+    }
+{{- if eq .Variant "alias"}}
+    let y = first(x);
+{{- else if eq .Variant "glob"}}
+    let a = one(x);
+    let y = a + two(x);
+{{- else}}
+    let a = one(x);
+    let y = a + two(x);
+    let b = three(y);
+    let z = b + inner::three(y);
+    t(200 + z);
+{{- end}}
+    t(100 + y);
+    t(9);
+}

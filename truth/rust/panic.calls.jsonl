@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:11:8 fmt","fixture":"panic","implicit":true,"kind":"fmt","site":"fixture.rs:31:9","stmt":"fixture.rs:31:9","via":"std","via_entry":"std::panic"}

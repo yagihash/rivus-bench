@@ -1,0 +1,3 @@
+[
+  {"kind": "thread-scope", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "the wrapper of thread::scope: a scoped child is joined by hand or at the end of the scope in spawn order, one thread alive at a time; the child's first call has the spawn as its site", "template": "threadscope.tmpl", "implicit_calls": ["thread-scope"], "fresh_process": false, "flow_reason": "todo", "order": "forced"}
+]

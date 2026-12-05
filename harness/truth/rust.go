@@ -45,6 +45,23 @@ var RustLang = Lang{
 // keyword. An iterator of std that calls a fixture function (`m.map(double)`) runs it from std's `Iterator::next`,
 // which the loop called: `via: "std"` and `via_syntax: "for-iteration"`, since the source calls no API for it.
 var rustConstructs = map[string]func(pre, text string, e Edge) bool{
+	"fmt": func(_, text string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "fmt") && rustFmtMacros[rustMacro(text)]
+	},
+	"clone": func(_, text string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "clone") && rustMacro(text) == "vec"
+	},
+	"macro-eq": func(_, text string, e Edge) bool {
+		m := rustMacro(text)
+		return e.Via == "" && rustCalleeIs(e, "eq") && (m == "assert_eq" || m == "assert_ne")
+	},
+	"thread-spawn": func(pre, text string, e Edge) bool {
+		return e.Via == "std" && rustSpawnRe.MatchString(text) && !rustScopedRe.MatchString(pre)
+	},
+	"thread-scope": func(pre, text string, e Edge) bool {
+		// a scoped child (`s.spawn(f)`), or the closure that `scope(|s| ..)` itself runs
+		return e.Via == "std" && (rustSpawnRe.MatchString(text) && rustScopedRe.MatchString(pre) || rustScopeRe.MatchString(text) && !rustScopedRe.MatchString(pre))
+	},
 	"for-into-iter": func(pre, _ string, e Edge) bool {
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "into_iter")
 	},
@@ -247,6 +264,32 @@ var (
 	rustProcDeriveNameRe = regexp.MustCompile(`^\w+\s*[,)]`)
 )
 
+// rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§2.6): the backtrace gives the start of
+// the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
+var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
+
+// rustMacro is the name of the macro invocation at the start of the text, or "".
+func rustMacro(text string) string {
+	if m := rustMacroRe.FindStringSubmatch(text); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// rustFmtMacros are the std macros that format through the `Display::fmt` / `Debug::fmt` of a fixture type. `assert_eq!` and
+// `assert_ne!` format both sides on a difference; `assert!` and `panic!` format their message; `dbg!` formats the value.
+var rustFmtMacros = map[string]bool{"print": true, "println": true, "eprint": true, "eprintln": true, "format": true, "write": true,
+	"writeln": true, "panic": true, "dbg": true, "assert": true, "assert_eq": true, "assert_ne": true}
+
+// The thread traps (§2.7) call the harness wrappers of `std::thread::spawn` and `std::thread::scope`. The wrapper records the
+// spawn site, since a child's backtrace ends in std's thread entry: the child's first call has `via: std` and the site is
+// the start of the method or function name, `spawn(child)` of `spawn(child)` or of `s.spawn(child)`, where `s` is the scope handle.
+var (
+	rustSpawnRe  = regexp.MustCompile(`^spawn\s*\(`)
+	rustScopedRe = regexp.MustCompile(`\w\.$`)
+	rustScopeRe  = regexp.MustCompile(`^scope\s*\(`)
+)
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -264,14 +307,14 @@ func rustCallRe(name string) *regexp.Regexp {
 }
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
-// to the callee (`let f: fn(i32) -> i32 = name;`) or that is a parameter of the enclosing function. The call is written in the source as a call (explicit, §2.6); that the variable is the
+// to the callee (`let f: fn(i32) -> i32 = name;`, or a later `f = name;`: a pointer that holds either of two functions has an edge to each) or that is a parameter of the enclosing function. The call is written in the source as a call (explicit, §2.6); that the variable is the
 // function item is read from its `let`, so a call that the source does not show as one (`for x in make()`) is not taken for it.
 func rustFnPointerCall(before []string, text, name string) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
 	if m == nil {
 		return false
 	}
-	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
+	bind := regexp.MustCompile(`(?:\blet\s+(?:mut\s+)?|^\s*)` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
 	for _, l := range before {
 		if bind.MatchString(l) {
 			return true
@@ -283,6 +326,22 @@ func rustFnPointerCall(before []string, text, name string) bool {
 	for i := len(before) - 1; i >= 0; i-- {
 		if rustFnLineRe.MatchString(before[i]) {
 			return param.MatchString(before[i])
+		}
+	}
+	return false
+}
+
+// rustUseAliasCall tells whether the text at a site is a call `alias(` of a name that an earlier line of the fixture brings in with
+// `use path::name as alias;`: the source writes the alias, the backtrace has the function's own name.
+func rustUseAliasCall(before []string, text, name string) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil {
+		return false
+	}
+	bind := regexp.MustCompile(`^\s*use\s+(?:\w+::)*` + regexp.QuoteMeta(name) + `\s+as\s+` + m[1] + `\s*;`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
 		}
 	}
 	return false
@@ -343,7 +402,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e)) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -367,8 +426,18 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
-			if r.Kind == "macro-expansion" || r.Kind == "proc-macro-derive" { // the cause is the invocation, which is the site
+			switch r.Kind {
+			case "fmt", "clone", "macro-eq", "macro-expansion", "proc-macro-derive": // the cause is the macro invocation, which is the site; std documents the macro by its path
 				r.Stmt, r.StmtCol = e.Line, e.Col
+				if e.Via == "std" {
+					r.ViaEntry = "std::" + rustMacro(text)
+				}
+			}
+			switch r.Kind { // the cause is the spawn, which is the site; the entry is the std function the wrapper stands for
+			case "thread-spawn":
+				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::spawn"
+			case "thread-scope":
+				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::scope"
 			}
 			if r.Kind == "derive" { // the cause is the trait in the derive attribute above the type
 				tr := rustDeriveTraits[name]
