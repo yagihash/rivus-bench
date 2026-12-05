@@ -740,6 +740,25 @@ func TestResolveRustProcMacroDerive(t *testing.T) {
 	}
 }
 
+// TestResolveRustGlobalAlloc: `alloc` / `dealloc` are called at the type of the `#[global_allocator]` static; the cause is the
+// attribute on the line above, and without it the take fails.
+func TestResolveRustGlobalAlloc(t *testing.T) {
+	const src = "#[global_allocator]\nstatic ALLOC: Gate<Counting> = Gate(Counting);\n"
+	for _, k := range []string{"alloc", "dealloc"} {
+		res, err := ResolveRust([]byte(src), []string{k}, []Edge{{Line: 2, Col: 15, Callee: "fixture.rs:9:4 " + k, Via: "std"}})
+		if err != nil {
+			t.Fatal(k, err)
+		}
+		if r := res[0]; r.Kind != k || !r.Implicit || r.Stmt != 1 || r.StmtCol != 1 {
+			t.Errorf("%s: %+v", k, r)
+		}
+		const bare = "static ALLOC: Gate<Counting> = Gate(Counting);\n"
+		if _, err := ResolveRust([]byte(bare), []string{k}, []Edge{{Line: 1, Col: 15, Callee: "fixture.rs:9:4 " + k, Via: "std"}}); err == nil {
+			t.Errorf("%s: no #[global_allocator] and no error", k)
+		}
+	}
+}
+
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {
