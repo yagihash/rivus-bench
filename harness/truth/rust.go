@@ -78,6 +78,13 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		}
 		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
+	// std's `alloc` / `dealloc` call of the `#[global_allocator]` static: the site is the static's type, where the attribute's generated shim stands
+	"alloc": func(pre, _ string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "alloc") && rustGlobalAllocRe.MatchString(pre)
+	},
+	"dealloc": func(pre, _ string, e Edge) bool {
+		return e.Via == "std" && rustCalleeIs(e, "dealloc") && rustGlobalAllocRe.MatchString(pre)
+	},
 	// a call that the transcriber of a `#[collapse_debuginfo(yes)]` macro writes: the backtrace has the invocation, `name!(`, as its position
 	"macro-expansion": func(_, text string, e Edge) bool { return e.Via == "" && rustMacroInvocationRe.MatchString(text) },
 	// a call made by the code that a derive *macro* of a crate of the fixture returned: the tokens have the span of the call site, which is the macro's name in the derive list
@@ -105,6 +112,9 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
 }
+
+// rustGlobalAllocRe is what stands before the site of `alloc` / `dealloc`: `static NAME: ` and then the type of the allocator.
+var rustGlobalAllocRe = regexp.MustCompile(`^\s*(pub )?static \w+: $`)
 
 // rustOpKind is a kind of implicit call that an operator on a type of the fixture makes (§2.6): the std::ops or std::cmp
 // impl of the fixture is called, with no function of std between it and the expression, or with the provided method
@@ -465,6 +475,12 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if r.Kind == "std-callback" { // the source calls the std function at the site: via_entry, no via_syntax
 				r.ViaEntry, _ = rustStdEntry(text)
+			}
+			if r.Kind == "alloc" || r.Kind == "dealloc" { // the cause is the attribute on the line above the static
+				if e.Line < 2 || !strings.Contains(lines[e.Line-2], "#[global_allocator]") {
+					return nil, fmt.Errorf("%s: no #[global_allocator] on the line above the static at the site", at)
+				}
+				r.Stmt, r.StmtCol = e.Line-1, strings.Index(lines[e.Line-2], "#[global_allocator]")+1
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col

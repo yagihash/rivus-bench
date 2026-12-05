@@ -548,6 +548,57 @@ const PROBE: &str = concat!(module_path!(), "::p");
 const DRIVER: &str = concat!(module_path!(), "::");
 
 // ---------------------------------------------------------------------------------------
+// The gate of a `#[global_allocator]` (docs/DESIGN.md §2.6, `alloc` and `dealloc`). The runtime allocates all the time, for its own
+// bookkeeping, std's and the probes', so the fixture's allocator is called only while the fixture has armed the gate (`arm(true)`
+// .. `arm(false)`), and never from inside itself: whatever its probe allocates goes to `System`.
+
+static ARMED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+thread_local! {
+    // Const-initialized and with no destructor: reading it never allocates.
+    static BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Opens or closes the region where the fixture's allocator is called.
+pub fn arm(on: bool) {
+    ARMED.store(on, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// The `#[global_allocator]` static of a fixture: `Gate(Counting)` forwards to `Counting` only while armed and not already inside it.
+pub struct Gate<A>(pub A);
+
+impl<A> Gate<A> {
+    fn enter() -> bool {
+        ARMED.load(std::sync::atomic::Ordering::SeqCst) && BUSY.try_with(|b| !b.replace(true)).unwrap_or(false)
+    }
+    fn leave() {
+        let _ = BUSY.try_with(|b| b.set(false));
+    }
+}
+
+unsafe impl<A: std::alloc::GlobalAlloc> std::alloc::GlobalAlloc for Gate<A> {
+    unsafe fn alloc(&self, l: std::alloc::Layout) -> *mut u8 {
+        unsafe {
+            if !Self::enter() {
+                return std::alloc::System.alloc(l);
+            }
+            let r = self.0.alloc(l);
+            Self::leave();
+            r
+        }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: std::alloc::Layout) {
+        unsafe {
+            if !Self::enter() {
+                return std::alloc::System.dealloc(p, l);
+            }
+            self.0.dealloc(p, l);
+            Self::leave();
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------
 // Threads (docs/DESIGN.md §2.7). The wrappers `spawn` and `scope` give the child a state of
 // its own (same fixture, empty logs); `join`, or the end of `scope`, appends the child's marks,
 // calls and activations to the joiner's. One live child at a time is deterministic; a second
