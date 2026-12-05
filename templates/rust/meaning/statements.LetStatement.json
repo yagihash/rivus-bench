@@ -1,0 +1,16 @@
+[
+  {"row": "statements.LetStatement#let", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let x: i64 = {A};", "let y = x;", "let x: i64 = {B};", "let _u: i64 = {U};", "let z = if d() {", "    y", "} else {", "    x", "};", "{SINK}(z);"], "flows": [
+    {"id": "let-copy", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "let-shadow", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]},
+  {"row": "statements.LetStatement#deferred-init", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let x: i64;", "if d() || {C} < 0 {", "    x = {A};", "} else {", "    x = {B};", "}", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
+    {"id": "init-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "init-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "init-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "statements.LetStatement#let-else", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let o: Option<i64> = if d() || {C} < 0 {", "    None", "} else {", "    Some({A})", "};", "let mut x: i64 = {B};", "let _u: i64 = {U};", "'b: {", "    let Some(v) = o else { break 'b; };", "    x = v;", "}", "{SINK}(x);"], "flows": [
+    {"id": "else-matched", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+    {"id": "else-kept", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+    {"id": "else-diverge", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
+  {"row": "statements.LetStatement#or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let r: Result<i64, i64> = if d() {", "    Ok({A})", "} else {", "    Err({B})", "};", "let _u: i64 = {U};", "let (", "    Ok(x)", "    | Err(x)", ") = r;", "{SINK}(x);"], "flows": [
+    {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false}]}
+]

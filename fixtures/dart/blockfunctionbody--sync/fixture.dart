@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A block body without a modifier runs synchronously: it returns early or falls through.
 int pick(int x) {
