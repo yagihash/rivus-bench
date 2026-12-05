@@ -1,0 +1,4 @@
+{"fixture":"statements-letstatement--named","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,9,12]}],"scope":"run"}
+{"fixture":"statements-letstatement--named","func":"fixture.rs:10:8 drop","runs":[{"d":[[]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"statements-letstatement--named","func":"fixture.rs:16:4 make","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"statements-letstatement--named","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2,9]}],"scope":"func"}
