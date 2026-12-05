@@ -26,3 +26,18 @@ func TestExpandRows(t *testing.T) {
 		t.Error("want an error for both row and rows")
 	}
 }
+
+func TestExpandRowsRustOps(t *testing.T) {
+	ms, err := expandRows([]Meaning{
+		{Rows: []string{"K.ArithmeticOrLogicalExpression#lt-lt", "K.CompoundAssignmentExpression#plus-eq", "K.NegationExpression#minus"},
+			Decls: []string{"impl {TRAIT} {METHOD} {OP}"}, Body: []string{"{TRAIT}"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"Shl shl <<", "AddAssign add_assign +=", "Neg neg -"} {
+		if got := ms[i].Decls[0]; got != "impl "+want {
+			t.Errorf("row %d: decl %q, want %q", i, got, "impl "+want)
+		}
+	}
+}

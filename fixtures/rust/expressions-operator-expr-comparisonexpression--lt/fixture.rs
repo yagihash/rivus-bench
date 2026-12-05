@@ -53,3 +53,93 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvC(i64);
+
+impl PartialEq for OvC {
+    fn eq(&self, o: &OvC) -> bool {
+        let _a = p("fixture.rs:64:8 eq");
+        self.0 == o.0
+    }
+}
+
+impl PartialOrd for OvC {
+    fn partial_cmp(&self, o: &OvC) -> Option<std::cmp::Ordering> {
+        let _a = p("fixture.rs:71:8 partial_cmp");
+        self.0.partial_cmp(&o.0)
+    }
+}
+
+pub fn flow_left() {
+    let _a = p("fixture.rs:77:8 flow_left");
+    let a: i64 = source() & 3;
+    let b: i64 = 30 & 3;
+    let _k = 20;
+    let r = (a < b) as i64;
+    let e: i64 = 50 & 3;
+    let g: i64 = 70 & 3;
+    let x = OvC(e);
+    let y = OvC(g);
+    let s = (x < y) as i64;
+    sink(r * 2 + s);
+}
+
+pub fn flow_right() {
+    let _a = p("fixture.rs:91:8 flow_right");
+    let a: i64 = 10 & 3;
+    let b: i64 = source() & 3;
+    let _k = 20;
+    let r = (a < b) as i64;
+    let e: i64 = 50 & 3;
+    let g: i64 = 70 & 3;
+    let x = OvC(e);
+    let y = OvC(g);
+    let s = (x < y) as i64;
+    sink(r * 2 + s);
+}
+
+pub fn flow_ovl_left() {
+    let _a = p("fixture.rs:105:8 flow_ovl_left");
+    let a: i64 = 10 & 3;
+    let b: i64 = 30 & 3;
+    let _k = 20;
+    let r = (a < b) as i64;
+    let e: i64 = source() & 3;
+    let g: i64 = 70 & 3;
+    let x = OvC(e);
+    let y = OvC(g);
+    let s = (x < y) as i64;
+    sink(r * 2 + s);
+}
+
+pub fn flow_ovl_right() {
+    let _a = p("fixture.rs:119:8 flow_ovl_right");
+    let a: i64 = 10 & 3;
+    let b: i64 = 30 & 3;
+    let _k = 20;
+    let r = (a < b) as i64;
+    let e: i64 = 50 & 3;
+    let g: i64 = source() & 3;
+    let x = OvC(e);
+    let y = OvC(g);
+    let s = (x < y) as i64;
+    sink(r * 2 + s);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:133:8 ctrl_1");
+    let a: i64 = 10 & 3;
+    let b: i64 = 30 & 3;
+    let _k = source();
+    let r = (a < b) as i64;
+    let e: i64 = 50 & 3;
+    let g: i64 = 70 & 3;
+    let x = OvC(e);
+    let y = OvC(g);
+    let s = (x < y) as i64;
+    sink(r * 2 + s);
+}

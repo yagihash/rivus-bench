@@ -88,6 +88,25 @@ func LoadMeaning(path string) ([]Meaning, error) {
 	return ms, nil
 }
 
+// rustOpTrait is the std::ops trait and its method that overload a Rust operator row: `+` is
+// Add/add, `+=` is AddAssign/add_assign, and `-` / `!` of a NegationExpression row are Neg/neg
+// and Not/not. {TRAIT} and {METHOD} in an entry with rows become these; any other row gets "".
+func rustOpTrait(id, op string) (trait, method string) {
+	names := map[string][2]string{"+": {"Add", "add"}, "-": {"Sub", "sub"}, "*": {"Mul", "mul"}, "/": {"Div", "div"}, "%": {"Rem", "rem"},
+		"&": {"BitAnd", "bitand"}, "|": {"BitOr", "bitor"}, "^": {"BitXor", "bitxor"}, "<<": {"Shl", "shl"}, ">>": {"Shr", "shr"}}
+	switch {
+	case strings.Contains(id, ".NegationExpression#"):
+		names = map[string][2]string{"-": {"Neg", "neg"}, "!": {"Not", "not"}}
+	case strings.Contains(id, ".CompoundAssignmentExpression#"):
+		if b, ok := strings.CutSuffix(op, "="); ok {
+			n := names[b]
+			return n[0] + "Assign", n[1] + "_assign"
+		}
+	}
+	n := names[op]
+	return n[0], n[1]
+}
+
 // expandRows turns an entry with Rows into one entry per row, {OP} filled in.
 func expandRows(ms []Meaning) ([]Meaning, error) {
 	var out []Meaning
@@ -105,11 +124,16 @@ func expandRows(ms []Meaning) ([]Meaning, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", id, err)
 			}
+			trait, method := rustOpTrait(id, op)
+			sub := strings.NewReplacer("{OP}", op, "{TRAIT}", trait, "{METHOD}", method)
 			e := m
 			e.Row, e.Rows = id, nil
-			e.Body = nil
+			e.Body, e.Decls = nil, nil
 			for _, l := range m.Body {
-				e.Body = append(e.Body, strings.ReplaceAll(l, "{OP}", op))
+				e.Body = append(e.Body, sub.Replace(l))
+			}
+			for _, l := range m.Decls {
+				e.Decls = append(e.Decls, sub.Replace(l))
 			}
 			out = append(out, e)
 		}

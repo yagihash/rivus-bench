@@ -42,3 +42,62 @@ pub fn fixture() {
     t(s.f.id);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvD<'a>(i64, &'a std::cell::Cell<i64>);
+
+impl Drop for OvD<'_> {
+    fn drop(&mut self) {
+        let _a = p("fixture.rs:53:8 drop");
+        let v = self.1.get();
+        self.1.set(v * 100000 + self.0);
+    }
+}
+
+pub fn flow_drop_old() {
+    let _a = p("fixture.rs:60:8 flow_drop_old");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let _k = 30;
+    let log = std::cell::Cell::new(0);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    sink(log.get());
+}
+
+pub fn flow_drop_new() {
+    let _a = p("fixture.rs:75:8 flow_drop_new");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let _k = 30;
+    let log = std::cell::Cell::new(0);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    sink(log.get());
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:90:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let _k = source();
+    let log = std::cell::Cell::new(0);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    sink(log.get());
+}

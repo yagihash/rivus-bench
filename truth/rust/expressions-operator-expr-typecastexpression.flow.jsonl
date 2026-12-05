@@ -1,0 +1,2 @@
+{"fixture":"expressions-operator-expr-typecastexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:38:5","source":"fixture.rs:36:14"}
+{"fixture":"expressions-operator-expr-typecastexpression","flow":true,"func":"flow_operand","id":"operand","implicit":false,"sink":"fixture.rs:30:5","source":"fixture.rs:27:18"}

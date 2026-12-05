@@ -1,0 +1,5 @@
+{"fixture":"expressions-operator-expr-comparisonexpression--lt","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:144:5","source":"fixture.rs:137:14"}
+{"fixture":"expressions-operator-expr-comparisonexpression--lt","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:88:5","source":"fixture.rs:79:18"}
+{"fixture":"expressions-operator-expr-comparisonexpression--lt","flow":true,"func":"flow_ovl_left","id":"ovl-left","implicit":false,"sink":"fixture.rs:116:5","source":"fixture.rs:111:18"}
+{"fixture":"expressions-operator-expr-comparisonexpression--lt","flow":true,"func":"flow_ovl_right","id":"ovl-right","implicit":false,"sink":"fixture.rs:130:5","source":"fixture.rs:126:18"}
+{"fixture":"expressions-operator-expr-comparisonexpression--lt","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:102:5","source":"fixture.rs:94:18"}

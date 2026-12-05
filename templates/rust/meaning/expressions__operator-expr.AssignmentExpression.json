@@ -1,3 +1,18 @@
 [
-  {"row": "expressions/operator-expr.AssignmentExpression#value", "slots": ["A", "B", "SINK"], "control": "A", "body": ["let mut x: i64 = {A};", "let w = x;", "x = {B};", "{SINK}(x);"], "flows": [{"id": "assign", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]}
+  {
+    "row": "expressions/operator-expr.AssignmentExpression#value", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["let mut x: i64 = {A};", "let w = x;", "x = {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "assign", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/operator-expr.AssignmentExpression#drop-old", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvD<'a>(i64, &'a std::cell::Cell<i64>);", "", "impl Drop for OvD<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let v = self.1.get();", "        self.1.set(v * 100000 + self.0);", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let log = std::cell::Cell::new(0);", "{", "    let mut x = OvD(a, &log);", "    let _ = &x;", "    x = OvD(b, &log);", "    let _ = &x;", "}", "sink(log.get());"],
+    "flows": [
+      {"id": "drop-old", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "drop-new", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
 ]
