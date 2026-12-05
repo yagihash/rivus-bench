@@ -1,0 +1,2 @@
+{"fixture":"items-implementations-inherentimpl","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:56:18"}
+{"fixture":"items-implementations-inherentimpl","flow":true,"func":"flow_new_sum","id":"new-sum","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:47:28"}

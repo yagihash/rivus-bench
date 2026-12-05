@@ -23,3 +23,27 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_field() {
+    let _a = p("fixture.rs:31:8 flow_field");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    let u: i64 = 20;
+    let x = FlD { v: source() };
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:41:8 ctrl_1");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    let u: i64 = source();
+    let x = FlD { v: 10 };
+}

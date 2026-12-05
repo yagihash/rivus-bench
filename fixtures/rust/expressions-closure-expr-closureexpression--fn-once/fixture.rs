@@ -18,3 +18,35 @@ pub fn fixture() {
     t(100 + n as i32);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_moved_capture() {
+    let _a = p("fixture.rs:26:8 flow_moved_capture");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let s = Box::new(a);
+    let eat = || {
+        let _a = p("fixture.rs:31:15 closure");
+        let owned = s;
+        *owned
+    };
+    let r = eat();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:40:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let s = Box::new(a);
+    let eat = || {
+        let _a = p("fixture.rs:45:15 closure");
+        let owned = s;
+        *owned
+    };
+    let r = eat();
+    sink(r);
+}

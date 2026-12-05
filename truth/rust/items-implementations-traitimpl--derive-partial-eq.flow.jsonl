@@ -1,0 +1,3 @@
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:61:18"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:44:5","source":"fixture.rs:39:22"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:50:22"}

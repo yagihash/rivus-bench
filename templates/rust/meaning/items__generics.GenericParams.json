@@ -1,0 +1,10 @@
+[
+  {
+    "row": "items/generics.GenericParams#mixed", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}", "fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> i64 {", "    @@PROBE fl_mix|fl_mix@@", "    x.fl_n() + N as i64", "}"],
+    "body": ["let dog = FlDog { v: {A} };", "let u: i64 = {U};", "let r = fl_mix::<FlDog, 2>(&dog);", "{SINK}(r);"],
+    "flows": [
+      {"id": "call", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]
