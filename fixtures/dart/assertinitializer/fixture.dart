@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // With asserts off an assert of the initializer list is skipped: its condition is not
 // evaluated, so m4() is never called, between the entries before and after it.
