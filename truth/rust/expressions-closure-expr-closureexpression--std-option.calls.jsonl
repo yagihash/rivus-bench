@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:13:30 closure","fixture":"expressions-closure-expr-closureexpression--std-option","implicit":true,"kind":"std-callback","site":"fixture.rs:13:15","via":"std","via_entry":"Option::unwrap_or_else"}
+{"callee":"fixture.rs:8:19 closure","fixture":"expressions-closure-expr-closureexpression--std-option","implicit":true,"kind":"std-callback","site":"fixture.rs:8:15","via":"std","via_entry":"Option::map"}

@@ -1,3 +1,5 @@
 [
-  {"kind": "items/constant-items.ConstantItem", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/constant-items.ConstantItem", "variant": "const-eval", "split": "hand", "source": "grammar", "state": "template", "reason": "a const initialised by a const fn: evaluated at compile time, no call at run time", "template": "constantitem.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/constant-items.ConstantItem", "variant": "underscore", "split": "hand", "source": "grammar", "state": "template", "reason": "const _ : the value is evaluated and not named, no call at run time", "template": "constantitem.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/constant-items.ConstantItem", "variant": "drop-per-use", "split": "hand", "source": "grammar", "state": "template", "reason": "every use of a const of a type with Drop is a new value, dropped as any other", "template": "constantitem.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
 ]

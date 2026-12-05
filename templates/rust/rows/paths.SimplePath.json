@@ -1,3 +1,3 @@
 [
-  {"kind": "paths.SimplePath", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "paths.SimplePath", "variant": "use-path", "split": "hand", "source": "grammar", "state": "template", "reason": "a path of a `use` declaration, `use self::inner::call;`, which names a function that is then called by its short name", "template": "typepaths.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
