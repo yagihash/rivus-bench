@@ -1,0 +1,4 @@
+{"fixture":"expressions-loop-expr-breakexpression--break","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:90:5","source":"fixture.rs:80:19"}
+{"fixture":"expressions-loop-expr-breakexpression--break","flow":true,"func":"flow_break_cond","id":"break-cond","implicit":true,"sink":"fixture.rs:74:5","source":"fixture.rs:63:26"}
+{"fixture":"expressions-loop-expr-breakexpression--break","flow":true,"func":"flow_break_early","id":"break-early","implicit":false,"sink":"fixture.rs:42:5","source":"fixture.rs:35:13"}
+{"fixture":"expressions-loop-expr-breakexpression--break","flow":true,"func":"flow_break_late","id":"break-late","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:55:13"}

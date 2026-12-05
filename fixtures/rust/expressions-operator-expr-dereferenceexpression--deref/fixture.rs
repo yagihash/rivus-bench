@@ -23,3 +23,35 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvR(i64);
+
+impl std::ops::Deref for OvR {
+    type Target = i64;
+    fn deref(&self) -> &i64 {
+        let _a = p("fixture.rs:35:8 deref");
+        &self.0
+    }
+}
+
+pub fn flow_read() {
+    let _a = p("fixture.rs:41:8 flow_read");
+    let a: i64 = source();
+    let _k = 20;
+    let w = OvR(a);
+    let v = *w;
+    sink(v);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:50:8 ctrl_1");
+    let a: i64 = 10;
+    let _k = source();
+    let w = OvR(a);
+    let v = *w;
+    sink(v);
+}

@@ -422,6 +422,8 @@ The `via` set is closed: the table checker (`ViaValues` in `harness/table/meanin
 
 **Limit of the thread check.** `sink()` on a spawned thread is an error, and the sinks of the children are not merged at `join` (their marks are), so a variant whose flow goes through a thread cannot be checked by running yet; its sink must be called by the spawner.
 
+**Writing a Rust body (what the stage 8 tables do).** A variant has exactly one `sink(..)` call site, so a body that sinks two values (a builtin and an overloaded operator, say) combines them (`r ^ q.0`, `r * 2 + s`), and a flow through `Drop` writes into a `Cell` that the variant reads after the scope. A body is checked with `-D warnings`: a value that is only written gets a `let _ = &x;`. Operands that must not panic are masked (`{B} & 7` for a shift amount); a comparison compares `{X} & 3` values (the slots of a comparison have an even position, so that the constant is 2, which both sides of every operator see change). A function a table declares in `decls` has its probe written as `@@PROBE name|name@@`. In a `rows` entry, `{TRAIT}` and `{METHOD}` are the `std::ops` trait and method of the operator row (`Add`/`add`, `AddAssign`/`add_assign`, `Neg`/`neg`), as `{OP}` is its lexeme, in the body and in `decls`. An overloaded operator (a fixture type with the impl) flows `via: call`, through the impl's body; a builtin one `via: operand`.
+
 Limits: the run proves a flow exists on some path; it cannot prove "no flow" for all inputs. Controls are therefore chosen so that the absence is by construction (the slot is overwritten or never read), and the check is only a sanity test.
 
 ## 5. Repository layout

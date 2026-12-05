@@ -1,0 +1,24 @@
+[
+  {
+    "rows": ["expressions/operator-expr.ArithmeticOrLogicalExpression#plus", "expressions/operator-expr.ArithmeticOrLogicalExpression#minus", "expressions/operator-expr.ArithmeticOrLogicalExpression#star", "expressions/operator-expr.ArithmeticOrLogicalExpression#slash", "expressions/operator-expr.ArithmeticOrLogicalExpression#percent", "expressions/operator-expr.ArithmeticOrLogicalExpression#amp", "expressions/operator-expr.ArithmeticOrLogicalExpression#bar", "expressions/operator-expr.ArithmeticOrLogicalExpression#caret"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "decls": ["struct OvW(i64);", "", "impl std::ops::{TRAIT} for OvW {", "    type Output = OvW;", "    fn {METHOD}(self, o: OvW) -> OvW {", "        @@PROBE {METHOD}|{METHOD}@@", "        OvW(self.0 {OP} o.0)", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let r = a {OP} b;", "let d: i64 = {D};", "let e: i64 = {E};", "let x = OvW(d);", "let y = OvW(e);", "let q = x {OP} y;", "sink(r ^ q.0);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "D", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "E", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["expressions/operator-expr.ArithmeticOrLogicalExpression#lt-lt", "expressions/operator-expr.ArithmeticOrLogicalExpression#gt-gt"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "decls": ["struct OvW(i64);", "", "impl std::ops::{TRAIT} for OvW {", "    type Output = OvW;", "    fn {METHOD}(self, o: OvW) -> OvW {", "        @@PROBE {METHOD}|{METHOD}@@", "        OvW(self.0 {OP} o.0)", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B} & 7;", "let _k = {C};", "let r = a {OP} b;", "let d: i64 = {D};", "let e: i64 = {E} & 7;", "let x = OvW(d);", "let y = OvW(e);", "let q = x {OP} y;", "sink(r ^ q.0);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "D", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "E", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

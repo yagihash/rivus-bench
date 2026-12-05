@@ -31,3 +31,48 @@ pub fn fixture() {
     t(100 + b.v[1]);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvX([i64; 2]);
+
+impl std::ops::Index<usize> for OvX {
+    type Output = i64;
+    fn index(&self, i: usize) -> &i64 {
+        let _a = p("fixture.rs:43:8 index");
+        &self.0[i]
+    }
+}
+
+impl std::ops::IndexMut<usize> for OvX {
+    fn index_mut(&mut self, i: usize) -> &mut i64 {
+        let _a = p("fixture.rs:50:8 index_mut");
+        &mut self.0[i]
+    }
+}
+
+pub fn flow_written() {
+    let _a = p("fixture.rs:56:8 flow_written");
+    let arr = [10, 20];
+    let mut x = OvX(arr);
+    x[0] = source();
+    sink(x[0] * 100 + x[1]);
+}
+
+pub fn flow_second() {
+    let _a = p("fixture.rs:64:8 flow_second");
+    let arr = [10, source()];
+    let mut x = OvX(arr);
+    x[0] = 30;
+    sink(x[0] * 100 + x[1]);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:72:8 ctrl_1");
+    let arr = [source(), 20];
+    let mut x = OvX(arr);
+    x[0] = 30;
+    sink(x[0] * 100 + x[1]);
+}

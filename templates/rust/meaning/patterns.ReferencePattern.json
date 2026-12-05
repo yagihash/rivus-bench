@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.ReferencePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let mut x: i64 = {A};", "let r: &i64 = &x;", "let &y = r;", "x = {B};", "let _u: i64 = {U};", "{SINK}(y + x);"], "flows": [
+    {"id": "ref-copy", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+    {"id": "ref-owner", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]}
+]
