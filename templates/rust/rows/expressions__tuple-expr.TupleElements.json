@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/tuple-expr.TupleElements", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/tuple-expr.TupleElements", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "part of expressions/tuple-expr.TupleExpression: covered by the row of expressions/tuple-expr.TupleExpression", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

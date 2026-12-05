@@ -132,6 +132,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	errs := table.Validate(rows, kinds)
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
+		errs = append(errs, table.ValidatePartReasons(rows)...)
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", "rust", "operators.txt"))
 		if err != nil {
 			fmt.Fprintln(stderr, err)
