@@ -1,0 +1,2 @@
+{"fixture":"inline-assembly-dualdirspec--inout","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:60:9","source":"fixture.rs:52:22"}
+{"fixture":"inline-assembly-dualdirspec--inout","flow":true,"func":"flow_asm_inout","id":"asm-inout","implicit":false,"sink":"fixture.rs:43:9","source":"fixture.rs:34:26"}

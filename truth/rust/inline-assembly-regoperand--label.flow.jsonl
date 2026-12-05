@@ -1,0 +1,2 @@
+{"fixture":"inline-assembly-regoperand--label","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:76:9","source":"fixture.rs:63:22"}
+{"fixture":"inline-assembly-regoperand--label","flow":true,"func":"flow_asm_label","id":"asm-label","implicit":true,"sink":"fixture.rs:54:9","source":"fixture.rs:40:23"}
