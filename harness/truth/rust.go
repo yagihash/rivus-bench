@@ -65,6 +65,8 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		_, ok := rustStdEntry(text)
 		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
 	},
+	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
+	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
@@ -122,6 +124,19 @@ func init() {
 
 // rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
 // start of the name.
+// rustPollRe matches the text from the site of a `Future::poll` that the fixture's own executor calls (`async-poll`): the callee is the body of an
+// async fn or block, which the compiler turns into a future and which runs from its first statement at the first poll. Std's
+// `Pin` forwarding sits between the call and the body, and its frames are skipped as glue, so the call has no `via`; the source
+// writes `poll(`, the site, and that call is the cause (no stmt). A later poll of a body that is suspended resumes it in the middle: it
+// is no call edge (a body's probe is its first statement), so a body appears once however often it is polled.
+var rustPollRe = regexp.MustCompile(`^poll\s*\(`)
+
+// rustAwaitRe matches the text from the site of an `.await` (`await-poll`): the awaiting body polls the future, which is the `poll` of a
+// future written in the fixture or the body of another async fn or block. The site the backtrace gives is the `await` keyword
+// (after the dot), the cause is that same expression (no stmt), and the call has no `via` (the body calls it itself, the glue
+// is skipped). A future that is polled again after `Pending` is the same edge at the same site.
+var rustAwaitRe = regexp.MustCompile(`^await\b`)
+
 var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
 
 // rustStdEntries is the std function that the source calls where std runs a fixture function (kind `std-callback`), by the name written

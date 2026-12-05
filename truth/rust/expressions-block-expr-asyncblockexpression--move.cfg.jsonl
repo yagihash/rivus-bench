@@ -1,0 +1,4 @@
+{"fixture":"expressions-block-expr-asyncblockexpression--move","func":"fixture.rs:41:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,10,12,2,106,9]}],"scope":"run"}
+{"fixture":"expressions-block-expr-asyncblockexpression--move","func":"fixture.rs:41:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,106,9]}],"scope":"func"}
+{"fixture":"expressions-block-expr-asyncblockexpression--move","func":"fixture.rs:45:15 block","runs":[{"d":[[]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"expressions-block-expr-asyncblockexpression--move","func":"fixture.rs:7:4 block_on","runs":[{"d":[[]],"end":"return","marks":[10,12]}],"scope":"func"}
