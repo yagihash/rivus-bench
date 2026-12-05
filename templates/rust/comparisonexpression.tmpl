@@ -1,7 +1,33 @@
 use crate::rt::{d, p, t};
 
-// The operator is {{.Op}} (the lexeme of the row's variant). The left operand is 1, 2 or 3 and the right one is 2: both
-// outcomes of every comparison. The operands are integers of std: no function of the fixture is called by the operator.
+use std::cmp::Ordering;
+
+// The operator is {{.Op}} (the lexeme of the row's variant). On a type of the fixture it calls the PartialEq and
+// PartialOrd that the fixture implements: `==` calls `eq`; `<` calls the provided `PartialOrd::lt` of std, which calls the
+// `partial_cmp` of the fixture (the only method of PartialOrd that is written here), and so for `<=`, `>` and `>=`; `!=`
+// calls the provided `ne`, which calls `eq`. The call that std makes into the fixture is an implicit call.
+struct P {
+    v: i32,
+}
+
+impl PartialEq for P {
+    fn eq(&self, o: &P) -> bool {
+        {{probe "eq"}}
+        t(6);
+        self.v == o.v
+    }
+}
+
+impl PartialOrd for P {
+    fn partial_cmp(&self, o: &P) -> Option<Ordering> {
+        {{probe "partial_cmp"}}
+        t(7);
+        self.v.partial_cmp(&o.v)
+    }
+}
+
+// On integers the operator is built in: no function of the fixture is called by it. The left operand is 1, 2 or 3 and the
+// right one is 2: both outcomes of every comparison.
 fn right() -> i32 {
     {{probe "right"}}
     t(5);
@@ -11,6 +37,9 @@ fn right() -> i32 {
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
+    let l = P { v: 1 };
+    let r = P { v: 2 };
+    let _c = l {{.Op}} r;
     let mut a = 2;
     if d() {
         a = 1;

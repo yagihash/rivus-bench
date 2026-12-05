@@ -281,3 +281,41 @@ func TestTakeRustMatchesCommitted(t *testing.T) {
 		}
 	}
 }
+
+const rustOpSrc = `fn f() {
+    let _q = l + r;
+    let _c = l <= r;
+    let _x = a && b;
+}
+`
+
+// TestResolveRustOperators: op-binary and op-comparison claim a call of the method that the operator at the start of the
+// site names, give the operator as stmt and the syntax as via_syntax (with or without a std frame), and nothing else.
+func TestResolveRustOperators(t *testing.T) {
+	kinds := []string{"op-binary", "op-comparison"}
+	for _, c := range []struct {
+		e                 Edge
+		kind, syntax      string
+		stmtLine, stmtCol int
+	}{
+		{Edge{Line: 2, Col: 14, Callee: "fixture.rs:9:8 add"}, "op-binary", "binary-operator", 2, 16},
+		{Edge{Line: 3, Col: 14, Callee: "fixture.rs:9:8 partial_cmp", Via: "std"}, "op-comparison", "comparison-operator", 3, 16},
+	} {
+		res, err := ResolveRust([]byte(rustOpSrc), []string{c.kind}, []Edge{c.e})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := res[0]; r.Kind != c.kind || !r.Implicit || r.ViaSyntax != c.syntax || r.Stmt != c.stmtLine || r.StmtCol != c.stmtCol {
+			t.Errorf("%+v", r)
+		}
+	}
+	for _, e := range []Edge{
+		{Line: 2, Col: 14, Callee: "fixture.rs:9:8 sub"},            // not the method of +
+		{Line: 3, Col: 14, Callee: "fixture.rs:9:8 eq", Via: "std"}, // not the method of <=
+		{Line: 4, Col: 14, Callee: "fixture.rs:9:8 bitand"},         // `&&` is no operator of a fixture impl
+	} {
+		if _, err := ResolveRust([]byte(rustOpSrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}

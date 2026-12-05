@@ -1,8 +1,35 @@
 use crate::rt::{d, p, t};
 
-// The operator is {{.Op}} (the lexeme of the row's variant). The right operand is a call, so that a run shows that
-// the operands are evaluated left to right. The left operand is 255 or 6 (u8): `+` and `*` overflow on 255, which
-// panics in a debug build (the panic is an end of the run, and of the call of fixture).
+{{- $tr := ""}}{{$m := ""}}
+{{- if eq .Variant "plus"}}{{$tr = "Add"}}{{$m = "add"}}
+{{- else if eq .Variant "minus"}}{{$tr = "Sub"}}{{$m = "sub"}}
+{{- else if eq .Variant "star"}}{{$tr = "Mul"}}{{$m = "mul"}}
+{{- else if eq .Variant "slash"}}{{$tr = "Div"}}{{$m = "div"}}
+{{- else if eq .Variant "percent"}}{{$tr = "Rem"}}{{$m = "rem"}}
+{{- else if eq .Variant "amp"}}{{$tr = "BitAnd"}}{{$m = "bitand"}}
+{{- else if eq .Variant "bar"}}{{$tr = "BitOr"}}{{$m = "bitor"}}
+{{- else if eq .Variant "caret"}}{{$tr = "BitXor"}}{{$m = "bitxor"}}
+{{- else if eq .Variant "lt-lt"}}{{$tr = "Shl"}}{{$m = "shl"}}
+{{- else if eq .Variant "gt-gt"}}{{$tr = "Shr"}}{{$m = "shr"}}
+{{- end}}
+// The operator is {{.Op}} (the lexeme of the row's variant). On a type of the fixture the operator calls the method of
+// std::ops::{{$tr}} that the fixture implements: an implicit call.
+struct P {
+    v: u8,
+}
+
+impl std::ops::{{$tr}} for P {
+    type Output = P;
+    fn {{$m}}(self, o: P) -> P {
+        {{probe $m}}
+        t(6);
+        P { v: self.v {{.Op}} o.v }
+    }
+}
+
+// On u8 the operator is built in: no function of the fixture is called by it, apart from the call that is the right
+// operand, so that a run shows that the operands are evaluated left to right. The left operand is 255 or 6: `+` and `*`
+// overflow on 255, which panics in a debug build (the panic is an end of the run, and of the call of fixture).
 fn right() -> u8 {
     {{probe "right"}}
     t(5);
@@ -12,6 +39,9 @@ fn right() -> u8 {
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
+    let l = P { v: 6 };
+    let r = P { v: 2 };
+    let _q = l {{.Op}} r;
     let mut a: u8 = 6;
     if d() {
         a = 255;
