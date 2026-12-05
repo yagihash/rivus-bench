@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:41:10 step","fixture":"items-functions-function--async-fn","implicit":true,"kind":"async-poll","site":"fixture.rs:16:25"}
+{"callee":"fixture.rs:7:4 block_on","fixture":"items-functions-function--async-fn","implicit":false,"site":"fixture.rs:51:13"}
