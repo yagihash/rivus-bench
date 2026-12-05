@@ -1,0 +1,34 @@
+use crate::rt::{d, p, t};
+
+{{- $pat := ""}}
+{{- if eq .Kind "patterns.RangeInclusivePattern"}}{{$pat = "1..=3"}}
+{{- else if eq .Kind "patterns.RangeExclusivePattern"}}{{$pat = "1..3"}}
+{{- else if eq .Kind "patterns.RangeFromPattern"}}{{$pat = "3.."}}
+{{- else if eq .Kind "patterns.RangeToInclusivePattern"}}{{$pat = "..=3"}}
+{{- else if eq .Kind "patterns.RangeToExclusivePattern"}}{{$pat = "..3"}}
+{{- end}}
+// The value is 0, 2, 3 or 5: below the range, inside it, on the bound 3, and above it. Whether the bound 3 is in the range
+// is what tells the forms apart: the arm `{{$pat}}` is taken for some of the four values and fails for the others.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut n = 0;
+    if d() {
+        n = 2;
+    }
+    if d() {
+        n = 3;
+    }
+    if d() {
+        n = 5;
+    }
+    match n {
+        {{$pat}} => {
+            t(2);
+        }
+        _ => {
+            t(3);
+        }
+    }
+    t(9);
+}

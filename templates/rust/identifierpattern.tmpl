@@ -1,0 +1,95 @@
+use crate::rt::{d, p, t};
+
+// A type with a Drop of the fixture: where its drop runs shows whether a binding moved the value out of its owner. A binding
+// by value moves it, so it is dropped at the end of the arm that owns the binding; `ref`, `ref mut` and the default binding
+// mode through a reference only borrow it, so it is dropped with its owner, at the end of fixture.
+struct Noisy {
+    n: u8,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(20);
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "ref-mut"}}
+    let mut k = 0;
+    if d() {
+        k = 1;
+    }
+    let mut s = None;
+    if d() {
+        s = Some(Noisy { n: k });
+    }
+    // `ref mut` borrows the payload mutably: the arm changes it in place, and a later branch reads the change.
+    match s {
+        Some(ref mut c) => {
+            c.n += 1;
+            t(2);
+        }
+        None => {
+            t(3);
+        }
+    }
+    if let Some(c) = &s {
+        if c.n > 1 {
+            t(4);
+        } else {
+            t(5);
+        }
+    }
+{{- else}}
+    let mut s = None;
+    if d() {
+        s = Some(Noisy { n: 1 });
+    }
+{{- if eq .Variant "move"}}
+    // `x` binds by value: the payload moves into the arm, and is dropped where the arm ends.
+    match s {
+        Some(x) => {
+            t(2);
+        }
+        None => {
+            t(3);
+        }
+    }
+{{- else if eq .Variant "ref"}}
+    // `ref x` borrows the payload: it stays in `s`.
+    match s {
+        Some(ref x) => {
+            t(2);
+        }
+        None => {
+            t(3);
+        }
+    }
+{{- else if eq .Variant "at-binding"}}
+    // `whole @ Some(_)` binds the whole value by move and also matches the sub-pattern (which binds nothing).
+    match s {
+        whole @ Some(_) => {
+            t(2);
+        }
+        None => {
+            t(3);
+        }
+    }
+{{- else if eq .Variant "default-binding-mode"}}
+    // The scrutinee is a reference, so the pattern `Some(x)` binds by reference (match ergonomics): `x` is a `&Noisy`.
+    match &s {
+        Some(x) => {
+            t(2);
+        }
+        None => {
+            t(3);
+        }
+    }
+{{- end}}
+    t(4);
+{{- end}}
+    t(9);
+}
