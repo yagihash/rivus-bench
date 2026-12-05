@@ -1,3 +1,12 @@
 [
-  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "amp-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "bar-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "caret-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "gt-gt-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "lt-lt-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "minus-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "percent-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "plus-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "slash-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/operator-expr.CompoundAssignmentExpression", "variant": "star-eq", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

@@ -52,6 +52,11 @@ func OperatorVariant(lexeme string) (string, error) {
 			parts = append(parts, seg)
 			continue
 		}
+		// A Reference token name (Rust's CHAR_LITERAL) is lower-cased: "char-literal".
+		if seg != "" && strings.Trim(seg, "ABCDEFGHIJKLMNOPQRSTUVWXYZ_") == "" {
+			parts = append(parts, strings.ReplaceAll(strings.ToLower(seg), "_", "-"))
+			continue
+		}
 		for _, c := range seg {
 			n, ok := symbolNames[c]
 			if !ok {
@@ -112,6 +117,24 @@ func ValidateOperators(rows []Row, ops []Operator) []string {
 	for id, lexeme := range want {
 		if !have[id] {
 			errs = append(errs, fmt.Sprintf("%s: operator %q has no machine row", id, lexeme))
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+// ValidateMachineKinds checks that every kind in operators.txt is split by machine only: a row of
+// such a kind that is not a `split: machine` variant row (the unsplit `-` row, or a hand row) is an
+// error. Rust uses it; Dart and Go keep hand rows next to the machine rows of the same kind.
+func ValidateMachineKinds(rows []Row, ops []Operator) []string {
+	kinds := map[string]bool{}
+	for _, o := range ops {
+		kinds[o.Kind] = true
+	}
+	var errs []string
+	for _, r := range rows {
+		if kinds[r.Kind] && r.Source == "grammar" && (r.Split != "machine" || r.Variant == "-") {
+			errs = append(errs, r.ID()+": the variants of this kind are split by machine (operators.txt): no hand or unsplit row")
 		}
 	}
 	sort.Strings(errs)

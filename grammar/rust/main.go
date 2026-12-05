@@ -5,6 +5,7 @@
 // Usage (from the repository root):
 //
 //	go run ./grammar/rust > grammar/rust/kinds.txt
+//	go run ./grammar/rust -operators > grammar/rust/operators.txt   # the variants split by machine
 //	go run ./grammar/rust -reference <dir>   # a Reference directory instead of the toolchain's
 //
 // Chapter is the path of the chapter's HTML file below the Reference directory
@@ -85,14 +86,18 @@ func productions(dir string) ([]string, error) {
 	return out, nil
 }
 
-func write(w io.Writer, dir string) error {
+func write(w io.Writer, dir string, operators bool) error {
 	if dir == "" {
 		var err error
 		if dir, err = referenceDir(); err != nil {
 			return err
 		}
 	}
-	lines, err := productions(dir)
+	list := productions
+	if operators {
+		list = splitList
+	}
+	lines, err := list(dir)
 	if err != nil {
 		return err
 	}
@@ -102,8 +107,9 @@ func write(w io.Writer, dir string) error {
 
 func main() {
 	dir := flag.String("reference", "", "Reference directory (default: from `rustc --print sysroot`)")
+	operators := flag.Bool("operators", false, "print the machine-split variants (operators.txt) instead of the productions")
 	flag.Parse()
-	if err := write(os.Stdout, *dir); err != nil {
+	if err := write(os.Stdout, *dir, *operators); err != nil {
 		fmt.Fprintln(os.Stderr, "rust:", err)
 		os.Exit(1)
 	}

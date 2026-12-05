@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # The commands of the `rust` job of .github/workflows/ci.yml (Stage 5: the Rust grammar, fixtures and truth). The toolchain of
-# rust-toolchain.toml is installed by a step of the job before this script. The lister rewrites grammar/rust/kinds.txt from the Reference
+# rust-toolchain.toml is installed by a step of the job before this script. The lister rewrites grammar/rust/kinds.txt and operators.txt (the variants split by machine) from the Reference
 # in the `rust-docs` component of that toolchain, and the job fails when that differs from what is committed.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 group "Check that grammar/rust is up to date"
 go run ./grammar/rust > grammar/rust/kinds.txt
+go run ./grammar/rust -operators > grammar/rust/operators.txt
 git add -N grammar/rust/
 git diff --exit-code grammar/rust/
 
