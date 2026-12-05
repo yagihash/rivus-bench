@@ -1,0 +1,2 @@
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:51:18"}
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:37:18"}
