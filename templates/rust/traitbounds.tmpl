@@ -1,0 +1,111 @@
+use crate::rt::{d, p, t};
+{{- $named := or (eq .Variant "multiple") (eq .Variant "maybe-sized") (eq .Variant "for-lifetimes")}}
+{{if $named -}}
+trait Named {
+    fn name(&self) -> i32;
+}
+
+struct Dog;
+{{end}}
+{{- if eq .Variant "multiple"}}
+trait Loud {
+    fn volume(&self) -> i32;
+}
+
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+
+impl Loud for Dog {
+    fn volume(&self) -> i32 {
+        {{probe "volume"}}
+        t(6);
+        2
+    }
+}
+
+// A type parameter with two trait bounds: both traits' methods can be called on it.
+fn both<T: Named + Loud>(x: &T) -> i32 {
+    {{probe "both"}}
+    t(7);
+    let n = x.name();
+    n + x.volume()
+}
+{{- else if eq .Variant "maybe-sized"}}
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+
+// `?Sized` lifts the implicit `Sized` bound, so `T` may be `dyn Named`: the call goes through a vtable.
+fn pick<T: ?Sized + Named>(x: &T) -> i32 {
+    {{probe "pick"}}
+    t(7);
+    x.name()
+}
+{{- else if eq .Variant "for-lifetimes"}}
+// Implemented for the reference, not for Dog: `&'a Dog: Named` for every `'a`.
+impl<'a> Named for &'a Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+
+// A higher-ranked bound: `for<'a>` says the bound holds for a reference of any lifetime, as the local borrow here has.
+fn pick<T>(x: T) -> i32 where for<'a> &'a T: Named {
+    {{probe "pick"}}
+    t(7);
+    (&x).name()
+}
+{{- else if eq .Variant "lifetime"}}
+fn pick(x: &'static i32, y: &'_ i32) -> i32 {
+    {{probe "pick"}}
+    t(7);
+    *x + *y
+}
+{{- else}}
+// `'b: 'a` in the parameter list: the function may return either reference as a `&'a i32`.
+fn longer<'a, 'b: 'a>(x: &'a i32, y: &'b i32) -> &'a i32 {
+    {{probe "longer"}}
+    t(7);
+    if d() {
+        x
+    } else {
+        y
+    }
+}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "multiple"}}
+    let v = both(&Dog);
+    t(100 + v);
+{{- else if eq .Variant "maybe-sized"}}
+    let b: Box<dyn Named> = Box::new(Dog);
+    let v = pick(&*b);
+    t(100 + v);
+{{- else if eq .Variant "for-lifetimes"}}
+    let v = pick(Dog);
+    t(100 + v);
+{{- else if eq .Variant "lifetime"}}
+    let v = pick(&1, &2);
+    t(100 + v);
+{{- else}}
+    let a = 1;
+    let b = 2;
+    let r = longer(&a, &b);
+    t(100 + *r);
+{{- end}}
+    t(9);
+}
