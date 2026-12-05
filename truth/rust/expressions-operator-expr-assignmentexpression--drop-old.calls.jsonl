@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:19:4 consume","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":false,"site":"fixture.rs:34:9"}
+{"callee":"fixture.rs:9:8 drop","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":true,"kind":"drop","site":"fixture.rs:22:1","stmt":"fixture.rs:22:1"}
+{"callee":"fixture.rs:9:8 drop","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":true,"kind":"drop","site":"fixture.rs:30:5","stmt":"fixture.rs:30:5"}
+{"callee":"fixture.rs:9:8 drop","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":true,"kind":"drop","site":"fixture.rs:38:5","stmt":"fixture.rs:38:5"}
+{"callee":"fixture.rs:9:8 drop","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":true,"kind":"drop","site":"fixture.rs:41:5","stmt":"fixture.rs:41:5"}
+{"callee":"fixture.rs:9:8 drop","fixture":"expressions-operator-expr-assignmentexpression--drop-old","implicit":true,"kind":"drop","site":"fixture.rs:44:1","stmt":"fixture.rs:44:1"}

@@ -54,7 +54,7 @@ fn probes_attribute_calls() {
     assert_eq!(runs.len(), 1);
     let calls = &runs[0].calls;
     // called by the driver: no site
-    assert_eq!(call(calls, "body"), &Call { callee: "body".into(), file: "".into(), line: 0, col: 0, via_std: false });
+    assert_eq!(call(calls, "body"), &Call { callee: "body".into(), file: "".into(), line: 0, col: 0, via_std: false, via_entry: String::new() });
     // an explicit call: the line of `direct();` and the column of the callee name
     let c = call(calls, "direct");
     assert_eq!((c.file.as_str(), c.line, c.col, c.via_std), (F, 41, 5, false));
