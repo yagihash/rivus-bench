@@ -1,4 +1,4 @@
-{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:27:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,5,9]},{"d":[[false]],"end":"return","marks":[1,2,3,9]}],"scope":"run"}
-{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:12:15 alloc","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
-{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:17:15 dealloc","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
-{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:27:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,5,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:28:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,5,9]},{"d":[[false]],"end":"return","marks":[1,2,3,9]}],"scope":"run"}
+{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:13:15 alloc","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:18:15 dealloc","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"attributes-outerattribute--global-allocator","func":"fixture.rs:28:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,5,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}

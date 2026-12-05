@@ -253,6 +253,15 @@ func rustStdEntry(text string) (string, bool) {
 // `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
 var rustDropEndRe = regexp.MustCompile(`^(?:[};]|\S$)`)
 
+// rustDropEntry is the path of std's `drop` as the source at the site spells it: `core::mem::drop(x)` is `core::mem::drop`;
+// `drop(x)` of the prelude and `std::mem::drop(x)` are `std::mem::drop`.
+func rustDropEntry(text string) string {
+	if strings.HasPrefix(text, "core::") {
+		return "core::mem::drop"
+	}
+	return "std::mem::drop"
+}
+
 // rustDropAssignRe matches the text from the site of the `Drop::drop` of the old value of an assignment `place = new`
 // (checked on the toolchain): the site is the start of the assignment, the place (a variable or a field of one), and the
 // cause is the same position. Only `=` is read: `==` is a comparison and a compound assignment has an operator before the `=`.
@@ -522,13 +531,13 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				r.ViaEntry = "std::boxed::Box::new"
 				if r.Kind == "dealloc" {
-					r.ViaEntry = "std::mem::drop"
+					r.ViaEntry = rustDropEntry(text)
 				}
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
-					r.ViaEntry = "std::mem::drop"
+					r.ViaEntry = rustDropEntry(text)
 				}
 			}
 			switch r.Kind {
