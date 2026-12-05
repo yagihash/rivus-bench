@@ -431,7 +431,7 @@ func rustFlags(id string) string {
 
 // rustBuild builds the fixture with its fixture.rs replaced by the wrapped copy. The copy stands in a
 // temporary tree with the layout of the repository, so that the driver's relative path to the
-// runtime holds: the committed Cargo.toml and main.rs, the wrapped fixture.rs and a link to harness/.
+// runtime holds: the committed files of the fixture directory, the wrapped fixture.rs and a link to harness/.
 // Every fixture has its own target directory, so that the builds of several fixtures run at once
 // without waiting for each other's lock on a shared one.
 func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
@@ -440,14 +440,24 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.MkdirAll(fx, 0o755); err != nil {
 		return "", err
 	}
-	for _, f := range []string{"Cargo.toml", "main.rs"} {
-		b, err := os.ReadFile(filepath.Join(root, "fixtures", "rust", id, f))
+	// everything in the fixture directory but fixture.rs: Cargo.toml, main.rs and the crates that it brings, when it has any (gen.rustCrateDirs)
+	src := filepath.Join(root, "fixtures", "rust", id)
+	err := filepath.WalkDir(src, func(path string, e os.DirEntry, err error) error {
+		rel, rerr := filepath.Rel(src, path)
+		if err != nil || rerr != nil || rel == "fixture.rs" {
+			return err
+		}
+		if e.IsDir() {
+			return os.MkdirAll(filepath.Join(fx, rel), 0o755)
+		}
+		b, err := os.ReadFile(path)
 		if err != nil {
-			return "", err
+			return err
 		}
-		if err := os.WriteFile(filepath.Join(fx, f), b, 0o644); err != nil {
-			return "", err
-		}
+		return os.WriteFile(filepath.Join(fx, rel), b, 0o644)
+	})
+	if err != nil {
+		return "", err
 	}
 	if err := os.WriteFile(filepath.Join(fx, "fixture.rs"), wrapped, 0o644); err != nil {
 		return "", err
