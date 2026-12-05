@@ -1,0 +1,29 @@
+[
+  {
+    "row": "expressions/struct-expr.StructExpression#fields", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
+    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let s = OvS { f: a, g: b };", "sink(s.f ^ s.g);"],
+    "flows": [
+      {"id": "f", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "g", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/struct-expr.StructExpression#shorthand", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
+    "body": ["let _k = {C};", "let f: i64 = {A};", "let g: i64 = {B};", "let s = OvS { f, g };", "sink(s.f ^ s.g);"],
+    "flows": [
+      {"id": "f", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "g", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/struct-expr.StructExpression#base", "slots": ["A", "B", "C", "SINK"], "control": "A",
+    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let c: i64 = {C};", "let base = OvS { f: a, g: b };", "let s = OvS { f: c, ..base };", "sink(s.f ^ s.g);"],
+    "flows": [
+      {"id": "written", "from": "C", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "base", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

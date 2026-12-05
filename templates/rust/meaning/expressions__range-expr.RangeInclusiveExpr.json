@@ -1,0 +1,10 @@
+[
+  {
+    "row": "expressions/range-expr.RangeInclusiveExpr", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let r = a..=b;", "let s = r.start();", "let e = r.end();", "sink(*s ^ *e);"],
+    "flows": [
+      {"id": "start", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "end", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

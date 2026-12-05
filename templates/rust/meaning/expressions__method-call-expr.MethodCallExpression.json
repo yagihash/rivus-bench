@@ -1,0 +1,37 @@
+[
+  {
+    "row": "expressions/method-call-expr.MethodCallExpression#inherent", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvM(i64);", "", "impl OvM {", "    fn add(&self, v: i64) -> i64 {", "        @@PROBE add|add@@", "        self.0 + v", "    }", "", "    fn set(&mut self, v: i64) {", "        @@PROBE set|set@@", "        self.0 = v;", "    }", "}"],
+    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let m = OvM(a);", "let r = m.add(b);", "sink(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "arg", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/method-call-expr.MethodCallExpression#auto-ref", "slots": ["A", "B", "C", "SINK"], "control": "A",
+    "decls": ["struct OvM(i64);", "", "impl OvM {", "    fn add(&self, v: i64) -> i64 {", "        @@PROBE add|add@@", "        self.0 + v", "    }", "", "    fn set(&mut self, v: i64) {", "        @@PROBE set|set@@", "        self.0 = v;", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let mut m = OvM(a);", "m.set(b);", "sink(m.0);"],
+    "flows": [
+      {"id": "arg", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/method-call-expr.MethodCallExpression#auto-deref", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct OvM(i64);", "", "impl OvM {", "    fn add(&self, v: i64) -> i64 {", "        @@PROBE add|add@@", "        self.0 + v", "    }", "", "    fn set(&mut self, v: i64) {", "        @@PROBE set|set@@", "        self.0 = v;", "    }", "}"],
+    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let m = OvM(a);", "let r = &m;", "let rr = &r;", "let q = rr.add(b);", "sink(q);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "arg", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/method-call-expr.MethodCallExpression#trait", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["trait OvTr {", "    fn add(&self, v: i64) -> i64;", "}", "", "struct OvM(i64);", "", "impl OvTr for OvM {", "    fn add(&self, v: i64) -> i64 {", "        @@PROBE add|add@@", "        self.0 + v", "    }", "}"],
+    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let m = OvM(a);", "let r = m.add(b);", "sink(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "arg", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

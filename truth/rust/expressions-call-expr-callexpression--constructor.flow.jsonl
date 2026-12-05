@@ -1,0 +1,2 @@
+{"fixture":"expressions-call-expr-callexpression--constructor","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:59:18"}
+{"fixture":"expressions-call-expr-callexpression--constructor","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:50:18"}

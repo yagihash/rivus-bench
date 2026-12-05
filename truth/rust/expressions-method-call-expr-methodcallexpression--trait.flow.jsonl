@@ -1,0 +1,3 @@
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:73:5","source":"fixture.rs:68:14"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:60:18"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:49:18"}
