@@ -1,0 +1,4 @@
+{"fixture":"items-traits-trait--supertrait","func":"fixture.rs:27:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,6,111,9]}],"scope":"run"}
+{"fixture":"items-traits-trait--supertrait","func":"fixture.rs:18:8 name","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"items-traits-trait--supertrait","func":"fixture.rs:27:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,111,9]}],"scope":"func"}
+{"fixture":"items-traits-trait--supertrait","func":"fixture.rs:8:8 greet","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

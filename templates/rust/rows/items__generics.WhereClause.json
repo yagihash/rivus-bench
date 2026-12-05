@@ -1,3 +1,3 @@
 [
-  {"kind": "items/generics.WhereClause", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/generics.WhereClause", "variant": "bound-clause", "split": "hand", "source": "grammar", "state": "template", "reason": "a bound written in a where clause instead of the parameter list", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

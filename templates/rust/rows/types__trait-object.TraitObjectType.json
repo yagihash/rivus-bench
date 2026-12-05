@@ -1,3 +1,3 @@
 [
-  {"kind": "types/trait-object.TraitObjectType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "types/trait-object.TraitObjectType", "variant": "send-bound", "split": "hand", "source": "grammar", "state": "template", "reason": "a trait object with two bounds, `Box<dyn Named + Send>`, holding a Dog or a Cat", "template": "dynobject.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
