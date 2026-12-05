@@ -50,12 +50,18 @@ func variant(lang string, m table.Meaning, name, from string) string {
 		return b.String() + "}\n"
 	}
 	sig := "void " + name + "() {"
-	if m.Async {
+	if lang == "rust" { // pub: the driver of the take's copy calls it (DESIGN.md §4.2)
+		sig = "pub fn " + name + "() {"
+	} else if m.Async {
 		sig = "Future<void> " + name + "() async {"
 	}
-	b.WriteString(sig + "\n  @@PROBE " + name + "|" + name + "@@\n")
+	ind := "  "
+	if lang == "rust" {
+		ind = "    "
+	}
+	b.WriteString(sig + "\n" + ind + "@@PROBE " + name + "|" + name + "@@\n")
 	for _, l := range m.Body {
-		b.WriteString("  " + fill(m, l, name, from) + "\n")
+		b.WriteString(ind + fill(m, l, name, from) + "\n")
 	}
 	return b.String() + "}\n"
 }
@@ -78,7 +84,7 @@ func perVariant(m table.Meaning) bool {
 // entry's shared declarations (no slot, no {V}) come first, before the first variant.
 func Variants(m table.Meaning) []string { return VariantsOf("dart", m) }
 
-// VariantsOf is Variants for the language lang ("go" or "dart").
+// VariantsOf is Variants for the language lang ("go", "dart" or "rust").
 func VariantsOf(lang string, m table.Meaning) []string {
 	var vs []string
 	for _, f := range m.Flows {
@@ -91,7 +97,7 @@ func VariantsOf(lang string, m table.Meaning) []string {
 	return vs
 }
 
-var nameRe = regexp.MustCompile(`(?m)^(?:void|Future<void>|func) (\w+)\(\) (?:async )?\{$`)
+var nameRe = regexp.MustCompile(`(?m)^(?:void|Future<void>|func|pub fn) (\w+)\(\) (?:async )?\{$`)
 
 // variantName is the function name of a rendered variant.
 func variantName(v string) string { return nameRe.FindStringSubmatch(v)[1] }
