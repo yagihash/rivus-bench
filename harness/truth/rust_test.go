@@ -396,3 +396,23 @@ func TestResolveRustDrop(t *testing.T) {
 		t.Errorf("unused kind: %v", err)
 	}
 }
+
+// Every kind in rustConstructs is a row of the table of implicit-call kinds in docs/DESIGN.md §2.6, so the table cannot drift.
+func TestDesignListsEveryRustKind(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "DESIGN.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var table strings.Builder
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(strings.TrimSpace(l), "| `") {
+			cell, _, _ := strings.Cut(strings.TrimSpace(l)[1:], "|")
+			table.WriteString(cell + "\n")
+		}
+	}
+	for k := range rustConstructs {
+		if !strings.Contains(table.String(), "`"+k+"`") {
+			t.Errorf("kind %q is not in the table of Rust implicit-call kinds in docs/DESIGN.md", k)
+		}
+	}
+}
