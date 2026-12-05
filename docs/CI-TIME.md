@@ -209,7 +209,7 @@ Size: 18 Rust fixtures (`fixtures/rust`), 37 files in `truth/rust` (18 `calls`, 
 
 ### Projection to the full Rust table (stages 6 to 8)
 
-The Rust table has 365 grammar rows: 18 `template`, 264 `todo`, 83 `n/a` (`harness coverage`). The `n/a` rows have no fixture, so the end state has about 282 grammar fixtures, plus trap rows (Go has 13, Dart has some; Rust has none yet, so assume about 15): **about 300 fixtures, x16.7 from 18**. Only the steps that scale with the fixture count are multiplied, and each is taken as an upper bound (they contain fixed cost):
+The Rust table has 365 grammar rows: 18 `template`, 264 `todo`, 83 `n/a` (`harness coverage`). The `n/a` rows have no fixture, so the end state has about 282 grammar fixtures, plus trap rows (Go has 13, Dart has 32; Rust has none yet, so assume about 15): **about 300 fixtures, x16.7 from 18**. Only the steps that scale with the fixture count are multiplied, and each is taken as an upper bound (they contain fixed cost):
 
 | Step | Measured | Projected |
 |---|---|---|

@@ -270,6 +270,7 @@ type Category struct {
 	Trap    Counts     `json:"trap"`
 	Flow    FlowCounts `json:"flow"` // all rows: value-flow truth or the reason for none
 	Groups  []Group    `json:"groups"`
+	Rows    []RowInfo  `json:"rows"` // every row, by category, kind, variant
 }
 
 func (c *Counts) add(state string) {
@@ -349,6 +350,9 @@ func BuildSummary(root string) (Summary, error) {
 			if g := groups[id]; g != nil {
 				c.Groups = append(c.Groups, Group{id, *g})
 			}
+		}
+		if c.Rows, err = buildRows(root, l.Lang, rows, has); err != nil {
+			return sum, err
 		}
 		sum.Categories = append(sum.Categories, c)
 	}
