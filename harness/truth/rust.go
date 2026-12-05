@@ -61,6 +61,17 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		}
 		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
+	"derive": func(pre, text string, e Edge) bool {
+		n, _ := rustCalleeName(e.Callee)
+		tr := rustDeriveTraits[n]
+		if tr == "" {
+			return false
+		}
+		if e.Via == "std" { // `Debug`: the derived fmt hands the field to std's Formatter, which calls the field's fmt
+			return rustDeriveAttrRe.MatchString(pre) && strings.HasPrefix(text, tr)
+		}
+		return e.Via == "" && rustDeriveFieldRe.MatchString(text)
+	},
 	"std-callback": func(pre, text string, e Edge) bool {
 		_, ok := rustStdEntry(text)
 		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
@@ -120,6 +131,33 @@ func init() {
 			return false
 		}
 	}
+}
+
+// rustDeriveTraits maps the method that the code of `#[derive(T)]` calls on a field of a type of the fixture to T. The code is
+// written by the compiler, has no probe and is no fixture function, so the call is seen from the position that the generated code
+// carries (checked on the toolchain): the field (`id: Id,`) for `Clone` and `PartialEq`, with no `via`, and the `Debug` of the
+// attribute for `Debug`, with `via: "std"` (the derived `fmt` calls std's `Formatter::debug_struct_field1_finish`, which calls
+// the field's `fmt`). The cause is the trait in `#[derive(..)]`, which is stmt; the source calls no API, so there is no `via_entry`.
+var rustDeriveTraits = map[string]string{"clone": "Clone", "eq": "PartialEq", "fmt": "Debug"}
+
+var (
+	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\S`)
+	rustDeriveAttrRe  = regexp.MustCompile(`#\[derive\([^)]*$`)
+	rustItemRe        = regexp.MustCompile(`^\s*(?:pub\s+)?(?:struct|enum)\b`)
+)
+
+// rustDeriveStmt finds the `T` of the `#[derive(..., T, ...)]` above the struct or enum whose field is on line (1-based): its line and column.
+func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
+	re := regexp.MustCompile(`#\[derive\([^)]*\b(` + tr + `)\b`)
+	i := line - 2
+	for ; i >= 0 && !rustItemRe.MatchString(lines[i]); i-- {
+	}
+	for i--; i >= 0 && strings.HasPrefix(strings.TrimSpace(lines[i]), "#["); i-- {
+		if m := re.FindStringSubmatchIndex(lines[i]); m != nil {
+			return i + 1, m[2] + 1, true
+		}
+	}
+	return 0, 0, false
 }
 
 // rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
@@ -306,6 +344,16 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
+			}
+			if r.Kind == "derive" { // the cause is the trait in the derive attribute above the type
+				tr := rustDeriveTraits[name]
+				if e.Via == "std" {
+					r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col, "derive"
+				} else if l, c, ok := rustDeriveStmt(lines, e.Line, tr); ok {
+					r.Stmt, r.StmtCol = l, c
+				} else {
+					return nil, fmt.Errorf("%s: no #[derive(%s)] above the type of the field at the site", at, tr)
+				}
 			}
 			if r.Kind == "std-callback" { // the source calls the std function at the site: via_entry, no via_syntax
 				r.ViaEntry, _ = rustStdEntry(text)

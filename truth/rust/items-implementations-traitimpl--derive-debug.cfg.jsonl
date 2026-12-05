@@ -1,0 +1,3 @@
+{"fixture":"items-implementations-traitimpl--derive-debug","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,115,9]}],"scope":"run"}
+{"fixture":"items-implementations-traitimpl--derive-debug","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,115,9]}],"scope":"func"}
+{"fixture":"items-implementations-traitimpl--derive-debug","func":"fixture.rs:8:8 fmt","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
