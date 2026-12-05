@@ -1,0 +1,3 @@
+[
+  {"kind": "dbg", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "dbg! formats its argument with the Debug::fmt of the fixture type (to stderr) and returns the value", "template": "dbg.tmpl", "implicit_calls": ["fmt"], "fresh_process": false, "flow_reason": "todo"}
+]

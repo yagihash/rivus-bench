@@ -1,0 +1,4 @@
+{"fixture":"assert-eq","func":"fixture.rs:34:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,12,9]},{"d":[[false]],"end":"panic","marks":[1,12,11,11]}],"scope":"run"}
+{"fixture":"assert-eq","func":"fixture.rs:19:8 fmt","runs":[{"d":[[false]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"assert-eq","func":"fixture.rs:27:8 eq","runs":[{"d":[[false],[true]],"end":"return","marks":[12]}],"scope":"func"}
+{"fixture":"assert-eq","func":"fixture.rs:34:8 fixture","runs":[{"d":[[false]],"end":"panic","marks":[1]},{"d":[[true]],"end":"return","marks":[1,9]}],"scope":"func"}

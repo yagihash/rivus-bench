@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:16:16 outer::inner::two","fixture":"items-modules-module--inline","implicit":false,"site":"fixture.rs:31:13"}
+{"callee":"fixture.rs:7:12 outer::one","fixture":"items-modules-module--inline","implicit":false,"site":"fixture.rs:19:13"}

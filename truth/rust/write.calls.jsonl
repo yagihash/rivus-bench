@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:12:8 fmt","fixture":"write","implicit":true,"kind":"fmt","site":"fixture.rs:32:14","stmt":"fixture.rs:32:14","via":"std","via_entry":"std::write"}
+{"callee":"fixture.rs:20:8 fmt","fixture":"write","implicit":true,"kind":"fmt","site":"fixture.rs:34:18","stmt":"fixture.rs:34:18","via":"std","via_entry":"std::write"}

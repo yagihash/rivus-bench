@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:20:4 make","fixture":"items-type-aliases-typealias--basic","implicit":false,"site":"fixture.rs:30:14"}
+{"callee":"fixture.rs:9:8 drop","fixture":"items-type-aliases-typealias--basic","implicit":true,"kind":"drop","site":"fixture.rs:34:5","stmt":"fixture.rs:34:5"}
+{"callee":"fixture.rs:9:8 drop","fixture":"items-type-aliases-typealias--basic","implicit":true,"kind":"drop","site":"fixture.rs:36:1","stmt":"fixture.rs:36:1"}

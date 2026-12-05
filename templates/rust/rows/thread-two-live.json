@@ -1,0 +1,3 @@
+[
+  {"kind": "thread-two-live", "variant": "-", "split": "hand", "source": "trap", "state": "nondeterministic", "reason": "order not decided by the language: the spawner starts the second thread before it joins the first, so the marks of the two interleave as the scheduler happens to; the truth keeps each function's own marks and the calls, and leaves out the whole-run sequences", "template": "threadtwolive.tmpl", "implicit_calls": ["thread-spawn"], "fresh_process": false, "flow_reason": "nondeterministic"}
+]

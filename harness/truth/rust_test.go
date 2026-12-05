@@ -9,6 +9,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 const rustSrc = `use crate::rt::{d, p, t};
@@ -95,6 +96,11 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	if res, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
 		t.Errorf("a call through a function pointer: %v %v", res, err)
 	}
+	// the variable may be assigned later: `f = helper;` binds it as well
+	assign := "fn fixture() {\n    let mut f = other;\n    f = helper;\n    f();\n}\n"
+	if res, err := ResolveRust([]byte(assign), nil, []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a pointer that is assigned: %v %v", res, err)
+	}
 	// but not when the variable is bound to another function: the call is implicit, and no kind claims it
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 other"}}); err == nil || !strings.Contains(err.Error(), "need exactly one") {
 		t.Errorf("a call that is not written as one: %v", err)
@@ -108,6 +114,18 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	}
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 99, Col: 1, Callee: "x"}}); err == nil {
 		t.Error("a site outside the fixture")
+	}
+}
+
+// A call through the alias of `use path::name as alias;` is written as a call of the alias: explicit; another name is not.
+func TestResolveRustUseAlias(t *testing.T) {
+	src := "use m::helper as first;\n\nfn fixture() {\n    first(1);\n    other(1);\n}\n"
+	callee := "fixture.rs:3:4 helper"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 4, Col: 5, Callee: callee}}); err != nil || res[0].Implicit {
+		t.Errorf("a call of the alias: %v %v", res, err)
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 5, Col: 5, Callee: callee}}); err == nil {
+		t.Error("a call of a name that is no alias of the callee was taken for explicit")
 	}
 }
 
@@ -179,6 +197,72 @@ func TestResolveRustTry(t *testing.T) {
 		{Line: 2, Col: 13, Callee: "fixture.rs:9:8 from"},             // no std frame: not what `?` makes
 	} {
 		if _, err := ResolveRust([]byte(rustTrySrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
+func TestResolveRustFmt(t *testing.T) {
+	const src = "fn f() {\n    println!(\"{}\", x);\n    let a = std::format!(\"{:?}\", x);\n    let b = vec![x; 2];\n}\n"
+	kinds := []string{"fmt"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:9:8 fmt", Via: "std"}, {Line: 3, Col: 13, Callee: "fixture.rs:9:8 fmt", Via: "std"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"std::println", "std::format"} {
+		if r := res[i]; r.Kind != "fmt" || !r.Implicit || r.Stmt != i+2 || r.StmtCol != r.Col || r.ViaEntry != want || r.ViaSyntax != "" {
+			t.Errorf("%+v", r)
+		}
+	}
+	for _, e := range []Edge{
+		{Line: 4, Col: 13, Callee: "fixture.rs:9:8 fmt", Via: "std"},  // vec! formats nothing
+		{Line: 2, Col: 5, Callee: "fixture.rs:9:8 clone", Via: "std"}, // not a fmt
+		{Line: 2, Col: 5, Callee: "fixture.rs:9:8 fmt"},               // no std frame: not what a macro makes
+	} {
+		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
+func TestResolveRustMacroCalls(t *testing.T) {
+	const src = "fn f() {\n    let b = vec![x; 2];\n    assert_eq!(a, b);\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"clone", "macro-eq"}, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 clone", Via: "std"}, {Line: 3, Col: 5, Callee: "fixture.rs:12:8 eq"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "clone" || r.ViaEntry != "std::vec" || r.Stmt != 2 || r.StmtCol != 13 {
+		t.Errorf("%+v", r)
+	}
+	if r := res[1]; r.Kind != "macro-eq" || r.Via != "" || r.ViaEntry != "" || r.Stmt != 3 || r.StmtCol != 5 {
+		t.Errorf("%+v", r)
+	}
+	// vec![x; n] is the one macro that clones; assert_eq! with a std frame between is not the expansion's own call
+	for _, e := range []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:8 clone", Via: "std"}, {Line: 3, Col: 5, Callee: "fixture.rs:12:8 eq", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), []string{"clone", "macro-eq"}, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
+func TestResolveRustThreads(t *testing.T) {
+	const src = "fn f() {\n    let h = spawn(child);\n    let g = s.spawn(child);\n    scope(|s| {\n    });\n}\n"
+	kinds := []string{"thread-spawn", "thread-scope"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child", Via: "std"}, {Line: 3, Col: 15, Callee: "fixture.rs:9:4 child", Via: "std"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range [][2]string{{"thread-spawn", "std::thread::spawn"}, {"thread-scope", "std::thread::scope"}} {
+		if r := res[i]; r.Kind != want[0] || r.ViaEntry != want[1] || r.Stmt != i+2 || r.StmtCol != r.Col {
+			t.Errorf("%+v", r)
+		}
+	}
+	if res, err := ResolveRust([]byte(src), []string{"thread-scope"}, []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:4:11 closure", Via: "std"}}); err != nil || res[0].ViaEntry != "std::thread::scope" {
+		t.Errorf("scope closure: %v %+v", err, res)
+	}
+	// a child called with no std frame, or a call that is not a spawn, is claimed by no thread kind
+	for _, e := range []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child"}, {Line: 2, Col: 17, Callee: "fixture.rs:9:4 child", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
 			t.Errorf("claimed %+v", e)
 		}
 	}
@@ -594,5 +678,35 @@ func TestRustMetaOverflowChecksOff(t *testing.T) {
 	t.Setenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS", "false")
 	if _, err := rustMeta(filepath.Join("..", "..")); err == nil || !strings.Contains(err.Error(), "overflow") {
 		t.Fatalf("want an overflow_checks error, got %v", err)
+	}
+}
+
+// TestRustThreadFlagsAreRead: the take reads `nondeterministic` and `via_entry` of the Rust run and checks them against the
+// row's state and the source (§2.7), instead of ignoring them.
+func TestRustThreadFlagsAreRead(t *testing.T) {
+	two := [][]rt.Run{{{Nondeterministic: true}}}
+	one := [][]rt.Run{{{}}}
+	if err := checkThreads(RustLang, "x", table.Row{State: "template"}, two); err == nil || !strings.Contains(err.Error(), "not nondeterministic") {
+		t.Errorf("a flagged run of a template row: %v", err)
+	}
+	if err := checkThreads(RustLang, "x", table.Row{State: "nondeterministic"}, one); err == nil || !strings.Contains(err.Error(), "no run had two") {
+		t.Errorf("a nondeterministic row with no flagged run: %v", err)
+	}
+	if err := checkThreads(RustLang, "x", table.Row{State: "nondeterministic"}, two); err != nil {
+		t.Error(err)
+	}
+	if err := checkThreads(GoLang, "x", table.Row{State: "nondeterministic"}, one); err != nil {
+		t.Errorf("Go rows are not flagged by the runtime: %v", err)
+	}
+	edge := []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child"}}
+	runs := func(entry string) [][]rt.Run {
+		return [][]rt.Run{{{Calls: []rt.Call{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child", ViaEntry: entry}}}}}
+	}
+	res := []Resolved{{ViaEntry: "std::thread::spawn"}}
+	if err := checkViaEntry("x", edge, res, runs("std::thread::spawn")); err != nil {
+		t.Error(err)
+	}
+	if err := checkViaEntry("x", edge, res, runs("std::thread::scope")); err == nil || !strings.Contains(err.Error(), "via_entry") {
+		t.Errorf("a differing via_entry: %v", err)
 	}
 }

@@ -22,8 +22,8 @@ go test ./harness/rt/rust
 
 # The Rust parts of the harness tests (resolver, projections, take, wrap, the trap rows' fixtures). They use the pinned toolchain here
 # (RUSTUP_TOOLCHAIN from rust-toolchain.toml; without it they use `stable`, see needCargo). TestTakeRustMatchesCommitted is skipped: it only repeats
-# "Check the Rust truth" below. The trap check has no Rust trap rows yet (they come with stage 7); it runs so that it starts to
-# count when they are added.
+# "Check the Rust truth" below. The trap check covers the Rust trap rows (std macros, threads) as it does Go's and Dart's: the
+# calls of a row's implicit_calls kinds are in the committed truth.
 group "Test the Rust parts of the harness"
 # The variable is set for these three commands only; the other parts get the pin from rust-toolchain.toml, as cargo runs in the repository.
 toolchain=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)

@@ -1,0 +1,4 @@
+{"fixture":"items-type-aliases-typealias--basic","func":"fixture.rs:26:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,12,9,11]},{"d":[[false]],"end":"return","marks":[1,2,9,11]}],"scope":"run"}
+{"fixture":"items-type-aliases-typealias--basic","func":"fixture.rs:20:4 make","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"items-type-aliases-typealias--basic","func":"fixture.rs:26:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,3,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"items-type-aliases-typealias--basic","func":"fixture.rs:9:8 drop","runs":[{"d":[[false],[true]],"end":"return","marks":[11]},{"d":[[true]],"end":"return","marks":[12]}],"scope":"func"}
