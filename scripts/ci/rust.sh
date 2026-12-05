@@ -43,9 +43,10 @@ git diff --exit-code fixtures/rust
 
 # The truth is committed from macOS and checked here on linux/amd64. Two takes (-twice) compared with each other and with the files.
 group "Check the Rust truth"
+# The truth of a row with `arch` (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac
+# leaves those files as committed, so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 go run ./harness/cmd/harness take-truth -lang rust -twice
-git add -N truth/rust
-git diff --exit-code truth/rust
+check_clean truth/rust
 
 # COVERAGE.md is not committed; here it only has to render, with the Rust section.
 group "Check that the coverage renders with the Rust section"

@@ -121,8 +121,12 @@ func Section(root, lang, title string) (string, error) {
 	cats := map[string]*Counts{}
 	sources := map[string]int{}
 	var body strings.Builder
+	archRows := 0
 	for _, r := range rows {
 		sources[r.Source]++
+		if r.Arch != "" {
+			archRows++
+		}
 		cat := "-"
 		if r.Source == "grammar" {
 			states[r.State]++
@@ -145,6 +149,9 @@ func Section(root, lang, title string) (string, error) {
 			if r.Structural {
 				state = "n/a: structural: " + r.Reason
 			}
+		}
+		if r.Arch != "" {
+			state += " (" + r.Arch + " only)"
 		}
 		if r.Pointer() {
 			// a trap shown by the fixtures of other rows: no D()/T counts of its own
@@ -204,7 +211,12 @@ func Section(root, lang, title string) (string, error) {
 	fmt.Fprintf(&b, "Grammar rows: %d (%d template, %d nondeterministic, %d todo, %d n/a: judged by a person%s). Trap rows: %d.\n\n",
 		sources["grammar"], states["template"], states["nondeterministic"], states["todo"], states["n/a"], lex, sources["trap"])
 	b.WriteString(flow.line())
-	b.WriteString("| category | template | nondeterministic | todo | n/a: judged |" + lexHead + "\n|---|---|---|---|---|" + lexSep + "\n")
+	archHead, archSep := "", ""
+	if archRows > 0 {
+		archHead, archSep = " x86_64 only |", "---|"
+		fmt.Fprintf(&b, "%d of the template rows are for x86_64 only (the `arch` field): their truth is taken in CI, not on every machine.\n\n", archRows)
+	}
+	b.WriteString("| category | template | nondeterministic | todo | n/a: judged |" + lexHead + archHead + "\n|---|---|---|---|---|" + lexSep + archSep + "\n")
 	for _, id := range categoryOrder[lang] {
 		if c := cats[id]; c != nil {
 			fmt.Fprintf(&b, "| %s | %d | %d | %d | %d |", id, c.Template, c.Nondeterministic, c.Todo, c.NA)
@@ -212,6 +224,9 @@ func Section(root, lang, title string) (string, error) {
 				fmt.Fprintf(&b, " %d |", c.Lexical)
 			}
 			fmt.Fprintf(&b, " %d |", c.Structural)
+			if archRows > 0 {
+				fmt.Fprintf(&b, " %d |", c.Arch)
+			}
 			b.WriteString("\n")
 		}
 	}
@@ -250,7 +265,9 @@ type Counts struct {
 	// Structural rows are n/a parts of other productions and alternations of them (a fixed-form
 	// reason, DESIGN.md §1.3), counted apart from NA.
 	Structural int `json:"structural"`
-	Total      int `json:"total"`
+	// Arch is the rows of the other counts that are for one machine only (the `arch` field, DESIGN.md §1); they are in Template too.
+	Arch  int `json:"arch,omitempty"`
+	Total int `json:"total"`
 }
 
 // countable is the rows the badges count: all but the n/a ones of every kind.
@@ -296,6 +313,9 @@ func isLexical(lang string, r table.Row) bool {
 // addRow counts a grammar row; a lexical or structural row is counted in its own field, not in NA.
 func (c *Counts) addRow(lang string, r table.Row) {
 	c.add(r.State)
+	if r.Arch != "" {
+		c.Arch++
+	}
 	switch {
 	case isLexical(lang, r):
 		c.NA--

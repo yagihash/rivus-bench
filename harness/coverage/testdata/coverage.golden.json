@@ -120,13 +120,14 @@
       "id": "rust",
       "title": "Rust",
       "grammar": {
-        "template": 0,
+        "template": 1,
         "nondeterministic": 0,
         "todo": 4,
         "n/a": 0,
         "lexical": 1,
         "structural": 0,
-        "total": 5
+        "arch": 1,
+        "total": 6
       },
       "trap": {
         "template": 0,
@@ -138,10 +139,10 @@
       },
       "flow": {
         "with": 0,
-        "without": 5,
+        "without": 6,
         "reasons": {
           "n/a": 1,
-          "todo": 4
+          "todo": 5
         }
       },
       "groups": [
@@ -164,6 +165,18 @@
             "todo": 1,
             "n/a": 0,
             "structural": 0,
+            "total": 1
+          }
+        },
+        {
+          "id": "macros",
+          "counts": {
+            "template": 1,
+            "nondeterministic": 0,
+            "todo": 0,
+            "n/a": 0,
+            "structural": 0,
+            "arch": 1,
             "total": 1
           }
         },
@@ -219,6 +232,18 @@
           "state": "todo",
           "flow": "todo",
           "id": "rust-patterns-tuplepattern"
+        },
+        {
+          "kind": "inline-assembly.RegOperand",
+          "variant": "-",
+          "category": "macros",
+          "source": "grammar",
+          "state": "template",
+          "arch": "x86_64",
+          "reason": "an operand in a register",
+          "fixture": "inline-assembly-regoperand",
+          "flow": "todo",
+          "id": "rust-inline-assembly-regoperand"
         },
         {
           "kind": "tokens.INTEGER_LITERAL",

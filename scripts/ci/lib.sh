@@ -13,3 +13,20 @@ _close() {
   _open=0
 }
 trap _close EXIT
+
+# `check_clean <path>`: fails when the files under <path> differ from the commit (after `git add -N`, so new files count), and then
+# prints the change as a patch in a block that can be applied: the truth of the rows that are for one machine only (the `arch` field,
+# docs/DESIGN.md §2.6) can be taken only here, so a developer commits it from the log:
+#   gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh
+check_clean() {
+  git add -N "$1"
+  if git diff --quiet -- "$1"; then
+    return 0
+  fi
+  git diff --stat -- "$1" | tail -n 40
+  echo "::error::$1 differs from the commit. The patch that makes it match is below (gzip, base64); apply it with scripts/ci/apply-patch-from-log.sh"
+  echo "-----BEGIN PATCH-----"
+  git diff --binary -- "$1" | gzip -9n | base64 | tr -d '\r'
+  echo "-----END PATCH-----"
+  return 1
+}
