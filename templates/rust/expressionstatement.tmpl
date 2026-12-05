@@ -1,0 +1,60 @@
+use crate::rt::{d, p, t};
+{{if eq .Variant "drop-value"}}
+// A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
+struct D {
+    id: i32,
+}
+
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.id);
+    }
+}
+
+fn make(id: i32) -> D {
+    {{probe "make"}}
+    D { id }
+}
+{{end}}
+{{if eq .Variant "with-block"}}pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    // An expression with a block is a statement without `;` (its value is `()`).
+    if d() {
+        t(2);
+    }
+    match d() {
+        true => t(3),
+        false => t(4),
+    }
+    t(9);
+}
+{{- else if eq .Variant "drop-value" -}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    // With `;` the value of the expression is dropped at the end of the statement.
+    make(11);
+    t(2);
+    if d() {
+        make(12);
+        t(3);
+    }
+    t(9);
+}
+{{- else if eq .Variant "item" -}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    if d() {
+        // An item declared in a block is a statement of it; it is visible in the whole block.
+        fn inner(v: i32) -> i32 {
+            {{probe "inner"}}
+            v + 1
+        }
+        t(inner(1));
+    }
+    t(9);
+}
+{{- end}}
