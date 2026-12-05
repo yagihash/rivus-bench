@@ -228,6 +228,7 @@ The set of mark sequences over all explored decision sequences, for the whole ru
   | `for-into-iter`, `for-next` | `IntoIterator::into_iter`, `Iterator::next` of a fixture type, called by the desugared loop | the iterable of the loop | its `for` keyword | none |
   | `for-iter-callback` | a fixture function called by a std iterator adapter from the loop's `next` | the iterable | its `for` keyword | `std` / `for-iteration` / none |
   | `try-from` | `From::from` that `?` on a `Result` calls | start of the operand | the `?` | `std` / `try-operator` / none |
+  | `std-callback` | a fixture function (a closure, or a function item) that std runs: `Iterator::fold`/`for_each` and the consumers that drive a lazy `map`/`filter` (`count`, `sum`, `collect`), `slice::sort_by`, `Option::map`, `Option::unwrap_or_else` | the call that runs it (the name the backtrace gives as the column: `count`, not the `map` that built the adapter) | none | `std` / none / the std function as the source writes it (`Iterator::count`) |
   | `op-binary`, `op-compound`, `op-unary`, `op-deref`, `op-comparison` | the `std::ops` / `std::cmp` impl of a fixture type | start of the expression (left operand) | the operator | none, or `std` (`!=`, `<`, ...); `via_syntax` (written with `via` only) is the operator's syntax |
   | `op-index` | `Index::index` / `IndexMut::index_mut` of a fixture type, for `b[i]` | the `[` | the `[` | none |
   | `auto-deref` | `Deref::deref` / `DerefMut::deref_mut` of a fixture type, for `w.f` and `w.m()` | start of the expression (`w`) | the `.` | none |
