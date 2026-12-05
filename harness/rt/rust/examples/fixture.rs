@@ -3,7 +3,7 @@
 #[path = "../src/rt.rs"]
 #[allow(dead_code)]
 mod rt;
-use rt::{d, p, t};
+use rt::{d, p, sink, source, t};
 
 fn add(a: i32) -> i32 {
     let _a = p("fixture.rs:8:4 add").guard();
@@ -30,9 +30,15 @@ fn fixture() {
     t(4);
 }
 
+// A value-flow variant (§4): the sink sees the source on one decision, a constant on the other.
+fn flow_if() {
+    let x = if rt::d() { source() & 20 } else { 10 };
+    sink(x);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    match rt::driver(&args, "fixture.rs", &fixture) {
+    match rt::driver_flows(&args, "fixture.rs", &fixture, &[("flow_if", &flow_if)]) {
         Ok(s) => println!("{s}"),
         Err(e) => {
             eprintln!("{e}");

@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -137,5 +138,18 @@ func TestSeq(t *testing.T) {
 	_, o := run(t, "--seq", "1,1")
 	if o.Mode != "seq" || len(o.Runs) != 1 || o.Runs[0].End != "panic" || !reflect.DeepEqual(o.Runs[0].Marks, []int{1, 2}) {
 		t.Fatalf("seq: %+v", o)
+	}
+}
+
+// `--flows` runs the variants once per source value and prints the sink traces, one list
+// per run (the decision sequences in order).
+func TestFlows(t *testing.T) {
+	raw, err := cargo(t, "run", "--example", "fixture", "--", "--flows", "-1,6,-37")
+	if err != nil {
+		t.Fatalf("cargo run: %v", err)
+	}
+	const want = `{"flows":{"flow_if":[[[10],[20]],[[10],[4]],[[10],[16]]]}}`
+	if got := strings.TrimSpace(raw); got != want {
+		t.Fatalf("got %s\nwant %s", got, want)
 	}
 }
