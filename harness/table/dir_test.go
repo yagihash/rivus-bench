@@ -107,6 +107,7 @@ func TestCheckFlowReasons(t *testing.T) {
 		{Kind: "C", Variant: "-", State: "template", FlowReason: "todo"},
 		{Kind: "D", Variant: "-", State: "n/a", Reason: "x"},
 		{Kind: "E", Variant: "-", State: "template"},
+		{Kind: "F", Variant: "-", State: "todo"},
 	}
 	ms := []Meaning{{Row: "B"}, {Row: "E"}, {Row: "Z"}}
 	got := strings.Join(CheckFlowReasons(rows, ms), "\n")
