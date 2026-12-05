@@ -453,7 +453,8 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 	}
 	var ids []string
 	for _, e := range ents {
-		if e.IsDir() {
+		// A dot directory is tool state (fixtures/dart/.dart_tool after dart pub get), not a fixture.
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
 			ids = append(ids, e.Name())
 		}
 	}

@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A new object runs its constructor in this order: the field initializers of the class body,
 // the initializer list as written, the super constructor, then the body. Each step is a call
