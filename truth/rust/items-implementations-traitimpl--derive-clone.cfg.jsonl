@@ -1,0 +1,3 @@
+{"fixture":"items-implementations-traitimpl--derive-clone","func":"fixture.rs:20:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,101,9]}],"scope":"run"}
+{"fixture":"items-implementations-traitimpl--derive-clone","func":"fixture.rs:20:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}
+{"fixture":"items-implementations-traitimpl--derive-clone","func":"fixture.rs:7:8 clone","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

@@ -1,3 +1,3 @@
 [
-  {"kind": "paths.TypePath", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "paths.TypePath", "variant": "module-path", "split": "hand", "source": "grammar", "state": "template", "reason": "a type written as a path through a module, `self::shapes::Dog`, and a method call on its value", "template": "typepaths.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
