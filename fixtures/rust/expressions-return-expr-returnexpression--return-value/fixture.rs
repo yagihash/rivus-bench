@@ -35,3 +35,75 @@ pub fn fixture() {
     check(v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_return_a() {
+    let _a = p("fixture.rs:43:8 flow_return_a");
+    fn run() -> i64 {
+        let _a = p("fixture.rs:45:8 run");
+        if d() {
+            return source();
+        }
+        if 30 < 0 {
+            return 0;
+        }
+        20
+    }
+    let _u: i64 = 40;
+    let r = run();
+    sink(r);
+}
+
+pub fn flow_return_tail() {
+    let _a = p("fixture.rs:60:8 flow_return_tail");
+    fn run() -> i64 {
+        let _a = p("fixture.rs:62:8 run");
+        if d() {
+            return 10;
+        }
+        if 30 < 0 {
+            return 0;
+        }
+        source()
+    }
+    let _u: i64 = 40;
+    let r = run();
+    sink(r);
+}
+
+pub fn flow_return_cond() {
+    let _a = p("fixture.rs:77:8 flow_return_cond");
+    fn run() -> i64 {
+        let _a = p("fixture.rs:79:8 run");
+        if d() {
+            return 10;
+        }
+        if source() < 0 {
+            return 0;
+        }
+        20
+    }
+    let _u: i64 = 40;
+    let r = run();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:94:8 ctrl_1");
+    fn run() -> i64 {
+        let _a = p("fixture.rs:96:8 run");
+        if d() {
+            return 10;
+        }
+        if 30 < 0 {
+            return 0;
+        }
+        20
+    }
+    let _u: i64 = source();
+    let r = run();
+    sink(r);
+}

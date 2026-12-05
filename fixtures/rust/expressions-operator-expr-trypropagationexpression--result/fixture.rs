@@ -43,3 +43,99 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_try_ok() {
+    let _a = p("fixture.rs:51:8 flow_try_ok");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
+        let _a = p("fixture.rs:53:8 conv");
+        let v = r?;
+        *w = 5;
+        Ok(v)
+    }
+    let r: Result<i64, i64> = if d() || 30 < 0 {
+        Err(20)
+    } else {
+        Ok(source())
+    };
+    let mut w: i64 = 0;
+    let _u: i64 = 40;
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => v + w,
+        Err(e) => e,
+    };
+    sink(out);
+}
+
+pub fn flow_try_err() {
+    let _a = p("fixture.rs:74:8 flow_try_err");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
+        let _a = p("fixture.rs:76:8 conv");
+        let v = r?;
+        *w = 5;
+        Ok(v)
+    }
+    let r: Result<i64, i64> = if d() || 30 < 0 {
+        Err(source())
+    } else {
+        Ok(10)
+    };
+    let mut w: i64 = 0;
+    let _u: i64 = 40;
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => v + w,
+        Err(e) => e,
+    };
+    sink(out);
+}
+
+pub fn flow_try_early_return() {
+    let _a = p("fixture.rs:97:8 flow_try_early_return");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
+        let _a = p("fixture.rs:99:8 conv");
+        let v = r?;
+        *w = 5;
+        Ok(v)
+    }
+    let r: Result<i64, i64> = if d() || source() < 0 {
+        Err(20)
+    } else {
+        Ok(10)
+    };
+    let mut w: i64 = 0;
+    let _u: i64 = 40;
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => v + w,
+        Err(e) => e,
+    };
+    sink(out);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:120:8 ctrl_1");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
+        let _a = p("fixture.rs:122:8 conv");
+        let v = r?;
+        *w = 5;
+        Ok(v)
+    }
+    let r: Result<i64, i64> = if d() || 30 < 0 {
+        Err(20)
+    } else {
+        Ok(10)
+    };
+    let mut w: i64 = 0;
+    let _u: i64 = source();
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => v + w,
+        Err(e) => e,
+    };
+    sink(out);
+}
