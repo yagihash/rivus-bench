@@ -51,6 +51,45 @@ func TestResolveRustParamCall(t *testing.T) {
 	}
 }
 
+// A multi-line signature is read to its `{`, and the call of a parameter in it is explicit.
+func TestResolveRustParamCallMultiLine(t *testing.T) {
+	src := "fn apply<F>(\n    n: i32,\n    f: F,\n) -> i32\nwhere\n    F: Fn(i32) -> i32,\n{\n    f(n)\n}\n"
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 8, Col: 5, Callee: "fixture.rs:20:4 add"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a parameter of a multi-line signature: %v %v", res, err)
+	}
+}
+
+// The type of a qualified path and the arguments of a turbofish may have parentheses.
+func TestRustCallReParens(t *testing.T) {
+	for _, text := range []string{"<(A, B) as Trait>::f(x)", "f::<(A, B)>(x)", "<Vec<(A, B)> as Trait>::f::<(u8,)>(x)"} {
+		if !rustCallRe("f").MatchString(text) {
+			t.Errorf("%q is a call of f", text)
+		}
+	}
+	if rustCallRe("f").MatchString("x < (y) > f(") {
+		t.Error("a comparison was read as a qualified path")
+	}
+}
+
+// The build takes its flags from the take: CARGO_ENCODED_RUSTFLAGS, which cargo reads first, and a RUSTFLAGS of the caller are dropped.
+func TestRustBuildEnvFlags(t *testing.T) {
+	env := rustBuildEnv([]string{"A=1", "CARGO_ENCODED_RUSTFLAGS=-Coverflow-checks=off", "RUSTFLAGS=-C overflow-checks=off"}, "/t", "x")
+	var flags, encoded int
+	for _, kv := range env {
+		if strings.HasPrefix(kv, "CARGO_ENCODED_RUSTFLAGS=") {
+			encoded++
+		}
+		if kv == "RUSTFLAGS="+rustFlags("x") {
+			flags++
+		} else if strings.HasPrefix(kv, "RUSTFLAGS=") {
+			t.Errorf("a foreign RUSTFLAGS is left: %q", kv)
+		}
+	}
+	if encoded != 0 || flags != 1 {
+		t.Errorf("env %v", env)
+	}
+}
+
 const rustDeriveSrc = `#[derive(Debug, Clone)]
 struct Pair {
     id: Id,
@@ -556,12 +595,25 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// only the first cell of the rows of the kinds table of §2.6: the header `| kind |` to the first line that is no table row
 	var table strings.Builder
+	in, sec := false, false
 	for _, l := range strings.Split(string(b), "\n") {
-		if strings.HasPrefix(strings.TrimSpace(l), "| `") {
-			cell, _, _ := strings.Cut(strings.TrimSpace(l)[1:], "|")
+		l = strings.TrimSpace(l)
+		switch {
+		case strings.HasPrefix(l, "### "):
+			sec, in = strings.HasPrefix(l, "### 2.6 "), false
+		case sec && strings.HasPrefix(l, "| kind |"):
+			in = true
+		case in && strings.HasPrefix(l, "|"):
+			cell, _, _ := strings.Cut(l[1:], "|")
 			table.WriteString(cell + "\n")
+		default:
+			in = false
 		}
+	}
+	if table.Len() == 0 {
+		t.Fatal("no kinds table in §2.6 of docs/DESIGN.md")
 	}
 	for k := range rustConstructs {
 		if !strings.Contains(table.String(), "`"+k+"`") {
@@ -573,12 +625,14 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 // A closure has no name to look for: its call `f(x)` is explicit when an earlier line binds the variable to a closure,
 // and a closure that std calls (or one that the variable is not bound to) is not.
 func TestResolveRustClosureCall(t *testing.T) {
-	src := "let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:15 closure\");\n};\nf(1);\ng(2);\n"
-	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:15 closure"}
+	src := "let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:18 closure\");\n};\nf(1);\ng(2);\n"
+	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:18 closure"}
 	if res, err := ResolveRust([]byte(src), nil, []Edge{e}); err != nil || res[0].Implicit {
 		t.Errorf("a call of a closure through its variable: %v %v", res, err)
 	}
-	for _, e := range []Edge{{Line: 5, Col: 1, Callee: e.Callee}, {Line: 4, Col: 1, Callee: e.Callee, Via: "std"}} {
+	// another closure than the one the variable is bound to (a shadowed or rebound variable), one that is not at a `|` of a binding
+	for _, e := range []Edge{{Line: 5, Col: 1, Callee: e.Callee}, {Line: 4, Col: 1, Callee: e.Callee, Via: "std"},
+		{Line: 4, Col: 1, Callee: "fixture.rs:1:15 closure"}, {Line: 4, Col: 1, Callee: "fixture.rs:9:1 closure"}} {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}

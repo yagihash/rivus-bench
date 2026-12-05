@@ -137,9 +137,9 @@ var (
 	constFnRe = regexp.MustCompile(`\bconst\s+(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?fn\s+\w+`)
 	// fnEndRe is the last line of a function header that spans lines: `) -> T {`.
 	fnEndRe = regexp.MustCompile(`^\)\s*(?:->[^{]*)?\{$`)
-	// closureBlockRe is a closure with a block body, `|a, b| {` or `move || {`; closureExprRe one with an expression body, which has no statement for the probe.
+	// closureBlockRe is a closure with a block body, `|a, b| {` or `move || {`; closureExprRe one with an expression body, which has no statement for the probe. A closure with a return type always has a block body, so `-> T {` is not one.
 	closureBlockRe = regexp.MustCompile(`(?:^|[(,=]\s*|\bmove\s+)\|[^|]*\|\s*(?:->\s*[^{]+)?\{$`)
-	closureExprRe  = regexp.MustCompile(`(?:[(,=]\s*|\bmove\s+)\|[^|]*\|\s*(?:->[^{]*)?[^\s{>-]`)
+	closureExprRe  = regexp.MustCompile(`(?:[(,=]\s*|\bmove\s+)\|[^|]*\|\s*[^\s{>-]`)
 	probeRustRe    = regexp.MustCompile(`^(\s*)@@PROBE ([^|]*)\|(.*)@@$`)
 	guardRe        = regexp.MustCompile(`\.guard\(\)`)
 	// patHeadRe is the pattern of an `if let` / `while let`, or of a `let` that a chain continues with (`&& let`): `Some(x)` there is no call.
