@@ -279,10 +279,57 @@ func CheckRust(src []byte) []string {
 			errs = append(errs, fmt.Sprintf("%s:%d: %d call expressions on one line (at most one besides t/d/p)", rustFile, i+1, n))
 		}
 	}
+	errs = append(errs, unusedImportsRust(src)...)
 	if d > MaxD {
 		errs = append(errs, fmt.Sprintf("%s: %d d() calls per run counting loops %d times (limit %d)", rustFile, d, K, MaxD))
 	}
 	sort.Strings(errs)
+	return errs
+}
+
+// unusedImportsRust returns an error for each name that a top-level `use` line of the fixture brings in and no other line mentions: the generated
+// main.rs allows `unused_imports` for the fixture module, so `-D warnings` cannot find it. A probe placeholder uses `p`. `use x::y as z` brings in `z`,
+// and `self`, glob imports and nested use trees are not checked. A line that ends in `// trait in scope` is not read: a trait is used by method syntax, which no word of the code shows. Only single-line `use` items at the start of a line are read (what the templates write).
+func unusedImportsRust(src []byte) []string {
+	var names []string
+	var code []string
+	for i, l := range strings.Split(string(src), "\n") {
+		c := codeRust(l)
+		if !strings.HasPrefix(c, "use ") || strings.HasSuffix(strings.TrimSpace(l), "// trait in scope") {
+			code = append(code, c)
+			if strings.Contains(l, "@@PROBE") {
+				code = append(code, "p")
+			}
+			continue
+		}
+		path := strings.TrimSuffix(strings.TrimSpace(strings.TrimPrefix(c, "use ")), ";")
+		if b := strings.Index(path, "{"); b >= 0 {
+			path = strings.TrimSuffix(path[b+1:], "}")
+		}
+		if strings.ContainsAny(path, "{}") {
+			continue // a nested use tree: not read
+		}
+		for _, item := range strings.Split(path, ",") {
+			item = strings.TrimSpace(item)
+			if k := strings.LastIndex(item, "::"); k >= 0 {
+				item = item[k+2:]
+			}
+			if k := strings.LastIndex(item, " as "); k >= 0 {
+				item = strings.TrimSpace(item[k+4:])
+			}
+			if item != "" && item != "self" && item != "*" && item != "_" {
+				names = append(names, fmt.Sprintf("%d:%s", i+1, item))
+			}
+		}
+	}
+	var errs []string
+	body := strings.Join(code, "\n")
+	for _, n := range names {
+		line, name, _ := strings.Cut(n, ":")
+		if findWord(body, name) < 0 {
+			errs = append(errs, fmt.Sprintf("%s:%s: %q is imported and not used", rustFile, line, name))
+		}
+	}
 	return errs
 }
 

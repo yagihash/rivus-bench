@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 fn len<const N: usize>(_a: [i32; N]) -> i32 {
     let _a = p("fixture.rs:3:4 len");

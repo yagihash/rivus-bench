@@ -1,6 +1,6 @@
 use crate::rt::{d, p, t};
 
-// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros here say
+// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros of the other variants say
 // `#[collapse_debuginfo(yes)]` (see `MacroRulesDefinition`), so the call that a transcriber writes is found at the invocation. A marker `t(n)` is
 // never written in a transcriber: `Location::caller()` in expanded code is the outermost invocation, so the mark would be taken for one of the caller.
 fn step(n: i32) -> i32 {

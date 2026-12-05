@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 pub fn fixture() {
     let _a = p("fixture.rs:3:8 fixture");

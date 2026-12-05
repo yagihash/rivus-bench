@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops.

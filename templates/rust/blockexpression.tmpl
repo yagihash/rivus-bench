@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{{"{"}}{{if not ((eq .Variant "drop-locals"))}}d, {{end}}p, t};
 {{if ne .Variant "value"}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops (the calls of `drop` are made by the compiler, at the end of the scope).

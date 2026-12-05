@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{{"{"}}{{if not (or (eq .Variant "for-lifetimes") (eq .Variant "lifetime") (eq .Variant "maybe-sized") (eq .Variant "multiple"))}}d, {{end}}p, t};
 {{- $named := or (eq .Variant "multiple") (eq .Variant "maybe-sized") (eq .Variant "for-lifetimes")}}
 {{if $named -}}
 trait Named {

@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 fn pick(x: &'static i32, y: &'_ i32) -> i32 {
     let _a = p("fixture.rs:3:4 pick");

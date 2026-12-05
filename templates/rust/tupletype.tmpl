@@ -15,8 +15,8 @@ impl Drop for D {
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
-    let second = D(12);
     let first = D(11);
+    let second = D(12);
     let _u: () = ();
     let _t: (D, D) = (first, second);
     t(2);

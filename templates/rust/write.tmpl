@@ -1,7 +1,7 @@
 use crate::rt::{d, p, t};
 
 use std::fmt;
-use std::fmt::Write;
+use std::fmt::Write; // trait in scope
 
 // `write!` into a String calls the `Display::fmt` / `Debug::fmt` of the fixture type.
 struct P {
