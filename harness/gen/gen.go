@@ -637,7 +637,7 @@ func Generate(root, lang string) []string {
 	}
 	if ents, err := os.ReadDir(out); err == nil {
 		for _, e := range ents {
-			if e.IsDir() && !want[e.Name()] {
+			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") {
 				if err := os.RemoveAll(filepath.Join(out, e.Name())); err != nil {
 					errs = append(errs, err.Error())
 				}

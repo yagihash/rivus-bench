@@ -5,7 +5,7 @@ int m{{.}}() {
   return {{.}};
 }
 {{- end -}}
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // super(...) is the last entry of the initializer list: the entries before it run first, then
 // its arguments, then the super constructor, then the body. super(...) calls the unnamed
