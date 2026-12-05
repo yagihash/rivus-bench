@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:20:4 base","fixture":"expressions-struct-expr-structexpression--base","implicit":false,"site":"fixture.rs:32:11"}
+{"callee":"fixture.rs:8:4 one","fixture":"expressions-struct-expr-structexpression--base","implicit":false,"site":"fixture.rs:31:12"}

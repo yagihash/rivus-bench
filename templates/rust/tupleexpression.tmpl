@@ -1,0 +1,26 @@
+use crate::rt::{p, t};
+
+fn one() -> i32 {
+    {{probe "one"}}
+    t(5);
+    1
+}
+
+fn two() -> i32 {
+    {{probe "two"}}
+    t(6);
+    2
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    // The operands are evaluated in the order they are written.
+    let tp = (
+        two(),
+        one(),
+        3,
+    );
+    t(100 + tp.0 * 100 + tp.1 * 10 + tp.2);
+    t(9);
+}

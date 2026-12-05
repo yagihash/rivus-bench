@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/field-expr.FieldExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/field-expr.FieldExpression", "variant": "field", "split": "hand", "source": "grammar", "state": "template", "reason": "e.f on a struct of the fixture: no call", "template": "fieldexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

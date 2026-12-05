@@ -1,0 +1,2 @@
+{"fixture":"expressions-tuple-expr-tupleindexingexpression","func":"fixture.rs:3:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,105,9]},{"d":[[true]],"end":"return","marks":[1,108,9]}],"scope":"run"}
+{"fixture":"expressions-tuple-expr-tupleindexingexpression","func":"fixture.rs:3:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,105,9]},{"d":[[true]],"end":"return","marks":[1,108,9]}],"scope":"func"}
