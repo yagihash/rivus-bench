@@ -145,7 +145,7 @@ Per language, a global (`var`/top-level/`static`) holds the current prefix and a
 
 - **Go**: package `rt`, `var seq []bool; var cur int`. Marks `rt.T(n)`. Panics from the fixture are recovered by the driver and recorded as the end of the run (`end: "panic"`), so a sequence that panics is still a sequence.
 - **Dart**: library `rt.dart`, top-level state. Uncaught exceptions are caught in the driver with `runZonedGuarded` and recorded as `end: "throw"`. `async` fixtures: the driver `await`s the fixture's returned `Future`.
-- **Rust**: `rt.rs` with `thread_local!` state (`Cell`/`RefCell`); the driver wraps each run in `std::panic::catch_unwind` (panic hook silenced, and the hook installed *by the driver*, not by fixtures). Release/debug: the fixtures are compiled in **debug** (`panic = "unwind"`, no inlining, debug info on) so that the probes see real frames.
+- **Rust**: `rt.rs` with `thread_local!` state (`Cell`/`RefCell`); a second thread is §2.7; the driver wraps each run in `std::panic::catch_unwind` (panic hook silenced, and the hook installed *by the driver*, not by fixtures). Release/debug: the fixtures are compiled in **debug** (`panic = "unwind"`, no inlining, debug info on) so that the probes see real frames.
 
 ### 2.3 Observing calls, implicit ones included
 
@@ -237,6 +237,28 @@ The set of mark sequences over all explored decision sequences, for the whole ru
 
 - **`_meta.json`** has `"lang":"rust"`, `"lang_version":"2024"` and `"edition":"2024"` (the same value: the edition is the language version, §0.1), `"toolchain"` as `rustc --version` gives it without the `rustc` word (`1.100.0 (0ef1bc386 2026-11-09)`), and no `flow_sources` (the Rust value flow is a later stage).
 - **Environment.** The sandbox cannot run `xcode-select`: on macOS the linker needs `DEVELOPER_DIR` and `SDKROOT` set by hand there. CI (linux) needs nothing. `CARGO_HOME` is the caller's (a directory under `$TMPDIR` in the sandbox).
+
+### 2.7 Rust: threads
+
+`rt.rs` keeps its state per thread (`thread_local!`: the mark log, the activations, the open-call map, the decision sequence, the panic message). Decided by the user (2026-12-05); the wrapper and the rows are later tasks, this section is the design they follow.
+
+**What happens on another thread today.** `t()`, `d()` and `p()` go through `with_state`, which panics with "called outside a run" on a thread where the driver did not start a run, so nothing is recorded quietly; the panic ends the child, and `join` returns `Err` (or the fixture unwraps it and the run ends as a fixture panic). Even with the state handed over, a child's backtrace starts at std's thread entry and has no fixture frame above the closure, so its first call would look as if the driver called it (empty `file`, line 0), with no edge from the spawn site.
+
+**Rows that need a second thread.** No grammar row does (`items`, `types`, `expressions`, `attributes`, `macros`). `AsyncBlockExpression`, `AwaitExpression` and `async fn` need an executor, not a thread (§8: a hand-written `block_on` that polls on the current thread). Closures (also `move`), `StaticItem`, `ItemSafety` (`unsafe impl Send`/`Sync`), traits with `Send`/`Sync` bounds, `thread_local!`, `Mutex`, `Arc` and a channel with both ends on one thread only use or declare thread-related things. Only some std traps (`source: trap`; there are none yet) need one:
+
+| trap | forced order | state |
+|---|---|---|
+| `thread::spawn` + `JoinHandle::join` (also a child that panics: `join` gives `Err`) | spawn, then join at once | `template` (hand-over) |
+| `thread::scope` | the end of the scope joins | `template` (hand-over) |
+| two producers on one `mpsc` channel, a `Mutex`/`Condvar`/`Barrier` between two live threads, `thread::Builder` with live threads | none | `nondeterministic` |
+
+**Rule.**
+
+1. **Same thread (the default).** Every grammar row, and every trap that needs no second thread, runs on one thread: a `move` closure is called directly, `async` uses `block_on`. No `rt.rs` change.
+2. **Hand-over, for spawn then join in order.** The harness provides a `spawn` and a `scope` wrapper (in `rt.rs`); the fixture calls the wrapper, not `std::thread::spawn`. The wrapper gives the child a copy of the log, and `join` (or the end of `scope`) appends the child's marks, calls and activations to the parent's, in order. The truth then has the full `scope: run` order. The child's first call has the spawn site as its `site` (the wrapper records it, since the backtrace cannot), and the std entry the fixture would call is written as `via_entry` (`std::thread::spawn`, `std::thread::scope`), as for every std call (§2.3). **Determinism:** `join` fixes the order only between the joiner and the child (all the child's marks come after the spawn and before `join` returns), so the template spawns and joins before it goes on and has one live thread at a time; the order between two live threads is the scheduler's and is not used here. `d()` is called in the spawner only (a child's call is an error), because a shared decision cursor would depend on the interleaving.
+3. **`nondeterministic`, for two live threads.** The row has a fixture and the deterministic truth, as Go's `go` statement (§2.1): the `scope: func` sequences of each function and the calls; the run line is `{"scope":"run","omitted":"nondeterministic",...}`. Each function stays on one thread, `d()` is called in the spawner only, and the spawner waits until a child has started before the next spawn. Each child keeps a log of its own, as in 2, appended at `join` in the order of the joins, which is the order of the code and not of the run; the function lines and the calls do not depend on it, and the repeat runs of §2.1 (`rt.Repeats`) compare the runs without the order.
+
+Not decided here: the wrapper's API, the thread tag in the log (the truth does not need one if the child's log is appended whole), and the rows' templates.
 
 ## 3. The truth format
 
