@@ -34,3 +34,87 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_chain_first() {
+    let _a = p("fixture.rs:42:8 flow_chain_first");
+    let o1: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let o2: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let mut x: i64 = 30;
+    let _u: i64 = 40;
+    if let Some(a) = o1 && let Some(b) = o2 {
+        x = a + b;
+    }
+    sink(x);
+}
+
+pub fn flow_chain_second() {
+    let _a = p("fixture.rs:62:8 flow_chain_second");
+    let o1: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let o2: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let mut x: i64 = 30;
+    let _u: i64 = 40;
+    if let Some(a) = o1 && let Some(b) = o2 {
+        x = a + b;
+    }
+    sink(x);
+}
+
+pub fn flow_chain_kept() {
+    let _a = p("fixture.rs:82:8 flow_chain_kept");
+    let o1: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let o2: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let mut x: i64 = source();
+    let _u: i64 = 40;
+    if let Some(a) = o1 && let Some(b) = o2 {
+        x = a + b;
+    }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:102:8 ctrl_1");
+    let o1: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let o2: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let mut x: i64 = 30;
+    let _u: i64 = source();
+    if let Some(a) = o1 && let Some(b) = o2 {
+        x = a + b;
+    }
+    sink(x);
+}

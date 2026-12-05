@@ -38,3 +38,91 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_guard_first() {
+    let _a = p("fixture.rs:46:8 flow_guard_first");
+    let o: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let g: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) if let Some(w) = g => v + w,
+        Some(v) => v,
+        None => 30,
+    };
+    let _u: i64 = 40;
+    sink(x);
+}
+
+pub fn flow_guard_second() {
+    let _a = p("fixture.rs:67:8 flow_guard_second");
+    let o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let g: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) if let Some(w) = g => v + w,
+        Some(v) => v,
+        None => 30,
+    };
+    let _u: i64 = 40;
+    sink(x);
+}
+
+pub fn flow_guard_none() {
+    let _a = p("fixture.rs:88:8 flow_guard_none");
+    let o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let g: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) if let Some(w) = g => v + w,
+        Some(v) => v,
+        None => source(),
+    };
+    let _u: i64 = 40;
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:109:8 ctrl_1");
+    let o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let g: Option<i64> = if d() {
+        Some(20)
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) if let Some(w) = g => v + w,
+        Some(v) => v,
+        None => 30,
+    };
+    let _u: i64 = source();
+    sink(x);
+}
