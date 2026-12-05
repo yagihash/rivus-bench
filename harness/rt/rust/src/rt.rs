@@ -484,6 +484,12 @@ fn is_glue(sym: &str) -> bool {
     matches!(sym.rsplit("::").next(), Some("call" | "call_mut" | "call_once"))
 }
 
+/// The functions that `#[global_allocator]` generates for the static (`__rustc::__rust_alloc`, `__rust_dealloc`, ... on the checked toolchain; the
+/// older `__rg_*` names too), with or without a `__rustc::` prefix. The compiler places them at the static, in the fixture file.
+fn is_alloc_shim(sym: &str) -> bool {
+    sym.rsplit("::").next().is_some_and(|n| matches!(n, "__rust_alloc" | "__rust_dealloc" | "__rust_realloc" | "__rust_alloc_zeroed" | "__rg_alloc" | "__rg_dealloc" | "__rg_realloc" | "__rg_alloc_zeroed"))
+}
+
 /// The site of a call, from the frames of the probe `probe` (its own symbol). Frames: the
 /// probe, the callee (must be in the fixture file with a position), then the callers. The
 /// site is the first fixture frame above the callee, with the glue skipped; any other frame
@@ -499,6 +505,11 @@ pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, cal
     }
     let mut call = Call { callee: callee.to_string(), file: String::new(), line: 0, col: 0, via_std: false, via_entry: String::new() };
     for f in &frames[at + 2..] {
+        // The shim that `#[global_allocator]` generates stands at the static, which is no call of the source: it is not the site (DESIGN.md §2.6).
+        if is_alloc_shim(&f.symbol) {
+            call.via_std = true;
+            continue;
+        }
         if f.file.rsplit('/').next() == Some(fixture) {
             if f.line == 0 {
                 return Err(format!("rt: the frame {} of {fixture} above p({callee}) has no line", f.symbol));
@@ -1034,6 +1045,15 @@ mod tests {
         assert_eq!(site("boxed-fn").map(|s| (s.0, s.2)), Ok((52, false)));
         // called by the driver: no site (the driver frame comes before any fixture frame)
         assert_eq!(site("entry"), Ok((0, 0, false)));
+    }
+
+    #[test]
+    fn skips_the_global_allocator_shim() {
+        // A fake backtrace: the callee, the gate (runtime), the shim at the static (fixture line 25), std, then the `Box::new(1)` of the fixture (line 31).
+        let text = "   0: fixture::rt::p\n             at ./rt.rs:1:1\n   1: fixture::alloc\n             at ./fixture.rs:12:15\n   2: <fixture::rt::Gate<fixture::Counting> as core::alloc::global::GlobalAlloc>::alloc\n             at ./rt.rs:9:9\n   3: __rustc::__rust_alloc\n             at ./fixture.rs:25:15\n   4: alloc::alloc::alloc\n             at /rustc/h/library/alloc/src/alloc.rs:100\n   5: fixture::fixture\n             at ./fixture.rs:31:13\n";
+        let c = attribute(&parse_backtrace(text).unwrap(), PROBE_T, DRIVER_T, "fixture.rs", "fixture.rs:12:15 alloc").unwrap();
+        assert_eq!((c.line, c.col, c.via_std), (31, 13, true));
+        assert!(is_alloc_shim("__rust_dealloc") && is_alloc_shim("__rustc::__rg_alloc") && !is_alloc_shim("fixture::__rg_alloc_not"));
     }
 
     #[test]

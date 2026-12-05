@@ -740,25 +740,6 @@ func TestResolveRustProcMacroDerive(t *testing.T) {
 	}
 }
 
-// TestResolveRustGlobalAlloc: `alloc` / `dealloc` are called at the type of the `#[global_allocator]` static; the cause is the
-// attribute on the line above, and without it the take fails.
-func TestResolveRustGlobalAlloc(t *testing.T) {
-	const src = "#[global_allocator]\nstatic ALLOC: Gate<Counting> = Gate(Counting);\n"
-	for _, k := range []string{"alloc", "dealloc"} {
-		res, err := ResolveRust([]byte(src), []string{k}, []Edge{{Line: 2, Col: 15, Callee: "fixture.rs:9:4 " + k, Via: "std"}})
-		if err != nil {
-			t.Fatal(k, err)
-		}
-		if r := res[0]; r.Kind != k || !r.Implicit || r.Stmt != 1 || r.StmtCol != 1 {
-			t.Errorf("%s: %+v", k, r)
-		}
-		const bare = "static ALLOC: Gate<Counting> = Gate(Counting);\n"
-		if _, err := ResolveRust([]byte(bare), []string{k}, []Edge{{Line: 1, Col: 15, Callee: "fixture.rs:9:4 " + k, Via: "std"}}); err == nil {
-			t.Errorf("%s: no #[global_allocator] and no error", k)
-		}
-	}
-}
-
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {
@@ -854,5 +835,32 @@ func TestRustFlowMain(t *testing.T) {
 	b, _ := os.ReadFile(path)
 	if want := `rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[("flow_a", &fixture::flow_a), ("ctrl_1", &fixture::ctrl_1)])`; !strings.Contains(string(b), want) {
 		t.Fatalf("got %s", b)
+	}
+}
+
+// The site of `alloc` / `dealloc` is the line of the fixture that allocates and frees; the static and its attribute are in neither position.
+func TestResolveRustAllocSiteIsTheCall(t *testing.T) {
+	src := "#[global_allocator]\nstatic A: G = G;\nfn f() {\n    let b = Box::new(1);\n    drop(b);\n}\n"
+	edges := []Edge{
+		{Line: 4, Col: 13, Callee: "fixture.rs:9:4 alloc", Via: "std"},
+		{Line: 5, Col: 5, Callee: "fixture.rs:12:4 dealloc", Via: "std"},
+	}
+	res, err := ResolveRust([]byte(src), []string{"alloc", "dealloc"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		kind, entry string
+		line, col   int
+	}{{"alloc", "std::boxed::Box::new", 4, 13}, {"dealloc", "std::mem::drop", 5, 5}}
+	for i, w := range want {
+		r := res[i]
+		if r.Kind != w.kind || r.ViaEntry != w.entry || r.Stmt != w.line || r.StmtCol != w.col || r.Line != w.line || r.Col != w.col {
+			t.Errorf("%s: got %+v", w.kind, r)
+		}
+	}
+	// the old site, the static's type, is no longer an `alloc` site
+	if _, err := ResolveRust([]byte(src), []string{"alloc", "dealloc"}, []Edge{{Line: 2, Col: 11, Callee: "fixture.rs:9:4 alloc", Via: "std"}}); err == nil {
+		t.Error("the static's type must not be claimed as a site")
 	}
 }
