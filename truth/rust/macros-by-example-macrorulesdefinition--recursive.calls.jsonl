@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:7:4 step","fixture":"macros-by-example-macrorulesdefinition--recursive","implicit":true,"kind":"macro-expansion","site":"fixture.rs:28:13","stmt":"fixture.rs:28:13"}
+{"callee":"fixture.rs:7:4 step","fixture":"macros-by-example-macrorulesdefinition--recursive","implicit":true,"kind":"macro-expansion","site":"fixture.rs:30:15","stmt":"fixture.rs:30:15"}

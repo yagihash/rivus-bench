@@ -135,4 +135,154 @@ pub fn fixture() {
     }
     t(9);
 }
+{{- else if eq .Variant "fragments" -}}
+// The specifier after `$name:` says what the argument is parsed as, and so what it can be pasted as. `block`, `stmt`, `path`, `ty` and `pat`
+// here; `Counter::default` is a call that the transcriber writes by way of the type (`<$t>::default()`).
+struct Counter {
+    n: i32,
+}
+
+impl Default for Counter {
+    fn default() -> Counter {
+        {{probe "default"}}
+        t(2);
+        Counter { n: 0 }
+    }
+}
+
+#[collapse_debuginfo(yes)]
+macro_rules! frag {
+    (block $b:block) => {
+        $b
+    };
+    (stmt $s:stmt) => {
+        $s
+    };
+    (path $p:path) => {
+        $p(5)
+    };
+    (ty $t:ty) => {
+        <$t>::default()
+    };
+    (pat $e:expr => $p:pat) => {
+        match $e {
+            $p => step(6),
+            _ => step(7),
+        }
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let c = frag!(ty Counter);
+    let a = frag!(block { step(3) });
+    frag!(stmt let b = step(4));
+    let p = frag!(path step);
+    let n = if d() { 3 } else { 9 };
+    let m = frag!(pat n => 1..=5);
+    t(8 + a + b + p + m + c.n);
+}
+{{- else if eq .Variant "recursive" -}}
+// A transcriber can invoke a macro, itself included, and the expansion goes on until nothing is left to expand: the three invocations of `walk!`
+// give the calls of one expression, in the order of the arguments.
+#[collapse_debuginfo(yes)]
+macro_rules! walk {
+    ($n:expr) => {
+        step($n)
+    };
+    ($n:expr, $($rest:expr),+) => {
+        step($n) + walk!($($rest),+)
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let s = walk!(2, 3, 4);
+    if d() {
+        t(s + walk!(5));
+    }
+    t(9);
+}
+{{- else if eq .Variant "shadowing" -}}
+// A `macro_rules!` name is in scope from its definition to the end of the block that holds it (textual scope), and a later definition of the same name
+// hides the earlier one from there on: the same invocation `which!()` expands to a different call each time, and to the earlier one again when the
+// block with the newer definition is over.
+#[collapse_debuginfo(yes)]
+macro_rules! which {
+    () => {
+        step(2)
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = which!();
+    #[collapse_debuginfo(yes)]
+    macro_rules! which {
+        () => {
+            step(3)
+        };
+    }
+    let b = which!();
+    {
+        #[collapse_debuginfo(yes)]
+        macro_rules! which {
+            () => {
+                step(4)
+            };
+        }
+        let c = which!();
+        t(c);
+    }
+    let e = which!();
+    if d() {
+        t(a + b + e);
+    }
+    t(9);
+}
+{{- else if eq .Variant "macro-use" -}}
+// `#[macro_use]` on a module keeps its macros in scope after the end of the module (without it they end with it, textually). The name `step` in the
+// transcriber is not looked up where the macro is defined (inside the module there is none), but at the invocation.
+#[macro_use]
+mod defs {
+    #[collapse_debuginfo(yes)]
+    macro_rules! from_module {
+        () => {
+            step(2)
+        };
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = from_module!();
+    if d() {
+        t(a + from_module!());
+    }
+    t(9);
+}
+{{- else if eq .Variant "macro-export" -}}
+// `#[macro_export]` puts the macro at the root of the crate, whatever module it is defined in, and a path can name it: `crate::exported!()` is the
+// same macro as `exported!()`.
+#[macro_export]
+#[collapse_debuginfo(yes)]
+macro_rules! exported {
+    () => {
+        step(2)
+    };
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = crate::exported!();
+    if d() {
+        t(a + exported!());
+    }
+    t(9);
+}
 {{- end}}

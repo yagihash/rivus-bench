@@ -1,0 +1,4 @@
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","func":"fixture.rs:49:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,4,5,6,26]},{"d":[[false]],"end":"return","marks":[1,2,3,4,5,7,27]}],"scope":"run"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","func":"fixture.rs:20:8 default","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","func":"fixture.rs:49:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,26]},{"d":[[false]],"end":"return","marks":[1,27]}],"scope":"func"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","func":"fixture.rs:7:4 step","runs":[{"d":[[false],[true]],"end":"return","marks":[3]},{"d":[[false],[true]],"end":"return","marks":[4]},{"d":[[false],[true]],"end":"return","marks":[5]},{"d":[[true]],"end":"return","marks":[6]},{"d":[[false]],"end":"return","marks":[7]}],"scope":"func"}
