@@ -132,6 +132,9 @@ var rustDropCallRe = regexp.MustCompile(`^(?:(?:std|core)::)?(?:mem::)?drop\s*\(
 // impl written in the fixture is a callee the probe sees: std's own conversions (the identity `From<T> for T`) are no edges.
 var rustTryRe = regexp.MustCompile(`^[^?;{}"]*\?`)
 
+// rustTryStmtRe matches the text from the site to the end of its statement (or block, or string), where a second `?` is a nested one.
+var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -197,6 +200,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, strings.LastIndex(pre[:strings.LastIndex(pre, " in ")], "for")+1
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
+				if strings.Count(rustTryStmtRe.FindString(text), "?") > 1 {
+					return nil, fmt.Errorf("%s: a nested `?` in the operand is not supported: the take would give the inner `?` as stmt", at)
+				}
 				r.Stmt, r.StmtCol = e.Line, e.Col+len(rustTryRe.FindString(text))-1
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
