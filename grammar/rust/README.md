@@ -9,6 +9,9 @@ export PATH=/opt/homebrew/opt/rustup/bin:$PATH   # if rustup is not on PATH
 go run ./grammar/rust > grammar/rust/kinds.txt
 ```
 
+`-operators` prints instead the variants of the productions split by machine (`<Kind> <lexeme>`,
+`operators.txt`, DESIGN.md §1.3), from the alternatives of their right-hand sides; `split.go` lists which productions.
+
 `-reference <dir>` reads another Reference directory. `kinds.txt` is committed;
 `go test ./grammar/rust` fails when it no longer matches the toolchain's Reference
 (and skips that check when `rust-docs` is not installed).

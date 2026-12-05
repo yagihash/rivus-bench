@@ -162,3 +162,50 @@ func TestValidateLexical(t *testing.T) {
 		}
 	}
 }
+
+func TestOperatorVariantTokenName(t *testing.T) {
+	for lexeme, want := range map[string]string{"CHAR_LITERAL": "char-literal", "RAW_C_STRING_LITERAL": "raw-c-string-literal", "true": "true", "<<=": "lt-lt-eq"} {
+		if got, err := OperatorVariant(lexeme); err != nil || got != want {
+			t.Errorf("%s: got %q, %v; want %q", lexeme, got, err, want)
+		}
+	}
+}
+
+// TestRustMachineRows runs the check on the committed Rust table: it passes, and fails when a
+// machine variant row is removed, when one is added, and when a kind gets a hand or unsplit row.
+func TestRustMachineRows(t *testing.T) {
+	rows, err := LoadDir("../../templates/rust/rows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ops, err := LoadOperators("../../grammar/rust/operators.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(rows []Row) int { return len(ValidateOperators(rows, ops)) + len(ValidateMachineKinds(rows, ops)) }
+	if n := check(rows); n != 0 {
+		t.Fatalf("committed table: %d problems: %v %v", n, ValidateOperators(rows, ops), ValidateMachineKinds(rows, ops))
+	}
+	var plus Row
+	for i, r := range rows {
+		if r.Kind == "expressions/operator-expr.ArithmeticOrLogicalExpression" && r.Variant == "plus" {
+			plus = r
+			if check(append(append([]Row{}, rows[:i]...), rows[i+1:]...)) == 0 {
+				t.Error("a removed variant row is not found")
+			}
+		}
+	}
+	if plus.Kind == "" {
+		t.Fatal("no plus row")
+	}
+	extra := plus
+	extra.Variant = "tilde"
+	if check(append(append([]Row{}, rows...), extra)) == 0 {
+		t.Error("an added variant row is not found")
+	}
+	hand := plus
+	hand.Variant, hand.Split = "-", "hand"
+	if check(append(append([]Row{}, rows...), hand)) == 0 {
+		t.Error("a hand row of a machine-split kind is not found")
+	}
+}

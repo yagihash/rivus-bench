@@ -39,7 +39,7 @@ func TestKinds(t *testing.T) {
 		t.Skip(err)
 	}
 	var buf bytes.Buffer
-	if err := write(&buf, ""); err != nil {
+	if err := write(&buf, "", false); err != nil {
 		t.Fatal(err)
 	}
 	want, err := os.ReadFile("kinds.txt")
@@ -65,5 +65,56 @@ func TestOnlyDefinitions(t *testing.T) {
 		if strings.HasSuffix(k, ".visualizations") || strings.HasSuffix(k, ".NotDefinition") || strings.HasSuffix(k, ".Other") {
 			t.Errorf("%s is not a production definition", k)
 		}
+	}
+}
+
+// TestSplitList: the variants come from the alternatives of the right-hand sides; the operand
+// `Expression` and the optional `-` of LiteralPattern are not variants, and LiteralPattern takes
+// the alternatives of LiteralExpression.
+func TestSplitList(t *testing.T) {
+	got, err := splitList("testdata/split")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const lit = "CHAR_LITERAL RAW_C_STRING_LITERAL true false"
+	var want []string
+	for _, k := range []string{"expressions/literal-expr.LiteralExpression", "patterns.LiteralPattern"} {
+		for _, l := range strings.Fields(lit) {
+			want = append(want, k+" "+l)
+		}
+	}
+	for _, l := range []string{"ArithmeticOrLogicalExpression + & <<", "ComparisonExpression != >=", "CompoundAssignmentExpression += <<="} {
+		f := strings.Fields(l)
+		for _, op := range f[1:] {
+			want = append(want, "expressions/operator-expr."+f[0]+" "+op)
+		}
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
+	}
+	if _, err := splitList("testdata/reference"); err == nil {
+		t.Error("no error for a Reference without the split productions")
+	}
+}
+
+// TestOperatorsList checks operators.txt against the toolchain's Reference (skipped without rust-docs).
+func TestOperatorsList(t *testing.T) {
+	dir, err := referenceDir()
+	if err != nil {
+		t.Skip(err)
+	}
+	if _, err := os.Stat(dir); err != nil {
+		t.Skip(err)
+	}
+	var buf bytes.Buffer
+	if err := write(&buf, "", true); err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile("operators.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(want) != buf.String() {
+		t.Error("operators.txt differs from the lister output; regenerate: go run ./grammar/rust -operators > grammar/rust/operators.txt")
 	}
 }

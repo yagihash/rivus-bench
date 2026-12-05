@@ -132,6 +132,13 @@ func run(args []string, stdout, stderr *os.File) int {
 	errs := table.Validate(rows, kinds)
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
+		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", "rust", "operators.txt"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		errs = append(errs, table.ValidateOperators(rows, ops)...)
+		errs = append(errs, table.ValidateMachineKinds(rows, ops)...)
 	}
 	if *lang == "dart" || *lang == "go" {
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", *lang, "operators.txt"))

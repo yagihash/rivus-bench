@@ -1,3 +1,14 @@
 [
-  {"kind": "patterns.LiteralPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "patterns.LiteralPattern", "variant": "byte-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "byte-string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "c-string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "char-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "false", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "float-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "integer-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "raw-byte-string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "raw-c-string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "raw-string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "string-literal", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false},
+  {"kind": "patterns.LiteralPattern", "variant": "true", "split": "machine", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
