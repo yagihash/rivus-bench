@@ -115,7 +115,7 @@ var (
 	dRustRe         = regexp.MustCompile(`\bd\(\)`)
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
-	notACallRust    = map[string]bool{"if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true}
+	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true}
 	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
 	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
 	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
@@ -202,7 +202,7 @@ func FillProbesRust(src []byte) ([]byte, []string) {
 // CheckRust returns the textual problems of a rendered Rust template: more than MaxD d()
 // sites per run (each counted K times for every loop around it; loop nesting is tracked
 // by braces, so a loop body must be a block), more than one call-looking token on a line
-// besides t/d/p and the keywords, and what codeRust cannot read.
+// besides t/d/p and the keywords (an attribute line has none, and `all`, `any`, `not` are cfg combinators), and what codeRust cannot read.
 func CheckRust(src []byte) []string {
 	var errs []string
 	d := 0
@@ -254,7 +254,8 @@ func CheckRust(src []byte) []string {
 		}
 		n := 0
 		for _, m := range callRustRe.FindAllStringSubmatch(patHeadRe.ReplaceAllString(l, "$1 let _ = "), -1) {
-			if !notACallRust[m[1]] {
+			// an attribute line has no call (`#[cfg(all(a, not(b)))]`), and `all`, `any` and `not` are the combinators of a cfg predicate
+			if !notACallRust[m[1]] && !strings.HasPrefix(rest, "#[") && !strings.HasPrefix(rest, "#![") {
 				n++
 			}
 		}

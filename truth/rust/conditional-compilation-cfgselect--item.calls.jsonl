@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:20:12 pick","fixture":"conditional-compilation-cfgselect--item","implicit":false,"site":"fixture.rs:38:13"}
+{"callee":"fixture.rs:5:4 step","fixture":"conditional-compilation-cfgselect--item","implicit":false,"site":"fixture.rs:40:9"}

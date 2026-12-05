@@ -1,0 +1,80 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "derive" -}}
+// `cfg_attr(predicate, attr)` is `attr` when the predicate is true and nothing when it is false, decided before the attribute is read: here it is
+// a derive, so the impl exists only when the predicate holds, and a derive in a false `cfg_attr` generates nothing.
+struct Part {
+    v: i32,
+}
+
+impl Clone for Part {
+    fn clone(&self) -> Part {
+        {{probe "clone"}}
+        t(2);
+        Part { v: self.v }
+    }
+}
+
+impl Default for Part {
+    fn default() -> Part {
+        {{probe "default"}}
+        t(3);
+        Part { v: 0 }
+    }
+}
+
+#[cfg_attr(debug_assertions, derive(Clone))]
+#[cfg_attr(not(debug_assertions), derive(Default))]
+struct On {
+    a: Part,
+}
+
+#[cfg_attr(not(debug_assertions), derive(Clone))]
+#[cfg_attr(debug_assertions, derive(Default))]
+struct Off {
+    a: Part,
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let o = On { a: Part { v: 7 } };
+    let c = o.clone();
+    let f = Off::default();
+    if d() {
+        t(c.a.v + f.a.v);
+    }
+    t(9);
+}
+{{- else -}}
+// `cfg_attr` can carry a `cfg`: `cfg_attr(true, cfg(false))` removes the item, as `cfg(false)` does, and `cfg_attr(false, cfg(false))` keeps it.
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+#[cfg_attr(debug_assertions, cfg(any()))]
+fn pick() -> i32 {
+    {{probe "pick"}}
+    t(2);
+    0
+}
+
+#[cfg_attr(not(debug_assertions), cfg(any()))]
+fn pick() -> i32 {
+    {{probe "pick"}}
+    t(3);
+    1
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let n = pick();
+    if d() {
+        step(4 + n);
+    }
+    t(9);
+}
+{{- end}}

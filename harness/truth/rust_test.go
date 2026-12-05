@@ -621,6 +621,18 @@ func TestResolveRustAsync(t *testing.T) {
 	}
 }
 
+// The derive that a `cfg_attr` carries is read like a plain one: the cause is the trait's name in its `derive(...)`.
+func TestResolveRustDeriveCfgAttr(t *testing.T) {
+	const src = "struct Part;\n\n#[cfg_attr(not(debug_assertions), derive(Default))]\n#[cfg_attr(debug_assertions, derive(Clone))]\nstruct W {\n    a: Part,\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"derive"}, []Edge{{Line: 6, Col: 5, Callee: "fixture.rs:1:8 clone"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "derive" || r.Stmt != 4 || r.StmtCol != 37 {
+		t.Errorf("%+v", r)
+	}
+}
+
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {

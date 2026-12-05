@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:18:4 pick","fixture":"conditional-compilation-cfgattrattribute--cfg","implicit":false,"site":"fixture.rs:27:13"}
+{"callee":"fixture.rs:4:4 step","fixture":"conditional-compilation-cfgattrattribute--cfg","implicit":false,"site":"fixture.rs:29:9"}

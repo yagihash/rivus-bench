@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 clone","fixture":"conditional-compilation-cfgattrattribute--derive","implicit":true,"kind":"derive","site":"fixture.rs:28:5","stmt":"fixture.rs:25:37"}
+{"callee":"fixture.rs:18:8 default","fixture":"conditional-compilation-cfgattrattribute--derive","implicit":true,"kind":"derive","site":"fixture.rs:34:5","stmt":"fixture.rs:32:37"}

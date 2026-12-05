@@ -1,0 +1,4 @@
+{"fixture":"conditional-compilation-cfgattrattribute--derive","func":"fixture.rs:37:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,7,9]},{"d":[[false]],"end":"return","marks":[1,2,3,9]}],"scope":"run"}
+{"fixture":"conditional-compilation-cfgattrattribute--derive","func":"fixture.rs:10:8 clone","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}
+{"fixture":"conditional-compilation-cfgattrattribute--derive","func":"fixture.rs:18:8 default","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"conditional-compilation-cfgattrattribute--derive","func":"fixture.rs:37:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,7,9]},{"d":[[false]],"end":"return","marks":[1,9]}],"scope":"func"}

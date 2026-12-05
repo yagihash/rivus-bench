@@ -1,0 +1,47 @@
+use crate::rt::{d, p, t};
+
+// `cfg_attr(predicate, attr)` is `attr` when the predicate is true and nothing when it is false, decided before the attribute is read: here it is
+// a derive, so the impl exists only when the predicate holds, and a derive in a false `cfg_attr` generates nothing.
+struct Part {
+    v: i32,
+}
+
+impl Clone for Part {
+    fn clone(&self) -> Part {
+        let _a = p("fixture.rs:10:8 clone");
+        t(2);
+        Part { v: self.v }
+    }
+}
+
+impl Default for Part {
+    fn default() -> Part {
+        let _a = p("fixture.rs:18:8 default");
+        t(3);
+        Part { v: 0 }
+    }
+}
+
+#[cfg_attr(debug_assertions, derive(Clone))]
+#[cfg_attr(not(debug_assertions), derive(Default))]
+struct On {
+    a: Part,
+}
+
+#[cfg_attr(not(debug_assertions), derive(Clone))]
+#[cfg_attr(debug_assertions, derive(Default))]
+struct Off {
+    a: Part,
+}
+
+pub fn fixture() {
+    let _a = p("fixture.rs:37:8 fixture");
+    t(1);
+    let o = On { a: Part { v: 7 } };
+    let c = o.clone();
+    let f = Off::default();
+    if d() {
+        t(c.a.v + f.a.v);
+    }
+    t(9);
+}

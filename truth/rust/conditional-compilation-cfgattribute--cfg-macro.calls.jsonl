@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:7:4 step","fixture":"conditional-compilation-cfgattribute--cfg-macro","implicit":false,"site":"fixture.rs:17:9"}
+{"callee":"fixture.rs:7:4 step","fixture":"conditional-compilation-cfgattribute--cfg-macro","implicit":false,"site":"fixture.rs:25:9"}

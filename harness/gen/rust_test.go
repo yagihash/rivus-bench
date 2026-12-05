@@ -116,3 +116,14 @@ func TestCodeRustRaw(t *testing.T) {
 		t.Error("only a raw string with # is unsupported")
 	}
 }
+
+// An attribute line is no call, and `all`, `any` and `not` of a cfg predicate are not either; two calls on one line still are.
+func TestCheckRustAttributeLines(t *testing.T) {
+	ok := "#[cfg(all(debug_assertions, not(any())))]\nfn f() {\n    #[cfg_attr(debug_assertions, derive(Clone))]\n    let x = g();\n    if cfg!(not(debug_assertions)) {\n    }\n}\n"
+	if errs := CheckRust([]byte(ok)); len(errs) != 0 {
+		t.Errorf("attribute lines: %v", errs)
+	}
+	if errs := CheckRust([]byte("fn f() {\n    g(h());\n}\n")); len(errs) != 1 || !strings.Contains(errs[0], "call expressions") {
+		t.Errorf("two calls: %v", errs)
+	}
+}

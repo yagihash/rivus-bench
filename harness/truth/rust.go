@@ -167,7 +167,7 @@ var (
 
 // rustDeriveStmt finds the `T` of the `#[derive(..., T, ...)]` above the struct or enum whose field is on line (1-based): its line and column.
 func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
-	re := regexp.MustCompile(`#\[derive\([^)]*\b(` + tr + `)\b`)
+	re := regexp.MustCompile(`#\[(?:derive|cfg_attr\([^\]]*?\bderive)\([^)]*\b(` + tr + `)\b`) // a derive, or the derive of a cfg_attr
 	i := line - 2
 	for ; i >= 0 && !rustItemRe.MatchString(lines[i]); i-- {
 	}
@@ -464,7 +464,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 // with its reason. Every other warning of rustc fails the build: a fixture that warns binds a name it never uses, or has a branch
 // that cannot run, and that is a mistake of the template.
 var rustAllowedLints = map[string][]struct{ Lint, Reason string }{
-	"patterns-groupedpattern": {{"unused_parens", "the row is about the parentheses of a grouped pattern, and `Some((n))` is the one that groups a plain binding"}},
+	"conditional-compilation-cfgselect--item":       {{"unreachable_cfg_select_predicates", "the row is the arm order of cfg_select!: the arms after the first true one are never reached, and that is what it shows"}},
+	"conditional-compilation-cfgselect--expression": {{"unreachable_cfg_select_predicates", "the row is the arm order of cfg_select!: the arms after the first true one are never reached, and that is what it shows"}},
+	"patterns-groupedpattern":                       {{"unused_parens", "the row is about the parentheses of a grouped pattern, and `Some((n))` is the one that groups a plain binding"}},
 }
 
 // rustFlags is the RUSTFLAGS of the build of a fixture: warnings are errors, except the lints listed for it.
