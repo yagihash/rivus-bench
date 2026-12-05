@@ -1,0 +1,163 @@
+use crate::rt::{d, p, t};
+{{- $named := or (eq .Variant "bound") (eq .Variant "bound-clause") (eq .Variant "generic-type") (eq .Variant "default") (eq .Variant "mixed") (eq .Variant "assoc-type")}}
+{{- $cat := or (eq .Variant "bound") (eq .Variant "bound-clause") (eq .Variant "generic-type")}}
+{{if $named -}}
+trait Named {
+    fn name(&self) -> i32;
+}
+
+struct Dog;
+
+impl Named for Dog {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        1
+    }
+}
+{{end}}
+{{- if $cat -}}
+struct Cat;
+
+impl Named for Cat {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(6);
+        2
+    }
+}
+{{end}}
+{{- if eq .Variant "bound"}}
+// One generic function, compiled once per type it is called with: the call `x.name()` reaches Dog's impl or Cat's.
+fn pick<T: Named>(x: &T) -> i32 {
+    {{probe "pick"}}
+    t(7);
+    x.name()
+}
+{{- else if eq .Variant "bound-clause"}}
+// The same bound, written in a where clause.
+fn pick<T>(x: &T) -> i32 where T: Named {
+    {{probe "pick"}}
+    t(7);
+    x.name()
+}
+{{- else if eq .Variant "generic-type"}}
+struct Wrapper<T> {
+    item: T,
+}
+
+impl<T: Named> Wrapper<T> {
+    fn call(&self) -> i32 {
+        {{probe "call"}}
+        t(7);
+        self.item.name()
+    }
+}
+{{- else if eq .Variant "default"}}
+// `Holder` alone is `Holder<Dog>`: the default of the type parameter.
+struct Holder<T = Dog> {
+    item: T,
+}
+
+impl Holder {
+    fn call(&self) -> i32 {
+        {{probe "call"}}
+        t(7);
+        self.item.name()
+    }
+}
+{{- else if eq .Variant "mixed"}}
+// A lifetime, a type and a const parameter, in this order.
+fn run<'a, T: Named, const N: usize>(x: &'a T) -> i32 {
+    {{probe "run"}}
+    t(7);
+    x.name() + N as i32
+}
+{{- else if eq .Variant "array-len"}}
+fn len<const N: usize>(_a: [i32; N]) -> i32 {
+    {{probe "len"}}
+    t(7);
+    N as i32
+}
+{{- else if eq .Variant "fn-lifetime"}}
+fn first<'a>(x: &'a i32, _y: &i32) -> &'a i32 {
+    {{probe "first"}}
+    t(7);
+    x
+}
+{{- else if eq .Variant "assoc-type"}}
+trait Shape {
+    type Unit;
+
+    fn unit(&self) -> Self::Unit;
+}
+
+struct Square;
+
+impl Shape for Square {
+    type Unit = Dog;
+
+    fn unit(&self) -> Dog {
+        {{probe "unit"}}
+        t(6);
+        Dog
+    }
+}
+
+// A bound on a projection (`S::Unit`) can only be written in a where clause.
+fn name_of<S: Shape>(s: &S) -> i32 where S::Unit: Named {
+    {{probe "name_of"}}
+    t(7);
+    let u = s.unit();
+    u.name()
+}
+{{- else}}
+// `'b: 'a` lets the function return either reference as a `&'a i32`.
+fn longer<'a, 'b>(x: &'a i32, y: &'b i32) -> &'a i32 where 'b: 'a {
+    {{probe "longer"}}
+    t(7);
+    if d() {
+        x
+    } else {
+        y
+    }
+}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if or (eq .Variant "bound") (eq .Variant "bound-clause")}}
+    let a = pick(&Dog);
+    let b = pick(&Cat);
+    t(100 + a + b);
+{{- else if eq .Variant "generic-type"}}
+    let a = Wrapper { item: Dog }.call();
+    let b = Wrapper { item: Cat }.call();
+    t(100 + a + b);
+{{- else if eq .Variant "default"}}
+    let h: Holder = Holder { item: Dog };
+    let v = h.call();
+    t(100 + v);
+{{- else if eq .Variant "mixed"}}
+    let v = run::<Dog, 10>(&Dog);
+    t(100 + v);
+{{- else if eq .Variant "array-len"}}
+    let v = len([1, 2, 3]);
+    t(100 + v);
+{{- else if eq .Variant "fn-lifetime"}}
+    let a = 1;
+    let b = 2;
+    let r = first(&a, &b);
+    t(100 + *r);
+{{- else if eq .Variant "assoc-type"}}
+    let v = name_of(&Square);
+    t(100 + v);
+{{- else}}
+    let a = 1;
+    let b = 2;
+    let r = longer(&a, &b);
+    t(100 + *r);
+{{- end}}
+    t(9);
+}

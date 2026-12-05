@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:27:8 unit","fixture":"items-generics-typeboundwhereclauseitem--assoc-type","implicit":false,"site":"fixture.rs:38:15"}
+{"callee":"fixture.rs:35:4 name_of","fixture":"items-generics-typeboundwhereclauseitem--assoc-type","implicit":false,"site":"fixture.rs:45:13"}
+{"callee":"fixture.rs:9:8 name","fixture":"items-generics-typeboundwhereclauseitem--assoc-type","implicit":false,"site":"fixture.rs:39:7"}
