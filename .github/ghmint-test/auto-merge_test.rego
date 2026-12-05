@@ -1,4 +1,8 @@
 # Run: opa test .github/ghmint .github/ghmint-test (not in .github/ghmint/: ghmint validation treats every file there as a policy).
+#
+# Note: `opa test` loads every `package ghmint` file together, so `ghmint.allow` here is the union of all the policies in .github/ghmint/, not
+# only auto-merge.rego. A deny test stays valid only while no other policy accepts those inputs; when one fails after a policy is added or
+# changed, check that policy first.
 package ghmint_test
 
 import data.ghmint
