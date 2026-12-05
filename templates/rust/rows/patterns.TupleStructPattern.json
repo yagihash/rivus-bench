@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.TupleStructPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "enum tuple variants decide the arm; a tuple struct pattern in a let", "template": "tuplestructpattern.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "patterns.TupleStructPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "enum tuple variants decide the arm; a tuple struct pattern in a let", "template": "tuplestructpattern.tmpl", "implicit_calls": ["drop"], "fresh_process": false}
 ]

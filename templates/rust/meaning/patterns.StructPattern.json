@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.StructPattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "decls": ["struct S {", "    a: i64,", "    b: i64,", "}"], "body": ["let s = S { a: {A}, b: {B} };", "let _u: i64 = {U};", "let S { a, b: r } = s;", "{SINK}(a + r);"], "flows": [
+    {"id": "field-shorthand", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+    {"id": "field-rename", "from": "B", "to": "SINK", "via": "field", "implicit": false}]}
+]
