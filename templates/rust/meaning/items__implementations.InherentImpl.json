@@ -1,0 +1,10 @@
+[
+  {
+    "row": "items/implementations.InherentImpl", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "impl FlCell {", "    const K: i64 = 3;", "    fn fl_new(v: i64) -> FlCell { FlCell { v } }", "    fn fl_sum(&self) -> i64 { self.v + Self::K }", "}"],
+    "body": ["let c = FlCell::fl_new({A});", "let u: i64 = {U};", "let r = c.fl_sum();", "{SINK}(r);"],
+    "flows": [
+      {"id": "new-sum", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

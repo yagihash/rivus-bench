@@ -31,68 +31,35 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_derive_eq_left() {
-    let _a = p("fixture.rs:34:8 flow_derive_eq_left");
-    struct Id {
-        n: i64,
-    }
-    impl PartialEq for Id {
-        fn eq(&self, other: &Id) -> bool {
-            let _a = p("fixture.rs:40:12 eq");
-            sink(self.n + other.n);
-            true
-        }
-    }
-    #[derive(PartialEq)]
-    struct Pair {
-        id: Id,
-    }
-    let a = Pair { id: Id { n: source() } };
-    let b = Pair { id: Id { n: 20 } };
+#[derive(PartialEq)]
+struct FlP { v: i64 }
+
+pub fn flow_left() {
+    let _a = p("fixture.rs:37:8 flow_left");
+    let a = FlP { v: source() & 1 };
+    let b = FlP { v: 20 & 1 };
     let u: i64 = 30;
-    let same = a == b;
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
 }
 
-pub fn flow_derive_eq_right() {
-    let _a = p("fixture.rs:56:8 flow_derive_eq_right");
-    struct Id {
-        n: i64,
-    }
-    impl PartialEq for Id {
-        fn eq(&self, other: &Id) -> bool {
-            let _a = p("fixture.rs:62:12 eq");
-            sink(self.n + other.n);
-            true
-        }
-    }
-    #[derive(PartialEq)]
-    struct Pair {
-        id: Id,
-    }
-    let a = Pair { id: Id { n: 10 } };
-    let b = Pair { id: Id { n: source() } };
+pub fn flow_right() {
+    let _a = p("fixture.rs:47:8 flow_right");
+    let a = FlP { v: 10 & 1 };
+    let b = FlP { v: source() & 1 };
     let u: i64 = 30;
-    let same = a == b;
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:78:8 ctrl_1");
-    struct Id {
-        n: i64,
-    }
-    impl PartialEq for Id {
-        fn eq(&self, other: &Id) -> bool {
-            let _a = p("fixture.rs:84:12 eq");
-            sink(self.n + other.n);
-            true
-        }
-    }
-    #[derive(PartialEq)]
-    struct Pair {
-        id: Id,
-    }
-    let a = Pair { id: Id { n: 10 } };
-    let b = Pair { id: Id { n: 20 } };
+    let _a = p("fixture.rs:57:8 ctrl_1");
+    let a = FlP { v: 10 & 1 };
+    let b = FlP { v: 20 & 1 };
     let u: i64 = source();
-    let same = a == b;
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
 }

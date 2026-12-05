@@ -57,34 +57,36 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-async fn flow_async_arg_step(n: i64) -> i64 {
-    let _a = p("fixture.rs:60:10 flow_async_arg_step");
-    n + 1
+async fn fl_double(a: i64) -> i64 { a * 2 }
+
+fn fl_run<F: std::future::Future>(f: F) -> F::Output {
+    let _a = p("fixture.rs:62:4 fl_run");
+    let mut f = Box::pin(f);
+    let waker = std::task::Waker::noop();
+    let mut cx = std::task::Context::from_waker(waker);
+    loop {
+        let pinned = f.as_mut();
+        let step = pinned.poll(&mut cx);
+        if let std::task::Poll::Ready(v) = step {
+            return v;
+        }
+    }
 }
 
-pub fn flow_async_arg() {
-    let _a = p("fixture.rs:65:8 flow_async_arg");
-    let mut x: i64 = source();
-    let w: i64 = 20;
-    let fut = flow_async_arg_step(x);
-    x = w;
-    let kept = x;
-    let r = block_on(fut);
+pub fn flow_arg() {
+    let _a = p("fixture.rs:76:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let fut = fl_double(a);
+    let r = fl_run(fut);
     sink(r);
 }
 
-async fn ctrl_1_step(n: i64) -> i64 {
-    let _a = p("fixture.rs:76:10 ctrl_1_step");
-    n + 1
-}
-
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:81:8 ctrl_1");
-    let mut x: i64 = 10;
-    let w: i64 = source();
-    let fut = ctrl_1_step(x);
-    x = w;
-    let kept = x;
-    let r = block_on(fut);
+    let _a = p("fixture.rs:85:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let fut = fl_double(a);
+    let r = fl_run(fut);
     sink(r);
 }

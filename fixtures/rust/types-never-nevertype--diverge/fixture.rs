@@ -28,3 +28,34 @@ pub fn fixture() {
     t(100 + n);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+fn fl_diverge() -> ! {
+    let _a = p("fixture.rs:36:4 fl_diverge");
+    panic!("fl_diverge");
+}
+
+pub fn flow_unwind_drop() {
+    let _a = p("fixture.rs:41:8 flow_unwind_drop");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    let u: i64 = 20;
+    let x = FlD { v: source() };
+    fl_diverge();
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:52:8 ctrl_1");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    let u: i64 = source();
+    let x = FlD { v: 10 };
+    fl_diverge();
+}

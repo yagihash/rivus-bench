@@ -25,18 +25,20 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_extern_fn() {
-    let _a = p("fixture.rs:28:8 flow_extern_fn");
-    let x: i32 = source() as i32;
-    let w: i32 = 20 as i32;
-    let y = twice(x);
-    sink(y as i64);
+extern "C" fn fl_id(a: i64) -> i64 { a }
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:30:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let r = fl_id(a);
+    sink(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:36:8 ctrl_1");
-    let x: i32 = 10 as i32;
-    let w: i32 = source() as i32;
-    let y = twice(x);
-    sink(y as i64);
+    let _a = p("fixture.rs:38:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let r = fl_id(a);
+    sink(r);
 }
