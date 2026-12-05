@@ -59,3 +59,27 @@ td.state .reason { display: block; max-width: 60ch; }
 .legend { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .legend li { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 860px) { .grids { grid-template-columns: 1fr; } }
+
+/* Filters, tooltip, the highlight of a row after a click on a cell, and narrow screens. */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; }
+.filters label { display: flex; align-items: center; gap: 8px; }
+.filters select, .filters input {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--ink); border-radius: 0; padding: 4px 8px; min-height: 32px;
+}
+#f-count { font-size: 14px; }
+[hidden] { display: none !important; }
+#tip {
+  position: absolute; z-index: 10; pointer-events: none; max-width: 320px;
+  background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.4; padding: 4px 8px;
+}
+.cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; position: relative; }
+tbody tr { scroll-margin-top: 48px; }
+tbody tr:target { animation: pick 2.4s ease-out; }
+@keyframes pick { from { background: rgba(201, 139, 27, .45); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { tbody tr:target { animation: none; } }
+@media (max-width: 600px) {
+  main { padding: 20px 14px 48px; }
+  .filters label { width: 100%; justify-content: space-between; }
+  .filters select, .filters input { flex: 1; max-width: 70%; }
+}

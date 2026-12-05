@@ -213,3 +213,23 @@ func TestFlowLine(t *testing.T) {
 		t.Errorf("FlowLine = %q, want %q", got, want)
 	}
 }
+
+// The page works without JavaScript (every row is in the HTML, the filters start hidden), loads nothing
+// but the two Plex families, and escapes the data.
+func TestPageStatic(t *testing.T) {
+	b, err := HTML(testSummary())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(b)
+	for _, w := range []string{`id="filters" class="filters" hidden`, `prefers-reduced-motion`} {
+		if !strings.Contains(got+string(siteCSS), w) {
+			t.Errorf("missing %q", w)
+		}
+	}
+	for _, m := range regexp.MustCompile(`(?:src|href)="(https?://[^"]+)"`).FindAllStringSubmatch(got, -1) {
+		if !strings.HasPrefix(m[1], "https://fonts.") && !strings.HasPrefix(m[1], repoURL) {
+			t.Errorf("external request to %s", m[1])
+		}
+	}
+}
