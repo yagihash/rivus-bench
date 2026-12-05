@@ -1,6 +1,8 @@
 package table
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -256,5 +258,46 @@ func TestValidatePartReasons(t *testing.T) {
 		if errs := ValidatePartReasons(append(append([]Row{}, base...), bad)); len(errs) != 1 {
 			t.Errorf("%s: got %v, want one problem", name, errs)
 		}
+	}
+}
+
+func TestValidatePartCovers(t *testing.T) {
+	rhs := map[string]string{
+		"c.Top":  `<a href="c.html#grammar-Mid">Mid</a>`,
+		"c.Mid":  `<a href="c.html#grammar-Leaf">Leaf</a>`,
+		"c.Leaf": `x`,
+		"c.Lone": `x`,
+	}
+	part := func(kind, covers string) Row {
+		x := row(kind, "-", "n/a", PartReason(covers))
+		x.Source, x.Structural = "grammar", true
+		return x
+	}
+	if errs := ValidatePartCovers([]Row{part("c.Mid", "c.Top"), part("c.Leaf", "c.Top#v"), part("c.Leaf", "c.Mid")}, rhs); len(errs) != 0 {
+		t.Errorf("direct and indirect use: %v", errs)
+	}
+	for name, bad := range map[string]Row{
+		"not used":     part("c.Lone", "c.Top"),
+		"not a kind":   part("c.Mid", "c.Nothing"),
+		"used by part": part("c.Top", "c.Mid"),
+	} {
+		if errs := ValidatePartCovers([]Row{bad}, rhs); len(errs) != 1 {
+			t.Errorf("%s: got %v, want one problem", name, errs)
+		}
+	}
+}
+
+func TestLoadReferenceRHS(t *testing.T) {
+	dir := t.TempDir()
+	html := `<p><span class="grammar-production" id="grammar-A">A</span> → <a href="x.html#grammar-B">B</a></p><p><span id="grammar-B">B</span> → y</p>`
+	if err := os.WriteFile(filepath.Join(dir, "x.html"), []byte(html), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadReferenceRHS(dir)
+	if err != nil || len(got) != 2 || !strings.Contains(got["x.A"], "#grammar-B") {
+		t.Errorf("got %v, %v", got, err)
+	}
+	if _, err := LoadReferenceRHS(t.TempDir()); err == nil {
+		t.Error("no error for a Reference without productions")
 	}
 }

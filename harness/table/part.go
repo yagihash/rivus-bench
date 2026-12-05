@@ -2,6 +2,10 @@ package table
 
 import (
 	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -74,6 +78,101 @@ func ValidatePartReasons(rows []Row) []string {
 				bad("covering row %s is n/a (variant %s)", id, variant)
 			case !hasVariant && !live[kind]:
 				bad("covering kind %s does not exist or has only n/a rows", id)
+			}
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+// ruleDef matches the definition of a production in the Reference's HTML (`<span … id="grammar-Name" …>…</span> →`) and
+// stops at the `</p>` that ends its rule: group 1 is the name and group 2 the right-hand side, which has a link
+// (`href="…#grammar-Other"`) for every production it uses.
+var ruleDef = regexp.MustCompile(`(?s)<span\b[^>]*\bid="grammar-([A-Za-z0-9_]+)"[^>]*>(?:<a\b[^>]*>[^<]*</a>|[^<]*)</span>[\s\x{a0}]*→(.*?)</p>`)
+
+// ruleLink matches a link to a production in a right-hand side: group 1 is its name.
+var ruleLink = regexp.MustCompile(`#grammar-([A-Za-z0-9_]+)"`)
+
+// LoadReferenceRHS reads the Reference at dir and returns the right-hand side (HTML) of each production by its kind,
+// `Chapter.Name` as in kinds.txt. print.html and grammar.html repeat the chapters and are skipped.
+func LoadReferenceRHS(dir string) (map[string]string, error) {
+	out := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		if d.IsDir() || !strings.HasSuffix(rel, ".html") || rel == "print.html" || rel == "grammar.html" {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, m := range ruleDef.FindAllSubmatch(b, -1) {
+			out[strings.TrimSuffix(rel, ".html")+"."+string(m[1])] = string(m[2])
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("Reference %s: %w", dir, err)
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no productions in the Reference %s", dir)
+	}
+	return out, nil
+}
+
+// ValidatePartCovers checks that a part row is really part of the rows its reason names: the right-hand side of each
+// named kind in the Reference (rhs, from LoadReferenceRHS) uses the production, directly or through the right-hand sides of
+// the productions it uses (a part of a part: `StructPatternField` is used by `StructPatternFields`, which `StructPattern` uses). A kind that the Reference does not have is
+// a problem too. ValidatePartReasons has checked the form of the reasons.
+func ValidatePartCovers(rows []Row, rhs map[string]string) []string {
+	byName := map[string][]string{} // production name -> its right-hand sides (the name may be defined in two chapters)
+	for k, body := range rhs {
+		n := k[strings.LastIndex(k, ".")+1:]
+		byName[n] = append(byName[n], body)
+	}
+	// uses reports whether the right-hand side of kind reaches the production name through links.
+	uses := func(kind, name string) bool {
+		seen := map[string]bool{}
+		todo := []string{rhs[kind]}
+		for len(todo) > 0 {
+			body := todo[len(todo)-1]
+			todo = todo[:len(todo)-1]
+			for _, m := range ruleLink.FindAllStringSubmatch(body, -1) {
+				if m[1] == name {
+					return true
+				}
+				if !seen[m[1]] {
+					seen[m[1]] = true
+					todo = append(todo, byName[m[1]]...)
+				}
+			}
+		}
+		return false
+	}
+	var errs []string
+	for _, r := range rows {
+		if !r.Structural || !strings.HasPrefix(r.Reason, partPrefix) {
+			continue
+		}
+		list, _, ok := strings.Cut(strings.TrimPrefix(r.Reason, partPrefix), partMiddle)
+		if !ok {
+			continue
+		}
+		name := r.Kind[strings.LastIndex(r.Kind, ".")+1:]
+		for _, id := range strings.Split(list, ", ") {
+			kind, _, _ := strings.Cut(id, "#")
+			switch _, found := rhs[kind]; {
+			case !found:
+				errs = append(errs, fmt.Sprintf("%s: covering kind %s is not a production of the Reference", r.ID(), kind))
+			case !uses(kind, name):
+				errs = append(errs, fmt.Sprintf("%s: not part of %s: its right-hand side in the Reference does not use %s", r.ID(), kind, name))
 			}
 		}
 	}
