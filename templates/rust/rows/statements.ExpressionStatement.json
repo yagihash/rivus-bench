@@ -1,5 +1,5 @@
 [
   {"kind": "statements.ExpressionStatement", "variant": "with-block", "split": "hand", "source": "grammar", "state": "template", "reason": "an expression with a block as a statement, without `;`", "template": "expressionstatement.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "statements.ExpressionStatement", "variant": "drop-value", "split": "hand", "source": "grammar", "state": "template", "reason": "an expression with `;` whose value is dropped at the end of the statement", "template": "expressionstatement.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "no-value"},
+  {"kind": "statements.ExpressionStatement", "variant": "drop-value", "split": "hand", "source": "grammar", "state": "template", "reason": "an expression with `;` whose value is dropped at the end of the statement", "template": "expressionstatement.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"},
   {"kind": "statements.ExpressionStatement", "variant": "item", "split": "hand", "source": "grammar", "state": "template", "reason": "an item (a nested `fn`) declared in a block, which the Reference lists among the statements", "template": "expressionstatement.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
