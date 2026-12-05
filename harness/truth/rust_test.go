@@ -622,6 +622,16 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 	}
 }
 
+// The backtrace column counts characters, the source offset bytes: a multi-byte character before the `|` of the binding
+// does not move the closure off its binding.
+func TestRustClosureCallNonASCII(t *testing.T) {
+	src := "let é = 1; let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:29 closure\");\n};\nf(1);\n"
+	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure"}
+	if !rustClosureCall(strings.Split(src, "\n")[:3], "f(1);", e) {
+		t.Error("a closure bound after a multi-byte character was not tied to its variable")
+	}
+}
+
 // A closure has no name to look for: its call `f(x)` is explicit when an earlier line binds the variable to a closure,
 // and a closure that std calls (or one that the variable is not bound to) is not.
 func TestResolveRustClosureCall(t *testing.T) {
@@ -780,6 +790,10 @@ func TestRustThreadFlagsAreRead(t *testing.T) {
 	}
 	if err := checkViaEntry("x", edge, res, runs("std::thread::scope")); err == nil || !strings.Contains(err.Error(), "via_entry") {
 		t.Errorf("a differing via_entry: %v", err)
+	}
+	other := [][]rt.Run{{{Calls: []rt.Call{{Line: 7, Col: 1, Callee: "fixture.rs:9:4 child", ViaEntry: "std::thread::spawn"}}}}}
+	if err := checkViaEntry("x", edge, res, other); err == nil || !strings.Contains(err.Error(), "no edge") {
+		t.Errorf("a via_entry on a call that no edge matches: %v", err)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -90,8 +91,9 @@ func ValidatePartReasons(rows []Row) []string {
 // (`href="…#grammar-Other"`) for every production it uses.
 var ruleDef = regexp.MustCompile(`(?s)<span\b[^>]*\bid="grammar-([A-Za-z0-9_]+)"[^>]*>(?:<a\b[^>]*>[^<]*</a>|[^<]*)</span>[\s\x{a0}]*→(.*?)</p>`)
 
-// ruleLink matches a link to a production in a right-hand side: group 1 is its name.
-var ruleLink = regexp.MustCompile(`#grammar-([A-Za-z0-9_]+)"`)
+// ruleHref matches a link to a production in a right-hand side: group 1 is the file it points to (relative, without the
+// .html), group 2 the name of the production.
+var ruleHref = regexp.MustCompile(`href="([^"#]*)\.html#grammar-([A-Za-z0-9_]+)"`)
 
 // LoadReferenceRHS reads the Reference at dir and returns the right-hand side (HTML) of each production by its kind,
 // `Chapter.Name` as in kinds.txt. print.html and grammar.html repeat the chapters and are skipped.
@@ -132,25 +134,23 @@ func LoadReferenceRHS(dir string) (map[string]string, error) {
 // the productions it uses (a part of a part: `StructPatternField` is used by `StructPatternFields`, which `StructPattern` uses). A kind that the Reference does not have is
 // a problem too. ValidatePartReasons has checked the form of the reasons.
 func ValidatePartCovers(rows []Row, rhs map[string]string) []string {
-	byName := map[string][]string{} // production name -> its right-hand sides (the name may be defined in two chapters)
-	for k, body := range rhs {
-		n := k[strings.LastIndex(k, ".")+1:]
-		byName[n] = append(byName[n], body)
-	}
-	// uses reports whether the right-hand side of kind reaches the production name through links.
-	uses := func(kind, name string) bool {
-		seen := map[string]bool{}
-		todo := []string{rhs[kind]}
+	// uses reports whether the right-hand side of kind reaches the production part through links. A link is resolved by
+	// its href file (relative to the chapter that holds it), so a production of the same name in another chapter is not it.
+	uses := func(kind, part string) bool {
+		seen := map[string]bool{kind: true}
+		todo := []string{kind}
 		for len(todo) > 0 {
-			body := todo[len(todo)-1]
+			k := todo[len(todo)-1]
 			todo = todo[:len(todo)-1]
-			for _, m := range ruleLink.FindAllStringSubmatch(body, -1) {
-				if m[1] == name {
+			dir := path.Dir(k[:strings.LastIndex(k, ".")] + ".html")
+			for _, m := range ruleHref.FindAllStringSubmatch(rhs[k], -1) {
+				target := strings.TrimSuffix(path.Join(dir, m[1]+".html"), ".html") + "." + m[2]
+				if target == part {
 					return true
 				}
-				if !seen[m[1]] {
-					seen[m[1]] = true
-					todo = append(todo, byName[m[1]]...)
+				if !seen[target] {
+					seen[target] = true
+					todo = append(todo, target)
 				}
 			}
 		}
@@ -165,14 +165,13 @@ func ValidatePartCovers(rows []Row, rhs map[string]string) []string {
 		if !ok {
 			continue
 		}
-		name := r.Kind[strings.LastIndex(r.Kind, ".")+1:]
 		for _, id := range strings.Split(list, ", ") {
 			kind, _, _ := strings.Cut(id, "#")
 			switch _, found := rhs[kind]; {
 			case !found:
 				errs = append(errs, fmt.Sprintf("%s: covering kind %s is not a production of the Reference", r.ID(), kind))
-			case !uses(kind, name):
-				errs = append(errs, fmt.Sprintf("%s: not part of %s: its right-hand side in the Reference does not use %s", r.ID(), kind, name))
+			case !uses(kind, r.Kind):
+				errs = append(errs, fmt.Sprintf("%s: not part of %s: its right-hand side in the Reference does not use %s", r.ID(), kind, r.Kind))
 			}
 		}
 	}
