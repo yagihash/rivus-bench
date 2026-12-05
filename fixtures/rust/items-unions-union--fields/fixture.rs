@@ -16,3 +16,31 @@ pub fn fixture() {
     t(unsafe { u.i } as i32 >> 23);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_union_field() {
+    let _a = p("fixture.rs:24:8 flow_union_field");
+    union U {
+        a: u32,
+        b: i32,
+    }
+    let other = U { a: 20 as u32 };
+    let u = U { a: source() as u32 };
+    let v = unsafe { u.b };
+    sink(v as i64);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:36:8 ctrl_1");
+    union U {
+        a: u32,
+        b: i32,
+    }
+    let other = U { a: source() as u32 };
+    let u = U { a: 10 as u32 };
+    let v = unsafe { u.b };
+    sink(v as i64);
+}

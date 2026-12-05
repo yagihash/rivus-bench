@@ -1,0 +1,2 @@
+{"fixture":"items-unions-union--fields","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:42:24"}
+{"fixture":"items-unions-union--fields","flow":true,"func":"flow_union_field","id":"union-field","implicit":false,"sink":"fixture.rs:33:5","source":"fixture.rs:31:20"}

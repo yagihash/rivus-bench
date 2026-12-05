@@ -1,0 +1,4 @@
+[
+  {"row": "items/external-blocks.ExternBlock#safe", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let a: i32 = {A} as i32;", "let b: i32 = {B} as i32;", "let y = ffi::twice(a);", "{SINK}(y as i64);"], "flows": [{"id": "extern-safe-call", "from": "A", "to": "SINK", "via": "call", "implicit": false}]},
+  {"row": "items/external-blocks.ExternBlock#unsafe", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let a: i32 = {A} as i32;", "let b: i32 = {B} as i32;", "let y = unsafe { ffi::twice(a) };", "{SINK}(y as i64);"], "flows": [{"id": "extern-unsafe-call", "from": "A", "to": "SINK", "via": "call", "implicit": false}]}
+]

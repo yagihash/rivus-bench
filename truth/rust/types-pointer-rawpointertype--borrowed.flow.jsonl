@@ -1,0 +1,3 @@
+{"fixture":"types-pointer-rawpointertype--borrowed","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:77:5","source":"fixture.rs:72:18"}
+{"fixture":"types-pointer-rawpointertype--borrowed","flow":true,"func":"flow_raw_read","id":"raw-read","implicit":false,"sink":"fixture.rs:55:5","source":"fixture.rs:49:18"}
+{"fixture":"types-pointer-rawpointertype--borrowed","flow":true,"func":"flow_raw_write","id":"raw-write","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:65:26"}

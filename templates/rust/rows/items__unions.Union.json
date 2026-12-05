@@ -1,4 +1,4 @@
 [
-  {"kind": "items/unions.Union", "variant": "fields", "split": "hand", "source": "grammar", "state": "template", "reason": "the fields share memory: bits written through one field are read through another", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "items/unions.Union", "variant": "no-drop", "split": "hand", "source": "grammar", "state": "template", "reason": "a union does not drop its fields, nor the old value on assignment", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "items/unions.Union", "variant": "fields", "split": "hand", "source": "grammar", "state": "template", "reason": "the fields share memory: bits written through one field are read through another", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "items/unions.Union", "variant": "no-drop", "split": "hand", "source": "grammar", "state": "template", "reason": "a union does not drop its fields, nor the old value on assignment", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

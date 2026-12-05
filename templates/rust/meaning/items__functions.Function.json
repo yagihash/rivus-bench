@@ -1,23 +1,6 @@
 [
-  {
-    "row": "items/functions.Function#async-fn", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": [
-      "async fn {V}_step(n: i64) -> i64 {",
-      "    @@PROBE {V}_step|{V}_step@@",
-      "    n + 1",
-      "}"
-    ],
-    "body": [
-      "let mut x: i64 = {A};",
-      "let w: i64 = {B};",
-      "let fut = {V}_step(x);",
-      "x = w;",
-      "let kept = x;",
-      "let r = block_on(fut);",
-      "{SINK}(r);"
-    ],
-    "flows": [
-      {"id": "async-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
-    ]
-  }
+  {"row": "items/functions.Function#async-fn", "slots": ["A", "B", "SINK"], "control": "B", "decls": ["async fn {V}_step(n: i64) -> i64 {", "    @@PROBE {V}_step|{V}_step@@", "    n + 1", "}"], "body": ["let mut x: i64 = {A};", "let w: i64 = {B};", "let fut = {V}_step(x);", "x = w;", "let kept = x;", "let r = block_on(fut);", "{SINK}(r);"], "flows": [{"id": "async-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}]},
+  {"row": "items/functions.Function#unsafe", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i32 = {A} as i32;", "let w: i32 = {B} as i32;", "let v = unsafe { read(&x) };", "{SINK}(v as i64);"], "flows": [{"id": "unsafe-fn", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]},
+  {"row": "items/functions.Function#extern", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i32 = {A} as i32;", "let w: i32 = {B} as i32;", "let y = twice(x);", "{SINK}(y as i64);"], "flows": [{"id": "extern-fn", "from": "A", "to": "SINK", "via": "call", "implicit": false}]},
+  {"row": "items/functions.Function#unsafe-extern", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i32 = {A} as i32;", "let w: i32 = {B} as i32;", "let v = unsafe { read(&x) };", "{SINK}(v as i64);"], "flows": [{"id": "unsafe-extern-fn", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]}
 ]

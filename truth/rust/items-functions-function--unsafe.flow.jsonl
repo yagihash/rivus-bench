@@ -1,0 +1,2 @@
+{"fixture":"items-functions-function--unsafe","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:39:5","source":"fixture.rs:37:18"}
+{"fixture":"items-functions-function--unsafe","flow":true,"func":"flow_unsafe_fn","id":"unsafe-fn","implicit":false,"sink":"fixture.rs:31:5","source":"fixture.rs:28:18"}

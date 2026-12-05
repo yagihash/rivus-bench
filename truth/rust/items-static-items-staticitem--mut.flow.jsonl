@@ -1,0 +1,3 @@
+{"fixture":"items-static-items-staticitem--mut","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:48:18"}
+{"fixture":"items-static-items-staticitem--mut","flow":true,"func":"flow_static_op_assign","id":"static-op-assign","implicit":false,"sink":"fixture.rs:42:5","source":"fixture.rs:40:23"}
+{"fixture":"items-static-items-staticitem--mut","flow":true,"func":"flow_static_store","id":"static-store","implicit":false,"sink":"fixture.rs:32:5","source":"fixture.rs:29:22"}
