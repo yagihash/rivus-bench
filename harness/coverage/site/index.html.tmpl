@@ -15,6 +15,37 @@
 <h1>rivus-bench</h1>
 <p class="lead">Ground truth for static analysis of Go, Dart and Rust: one fixture per syntax kind, truth taken by running it.</p>
 </header>
+<section class="grids" aria-label="Coverage by language">
+{{- range .Langs}}
+<div class="lang" id="grid-{{.ID}}">
+<h2>{{.Title}}</h2>
+<p class="count"><strong>{{.Done}} of {{.Of}}</strong> rows have truth{{if .NA}}, and {{.NA}} more are n/a{{end}}.</p>
+<div class="specimen" role="group" aria-label="{{.Title}}: one cell per row">
+{{- range .Cats}}
+<div class="cat"><div class="cells">{{range .Rows}}<a class="cell {{stateClass .}}" href="#{{.ID}}" tabindex="-1" title="{{cellLabel .}}" aria-label="{{cellLabel .}}"></a>{{end}}</div><span class="catname">{{.Name}}</span></div>
+{{- end}}
+</div>
+</div>
+{{- end}}
+</section>
+<section id="legend">
+<h2>What the cells mean</h2>
+<ul class="legend">
+<li><span class="cell template" aria-hidden="true"></span> fixture and truth</li>
+<li><span class="cell nondeterministic" aria-hidden="true"></span> truth for what the language decides</li>
+<li><span class="cell todo" aria-hidden="true"></span> not written yet</li>
+<li><span class="cell na-judged" aria-hidden="true"></span> n/a, judged by a person</li>
+<li><span class="cell na-structural" aria-hidden="true"></span> n/a, part or alternation of other productions</li>
+<li><span class="cell na-lexical" aria-hidden="true"></span> n/a, a token (Rust lexical chapters)</li>
+</ul>
+<p>Every n/a row gives its reason in the table below.</p>
+</section>
+<section id="flow">
+<h2>Value flow</h2>
+{{- range .Langs}}
+<p><strong>{{.Title}}:</strong> {{.Flow.With}} rows have flow truth{{if .FlowLine}}; the other {{.Flow.Without}} do not: {{.FlowLine}}{{end}}.</p>
+{{- end}}
+</section>
 <section id="rows">
 <h2>Rows</h2>
 <div class="scroll">

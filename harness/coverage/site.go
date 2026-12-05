@@ -8,6 +8,8 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 )
 
 // Badge is a shields.io endpoint JSON (https://shields.io/badges/endpoint-badge).
@@ -75,6 +77,62 @@ var siteCSS []byte
 type LangView struct {
 	ID, Title string
 	Rows      []RowInfo
+	Cats      []CatView // the rows by category, in order
+	Done, Of  int       // grammar rows with truth, of the rows that are not n/a
+	NA        int       // grammar rows that are n/a
+	Flow      FlowCounts
+}
+
+// CatView is the run of cells of one category.
+type CatView struct {
+	Name string
+	Rows []RowInfo
+}
+
+// flowWords says each flow reason (table.FlowReasons) in words for the page.
+var flowWords = map[string]string{
+	"n/a":              "n/a rows",
+	"no-value":         "no value moves",
+	"same-path":        "same path as another row",
+	"nondeterministic": "order the language does not decide",
+	"trap":             "trap rows shown by other fixtures",
+	"todo":             "not written yet",
+}
+
+// FlowLine lists the reasons for the rows without flow truth, most common first.
+func (l LangView) FlowLine() string {
+	var ks []string
+	for k, n := range l.Flow.Reasons {
+		if n > 0 {
+			ks = append(ks, k)
+		}
+	}
+	sort.Slice(ks, func(i, j int) bool {
+		if a, b := l.Flow.Reasons[ks[i]], l.Flow.Reasons[ks[j]]; a != b {
+			return a > b
+		}
+		return ks[i] < ks[j]
+	})
+	for i, k := range ks {
+		w := flowWords[k]
+		if w == "" {
+			w = k
+		}
+		ks[i] = fmt.Sprintf("%d %s", l.Flow.Reasons[k], w)
+	}
+	return strings.Join(ks, ", ")
+}
+
+func newLangView(c Category) LangView {
+	l := LangView{ID: c.ID, Title: c.Title, Rows: c.Rows, Flow: c.Flow,
+		Done: c.Grammar.Template + c.Grammar.Nondeterministic, Of: c.Grammar.countable(), NA: c.Grammar.Total - c.Grammar.countable()}
+	for _, r := range c.Rows {
+		if n := len(l.Cats); n == 0 || l.Cats[n-1].Name != r.Category {
+			l.Cats = append(l.Cats, CatView{Name: r.Category})
+		}
+		l.Cats[len(l.Cats)-1].Rows = append(l.Cats[len(l.Cats)-1].Rows, r)
+	}
+	return l
 }
 
 // Page is the data of index.html.
@@ -82,23 +140,36 @@ type Page struct {
 	Langs []LangView
 }
 
+func stateWord(r RowInfo) string {
+	switch r.State {
+	case "template":
+		return "fixture and truth"
+	case "nondeterministic":
+		return "truth for what the language decides"
+	case "todo":
+		return "not written yet"
+	}
+	return "n/a"
+}
+
 var pageFuncs = template.FuncMap{
-	"stateWord": func(r RowInfo) string {
-		switch r.State {
-		case "template":
-			return "fixture and truth"
-		case "nondeterministic":
-			return "truth for what the language decides"
-		case "todo":
-			return "not written yet"
-		}
-		return "n/a"
-	},
+	"stateWord": stateWord,
 	"stateClass": func(r RowInfo) string {
 		if r.State == "n/a" {
 			return "na-" + r.NAKind
 		}
 		return r.State
+	},
+	"cellLabel": func(r RowInfo) string {
+		name := r.Kind
+		if r.Variant != "-" {
+			name += " " + r.Variant
+		}
+		w := stateWord(r)
+		if r.State == "n/a" {
+			w += " (" + r.NAKind + ")"
+		}
+		return name + ": " + w
 	},
 	"fixtureURL": func(lang, id string) string { return repoURL + "/tree/main/fixtures/" + lang + "/" + id },
 	"truthURL":   func(lang, file string) string { return repoURL + "/blob/main/truth/" + lang + "/" + file },
@@ -112,7 +183,7 @@ func HTML(sum Summary) ([]byte, error) {
 	}
 	var p Page
 	for _, c := range sum.Categories {
-		p.Langs = append(p.Langs, LangView{c.ID, c.Title, c.Rows})
+		p.Langs = append(p.Langs, newLangView(c))
 	}
 	var b bytes.Buffer
 	if err := t.Execute(&b, p); err != nil {
