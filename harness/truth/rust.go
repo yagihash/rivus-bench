@@ -57,6 +57,39 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	},
 }
 
+// rustOpKind is a kind of implicit call that an operator on a type of the fixture makes (§2.6): the std::ops or std::cmp
+// impl of the fixture is called, with no function of std between it and the expression, or with the provided method
+// of std between them (`a < b` calls std's provided `PartialOrd::lt`, which calls the `partial_cmp` of the fixture: the call
+// is `via: "std"`). The site the backtrace gives is the start of the expression, the left operand; the cause is the operator, so
+// stmt is its column. Only the shape of the source is read: re matches the text from the site and its group 1 is the operator;
+// callee is the name of the method that the operator calls in a fixture impl (what the row's impl writes, not the std method that
+// the operator is defined by: `<` is read as `partial_cmp`, the only method of PartialOrd that the fixtures write).
+// via_syntax is the name of the syntax: the source calls no API for the call.
+type rustOpKind struct {
+	syntax string
+	re     *regexp.Regexp
+	callee map[string]string
+}
+
+// rustOperand is the left operand of an operator expression in a template: a variable or a field of one.
+const rustOperand = `^\w+(?:\.\w+)*\s*`
+
+var rustOpKinds = map[string]rustOpKind{
+	"op-binary": {"binary-operator", regexp.MustCompile(rustOperand + `(<<|>>|[-+*/%&|^])\s*[\w(]`),
+		map[string]string{"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "rem", "&": "bitand", "|": "bitor", "^": "bitxor", "<<": "shl", ">>": "shr"}},
+	"op-comparison": {"comparison-operator", regexp.MustCompile(rustOperand + `(==|!=|<=|>=|<|>)\s*[\w(]`),
+		map[string]string{"==": "eq", "!=": "eq", "<": "partial_cmp", "<=": "partial_cmp", ">": "partial_cmp", ">=": "partial_cmp"}},
+}
+
+func init() {
+	for k, o := range rustOpKinds {
+		rustConstructs[k] = func(_, text string, e Edge) bool {
+			m := o.re.FindStringSubmatch(text)
+			return m != nil && rustCalleeIs(e, o.callee[m[1]])
+		}
+	}
+}
+
 // rustTryRe matches the text from the site of a `?`: the operand, which ends in `?`. The `From::from` call of `?` on a Result
 // is made from std's `FromResidual::from_residual`, which the operator calls (checked on the toolchain), so it is `via: "std"`
 // with `via_syntax: "try-operator"`: the source calls no API for it. The site the backtrace gives is the start of the operand, `step()?`. The cause is the `?` itself, so stmt is its column. Only an
@@ -129,6 +162,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if r.Kind == "try-from" { // the cause is the `?` that ends the operand starting at the site
 				r.Stmt, r.StmtCol = e.Line, e.Col+len(rustTryRe.FindString(text))-1
+			}
+			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
+				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
 			switch r.Kind {
 			case "for-iter-callback":

@@ -1,1 +1,2 @@
-{"callee":"fixture.rs:5:4 right","fixture":"expressions-operator-expr-comparisonexpression--eq-eq","implicit":false,"site":"fixture.rs:20:13"}
+{"callee":"fixture.rs:14:8 eq","fixture":"expressions-operator-expr-comparisonexpression--eq-eq","implicit":true,"kind":"op-comparison","site":"fixture.rs:42:14","stmt":"fixture.rs:42:16"}
+{"callee":"fixture.rs:31:4 right","fixture":"expressions-operator-expr-comparisonexpression--eq-eq","implicit":false,"site":"fixture.rs:49:13"}

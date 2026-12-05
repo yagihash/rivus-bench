@@ -1,1 +1,2 @@
-{"callee":"fixture.rs:6:4 right","fixture":"expressions-operator-expr-arithmeticorlogicalexpression--caret","implicit":false,"site":"fixture.rs:20:9"}
+{"callee":"fixture.rs:10:8 bitxor","fixture":"expressions-operator-expr-arithmeticorlogicalexpression--caret","implicit":true,"kind":"op-binary","site":"fixture.rs:31:14","stmt":"fixture.rs:31:16"}
+{"callee":"fixture.rs:20:4 right","fixture":"expressions-operator-expr-arithmeticorlogicalexpression--caret","implicit":false,"site":"fixture.rs:37:9"}
