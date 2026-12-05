@@ -4,7 +4,7 @@ use crate::rt::{p, t};
 pub fn fixture() {
     let _a = p("fixture.rs:4:8 fixture");
     t(1);
-    let mut x = 1;
+    let x = 1;
     let _r = &raw const x;
     t(9);
 }

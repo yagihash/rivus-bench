@@ -14,6 +14,7 @@ pub fn fixture() {
     if d() {
         x = 8;
     }
+    t(x);
     x =
         value();
     t(100 + x);

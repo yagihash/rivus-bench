@@ -16,7 +16,7 @@ pub fn fixture() {
             t(2);
         }
         Some((n)) => {
-            t(3);
+            t(*n);
         }
         None => {
             t(4);

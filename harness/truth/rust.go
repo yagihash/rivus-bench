@@ -259,6 +259,22 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 	return out, nil
 }
 
+// rustAllowedLints are the lints that a fixture needs on purpose, by the id of the fixture (the directory in fixtures/rust), each
+// with its reason. Every other warning of rustc fails the build: a fixture that warns binds a name it never uses, or has a branch
+// that cannot run, and that is a mistake of the template.
+var rustAllowedLints = map[string][]struct{ Lint, Reason string }{
+	"patterns-groupedpattern": {{"unused_parens", "the row is about the parentheses of a grouped pattern, and `Some((n))` is the one that groups a plain binding"}},
+}
+
+// rustFlags is the RUSTFLAGS of the build of a fixture: warnings are errors, except the lints listed for it.
+func rustFlags(id string) string {
+	flags := "-D warnings"
+	for _, l := range rustAllowedLints[id] {
+		flags += " -A " + l.Lint
+	}
+	return flags
+}
+
 // rustBuild builds the fixture with its fixture.rs replaced by the wrapped copy. The copy stands in a
 // temporary tree with the layout of the repository, so that the driver's relative path to the
 // runtime holds: the committed Cargo.toml and main.rs, the wrapped fixture.rs and a link to harness/.
@@ -295,7 +311,7 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	target := filepath.Join(tmp, id+".target")
 	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
 	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
-	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never")
+	cmd.Env = append(os.Environ(), "CARGO_TARGET_DIR="+target, "CARGO_TERM_COLOR=never", "RUSTFLAGS="+rustFlags(id))
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {
