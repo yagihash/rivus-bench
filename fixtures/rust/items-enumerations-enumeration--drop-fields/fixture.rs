@@ -35,3 +35,55 @@ pub fn fixture() {
     drop(b);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_payload_first() {
+    let _a = p("fixture.rs:43:8 flow_payload_first");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: i64 = 30;
+    let x = FlD { v: source() };
+    let y = FlD { v: 20 };
+    let e = FlE::Two(x, y);
+}
+
+pub fn flow_payload_second() {
+    let _a = p("fixture.rs:59:8 flow_payload_second");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: i64 = 30;
+    let x = FlD { v: 10 };
+    let y = FlD { v: source() };
+    let e = FlE::Two(x, y);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:75:8 ctrl_1");
+    struct FlD { v: i64 }
+    impl Drop for FlD {
+        fn drop(&mut self) { sink(self.v); }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: i64 = source();
+    let x = FlD { v: 10 };
+    let y = FlD { v: 20 };
+    let e = FlE::Two(x, y);
+}

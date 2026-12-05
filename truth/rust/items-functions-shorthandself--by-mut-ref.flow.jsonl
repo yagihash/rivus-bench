@@ -1,0 +1,3 @@
+{"fixture":"items-functions-shorthandself--by-mut-ref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:59:5","source":"fixture.rs:57:18"}
+{"fixture":"items-functions-shorthandself--by-mut-ref","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:47:18"}
+{"fixture":"items-functions-shorthandself--by-mut-ref","flow":true,"func":"flow_field","id":"field","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:37:29"}
