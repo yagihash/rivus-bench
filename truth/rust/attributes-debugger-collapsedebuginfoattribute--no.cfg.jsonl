@@ -1,0 +1,3 @@
+{"fixture":"attributes-debugger-collapsedebuginfoattribute--no","func":"fixture.rs:19:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,2,3,9]},{"d":[[false]],"end":"return","marks":[1,2,9]}],"scope":"run"}
+{"fixture":"attributes-debugger-collapsedebuginfoattribute--no","func":"fixture.rs:19:8 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}
+{"fixture":"attributes-debugger-collapsedebuginfoattribute--no","func":"fixture.rs:6:4 step","runs":[{"d":[[false],[true]],"end":"return","marks":[2]},{"d":[[true]],"end":"return","marks":[3]}],"scope":"func"}

@@ -638,6 +638,26 @@ func TestResolveRustDeriveCfgAttr(t *testing.T) {
 	}
 }
 
+// TestResolveRustMacroExpansion: `macro-expansion` claims a call whose site is the start of a macro invocation (any delimiter, with a path); the
+// cause is the site. A site that is a call, or std's call, is not a macro invocation.
+func TestResolveRustMacroExpansion(t *testing.T) {
+	const src = "fn f() {\n    a!(1);\n    b::c![2];\n    d! { 3 }\n    e(4);\n}\n"
+	for _, e := range []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:9:4 step"}, {Line: 3, Col: 5, Callee: "fixture.rs:9:4 step"}, {Line: 4, Col: 5, Callee: "fixture.rs:9:4 step"}} {
+		res, err := ResolveRust([]byte(src), []string{"macro-expansion"}, []Edge{e})
+		if err != nil {
+			t.Fatalf("%+v: %v", e, err)
+		}
+		if r := res[0]; r.Kind != "macro-expansion" || !r.Implicit || r.Stmt != e.Line || r.StmtCol != e.Col || r.Via != "" {
+			t.Errorf("%+v: %+v", e, r)
+		}
+	}
+	for _, e := range []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:9:4 other"}, {Line: 2, Col: 5, Callee: "fixture.rs:9:4 step", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), []string{"macro-expansion"}, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
 	if !gen.RustOverflowChecks() {

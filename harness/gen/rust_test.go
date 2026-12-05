@@ -123,6 +123,9 @@ func TestCheckRustAttributeLines(t *testing.T) {
 	if errs := CheckRust([]byte(ok)); len(errs) != 0 {
 		t.Errorf("attribute lines: %v", errs)
 	}
+	if errs := CheckRust([]byte("fn f() {\n    let x = twice!(g(1));\n    m!(2);\n}\n")); len(errs) != 0 {
+		t.Errorf("a macro invocation and a call: %v", errs)
+	}
 	if errs := CheckRust([]byte("fn f() {\n    g(h());\n}\n")); len(errs) != 1 || !strings.Contains(errs[0], "call expressions") {
 		t.Errorf("two calls: %v", errs)
 	}

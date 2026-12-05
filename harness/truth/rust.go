@@ -78,6 +78,8 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		}
 		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
+	// a call that the transcriber of a `#[collapse_debuginfo(yes)]` macro writes: the backtrace has the invocation, `name!(`, as its position
+	"macro-expansion": func(_, text string, e Edge) bool { return e.Via == "" && rustMacroInvocationRe.MatchString(text) },
 	"derive": func(pre, text string, e Edge) bool {
 		n, _ := rustCalleeName(e.Callee)
 		tr := rustDeriveTraits[n]
@@ -244,6 +246,11 @@ var rustTryRe = regexp.MustCompile(`^[^?;{}"]*\?`)
 // rustTryStmtRe matches the text from the site to the end of its statement (or block, or string), where a second `?` is a nested one.
 var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 
+// rustMacroInvocationRe matches the text from the site of a `macro-expansion` call: the path of the macro, `!`, and an opening delimiter. The
+// source writes no call there, and the cause is the invocation itself, so stmt is the site; there is no `via` (the frames of the expansion are the fixture's).
+// Only a macro of the fixture is read this way: a macro of std (`vec![`, `println!(`) is a trap row of its own, and its call is made from std.
+var rustMacroInvocationRe = regexp.MustCompile(`^(?:\w+::)*\w+!\s*[(\[{]`)
+
 // rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§2.6): the backtrace gives the start of
 // the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
 var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
@@ -407,7 +414,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
 			}
 			switch r.Kind {
-			case "fmt", "clone", "macro-eq": // the cause is the macro invocation, which is the site; std documents the macro by its path
+			case "fmt", "clone", "macro-eq", "macro-expansion": // the cause is the macro invocation, which is the site; std documents the macro by its path
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
 					r.ViaEntry = "std::" + rustMacro(text)
