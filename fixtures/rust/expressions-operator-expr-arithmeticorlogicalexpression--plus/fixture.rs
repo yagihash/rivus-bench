@@ -38,3 +38,87 @@ pub fn fixture() {
     t(100 + r as i32);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvW(i64);
+
+impl std::ops::Add for OvW {
+    type Output = OvW;
+    fn add(self, o: OvW) -> OvW {
+        let _a = p("fixture.rs:50:8 add");
+        OvW(self.0 + o.0)
+    }
+}
+
+pub fn flow_left() {
+    let _a = p("fixture.rs:56:8 flow_left");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let _k = 30;
+    let r = a + b;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x + y;
+    sink(r ^ q.0);
+}
+
+pub fn flow_right() {
+    let _a = p("fixture.rs:70:8 flow_right");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let _k = 30;
+    let r = a + b;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x + y;
+    sink(r ^ q.0);
+}
+
+pub fn flow_ovl_left() {
+    let _a = p("fixture.rs:84:8 flow_ovl_left");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let _k = 30;
+    let r = a + b;
+    let d: i64 = source();
+    let e: i64 = 50;
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x + y;
+    sink(r ^ q.0);
+}
+
+pub fn flow_ovl_right() {
+    let _a = p("fixture.rs:98:8 flow_ovl_right");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let _k = 30;
+    let r = a + b;
+    let d: i64 = 40;
+    let e: i64 = source();
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x + y;
+    sink(r ^ q.0);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:112:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let _k = source();
+    let r = a + b;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x + y;
+    sink(r ^ q.0);
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "row": "expressions/operator-expr.TypeCastExpression", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let a: i64 = {A};", "let _k = {B};", "let r = a as u8 as i64;", "sink(r);"],
+    "flows": [
+      {"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

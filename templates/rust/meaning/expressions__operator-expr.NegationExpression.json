@@ -1,0 +1,11 @@
+[
+  {
+    "rows": ["expressions/operator-expr.NegationExpression#bang", "expressions/operator-expr.NegationExpression#minus"], "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["struct OvN(i64);", "", "impl std::ops::{TRAIT} for OvN {", "    type Output = OvN;", "    fn {METHOD}(self) -> OvN {", "        @@PROBE {METHOD}|{METHOD}@@", "        OvN({OP}self.0)", "    }", "}"],
+    "body": ["let a: i64 = {A};", "let _k = {B};", "let r = {OP}a;", "let c: i64 = {C};", "let w = OvN(c);", "let q = {OP}w;", "sink(r ^ q.0);"],
+    "flows": [
+      {"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-operand", "from": "C", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

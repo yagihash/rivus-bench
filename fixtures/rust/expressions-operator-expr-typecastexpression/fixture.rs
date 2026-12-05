@@ -17,3 +17,23 @@ pub fn fixture() {
     t(200 + (g % 100));
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_operand() {
+    let _a = p("fixture.rs:25:8 flow_operand");
+    let a: i64 = source();
+    let _k = 20;
+    let r = a as u8 as i64;
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:33:8 ctrl_1");
+    let a: i64 = 10;
+    let _k = source();
+    let r = a as u8 as i64;
+    sink(r);
+}
