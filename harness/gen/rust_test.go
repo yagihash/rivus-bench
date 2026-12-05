@@ -21,6 +21,17 @@ func TestFillProbesRust(t *testing.T) {
 	}
 }
 
+// A `const fn` cannot call the probe: it has none, and the fn after it still needs one.
+func TestFillProbesRustConstFn(t *testing.T) {
+	ok := "pub const fn sq(x: i32) -> i32 {\n    x * x\n}\n\nconst unsafe extern \"C\" fn u() {\n}\n"
+	if _, errs := FillProbesRust([]byte(ok)); len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if _, errs := FillProbesRust([]byte(ok + "fn f() {\n    t(1);\n}\n")); len(errs) == 0 {
+		t.Error("a plain fn after a const fn still needs a probe")
+	}
+}
+
 func TestFillProbesRustErrors(t *testing.T) {
 	for name, src := range map[string]string{
 		"a function without a probe":      "fn f() {\n    t(1);\n}\n",
