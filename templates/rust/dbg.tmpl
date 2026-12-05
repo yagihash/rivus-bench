@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 use std::fmt;
 

@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{{"{"}}{{if not (or (eq .Variant "array-len") (eq .Variant "mixed") (eq .Variant "fn-lifetime") (eq .Variant "assoc-type") (eq .Variant "bound") (eq .Variant "default") (eq .Variant "generic-type") (eq .Variant "bound-clause"))}}d, {{end}}p, t};
 {{- $named := or (eq .Variant "bound") (eq .Variant "bound-clause") (eq .Variant "generic-type") (eq .Variant "default") (eq .Variant "mixed") (eq .Variant "assoc-type")}}
 {{- $cat := or (eq .Variant "bound") (eq .Variant "bound-clause") (eq .Variant "generic-type")}}
 {{if $named -}}

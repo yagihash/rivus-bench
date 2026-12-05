@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 // A smart pointer of the fixture: `*w` calls the method of std::ops::Deref that the fixture implements,
 // an implicit call.

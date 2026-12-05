@@ -1,7 +1,8 @@
 use crate::rt::{d, p, t};
-use std::mem::ManuallyDrop;
 
 {{if eq .Variant "no-drop" -}}
+use std::mem::ManuallyDrop;
+
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
 struct D(i32);
 

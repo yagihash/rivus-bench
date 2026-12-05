@@ -1,6 +1,6 @@
 use crate::rt::{d, p, t};
 
-// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros here say
+// A macro is expanded where it is written, as what the position takes: an expression, statements, items or a pattern. The macros of the other variants say
 // `#[collapse_debuginfo(yes)]` (see `MacroRulesDefinition`), so the call that a transcriber writes is found at the invocation. A marker `t(n)` is
 // never written in a transcriber: `Location::caller()` in expanded code is the outermost invocation, so the mark would be taken for one of the caller.
 fn step(n: i32) -> i32 {
@@ -9,7 +9,8 @@ fn step(n: i32) -> i32 {
     n
 }
 
-// In pattern position the expansion is a pattern: no call is written there, and what changes is which arm the value goes to.
+// In pattern position the expansion is a pattern: no call is written there, and what changes is which arm the value goes to. `low!` writes no call, so it has no
+// `#[collapse_debuginfo(yes)]` to need.
 macro_rules! low {
     () => {
         0..=2
@@ -17,7 +18,7 @@ macro_rules! low {
 }
 
 pub fn fixture() {
-    let _a = p("fixture.rs:19:8 fixture");
+    let _a = p("fixture.rs:20:8 fixture");
     t(1);
     let n = if d() { 1 } else { 5 };
     match n {

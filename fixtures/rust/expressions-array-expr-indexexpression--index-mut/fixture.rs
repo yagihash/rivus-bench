@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 use std::ops::{Index, IndexMut};
 
 // A type of the fixture with its own Index: `b[i]` calls index, or index_mut when it is assigned to (an implicit call).

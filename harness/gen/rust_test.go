@@ -142,6 +142,18 @@ func TestCheckRustAttributeLines(t *testing.T) {
 	}
 }
 
+// An import that no line uses is an error: main.rs allows unused_imports for the fixture, so -D warnings would not find it.
+func TestCheckRustUnusedImport(t *testing.T) {
+	ok := "use crate::rt::{d, p, t};\nuse std::fmt::{self, Write as W};\n\nfn f(_: &mut dyn W) {\n    @@PROBE f|f@@\n    t(1);\n    d();\n    let _ = fmt::Error;\n}\n"
+	if errs := CheckRust([]byte(ok)); len(errs) != 0 {
+		t.Errorf("all used: %v", errs)
+	}
+	bad := "use crate::rt::{d, t};\n\nfn f() {\n    t(1);\n}\n"
+	if errs := CheckRust([]byte(bad)); len(errs) != 1 || !strings.Contains(errs[0], `"d" is imported and not used`) {
+		t.Errorf("unused d: %v", errs)
+	}
+}
+
 // A Rust fixture can bring a crate in `pm/` (a procedural macro) or `ext/` (a library): the files after `//file:` lines are in the fixture directory,
 // and Cargo.toml has a path dependency for each. Any other file is an error.
 func TestBuildRustCrates(t *testing.T) {

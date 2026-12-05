@@ -1,6 +1,4 @@
-use crate::rt::{d, p, t};
-
-use std::fmt;
+use crate::rt::{p, t};
 
 // `vec![x; n]` fills the vector with the `Clone::clone` of the fixture type, which std calls.
 struct P {
@@ -9,14 +7,14 @@ struct P {
 
 impl Clone for P {
     fn clone(&self) -> P {
-        let _a = p("fixture.rs:11:8 clone");
+        let _a = p("fixture.rs:9:8 clone");
         t(10);
         P { v: self.v }
     }
 }
 
 pub fn fixture() {
-    let _a = p("fixture.rs:18:8 fixture");
+    let _a = p("fixture.rs:16:8 fixture");
     t(1);
     let x = P { v: 1 };
     let v = vec![x; 3];

@@ -1,5 +1,4 @@
 use crate::rt::{d, p, t};
-use std::mem::ManuallyDrop;
 
 // The fields of a union share their memory: the bits written through `f` are read through `i`.
 union U {
@@ -8,7 +7,7 @@ union U {
 }
 
 pub fn fixture() {
-    let _a = p("fixture.rs:10:8 fixture");
+    let _a = p("fixture.rs:9:8 fixture");
     t(1);
     let mut u = U { f: 1.0 };
     if d() {

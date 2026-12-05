@@ -1,4 +1,5 @@
 use crate::rt::{d, p, t};
+
 use std::mem::ManuallyDrop;
 
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
@@ -6,7 +7,7 @@ struct D(i32);
 
 impl Drop for D {
     fn drop(&mut self) {
-        let _a = p("fixture.rs:8:8 drop");
+        let _a = p("fixture.rs:9:8 drop");
         t(self.0);
     }
 }
@@ -19,7 +20,7 @@ union U {
 }
 
 pub fn fixture() {
-    let _a = p("fixture.rs:21:8 fixture");
+    let _a = p("fixture.rs:22:8 fixture");
     t(1);
     let v = D(11);
     let mut u = U { held: ManuallyDrop::new(v) };
