@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -420,10 +421,60 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 
 // Take builds and runs every fixture under fixtures/<lang> and returns the truth files
 // (name relative to truth/<lang> -> content).
-func Take(root string, l Lang) (map[string][]byte, error) { return TakeTimed(root, l, nil) }
+func Take(root string, l Lang) (map[string][]byte, error) { return TakeWith(root, l, TakeOptions{}) }
 
 // TakeTimed is Take that, when tm is not nil, records the time of the build and of the run of each fixture in it.
 func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
+	return TakeWith(root, l, TakeOptions{Timings: tm})
+}
+
+// TakeOptions are what a take can be asked besides taking everything.
+type TakeOptions struct {
+	// Timings, when not nil, records the time of the build and of the run of each fixture taken.
+	Timings *Timings
+	// Only, when not empty, takes only the fixtures whose directory name matches one of these globs (path.Match). The truth files of
+	// the other fixtures are copied into the result as committed, so the result is still the whole directory.
+	Only []string
+}
+
+// SplitOnly splits the value of `-only` (a comma-separated list of globs) into its patterns.
+func SplitOnly(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// selectIDs says, for each id, whether one of the globs matches it. It is an error when a glob is malformed or when nothing matches.
+func selectIDs(ids, globs []string) ([]bool, error) {
+	sel := make([]bool, len(ids))
+	n := 0
+	for _, g := range globs {
+		if _, err := path.Match(g, ""); err != nil {
+			return nil, fmt.Errorf("-only %q: %w", g, err)
+		}
+	}
+	for i, id := range ids {
+		for _, g := range globs {
+			if ok, _ := path.Match(g, id); ok {
+				sel[i] = true
+				n++
+				break
+			}
+		}
+	}
+	if n == 0 {
+		return nil, fmt.Errorf("-only %s: no fixture matches", strings.Join(globs, ","))
+	}
+	return sel, nil
+}
+
+// TakeWith is Take with options.
+func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	tm := opt.Timings
 	rows, err := table.LoadDir(filepath.Join(root, "templates", l.Name, "rows"))
 	if err != nil {
 		return nil, err
@@ -461,6 +512,15 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 			ids = append(ids, e.Name())
 		}
 	}
+	sel := make([]bool, len(ids))
+	for i := range sel {
+		sel[i] = true
+	}
+	if len(opt.Only) > 0 {
+		if sel, err = selectIDs(ids, opt.Only); err != nil {
+			return nil, err
+		}
+	}
 	tmp, err := os.MkdirTemp("", "take-truth-")
 	if err != nil {
 		return nil, err
@@ -478,6 +538,10 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
+			if !sel[i] {
+				kept[i] = true // not asked for (-only): its truth files stay as committed
+				return
+			}
 			row, ok := byID[id]
 			if !ok {
 				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
