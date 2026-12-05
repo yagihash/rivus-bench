@@ -814,3 +814,30 @@ func TestResolveRustAsmCall(t *testing.T) {
 		t.Error("a call with via std was claimed")
 	}
 }
+
+// The site of `alloc` / `dealloc` is the line of the fixture that allocates and frees; the static and its attribute are in neither position.
+func TestResolveRustAllocSiteIsTheCall(t *testing.T) {
+	src := "#[global_allocator]\nstatic A: G = G;\nfn f() {\n    let b = Box::new(1);\n    drop(b);\n}\n"
+	edges := []Edge{
+		{Line: 4, Col: 13, Callee: "fixture.rs:9:4 alloc", Via: "std"},
+		{Line: 5, Col: 5, Callee: "fixture.rs:12:4 dealloc", Via: "std"},
+	}
+	res, err := ResolveRust([]byte(src), []string{"alloc", "dealloc"}, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		kind, entry string
+		line, col   int
+	}{{"alloc", "std::boxed::Box::new", 4, 13}, {"dealloc", "std::mem::drop", 5, 5}}
+	for i, w := range want {
+		r := res[i]
+		if r.Kind != w.kind || r.ViaEntry != w.entry || r.Stmt != w.line || r.StmtCol != w.col || r.Line != w.line || r.Col != w.col {
+			t.Errorf("%s: got %+v", w.kind, r)
+		}
+	}
+	// the old site, the static's type, is no longer an `alloc` site
+	if _, err := ResolveRust([]byte(src), []string{"alloc", "dealloc"}, []Edge{{Line: 2, Col: 11, Callee: "fixture.rs:9:4 alloc", Via: "std"}}); err == nil {
+		t.Error("the static's type must not be claimed as a site")
+	}
+}

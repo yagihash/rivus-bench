@@ -1,2 +1,2 @@
-{"callee":"fixture.rs:12:15 alloc","fixture":"attributes-outerattribute--global-allocator","implicit":true,"kind":"alloc","site":"fixture.rs:25:15","stmt":"fixture.rs:24:1","via":"std"}
-{"callee":"fixture.rs:17:15 dealloc","fixture":"attributes-outerattribute--global-allocator","implicit":true,"kind":"dealloc","site":"fixture.rs:25:15","stmt":"fixture.rs:24:1","via":"std"}
+{"callee":"fixture.rs:12:15 alloc","fixture":"attributes-outerattribute--global-allocator","implicit":true,"kind":"alloc","site":"fixture.rs:31:13","stmt":"fixture.rs:31:13","via":"std","via_entry":"std::boxed::Box::new"}
+{"callee":"fixture.rs:17:15 dealloc","fixture":"attributes-outerattribute--global-allocator","implicit":true,"kind":"dealloc","site":"fixture.rs:32:5","stmt":"fixture.rs:32:5","via":"std","via_entry":"std::mem::drop"}
