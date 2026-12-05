@@ -1,3 +1,3 @@
 [
-  {"kind": "items/generics.LifetimeWhereClauseItem", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/generics.LifetimeWhereClauseItem", "variant": "outlives", "split": "hand", "source": "grammar", "state": "template", "reason": "a lifetime bound `'b: 'a` in a where clause: the function may return either reference", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

@@ -1,0 +1,5 @@
+{"fixture":"trait-bounds-traitbound--multiple","func":"fixture.rs:36:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,5,6,103,9]}],"scope":"run"}
+{"fixture":"trait-bounds-traitbound--multiple","func":"fixture.rs:13:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"trait-bounds-traitbound--multiple","func":"fixture.rs:21:8 volume","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"trait-bounds-traitbound--multiple","func":"fixture.rs:29:4 both","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"trait-bounds-traitbound--multiple","func":"fixture.rs:36:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,103,9]}],"scope":"func"}

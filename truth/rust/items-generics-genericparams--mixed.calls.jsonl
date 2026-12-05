@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:17:4 run","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"fixture.rs:26:13"}
+{"callee":"fixture.rs:9:8 name","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"fixture.rs:20:7"}
