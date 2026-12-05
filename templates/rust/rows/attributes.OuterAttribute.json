@@ -1,3 +1,3 @@
 [
-  {"kind": "attributes.OuterAttribute", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "attributes.OuterAttribute", "variant": "derive", "split": "hand", "source": "grammar", "state": "template", "reason": "#[derive(...)]: the generated impl calls the impls of the field types", "template": "outerattribute.tmpl", "implicit_calls": ["derive"], "fresh_process": false, "flow_reason": "todo"}
 ]

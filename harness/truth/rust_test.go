@@ -74,6 +74,17 @@ func TestResolveRustDerive(t *testing.T) {
 	}
 }
 
+// A trait whose name is inside another's (`Ord` in `PartialOrd`) gets the column of its own entry, and `default` is read like `clone`.
+func TestResolveRustDeriveNames(t *testing.T) {
+	const src = "struct Part;\n\n#[derive(PartialOrd, Ord, Default)]\nstruct O {\n    a: Part,\n}\n"
+	for callee, col := range map[string]int{"partial_cmp": 10, "cmp": 22, "default": 27} {
+		res, err := ResolveRust([]byte(src), []string{"derive"}, []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:1:8 " + callee}})
+		if err != nil || res[0].Stmt != 3 || res[0].StmtCol != col {
+			t.Errorf("%s: %+v %v, want column %d", callee, res, err, col)
+		}
+	}
+}
+
 func TestResolveRustExplicitAndFailures(t *testing.T) {
 	edges := []Edge{{Line: 12, Col: 5, Callee: "fixture.rs:3:4 helper"}}
 	res, err := ResolveRust([]byte(rustSrc), nil, edges)

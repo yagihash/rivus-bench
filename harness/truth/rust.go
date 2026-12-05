@@ -138,7 +138,9 @@ func init() {
 // carries (checked on the toolchain): the field (`id: Id,`) for `Clone` and `PartialEq`, with no `via`, and the `Debug` of the
 // attribute for `Debug`, with `via: "std"` (the derived `fmt` calls std's `Formatter::debug_struct_field1_finish`, which calls
 // the field's `fmt`). The cause is the trait in `#[derive(..)]`, which is stmt; the source calls no API, so there is no `via_entry`.
-var rustDeriveTraits = map[string]string{"clone": "Clone", "eq": "PartialEq", "fmt": "Debug"}
+// `partial_cmp`, `cmp`, `hash` and `default` are the methods of `PartialOrd`, `Ord`, `Hash` and `Default`, which read like `clone` and `eq`
+// (`OuterAttribute#derive` has `default`).
+var rustDeriveTraits = map[string]string{"clone": "Clone", "eq": "PartialEq", "fmt": "Debug", "partial_cmp": "PartialOrd", "cmp": "Ord", "hash": "Hash", "default": "Default"}
 
 var (
 	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\S`)
