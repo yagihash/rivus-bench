@@ -83,6 +83,24 @@ fn scope_joins_at_its_end_in_spawn_order() {
     assert!(!r.nondeterministic);
 }
 
+// The closure given to `scope` is called by std, through the wrapper: its first call has the `scope` call as its site.
+#[test]
+fn the_scope_closure_is_called_from_the_scope_site() {
+    let scope_line = std::cell::Cell::new(0);
+    let runs = rt::explore(F, &|| {
+        let _a = rt::p("main").guard();
+        scope_line.set(line!() + 1);
+        rt::scope(|_s| {
+            let _b = rt::p("body").guard();
+            rt::t(2);
+        });
+    })
+    .unwrap();
+    let r = &runs[0];
+    assert_eq!(site(&r.calls, "body"), (scope_line.get(), 9, true, "std::thread::scope".to_string()));
+    assert_eq!(r.acts[0].callee, "main");
+}
+
 #[test]
 fn scope_end_joins_and_reports_a_panic() {
     let r = rt::run_seq(&[], F, &|| {
@@ -128,4 +146,70 @@ fn misuse_fails_the_run() {
     assert!(e.contains("d() called on a spawned thread"), "{e}");
     let e = rt::run_seq(&[], F, &|| drop(rt::spawn(|| ()))).unwrap_err();
     assert!(e.contains("not joined"), "{e}");
+}
+
+// A panic of the scope body: std joins the children and rethrows, and the wrapper merges their logs before it goes on.
+#[test]
+fn a_panicking_scope_body_keeps_the_children_marks() {
+    let r = rt::run_seq(&[], F, &|| {
+        rt::t(1);
+        let res = std::panic::catch_unwind(|| {
+            rt::scope(|s| {
+                s.spawn(child);
+                panic!("body boom");
+            })
+        });
+        assert!(res.is_err());
+        rt::t(3);
+    })
+    .unwrap();
+    assert_eq!(r.marks, vec![1, 2, 3]);
+    assert!(r.calls.iter().any(|c| c.callee == "child"));
+}
+
+// A run that ends in a panic with a child never joined is an error of the run (§2.7), not a quiet loss of its marks.
+#[test]
+fn a_panic_with_a_live_child_fails_the_run() {
+    let e = rt::run_seq(&[], F, &|| {
+        let _h = rt::spawn(child);
+        panic!("fixture boom");
+    })
+    .unwrap_err();
+    assert!(e.contains("not joined"), "{e}");
+}
+
+fn same_name() {
+    let _a = rt::p("same").guard();
+    rt::spawn(same_name_child).join().unwrap();
+}
+
+fn same_name_child() {
+    let _a = rt::p("same").guard();
+    rt::t(1);
+}
+
+// `nested` is per thread: a child entering a function the spawner still has open is not nested (§2.7).
+#[test]
+fn nested_is_per_thread() {
+    let r = rt::run_seq(&[], F, &same_name).unwrap();
+    let acts: Vec<_> = r.acts.iter().map(|a| (a.callee.as_str(), a.nested)).collect();
+    assert_eq!(acts, [("same", false), ("same", false)]);
+}
+
+// The column of the spawn site is the one of the backtrace's call sites: `Location::caller()` gives the start of
+// the callee's name for a method call (`s.spawn`) and of the path for a path call (`rt::spawn`).
+#[test]
+fn the_spawn_column_is_the_call_site_column() {
+    let (line_s, line_p) = (std::cell::Cell::new(0), std::cell::Cell::new(0));
+    let r = rt::run_seq(&[], F, &|| {
+        rt::scope(|s| {
+            line_s.set(line!() + 1);
+            s.spawn(child);
+        });
+        line_p.set(line!() + 1);
+        rt::spawn(child).join().unwrap();
+    })
+    .unwrap();
+    let cols: Vec<_> = r.calls.iter().filter(|c| c.callee == "child").map(|c| (c.line, c.col)).collect();
+    assert_eq!(cols, [(line_s.get(), 15), (line_p.get(), 9)]);
 }

@@ -1,3 +1,3 @@
 [
-  {"kind": "items/functions.ItemSafety", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/functions.ItemSafety", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of items/external-blocks.ExternBlock#safe, items/external-blocks.ExternBlock#unsafe: covered by the row of items/external-blocks.ExternBlock#safe, items/external-blocks.ExternBlock#unsafe", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

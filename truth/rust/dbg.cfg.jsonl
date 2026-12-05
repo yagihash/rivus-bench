@@ -1,0 +1,3 @@
+{"fixture":"dbg","func":"fixture.rs:26:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,11,9]}],"scope":"run"}
+{"fixture":"dbg","func":"fixture.rs:19:8 fmt","runs":[{"d":[[]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"dbg","func":"fixture.rs:26:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,9]}],"scope":"func"}

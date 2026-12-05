@@ -1,3 +1,3 @@
 [
-  {"kind": "types/function-pointer.FunctionParametersMaybeNamedVariadic", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "types/function-pointer.FunctionParametersMaybeNamedVariadic", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of types/function-pointer.BareFunctionType#variadic: covered by the row of types/function-pointer.BareFunctionType#variadic", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

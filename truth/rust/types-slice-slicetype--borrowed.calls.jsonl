@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:15:4 first","fixture":"types-slice-slicetype--borrowed","implicit":false,"site":"fixture.rs:30:13"}
+{"callee":"fixture.rs:8:8 drop","fixture":"types-slice-slicetype--borrowed","implicit":true,"kind":"drop","site":"fixture.rs:34:1","stmt":"fixture.rs:34:1"}

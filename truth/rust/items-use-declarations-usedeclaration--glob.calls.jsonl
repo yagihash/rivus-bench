@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:12:12 m::two","fixture":"items-use-declarations-usedeclaration--glob","implicit":false,"site":"fixture.rs:40:17"}
+{"callee":"fixture.rs:6:12 m::one","fixture":"items-use-declarations-usedeclaration--glob","implicit":false,"site":"fixture.rs:39:13"}
