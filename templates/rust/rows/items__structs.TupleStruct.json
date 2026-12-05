@@ -1,3 +1,3 @@
 [
-  {"kind": "items/structs.TupleStruct", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/structs.TupleStruct", "variant": "drop-fields", "split": "hand", "source": "grammar", "state": "template", "reason": "the fields of a tuple struct are dropped in the order of their position, not of the expression that made the value", "template": "tuplestruct.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
 ]

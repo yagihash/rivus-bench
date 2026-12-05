@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:8:8 drop","fixture":"items-enumerations-enumeration--drop-fields","implicit":true,"kind":"drop","site":"fixture.rs:35:5","stmt":"fixture.rs:35:5","via":"std","via_entry":"std::mem::drop"}
+{"callee":"fixture.rs:8:8 drop","fixture":"items-enumerations-enumeration--drop-fields","implicit":true,"kind":"drop","site":"fixture.rs:37:1","stmt":"fixture.rs:37:1"}

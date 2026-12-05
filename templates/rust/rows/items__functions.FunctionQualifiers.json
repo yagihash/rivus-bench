@@ -1,3 +1,3 @@
 [
-  {"kind": "items/functions.FunctionQualifiers", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/functions.FunctionQualifiers", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of items/functions.Function#const, items/functions.Function#unsafe, items/functions.Function#extern, items/functions.Function#unsafe-extern: covered by the row of items/functions.Function#const, items/functions.Function#unsafe, items/functions.Function#extern, items/functions.Function#unsafe-extern", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
