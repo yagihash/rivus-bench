@@ -1,0 +1,49 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "no-drop" -}}
+// A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with.
+struct D(i32);
+
+impl Drop for D {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(self.0);
+    }
+}
+
+// A static lives for the whole run and is never dropped: no mark of `drop` ever comes from it.
+static HELD: D = D(11);
+{{- else if eq .Variant "mut" -}}
+// A `static mut` is read and written in `unsafe` code; the accesses copy the value (a reference to it is an error in edition 2024).
+static mut COUNT: i32 = 0;
+{{- else -}}
+// A static is one place for the whole run, initialised by a constant expression.
+static LIMIT: i32 = 3 * 2;
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "no-drop"}}
+    if d() {
+        t(HELD.0);
+    }
+{{- else if eq .Variant "mut"}}
+    unsafe {
+        COUNT += 1;
+    }
+    if d() {
+        unsafe {
+            COUNT += 10;
+        }
+    }
+    t(100 + unsafe { COUNT });
+{{- else}}
+    let mut n = 1;
+    if d() {
+        n = LIMIT;
+    }
+    t(100 + n);
+{{- end}}
+    t(9);
+}

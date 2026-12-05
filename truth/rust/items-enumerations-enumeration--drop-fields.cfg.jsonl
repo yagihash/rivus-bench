@@ -1,0 +1,3 @@
+{"fixture":"items-enumerations-enumeration--drop-fields","func":"fixture.rs:22:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,9,11,12]},{"d":[[true]],"end":"return","marks":[1,2,21,22,9,11,12]}],"scope":"run"}
+{"fixture":"items-enumerations-enumeration--drop-fields","func":"fixture.rs:22:8 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,2,9]}],"scope":"func"}
+{"fixture":"items-enumerations-enumeration--drop-fields","func":"fixture.rs:8:8 drop","runs":[{"d":[[false],[true]],"end":"return","marks":[11]},{"d":[[false],[true]],"end":"return","marks":[12]},{"d":[[true]],"end":"return","marks":[21]},{"d":[[true]],"end":"return","marks":[22]}],"scope":"func"}

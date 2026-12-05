@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:7:8 drop","fixture":"items-constant-items-constantitem--drop-per-use","implicit":true,"kind":"drop","site":"fixture.rs:21:16","stmt":"fixture.rs:21:16"}
+{"callee":"fixture.rs:7:8 drop","fixture":"items-constant-items-constantitem--drop-per-use","implicit":true,"kind":"drop","site":"fixture.rs:24:1","stmt":"fixture.rs:24:1"}
