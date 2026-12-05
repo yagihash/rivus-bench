@@ -375,6 +375,14 @@ pub fn sink(v: i64) {
 /// of the values the sink received per run, in the order of the decision sequences), as the
 /// JSON `{"flows":{"flow_x":[[[1,2],[3]],..]}}`. The harness decides whether they differ.
 pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64]) -> Result<String, String> {
+    // SOURCE goes back to -1 on every way out, an error included.
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            SOURCE.store(-1, Ordering::SeqCst);
+        }
+    }
+    let _reset = Reset;
     let mut vs: Vec<&(&str, &dyn Fn())> = variants.iter().collect();
     vs.sort_by_key(|v| v.0);
     let mut out = vec![];
@@ -391,7 +399,6 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
         }
         out.push(format!("\"{name}\":[{}]", per.join(",")));
     }
-    SOURCE.store(-1, Ordering::SeqCst);
     Ok(format!("{{\"flows\":{{{}}}}}", out.join(",")))
 }
 
@@ -873,6 +880,14 @@ mod tests {
         assert_eq!(out, r#"{"flows":{"flow_a":[[[10],[20]],[[10],[4]]],"flow_b":[[[7]],[[7]]]}}"#);
         assert_eq!(source(), -1);
         assert!(parse_sources("1,x").is_err());
+        // an error in a variant (a sink on a spawned thread is one) still resets SOURCE
+        fn bad() {
+            let _ = source();
+            let h = spawn(|| sink(1));
+            let _ = h.join();
+        }
+        assert!(run_flows("rt.rs", &[("flow_bad", &bad)], &[6]).is_err());
+        assert_eq!(source(), -1);
     }
 
     fn summary(runs: &[Run]) -> Vec<(String, &'static str, Vec<i32>)> {
