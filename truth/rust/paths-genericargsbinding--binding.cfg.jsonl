@@ -1,0 +1,5 @@
+{"fixture":"paths-genericargsbinding--binding","func":"fixture.rs:43:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,6,5,101,9]}],"scope":"run"}
+{"fixture":"paths-genericargsbinding--binding","func":"fixture.rs:10:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"paths-genericargsbinding--binding","func":"fixture.rs:28:8 unit","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"paths-genericargsbinding--binding","func":"fixture.rs:36:4 name_of","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"paths-genericargsbinding--binding","func":"fixture.rs:43:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}

@@ -1,3 +1,3 @@
 [
-  {"kind": "paths.GenericArgList", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "paths.GenericArgList", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of paths.GenericArgs: covered by the row of paths.GenericArgs", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

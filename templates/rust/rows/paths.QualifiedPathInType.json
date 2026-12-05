@@ -1,3 +1,3 @@
 [
-  {"kind": "paths.QualifiedPathInType", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "paths.QualifiedPathInType", "variant": "qualified-type", "split": "hand", "source": "grammar", "state": "template", "reason": "`<S as Shape>::Unit` as the return type of a generic function: a type, so it changes no call, and the call through `S` is monomorphized", "template": "paths.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

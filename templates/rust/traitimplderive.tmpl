@@ -1,0 +1,69 @@
+use crate::rt::{p, t};
+{{- if eq .Variant "derive-debug"}}
+use std::fmt;
+{{- end}}
+
+struct Id {
+    n: i32,
+}
+{{if eq .Variant "derive-clone" -}}
+impl Clone for Id {
+    fn clone(&self) -> Id {
+        {{probe "clone"}}
+        t(5);
+        Id { n: self.n }
+    }
+}
+
+// `#[derive(Clone)]` writes `impl Clone for Pair` for us: its `clone` calls `Id::clone` for the field.
+#[derive(Clone)]
+struct Pair {
+    id: Id,
+}
+{{- else if eq .Variant "derive-partial-eq" -}}
+impl PartialEq for Id {
+    fn eq(&self, other: &Id) -> bool {
+        {{probe "eq"}}
+        t(5);
+        self.n == other.n
+    }
+}
+
+// `#[derive(PartialEq)]` writes `impl PartialEq for Pair`: its `eq` calls `Id::eq` for the field.
+#[derive(PartialEq)]
+struct Pair {
+    id: Id,
+}
+{{- else -}}
+impl fmt::Debug for Id {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        {{probe "fmt"}}
+        t(5);
+        f.write_str("Id")
+    }
+}
+
+// `#[derive(Debug)]` writes `impl Debug for Pair`: its `fmt` formats the field with `Id::fmt`.
+#[derive(Debug)]
+struct Pair {
+    id: Id,
+}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = Pair { id: Id { n: 1 } };
+{{- if eq .Variant "derive-clone"}}
+    let b = a.clone();
+    t(100 + b.id.n);
+{{- else if eq .Variant "derive-partial-eq"}}
+    let b = Pair { id: Id { n: 1 } };
+    let same = a == b;
+    t(100 + same as i32);
+{{- else}}
+    let s = format!("{:?}", a);
+    t(100 + s.len() as i32);
+{{- end}}
+    t(9);
+}
