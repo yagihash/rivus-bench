@@ -1,0 +1,54 @@
+use crate::rt::{d, p, t};
+
+{{if eq .Variant "variadic" -}}
+// The type of a C variadic function. Rust cannot define one on stable, so the fixture only names the type: a pointer of it is never made or called.
+type Printf = unsafe extern "C" fn(*const u8, ...) -> i32;
+{{- else if eq .Variant "qualified" -}}
+// A function pointer type with the qualifiers of a function and named parameters. The function item is coerced to it (a safe `extern "C"` fn
+// to an unsafe one), and the call is `unsafe`.
+extern "C"
+fn twice(x: i32) -> i32 {
+    {{probe "twice"}}
+    t(2);
+    x * 2
+}
+{{- else -}}
+// Two functions of one type: the pointer holds one of them, and the call `f(10)` has the callee that the decision chose.
+fn inc(x: i32) -> i32 {
+    {{probe "inc"}}
+    t(2);
+    x + 1
+}
+
+fn dec(x: i32) -> i32 {
+    {{probe "dec"}}
+    t(3);
+    x - 1
+}
+{{- end}}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "variadic"}}
+    let none: Option<Printf> = None;
+    if none.is_none() && d() {
+        t(2);
+    }
+{{- else if eq .Variant "qualified"}}
+    let f: unsafe extern "C" fn(x: i32) -> i32 = twice;
+    if d() {
+        t(3);
+    }
+    let y = unsafe { f(10) };
+    t(100 + y);
+{{- else}}
+    let mut f: fn(i32) -> i32 = inc;
+    if d() {
+        f = dec;
+    }
+    let y = f(10);
+    t(100 + y);
+{{- end}}
+    t(9);
+}

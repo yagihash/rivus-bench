@@ -96,6 +96,11 @@ func TestResolveRustExplicitAndFailures(t *testing.T) {
 	if res, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
 		t.Errorf("a call through a function pointer: %v %v", res, err)
 	}
+	// the variable may be assigned later: `f = helper;` binds it as well
+	assign := "fn fixture() {\n    let mut f = other;\n    f = helper;\n    f();\n}\n"
+	if res, err := ResolveRust([]byte(assign), nil, []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:3:4 helper"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a pointer that is assigned: %v %v", res, err)
+	}
 	// but not when the variable is bound to another function: the call is implicit, and no kind claims it
 	if _, err := ResolveRust([]byte(rustSrc), nil, []Edge{{Line: 14, Col: 5, Callee: "fixture.rs:3:4 other"}}); err == nil || !strings.Contains(err.Error(), "need exactly one") {
 		t.Errorf("a call that is not written as one: %v", err)
