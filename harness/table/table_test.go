@@ -214,6 +214,7 @@ func TestValidatePartReasons(t *testing.T) {
 	r := func(kind, variant, state, reason string) Row {
 		x := row(kind, variant, state, reason)
 		x.Source = "grammar"
+		x.Structural = strings.HasPrefix(reason, "part of ") || reason == AlternationReason || strings.HasPrefix(reason, "alternation")
 		return x
 	}
 	base := []Row{
@@ -236,6 +237,21 @@ func TestValidatePartReasons(t *testing.T) {
 		"itself":              r("e.P", "-", "n/a", PartReason("e.P")),
 		"worded by hand":      r("e.P", "-", "n/a", "part of e.Match: it is inside"),
 		"alternation by hand": r("e.P", "-", "n/a", "alternation of things"),
+		"free reason that looks structural": func() Row {
+			x := r("e.P", "-", "n/a", PartReason("e.Match"))
+			x.Structural = false
+			return x
+		}(),
+		"structural without the form": func() Row {
+			x := r("e.P", "-", "n/a", "own reason")
+			x.Structural = true
+			return x
+		}(),
+		"structural on a todo row": func() Row {
+			x := r("e.P", "-", "todo", "")
+			x.Structural = true
+			return x
+		}(),
 	} {
 		if errs := ValidatePartReasons(append(append([]Row{}, base...), bad)); len(errs) != 1 {
 			t.Errorf("%s: got %v, want one problem", name, errs)
