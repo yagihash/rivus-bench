@@ -229,6 +229,7 @@ The set of mark sequences over all explored decision sequences, for the whole ru
   | `for-iter-callback` | a fixture function called by a std iterator adapter from the loop's `next` | the iterable | its `for` keyword | `std` / `for-iteration` / none |
   | `try-from` | `From::from` that `?` on a `Result` calls | start of the operand | the `?` | `std` / `try-operator` / none |
   | `fmt` | `Display::fmt` / `Debug::fmt` (any `fmt::*` trait) of a fixture type, called by the formatting code of a std macro: `println!`, `print!`, `eprintln!`, `eprint!`, `format!`, `write!`, `writeln!`, `panic!`, `dbg!`, `assert!`, `assert_eq!`, `assert_ne!` (the last three and `panic!` only on the path that fails) | start of the macro invocation | the same position | `std` / none / the macro's path, `std::println` (std documents a macro by its path; read from the source, never from the frames) |
+  | `thread-spawn`, `thread-scope` | the function a spawned thread runs, called by std on the new thread, through the harness wrappers `rt::spawn` / `Scope::spawn` (§2.7) | the name `spawn` of the call (`spawn(f)`, `s.spawn(f)`) | the same position | `std` / none / `std::thread::spawn`, `std::thread::scope` |
   | `clone` | `Clone::clone` of a fixture type, called by std for `vec![x; n]` | start of the macro invocation | the same position | `std` / none / `std::vec` |
   | `macro-eq` | `PartialEq::eq` of a fixture type, called by the expansion of `assert_eq!` / `assert_ne!` (the expansion is the fixture's own code, so no std frame) | start of the macro invocation | the same position | none |
   | `op-binary`, `op-compound`, `op-unary`, `op-deref`, `op-comparison` | the `std::ops` / `std::cmp` impl of a fixture type | start of the expression (left operand) | the operator | none, or `std` (`!=`, `<`, ...); `via_syntax` (written with `via` only) is the operator's syntax |
@@ -243,7 +244,7 @@ The set of mark sequences over all explored decision sequences, for the whole ru
 
 ### 2.7 Rust: threads
 
-`rt.rs` keeps its state per thread (`thread_local!`: the mark log, the activations, the open-call map, the decision sequence, the panic message). Decided by the user (2026-12-05); the wrapper and the rows are later tasks, this section is the design they follow.
+`rt.rs` keeps its state per thread (`thread_local!`: the mark log, the activations, the open-call map, the decision sequence, the panic message). Decided by the user (2026-12-05); this section is the design the wrapper and the rows follow (rows `thread-spawn` and `thread-scope`, templates `threadspawn.tmpl` and `threadscope.tmpl`).
 
 **What happens on another thread today.** `t()`, `d()` and `p()` go through `with_state`, which panics with "called outside a run" on a thread where the driver did not start a run, so nothing is recorded quietly; the panic ends the child, and `join` returns `Err` (or the fixture unwraps it and the run ends as a fixture panic). Even with the state handed over, a child's backtrace starts at std's thread entry and has no fixture frame above the closure, so its first call would look as if the driver called it (empty `file`, line 0), with no edge from the spawn site.
 

@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:12:4 child_panics","fixture":"thread-spawn","implicit":true,"kind":"thread-spawn","order":"forced","site":"fixture.rs:28:18","stmt":"fixture.rs:28:18","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:6:4 child","fixture":"thread-spawn","implicit":true,"kind":"thread-spawn","order":"forced","site":"fixture.rs:21:13","stmt":"fixture.rs:21:13","via":"std","via_entry":"std::thread::spawn"}

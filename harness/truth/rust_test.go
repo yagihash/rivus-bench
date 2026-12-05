@@ -170,6 +170,26 @@ func TestResolveRustMacroCalls(t *testing.T) {
 	}
 }
 
+func TestResolveRustThreads(t *testing.T) {
+	const src = "fn f() {\n    let h = spawn(child);\n    let g = s.spawn(child);\n}\n"
+	kinds := []string{"thread-spawn", "thread-scope"}
+	res, err := ResolveRust([]byte(src), kinds, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child", Via: "std"}, {Line: 3, Col: 15, Callee: "fixture.rs:9:4 child", Via: "std"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range [][2]string{{"thread-spawn", "std::thread::spawn"}, {"thread-scope", "std::thread::scope"}} {
+		if r := res[i]; r.Kind != want[0] || r.ViaEntry != want[1] || r.Stmt != i+2 || r.StmtCol != r.Col {
+			t.Errorf("%+v", r)
+		}
+	}
+	// a child called with no std frame, or a call that is not a spawn, is claimed by no thread kind
+	for _, e := range []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:4 child"}, {Line: 2, Col: 17, Callee: "fixture.rs:9:4 child", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},
