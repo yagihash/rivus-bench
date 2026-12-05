@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A field formal parameter sets its field before the initializer list runs, so an entry
 // of the list can read it. A default value is a constant, so nothing runs for it.

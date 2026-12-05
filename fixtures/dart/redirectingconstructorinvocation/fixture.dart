@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A constructor with this(...) has no initializer list of its own and no body: its argument
 // is evaluated, then the target constructor runs its list and its body. this(...) without a
