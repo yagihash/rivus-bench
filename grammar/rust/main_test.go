@@ -53,3 +53,17 @@ func TestKinds(t *testing.T) {
 		t.Error("missing LoopExpression")
 	}
 }
+
+// TestOnlyDefinitions: an id `grammar-…` is a production only when it is the left-hand side of a
+// `→` rule; a heading anchor (notation.html's grammar-visualizations) and a plain span are not.
+func TestOnlyDefinitions(t *testing.T) {
+	got, err := productions("testdata/reference")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range got {
+		if strings.HasSuffix(k, ".visualizations") || strings.HasSuffix(k, ".NotDefinition") || strings.HasSuffix(k, ".Other") {
+			t.Errorf("%s is not a production definition", k)
+		}
+	}
+}

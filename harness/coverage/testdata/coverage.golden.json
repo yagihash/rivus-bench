@@ -57,7 +57,8 @@
         "template": 0,
         "nondeterministic": 0,
         "todo": 4,
-        "n/a": 1,
+        "n/a": 0,
+        "lexical": 1,
         "total": 5
       },
       "trap": {
@@ -102,7 +103,8 @@
             "template": 0,
             "nondeterministic": 0,
             "todo": 0,
-            "n/a": 1,
+            "n/a": 0,
+            "lexical": 1,
             "total": 1
           }
         }

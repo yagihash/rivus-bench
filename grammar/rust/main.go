@@ -26,8 +26,12 @@ import (
 	"strings"
 )
 
-// productionID matches `id="grammar-Name"`; Name is letters, digits and `_`.
-var productionID = regexp.MustCompile(`\bid="grammar-([A-Za-z0-9_]+)"`)
+// productionID matches the definition of a production: the left-hand side of a `→` rule
+// in a syntax block, `<span … id="grammar-Name" …>Name</span> →`; Name is letters, digits and `_`.
+// Other elements with an id `grammar-…` (a heading's anchor, for example `grammar-visualizations`
+// in notation.html) are not productions and are not picked up. References to a production are
+// links (`href="#grammar-Name"`), not ids.
+var productionID = regexp.MustCompile(`<span\b[^>]*\bid="grammar-([A-Za-z0-9_]+)"[^>]*>(?:<a\b[^>]*>[^<]*</a>|[^<]*)</span>[\s\x{a0}]*→`)
 
 // skipped are the pages that repeat the chapters' productions.
 var skipped = map[string]bool{"print.html": true, "grammar.html": true}
