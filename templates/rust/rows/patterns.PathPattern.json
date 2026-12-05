@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.PathPattern", "variant": "-", "reason": "a unit variant, a constant and an associated constant as patterns", "template": "pathpattern.tmpl", "flow_reason": "todo", "split": "hand", "source": "grammar", "state": "template", "implicit_calls": [], "fresh_process": false}
+  {"kind": "patterns.PathPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a unit variant, a constant and an associated constant as patterns", "template": "pathpattern.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

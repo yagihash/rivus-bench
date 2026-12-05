@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.RangeExclusivePattern", "variant": "-", "reason": "a..b (stable exclusive range pattern): the upper end is not in the range", "template": "rangepattern.tmpl", "flow_reason": "todo", "split": "hand", "source": "grammar", "state": "template", "implicit_calls": [], "fresh_process": false}
+  {"kind": "patterns.RangeExclusivePattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a..b (stable exclusive range pattern): the upper end is not in the range", "template": "rangepattern.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

@@ -4,14 +4,17 @@ use crate::rt::{p, t};
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
-    let mut x = 1;
 {{- if eq .Variant "ref"}}
+    let x = 1;
     let _r = &x;
 {{- else if eq .Variant "ref-mut"}}
+    let mut x = 1;
     let _r = &mut x;
 {{- else if eq .Variant "raw-const"}}
+    let x = 1;
     let _r = &raw const x;
 {{- else if eq .Variant "raw-mut"}}
+    let mut x = 1;
     let _r = &raw mut x;
 {{- end}}
     t(9);
