@@ -69,11 +69,15 @@ jobs:
             go:
               - *common
               - 'scripts/ci/go.sh'
-              - 'grammar/go/**'
-              - 'grammar/rust/**'
+              # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
+              # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
+              # The fixtures of the other languages are left out on purpose: the wrapper-free tests of harness/gen only repeat what the
+              # `generate` + `git diff` step of the dart and rust jobs checks (a hand-edited fixture differs from the generated one).
+              - 'grammar/**'
               - 'fixtures/go/**'
               - 'truth/go/**'
-              - 'templates/go/**'
+              - 'templates/**'
+              - 'README.md'
               - 'docs/DESIGN.md' # read by a test of harness/truth
             dart:
               - *common
