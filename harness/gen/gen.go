@@ -54,7 +54,7 @@ func norm(s string) string {
 
 // Render renders one template for a row. The data are Kind, Variant, K and Op.
 func Render(name, text string, r table.Row) ([]byte, error) {
-	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe, "eprobe": eprobe}).Parse(text)
+	t, err := template.New(name).Option("missingkey=error").Funcs(template.FuncMap{"probe": probe, "eprobe": eprobe, "rtuse": func() string { return rtUseMarker }}).Parse(text)
 	if err != nil {
 		return nil, fmt.Errorf("%s: template does not parse: %w", name, err)
 	}
@@ -69,7 +69,25 @@ func Render(name, text string, r table.Row) ([]byte, error) {
 	if err := t.Execute(&buf, data); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
-	return buf.Bytes(), nil
+	return resolveRtUse(buf.Bytes()), nil
+}
+
+// rtUseMarker is what `{{rtuse}}` writes; resolveRtUse replaces it with the import list of the Rust runtime module (`{d, p, t}`),
+// leaving `d` out when the rest of the fixture never calls it, so a template needs no list of variants that use `d`.
+const rtUseMarker = "\x00rtuse\x00"
+
+var callsD = regexp.MustCompile(`\bd\(\)`)
+
+func resolveRtUse(out []byte) []byte {
+	m := []byte(rtUseMarker)
+	if !bytes.Contains(out, m) {
+		return out
+	}
+	list := "{p, t}"
+	if callsD.Match(bytes.ReplaceAll(out, m, nil)) {
+		list = "{d, p, t}"
+	}
+	return bytes.ReplaceAll(out, m, []byte(list))
 }
 
 func parse(src []byte) (*token.FileSet, *ast.File, error) { return parseNamed(file, src) }
