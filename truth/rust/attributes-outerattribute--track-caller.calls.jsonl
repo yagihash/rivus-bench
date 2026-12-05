@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:13:4 plain","fixture":"attributes-outerattribute--track-caller","implicit":false,"site":"fixture.rs:24:13"}
+{"callee":"fixture.rs:7:4 tracked","fixture":"attributes-outerattribute--track-caller","implicit":false,"site":"fixture.rs:22:13"}

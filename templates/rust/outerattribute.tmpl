@@ -49,4 +49,70 @@ pub fn fixture() {
     }
     t(9);
 }
+{{- else if eq .Variant "must-use" -}}
+// `#[must_use]` (with or without a message, on a function or a type) makes the compiler warn when a value is thrown away. It changes nothing
+// that runs: the calls and the order are those of the same code without it. The values here are all used, as a fixture builds without warnings.
+#[must_use]
+fn make(n: i32) -> i32 {
+    {{probe "make"}}
+    t(n);
+    n
+}
+
+#[must_use = "the number is the answer"]
+fn answer(n: i32) -> i32 {
+    {{probe "answer"}}
+    t(n);
+    n + 1
+}
+
+#[must_use]
+struct Token(i32);
+
+fn token(n: i32) -> Token {
+    {{probe "token"}}
+    t(n);
+    Token(n)
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = make(2);
+    let b = answer(a + 1);
+    let k = token(b + 1);
+    if d() {
+        t(k.0 + 1);
+    }
+    t(9);
+}
+{{- else if eq .Variant "track-caller" -}}
+// `#[track_caller]` makes `Location::caller()` (and the location of a panic) the place where the function was called, not a place in the function. The
+// function runs the same and the backtrace still has the same frames, so the calls of the truth are not moved; what changes is a value that the
+// function reads, here the line, which the fixture records as a mark: the number is the line of the call in `fixture.rs`.
+#[track_caller]
+fn tracked() -> i32 {
+    {{probe "tracked"}}
+    let at = std::panic::Location::caller();
+    at.line() as i32
+}
+
+fn plain() -> i32 {
+    {{probe "plain"}}
+    let at = std::panic::Location::caller();
+    at.line() as i32
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = tracked();
+    t(a);
+    let b = plain();
+    t(b);
+    if d() {
+        t(a - b);
+    }
+    t(9);
+}
 {{- end}}
