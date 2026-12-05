@@ -1,0 +1,125 @@
+use crate::rt::{d, p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "fn"}}
+    // Fn: the closure only reads what it captures (a shared borrow), so it can be called again and again.
+    let base = 10;
+    let add = |x: i32, (lo, hi): (i32, i32)| {
+        {{probe "closure" "|"}}
+        t(2);
+        if d() {
+            t(3);
+        }
+        x + base + lo + hi
+    };
+    let a = add(1, (2, 3));
+    t(100 + a);
+    let b = add(4, (5, 6));
+    t(100 + b);
+{{- else if eq .Variant "fn-mut"}}
+    // FnMut: the closure changes what it captures (a unique borrow), so it has to be `mut` to be called.
+    let mut total = 0;
+    let mut bump = |by: i32| {
+        {{probe "closure" "|"}}
+        t(2);
+        total += by;
+        if d() {
+            t(3);
+        }
+    };
+    bump(1);
+    bump(2);
+    t(100 + total);
+{{- else if eq .Variant "fn-once"}}
+    // FnOnce: the closure moves what it captures out of itself, so it can be called once.
+    let s = String::from("ab");
+    let eat = || {
+        {{probe "closure" "|"}}
+        t(2);
+        let owned = s;
+        if d() {
+            t(3);
+        }
+        owned.len()
+    };
+    let n = eat();
+    t(100 + n as i32);
+{{- else if eq .Variant "std-iterator"}}
+    // The closures are run by std. map and filter are lazy: they run when count drives the iteration, one element at a
+    // time through both, so the marks alternate. fold and for_each run theirs themselves.
+    let v = vec![1, 2, 3];
+    let it = v.iter();
+    let mapped = it.map(|x| {
+        {{probe "closure" "|"}}
+        t(2);
+        x + 1
+    });
+    let kept = mapped.filter(|x| {
+        {{probe "closure" "|"}}
+        t(3);
+        if d() {
+            t(4);
+        }
+        *x > 2
+    });
+    let n = kept.count();
+    t(100 + n as i32);
+    let w = vec![4, 5];
+    let wi = w.iter();
+    let total = wi.fold(0, |acc, x| {
+        {{probe "closure" "|"}}
+        t(5);
+        acc + x
+    });
+    t(200 + total);
+    let wj = w.iter();
+    wj.for_each(|x| {
+        {{probe "closure" "|"}}
+        t(6);
+    });
+{{- else if eq .Variant "std-sort-by"}}
+    // sort_by calls the comparator; how many times and with which pairs is std's choice (insertion sort on three elements), so a
+    // toolchain bump may change this truth.
+    let mut v = vec![3, 1, 2];
+    v.sort_by(|a, b| {
+        {{probe "closure" "|"}}
+        t(2);
+        a.cmp(b)
+    });
+    t(100 + v[0]);
+{{- else if eq .Variant "std-option"}}
+    // Option::map runs the closure for Some, unwrap_or_else for None; d() chooses which one the Option is.
+    let o = if d() { Some(2) } else { None };
+    let m = o.map(|x| {
+        {{probe "closure" "|"}}
+        t(2);
+        x + 1
+    });
+    let u = o.unwrap_or_else(|| {
+        {{probe "closure" "|"}}
+        t(3);
+        7
+    });
+    t(100 + u);
+    t(200 + m.unwrap_or(0));
+{{- else}}
+    // move: the closure owns a copy of the captured value, so changing it leaves the original alone.
+    let mut n = 1;
+    let mut count = move || {
+        {{probe "closure" "|"}}
+        t(2);
+        n += 1;
+        if d() {
+            t(3);
+        }
+        n
+    };
+    let a = count();
+    let b = count();
+    t(100 + a + b);
+    t(200 + n);
+{{- end}}
+    t(9);
+}

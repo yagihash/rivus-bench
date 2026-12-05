@@ -1,0 +1,4 @@
+{"fixture":"items-generics-genericparams--mixed","func":"fixture.rs:23:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,7,5,111,9]}],"scope":"run"}
+{"fixture":"items-generics-genericparams--mixed","func":"fixture.rs:17:4 run","runs":[{"d":[[]],"end":"return","marks":[7]}],"scope":"func"}
+{"fixture":"items-generics-genericparams--mixed","func":"fixture.rs:23:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,111,9]}],"scope":"func"}
+{"fixture":"items-generics-genericparams--mixed","func":"fixture.rs:9:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

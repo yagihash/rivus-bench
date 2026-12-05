@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:45:15 block","fixture":"expressions-block-expr-asyncblockexpression--block","implicit":true,"kind":"async-poll","site":"fixture.rs:16:25"}
+{"callee":"fixture.rs:7:4 block_on","fixture":"expressions-block-expr-asyncblockexpression--block","implicit":false,"site":"fixture.rs:50:13"}
