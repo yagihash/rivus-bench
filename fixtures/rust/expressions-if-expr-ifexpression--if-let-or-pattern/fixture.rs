@@ -18,3 +18,70 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_or_ok() {
+    let _a = p("fixture.rs:26:8 flow_or_ok");
+    let r: Result<i64, i64> = if d() {
+        Ok(source())
+    } else {
+        Err(20)
+    };
+    let o: Option<Result<i64, i64>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: i64 = 30;
+    let x: i64 = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        0
+    };
+    sink(x);
+}
+
+pub fn flow_or_err() {
+    let _a = p("fixture.rs:47:8 flow_or_err");
+    let r: Result<i64, i64> = if d() {
+        Ok(10)
+    } else {
+        Err(source())
+    };
+    let o: Option<Result<i64, i64>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: i64 = 30;
+    let x: i64 = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        0
+    };
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:68:8 ctrl_1");
+    let r: Result<i64, i64> = if d() {
+        Ok(10)
+    } else {
+        Err(20)
+    };
+    let o: Option<Result<i64, i64>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: i64 = source();
+    let x: i64 = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        0
+    };
+    sink(x);
+}

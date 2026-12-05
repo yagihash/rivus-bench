@@ -33,3 +33,52 @@ pub fn fixture() {
     t(4);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_move_bind() {
+    let _a = p("fixture.rs:41:8 flow_move_bind");
+    let o: Option<i64> = if d() {
+        Some(source())
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) => v,
+        None => 20,
+    };
+    let _u: i64 = 30;
+    sink(x);
+}
+
+pub fn flow_move_none() {
+    let _a = p("fixture.rs:56:8 flow_move_none");
+    let o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) => v,
+        None => source(),
+    };
+    let _u: i64 = 30;
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:71:8 ctrl_1");
+    let o: Option<i64> = if d() {
+        Some(10)
+    } else {
+        None
+    };
+    let x: i64 = match o {
+        Some(v) => v,
+        None => 20,
+    };
+    let _u: i64 = source();
+    sink(x);
+}
