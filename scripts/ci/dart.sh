@@ -17,7 +17,8 @@ git diff --exit-code grammar/dart/
 # The Dart runtime tests skip without dart, so they run here (the go job has no Dart).
 # The harness/truth tests that need dart also skip in the go job. TestTakeDartMatchesCommitted is skipped: it only repeats "Check the Dart truth" below.
 group "Test the Dart runtime and truth"
-go test ./harness/rt/dart && go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
+go test ./harness/rt/dart
+go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
 
 group "Check the Dart table"
 go run ./harness/cmd/harness check-grammar -lang dart
