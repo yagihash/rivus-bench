@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:13:8 area","fixture":"paths-qualifiedpathintype--qualified-type","implicit":false,"site":"fixture.rs:24:7"}
+{"callee":"fixture.rs:21:4 area_of","fixture":"paths-qualifiedpathintype--qualified-type","implicit":false,"site":"fixture.rs:30:13"}

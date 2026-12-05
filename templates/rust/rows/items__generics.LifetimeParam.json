@@ -1,3 +1,3 @@
 [
-  {"kind": "items/generics.LifetimeParam", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/generics.LifetimeParam", "variant": "fn-lifetime", "split": "hand", "source": "grammar", "state": "template", "reason": "a lifetime parameter of a function: erased, it changes no call", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

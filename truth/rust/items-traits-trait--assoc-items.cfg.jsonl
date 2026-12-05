@@ -1,0 +1,3 @@
+{"fixture":"items-traits-trait--assoc-items","func":"fixture.rs:25:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,13,9]}],"scope":"run"}
+{"fixture":"items-traits-trait--assoc-items","func":"fixture.rs:18:8 area","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"items-traits-trait--assoc-items","func":"fixture.rs:25:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,13,9]}],"scope":"func"}
