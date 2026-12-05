@@ -1,4 +1,4 @@
-use crate::rt::{{"{"}}{{if not (or (eq .Variant "named") (eq .Variant "wildcard"))}}d, {{end}}p, t};
+use crate::rt::{{rtuse}};
 {{if or (eq .Variant "wildcard") (eq .Variant "named")}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops.
