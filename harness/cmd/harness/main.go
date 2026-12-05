@@ -4,7 +4,7 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-timings file|-]
+//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-timings file|-]
 package main
 
 import (
@@ -38,6 +38,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	root := fs.String("root", ".", "repository root")
 	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
 	timings := fs.String("timings", "", "take-truth -lang rust: write the build and run seconds per fixture (JSON lines, then a summary line) to this file, `-` for stderr, and print the slowest 20 as a table on stderr")
+	only := fs.String("only", "", "take-truth: take only the fixtures whose directory name matches one of these globs (comma-separated); the other fixtures' truth files are left as they are")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
@@ -97,10 +98,17 @@ func run(args []string, stdout, stderr *os.File) int {
 		if *timings != "" {
 			tm = &truth.Timings{}
 		}
-		take := func(root string) (map[string][]byte, error) { return truth.Take(root, l) }
+		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only)}
+		if *only != "" && len(opt.Only) == 0 {
+			fmt.Fprintln(stderr, "take-truth: -only has no pattern")
+			return 2
+		}
+		take := func(root string) (map[string][]byte, error) {
+			return truth.TakeWith(root, l, truth.TakeOptions{Only: opt.Only})
+		}
 		start := time.Now()
 		// with -twice only the first take is timed
-		files, err := truth.TakeTimed(*root, l, tm)
+		files, err := truth.TakeWith(*root, l, opt)
 		wall := time.Since(start)
 		if err == nil && *twice {
 			var again map[string][]byte

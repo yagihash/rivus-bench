@@ -95,3 +95,21 @@ func TestKeepCommitted(t *testing.T) {
 		t.Errorf("a fixture with no committed truth: %v %v", err, files)
 	}
 }
+
+func TestSelectIDs(t *testing.T) {
+	ids := []string{"a--one", "a--two", "b--one"}
+	got, err := selectIDs(ids, SplitOnly(" a--*, b--one,"))
+	if err != nil || !got[0] || !got[1] || !got[2] {
+		t.Errorf("a--* and b--one: %v %v", got, err)
+	}
+	got, err = selectIDs(ids, []string{"*--one"})
+	if err != nil || !got[0] || got[1] || !got[2] {
+		t.Errorf("*--one: %v %v", got, err)
+	}
+	if _, err := selectIDs(ids, []string{"zzz*"}); err == nil || !strings.Contains(err.Error(), "no fixture matches") {
+		t.Errorf("nothing matches must fail: %v", err)
+	}
+	if _, err := selectIDs(ids, []string{"a[--"}); err == nil {
+		t.Error("a malformed glob must fail")
+	}
+}

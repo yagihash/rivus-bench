@@ -877,3 +877,36 @@ func TestRustDropEntry(t *testing.T) {
 		t.Errorf("%+v %v", res, err)
 	}
 }
+
+// TestTakeRustOnly: with Only the other fixture's truth files are the committed ones (here: a marker), and the selected one is taken.
+func TestTakeRustOnly(t *testing.T) {
+	root := rustTakeRoot(t, `use crate::rt::{p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+}
+`)
+	dir := filepath.Join(root, "truth", "rust")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"k--one.cfg.jsonl", "k--one.calls.jsonl"} {
+		if err := os.WriteFile(filepath.Join(dir, n), []byte("committed "+n+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files, err := TakeWith(root, RustLang, TakeOptions{Only: []string{"k--t*"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(files["k--one.cfg.jsonl"]); got != "committed k--one.cfg.jsonl\n" {
+		t.Errorf("k--one was not asked for: %q", got)
+	}
+	if got := string(files["k--two.cfg.jsonl"]); !strings.Contains(got, `"func":"fixture.rs:`) {
+		t.Errorf("k--two was not taken: %q", got)
+	}
+	if _, err := TakeWith(root, RustLang, TakeOptions{Only: []string{"nothing*"}}); err == nil {
+		t.Error("a pattern that matches no fixture must fail")
+	}
+}
