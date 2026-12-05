@@ -16,3 +16,30 @@ pub fn fixture() {
     t(unsafe { u.i } as i32 >> 23);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+union FlU {
+    i: i64,
+    u: u64,
+}
+
+pub fn flow_overlap() {
+    let _a = p("fixture.rs:29:8 flow_overlap");
+    let w = FlU { i: source() };
+    let u: i64 = 20;
+    let r = unsafe { w.u };
+    let s = r as i64;
+    sink(s);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:38:8 ctrl_1");
+    let w = FlU { i: 10 };
+    let u: i64 = source();
+    let r = unsafe { w.u };
+    let s = r as i64;
+    sink(s);
+}
