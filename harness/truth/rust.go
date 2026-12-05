@@ -2,6 +2,8 @@ package truth
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -35,6 +37,7 @@ var RustLang = Lang{
 	Resolve: ResolveRust,
 	Spans:   RustProjections,
 	Meta:    rustMeta,
+	Flows:   rustFlows,
 }
 
 // rustConstructs says, for each kind of implicit call a row may list, whether the source at the site is the
@@ -595,6 +598,9 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.WriteFile(filepath.Join(fx, "fixture.rs"), wrapped, 0o644); err != nil {
 		return "", err
 	}
+	if err := rustFlowMain(filepath.Join(fx, "main.rs"), wrapped); err != nil {
+		return "", err
+	}
 	abs, err := filepath.Abs(filepath.Join(root, "harness"))
 	if err != nil {
 		return "", err
@@ -653,6 +659,55 @@ func rustToolchain(abs string) error {
 	return toolchainErr
 }
 
+var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_1)\(\) \{$`)
+
+// rustFlowMain gives the driver of the take's copy the value-flow variants of the fixture (§4.2): its `rt::driver` call
+// becomes `rt::driver_flows` with the list of the variants. The committed main.rs is not changed.
+func rustFlowMain(path string, fixture []byte) error {
+	var vs []string
+	for _, m := range rustVariantRe.FindAllSubmatch(fixture, -1) {
+		vs = append(vs, fmt.Sprintf("(%q, &fixture::%s)", m[1], m[1]))
+	}
+	if len(vs) == 0 {
+		return nil
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	const call = `rt::driver(&args, "fixture.rs", &fixture::fixture)`
+	if !bytes.Contains(b, []byte(call)) {
+		return fmt.Errorf("main.rs: the driver call %s is not there", call)
+	}
+	b = bytes.Replace(b, []byte(call), []byte(`rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[`+strings.Join(vs, ", ")+`])`), 1)
+	return os.WriteFile(path, b, 0o644)
+}
+
+// rustFlows runs the value-flow variants of a built fixture with each source value (§4): the driver explores and
+// prints the sink traces.
+func rustFlows(bin string, sources []int) (FlowObs, error) {
+	var ss []string
+	for _, v := range sources {
+		ss = append(ss, strconv.Itoa(v))
+	}
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(ss, ","))
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	var o struct {
+		Flows FlowObs `json:"flows"`
+	}
+	out := bytes.TrimRight(stdout.Bytes(), "\n")
+	if err := json.Unmarshal(out[bytes.LastIndexByte(out, '\n')+1:], &o); err != nil {
+		return nil, fmt.Errorf("flow check output: %w", err)
+	}
+	return o.Flows, nil
+}
+
 func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {
 	if !fresh {
 		return drive(bin)
@@ -682,8 +737,7 @@ func RustProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 }
 
 // rustMeta is truth/rust/_meta.json: the edition the fixtures are built with (the language
-// version, §0.1) and `rustc --version` without its platform. There are no flow sources yet
-// (the Rust value flow is a later stage).
+// version, §0.1), `rustc --version` without its platform and the source values of the flow check (§4).
 func rustMeta(root string) ([]byte, error) {
 	cmd := exec.Command("rustc", "--version")
 	cmd.Dir = root // the toolchain the builds use (rustBuild)
@@ -706,7 +760,7 @@ func rustMeta(root string) ([]byte, error) {
 			return nil, fmt.Errorf("the build profile turns overflow checks off, and truth/rust/_meta.json does not say \"overflow_checks\":false")
 		}
 	}
-	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
+	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "flow_sources": FlowSources, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
 		"max_d": gen.MaxD, "overflow_checks": oc, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
 }
 

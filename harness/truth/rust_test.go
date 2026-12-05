@@ -814,3 +814,26 @@ func TestResolveRustAsmCall(t *testing.T) {
 		t.Error("a call with via std was claimed")
 	}
 }
+
+// The take's copy of main.rs calls the variants of the fixture; a fixture without any keeps its driver.
+func TestRustFlowMain(t *testing.T) {
+	const main = "fn main() {\n    match rt::driver(&args, \"fixture.rs\", &fixture::fixture) {}\n}\n"
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.rs")
+	if err := os.WriteFile(path, []byte(main), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := rustFlowMain(path, []byte("pub fn fixture() {\n}\n")); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); string(b) != main {
+		t.Fatalf("changed without variants: %s", b)
+	}
+	if err := rustFlowMain(path, []byte("pub fn flow_a() {\n}\n\npub fn ctrl_1() {\n}\n")); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	if want := `rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[("flow_a", &fixture::flow_a), ("ctrl_1", &fixture::ctrl_1)])`; !strings.Contains(string(b), want) {
+		t.Fatalf("got %s", b)
+	}
+}
