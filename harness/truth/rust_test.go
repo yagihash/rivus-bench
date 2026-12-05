@@ -441,6 +441,8 @@ func TestResolveRustClosureCall(t *testing.T) {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}
+	}
+}
 
 // TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
 func TestRustMetaOverflowChecks(t *testing.T) {
