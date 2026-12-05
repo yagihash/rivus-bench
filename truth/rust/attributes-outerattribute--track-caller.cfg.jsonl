@@ -1,0 +1,4 @@
+{"fixture":"attributes-outerattribute--track-caller","func":"fixture.rs:19:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,22,15,7,9]},{"d":[[false]],"end":"return","marks":[1,22,15,9]}],"scope":"run"}
+{"fixture":"attributes-outerattribute--track-caller","func":"fixture.rs:13:4 plain","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"attributes-outerattribute--track-caller","func":"fixture.rs:19:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,22,15,7,9]},{"d":[[false]],"end":"return","marks":[1,22,15,9]}],"scope":"func"}
+{"fixture":"attributes-outerattribute--track-caller","func":"fixture.rs:7:4 tracked","runs":[{"d":[[false],[true]],"end":"return","marks":[]}],"scope":"func"}

@@ -1,3 +1,5 @@
 [
-  {"kind": "attributes/codegen.InlineAttribute", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "attributes/codegen.InlineAttribute", "variant": "hint", "split": "hand", "source": "grammar", "state": "template", "reason": "#[inline]: a hint, the truth is the same as without it", "template": "inlineattribute.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "attributes/codegen.InlineAttribute", "variant": "always", "split": "hand", "source": "grammar", "state": "template", "reason": "#[inline(always)]: inlined even in a debug build, the probe sees the same function and the same site", "template": "inlineattribute.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "attributes/codegen.InlineAttribute", "variant": "never", "split": "hand", "source": "grammar", "state": "template", "reason": "#[inline(never)]: never inlined, the same truth", "template": "inlineattribute.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
