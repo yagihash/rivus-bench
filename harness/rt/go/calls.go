@@ -18,14 +18,15 @@ import (
 // harness restores it from the AST later). A call with no fixture frame on the
 // stack has File "" and Line 0 (see P).
 type Call struct {
-	File   string
-	Line   int
-	Col    int    // only the Dart driver reports a column; 0 here
-	Callee string // "<file>:<line>:<col> Name", as given to P
-	Via    string // "std" when the immediate caller is not the fixture, else ""
-	Ctor   string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
-	Init   bool   // made by the package initialization, before the first run: a `func init()` (File "") or a call in a package-level var initializer
-	Stmt   int    // for a deferred call: the line of the defer statement that registered it, else 0
+	File     string
+	Line     int
+	Col      int    // only the Dart driver reports a column; 0 here
+	Callee   string // "<file>:<line>:<col> Name", as given to P
+	Via      string // "std" when the immediate caller is not the fixture, else ""
+	Ctor     string // Dart: the constructor ("Sub", "Sub.named") that calls an implicit super(); it has no position in the stack
+	Init     bool   // made by the package initialization, before the first run: a `func init()` (File "") or a call in a package-level var initializer
+	ViaEntry string // Rust: the std function a thread wrapper stands for (std::thread::spawn); the take checks it against the source
+	Stmt     int    // for a deferred call: the line of the defer statement that registered it, else 0
 }
 
 // Site is "file:line", or "" when the call had no fixture frame.

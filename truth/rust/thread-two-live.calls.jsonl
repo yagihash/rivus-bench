@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:16:4 second","fixture":"thread-two-live","implicit":false,"site":"fixture.rs:37:9"}
+{"callee":"fixture.rs:30:19 closure","fixture":"thread-two-live","implicit":true,"kind":"thread-spawn","site":"fixture.rs:30:13","stmt":"fixture.rs:30:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:35:19 closure","fixture":"thread-two-live","implicit":true,"kind":"thread-spawn","site":"fixture.rs:35:13","stmt":"fixture.rs:35:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:9:4 first","fixture":"thread-two-live","implicit":false,"site":"fixture.rs:32:9"}

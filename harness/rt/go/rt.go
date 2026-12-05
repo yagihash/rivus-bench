@@ -129,6 +129,8 @@ type Run struct {
 	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
 	Acts     []Act  // every activation of a probed function, in the order of entry
 	Chose    []int  // what Chose recorded
+	// Nondeterministic: Rust, two spawned threads were alive at once, so the order of Marks is the scheduler's.
+	Nondeterministic bool
 }
 
 // Act is one activation (one call) of a function of the fixture (§2.4): the probe at the

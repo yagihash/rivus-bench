@@ -50,6 +50,9 @@ struct State {
     error: Option<String>,
     // Set on the state of a thread started by `spawn` / `Scope::spawn`.
     child: Option<Spawn>,
+    // Set while the closure of `scope` runs on the spawner: where `scope` was called. The closure is called by std, through the
+    // wrapper, so its first frame has no fixture frame above it and would look as if the driver called it.
+    scope_site: Option<Spawn>,
     // Children spawned and not yet joined (merged).
     live: usize,
     // Two children were alive at once: the order of the marks is the scheduler's.
@@ -251,7 +254,6 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     let res = panic::catch_unwind(AssertUnwindSafe(f));
     let s = STATE.with(|s| std::mem::take(&mut *s.borrow_mut())); // also ends the run
     let msg = PANIC.with(|p| p.borrow_mut().take());
-    let res_ok = res.is_ok();
     let (end, panic) = match res {
         Ok(()) => (END_RETURN, None),
         Err(e) if e.is::<TooManyD>() => (END_RETURN, None), // reported below
@@ -266,7 +268,8 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     if let Some(a) = s.acts.iter().find(|a| a.end.is_empty()) {
         return Err(format!("rt: the activation of {} did not end before the run did", a.callee));
     }
-    if res_ok && s.live > 0 {
+    // also when the run ended in a panic: the marks of a child that was never joined are not in the log (§2.7)
+    if s.live > 0 {
         return Err(format!("rt: {} spawned thread(s) were not joined before the run ended", s.live));
     }
     check_late()?;
@@ -520,7 +523,7 @@ pub fn p(callee: &str) -> Act {
         match call {
             Ok(mut c) => {
                 // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site.
-                if let (true, Some(sp)) = (c.file.is_empty(), s.child) {
+                if let (true, Some(sp)) = (c.file.is_empty(), s.child.or(s.scope_site)) {
                     (c.file, c.line, c.col, c.via_std, c.via_entry) = (s.fixture.clone(), sp.line, sp.col, true, sp.entry.to_string());
                 }
                 if !s.calls.contains(&c) {
@@ -672,12 +675,26 @@ impl<T> ScopedJoinHandle<'_, T> {
 
 /// `std::thread::scope`: the children not joined by hand are joined at its end, in the order
 /// they were spawned; a panic of one of them panics here, as in std.
+#[track_caller]
 pub fn scope<'env, F, T>(f: F) -> T
 where
     F: for<'scope> FnOnce(Scope<'scope, 'env>) -> T,
 {
+    let loc = panic::Location::caller();
     let slots: std::sync::Arc<Mutex<Vec<Slot>>> = Default::default();
-    let out = std::thread::scope(|inner| f(Scope { inner, slots: slots.clone() }));
+    // A panic of the body: std joins the children and rethrows it. The children's logs are merged before it goes on.
+    let out = panic::catch_unwind(AssertUnwindSafe(|| {
+        std::thread::scope(|inner| {
+            let site = Spawn { line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
+            let outer = with_state("scope", |s| s.scope_site.replace(site));
+            let body = panic::catch_unwind(AssertUnwindSafe(|| f(Scope { inner, slots: slots.clone() })));
+            with_state("scope", |s| s.scope_site = outer);
+            match body {
+                Ok(v) => v,
+                Err(e) => panic::resume_unwind(e),
+            }
+        })
+    }));
     let mut panicked = false;
     for slot in lock(&slots).drain(..) {
         if let Some((log, p)) = lock(&slot).take() {
@@ -685,6 +702,10 @@ where
             panicked |= p;
         }
     }
+    let out = match out {
+        Ok(v) => v,
+        Err(e) => panic::resume_unwind(e),
+    };
     if panicked {
         panic!("a scoped thread panicked");
     }

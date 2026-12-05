@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:4 dec","fixture":"types-function-pointer-barefunctiontype--basic","implicit":false,"site":"fixture.rs:23:13"}
+{"callee":"fixture.rs:4:4 inc","fixture":"types-function-pointer-barefunctiontype--basic","implicit":false,"site":"fixture.rs:23:13"}

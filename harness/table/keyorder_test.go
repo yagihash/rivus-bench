@@ -10,7 +10,7 @@ import (
 )
 
 // rustKeyOrder is the one order of the keys of a row in templates/rust/rows. The rows are written by hand: this keeps the files alike.
-var rustKeyOrder = []string{"kind", "variant", "split", "source", "state", "structural", "reason", "template", "implicit_calls", "fresh_process", "flow_reason"}
+var rustKeyOrder = []string{"kind", "variant", "split", "source", "state", "structural", "reason", "template", "implicit_calls", "fresh_process", "flow_reason", "order"}
 
 func TestRustRowKeyOrder(t *testing.T) {
 	files, err := filepath.Glob("../../templates/rust/rows/*.json")

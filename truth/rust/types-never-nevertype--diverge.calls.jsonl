@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:16:4 fail","fixture":"types-never-nevertype--diverge","implicit":false,"site":"fixture.rs:27:27"}
+{"callee":"fixture.rs:8:8 drop","fixture":"types-never-nevertype--diverge","implicit":true,"kind":"drop","site":"fixture.rs:21:1","stmt":"fixture.rs:21:1"}
+{"callee":"fixture.rs:8:8 drop","fixture":"types-never-nevertype--diverge","implicit":true,"kind":"drop","site":"fixture.rs:30:1","stmt":"fixture.rs:30:1"}

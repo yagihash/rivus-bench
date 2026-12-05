@@ -1,0 +1,5 @@
+{"fixture":"items-use-declarations-usedeclaration--tree","func":"fixture.rs:32:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,2,3,4,4,216,105,9]},{"d":[[true]],"end":"return","marks":[1,2,3,4,4,232,113,9]}],"scope":"run"}
+{"fixture":"items-use-declarations-usedeclaration--tree","func":"fixture.rs:12:12 m::two","runs":[{"d":[[false],[true]],"end":"return","marks":[3]}],"scope":"func"}
+{"fixture":"items-use-declarations-usedeclaration--tree","func":"fixture.rs:21:16 m::inner::three","runs":[{"d":[[false],[true]],"end":"return","marks":[4]}],"scope":"func"}
+{"fixture":"items-use-declarations-usedeclaration--tree","func":"fixture.rs:32:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,216,105,9]},{"d":[[true]],"end":"return","marks":[1,232,113,9]}],"scope":"func"}
+{"fixture":"items-use-declarations-usedeclaration--tree","func":"fixture.rs:6:12 m::one","runs":[{"d":[[false],[true]],"end":"return","marks":[2]}],"scope":"func"}

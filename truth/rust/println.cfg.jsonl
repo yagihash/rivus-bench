@@ -1,0 +1,4 @@
+{"fixture":"println","func":"fixture.rs:27:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,10,9]},{"d":[[true]],"end":"return","marks":[1,10,11,9]}],"scope":"run"}
+{"fixture":"println","func":"fixture.rs:12:8 fmt","runs":[{"d":[[false],[true]],"end":"return","marks":[10]}],"scope":"func"}
+{"fixture":"println","func":"fixture.rs:20:8 fmt","runs":[{"d":[[true]],"end":"return","marks":[11]}],"scope":"func"}
+{"fixture":"println","func":"fixture.rs:27:8 fixture","runs":[{"d":[[false],[true]],"end":"return","marks":[1,9]}],"scope":"func"}

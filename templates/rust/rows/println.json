@@ -1,0 +1,3 @@
+[
+  {"kind": "println", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "println! formats each argument with the Display::fmt or Debug::fmt of its type; std's formatting code calls the impl of the fixture and no call to fmt is written", "template": "println.tmpl", "implicit_calls": ["fmt"], "fresh_process": false, "flow_reason": "todo"}
+]
