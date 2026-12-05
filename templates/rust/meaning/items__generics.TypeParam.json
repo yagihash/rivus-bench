@@ -1,0 +1,28 @@
+[
+  {
+    "row": "items/generics.TypeParam#bound", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}", "fn fl_get<T: FlN>(x: &T) -> i64 {", "    @@PROBE fl_get|fl_get@@", "    x.fl_n()", "}"],
+    "body": ["let dog = FlDog { v: {A} };", "let cat = FlCat { v: {B} };", "let u: i64 = {U};", "let r;", "if crate::rt::d() {", "    r = fl_get(&dog);", "} else {", "    r = fl_get(&cat);", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "dog-impl", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "cat-impl", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/generics.TypeParam#default", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}", "struct FlHolder<T = FlDog> {", "    t: T,", "}"],
+    "body": ["let h: FlHolder = FlHolder { t: FlDog { v: {A} } };", "let u: i64 = {U};", "let r = h.t.fl_n();", "{SINK}(r);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/generics.TypeParam#generic-type", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}", "struct FlWrap<T> {", "    t: T,", "}", "impl<T: FlN> FlWrap<T> {", "    fn fl_get(&self) -> i64 {", "        @@PROBE FlWrap::fl_get|fl_get@@", "        self.t.fl_n()", "    }", "}"],
+    "body": ["let dog = FlDog { v: {A} };", "let cat = FlCat { v: {B} };", "let u: i64 = {U};", "let r;", "if crate::rt::d() {", "    let w = FlWrap { t: dog };", "    r = w.fl_get();", "} else {", "    let w = FlWrap { t: cat };", "    r = w.fl_get();", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "dog-impl", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "cat-impl", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

@@ -1,4 +1,4 @@
 [
-  {"kind": "items/external-blocks.ExternBlock", "variant": "safe", "split": "hand", "source": "grammar", "state": "template", "reason": "an unsafe extern block with a safe fn, declaring a function of the fixture", "template": "externblock.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "items/external-blocks.ExternBlock", "variant": "unsafe", "split": "hand", "source": "grammar", "state": "template", "reason": "an unsafe extern block with an unsafe fn: called in an unsafe block", "template": "externblock.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "items/external-blocks.ExternBlock", "variant": "safe", "split": "hand", "source": "grammar", "state": "template", "reason": "an unsafe extern block with a safe fn, declaring a function of the fixture", "template": "externblock.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "items/external-blocks.ExternBlock", "variant": "unsafe", "split": "hand", "source": "grammar", "state": "template", "reason": "an unsafe extern block with an unsafe fn: called in an unsafe block", "template": "externblock.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

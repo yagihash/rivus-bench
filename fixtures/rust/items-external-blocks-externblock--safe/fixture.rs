@@ -28,3 +28,36 @@ pub fn fixture() {
     t(100 + y);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+#[unsafe(export_name = "fl_twice")]
+extern "C"
+fn fl_twice(x: i64) -> i64 {
+    let _a = p("fixture.rs:38:4 fl_twice");
+    x * 2
+}
+
+mod fl_ffi {
+    unsafe extern "C" {
+        pub safe fn fl_twice(x: i64) -> i64;
+    }
+}
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:49:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let r = fl_ffi::fl_twice(a);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:57:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let r = fl_ffi::fl_twice(a);
+    sink(r);
+}

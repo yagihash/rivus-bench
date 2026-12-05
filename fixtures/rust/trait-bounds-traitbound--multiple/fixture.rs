@@ -40,3 +40,51 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+trait FlN {
+    fn fl_n(&self) -> i64;
+}
+trait FlLoud {
+    fn fl_l(&self) -> i64;
+}
+struct FlDog { v: i64, w: i64 }
+impl FlN for FlDog {
+    fn fl_n(&self) -> i64 { self.v }
+}
+impl FlLoud for FlDog {
+    fn fl_l(&self) -> i64 { self.w }
+}
+fn fl_both<T: FlN + FlLoud>(x: &T) -> i64 {
+    let _a = p("fixture.rs:61:4 fl_both");
+    let a = x.fl_n();
+    let b = x.fl_l();
+    a - b
+}
+
+pub fn flow_first_bound() {
+    let _a = p("fixture.rs:68:8 flow_first_bound");
+    let dog = FlDog { v: source(), w: 20 };
+    let u: i64 = 30;
+    let r = fl_both(&dog);
+    sink(r);
+}
+
+pub fn flow_second_bound() {
+    let _a = p("fixture.rs:76:8 flow_second_bound");
+    let dog = FlDog { v: 10, w: source() };
+    let u: i64 = 30;
+    let r = fl_both(&dog);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:84:8 ctrl_1");
+    let dog = FlDog { v: 10, w: 20 };
+    let u: i64 = source();
+    let r = fl_both(&dog);
+    sink(r);
+}

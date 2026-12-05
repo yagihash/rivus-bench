@@ -1,0 +1,3 @@
+{"fixture":"expressions-closure-expr-closureexpression--std-sort-by","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:55:5","source":"fixture.rs:49:18"}
+{"fixture":"expressions-closure-expr-closureexpression--std-sort-by","flow":true,"func":"flow_element_first","id":"element-first","implicit":false,"sink":"fixture.rs:31:5","source":"fixture.rs:24:28"}
+{"fixture":"expressions-closure-expr-closureexpression--std-sort-by","flow":true,"func":"flow_element_second","id":"element-second","implicit":false,"sink":"fixture.rs:43:5","source":"fixture.rs:36:32"}

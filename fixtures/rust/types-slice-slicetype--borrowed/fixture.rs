@@ -32,3 +32,37 @@ pub fn fixture() {
     t(100 + n);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_elem_first() {
+    let _a = p("fixture.rs:40:8 flow_elem_first");
+    let arr: [i64; 2] = [source(), 20];
+    let u: i64 = 30;
+    let s: &[i64] = &arr;
+    let x = s[0];
+    let y = s[1];
+    sink(x - y);
+}
+
+pub fn flow_elem_second() {
+    let _a = p("fixture.rs:50:8 flow_elem_second");
+    let arr: [i64; 2] = [10, source()];
+    let u: i64 = 30;
+    let s: &[i64] = &arr;
+    let x = s[0];
+    let y = s[1];
+    sink(x - y);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:60:8 ctrl_1");
+    let arr: [i64; 2] = [10, 20];
+    let u: i64 = source();
+    let s: &[i64] = &arr;
+    let x = s[0];
+    let y = s[1];
+    sink(x - y);
+}
