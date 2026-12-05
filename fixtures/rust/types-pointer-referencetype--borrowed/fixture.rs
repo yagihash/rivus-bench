@@ -37,3 +37,40 @@ pub fn fixture() {
     t(100 + n);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_read_shared() {
+    let _a = p("fixture.rs:45:8 flow_read_shared");
+    let a: i64 = source();
+    let mut m: i64 = 20;
+    let u: i64 = 30;
+    let r = &a;
+    let w = &mut m;
+    *w += *r;
+    sink(m);
+}
+
+pub fn flow_write_mut() {
+    let _a = p("fixture.rs:56:8 flow_write_mut");
+    let a: i64 = 10;
+    let mut m: i64 = source();
+    let u: i64 = 30;
+    let r = &a;
+    let w = &mut m;
+    *w += *r;
+    sink(m);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:67:8 ctrl_1");
+    let a: i64 = 10;
+    let mut m: i64 = 20;
+    let u: i64 = source();
+    let r = &a;
+    let w = &mut m;
+    *w += *r;
+    sink(m);
+}
