@@ -1,0 +1,110 @@
+use crate::rt::{d, p, t};
+use pm::{{if eq .Variant "derive"}}Hello{{else}}Tagged{{end}};
+
+// A procedural macro is a function in a crate of its own (`pm/`, in this fixture directory: a path dependency that uses only `proc_macro` of the
+// toolchain), run by the compiler on the tokens of the item. The code it returns is compiled where the derive is. Its tokens are made from
+// text, so they have the span of the call site: the derive in the attribute, and that is where the backtrace puts the call that the generated
+// code makes (`step(2)` is written by no line of this file).
+fn step(n: i32) -> i32 {
+    {{probe "step"}}
+    t(n);
+    n
+}
+
+{{if eq .Variant "derive" -}}
+#[derive(Hello)]
+struct S;
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = S.run();
+    if d() {
+        t(a + S.run());
+    }
+    t(9);
+}
+{{- else -}}
+// `attributes(tag)` makes `#[tag(...)]` an attribute that the compiler accepts and ignores (a helper attribute): the macro is the one that reads it,
+// and here it puts the number in the call that it generates.
+#[derive(Tagged)]
+#[tag(3)]
+struct S;
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let a = S.run();
+    if d() {
+        t(a + S.run());
+    }
+    t(9);
+}
+{{- end}}
+
+//file: pm/Cargo.toml
+[package]
+name = "pm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+proc-macro = true
+path = "src/lib.rs"
+
+//file: pm/src/lib.rs
+use proc_macro::{{"{"}}{{if ne .Variant "derive"}}Delimiter, {{end}}TokenStream, TokenTree{{"}"}};
+
+// The name of the struct: the identifier after `struct`.
+fn name_of(input: TokenStream) -> String {
+    let mut after_struct = false;
+    for tt in input {
+        if let TokenTree::Ident(i) = tt {
+            if after_struct {
+                return i.to_string();
+            }
+            after_struct = i.to_string() == "struct";
+        }
+    }
+    String::new()
+}
+
+{{if eq .Variant "derive" -}}
+#[proc_macro_derive(Hello)]
+pub fn hello(input: TokenStream) -> TokenStream {
+    let mut out = String::from("impl ");
+    out.push_str(&name_of(input));
+    out.push_str(" { fn run(&self) -> i32 { step(2) } }");
+    out.parse().unwrap()
+}
+{{- else -}}
+// The number in `#[tag(N)]`: the literal inside the parentheses of the bracketed attribute that starts with `tag`.
+fn tag_of(input: TokenStream) -> String {
+    for tt in input {
+        if let TokenTree::Group(g) = tt {
+            if g.delimiter() != Delimiter::Bracket {
+                continue;
+            }
+            let inner: Vec<TokenTree> = g.stream().into_iter().collect();
+            if let (Some(TokenTree::Ident(i)), Some(TokenTree::Group(args))) = (inner.first(), inner.get(1)) {
+                if i.to_string() == "tag" {
+                    return args.stream().to_string();
+                }
+            }
+        }
+    }
+    String::new()
+}
+
+#[proc_macro_derive(Tagged, attributes(tag))]
+pub fn tagged(input: TokenStream) -> TokenStream {
+    let tag = tag_of(input.clone());
+    let mut out = String::from("impl ");
+    out.push_str(&name_of(input));
+    out.push_str(" { fn run(&self) -> i32 { step(");
+    out.push_str(&tag);
+    out.push_str(") } }");
+    out.parse().unwrap()
+}
+{{- end}}

@@ -502,3 +502,21 @@ func TestResolveRustMacroExpansion(t *testing.T) {
 		}
 	}
 }
+
+// TestResolveRustProcMacroDerive: `proc-macro-derive` claims a call made at a name in a `#[derive(...)]` list, which the source writes no call at;
+// the cause is the site.
+func TestResolveRustProcMacroDerive(t *testing.T) {
+	const src = "#[derive(Clone, Hello)]\nstruct S;\nfn f() {\n    g();\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"proc-macro-derive"}, []Edge{{Line: 1, Col: 17, Callee: "fixture.rs:3:4 step"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "proc-macro-derive" || !r.Implicit || r.Stmt != 1 || r.StmtCol != 17 || r.Via != "" {
+		t.Errorf("%+v", r)
+	}
+	for _, e := range []Edge{{Line: 4, Col: 5, Callee: "fixture.rs:3:4 other"}, {Line: 1, Col: 17, Callee: "fixture.rs:3:4 step", Via: "std"}, {Line: 1, Col: 3, Callee: "fixture.rs:3:4 step"}} {
+		if _, err := ResolveRust([]byte(src), []string{"proc-macro-derive"}, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}

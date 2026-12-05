@@ -119,3 +119,26 @@ func TestCheckRustAttributeLines(t *testing.T) {
 		t.Errorf("two calls: %v", errs)
 	}
 }
+
+// A Rust fixture can bring a crate in `pm/` (a procedural macro) or `ext/` (a library): the files after `//file:` lines are in the fixture directory,
+// and Cargo.toml has a path dependency for each. Any other file is an error.
+func TestBuildRustCrates(t *testing.T) {
+	const fixture = "pub fn fixture() {\n    @@PROBE fixture|fixture@@\n}\n"
+	files, problems := buildRust([]byte(fixture + "\n//file: pm/Cargo.toml\n[package]\n//file: pm/src/lib.rs\nfn f() {}\n"))
+	if len(problems) != 0 {
+		t.Fatalf("problems: %v", problems)
+	}
+	if string(files["pm/src/lib.rs"]) != "fn f() {}\n" || files["pm/Cargo.toml"] == nil || files["fixture.rs"] == nil {
+		t.Errorf("files: %v", files)
+	}
+	if _, problems := buildRust([]byte(fixture + "\n//file: other/lib.rs\nfn f() {}\n")); len(problems) != 1 || !strings.Contains(problems[0], "crate directories") {
+		t.Errorf("a file outside the crate directories: %v", problems)
+	}
+	toml := string(cargoToml("x", []string{"ext", "pm"}))
+	if !strings.Contains(toml, "[dependencies]\next = { path = \"ext\" }\npm = { path = \"pm\" }\n") {
+		t.Errorf("Cargo.toml:\n%s", toml)
+	}
+	if strings.Contains(string(cargoToml("x", nil)), "[dependencies]") {
+		t.Errorf("a fixture with no crate has no dependencies")
+	}
+}
