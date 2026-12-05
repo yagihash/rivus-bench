@@ -41,9 +41,11 @@ go run ./harness/cmd/harness generate -lang rust
 git add -N fixtures/rust
 git diff --exit-code fixtures/rust
 
-# The truth is committed from macOS and checked here on linux/amd64. Two takes (-twice) compared with each other and with the files.
+# The truth is committed from macOS and checked here on linux/amd64. One take compared with the committed files (no -twice): the diff is the
+# determinism check, and a second take on the same machine would double the longest step without seeing more (a toolchain change moves the truth
+# only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats).
 group "Check the Rust truth"
-go run ./harness/cmd/harness take-truth -lang rust -twice
+go run ./harness/cmd/harness take-truth -lang rust -twice=false
 git add -N truth/rust
 git diff --exit-code truth/rust
 
