@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:17:4 take","fixture":"items-functions-functionparampattern--pattern","implicit":false,"site":"fixture.rs:30:5"}
+{"callee":"fixture.rs:9:8 drop","fixture":"items-functions-functionparampattern--pattern","implicit":true,"kind":"drop","site":"fixture.rs:25:1","stmt":"fixture.rs:25:1"}

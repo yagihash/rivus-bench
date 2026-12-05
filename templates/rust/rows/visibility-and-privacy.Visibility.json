@@ -1,3 +1,7 @@
 [
-  {"kind": "visibility-and-privacy.Visibility", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "visibility-and-privacy.Visibility", "variant": "pub", "split": "hand", "source": "grammar", "state": "template", "reason": "`pub`: visible to every module", "template": "visibility.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "visibility-and-privacy.Visibility", "variant": "crate", "split": "hand", "source": "grammar", "state": "template", "reason": "`pub(crate)`: visible in the crate", "template": "visibility.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "visibility-and-privacy.Visibility", "variant": "self", "split": "hand", "source": "grammar", "state": "template", "reason": "`pub(self)`: visible in its own module only, like no visibility", "template": "visibility.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "visibility-and-privacy.Visibility", "variant": "super", "split": "hand", "source": "grammar", "state": "template", "reason": "`pub(super)`: visible in the parent module", "template": "visibility.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "visibility-and-privacy.Visibility", "variant": "in-path", "split": "hand", "source": "grammar", "state": "template", "reason": "`pub(in path)`: visible in the module that the path names, an ancestor", "template": "visibility.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

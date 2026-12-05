@@ -1,0 +1,43 @@
+use crate::rt::{d, p, t};
+{{$v := "pub"}}{{if eq .Variant "crate"}}{{$v = "pub(crate)"}}{{else if eq .Variant "self"}}{{$v = "pub(self)"}}{{else if eq .Variant "super"}}{{$v = "pub(super)"}}{{else if eq .Variant "in-path"}}{{$v = "pub(in crate::fixture::outer)"}}{{end}}
+// The visibility of an item decides which module may name it, and nothing else: the calls and the marks are those of the same program with the item
+// public. `{{$v}}` is the form of the variant, and the function is called from the module that the form allows.{{if eq .Variant "self"}} `pub(self)` is private to
+// its own module, so it is called from inside `inner` only.{{end}}
+mod outer {
+    use crate::rt::{p, t};
+
+    pub mod inner {
+        use crate::rt::{p, t};
+
+        {{$v}}
+        fn shown(x: i32) -> i32 {
+            {{probe "outer::inner::shown" "shown"}}
+            t(2);
+            x + 1
+        }
+
+        pub fn within(x: i32) -> i32 {
+            {{probe "outer::inner::within" "within"}}
+            t(3);
+            shown(x)
+        }
+    }
+
+    pub fn call(x: i32) -> i32 {
+        {{probe "outer::call" "call"}}
+        t(4);
+        {{if eq .Variant "self"}}inner::within(x){{else}}inner::shown(x){{end}}
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+    if d() {
+        x = 5;
+    }
+    let y = outer::call(x);
+    t(100 + y);
+    t(9);
+}

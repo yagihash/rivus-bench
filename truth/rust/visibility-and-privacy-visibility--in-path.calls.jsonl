@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:12:12 outer::inner::shown","fixture":"visibility-and-privacy-visibility--in-path","implicit":false,"site":"fixture.rs:28:9"}
+{"callee":"fixture.rs:25:12 outer::call","fixture":"visibility-and-privacy-visibility--in-path","implicit":false,"site":"fixture.rs:39:13"}
