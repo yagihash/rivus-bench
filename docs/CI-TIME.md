@@ -2,6 +2,8 @@
 
 Measured from the `go` job of `.github/workflows/ci.yml` (ubuntu-latest, run 47167393808 of PR #25; step start/end timestamps from `gh run view --json jobs`). Compared with the estimate table of [DESIGN.md §6](DESIGN.md#6-ci).
 
+> Since the commands moved to `scripts/ci/` (see [DESIGN.md §6](DESIGN.md#6-ci)), each job has one workflow step that runs its script; the steps named in the measurements below are now `::group::` parts of that script's log, not separate steps in `gh run view --json jobs`. Per-part times are read from the group timestamps in the log.
+
 Size at the time: 24 Go fixtures (24 fixture dirs, 56 top-level functions, 49 truth files, 73 table rows, 58 kinds). The end state is about 330 fixtures and 1,600 functions.
 
 | Step | Measured | §6 estimate (Go, at ~330 fixtures) |

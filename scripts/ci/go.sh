@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The commands of the `go` job of .github/workflows/ci.yml (Stage 2: the Go grammar, fixtures and truth). Each part fails when what is
+# committed is stale or hand-edited. linux/amd64 is the reference platform.
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+
+group "Vet"
+go vet ./...
+
+# harness/rt/rust is not tested here: it runs cargo, and this job has no Rust toolchain (the rust job tests it). No other package
+# needs cargo here (the Rust tests of harness/truth and grammar/rust use the preinstalled `stable` toolchain or skip).
+# -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
+# "Check the truth" below (two takes, Same, equality with the committed files; that part also catches stale files via git diff).
+group "Test"
+mapfile -t pkgs < <(go list ./harness/... | grep -v '/harness/rt/rust$')
+go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
+
+# The locking of harness/rt/go (mu, exited) stays checked by the race detector.
+group "Test the Go runtime with -race"
+go test -race -gcflags=all=-l ./harness/rt/go/...
+
+# `git add -N` makes files that were generated but never committed show in `git diff`.
+# check-grammar does not diff kinds.txt, so the lister is rerun here and the diff is checked before the table is.
+group "Check the grammar"
+go run ./grammar/go > grammar/go/kinds.txt
+go run ./grammar/go -operators > grammar/go/operators.txt
+git add -N grammar/go/
+git diff --exit-code grammar/go/
+go run ./harness/cmd/harness check-grammar -lang go
+
+group "Check the fixtures"
+go run ./harness/cmd/harness generate -lang go
+git add -N fixtures/
+git diff --exit-code fixtures/
+
+# COVERAGE.md is not committed (it is published after merge); here it only has to render.
+group "Check that the coverage renders"
+go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
+
+group "Check the truth"
+go run ./harness/cmd/harness take-truth -lang go -twice
+git add -N truth/
+git diff --exit-code truth/

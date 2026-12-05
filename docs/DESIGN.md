@@ -356,6 +356,8 @@ docs/DESIGN.md         this
 
 ## 6. CI
 
+**Where the CI commands live.** `.github/workflows/ci.yml` keeps only the triggers, permissions, concurrency, the jobs and runners, and the action steps (checkout, toolchain setup, caches, the sensor, `ci-ok`), plus one step per job that runs its script: `scripts/ci/go.sh`, `scripts/ci/dart.sh`, `scripts/ci/rust.sh` (`scripts/ci/lib.sh` is the shared helper). Everything the jobs check (the steps listed below, their order and flags) is in those scripts, and each part prints `::group::<step name>` so a failure shows which check failed. Changing what CI checks is therefore a change to `scripts/ci/`; only triggers, permissions, toolchains and actions need `.github/workflows/` (which needs the user's approval). A script must not need a secret or token the job does not give it: nothing that uses one moves into a script.
+
 Workflow `ci.yml` gains jobs (the existing workflow stays; the Go job and a Dart lister-only job are added in stage 2, §10):
 
 ```
