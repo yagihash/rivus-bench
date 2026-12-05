@@ -1,3 +1,3 @@
 [
-  {"kind": "items/enumerations.EnumVariantTuple", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/enumerations.EnumVariantTuple", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "structural": true, "reason": "part of items/enumerations.Enumeration#drop-fields: covered by the row of items/enumerations.Enumeration#drop-fields", "template": "", "implicit_calls": [], "fresh_process": false}
 ]
