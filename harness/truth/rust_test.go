@@ -150,6 +150,26 @@ func TestResolveRustFmt(t *testing.T) {
 	}
 }
 
+func TestResolveRustMacroCalls(t *testing.T) {
+	const src = "fn f() {\n    let b = vec![x; 2];\n    assert_eq!(a, b);\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"clone", "macro-eq"}, []Edge{{Line: 2, Col: 13, Callee: "fixture.rs:9:8 clone", Via: "std"}, {Line: 3, Col: 5, Callee: "fixture.rs:12:8 eq"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Kind != "clone" || r.ViaEntry != "std::vec" || r.Stmt != 2 || r.StmtCol != 13 {
+		t.Errorf("%+v", r)
+	}
+	if r := res[1]; r.Kind != "macro-eq" || r.Via != "" || r.ViaEntry != "" || r.Stmt != 3 || r.StmtCol != 5 {
+		t.Errorf("%+v", r)
+	}
+	// vec![x; n] is the one macro that clones; assert_eq! with a std frame between is not the expansion's own call
+	for _, e := range []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:8 clone", Via: "std"}, {Line: 3, Col: 5, Callee: "fixture.rs:12:8 eq", Via: "std"}} {
+		if _, err := ResolveRust([]byte(src), []string{"clone", "macro-eq"}, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}
+
 func TestRustProjections(t *testing.T) {
 	runs := []rt.Run{{
 		Marks: []int{1, 2}, Lines: []int{10, 5}, End: "return", Answered: []bool{},

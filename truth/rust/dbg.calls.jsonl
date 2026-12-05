@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:19:8 fmt","fixture":"dbg","implicit":true,"kind":"fmt","site":"fixture.rs:30:13","stmt":"fixture.rs:30:13","via":"std","via_entry":"std::dbg"}

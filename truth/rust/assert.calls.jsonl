@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:11:8 fmt","fixture":"assert","implicit":true,"kind":"fmt","site":"fixture.rs:30:5","stmt":"fixture.rs:30:5","via":"std","via_entry":"std::assert"}

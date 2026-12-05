@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:11:8 clone","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:22:13","stmt":"fixture.rs:22:13","via":"std","via_entry":"std::vec"}
