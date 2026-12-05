@@ -24,6 +24,24 @@ const RustEdition = "2024"
 // in the fixture directory that the fixture depends on by path, and uses only the toolchain: no registry, no third party.
 var rustCrateDirs = []string{"ext", "pm"}
 
+// RustOverflowChecks says whether the fixtures are built with overflow checks, read from the
+// [profile.dev] that cargoToml writes (not a constant of its own): cargo's default for the dev
+// profile is on, and an `overflow-checks = false` there turns it off. The CFG truth of the rows
+// whose arithmetic overflows depends on it (docs/DESIGN.md §2.6).
+func RustOverflowChecks() bool {
+	prof := false
+	on := true
+	for _, l := range strings.Split(string(cargoToml("x", nil)), "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "[") {
+			prof = l == "[profile.dev]"
+		} else if v, ok := strings.CutPrefix(l, "overflow-checks"); ok && prof {
+			on = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(v), "=")) != "false"
+		}
+	}
+	return on
+}
+
 // cargoToml is the Cargo.toml of one fixture: a package of its own, with the crates it brings (rustCrateDirs) as its dependencies: crates are the
 // directories of the fixture that have a Cargo.toml. The
 // profile is the one the call probe needs (debug build, line tables, no inlining, unwinding
