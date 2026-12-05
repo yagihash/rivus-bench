@@ -12,7 +12,13 @@ go vet ./...
 # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
 # "Check the truth" below (two takes, Same, equality with the committed files; that part also catches stale files via git diff).
 group "Test"
-mapfile -t pkgs < <(go list ./harness/... | grep -v '/harness/rt/rust$')
+# go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
+all=$(go list ./harness/...)
+mapfile -t pkgs < <(grep -v '/harness/rt/rust$' <<<"$all" || true)
+if [ "${#pkgs[@]}" -eq 0 ]; then
+  echo "error: no packages to test under ./harness/..." >&2
+  exit 1
+fi
 go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
 
 # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
