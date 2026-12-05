@@ -1,3 +1,5 @@
 [
-  {"kind": "items/traits.Trait", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/traits.Trait", "variant": "assoc-items", "split": "hand", "source": "grammar", "state": "template", "reason": "an associated type and an associated constant of a trait, which the impl chooses", "template": "trait.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/traits.Trait", "variant": "default-method", "split": "hand", "source": "grammar", "state": "template", "reason": "a default method of a trait that calls a required method: the call goes from the default body to the impl's method", "template": "trait.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/traits.Trait", "variant": "supertrait", "split": "hand", "source": "grammar", "state": "template", "reason": "a trait with a supertrait: a default method of the subtrait calls a method of the supertrait", "template": "trait.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]
