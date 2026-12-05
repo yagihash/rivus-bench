@@ -2,7 +2,10 @@
 // §2.4). std only, no crates. It is one file that a fixture includes as `mod rt;`.
 //
 // The state is per thread (`thread_local!`) and lives for one run. A fixture that spawns a
-// thread and calls `t()` or `d()` there gets an error (outside a run), never a lost mark.
+// thread with `std::thread::spawn` and calls `t()` or `d()` there gets an error (outside a
+// run), never a lost mark. A fixture that needs a second thread calls the wrappers `spawn`
+// and `scope` of this file instead (docs/DESIGN.md §2.7): the child gets a log of its own,
+// which the joiner appends to its own at `join`.
 //
 // The driver writes one JSON document, the shape of the Go and Dart drivers:
 //
@@ -45,6 +48,20 @@ struct State {
     // The first error the probes found: the run goes on and fails at its end, so that an
     // attribution error is not mistaken for a panic of the fixture.
     error: Option<String>,
+    // Set on the state of a thread started by `spawn` / `Scope::spawn`.
+    child: Option<Spawn>,
+    // Children spawned and not yet joined (merged).
+    live: usize,
+    // Two children were alive at once: the order of the marks is the scheduler's.
+    nondet: bool,
+}
+
+/// Where a child was spawned, and the std entry the wrapper stands for.
+#[derive(Clone, Copy)]
+struct Spawn {
+    line: u32,
+    col: u32,
+    entry: &'static str,
 }
 
 thread_local! {
@@ -84,6 +101,10 @@ pub fn t(n: i32) {
 /// aborts the run, so an unbounded loop on d() fails instead of hanging.
 pub fn d() -> bool {
     let (r, over) = with_state("d()", |s| {
+        if s.child.is_some() {
+            s.error.get_or_insert("rt: d() called on a spawned thread (only the spawner answers decisions)".to_string());
+            return (false, false);
+        }
         let r = s.seq.get(s.cur).copied().unwrap_or(false);
         s.cur += 1;
         s.count += 1;
@@ -110,6 +131,8 @@ pub struct Run {
     pub calls: Vec<Call>,
     /// Every activation of a probed function, in the order of entry.
     pub acts: Vec<ActRec>,
+    /// Two spawned threads were alive at once: the whole-run order is not deterministic.
+    pub nondeterministic: bool,
 }
 
 /// One observed call: the callee id and where it was called from. `file` is empty (and
@@ -122,6 +145,8 @@ pub struct Call {
     pub col: u32,
     /// The caller is std (a closure run by `sort_by`, `map`, ...); the site is the nearest fixture frame above.
     pub via_std: bool,
+    /// The std entry the wrapper stands for (`std::thread::spawn`); empty for every other call.
+    pub via_entry: String,
 }
 
 /// One activation (one call) of a function of the fixture (§2.4): p() at the start of its
@@ -170,14 +195,16 @@ impl Run {
             .iter()
             .map(|c| {
                 let via = if c.via_std { ",\"via\":\"std\"" } else { "" };
+                let entry = if c.via_entry.is_empty() { String::new() } else { format!(",\"via_entry\":{}", json_str(&c.via_entry)) };
                 format!(
-                    "{{\"callee\":{},\"file\":{},\"line\":{},\"col\":{}{via}}}",
+                    "{{\"callee\":{},\"file\":{},\"line\":{},\"col\":{}{via}{entry}}}",
                     json_str(&c.callee), json_str(&c.file), c.line, c.col
                 )
             })
             .collect();
+        let nondet = if self.nondeterministic { ",\"nondeterministic\":true" } else { "" };
         format!(
-            "{{\"acts\":{},\"answered\":{},\"calls\":{},\"end\":\"{}\",\"lines\":{},\"marks\":{}}}",
+            "{{\"acts\":{},\"answered\":{},\"calls\":{},\"end\":\"{}\",\"lines\":{},\"marks\":{}{nondet}}}",
             nums(&acts), nums(&answered), nums(&calls), self.end, nums(&lines), nums(&marks)
         )
     }
@@ -224,6 +251,7 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     let res = panic::catch_unwind(AssertUnwindSafe(f));
     let s = STATE.with(|s| std::mem::take(&mut *s.borrow_mut())); // also ends the run
     let msg = PANIC.with(|p| p.borrow_mut().take());
+    let res_ok = res.is_ok();
     let (end, panic) = match res {
         Ok(()) => (END_RETURN, None),
         Err(e) if e.is::<TooManyD>() => (END_RETURN, None), // reported below
@@ -238,10 +266,13 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     if let Some(a) = s.acts.iter().find(|a| a.end.is_empty()) {
         return Err(format!("rt: the activation of {} did not end before the run did", a.callee));
     }
+    if res_ok && s.live > 0 {
+        return Err(format!("rt: {} spawned thread(s) were not joined before the run ended", s.live));
+    }
     check_late()?;
     let mut answered = vec![false; s.count];
     answered[..prefix.len().min(s.count)].copy_from_slice(&prefix[..prefix.len().min(s.count)]);
-    Ok(Run { marks: s.marks, lines: s.lines, answered, end, panic, calls: s.calls, acts: s.acts })
+    Ok(Run { marks: s.marks, lines: s.lines, answered, end, panic, calls: s.calls, acts: s.acts, nondeterministic: s.nondet })
 }
 
 /// Runs `f` once with `prefix` as the decision sequence (the fresh_process path).
@@ -400,7 +431,7 @@ pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, cal
         let what = frames.get(at + 1).map_or("nothing".to_string(), |f| format!("{} at {}:{}", f.symbol, f.file, f.line));
         return Err(format!("rt: p({callee}) was not called from a function of {fixture} with a known position, but from {what}"));
     }
-    let mut call = Call { callee: callee.to_string(), file: String::new(), line: 0, col: 0, via_std: false };
+    let mut call = Call { callee: callee.to_string(), file: String::new(), line: 0, col: 0, via_std: false, via_entry: String::new() };
     for f in &frames[at + 2..] {
         if f.file.rsplit('/').next() == Some(fixture) {
             if f.line == 0 {
@@ -487,7 +518,11 @@ pub fn p(callee: &str) -> Act {
     with_state(&format!("p({callee})"), |s| {
         let call = found.and_then(|fr| attribute(&fr, PROBE, DRIVER, &s.fixture, callee));
         match call {
-            Ok(c) => {
+            Ok(mut c) => {
+                // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site.
+                if let (true, Some(sp)) = (c.file.is_empty(), s.child) {
+                    (c.file, c.line, c.col, c.via_std, c.via_entry) = (s.fixture.clone(), sp.line, sp.col, true, sp.entry.to_string());
+                }
                 if !s.calls.contains(&c) {
                     s.calls.push(c);
                 }
@@ -508,6 +543,153 @@ pub fn p(callee: &str) -> Act {
 // (the crate name is the one the fixture is built with: `module_path!()` is this module's).
 const PROBE: &str = concat!(module_path!(), "::p");
 const DRIVER: &str = concat!(module_path!(), "::");
+
+// ---------------------------------------------------------------------------------------
+// Threads (docs/DESIGN.md §2.7). The wrappers `spawn` and `scope` give the child a state of
+// its own (same fixture, empty logs); `join`, or the end of `scope`, appends the child's marks,
+// calls and activations to the joiner's. One live child at a time is deterministic; a second
+// spawn before the first join marks the run `nondeterministic`.
+
+/// What a child leaves behind: the part of its state the joiner takes over.
+struct Log {
+    marks: Vec<i32>,
+    lines: Vec<u32>,
+    calls: Vec<Call>,
+    acts: Vec<ActRec>,
+    error: Option<String>,
+    nondet: bool,
+}
+
+/// Counts a new live child on the spawner and returns what the child needs.
+#[track_caller]
+fn start(entry: &'static str) -> (String, Spawn) {
+    let loc = panic::Location::caller();
+    with_state("spawn", |s| {
+        s.nondet |= s.live > 0;
+        s.live += 1;
+        (s.fixture.clone(), Spawn { line: loc.line(), col: loc.column(), entry })
+    })
+}
+
+/// The body of a child thread: runs `f` with a state of its own and keeps its log even if `f` panics.
+fn run_child<T>(fixture: String, sp: Spawn, f: impl FnOnce() -> T) -> (std::thread::Result<T>, Log) {
+    STATE.with(|s| *s.borrow_mut() = State { active: true, fixture, child: Some(sp), ..State::default() });
+    PANIC.with(|p| *p.borrow_mut() = None);
+    let res = panic::catch_unwind(AssertUnwindSafe(f));
+    let mut s = STATE.with(|s| std::mem::take(&mut *s.borrow_mut()));
+    if s.live > 0 {
+        s.error.get_or_insert(format!("rt: {} thread(s) spawned by a child were not joined", s.live));
+    }
+    (res, Log { marks: s.marks, lines: s.lines, calls: s.calls, acts: s.acts, error: s.error, nondet: s.nondet })
+}
+
+/// Appends a child's log to the current thread's, as if the child's code ran at this point.
+fn merge(l: Log) {
+    with_state("join", |s| {
+        let base = s.marks.len();
+        s.marks.extend(l.marks);
+        s.lines.extend(l.lines);
+        for c in l.calls {
+            if !s.calls.contains(&c) {
+                s.calls.push(c);
+            }
+        }
+        s.acts.extend(l.acts.into_iter().map(|a| ActRec { entry: a.entry + base, ..a }));
+        if let Some(e) = l.error {
+            s.error.get_or_insert(e);
+        }
+        s.nondet |= l.nondet;
+        s.live -= 1;
+    })
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The wrapper of `std::thread::JoinHandle`.
+pub struct JoinHandle<T>(std::thread::JoinHandle<(std::thread::Result<T>, Log)>);
+
+/// `std::thread::spawn`, with the run handed to the child.
+#[track_caller]
+pub fn spawn<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> JoinHandle<T> {
+    let (fixture, sp) = start("std::thread::spawn");
+    JoinHandle(std::thread::spawn(move || run_child(fixture, sp, f)))
+}
+
+impl<T> JoinHandle<T> {
+    /// Waits for the child, appends its log, and returns its result: `Err` if it panicked
+    /// (its marks up to the panic are in the log).
+    pub fn join(self) -> std::thread::Result<T> {
+        let (res, log) = self.0.join()?;
+        merge(log);
+        res
+    }
+}
+
+type Slot = std::sync::Arc<Mutex<Option<(Log, bool)>>>;
+
+/// The wrapper of `std::thread::Scope`; a fixture takes it by value (`rt::scope(|s| s.spawn(..))`).
+#[derive(Clone)]
+pub struct Scope<'scope, 'env: 'scope> {
+    inner: &'scope std::thread::Scope<'scope, 'env>,
+    slots: std::sync::Arc<Mutex<Vec<Slot>>>,
+}
+
+pub struct ScopedJoinHandle<'scope, T> {
+    inner: std::thread::ScopedJoinHandle<'scope, ()>,
+    slot: Slot,
+    res: std::sync::Arc<Mutex<Option<std::thread::Result<T>>>>,
+}
+
+impl<'scope, 'env> Scope<'scope, 'env> {
+    #[track_caller]
+    pub fn spawn<T: Send + 'scope>(&self, f: impl FnOnce() -> T + Send + 'scope) -> ScopedJoinHandle<'scope, T> {
+        let (fixture, sp) = start("std::thread::scope");
+        let slot: Slot = Default::default();
+        let res = std::sync::Arc::new(Mutex::new(None));
+        lock(&self.slots).push(slot.clone());
+        let (slot2, res2) = (slot.clone(), res.clone());
+        let inner = self.inner.spawn(move || {
+            let (r, log) = run_child(fixture, sp, f);
+            let panicked = r.is_err();
+            *lock(&res2) = Some(r);
+            *lock(&slot2) = Some((log, panicked));
+        });
+        ScopedJoinHandle { inner, slot, res }
+    }
+}
+
+impl<T> ScopedJoinHandle<'_, T> {
+    pub fn join(self) -> std::thread::Result<T> {
+        self.inner.join()?;
+        if let Some((log, _)) = lock(&self.slot).take() {
+            merge(log);
+        }
+        lock(&self.res).take().expect("rt: a joined scoped thread left no result")
+    }
+}
+
+/// `std::thread::scope`: the children not joined by hand are joined at its end, in the order
+/// they were spawned; a panic of one of them panics here, as in std.
+pub fn scope<'env, F, T>(f: F) -> T
+where
+    F: for<'scope> FnOnce(Scope<'scope, 'env>) -> T,
+{
+    let slots: std::sync::Arc<Mutex<Vec<Slot>>> = Default::default();
+    let out = std::thread::scope(|inner| f(Scope { inner, slots: slots.clone() }));
+    let mut panicked = false;
+    for slot in lock(&slots).drain(..) {
+        if let Some((log, p)) = lock(&slot).take() {
+            merge(log);
+            panicked |= p;
+        }
+    }
+    if panicked {
+        panic!("a scoped thread panicked");
+    }
+    out
+}
 
 #[cfg(test)]
 mod tests {
