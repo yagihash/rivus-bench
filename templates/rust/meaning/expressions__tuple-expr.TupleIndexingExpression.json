@@ -1,0 +1,10 @@
+[
+  {
+    "row": "expressions/tuple-expr.TupleIndexingExpression", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "body": ["let mut t = ({A}, {B});", "t.1 = {C};", "sink(t.0 ^ t.1);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "write", "from": "C", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

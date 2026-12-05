@@ -1,0 +1,10 @@
+[
+  {
+    "row": "expressions/grouped-expr.GroupedExpression", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let r = (a + b) * 2;", "sink(r);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

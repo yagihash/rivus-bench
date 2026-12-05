@@ -1,0 +1,19 @@
+[
+  {
+    "row": "expressions/field-expr.FieldExpression#field", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
+    "body": ["let mut s = OvS { f: {A}, g: {B} };", "s.g = {C};", "sink(s.f ^ s.g);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "write", "from": "C", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/field-expr.FieldExpression#deref", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
+    "body": ["let s = OvS { f: {A}, g: {B} };", "let r = &s;", "sink(r.f);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  }
+]

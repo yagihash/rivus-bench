@@ -1,0 +1,2 @@
+{"fixture":"expressions-operator-expr-borrowexpression--ref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:29:5","source":"fixture.rs:27:14"}
+{"fixture":"expressions-operator-expr-borrowexpression--ref","flow":true,"func":"flow_read","id":"read","implicit":false,"sink":"fixture.rs:21:5","source":"fixture.rs:18:18"}
