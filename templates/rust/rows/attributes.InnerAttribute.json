@@ -1,3 +1,3 @@
 [
-  {"kind": "attributes.InnerAttribute", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "attributes.InnerAttribute", "variant": "-", "split": "hand", "source": "grammar", "state": "n/a", "reason": "an inner attribute `#![attr]` is the same attribute as an outer one, written inside the item (or crate) that it applies to: what an attribute changes is the row of that attribute (OuterAttribute, CfgAttribute, CfgAttrAttribute), and the position changes nothing at run time", "template": "", "implicit_calls": [], "fresh_process": false}
 ]

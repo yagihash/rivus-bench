@@ -428,3 +428,45 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 		}
 	}
 }
+
+const rustDeriveSrc = `struct Part;
+
+#[derive(Clone, PartialEq, Default)]
+struct W {
+    a: Part,
+}
+
+#[derive(Debug)]
+struct V {
+    b: Part,
+}
+`
+
+// TestResolveRustDerive: `derive` claims a call whose site is a named field, and the cause is the trait's name in the derive list above
+// the struct, picked by the callee's name. A site that is not a field, a callee that no listed derive has, and a call through std are not claimed.
+func TestResolveRustDerive(t *testing.T) {
+	kinds := []string{"derive"}
+	for _, c := range []struct {
+		callee  string
+		col     int
+		stmtCol int
+	}{{"clone", 5, 10}, {"eq", 5, 17}, {"default", 5, 28}} {
+		res, err := ResolveRust([]byte(rustDeriveSrc), kinds, []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:1:8 " + c.callee}})
+		if err != nil {
+			t.Fatalf("%s: %v", c.callee, err)
+		}
+		if r := res[0]; r.Kind != "derive" || !r.Implicit || r.Stmt != 3 || r.StmtCol != c.stmtCol || r.Via != "" || r.ViaSyntax != "" {
+			t.Errorf("%s: %+v", c.callee, r)
+		}
+	}
+	for _, e := range []Edge{
+		{Line: 5, Col: 5, Callee: "fixture.rs:1:8 hash"},              // Hash is not in the list
+		{Line: 10, Col: 5, Callee: "fixture.rs:1:8 clone"},            // V derives only Debug
+		{Line: 4, Col: 1, Callee: "fixture.rs:1:8 clone"},             // the site is not a field
+		{Line: 5, Col: 5, Callee: "fixture.rs:1:8 clone", Via: "std"}, // std made the call
+	} {
+		if _, err := ResolveRust([]byte(rustDeriveSrc), kinds, []Edge{e}); err == nil {
+			t.Errorf("claimed %+v", e)
+		}
+	}
+}

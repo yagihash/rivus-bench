@@ -52,6 +52,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && rustForHeaderRe.MatchString(pre) && rustCalleeIs(e, "next")
 	},
 	"for-iter-callback": func(pre, _ string, e Edge) bool { return e.Via == "std" && rustForHeaderRe.MatchString(pre) },
+	"derive":            func(_, _ string, _ Edge) bool { return false }, // claimed in ResolveRust: it reads the lines above the site
 	"drop": func(_, text string, e Edge) bool {
 		if !rustCalleeIs(e, "drop") {
 			return false
@@ -144,6 +145,36 @@ var rustTryRe = regexp.MustCompile(`^[^?;{}"]*\?`)
 // rustTryStmtRe matches the text from the site to the end of its statement (or block, or string), where a second `?` is a nested one.
 var rustTryStmtRe = regexp.MustCompile(`^[^;{}"]*`)
 
+// `derive` is a call made by an impl that `#[derive(Trait)]` generated. The impl is a function of the fixture without a probe, so it makes no edge
+// itself: what is seen is the call it makes into a field type's impl (the `Part` of the template, which writes the trait by hand), and the
+// position that the backtrace gives for it is the field it is made for (checked on the toolchain: `a: Part,`, its start, not the derive).
+// The cause is the derive, so stmt is the trait's name in the `#[derive(...)]` above the struct that has the field; the trait is the one whose
+// method the callee is (rustDeriveCallee). Both are read from the source lines (rustDeriveStmt), which is why the kind is claimed in ResolveRust.
+var (
+	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\w`)
+	rustDeriveAttrRe  = regexp.MustCompile(`^\s*#\[derive\(([\w:, ]*)\)\]`)
+	rustDeriveCallee  = map[string]string{"Clone": "clone", "PartialEq": "eq", "PartialOrd": "partial_cmp", "Ord": "cmp", "Hash": "hash", "Default": "default"}
+)
+
+// rustDeriveStmt finds the trait of a derive whose generated impl called e: the site is a named field, and the trait is in the
+// `#[derive(...)]` list above the struct the field is in. It returns the position of the trait's name in the list.
+func rustDeriveStmt(lines []string, e Edge) (line, col int, ok bool) {
+	if e.Via != "" || !rustDeriveFieldRe.MatchString(lines[e.Line-1][e.Col-1:]) {
+		return 0, 0, false
+	}
+	for i := e.Line - 2; i >= 0 && strings.TrimSpace(lines[i]) != ""; i-- { // the item is one block of lines: attributes, header, fields
+		if m := rustDeriveAttrRe.FindStringSubmatchIndex(lines[i]); m != nil {
+			list := lines[i][m[2]:m[3]]
+			for _, tr := range strings.Split(list, ",") {
+				if name := strings.TrimSpace(tr); rustDeriveCallee[name] != "" && rustCalleeIs(e, rustDeriveCallee[name]) {
+					return i + 1, m[2] + strings.Index(list, name) + 1, true
+				}
+			}
+		}
+	}
+	return 0, 0, false
+}
+
 // rustForHeaderRe matches the text in front of the iterable of a `for` loop on its line.
 var rustForHeaderRe = regexp.MustCompile(`\bfor\b[^;{}]*\bin\s+$`)
 
@@ -215,8 +246,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
+			dl, dc, isDerive := rustDeriveStmt(lines, e)
 			for _, k := range kinds {
-				if rustConstructs[k](pre, text, e) {
+				if k == "derive" && isDerive || k != "derive" && rustConstructs[k](pre, text, e) {
 					ks = append(ks, k)
 				}
 			}
@@ -235,6 +267,9 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 			if o, ok := rustOpKinds[r.Kind]; ok { // the cause is the operator that follows the left operand at the site
 				r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col+o.re.FindStringSubmatchIndex(text)[2], o.syntax
+			}
+			if r.Kind == "derive" { // the cause is the trait's name in the derive list
+				r.Stmt, r.StmtCol = dl, dc
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
