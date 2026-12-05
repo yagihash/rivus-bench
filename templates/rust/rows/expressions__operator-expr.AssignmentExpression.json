@@ -1,3 +1,4 @@
 [
-  {"kind": "expressions/operator-expr.AssignmentExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "assignmentexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "expressions/operator-expr.AssignmentExpression", "variant": "value", "split": "hand", "source": "grammar", "state": "template", "reason": "the right operand is evaluated first, then its value is stored in the place", "template": "assignmentexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "expressions/operator-expr.AssignmentExpression", "variant": "drop-old", "split": "hand", "source": "grammar", "state": "template", "reason": "the old value of the place is dropped when a new one is assigned, unless it was moved away", "template": "assignmentexpression.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
 ]

@@ -59,7 +59,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		if e.Via == "std" { // the value was moved into std's drop: `drop(x)`
 			return rustDropCallRe.MatchString(text)
 		}
-		return e.Via == "" && rustDropEndRe.MatchString(text)
+		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
@@ -124,6 +124,11 @@ func init() {
 // which is the last one on its line. The cause is that end, which is the site: `stmt` is the site. The call has no
 // `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
 var rustDropEndRe = regexp.MustCompile(`^(?:[};]|\S$)`)
+
+// rustDropAssignRe matches the text from the site of the `Drop::drop` of the old value of an assignment `place = new`
+// (checked on the toolchain): the site is the start of the assignment, the place (a variable or a field of one), and the
+// cause is the same position. Only `=` is read: `==` is a comparison and a compound assignment has an operator before the `=`.
+var rustDropAssignRe = regexp.MustCompile(`^\w+(?:\.\w+)*\s*=[^=]`)
 
 // rustDropCallRe matches the text from the site of an explicit drop: `drop(x)` of the prelude, or the path of std's
 // `mem::drop`. The value goes into std's function, which ends its scope: `via: "std"`, and the source calls an API, so the
@@ -399,6 +404,17 @@ func rustMeta(root string) ([]byte, error) {
 	if m == nil {
 		return nil, fmt.Errorf("cannot read the version from %q", out)
 	}
+	oc := gen.RustOverflowChecks()
+	if env := os.Getenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS"); env != "" {
+		oc = env != "false"
+	}
+	if !oc {
+		// The CFG of the overflowing rows is the one with checks on (DESIGN.md §2.6): turning them off
+		// needs the committed _meta.json to say so.
+		if old, err := os.ReadFile(filepath.Join(root, "truth", "rust", "_meta.json")); err != nil || !bytes.Contains(old, []byte(`"overflow_checks":false`)) {
+			return nil, fmt.Errorf("the build profile turns overflow checks off, and truth/rust/_meta.json does not say \"overflow_checks\":false")
+		}
+	}
 	return Canon(map[string]any{"asserts": nil, "edition": gen.RustEdition, "k_loop_bound": gen.K, "lang": "rust", "lang_version": gen.RustEdition,
-		"max_d": gen.MaxD, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
+		"max_d": gen.MaxD, "overflow_checks": oc, "schema": 1, "toolchain": fmt.Sprintf("%s (%s %s)", m[1], m[2], m[3])})
 }

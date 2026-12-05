@@ -355,6 +355,13 @@ const rustDropSrc = `fn run() {
     std::mem::drop(b);
     helper(c)
 }
+
+fn assign() {
+    a = D { id: 3 };
+    s.f = D { id: 4 };
+    a == b;
+    a += 1;
+}
 `
 
 // TestResolveRustDrop: `drop` claims the Drop::drop that drop glue calls at the end of a scope (`}`) or of a statement
@@ -369,6 +376,8 @@ func TestResolveRustDrop(t *testing.T) {
 		{Edge{Line: 7, Col: 1, Callee: callee}, ""},
 		{Edge{Line: 4, Col: 24, Callee: callee}, ""},
 		{Edge{Line: 6, Col: 13, Callee: callee}, ""}, // the last character of a tail expression
+		{Edge{Line: 10, Col: 5, Callee: callee}, ""}, // the start of `a = new`: the old value of the place
+		{Edge{Line: 11, Col: 5, Callee: callee}, ""}, // the start of `s.f = new`
 		{Edge{Line: 3, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
 		{Edge{Line: 5, Col: 5, Callee: callee, Via: "std"}, "std::mem::drop"},
 	} {
@@ -386,6 +395,9 @@ func TestResolveRustDrop(t *testing.T) {
 		{Line: 6, Col: 5, Callee: callee, Via: "std"},     // std's, but not `drop(x)`
 		{Line: 7, Col: 1, Callee: callee, Via: "std"},     // a drop that std makes at a scope end (a Vec of values): not read
 		{Line: 3, Col: 5, Callee: callee},                 // `drop(a)` with no std frame
+		{Line: 12, Col: 5, Callee: callee},                // `a == b` is no assignment
+		{Line: 13, Col: 5, Callee: callee},                // `a += 1` is a compound assignment
+		{Line: 10, Col: 5, Callee: callee, Via: "std"},    // an assignment, but std made the call
 	} {
 		if _, err := ResolveRust([]byte(rustDropSrc), kinds, []Edge{e}); err == nil {
 			t.Errorf("claimed %+v", e)
@@ -429,5 +441,26 @@ func TestResolveRustClosureCall(t *testing.T) {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}
+
+// TestRustMetaOverflowChecks: _meta.json records overflow_checks, taken from the build profile.
+func TestRustMetaOverflowChecks(t *testing.T) {
+	if !gen.RustOverflowChecks() {
+		t.Fatal("the fixture profile turns overflow checks off")
+	}
+	b, err := os.ReadFile(filepath.Join("..", "..", "truth", "rust", "_meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"overflow_checks":true`) {
+		t.Fatalf("truth/rust/_meta.json has no overflow_checks:true: %s", b)
+	}
+}
+
+// With the setting off in the environment and not in the committed _meta.json, the meta fails.
+func TestRustMetaOverflowChecksOff(t *testing.T) {
+	needCargo(t)
+	t.Setenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS", "false")
+	if _, err := rustMeta(filepath.Join("..", "..")); err == nil || !strings.Contains(err.Error(), "overflow") {
+		t.Fatalf("want an overflow_checks error, got %v", err)
 	}
 }
