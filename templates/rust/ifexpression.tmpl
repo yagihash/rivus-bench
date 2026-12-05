@@ -17,6 +17,20 @@ pub fn fixture() {
     } else {
         t(3);
     }
+{{- else if eq .Variant "if-let-or-pattern"}}
+    let mut r: Result<i32, i32> = Ok(1);
+    if d() {
+        r = Err(2);
+    }
+    // The pattern has alternatives: the branch is taken when one of them matches, and `x` is bound in either.
+    if let Ok(x) | Err(x) = r {
+        t(2);
+        if x > 1 {
+            t(3);
+        }
+    } else {
+        t(4);
+    }
 {{- end}}
     t(9);
 }
