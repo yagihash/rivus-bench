@@ -1,3 +1,3 @@
 {"callee":"fixture.rs:13:8 drop","fixture":"mpsc","implicit":true,"kind":"drop","order":"forced","site":"fixture.rs:46:1","stmt":"fixture.rs:46:1"}
 {"callee":"fixture.rs:19:4 make","fixture":"mpsc","implicit":false,"order":"forced","site":"fixture.rs:33:17"}
-{"callee":"fixture.rs:31:19 closure","fixture":"mpsc","implicit":true,"kind":"thread-spawn","order":"forced","site":"fixture.rs:31:13","stmt":"fixture.rs:31:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:31:32 closure","fixture":"mpsc","implicit":true,"kind":"thread-spawn","order":"forced","site":"fixture.rs:31:13","stmt":"fixture.rs:31:13","via":"std","via_entry":"std::thread::spawn"}
