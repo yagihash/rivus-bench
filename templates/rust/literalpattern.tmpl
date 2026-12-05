@@ -1,0 +1,33 @@
+use crate::rt::{d, p, t};
+
+{{- $ty := ""}}{{$a := ""}}{{$b := ""}}{{$pat := ""}}
+{{- if eq .Variant "byte-literal"}}{{$ty = "u8"}}{{$a = "b'b'"}}{{$b = "b'a'"}}{{$pat = "b'a'"}}
+{{- else if eq .Variant "byte-string-literal"}}{{$ty = "&[u8]"}}{{$a = "b\"cd\""}}{{$b = "b\"ab\\n\""}}{{$pat = "b\"ab\\n\""}}
+{{- else if eq .Variant "char-literal"}}{{$ty = "char"}}{{$a = "'b'"}}{{$b = "'a'"}}{{$pat = "'a'"}}
+{{- else if eq .Variant "false"}}{{$ty = "bool"}}{{$a = "true"}}{{$b = "false"}}{{$pat = "false"}}
+{{- else if eq .Variant "float-literal"}}{{$ty = "f64"}}{{$a = "0.5"}}{{$b = "-1.5e3_f64"}}{{$pat = "-1.5e3_f64"}}
+{{- else if eq .Variant "integer-literal"}}{{$ty = "i32"}}{{$a = "7"}}{{$b = "-0x2a_i32"}}{{$pat = "-0x2a_i32"}}
+{{- else if eq .Variant "raw-byte-string-literal"}}{{$ty = "&[u8]"}}{{$a = "b\"cd\""}}{{$b = "br\"a\\n\""}}{{$pat = "br\"a\\n\""}}
+{{- else if eq .Variant "raw-string-literal"}}{{$ty = "&str"}}{{$a = "\"cd\""}}{{$b = "r\"a\\n\""}}{{$pat = "r\"a\\n\""}}
+{{- else if eq .Variant "string-literal"}}{{$ty = "&str"}}{{$a = "\"cd\""}}{{$b = "\"ab\\n\""}}{{$pat = "\"ab\\n\""}}
+{{- else if eq .Variant "true"}}{{$ty = "bool"}}{{$a = "false"}}{{$b = "true"}}{{$pat = "true"}}
+{{- end}}
+// The pattern is a literal: the arm is taken when the value equals it. The value is {{$a}} or, when d() says so, {{$b}}, so that the
+// arm can fail. A negative number is the literal with its `-`, which is part of the pattern (it calls no Neg).
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut v: {{$ty}} = {{$a}};
+    if d() {
+        v = {{$b}};
+    }
+    match v {
+        {{$pat}} => {
+            t(2);
+        }
+        _ => {
+            t(3);
+        }
+    }
+    t(9);
+}
