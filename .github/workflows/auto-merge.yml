@@ -12,22 +12,11 @@ name: auto-merge
 # pull_request_target runs the definition on the default branch, which a pull request cannot change. Nothing of the pull
 # request is checked out or run: only its number goes to gh.
 #
-# Workaround: GitHub's auto-merge sometimes does not fire when cage/gate turns success late, after the other checks; the pull
-# request then stays CLEAN with auto-merge on until someone runs `gh pr merge` again. So the check_run event (completed) of
-# cage/gate also merges the pull request directly (merge commit, no --auto). Safe because: check_run runs the definition on the
-# default branch, which a pull request cannot change, and its ref is the default branch, so the auto-merge environment (main
-# only) still applies; the job runs only for a successful check named cage/gate posted by the gate App (compared by app id,
-# not by name, so another App cannot start it); only a pull request that is not a draft, goes into the default branch and
-# whose head is the very commit the gate passed is merged (--match-head-commit); and GitHub still refuses the merge unless
-# the required checks hold. A pull request with auto-merge off (held on purpose) is left alone. A refusal is logged, never retried with --auto.
-#
 # The token comes from ghmint (.github/ghmint/auto-merge.rego), not GITHUB_TOKEN: a merge made by GITHUB_TOKEN's auto-merge
 # starts no other workflow, so tagpr would not run on it.
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, edited]
-  check_run:
-    types: [completed]
 
 permissions: {}
 
@@ -73,65 +62,3 @@ jobs:
           elif [ "$(gh pr view "$PR" --repo "$REPO" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
             gh pr merge "$PR" --repo "$REPO" --disable-auto
           fi
-
-  # Workaround for auto-merge not firing: merge a pull request with auto-merge on when cage/gate (the gate App, id 5962600) passed for the pull request's head.
-  merge-on-gate:
-    if: >-
-      ${{ github.event_name == 'check_run'
-      && github.event.check_run.name == 'cage/gate'
-      && github.event.check_run.conclusion == 'success'
-      && github.event.check_run.app.id == 5962600 }}
-    concurrency:
-      group: auto-merge-gate-${{ github.event.check_run.head_sha }}
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment:
-      name: auto-merge
-      deployment: false
-    permissions:
-      id-token: write # ghmint
-    steps:
-      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
-
-      - id: token
-        uses: yagihash/ghmint-action@be57533eef7f69550d06f0c93eede5589158281a # v1.0.0
-        with:
-          scope: ${{ github.repository }}
-          policy: auto-merge
-
-      - name: Merge the pull requests whose head passed the gate
-        env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          REPO: ${{ github.repository }}
-          PRS: ${{ toJSON(github.event.check_run.pull_requests.*.number) }}
-          HEAD_SHA: ${{ github.event.check_run.head_sha }}
-          DEFAULT: ${{ github.event.repository.default_branch }}
-        run: |
-          for pr in $(printf '%s' "$PRS" | jq -r '.[]'); do
-            if ! info=$(gh pr view "$pr" --repo "$REPO" --json state,isDraft,baseRefName,headRefOid,mergeStateStatus,autoMergeRequest); then
-              echo "PR #$pr: cannot read it, skipped"
-              continue
-            fi
-            state=$(jq -r .state <<<"$info")
-            draft=$(jq -r .isDraft <<<"$info")
-            base=$(jq -r .baseRefName <<<"$info")
-            head=$(jq -r .headRefOid <<<"$info")
-            status=$(jq -r .mergeStateStatus <<<"$info")
-            if [ "$state" != OPEN ] || [ "$draft" = true ] || [ "$base" != "$DEFAULT" ]; then
-              echo "PR #$pr: $state, draft=$draft, base=$base: skipped"
-              continue
-            fi
-            if [ "$(jq -r '.autoMergeRequest == null' <<<"$info")" = true ]; then
-              echo "PR #$pr: auto-merge is off (held on purpose): skipped"
-              continue
-            fi
-            if [ "$head" != "$HEAD_SHA" ]; then
-              echo "PR #$pr: head $head is not the commit the gate passed ($HEAD_SHA): skipped"
-              continue
-            fi
-            echo "PR #$pr: mergeStateStatus=$status, merging"
-            if ! gh pr merge "$pr" --repo "$REPO" --merge --match-head-commit "$HEAD_SHA"; then
-              echo "PR #$pr: GitHub refused the merge (mergeStateStatus=$status); leaving it as it is"
-            fi
-          done
