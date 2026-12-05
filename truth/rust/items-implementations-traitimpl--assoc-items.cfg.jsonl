@@ -1,0 +1,3 @@
+{"fixture":"items-implementations-traitimpl--assoc-items","func":"fixture.rs:24:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,109,204,9]}],"scope":"run"}
+{"fixture":"items-implementations-traitimpl--assoc-items","func":"fixture.rs:17:8 area","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"items-implementations-traitimpl--assoc-items","func":"fixture.rs:24:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,109,204,9]}],"scope":"func"}

@@ -1,4 +1,4 @@
-use crate::rt::{d, p, t};
+use crate::rt::{p, t};
 
 // A `const fn` is evaluated at compile time where a constant needs it; its body has no probe, and there is no call of it at run time.
 const fn len_of(x: usize) -> usize {

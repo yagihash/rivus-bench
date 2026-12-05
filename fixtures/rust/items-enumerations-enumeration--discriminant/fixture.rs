@@ -1,7 +1,6 @@
 use crate::rt::{d, p, t};
 
 // A discriminant is a constant, the value of a variant cast to an integer; without one it counts up from the one before.
-#[derive(Clone, Copy)]
 enum Level {
     Low = 3,
     Mid,
@@ -9,7 +8,7 @@ enum Level {
 }
 
 pub fn fixture() {
-    let _a = p("fixture.rs:11:8 fixture");
+    let _a = p("fixture.rs:10:8 fixture");
     t(1);
     let mut l = Level::Low;
     if d() {
