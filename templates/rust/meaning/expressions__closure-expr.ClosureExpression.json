@@ -1,0 +1,64 @@
+[
+  {
+    "row": "expressions/closure-expr.ClosureExpression#fn", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let base: i64 = {B};", "let u: i64 = {U};", "let f = |x: i64| {", "    @@PROBE closure||@@", "    x - base", "};", "let a: i64 = {A};", "let r = f(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "capture", "from": "B", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#fn-mut", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let mut total: i64 = {B};", "let u: i64 = {U};", "let mut bump = |by: i64| {", "    @@PROBE closure||@@", "    total += by;", "};", "let a: i64 = {A};", "bump(a);", "{SINK}(total);"],
+    "flows": [
+      {"id": "arg-into-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "capture", "from": "B", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#fn-once", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let s = Box::new(a);", "let eat = || {", "    @@PROBE closure||@@", "    let owned = s;", "    *owned", "};", "let r = eat();", "{SINK}(r);"],
+    "flows": [
+      {"id": "moved-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#move", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let mut x: i64 = {A};", "let f = move || {", "    @@PROBE closure||@@", "    x", "};", "x += {B};", "let w = x;", "let r = f();", "{SINK}(r);"],
+    "flows": [
+      {"id": "copy-at-creation", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#return-type", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["let u: i64 = {U};", "let f = |x: i64| -> i64 {", "    @@PROBE closure||@@", "    x + 1", "};", "let a: i64 = {A};", "let r = f(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#std-iterator", "slots": ["C", "A", "B", "U", "SINK"], "control": "U",
+    "body": ["let items: [i64; 2] = [{A}, {B}];", "let u: i64 = {U};", "let it = items.iter();", "let kept = it.filter(|x| {", "    @@PROBE closure||@@", "    **x > {C}", "});", "let mapped = kept.map(|x| {", "    @@PROBE closure||@@", "    *x + 1", "});", "let total = mapped.fold(0, |acc, x| {", "    @@PROBE closure||@@", "    acc + x", "});", "{SINK}(total);"],
+    "flows": [
+      {"id": "item-first", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "item-second", "from": "B", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "filter-threshold", "from": "C", "to": "SINK", "via": "std-callback", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#std-option", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let o = if crate::rt::d() {", "    Some(a)", "} else {", "    None", "};", "let m = o.map(|x| {", "    @@PROBE closure||@@", "    x + 1", "});", "let r = m.unwrap_or_else(|| {", "    @@PROBE closure||@@", "    {B}", "});", "{SINK}(r);"],
+    "flows": [
+      {"id": "map-arg", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "else-result", "from": "B", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/closure-expr.ClosureExpression#std-sort-by", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["let mut v: [i64; 2] = [{A}, {B}];", "let u: i64 = {U};", "v.sort_by(|a, b| {", "    @@PROBE closure||@@", "    a.cmp(b)", "});", "let first = v[0];", "{SINK}(first);"],
+    "flows": [
+      {"id": "element-first", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "element-second", "from": "B", "to": "SINK", "via": "std-callback", "implicit": false}
+    ]
+  }
+]

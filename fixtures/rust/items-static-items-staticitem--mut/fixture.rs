@@ -22,32 +22,26 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_static_store() {
-    let _a = p("fixture.rs:25:8 flow_static_store");
-    static mut COUNT: i64 = 0;
-    let u: i64 = 30;
-    unsafe { COUNT = source(); }
-    unsafe { COUNT += 20; }
-    let v = unsafe { COUNT };
-    sink(v);
-}
+static mut FL_S: i64 = 0;
 
-pub fn flow_static_op_assign() {
-    let _a = p("fixture.rs:35:8 flow_static_op_assign");
-    static mut COUNT: i64 = 0;
-    let u: i64 = 30;
-    unsafe { COUNT = 10; }
-    unsafe { COUNT += source(); }
-    let v = unsafe { COUNT };
-    sink(v);
+pub fn flow_write_read() {
+    let _a = p("fixture.rs:27:8 flow_write_read");
+    let a: i64 = source();
+    let u: i64 = 20;
+    unsafe {
+        FL_S = a;
+    }
+    let r = unsafe { FL_S };
+    sink(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:45:8 ctrl_1");
-    static mut COUNT: i64 = 0;
+    let _a = p("fixture.rs:38:8 ctrl_1");
+    let a: i64 = 10;
     let u: i64 = source();
-    unsafe { COUNT = 10; }
-    unsafe { COUNT += 20; }
-    let v = unsafe { COUNT };
-    sink(v);
+    unsafe {
+        FL_S = a;
+    }
+    let r = unsafe { FL_S };
+    sink(r);
 }

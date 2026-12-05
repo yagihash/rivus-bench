@@ -420,7 +420,10 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 
 // Take builds and runs every fixture under fixtures/<lang> and returns the truth files
 // (name relative to truth/<lang> -> content).
-func Take(root string, l Lang) (map[string][]byte, error) {
+func Take(root string, l Lang) (map[string][]byte, error) { return TakeTimed(root, l, nil) }
+
+// TakeTimed is Take that, when tm is not nil, records the time of the build and of the run of each fixture in it.
+func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 	rows, err := table.LoadDir(filepath.Join(root, "templates", l.Name, "rows"))
 	if err != nil {
 		return nil, err
@@ -496,14 +499,22 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 					return
 				}
 			}
+			t0 := time.Now()
 			art, err := l.Build(root, id, tmp, wrapped)
+			buildT := time.Since(t0)
 			if err != nil {
 				errs[i] = fmt.Errorf("%s: %w", id, err)
 				return
 			}
+			var runT time.Duration
+			if tm != nil {
+				defer func() { tm.add(id, buildT, runT, timingVariants(l, wrapped), hasDSYM(art)) }()
+			}
 			var runs [][]rt.Run
 			for _, mode := range l.Modes {
+				t1 := time.Now()
 				rs, err := l.Run(art, mode, row.FreshProcess)
+				runT += time.Since(t1)
 				if err != nil {
 					errs[i] = fmt.Errorf("%s (%s): %w", id, mode, err)
 					return
@@ -518,7 +529,10 @@ func Take(root string, l Lang) (map[string][]byte, error) {
 				if m, ok := meaning[id]; ok {
 					if l.Flows != nil {
 						var obs FlowObs
-						if obs, errs[i] = l.Flows(art, FlowSources); errs[i] == nil {
+						t2 := time.Now()
+						obs, errs[i] = l.Flows(art, FlowSources)
+						runT += time.Since(t2)
+						if errs[i] == nil {
 							errs[i] = CheckFlows(id, m, obs)
 						}
 					}

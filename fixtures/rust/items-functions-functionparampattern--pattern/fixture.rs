@@ -31,3 +31,36 @@ pub fn fixture() {
     t(9);
 }
 
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+fn fl_sub((a, b): (i64, i64)) -> i64 { a - b }
+
+pub fn flow_part_first() {
+    let _a = p("fixture.rs:41:8 flow_part_first");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let u: i64 = 30;
+    let r = fl_sub((a, b));
+    sink(r);
+}
+
+pub fn flow_part_second() {
+    let _a = p("fixture.rs:50:8 flow_part_second");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let u: i64 = 30;
+    let r = fl_sub((a, b));
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:59:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let u: i64 = source();
+    let r = fl_sub((a, b));
+    sink(r);
+}
