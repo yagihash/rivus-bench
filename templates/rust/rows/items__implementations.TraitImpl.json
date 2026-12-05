@@ -1,3 +1,4 @@
 [
-  {"kind": "items/implementations.TraitImpl", "variant": "drop", "split": "hand", "source": "grammar", "state": "template", "reason": "an impl of Drop for a type of the fixture: its drop is called by the compiler when the value goes out of scope", "template": "traitimpl.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "items/implementations.TraitImpl", "variant": "drop", "split": "hand", "source": "grammar", "state": "template", "reason": "an impl of Drop for a type of the fixture: its drop is called by the compiler when the value goes out of scope", "template": "traitimpl.tmpl", "implicit_calls": ["drop"], "fresh_process": false, "flow_reason": "todo"},
+  {"kind": "items/implementations.TraitImpl", "variant": "override-default", "split": "hand", "source": "grammar", "state": "template", "reason": "an impl that writes a default method of its trait itself: the call reaches the override, and a type that does not write it reaches the default body", "template": "traitimplmethods.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

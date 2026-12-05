@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.Lifetime", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "trait-bounds.Lifetime", "variant": "lifetime", "split": "hand", "source": "grammar", "state": "template", "reason": "the `'static` and `'_` lifetimes in argument types: erased, they change no call", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
 ]

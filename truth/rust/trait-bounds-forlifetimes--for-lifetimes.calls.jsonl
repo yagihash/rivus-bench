@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 name","fixture":"trait-bounds-forlifetimes--for-lifetimes","implicit":false,"site":"fixture.rs:21:10"}
+{"callee":"fixture.rs:18:4 pick","fixture":"trait-bounds-forlifetimes--for-lifetimes","implicit":false,"site":"fixture.rs:27:13"}
