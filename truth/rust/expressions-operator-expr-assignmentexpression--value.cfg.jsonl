@@ -1,0 +1,3 @@
+{"fixture":"expressions-operator-expr-assignmentexpression--value","func":"fixture.rs:10:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,6,5,107,9]},{"d":[[true]],"end":"return","marks":[1,8,5,107,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-assignmentexpression--value","func":"fixture.rs:10:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,6,107,9]},{"d":[[true]],"end":"return","marks":[1,8,107,9]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-assignmentexpression--value","func":"fixture.rs:4:4 value","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
