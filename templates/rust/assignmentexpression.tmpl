@@ -42,7 +42,7 @@ pub fn fixture() {
     t(s.f.id);
     t(9);
 }
-{{- else}}
+{{- else if eq .Variant "value"}}
 // `=` stores the value of the right operand, which is evaluated first, in the place of the left one.
 fn value() -> i32 {
     {{probe "value"}}
