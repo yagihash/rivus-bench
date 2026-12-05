@@ -1,0 +1,1 @@
+{"callee":"fixture.rs:8:8 fmt","fixture":"items-implementations-traitimpl--derive-debug","implicit":true,"kind":"derive","site":"fixture.rs:16:10","stmt":"fixture.rs:16:10","via":"std","via_syntax":"derive"}

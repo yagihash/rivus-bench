@@ -1,0 +1,4 @@
+{"fixture":"paths-pathinexpression--self-type","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,6,5,102,9]}],"scope":"run"}
+{"fixture":"paths-pathinexpression--self-type","func":"fixture.rs:14:8 twice","runs":[{"d":[[]],"end":"return","marks":[6]}],"scope":"func"}
+{"fixture":"paths-pathinexpression--self-type","func":"fixture.rs:21:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,102,9]}],"scope":"func"}
+{"fixture":"paths-pathinexpression--self-type","func":"fixture.rs:7:8 make","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}

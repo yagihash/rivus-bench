@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:10:8 name","fixture":"paths-typepathsegment--generic-segment","implicit":false,"site":"fixture.rs:25:19"}
+{"callee":"fixture.rs:22:8 call","fixture":"paths-typepathsegment--generic-segment","implicit":false,"site":"fixture.rs:33:15"}
