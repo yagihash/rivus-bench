@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:14:8 bump","fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","implicit":false,"site":"fixture.rs:26:7"}
+{"callee":"fixture.rs:8:8 get","fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","implicit":false,"site":"fixture.rs:27:15"}

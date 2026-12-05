@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:29:8 deref","fixture":"expressions-method-call-expr-methodcallexpression--auto-deref","implicit":true,"kind":"auto-deref","site":"fixture.rs:40:13","stmt":"fixture.rs:40:14"}
+{"callee":"fixture.rs:9:8 get","fixture":"expressions-method-call-expr-methodcallexpression--auto-deref","implicit":false,"site":"fixture.rs:40:15"}

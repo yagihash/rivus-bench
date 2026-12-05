@@ -1,0 +1,77 @@
+use crate::rt::{p, t};
+{{- if eq .Variant "auto-deref"}}
+use std::ops::Deref;
+{{- end}}
+
+struct S {
+    v: i32,
+}
+
+{{if eq .Variant "trait" -}}
+trait Named {
+    fn name(&self) -> i32;
+}
+
+impl Named for S {
+    fn name(&self) -> i32 {
+        {{probe "name"}}
+        t(5);
+        self.v
+    }
+}
+{{- else -}}
+impl S {
+    fn get(&self) -> i32 {
+        {{probe "get"}}
+        t(5);
+        self.v
+    }
+
+    fn bump(&mut self) {
+        {{probe "bump"}}
+        t(6);
+        self.v += 1;
+    }
+}
+{{- end}}
+{{if eq .Variant "auto-deref"}}
+// W derefs to S: `w.get()` calls deref (an implicit call), then get on the S it returns.
+struct W {
+    s: S,
+}
+
+impl Deref for W {
+    type Target = S;
+    fn deref(&self) -> &S {
+        {{probe "deref"}}
+        t(7);
+        &self.s
+    }
+}
+{{end}}
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+{{- if eq .Variant "inherent"}}
+    // A method of an inherent impl, called on a value: the receiver is passed as `&S`.
+    let s = S { v: 1 };
+    let v = s.get();
+    t(100 + v);
+{{- else if eq .Variant "trait"}}
+    // A method of a trait that S implements.
+    let s = S { v: 1 };
+    let v = s.name();
+    t(100 + v);
+{{- else if eq .Variant "auto-ref"}}
+    // The receiver is borrowed by the call, as `&mut S` for bump and `&S` for get, with no `&` written.
+    let mut s = S { v: 1 };
+    s.bump();
+    let v = s.get();
+    t(100 + v);
+{{- else}}
+    let w = W { s: S { v: 1 } };
+    let v = w.get();
+    t(100 + v);
+{{- end}}
+    t(9);
+}

@@ -1,0 +1,3 @@
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","func":"fixture.rs:19:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,5,101,9]}],"scope":"run"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","func":"fixture.rs:12:8 name","runs":[{"d":[[]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--trait","func":"fixture.rs:19:8 fixture","runs":[{"d":[[]],"end":"return","marks":[1,101,9]}],"scope":"func"}
