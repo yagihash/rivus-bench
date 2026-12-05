@@ -1,5 +1,5 @@
 use crate::rt::{d, p, t};
-
+{{if ne .Variant "value"}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops (the calls of `drop` are made by the compiler, at the end of the scope).
 struct D {
@@ -12,7 +12,24 @@ impl Drop for D {
         t(self.id);
     }
 }
-{{if eq .Variant "drop-locals"}}
+{{end}}
+{{if eq .Variant "value"}}pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut a = 1;
+    if d() {
+        a = 2;
+    }
+    // A block is an expression: its value is the tail expression, which has no `;`. The statements before it run in order.
+    let v = {
+        t(2);
+        let b = a + 1;
+        b * 2
+    };
+    t(100 + v);
+    t(9);
+}
+{{- else if eq .Variant "drop-locals" -}}
 pub fn fixture() {
     {{probe "fixture"}}
     t(1);
@@ -25,7 +42,7 @@ pub fn fixture() {
     }
     t(9);
 }
-{{- else if eq .Variant "drop-moved"}}
+{{- else if eq .Variant "drop-moved" -}}
 // A parameter is dropped at the end of the function it was moved into.
 fn consume(_v: D) {
     {{probe "consume"}}
@@ -47,7 +64,7 @@ pub fn fixture() {
     }
     t(9);
 }
-{{- else if eq .Variant "statement-temporary"}}
+{{- else if eq .Variant "statement-temporary" -}}
 impl D {
     fn get(&self, ok: bool) -> Option<i32> {
         {{probe "get"}}
