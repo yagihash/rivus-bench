@@ -1,0 +1,3 @@
+[
+  {"kind": "inline-assembly.RegOperand", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "an operand in a register", "template": "regoperand.tmpl", "implicit_calls": [], "fresh_process": false, "arch": "x86_64", "flow_reason": "todo"}
+]
