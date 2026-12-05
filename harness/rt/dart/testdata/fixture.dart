@@ -1,6 +1,6 @@
 // Hand-written fixture for rt_test.go. It plays the part of a generated fixture.
 import 'dart:async';
-import '../rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 int add(int a) {
   final $a = p('fixture.dart:5:5 add'); try {

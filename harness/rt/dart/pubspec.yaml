@@ -1,0 +1,6 @@
+name: rivus_bench_rt
+description: The runtime (probes, driver) that the Dart fixtures of rivus-bench import. It uses only the SDK.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0

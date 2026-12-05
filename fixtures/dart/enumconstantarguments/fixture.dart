@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // An enhanced enum: the constants pass arguments to a const constructor, and the body has members.
 enum Level {

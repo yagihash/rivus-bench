@@ -1,7 +1,7 @@
 {{- if eq .Kind "ImportDirective" -}}
 import 'dart:math' deferred as lib;
 {{end -}}
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 {{if eq .Kind "CompilationUnit"}}
 // The unit is the file: its top-level variables are initialized lazily, at the first read.
 int g = init();
