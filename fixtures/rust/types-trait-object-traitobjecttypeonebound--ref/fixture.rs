@@ -41,3 +41,65 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+trait FlN {
+    fn fl_n(&self) -> i64;
+    fn fl_dbl(&self) -> i64 {
+        let _a = p("fixture.rs:51:8 FlN::fl_dbl");
+        self.fl_n() * 2
+    }
+}
+struct FlDog { v: i64 }
+struct FlCat { v: i64 }
+impl FlN for FlDog {
+    fn fl_n(&self) -> i64 { self.v }
+}
+impl FlN for FlCat {
+    fn fl_n(&self) -> i64 { self.v + 1 }
+}
+
+pub fn flow_dog_impl() {
+    let _a = p("fixture.rs:65:8 flow_dog_impl");
+    let dog = FlDog { v: source() };
+    let cat = FlCat { v: 20 };
+    let u: i64 = 30;
+    let o: &dyn FlN = if d() {
+        &dog
+    } else {
+        &cat
+    };
+    let r = o.fl_n();
+    sink(r);
+}
+
+pub fn flow_cat_impl() {
+    let _a = p("fixture.rs:79:8 flow_cat_impl");
+    let dog = FlDog { v: 10 };
+    let cat = FlCat { v: source() };
+    let u: i64 = 30;
+    let o: &dyn FlN = if d() {
+        &dog
+    } else {
+        &cat
+    };
+    let r = o.fl_n();
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:93:8 ctrl_1");
+    let dog = FlDog { v: 10 };
+    let cat = FlCat { v: 20 };
+    let u: i64 = source();
+    let o: &dyn FlN = if d() {
+        &dog
+    } else {
+        &cat
+    };
+    let r = o.fl_n();
+    sink(r);
+}

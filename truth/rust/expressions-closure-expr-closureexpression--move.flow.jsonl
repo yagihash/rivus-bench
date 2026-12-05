@@ -1,0 +1,2 @@
+{"fixture":"expressions-closure-expr-closureexpression--move","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:51:5","source":"fixture.rs:48:10"}
+{"fixture":"expressions-closure-expr-closureexpression--move","flow":true,"func":"flow_copy_at_creation","id":"copy-at-creation","implicit":false,"sink":"fixture.rs:38:5","source":"fixture.rs:30:22"}

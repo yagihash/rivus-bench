@@ -24,7 +24,7 @@ var ViaValues = map[string]bool{
 	"compare": true, "control": true, "conversion": true, "deref": true, "elem": true,
 	"fallthrough": true, "field": true, "format": true, "future": true, "index-select": true,
 	"interpolation": true, "key": true, "operand": true, "receiver": true, "recover": true,
-	"return": true, "std-callback": true, "throw": true, "tostring": true,
+	"return": true, "std-callback": true, "throw": true, "tostring": true, "variant": true,
 }
 
 // Meaning is the entry of one row in templates/<lang>/meaning/<Kind>.json (docs/DESIGN.md §4).

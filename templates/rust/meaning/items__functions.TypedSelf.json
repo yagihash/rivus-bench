@@ -1,0 +1,18 @@
+[
+  {
+    "row": "items/functions.TypedSelf#box", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_open(self: Box<Self>) -> i64 { self.v }", "}"],
+    "body": ["let c = Box::new(FlCell { v: {A} });", "let u: i64 = {U};", "let r = c.fl_open();", "{SINK}(r);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "items/functions.TypedSelf#typed-ref", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_get(self: &Self) -> i64 { self.v }", "}"],
+    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "flows": [
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]

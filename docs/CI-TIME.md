@@ -269,3 +269,12 @@ The whole `CI` run took 2 min 21 s (the `dart` job, 2 min 13 s, was the longest;
 Compared with stage 6 (158 fixtures, 1 min 31 s, take 49 s): the fixtures more than doubled (x2.1) and the take did not grow (49 s to 48 s). So the stage 6 reading of "linear in the fixture count" does not hold between these two points; the take is not dominated by a per-fixture cost that this measurement can see (the fixtures added in stage 7 are mostly small, and runner variance at 1 s resolution is a few seconds per step). Only one run was measured, so no rate per fixture is claimed. A local `take-truth -lang rust -twice` on a developer's Mac (a cold target directory per fixture, two takes) took 2 min 53 s.
 
 **Budget:** the take is 48 s, far under the 6 minutes at which the design asks for a decision (drop `-twice`, which the job already does, or split the take by fixture directory into a matrix of `rust` jobs, a `.github/workflows/` change). The job is about 15% of the ~10 minute budget and the whole CI about 23% of it. No fix is made; `scripts/ci/` and `.github/workflows/` are unchanged. The take is expected to grow when the Rust value flow (stage 8) adds a run check on top of it; re-measure then.
+
+## `take-truth -timings` (the measuring tool of goals.md §3 condition 7.1)
+
+`harness take-truth -lang rust -timings <file>` (`-` for stderr) writes, for the first take (not the `-twice` repeat), one JSON line per fixture
+(`build_s`: compile and link; `run_s`: every driver process of the fixture, the decision sequences and the flow variants with all source
+values; `total_s`; `variants`), slowest first, then a summary line (host, rustc, debuginfo and `split-debuginfo` of the fixtures' dev profile,
+whether a `.dSYM` is produced, the linker found from `rustc --print link-args`, the totals and the wall time of the take). The slowest 20 are
+also printed as a table on stderr. The seconds are wall-clock of that fixture's own steps while the other workers run, so their sum is more
+than the take's wall time. `scripts/ci/rust.sh` prints the summary in the group "Rust take-truth timings (summary)". Nothing is committed.
