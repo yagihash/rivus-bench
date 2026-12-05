@@ -167,10 +167,12 @@ func rustDeriveStmt(lines []string, e Edge) (line, col int, ok bool) {
 	for i := e.Line - 2; i >= 0 && strings.TrimSpace(lines[i]) != ""; i-- { // the item is one block of lines: attributes, header, fields
 		if m := rustDeriveAttrRe.FindStringSubmatchIndex(lines[i]); m != nil {
 			list := lines[i][m[2]:m[3]]
+			off := 0 // the offset of the entry in the list: a name can be inside another (`Ord` in `PartialOrd`)
 			for _, tr := range strings.Split(list, ",") {
 				if name := strings.TrimSpace(tr); rustDeriveCallee[name] != "" && rustCalleeIs(e, rustDeriveCallee[name]) {
-					return i + 1, m[2] + strings.Index(list, name) + 1, true
+					return i + 1, m[2] + off + strings.Index(tr, name) + 1, true
 				}
+				off += len(tr) + 1
 			}
 		}
 	}
