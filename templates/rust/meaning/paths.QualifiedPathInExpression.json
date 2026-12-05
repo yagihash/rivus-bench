@@ -1,0 +1,10 @@
+[
+  {
+    "row": "paths.QualifiedPathInExpression#qualified-call", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}"],
+    "body": ["let dog = FlDog { v: {A} };", "let u: i64 = {U};", "let r = <FlDog as FlN>::fl_n(&dog);", "{SINK}(r);"],
+    "flows": [
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]

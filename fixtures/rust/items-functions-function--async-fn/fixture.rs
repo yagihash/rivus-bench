@@ -52,3 +52,41 @@ pub fn fixture() {
     t(100 + r);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+async fn fl_double(a: i64) -> i64 { a * 2 }
+
+fn fl_run<F: std::future::Future>(f: F) -> F::Output {
+    let _a = p("fixture.rs:62:4 fl_run");
+    let mut f = Box::pin(f);
+    let waker = std::task::Waker::noop();
+    let mut cx = std::task::Context::from_waker(waker);
+    loop {
+        let pinned = f.as_mut();
+        let step = pinned.poll(&mut cx);
+        if let std::task::Poll::Ready(v) = step {
+            return v;
+        }
+    }
+}
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:76:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let fut = fl_double(a);
+    let r = fl_run(fut);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:85:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let fut = fl_double(a);
+    let r = fl_run(fut);
+    sink(r);
+}

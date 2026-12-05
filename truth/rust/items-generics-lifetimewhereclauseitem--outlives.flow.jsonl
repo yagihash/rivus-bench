@@ -1,0 +1,3 @@
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:60:18"}
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","flow":true,"func":"flow_first","id":"first","implicit":false,"sink":"fixture.rs:42:5","source":"fixture.rs:36:18"}
+{"fixture":"items-generics-lifetimewhereclauseitem--outlives","flow":true,"func":"flow_second","id":"second","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:48:18"}

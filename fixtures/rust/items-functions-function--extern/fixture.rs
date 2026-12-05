@@ -20,3 +20,25 @@ pub fn fixture() {
     t(100 + y);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+extern "C" fn fl_id(a: i64) -> i64 { a }
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:30:8 flow_arg");
+    let a: i64 = source();
+    let u: i64 = 20;
+    let r = fl_id(a);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:38:8 ctrl_1");
+    let a: i64 = 10;
+    let u: i64 = source();
+    let r = fl_id(a);
+    sink(r);
+}

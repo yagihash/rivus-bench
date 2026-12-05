@@ -1,0 +1,10 @@
+[
+  {
+    "row": "types/impl-trait.ImplTraitTypeOneBound#return", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "struct FlDog { v: i64 }", "struct FlCat { v: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlN for FlCat {", "    fn fl_n(&self) -> i64 { self.v + 1 }", "}", "fn fl_make(v: i64) -> impl FlN { FlDog { v } }"],
+    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let o = fl_make(a);", "let r = o.fl_n();", "{SINK}(r);"],
+    "flows": [
+      {"id": "call-return", "from": "A", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  }
+]
