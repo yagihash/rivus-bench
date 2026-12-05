@@ -1,0 +1,2 @@
+{"fixture":"inline-assembly-registerclass","func":"fixture.rs:8:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,106,203,305,403,9]},{"d":[[false]],"end":"return","marks":[1,108,203,305,403,9]}],"scope":"run"}
+{"fixture":"inline-assembly-registerclass","func":"fixture.rs:8:8 fixture","runs":[{"d":[[true]],"end":"return","marks":[1,106,203,305,403,9]},{"d":[[false]],"end":"return","marks":[1,108,203,305,403,9]}],"scope":"func"}

@@ -1,3 +1,4 @@
 [
-  {"kind": "inline-assembly.DualDirSpec", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "inline-assembly.DualDirSpec", "variant": "inout", "split": "hand", "source": "grammar", "state": "template", "reason": "a register that is an input and an output of the same place", "template": "dualdirspec.tmpl", "implicit_calls": [], "fresh_process": false, "arch": "x86_64", "flow_reason": "todo"},
+  {"kind": "inline-assembly.DualDirSpec", "variant": "inlateout", "split": "hand", "source": "grammar", "state": "template", "reason": "as inout, but the register may be the one of another input, since it is written late", "template": "dualdirspec.tmpl", "implicit_calls": [], "fresh_process": false, "arch": "x86_64", "flow_reason": "todo"}
 ]
