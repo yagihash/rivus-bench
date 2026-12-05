@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // An object pattern reads each field through its getter: a call the source does not write.
 class A {

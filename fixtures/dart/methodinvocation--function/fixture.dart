@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A call by name, with and without type arguments.
 T first<T>(T a, T b) {

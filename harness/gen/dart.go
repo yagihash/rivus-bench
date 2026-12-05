@@ -105,7 +105,7 @@ func findWord(line, tok string) int {
 // DartSDK is the SDK constraint of fixtures/dart/pubspec.yaml, which pins the Dart language version (§0.1).
 const DartSDK = "^3.14.0"
 
-const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dart fixtures of rivus-bench. They use only the SDK.\npublish_to: none\n\nenvironment:\n  sdk: " + DartSDK + "\n"
+const dartPubspec = "name: rivus_bench_dart_fixtures\ndescription: Generated Dart fixtures of rivus-bench. They use only the SDK and the runtime package.\npublish_to: none\n\nenvironment:\n  sdk: " + DartSDK + "\n\ndependencies:\n  rivus_bench_rt:\n    path: ../../harness/rt/dart\n"
 
 var (
 	ctrlRe = regexp.MustCompile(`^(?:\}\s*)?(?:[A-Za-z_]\w*\s*:\s*)?(?:else\s+)?(?:if|for|await\s+for|while|switch|catch|on|else|do|try|finally)\b`)

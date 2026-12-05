@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // Refutable patterns in switch and if-case. The value comes from d(), so both the
 // matching and the failing path run.

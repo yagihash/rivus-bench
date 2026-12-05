@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // The default is used when the argument is left out.
 int grow(int a, [int b = 10]) {

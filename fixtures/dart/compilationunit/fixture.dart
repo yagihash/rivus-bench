@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // The unit is the file: its top-level variables are initialized lazily, at the first read.
 int g = init();

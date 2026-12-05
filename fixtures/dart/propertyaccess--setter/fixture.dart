@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // A class whose members are reached through every form of member access: the getter, the
 // setter, the operators and call() are called by the runtime, not written as calls.

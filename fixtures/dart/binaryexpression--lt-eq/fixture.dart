@@ -1,4 +1,4 @@
-import '../../../harness/rt/dart/rt.dart';
+import 'package:rivus_bench_rt/rt.dart';
 
 // The operator rows on int, bool and nullable values. The operator is <= (the
 // lexeme of the row's variant); the template only tells the operator classes apart.
