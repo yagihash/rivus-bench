@@ -1,11 +1,11 @@
 package ghmint
 
-# Turns on auto-merge for pull requests (ADR-009, ADR-029): .github/workflows/auto-merge.yml runs `gh pr merge --auto`. Also, as a
-# workaround for auto-merge not firing, it merges directly when cage/gate passes (check_run event); GitHub still checks the
-# required checks on that merge. Turning
-# auto-merge on guards nothing: the required cage/gate check decides whether GitHub merges. The default App, not one of cage's:
-# cage's Apps take no part in merging (ADR-009). Not GITHUB_TOKEN: a merge by GITHUB_TOKEN starts no other workflow, so tagpr
-# would not run on the merge.
+# Turns on auto-merge for pull requests (ADR-009, ADR-029): `gh pr merge --auto`. The policy accepts two paths, each only from its
+# own workflow file on main: .github/workflows/auto-merge.yml on pull_request_target, and .github/workflows/auto-merge-on-gate.yml
+# on check_run (the workaround for auto-merge not firing: it merges directly when cage/gate passes; GitHub still checks the
+# required checks on that merge). Turning auto-merge on guards nothing: the required cage/gate check decides whether GitHub
+# merges. The default App, not one of cage's: cage's Apps take no part in merging (ADR-009). Not GITHUB_TOKEN: a merge by
+# GITHUB_TOKEN starts no other workflow, so tagpr would not run on the merge.
 issuer := "https://token.actions.githubusercontent.com"
 
 # Enabling auto-merge needs write access to the contents; GitHub then merges as this App.
