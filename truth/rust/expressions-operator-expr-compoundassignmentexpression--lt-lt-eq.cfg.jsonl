@@ -1,0 +1,4 @@
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--lt-lt-eq","func":"fixture.rs:24:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,6,5,124,9]},{"d":[[true]],"end":"return","marks":[1,6,5,352,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--lt-lt-eq","func":"fixture.rs:18:4 right","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--lt-lt-eq","func":"fixture.rs:24:8 fixture","runs":[{"d":[[false]],"end":"return","marks":[1,124,9]},{"d":[[true]],"end":"return","marks":[1,352,9]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--lt-lt-eq","func":"fixture.rs:9:8 shl_assign","runs":[{"d":[[false],[true]],"end":"return","marks":[6]}],"scope":"func"}

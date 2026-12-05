@@ -1,0 +1,18 @@
+use crate::rt::{p, t};
+
+// A borrow takes the address of a place and calls nothing, so the fixture only has the borrow, bound to a variable.
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let mut x = 1;
+{{- if eq .Variant "ref"}}
+    let _r = &x;
+{{- else if eq .Variant "ref-mut"}}
+    let _r = &mut x;
+{{- else if eq .Variant "raw-const"}}
+    let _r = &raw const x;
+{{- else if eq .Variant "raw-mut"}}
+    let _r = &raw mut x;
+{{- end}}
+    t(9);
+}

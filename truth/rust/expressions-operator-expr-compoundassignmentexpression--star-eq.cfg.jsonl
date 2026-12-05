@@ -1,0 +1,4 @@
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--star-eq","func":"fixture.rs:24:8 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1,6,5]},{"d":[[false]],"end":"return","marks":[1,6,5,112,9]}],"scope":"run"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--star-eq","func":"fixture.rs:18:4 right","runs":[{"d":[[false],[true]],"end":"return","marks":[5]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--star-eq","func":"fixture.rs:24:8 fixture","runs":[{"d":[[true]],"end":"panic","marks":[1]},{"d":[[false]],"end":"return","marks":[1,112,9]}],"scope":"func"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--star-eq","func":"fixture.rs:9:8 mul_assign","runs":[{"d":[[false],[true]],"end":"return","marks":[6]}],"scope":"func"}
