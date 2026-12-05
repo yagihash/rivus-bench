@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/await-expr.AwaitExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "todo", "reason": "", "template": "", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/await-expr.AwaitExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "an await point: the future is polled by the awaiting body, and the body is suspended while it is pending", "template": "async.tmpl", "implicit_calls": ["async-poll", "await-poll"], "fresh_process": false, "flow_reason": "todo"}
 ]

@@ -1,5 +1,27 @@
 use crate::rt::{d, p, t};
 
+{{if eq .Variant "unit" -}}
+// A unit struct has no fields and `;` in place of the braces; the value is the name. It has its own `Drop`, called at the end of the scope.
+struct U;
+
+impl Drop for U {
+    fn drop(&mut self) {
+        {{probe "drop"}}
+        t(5);
+    }
+}
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    t(1);
+    let _u = U;
+    t(2);
+    if d() {
+        t(3);
+    }
+    t(9);
+}
+{{- else -}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops.
 struct D {
@@ -31,3 +53,4 @@ pub fn fixture() {
     }
     t(9);
 }
+{{- end}}

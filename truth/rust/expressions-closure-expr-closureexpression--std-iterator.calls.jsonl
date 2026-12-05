@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:25 closure","fixture":"expressions-closure-expr-closureexpression--std-iterator","implicit":true,"kind":"std-callback","site":"fixture.rs:23:18","via":"std","via_entry":"Iterator::count"}
+{"callee":"fixture.rs:15:30 closure","fixture":"expressions-closure-expr-closureexpression--std-iterator","implicit":true,"kind":"std-callback","site":"fixture.rs:23:18","via":"std","via_entry":"Iterator::count"}
+{"callee":"fixture.rs:27:28 closure","fixture":"expressions-closure-expr-closureexpression--std-iterator","implicit":true,"kind":"std-callback","site":"fixture.rs:27:20","via":"std","via_entry":"Iterator::fold"}
+{"callee":"fixture.rs:34:17 closure","fixture":"expressions-closure-expr-closureexpression--std-iterator","implicit":true,"kind":"std-callback","site":"fixture.rs:34:8","via":"std","via_entry":"Iterator::for_each"}

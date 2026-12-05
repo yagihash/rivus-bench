@@ -78,6 +78,23 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		}
 		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
+	"derive": func(pre, text string, e Edge) bool {
+		n, _ := rustCalleeName(e.Callee)
+		tr := rustDeriveTraits[n]
+		if tr == "" {
+			return false
+		}
+		if e.Via == "std" { // `Debug`: the derived fmt hands the field to std's Formatter, which calls the field's fmt
+			return rustDeriveAttrRe.MatchString(pre) && strings.HasPrefix(text, tr)
+		}
+		return e.Via == "" && rustDeriveFieldRe.MatchString(text)
+	},
+	"std-callback": func(pre, text string, e Edge) bool {
+		_, ok := rustStdEntry(text)
+		return e.Via == "std" && ok && !rustForHeaderRe.MatchString(pre)
+	},
+	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
+	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
 	"try-from": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustTryRe.MatchString(text) && rustCalleeIs(e, "from")
 	},
@@ -131,6 +148,70 @@ func init() {
 			return false
 		}
 	}
+}
+
+// rustDeriveTraits maps the method that the code of `#[derive(T)]` calls on a field of a type of the fixture to T. The code is
+// written by the compiler, has no probe and is no fixture function, so the call is seen from the position that the generated code
+// carries (checked on the toolchain): the field (`id: Id,`) for `Clone` and `PartialEq`, with no `via`, and the `Debug` of the
+// attribute for `Debug`, with `via: "std"` (the derived `fmt` calls std's `Formatter::debug_struct_field1_finish`, which calls
+// the field's `fmt`). The cause is the trait in `#[derive(..)]`, which is stmt; the source calls no API, so there is no `via_entry`.
+var rustDeriveTraits = map[string]string{"clone": "Clone", "eq": "PartialEq", "fmt": "Debug"}
+
+var (
+	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\S`)
+	rustDeriveAttrRe  = regexp.MustCompile(`#\[derive\([^)]*$`)
+	rustItemRe        = regexp.MustCompile(`^\s*(?:pub\s+)?(?:struct|enum)\b`)
+)
+
+// rustDeriveStmt finds the `T` of the `#[derive(..., T, ...)]` above the struct or enum whose field is on line (1-based): its line and column.
+func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
+	re := regexp.MustCompile(`#\[derive\([^)]*\b(` + tr + `)\b`)
+	i := line - 2
+	for ; i >= 0 && !rustItemRe.MatchString(lines[i]); i-- {
+	}
+	for i--; i >= 0 && strings.HasPrefix(strings.TrimSpace(lines[i]), "#["); i-- {
+		if m := re.FindStringSubmatchIndex(lines[i]); m != nil {
+			return i + 1, m[2] + 1, true
+		}
+	}
+	return 0, 0, false
+}
+
+// rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
+// start of the name.
+// rustPollRe matches the text from the site of a `Future::poll` that the fixture's own executor calls (`async-poll`): the callee is the body of an
+// async fn or block, which the compiler turns into a future and which runs from its first statement at the first poll. Std's
+// `Pin` forwarding sits between the call and the body, and its frames are skipped as glue, so the call has no `via`; the source
+// writes `poll(`, the site, and that call is the cause (no stmt). A later poll of a body that is suspended resumes it in the middle: it
+// is no call edge (a body's probe is its first statement), so a body appears once however often it is polled.
+var rustPollRe = regexp.MustCompile(`^poll\s*\(`)
+
+// rustAwaitRe matches the text from the site of an `.await` (`await-poll`): the awaiting body polls the future, which is the `poll` of a
+// future written in the fixture or the body of another async fn or block. The site the backtrace gives is the `await` keyword
+// (after the dot), the cause is that same expression (no stmt), and the call has no `via` (the body calls it itself, the glue
+// is skipped). A future that is polled again after `Pending` is the same edge at the same site.
+var rustAwaitRe = regexp.MustCompile(`^await\b`)
+
+var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
+
+// rustStdEntries is the std function that the source calls where std runs a fixture function (kind `std-callback`), by the name written
+// at the site, which is the call that runs the function, not an adapter that only builds a lazy iterator (`map`, `filter` and
+// `take_while` on an iterator run nothing; the call that drives them does): a consumer of Iterator, or a method of a slice or an
+// Option that takes the closure itself. The name is as std documents it (`Iterator::fold`, not the path of the type that implements it)
+// and is taken from the source, never from the frames of std (§2.3). A name that exists on more than one type (`map` on Option and
+// Result) is not listed: the template has to use the one that is.
+var rustStdEntries = map[string]string{
+	"collect": "Iterator::collect", "count": "Iterator::count", "fold": "Iterator::fold", "for_each": "Iterator::for_each", "sum": "Iterator::sum",
+	"sort_by": "slice::sort_by", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
+}
+
+func rustStdEntry(text string) (string, bool) {
+	m := rustStdCallbackRe.FindStringSubmatch(text)
+	if m == nil {
+		return "", false
+	}
+	entry, ok := rustStdEntries[m[1]]
+	return entry, ok
 }
 
 // rustDropEndRe matches the text from the site of a `Drop::drop` that drop glue calls (checked on the toolchain, also while a
@@ -198,13 +279,13 @@ func rustCalleeIs(e Edge, name string) bool {
 // rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
 // site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
 // the backtrace gives is the start of the callee's name (docs/RUST-BACKTRACE.md), which for a path
-// call may be the start of the path.
+// call may be the start of the path, and for a qualified path (`<Dog as Named>::name(`) the `<`.
 func rustCallRe(name string) *regexp.Regexp {
-	return regexp.MustCompile(`^(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
+	return regexp.MustCompile(`^(?:(?:\w+|<[^()]*?>)::)*` + regexp.QuoteMeta(name) + `\s*(?:::<[^()]*>)?\s*\(`)
 }
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
-// to the callee: `let f: fn(i32) -> i32 = name;`. The call is written in the source as a call (explicit, §2.6); that the variable is the
+// to the callee (`let f: fn(i32) -> i32 = name;`) or that is a parameter of the enclosing function. The call is written in the source as a call (explicit, §2.6); that the variable is the
 // function item is read from its `let`, so a call that the source does not show as one (`for x in make()`) is not taken for it.
 func rustFnPointerCall(before []string, text, name string) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
@@ -217,10 +298,38 @@ func rustFnPointerCall(before []string, text, name string) bool {
 			return true
 		}
 	}
+	// or a parameter of the enclosing function (`fn apply<F: Fn(i32) -> i32>(f: F)`, a function passed by the caller): the call is
+	// written as one, and the nearest `fn` line above is the function that holds the parameter
+	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + m[1] + `\s*:`)
+	for i := len(before) - 1; i >= 0; i-- {
+		if rustFnLineRe.MatchString(before[i]) {
+			return param.MatchString(before[i])
+		}
+	}
 	return false
 }
 
+var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
+
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
+
+// rustClosureCall tells whether the text at a site is a call `f(` of a closure that an earlier line binds to the variable:
+// `let mut f = move |x| {`. The call is written in the source as a call (explicit, §2.6) and the closure has no name to look for
+// (its id is `fixture.rs:L:C closure`), so the binding is what ties the variable to the callee, as for a function pointer. A closure
+// that std calls is reached through `via: "std"` and never takes this path.
+func rustClosureCall(before []string, text string, e Edge) bool {
+	m := rustFnPtrCallRe.FindStringSubmatch(text)
+	if m == nil || !strings.HasSuffix(e.Callee, " closure") {
+		return false
+	}
+	bind := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + m[1] + `\b[^=;]*=\s*(?:move\s+)?\|`)
+	for _, l := range before {
+		if bind.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
 
 var rustNameRe = regexp.MustCompile(`^\w+(?:::\w+)*$`)
 
@@ -255,7 +364,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name)) {
+		if e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -291,6 +400,19 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::spawn"
 			case "thread-scope":
 				r.Stmt, r.StmtCol, r.ViaEntry = e.Line, e.Col, "std::thread::scope"
+			}
+			if r.Kind == "derive" { // the cause is the trait in the derive attribute above the type
+				tr := rustDeriveTraits[name]
+				if e.Via == "std" {
+					r.Stmt, r.StmtCol, r.ViaSyntax = e.Line, e.Col, "derive"
+				} else if l, c, ok := rustDeriveStmt(lines, e.Line, tr); ok {
+					r.Stmt, r.StmtCol = l, c
+				} else {
+					return nil, fmt.Errorf("%s: no #[derive(%s)] above the type of the field at the site", at, tr)
+				}
+			}
+			if r.Kind == "std-callback" { // the source calls the std function at the site: via_entry, no via_syntax
+				r.ViaEntry, _ = rustStdEntry(text)
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
