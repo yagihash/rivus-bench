@@ -22,9 +22,11 @@ type kinds struct{ lang, value, srcType, sinkType string }
 // typeName is the name of the value type in the language: {TYPE} becomes it.
 func typeName(lang, typ string) string {
 	switch {
+	case lang == "rust" && typ == table.TypeInt:
+		return "i64"
 	case typ == table.TypeInt:
 		return "int"
-	case lang == "dart":
+	case lang == "dart" || lang == "rust":
 		return "String"
 	}
 	return "string"
@@ -35,37 +37,53 @@ func typeName(lang, typ string) string {
 // (so that a branch changes what the sink sees), the variant's name at {V}. A string variant
 // (§4.3) has sourceString(), sinkString and the string constant "c10" instead, except in the
 // entry's int slots; {TYPE}, {ZERO} and {MARK} become the value type, its zero and a marker
-// that no source or constant takes (int `int`, `0`, `-5`; string `string`/`String`, `""`, `"mark"`).
+// that no source or constant takes (int `int`, `0`, `-5`; string `string`/`String`, `""`, `"mark"`). Rust spells
+// the int `i64` and its string `String`, so its string zero, marker and constants are `String::new()` and
+// `"mark".to_string()`, `"c10".to_string()` (a `&str` literal is not a `String`, §4.3).
 func fill(m table.Meaning, l, name, from string, k kinds) string {
 	vt := k.value
 	zero, mark := "0", "-5"
 	if vt == table.TypeString {
 		zero, mark = `""`, `"mark"`
+		if k.lang == "rust" {
+			zero, mark = `String::new()`, `"mark".to_string()`
+		}
 	}
 	l = strings.NewReplacer("{TYPE}", typeName(k.lang, vt), "{ZERO}", zero, "{MARK}", mark).Replace(l)
 	for i, s := range m.Slots {
 		v := strconv.Itoa(10 * (i + 1))
 		if vt == table.TypeString && !table.IntSlot(m, s) {
 			v = `"c` + v + `"`
+			if k.lang == "rust" {
+				v += ".to_string()"
+			}
 		}
 		if s == from {
 			v = "source()"
 			if k.srcType == table.TypeString {
-				v = "sourceString()"
+				v = fnName(k.lang, "source") + "()"
 			}
 		} else if s == "SINK" {
 			v = "sink"
 			if k.sinkType == table.TypeString {
-				v = "sinkString"
+				v = fnName(k.lang, "sink")
 			}
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
 	l = strings.ReplaceAll(l, "{V}", name)
 	if k.sinkType == table.TypeString { // a body that writes `sink(` itself (not {SINK}) gets the string sink too
-		l = sinkCallRe.ReplaceAllString(l, "sinkString(")
+		l = sinkCallRe.ReplaceAllString(l, fnName(k.lang, "sink")+"(")
 	}
 	return l
+}
+
+// fnName is the string form of the runtime function "source" or "sink" in the language: `sourceString`, Rust `source_string`.
+func fnName(lang, f string) string {
+	if lang == "rust" {
+		return f + "_string"
+	}
+	return f + "String"
 }
 
 var sinkCallRe = regexp.MustCompile(`\bsink\(`)

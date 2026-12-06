@@ -345,7 +345,10 @@ func needCargo(t *testing.T) {
 }
 
 // rustTakeRoot generates the fixtures of a root built from the template.
-func rustTakeRoot(t *testing.T, tmpl string) string {
+func rustTakeRoot(t *testing.T, tmpl string) string { return rustTakeRootMeaning(t, tmpl, "") }
+
+// rustTakeRootMeaning is rustTakeRoot with a meaning file for the kind K ("" for none).
+func rustTakeRootMeaning(t *testing.T, tmpl, meaning string) string {
 	t.Helper()
 	needCargo(t)
 	root := t.TempDir()
@@ -367,6 +370,9 @@ func rustTakeRoot(t *testing.T, tmpl string) string {
 	}
 	put("templates/rust/rows/K.json", "["+row("one", false)+","+row("two", true)+"]")
 	put("templates/rust/k.tmpl", tmpl)
+	if meaning != "" {
+		put("templates/rust/meaning/K.json", meaning)
+	}
 	abs, err := filepath.Abs("../rt/rust")
 	if err != nil {
 		t.Fatal(err)
@@ -854,11 +860,11 @@ func TestRustFlowMain(t *testing.T) {
 	if b, _ := os.ReadFile(path); string(b) != main {
 		t.Fatalf("changed without variants: %s", b)
 	}
-	if err := rustFlowMain(path, []byte("pub fn flow_a() {\n}\n\npub fn ctrl_1() {\n}\n")); err != nil {
+	if err := rustFlowMain(path, []byte("pub fn flow_a() {\n}\n\npub fn ctrl_1() {\n}\n\npub fn ctrl_2() {\n}\n")); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(path)
-	if want := `rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[("flow_a", &fixture::flow_a), ("ctrl_1", &fixture::ctrl_1)])`; !strings.Contains(string(b), want) {
+	if want := `rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[("flow_a", &fixture::flow_a), ("ctrl_1", &fixture::ctrl_1), ("ctrl_2", &fixture::ctrl_2)])`; !strings.Contains(string(b), want) {
 		t.Fatalf("got %s", b)
 	}
 }
@@ -1090,5 +1096,47 @@ func TestRustModuleTextRawAndEscapedChars(t *testing.T) {
 	got := rustModuleText(src, off)
 	if !strings.Contains(got, "use core::mem::drop;") || strings.Contains(got, "fn g") {
 		t.Errorf("module text:\n%s", got)
+	}
+}
+
+const rustStringEntry = `[{"row": "K#one", "slots": ["A", "B", "U", "SINK"], "control": "U",
+  "body": ["let mut x: {TYPE} = {A};", "let u: {TYPE} = {U};", "if d() {", "    x = {B};", "}", "let _k = &u;", "{SINK}(x);"],
+  "flows": [{"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}]}]`
+
+const rustStringTmpl = `use crate::rt::{d, p, t};
+
+pub fn fixture() {
+    {{probe "fixture"}}
+    if d() {
+        t(1);
+    }
+}
+`
+
+// The Rust driver runs a string variant (a String body, `sink_string(x)`), and the shared run check judges its string sink (§4.3).
+func TestRustStringFlowCheck(t *testing.T) {
+	files, err := Take(rustTakeRootMeaning(t, rustStringTmpl, rustStringEntry), RustLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(files["k--one.flow.jsonl"])
+	for _, w := range []string{`"func":"ctrl_1"`, `"func":"flow_then"`, `"flow":true`, `"type":"string"`} {
+		if !strings.Contains(got, w) {
+			t.Errorf("flow lines lack %s:\n%s", w, got)
+		}
+	}
+}
+
+// A string variant whose sink is fed a constant fails the take, and so does a control whose sink changes.
+func TestRustStringFlowCheckFails(t *testing.T) {
+	bad := strings.Replace(rustStringEntry, `"{SINK}(x);"`, `"let _r = &x;", "{SINK}(\"k\");"`, 1)
+	_, err := Take(rustTakeRootMeaning(t, rustStringTmpl, bad), RustLang)
+	if err == nil || !strings.Contains(err.Error(), "flow_then is a flow but the sink's value never changes") {
+		t.Errorf("want the constant string sink reported, got %v", err)
+	}
+	leaky := strings.Replace(rustStringEntry, `"{SINK}(x);"`, `"if d() {", "    x = u.clone();", "}", "{SINK}(x);"`, 1)
+	_, err = Take(rustTakeRootMeaning(t, rustStringTmpl, leaky), RustLang)
+	if err == nil || !strings.Contains(err.Error(), "ctrl_1 is a control but the sink's value changes") {
+		t.Errorf("want the leaking control reported, got %v", err)
 	}
 }
