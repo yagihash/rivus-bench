@@ -16,11 +16,25 @@ void flow_vardecl_declarator() {
   sink(y);
 }
 
+void flow_vardecl_declarator_string() {
+  p('fixture.dart:19:6 flow_vardecl_declarator_string');
+  final u = "c20";
+  var x = sourceString(), y = x;
+  sinkString(y);
+}
+
 void ctrl_1() {
-  p('fixture.dart:19:6 ctrl_1');
+  p('fixture.dart:26:6 ctrl_1');
   final u = source();
   var x = 10, y = x;
   sink(y);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_vardecl_declarator': flow_vardecl_declarator, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:33:6 ctrl_2');
+  final u = sourceString();
+  var x = "c10", y = x;
+  sinkString(y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_vardecl_declarator': flow_vardecl_declarator, 'flow_vardecl_declarator_string': flow_vardecl_declarator_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
