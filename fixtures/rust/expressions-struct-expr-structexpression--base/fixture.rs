@@ -37,11 +37,11 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvS {
-    f: i64,
-    g: i64,
+struct OvS<T> {
+    f: T,
+    g: T,
 }
 
 pub fn flow_written() {
@@ -51,7 +51,7 @@ pub fn flow_written() {
     let c: i64 = source();
     let base = OvS { f: a, g: b };
     let s = OvS { f: c, ..base };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
 }
 
 pub fn flow_base() {
@@ -61,15 +61,45 @@ pub fn flow_base() {
     let c: i64 = 30;
     let base = OvS { f: a, g: b };
     let s = OvS { f: c, ..base };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn flow_written_string() {
+    let _a = p("fixture.rs:67:8 flow_written_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let c: String = source_string();
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn flow_base_string() {
+    let _a = p("fixture.rs:77:8 flow_base_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let c: String = "c30".to_string();
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:67:8 ctrl_1");
+    let _a = p("fixture.rs:87:8 ctrl_1");
     let a: i64 = source();
     let b: i64 = 20;
     let c: i64 = 30;
     let base = OvS { f: a, g: b };
     let s = OvS { f: c, ..base };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:97:8 ctrl_2");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let c: String = "c30".to_string();
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
 }

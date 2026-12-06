@@ -37,11 +37,11 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvS {
-    f: i64,
-    g: i64,
+struct OvS<T> {
+    f: T,
+    g: T,
 }
 
 pub fn flow_f() {
@@ -50,7 +50,7 @@ pub fn flow_f() {
     let a: i64 = source();
     let b: i64 = 20;
     let s = OvS { f: a, g: b };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
 }
 
 pub fn flow_g() {
@@ -59,14 +59,41 @@ pub fn flow_g() {
     let a: i64 = 10;
     let b: i64 = source();
     let s = OvS { f: a, g: b };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn flow_f_string() {
+    let _a = p("fixture.rs:65:8 flow_f_string");
+    let _k = "c30".to_string();
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let s = OvS { f: a, g: b };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn flow_g_string() {
+    let _a = p("fixture.rs:74:8 flow_g_string");
+    let _k = "c30".to_string();
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let s = OvS { f: a, g: b };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:65:8 ctrl_1");
+    let _a = p("fixture.rs:83:8 ctrl_1");
     let _k = source();
     let a: i64 = 10;
     let b: i64 = 20;
     let s = OvS { f: a, g: b };
-    sink(s.f ^ s.g);
+    sink(if crate::rt::d() { s.f } else { s.g });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:92:8 ctrl_2");
+    let _k = source_string();
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let s = OvS { f: a, g: b };
+    sink_string(if crate::rt::d() { s.f } else { s.g });
 }
