@@ -1,0 +1,10 @@
+[
+  {
+    "row": "RecordLiteralNamedField", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = (x: a, y: b);", "{SINK}(r.x * 2 + r.y);"],
+    "flows": [
+      {"id": "named-x", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "named-y", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

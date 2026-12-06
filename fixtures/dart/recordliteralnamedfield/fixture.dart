@@ -32,3 +32,34 @@ int m4() {
   t(4);
   return 4;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_named_x() {
+  p('fixture.dart:38:6 flow_named_x');
+  final u = 30;
+  final a = source();
+  final b = 20;
+  final r = (x: a, y: b);
+  sink(r.x * 2 + r.y);
+}
+
+void flow_named_y() {
+  p('fixture.dart:47:6 flow_named_y');
+  final u = 30;
+  final a = 10;
+  final b = source();
+  final r = (x: a, y: b);
+  sink(r.x * 2 + r.y);
+}
+
+void ctrl_1() {
+  p('fixture.dart:56:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final b = 20;
+  final r = (x: a, y: b);
+  sink(r.x * 2 + r.y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_named_x': flow_named_x, 'flow_named_y': flow_named_y, 'ctrl_1': ctrl_1};

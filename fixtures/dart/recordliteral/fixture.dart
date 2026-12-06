@@ -22,3 +22,34 @@ int m2() {
   t(2);
   return 2;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_record_first() {
+  p('fixture.dart:28:6 flow_record_first');
+  final u = 30;
+  final a = source();
+  final b = 20;
+  final r = (a, b);
+  sink(r.$1 * 2 + r.$2);
+}
+
+void flow_record_second() {
+  p('fixture.dart:37:6 flow_record_second');
+  final u = 30;
+  final a = 10;
+  final b = source();
+  final r = (a, b);
+  sink(r.$1 * 2 + r.$2);
+}
+
+void ctrl_1() {
+  p('fixture.dart:46:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final b = 20;
+  final r = (a, b);
+  sink(r.$1 * 2 + r.$2);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_record_first': flow_record_first, 'flow_record_second': flow_record_second, 'ctrl_1': ctrl_1};

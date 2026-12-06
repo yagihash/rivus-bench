@@ -24,3 +24,23 @@ int m3() {
   t(3);
   return 3;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_for_pattern_bind() {
+  p('fixture.dart:30:6 flow_for_pattern_bind');
+  final u = 20;
+  final a = source();
+  final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+  sink(l[0]);
+}
+
+void ctrl_1() {
+  p('fixture.dart:38:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+  sink(l[0]);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_pattern_bind': flow_for_pattern_bind, 'ctrl_1': ctrl_1};
