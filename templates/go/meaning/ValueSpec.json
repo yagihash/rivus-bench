@@ -1,0 +1,22 @@
+[
+  {
+    "row": "ValueSpec#package-call", "slots": ["A", "U", "SINK"], "control": "U", "fresh_process": true,
+    "decls": ["var arg_{V} {TYPE} = {A}", "var pkg_{V} {TYPE} = max(arg_{V}, arg_{V})"],
+    "body": ["u := {U}", "_ = u", "r := pkg_{V}", "sink(r)"],
+    "flows": [
+      {"id": "package-call-init", "from": "A", "to": "SINK", "via": "call-arg", "implicit": true},
+      {"id": "package-call-init-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": true, "type": "string"}
+    ]
+  },
+  {
+    "row": "ValueSpec#package-order", "slots": ["A", "B", "U", "SINK"], "control": "U", "fresh_process": true,
+    "decls": ["var first_{V} {TYPE} = second_{V} + {B}", "var second_{V} {TYPE} = {A}"],
+    "body": ["u := {U}", "_ = u", "r := first_{V}", "sink(r)"],
+    "flows": [
+      {"id": "package-order-first", "from": "A", "to": "SINK", "via": "assign", "implicit": true},
+      {"id": "package-order-second", "from": "B", "to": "SINK", "via": "assign", "implicit": true},
+      {"id": "package-order-first-string", "from": "A", "to": "SINK", "via": "assign", "implicit": true, "type": "string"},
+      {"id": "package-order-second-string", "from": "B", "to": "SINK", "via": "assign", "implicit": true, "type": "string"}
+    ]
+  }
+]

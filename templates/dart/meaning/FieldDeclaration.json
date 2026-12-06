@@ -1,11 +1,13 @@
 [
   {
-    "row": "FieldDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["class Cell{V} {", "  {TYPE} v = {ZERO};", "}"],
-    "body": ["final a = {A};", "final u = {U};", "final c = Cell{V}();", "c.v = a;", "final r = c.v;", "{SINK}(r);"],
+    "row": "FieldDeclaration", "slots": ["A", "B", "U", "SINK"], "control": "U", "fresh_process": true,
+    "decls": ["class Cell{V} {", "  {TYPE} v = {ZERO};", "  static {TYPE} lazy = {B};", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final c = Cell{V}();", "c.v = a;", "final r = c.v;", "final l = Cell{V}.lazy;", "{SINK}(r + l);"],
     "flows": [
       {"id": "field-write-read", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "field-write-read-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+      {"id": "static-lazy-init", "from": "B", "to": "SINK", "via": "field", "implicit": true},
+      {"id": "field-write-read-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "static-lazy-init-string", "from": "B", "to": "SINK", "via": "field", "implicit": true, "type": "string"}
     ]
   }
 ]

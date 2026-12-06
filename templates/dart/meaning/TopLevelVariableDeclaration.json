@@ -1,11 +1,13 @@
 [
   {
-    "row": "TopLevelVariableDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["{TYPE} top{V} = {ZERO};"],
-    "body": ["final a = {A};", "final u = {U};", "top{V} = a;", "final r = top{V};", "{SINK}(r);"],
+    "row": "TopLevelVariableDeclaration", "slots": ["A", "B", "U", "SINK"], "control": "U", "fresh_process": true,
+    "decls": ["{TYPE} top{V} = {ZERO};", "{TYPE} lazy{V} = {B};"],
+    "body": ["final a = {A};", "final u = {U};", "top{V} = a;", "final r = top{V};", "final l = lazy{V};", "{SINK}(r + l);"],
     "flows": [
       {"id": "top-level-write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "top-level-write-read-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
+      {"id": "top-level-lazy-init", "from": "B", "to": "SINK", "via": "assign", "implicit": true},
+      {"id": "top-level-write-read-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "top-level-lazy-init-string", "from": "B", "to": "SINK", "via": "assign", "implicit": true, "type": "string"}
     ]
   }
 ]
