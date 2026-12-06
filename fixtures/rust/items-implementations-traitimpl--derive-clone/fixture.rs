@@ -28,10 +28,10 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 #[derive(Clone)]
-struct FlP { v: i64 }
+struct FlP<T> { v: T }
 
 pub fn flow_clone() {
     let _a = p("fixture.rs:36:8 flow_clone");
@@ -41,10 +41,26 @@ pub fn flow_clone() {
     sink(b.v);
 }
 
+pub fn flow_clone_string() {
+    let _a = p("fixture.rs:44:8 flow_clone_string");
+    let a = FlP { v: source_string() };
+    let u: String = "c20".to_string();
+    let b = a.clone();
+    sink_string(b.v);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:44:8 ctrl_1");
+    let _a = p("fixture.rs:52:8 ctrl_1");
     let a = FlP { v: 10 };
     let u: i64 = source();
     let b = a.clone();
     sink(b.v);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:60:8 ctrl_2");
+    let a = FlP { v: "c10".to_string() };
+    let u: String = source_string();
+    let b = a.clone();
+    sink_string(b.v);
 }
