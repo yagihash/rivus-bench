@@ -190,19 +190,118 @@ var rustDeriveTraits = map[string]string{"clone": "Clone", "eq": "PartialEq", "f
 
 var (
 	rustDeriveFieldRe = regexp.MustCompile(`^\w+\s*:\s*\S`)
-	rustDeriveAttrRe  = regexp.MustCompile(`#\[derive\([^)]*$`)
+	rustDeriveAttrRe  = regexp.MustCompile(`#\[(?:derive|cfg_attr\(.*,\s*derive)\([^)]*$`) // a derive, or the derive of a cfg_attr (an inactive one has no call at its site)
 	rustItemRe        = regexp.MustCompile(`^\s*(?:pub\s+)?(?:struct|enum)\b`)
 )
 
+// rustCfgAttrRe matches the start of a `cfg_attr(` attribute; rustDeriveListRe the `derive(..)` list that follows the predicate.
+var (
+	rustCfgAttrRe    = regexp.MustCompile(`^#\[cfg_attr\(`)
+	rustDeriveListRe = regexp.MustCompile(`^\s*derive\(([^)]*)\)`)
+)
+
+// rustCfgTrue evaluates a cfg predicate of the vocabulary the fixtures use (DESIGN.md §2.6): `true`, `false`, `debug_assertions` (the
+// fixtures are built in debug), and `all`/`any`/`not` of them. ok is false for any other predicate (a target or a feature), which a
+// fixture never uses: the take then does not find the derive and fails.
+func rustCfgTrue(pred string) (val, ok bool) {
+	pred = strings.TrimSpace(pred)
+	switch pred {
+	case "true", "debug_assertions":
+		return true, true
+	case "false":
+		return false, true
+	}
+	open := strings.IndexByte(pred, '(')
+	if open < 0 || !strings.HasSuffix(pred, ")") {
+		return false, false
+	}
+	name, args := strings.TrimSpace(pred[:open]), rustSplitTop(pred[open+1:len(pred)-1])
+	var vals []bool
+	for _, a := range args {
+		v, ok := rustCfgTrue(a)
+		if !ok {
+			return false, false
+		}
+		vals = append(vals, v)
+	}
+	switch name {
+	case "not":
+		return len(vals) == 1 && !vals[0], len(vals) == 1
+	case "all":
+		r := true
+		for _, v := range vals {
+			r = r && v
+		}
+		return r, true
+	case "any":
+		r := false
+		for _, v := range vals {
+			r = r || v
+		}
+		return r, true
+	}
+	return false, false
+}
+
+// rustSplitTop splits s at the commas that are not inside parentheses.
+func rustSplitTop(s string) []string {
+	var parts []string
+	depth, start := 0, 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				parts = append(parts, s[start:i])
+				start = i + 1
+			}
+		}
+	}
+	if strings.TrimSpace(s[start:]) != "" {
+		parts = append(parts, s[start:])
+	}
+	return parts
+}
+
 // rustDeriveStmt finds the `T` of the `#[derive(..., T, ...)]` above the struct or enum whose field is on line (1-based): its line and column.
+// A `#[cfg_attr(pred, derive(..., T, ...))]` counts when `pred` holds (rustCfgTrue); one whose predicate is false, or not of that
+// vocabulary, is not the derive.
 func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
-	re := regexp.MustCompile(`#\[(?:derive|cfg_attr\([^\]]*?\bderive)\([^)]*\b(` + tr + `)\b`) // a derive, or the derive of a cfg_attr
+	re := regexp.MustCompile(`\b` + tr + `\b`)
 	i := line - 2
 	for ; i >= 0 && !rustItemRe.MatchString(lines[i]); i-- {
 	}
 	for i--; i >= 0 && strings.HasPrefix(strings.TrimSpace(lines[i]), "#["); i-- {
-		if m := re.FindStringSubmatchIndex(lines[i]); m != nil {
-			return i + 1, m[2] + 1, true
+		ln := strings.TrimSpace(lines[i])
+		off := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
+		list := ""
+		switch {
+		case strings.HasPrefix(ln, "#[derive("):
+			list = ln[len("#[derive("):]
+			off += len("#[derive(")
+		case rustCfgAttrRe.MatchString(ln):
+			rest := ln[len("#[cfg_attr("):]
+			parts := rustSplitTop(rest[:strings.LastIndexByte(rest, ')')+1])
+			if len(parts) < 2 {
+				continue
+			}
+			if v, ok := rustCfgTrue(parts[0]); !ok || !v {
+				continue
+			}
+			j := len("#[cfg_attr(") + len(parts[0]) + 1
+			m := rustDeriveListRe.FindStringSubmatchIndex(ln[j:])
+			if m == nil {
+				continue
+			}
+			list, off = ln[j+m[2]:j+m[3]], off+j+m[2]
+		default:
+			continue
+		}
+		if m := re.FindStringIndex(list); m != nil {
+			return i + 1, off + m[0] + 1, true
 		}
 	}
 	return 0, 0, false
@@ -255,10 +354,19 @@ func rustStdEntry(text string) (string, bool) {
 // `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
 var rustDropEndRe = regexp.MustCompile(`^(?:[};]|\S$)`)
 
-// rustDropEntry is the path of std's `drop` as the source at the site spells it: `core::mem::drop(x)` is `core::mem::drop`;
-// `drop(x)` of the prelude and `std::mem::drop(x)` are `std::mem::drop`.
-func rustDropEntry(text string) string {
-	if strings.HasPrefix(text, "core::") {
+// rustCoreDropUseRe matches a `use` that brings `core`'s `mem` or `mem::drop` into scope (`use core::mem;`, `use core::mem::drop;`,
+// `use core::{mem, ..}`); a `mem::drop(x)` or `drop(x)` site in a source with one is core's.
+var rustCoreDropUseRe = regexp.MustCompile(`(?m)^\s*use\s+(?:::)?core::(?:mem\b|\{[^}]*\bmem\b)`)
+
+// rustDropEntry is the path of std's `drop` as the source spells it at the site: `core::mem::drop(x)` and `::core::mem::drop(x)` are
+// `core::mem::drop`, and so is `mem::drop(x)` or `drop(x)` when the source has a `use core::mem..`; `drop(x)` of the prelude and
+// `std::mem::drop(x)` are `std::mem::drop`. src is the whole source.
+func rustDropEntry(src, text string) string {
+	t := strings.TrimPrefix(text, "::")
+	if strings.HasPrefix(t, "core::") {
+		return "core::mem::drop"
+	}
+	if !strings.HasPrefix(t, "std::") && rustCoreDropUseRe.MatchString(src) {
 		return "core::mem::drop"
 	}
 	return "std::mem::drop"
@@ -272,7 +380,7 @@ var rustDropAssignRe = regexp.MustCompile(`^\w+(?:\.\w+)*\s*=[^=]`)
 // rustDropCallRe matches the text from the site of an explicit drop: `drop(x)` of the prelude, or the path of std's
 // `mem::drop`. The value goes into std's function, which ends its scope: `via: "std"`, and the source calls an API, so the
 // call has a `via_entry` (the path std documents) and no `via_syntax`. The frames of std are never read for it.
-var rustDropCallRe = regexp.MustCompile(`^(?:(?:std|core)::)?(?:mem::)?drop\s*\(`)
+var rustDropCallRe = regexp.MustCompile(`^(?:::)?(?:(?:std|core)::)?(?:mem::)?drop\s*\(`)
 
 // rustTryRe matches the text from the site of a `?`: the operand, which ends in `?`. The `From::from` call of `?` on a Result
 // is made from std's `FromResidual::from_residual`, which the operator calls (checked on the toolchain), so it is `via: "std"`
@@ -533,13 +641,13 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				r.ViaEntry = "std::boxed::Box::new"
 				if r.Kind == "dealloc" {
-					r.ViaEntry = rustDropEntry(text)
+					r.ViaEntry = rustDropEntry(string(src), text)
 				}
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
-					r.ViaEntry = rustDropEntry(text)
+					r.ViaEntry = rustDropEntry(string(src), text)
 				}
 			}
 			switch r.Kind {

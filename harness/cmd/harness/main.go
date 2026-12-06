@@ -37,7 +37,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	twice := fs.Bool("twice", true, "take-truth: take the truth twice and fail if the takes differ")
-	timings := fs.String("timings", "", "take-truth -lang rust: write the build and run seconds per fixture (JSON lines, then a summary line) to this file, `-` for stderr, and print the slowest 20 as a table on stderr")
+	timings := fs.String("timings", "", "take-truth -lang rust: write the build and run seconds per fixture (JSON lines, then a summary line) to this file, \"-\" for stderr, and print the slowest 20 as a table on stderr")
 	only := fs.String("only", "", "take-truth: take only the fixtures whose directory name matches one of these globs (comma-separated); the other fixtures' truth files are left as they are")
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/_inputs.json and whose truth files exist")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json disagrees with the files; builds nothing")

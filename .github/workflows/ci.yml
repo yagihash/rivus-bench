@@ -20,6 +20,9 @@ jobs:
     outputs:
       workflows: ${{ steps.filter.outputs.workflows }}
       ghmint: ${{ steps.filter.outputs.ghmint }}
+      go: ${{ steps.filter.outputs.go }}
+      dart: ${{ steps.filter.outputs.dart }}
+      rust: ${{ steps.filter.outputs.rust }}
     steps:
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
 
@@ -54,6 +57,44 @@ jobs:
             ghmint:
               - '.github/ghmint/**'
               - '.github/ghmint-test/**'
+            # What each language job reads (scripts/ci/<lang>.sh and the files it sources or calls). When unsure, a path is listed: a needless
+            # run costs less than a missed one. harness/** is shared by all languages. This file is listed so that a change here runs all jobs.
+            # The go job runs the tests of all of harness/ and grammar/ (so grammar/rust, whose lister test is Go) and renders the coverage.
+            common: &common
+              - '.github/workflows/ci.yml'
+              - 'harness/**'
+              - 'go.mod'
+              - 'go.sum'
+              - 'scripts/ci/lib.sh'
+            go:
+              - *common
+              - 'scripts/ci/go.sh'
+              # Tests of ./harness/... and ./grammar/... that read other languages' files: the row-key order and the kind categories
+              # (templates/*/rows), the traps check, TestPubspecMatchesGrammar (grammar/dart/pubspec.yaml), the badge links (README.md).
+              # The fixtures of the other languages are left out on purpose: the wrapper-free tests of harness/gen only repeat what the
+              # `generate` + `git diff` step of the dart and rust jobs checks (a hand-edited fixture differs from the generated one).
+              - 'grammar/**'
+              - 'fixtures/go/**'
+              - 'truth/go/**'
+              - 'templates/**'
+              - 'README.md'
+              - 'docs/DESIGN.md' # read by a test of harness/truth
+            dart:
+              - *common
+              - 'scripts/ci/dart.sh'
+              - 'grammar/dart/**' # with pubspec.yaml and pubspec.lock
+              - 'fixtures/dart/**'
+              - 'truth/dart/**'
+              - 'templates/dart/**'
+            rust:
+              - *common
+              - 'scripts/ci/rust.sh'
+              - 'rust-toolchain.toml'
+              - 'grammar/rust/**'
+              - 'fixtures/rust/**'
+              - 'truth/rust/**'
+              - 'templates/rust/**'
+              - 'docs/DESIGN.md' # read by a test of harness/truth
 
   check-actions-security:
     needs: changes
@@ -99,6 +140,8 @@ jobs:
   # Stage 3: the Dart grammar, fixtures and truth. What the job checks is in scripts/ci/dart.sh; this file keeps the triggers, permissions,
   # toolchains and actions.
   dart:
+    needs: changes
+    if: needs.changes.outputs.dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -130,6 +173,8 @@ jobs:
 
   # Stage 5: the Rust grammar, fixtures and truth. What the job checks is in scripts/ci/rust.sh.
   rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -158,6 +203,8 @@ jobs:
 
   # Stage 2: the Go grammar, fixtures and truth. What the job checks is in scripts/ci/go.sh.
   go:
+    needs: changes
+    if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -191,4 +238,4 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
-          filter-outputs: workflows
+          filter-outputs: workflows ghmint go dart rust
