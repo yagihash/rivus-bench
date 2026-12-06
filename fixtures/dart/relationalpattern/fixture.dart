@@ -38,3 +38,51 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_relpat_then() {
+  p('fixture.dart:44:6 flow_relpat_then');
+  final int o = d() ? 30 : -1;
+  var r = 10;
+  final u = 40;
+  if (o case >= 0) {
+    r = source();
+  }
+  sink(r);
+}
+
+void flow_relpat_skip() {
+  p('fixture.dart:55:6 flow_relpat_skip');
+  final int o = d() ? 30 : -1;
+  var r = source();
+  final u = 40;
+  if (o case >= 0) {
+    r = 20;
+  }
+  sink(r);
+}
+
+void flow_relpat_decide() {
+  p('fixture.dart:66:6 flow_relpat_decide');
+  final int o = d() ? source() : -1;
+  var r = 10;
+  final u = 40;
+  if (o case >= 0) {
+    r = 20;
+  }
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:77:6 ctrl_1');
+  final int o = d() ? 30 : -1;
+  var r = 10;
+  final u = source();
+  if (o case >= 0) {
+    r = 20;
+  }
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_relpat_then': flow_relpat_then, 'flow_relpat_skip': flow_relpat_skip, 'flow_relpat_decide': flow_relpat_decide, 'ctrl_1': ctrl_1};

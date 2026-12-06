@@ -39,3 +39,51 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_orpat_then() {
+  p('fixture.dart:45:6 flow_orpat_then');
+  final int o = d() ? 30 : 5;
+  var r = 10;
+  final u = 40;
+  if (o case < 0 || 30) {
+    r = source();
+  }
+  sink(r);
+}
+
+void flow_orpat_skip() {
+  p('fixture.dart:56:6 flow_orpat_skip');
+  final int o = d() ? 30 : 5;
+  var r = source();
+  final u = 40;
+  if (o case < 0 || 30) {
+    r = 20;
+  }
+  sink(r);
+}
+
+void flow_orpat_decide() {
+  p('fixture.dart:67:6 flow_orpat_decide');
+  final int o = d() ? source() : 5;
+  var r = 10;
+  final u = 40;
+  if (o case < 0 || 30) {
+    r = 20;
+  }
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:78:6 ctrl_1');
+  final int o = d() ? 30 : 5;
+  var r = 10;
+  final u = source();
+  if (o case < 0 || 30) {
+    r = 20;
+  }
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_orpat_then': flow_orpat_then, 'flow_orpat_skip': flow_orpat_skip, 'flow_orpat_decide': flow_orpat_decide, 'ctrl_1': ctrl_1};

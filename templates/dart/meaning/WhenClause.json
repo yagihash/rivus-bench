@@ -1,0 +1,11 @@
+[
+  {
+    "row": "WhenClause", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
+    "body": ["final int o = d() ? {S} : -1;", "var r = {A};", "final u = {U};", "switch (o) {", "  case var x when x >= 0:", "    r = {B};", "  default:", "    break;", "}", "{SINK}(r);"],
+    "flows": [
+      {"id": "when-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "when-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "when-guard", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

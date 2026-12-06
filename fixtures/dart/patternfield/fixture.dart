@@ -23,3 +23,35 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Pair {
+  final int first;
+  final int second;
+  const Pair(this.first, this.second);
+}
+
+void flow_patfield_second() {
+  p('fixture.dart:35:6 flow_patfield_second');
+  final a = 10;
+  final b = source();
+  final p = Pair(a, b);
+  final u = 30;
+  if (p case Pair(second: var v)) {
+    sink(v);
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:46:6 ctrl_1');
+  final a = 10;
+  final b = 20;
+  final p = Pair(a, b);
+  final u = source();
+  if (p case Pair(second: var v)) {
+    sink(v);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second': flow_patfield_second, 'ctrl_1': ctrl_1};

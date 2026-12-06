@@ -1,0 +1,2 @@
+{"fixture":"restpatternelement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:34:5","source":"fixture.dart:32:13"}
+{"fixture":"restpatternelement","flow":true,"func":"flow_rest_take","id":"rest-take","implicit":false,"sink":"fixture.dart:25:5","source":"fixture.dart:22:18"}

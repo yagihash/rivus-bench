@@ -14,3 +14,25 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_assignvar_swap() {
+  p('fixture.dart:20:6 flow_assignvar_swap');
+  int a = 10;
+  int b = source();
+  final u = 30;
+  [a, b] = [b, a];
+  sink(a);
+}
+
+void ctrl_1() {
+  p('fixture.dart:29:6 ctrl_1');
+  int a = 10;
+  int b = 20;
+  final u = source();
+  [a, b] = [b, a];
+  sink(a);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_assignvar_swap': flow_assignvar_swap, 'ctrl_1': ctrl_1};

@@ -1,0 +1,2 @@
+{"fixture":"guardedpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:36:7","source":"fixture.dart:33:13"}
+{"fixture":"guardedpattern","flow":true,"func":"flow_guarded_bind","id":"guarded-bind","implicit":false,"sink":"fixture.dart:24:7","source":"fixture.dart:20:17"}

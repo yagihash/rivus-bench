@@ -1,0 +1,9 @@
+[
+  {
+    "row": "NullAssertPattern", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final int? o = {A};", "final u = {U};", "if (o case var x!) {", "  {SINK}(x);", "}"],
+    "flows": [
+      {"id": "nullassert-pass", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]

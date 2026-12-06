@@ -14,3 +14,25 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_mapentry_value() {
+  p('fixture.dart:20:6 flow_mapentry_value');
+  final m = {1: 10, 2: source()};
+  final u = 30;
+  if (m case {2: var v}) {
+    sink(v);
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:29:6 ctrl_1');
+  final m = {1: 10, 2: 20};
+  final u = source();
+  if (m case {2: var v}) {
+    sink(v);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mapentry_value': flow_mapentry_value, 'ctrl_1': ctrl_1};
