@@ -1,0 +1,18 @@
+[
+  {
+    "row": "TypeSpec#defined", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowNum int", "", "func (n flowNum) val() int {", "\treturn int(n)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "n := flowNum(x)", "r := n.val()", "sink(r)"],
+    "flows": [
+      {"id": "defined-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "TypeSpec#generic", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowBoxT[T any] struct{ v T }", "", "func (b flowBoxT[T]) get() T {", "\treturn b.v", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "b := flowBoxT[int]{v: x}", "r := b.get()", "sink(r)"],
+    "flows": [
+      {"id": "generic-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]
