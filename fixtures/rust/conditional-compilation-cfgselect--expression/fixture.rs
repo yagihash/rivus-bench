@@ -21,3 +21,27 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_selected_arm() {
+    let _a = p("fixture.rs:29:8 flow_selected_arm");
+    let n: i64 = cfg_select! {
+        false => 10,
+        true => source(),
+        _ => 30,
+    };
+    sink(n);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:39:8 ctrl_1");
+    let n: i64 = cfg_select! {
+        false => source(),
+        true => 20,
+        _ => 30,
+    };
+    sink(n);
+}

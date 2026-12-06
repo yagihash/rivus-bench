@@ -19,5 +19,13 @@
   {"row": "expressions/match-expr.MatchExpression#guard-let-chain", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let o: Option<i64> = if d() {", "    Some({A})", "} else {", "    None", "};", "let g: Option<i64> = if d() {", "    Some({B})", "} else {", "    None", "};", "let x: i64 = match o {", "    Some(v) if let Some(w) = g => v + w,", "    Some(v) => v,", "    None => {E},", "};", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
     {"id": "guard-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
     {"id": "guard-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "guard-none", "from": "E", "to": "SINK", "via": "variant", "implicit": false}]}
+    {"id": "guard-none", "from": "E", "to": "SINK", "via": "variant", "implicit": false}]},
+  {
+    "row": "expressions/match-expr.MatchExpression#scrutinee-temporary", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}", "", "impl Gd<'_> {", "    fn fl_get(&self, ok: bool) -> Option<i64> {", "        @@PROBE fl_get|fl_get@@", "        if ok { Some(self.v) } else { None }", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let b = Gd { v: {B}, log: &log };", "match (Gd { v: {A}, log: &log }).fl_get(false) {", "    Some(_v) => {}", "    None => log.set(7),", "}", "sink(log.get());", "let _ = &b;"],
+    "flows": [
+      {"id": "after-arm", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
 ]

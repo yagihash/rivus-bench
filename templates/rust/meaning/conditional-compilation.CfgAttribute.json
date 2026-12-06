@@ -1,0 +1,23 @@
+[
+  {
+    "row": "conditional-compilation.CfgAttribute#item", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["#[cfg(any())]", "fn fl_pick() -> i64 {", "    @@PROBE fl_pick|fl_pick@@", "    {A}", "}", "#[cfg(all())]", "fn fl_pick() -> i64 {", "    @@PROBE fl_pick|fl_pick@@", "    {B}", "}", "sink(fl_pick());"],
+    "flows": [
+      {"id": "kept-item", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  },
+  {
+    "row": "conditional-compilation.CfgAttribute#statement", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["#[cfg(any())]", "let v: i64 = {A};", "#[cfg(all())]", "let v: i64 = {B};", "sink(v);"],
+    "flows": [
+      {"id": "kept-statement", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  },
+  {
+    "row": "conditional-compilation.CfgAttribute#match-arm", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["let n: i64 = 1;", "let r: i64 = match n {", "    #[cfg(any())]", "    1 => {A},", "    #[cfg(all())]", "    1 => {B},", "    _ => 0,", "};", "sink(r);"],
+    "flows": [
+      {"id": "kept-arm", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]

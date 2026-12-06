@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/block-expr.ConstBlockExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "const { }: evaluated at compile time", "template": "constblockexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "expressions/block-expr.ConstBlockExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "const { }: evaluated at compile time: its body cannot read `source()` or any local at run time, so no source value reaches it (it is a constant)", "template": "constblockexpression.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "no-value"}
 ]

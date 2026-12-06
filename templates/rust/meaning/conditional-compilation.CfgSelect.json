@@ -1,0 +1,16 @@
+[
+  {
+    "row": "conditional-compilation.CfgSelect#expression", "slots": ["A", "B", "C", "SINK"], "control": "A",
+    "body": ["let n: i64 = cfg_select! {", "    false => {A},", "    true => {B},", "    _ => {C},", "};", "sink(n);"],
+    "flows": [
+      {"id": "selected-arm", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  },
+  {
+    "row": "conditional-compilation.CfgSelect#item", "slots": ["A", "B", "C", "SINK"], "control": "A",
+    "body": ["cfg_select! {", "    false => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            {A}", "        }", "    }", "    true => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            {B}", "        }", "    }", "    _ => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            {C}", "        }", "    }", "}", "sink(fl_pick());"],
+    "flows": [
+      {"id": "selected-item", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  }
+]

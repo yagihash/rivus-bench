@@ -13,5 +13,13 @@
     {"id": "chain-kept", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}]},
   {"row": "expressions/if-expr.IfExpression#if-let-or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let r: Result<i64, i64> = if d() {", "    Ok({A})", "} else {", "    Err({B})", "};", "let o: Option<Result<i64, i64>> = if d() {", "    Some(r)", "} else {", "    None", "};", "let _u: i64 = {U};", "let x: i64 = if let Some(Ok(v) | Err(v)) = o {", "    v", "} else {", "    0", "};", "{SINK}(x);"], "flows": [
     {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false}]}
+    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false}]},
+  {
+    "row": "expressions/if-expr.IfExpression#if-let-temporary", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}", "", "impl Gd<'_> {", "    fn fl_get(&self, ok: bool) -> Option<i64> {", "        @@PROBE fl_get|fl_get@@", "        if ok { Some(self.v) } else { None }", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let _k = Gd { v: {B}, log: &log };", "let r: i64 = if let Some(_v) = (Gd { v: {A}, log: &log }).fl_get(false) {", "    -1", "} else {", "    log.get()", "};", "sink(r);"],
+    "flows": [
+      {"id": "before-else", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
 ]

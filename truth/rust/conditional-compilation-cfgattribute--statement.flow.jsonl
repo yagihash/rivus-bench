@@ -1,0 +1,2 @@
+{"fixture":"conditional-compilation-cfgattribute--statement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:50:18"}
+{"fixture":"conditional-compilation-cfgattribute--statement","flow":true,"func":"flow_kept_statement","id":"kept-statement","implicit":false,"sink":"fixture.rs:44:5","source":"fixture.rs:43:18"}

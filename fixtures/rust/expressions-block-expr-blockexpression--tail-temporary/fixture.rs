@@ -34,3 +34,53 @@ pub fn fixture() {
     tail();
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct Gd<'a> {
+    v: i64,
+    log: &'a std::cell::Cell<i64>,
+}
+
+impl Drop for Gd<'_> {
+    fn drop(&mut self) {
+        let _a = p("fixture.rs:48:8 drop");
+        let o = self.log.get();
+        self.log.set(o * 100000 + self.v);
+    }
+}
+
+pub fn flow_tail_temporary() {
+    let _a = p("fixture.rs:55:8 flow_tail_temporary");
+    let _k = 30;
+    let log = std::cell::Cell::new(0);
+    let _r = {
+        let _l = Gd { v: 20, log: &log };
+        Gd { v: source(), log: &log }.v
+    };
+    sink(log.get());
+}
+
+pub fn flow_local() {
+    let _a = p("fixture.rs:66:8 flow_local");
+    let _k = 30;
+    let log = std::cell::Cell::new(0);
+    let _r = {
+        let _l = Gd { v: source(), log: &log };
+        Gd { v: 10, log: &log }.v
+    };
+    sink(log.get());
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:77:8 ctrl_1");
+    let _k = source();
+    let log = std::cell::Cell::new(0);
+    let _r = {
+        let _l = Gd { v: 20, log: &log };
+        Gd { v: 10, log: &log }.v
+    };
+    sink(log.get());
+}
