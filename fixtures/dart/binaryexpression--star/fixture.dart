@@ -21,24 +21,35 @@ void flow_left() {
   p('fixture.dart:20:6 flow_left');
   final u = 30;
   final x = source() * 20;
-  final y = x.toInt();
-  sink(y);
+  sink(x);
 }
 
 void flow_right() {
-  p('fixture.dart:28:6 flow_right');
+  p('fixture.dart:27:6 flow_right');
   final u = 30;
   final x = 10 * source();
-  final y = x.toInt();
-  sink(y);
+  sink(x);
+}
+
+void flow_left_string() {
+  p('fixture.dart:34:6 flow_left_string');
+  final u = "c30";
+  final x = sourceString() * 20;
+  sinkString(x);
 }
 
 void ctrl_1() {
-  p('fixture.dart:36:6 ctrl_1');
+  p('fixture.dart:41:6 ctrl_1');
   final u = source();
   final x = 10 * 20;
-  final y = x.toInt();
-  sink(y);
+  sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_left': flow_left, 'flow_right': flow_right, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:48:6 ctrl_2');
+  final u = sourceString();
+  final x = "c10" * 20;
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_left': flow_left, 'flow_right': flow_right, 'flow_left_string': flow_left_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

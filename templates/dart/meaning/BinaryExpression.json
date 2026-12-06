@@ -10,12 +10,21 @@
     ]
   },
   {
-    "rows": ["BinaryExpression#minus", "BinaryExpression#star", "BinaryExpression#slash", "BinaryExpression#tilde-slash", "BinaryExpression#percent", "BinaryExpression#amp", "BinaryExpression#bar", "BinaryExpression#caret"],
+    "rows": ["BinaryExpression#minus", "BinaryExpression#slash", "BinaryExpression#tilde-slash", "BinaryExpression#percent", "BinaryExpression#amp", "BinaryExpression#bar", "BinaryExpression#caret"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "final x = {A} {OP} {B};", "final y = x.toInt();", "{SINK}(y);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "row": "BinaryExpression#star", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["final u = {U};", "final x = {A} * {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   },
   {
@@ -39,10 +48,13 @@
   {
     "rows": ["BinaryExpression#eq-eq", "BinaryExpression#bang-eq"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final r = ({A} & 1) {OP} ({B} & 1);", "{SINK}(r ? 1 : 0);"],
+    "decls": ["{TYPE} k{V}({TYPE} v) {", "  @@PROBE k{V}|k{V}@@", "  final Object o = v;", "  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;", "  return r as {TYPE};", "}"],
+    "body": ["final u = {U};", "final l0 = {A};", "final r0 = {B};", "final l = k{V}(l0);", "final rr = k{V}(r0);", "final r = l {OP} rr;", "{SINK}(r ? 1 : 0);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
-      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}
+      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"}
     ]
   },
   {
