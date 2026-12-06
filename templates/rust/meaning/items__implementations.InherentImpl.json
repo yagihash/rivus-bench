@@ -1,10 +1,41 @@
 [
   {
     "row": "items/implementations.InherentImpl", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "impl FlCell {", "    const K: i64 = 3;", "    fn fl_new(v: i64) -> FlCell { FlCell { v } }", "    fn fl_sum(&self) -> i64 { self.v + Self::K }", "}"],
-    "body": ["let c = FlCell::fl_new({A});", "let u: i64 = {U};", "let r = c.fl_sum();", "{SINK}(r);"],
+    "decls": [
+      "trait Acc: Default { fn acc(&self, v: &Self) -> Self; }",
+      "impl Acc for i64 {",
+      "    fn acc(&self, v: &i64) -> i64 {",
+      "        @@PROBE acc|acc@@",
+      "        self * 100000 + v",
+      "    }",
+      "}",
+      "impl Acc for String {",
+      "    fn acc(&self, v: &String) -> String {",
+      "        @@PROBE acc|acc@@",
+      "        format!(\"{}{}\", self, v)",
+      "    }",
+      "}",
+      "struct FlCell<T> { v: T }",
+      "impl<T: Acc> FlCell<T> {",
+      "    const K: i64 = 3;",
+      "    fn fl_new(v: T) -> FlCell<T> { FlCell { v } }",
+      "    fn fl_sum(&self) -> T {",
+      "        @@PROBE FlCell::fl_sum|fl_sum@@",
+      "        let _k = Self::K;",
+      "        self.v.acc(&self.v)",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let c = FlCell::fl_new(a);",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_sum();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "new-sum", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "new-sum", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "new-sum-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

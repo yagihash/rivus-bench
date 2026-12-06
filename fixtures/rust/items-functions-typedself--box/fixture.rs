@@ -24,26 +24,46 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct FlCell { v: i64 }
+struct FlCell<T> { v: T }
 
-impl FlCell {
-    fn fl_open(self: Box<Self>) -> i64 { self.v }
+impl<T> FlCell<T> {
+    fn fl_open(self: Box<Self>) -> T { self.v }
 }
 
 pub fn flow_field() {
     let _a = p("fixture.rs:35:8 flow_field");
-    let c = Box::new(FlCell { v: source() });
+    let a: i64 = source();
+    let c = Box::new(FlCell { v: a });
     let u: i64 = 20;
     let r = c.fl_open();
     sink(r);
 }
 
+pub fn flow_field_string() {
+    let _a = p("fixture.rs:44:8 flow_field_string");
+    let a: String = source_string();
+    let c = Box::new(FlCell { v: a });
+    let u: String = "c20".to_string();
+    let r = c.fl_open();
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:43:8 ctrl_1");
-    let c = Box::new(FlCell { v: 10 });
+    let _a = p("fixture.rs:53:8 ctrl_1");
+    let a: i64 = 10;
+    let c = Box::new(FlCell { v: a });
     let u: i64 = source();
     let r = c.fl_open();
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:62:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let c = Box::new(FlCell { v: a });
+    let u: String = source_string();
+    let r = c.fl_open();
+    sink_string(r);
 }

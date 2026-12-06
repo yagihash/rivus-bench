@@ -1,18 +1,46 @@
 [
   {
     "row": "items/functions.TypedSelf#box", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_open(self: Box<Self>) -> i64 { self.v }", "}"],
-    "body": ["let c = Box::new(FlCell { v: {A} });", "let u: i64 = {U};", "let r = c.fl_open();", "{SINK}(r);"],
+    "decls": [
+      "struct FlCell<T> { v: T }",
+      "",
+      "impl<T> FlCell<T> {",
+      "    fn fl_open(self: Box<Self>) -> T { self.v }",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let c = Box::new(FlCell { v: a });",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_open();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/functions.TypedSelf#typed-ref", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_get(self: &Self) -> i64 { self.v }", "}"],
-    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "decls": [
+      "struct FlCell<T> { v: T }",
+      "",
+      "impl<T: Clone> FlCell<T> {",
+      "    fn fl_get(self: &Self) -> T {",
+      "        @@PROBE FlCell::fl_get|fl_get@@",
+      "        self.v.clone()",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let c = FlCell { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_get();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   }
 ]

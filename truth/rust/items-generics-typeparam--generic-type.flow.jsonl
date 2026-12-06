@@ -1,3 +1,6 @@
-{"fixture":"items-generics-typeparam--generic-type","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:116:5","source":"fixture.rs:107:18","type":"int"}
-{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:100:5","source":"fixture.rs:90:26","type":"int"}
-{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:73:26","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:170:5","source":"fixture.rs:161:18","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:186:5","source":"fixture.rs:177:21","type":"string"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:122:5","source":"fixture.rs:112:26","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_cat_impl_string","id":"cat-impl-string","implicit":false,"sink":"fixture.rs:154:5","source":"fixture.rs:144:26","type":"string"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:106:5","source":"fixture.rs:95:26","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_dog_impl_string","id":"dog-impl-string","implicit":false,"sink":"fixture.rs:138:5","source":"fixture.rs:127:26","type":"string"}
