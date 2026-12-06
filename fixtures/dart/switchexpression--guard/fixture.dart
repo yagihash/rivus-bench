@@ -74,8 +74,60 @@ void flow_guard_scrutinee() {
   sink(x);
 }
 
+void flow_guard_a_string() {
+  p('fixture.dart:77:6 flow_guard_a_string');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = "c50";
+  final x = switch (s) {
+    int n when n < 0 => sourceString(),
+    int n when n >= 5 => "c20",
+    _ => "c30",
+  };
+  sinkString(x);
+}
+
+void flow_guard_b_string() {
+  p('fixture.dart:90:6 flow_guard_b_string');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = "c50";
+  final x = switch (s) {
+    int n when n < 0 => "c10",
+    int n when n >= 5 => sourceString(),
+    _ => "c30",
+  };
+  sinkString(x);
+}
+
+void flow_guard_default_string() {
+  p('fixture.dart:103:6 flow_guard_default_string');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = "c50";
+  final x = switch (s) {
+    int n when n < 0 => "c10",
+    int n when n >= 5 => "c20",
+    _ => sourceString(),
+  };
+  sinkString(x);
+}
+
+void flow_guard_scrutinee_string() {
+  p('fixture.dart:116:6 flow_guard_scrutinee_string');
+  final w = source();
+  final s = d() ? w : (d() ? -w : 0);
+  final u = "c50";
+  final x = switch (s) {
+    int n when n < 0 => "c10",
+    int n when n >= 5 => "c20",
+    _ => "c30",
+  };
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:77:6 ctrl_1');
+  p('fixture.dart:129:6 ctrl_1');
   final w = 40;
   final s = d() ? w : (d() ? -w : 0);
   final u = source();
@@ -87,4 +139,17 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_guard_a': flow_guard_a, 'flow_guard_b': flow_guard_b, 'flow_guard_default': flow_guard_default, 'flow_guard_scrutinee': flow_guard_scrutinee, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:142:6 ctrl_2');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = sourceString();
+  final x = switch (s) {
+    int n when n < 0 => "c10",
+    int n when n >= 5 => "c20",
+    _ => "c30",
+  };
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_guard_a': flow_guard_a, 'flow_guard_b': flow_guard_b, 'flow_guard_default': flow_guard_default, 'flow_guard_scrutinee': flow_guard_scrutinee, 'flow_guard_a_string': flow_guard_a_string, 'flow_guard_b_string': flow_guard_b_string, 'flow_guard_default_string': flow_guard_default_string, 'flow_guard_scrutinee_string': flow_guard_scrutinee_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

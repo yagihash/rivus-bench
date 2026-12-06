@@ -60,8 +60,26 @@ void flow_spread_aware() {
   sink(l[0] + l[1]);
 }
 
+void flow_spread_all_string() {
+  p('fixture.dart:63:6 flow_spread_all_string');
+  final a = [sourceString()];
+  final b = ["c20"];
+  final u = "c30";
+  final l = [...a, ...?b];
+  sinkString(l[0] + l[1]);
+}
+
+void flow_spread_aware_string() {
+  p('fixture.dart:72:6 flow_spread_aware_string');
+  final a = ["c10"];
+  final b = [sourceString()];
+  final u = "c30";
+  final l = [...a, ...?b];
+  sinkString(l[0] + l[1]);
+}
+
 void ctrl_1() {
-  p('fixture.dart:63:6 ctrl_1');
+  p('fixture.dart:81:6 ctrl_1');
   final a = [10];
   final b = [20];
   final u = source();
@@ -69,4 +87,13 @@ void ctrl_1() {
   sink(l[0] + l[1]);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_spread_all': flow_spread_all, 'flow_spread_aware': flow_spread_aware, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:90:6 ctrl_2');
+  final a = ["c10"];
+  final b = ["c20"];
+  final u = sourceString();
+  final l = [...a, ...?b];
+  sinkString(l[0] + l[1]);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_spread_all': flow_spread_all, 'flow_spread_aware': flow_spread_aware, 'flow_spread_all_string': flow_spread_all_string, 'flow_spread_aware_string': flow_spread_aware_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

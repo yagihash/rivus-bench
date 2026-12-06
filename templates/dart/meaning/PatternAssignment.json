@@ -3,7 +3,8 @@
     "row": "PatternAssignment", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["var a = {A};", "var b = {B};", "final u = {U};", "(a, b) = (b, a);", "{SINK}(a);"],
     "flows": [
-      {"id": "patassign-swap", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "patassign-swap", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "patassign-swap-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

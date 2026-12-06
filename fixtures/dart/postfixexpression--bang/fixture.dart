@@ -26,12 +26,28 @@ void flow_null_assert() {
   sink(x);
 }
 
+void flow_null_assert_string() {
+  p('fixture.dart:29:6 flow_null_assert_string');
+  final u = "c20";
+  final String? n = sourceString();
+  final x = n!;
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:37:6 ctrl_1');
   final u = source();
   final int? n = 10;
   final x = n!;
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_assert': flow_null_assert, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:45:6 ctrl_2');
+  final u = sourceString();
+  final String? n = "c10";
+  final x = n!;
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_assert': flow_null_assert, 'flow_null_assert_string': flow_null_assert_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
