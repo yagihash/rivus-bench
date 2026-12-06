@@ -11,7 +11,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_if_then() {
     let _a = p("fixture.rs:16:8 flow_if_then");
@@ -46,8 +46,41 @@ pub fn flow_if_cond() {
     sink(x);
 }
 
+pub fn flow_if_then_string() {
+    let _a = p("fixture.rs:49:8 flow_if_then_string");
+    let x: String = if d() || 30 < 0 {
+        source_string()
+    } else {
+        "c20".to_string()
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
+pub fn flow_if_else_string() {
+    let _a = p("fixture.rs:60:8 flow_if_else_string");
+    let x: String = if d() || 30 < 0 {
+        "c10".to_string()
+    } else {
+        source_string()
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
+pub fn flow_if_cond_string() {
+    let _a = p("fixture.rs:71:8 flow_if_cond_string");
+    let x: String = if d() || source() < 0 {
+        "c10".to_string()
+    } else {
+        "c20".to_string()
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:49:8 ctrl_1");
+    let _a = p("fixture.rs:82:8 ctrl_1");
     let x: i64 = if d() || 30 < 0 {
         10
     } else {
@@ -55,4 +88,15 @@ pub fn ctrl_1() {
     };
     let _u: i64 = source();
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:93:8 ctrl_2");
+    let x: String = if d() || 30 < 0 {
+        "c10".to_string()
+    } else {
+        "c20".to_string()
+    };
+    let _u: String = source_string();
+    sink_string(x);
 }

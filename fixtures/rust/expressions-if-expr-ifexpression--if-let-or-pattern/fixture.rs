@@ -21,14 +21,16 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_or_ok() {
     let _a = p("fixture.rs:26:8 flow_or_ok");
+    let a: i64 = source();
+    let b: i64 = 20;
     let r: Result<i64, i64> = if d() {
-        Ok(source())
+        Ok(a)
     } else {
-        Err(20)
+        Err(b)
     };
     let o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -45,11 +47,13 @@ pub fn flow_or_ok() {
 }
 
 pub fn flow_or_err() {
-    let _a = p("fixture.rs:47:8 flow_or_err");
+    let _a = p("fixture.rs:49:8 flow_or_err");
+    let a: i64 = 10;
+    let b: i64 = source();
     let r: Result<i64, i64> = if d() {
-        Ok(10)
+        Ok(a)
     } else {
-        Err(source())
+        Err(b)
     };
     let o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -65,12 +69,60 @@ pub fn flow_or_err() {
     sink(x);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:68:8 ctrl_1");
-    let r: Result<i64, i64> = if d() {
-        Ok(10)
+pub fn flow_or_ok_string() {
+    let _a = p("fixture.rs:72:8 flow_or_ok_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
     } else {
-        Err(20)
+        Err(b)
+    };
+    let o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: String = "c30".to_string();
+    let x: String = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        String::new()
+    };
+    sink_string(x);
+}
+
+pub fn flow_or_err_string() {
+    let _a = p("fixture.rs:95:8 flow_or_err_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: String = "c30".to_string();
+    let x: String = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        String::new()
+    };
+    sink_string(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:118:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let r: Result<i64, i64> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
     };
     let o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -84,4 +136,27 @@ pub fn ctrl_1() {
         0
     };
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:141:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: String = source_string();
+    let x: String = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        String::new()
+    };
+    sink_string(x);
 }

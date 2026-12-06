@@ -34,48 +34,90 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct Gd<'a> {
-    v: i64,
-    log: &'a std::cell::Cell<i64>,
+struct Gd<'a, T: Clone> {
+    v: T,
+    log: &'a std::cell::RefCell<Vec<T>>,
 }
 
-impl Drop for Gd<'_> {
+impl<T: Clone> Drop for Gd<'_, T> {
     fn drop(&mut self) {
         let _a = p("fixture.rs:45:8 drop");
-        let o = self.log.get();
-        self.log.set(o * 100000 + self.v);
+        let v = self.v.clone();
+        let mut g = self.log.borrow_mut();
+        g.push(v);
     }
 }
 
-impl Gd<'_> {
-    fn fl_get(&self, ok: bool) -> Option<i64> {
-        let _a = p("fixture.rs:53:8 fl_get");
-        if ok { Some(self.v) } else { None }
+impl<T: Clone> Gd<'_, T> {
+    fn fl_get(&self, ok: bool) -> Option<T> {
+        let _a = p("fixture.rs:54:8 fl_get");
+        let v = self.v.clone();
+        if ok { Some(v) } else { None }
     }
 }
 
 pub fn flow_before_else() {
-    let _a = p("fixture.rs:59:8 flow_before_else");
-    let log = std::cell::Cell::new(0);
-    let _k = Gd { v: 20, log: &log };
-    let r: i64 = if let Some(_v) = (Gd { v: source(), log: &log }).fl_get(false) {
-        -1
+    let _a = p("fixture.rs:61:8 flow_before_else");
+    let init: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(init);
+    let b: i64 = 20;
+    let a: i64 = source();
+    let _k = Gd { v: b, log: &log };
+    let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+        -5
     } else {
-        log.get()
+        let l = log.borrow();
+        l[0].clone()
     };
     sink(r);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:71:8 ctrl_1");
-    let log = std::cell::Cell::new(0);
-    let _k = Gd { v: source(), log: &log };
-    let r: i64 = if let Some(_v) = (Gd { v: 10, log: &log }).fl_get(false) {
-        -1
+pub fn flow_before_else_string() {
+    let _a = p("fixture.rs:77:8 flow_before_else_string");
+    let init: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(init);
+    let b: String = "c20".to_string();
+    let a: String = source_string();
+    let _k = Gd { v: b, log: &log };
+    let r: String = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+        "mark".to_string()
     } else {
-        log.get()
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink_string(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:93:8 ctrl_1");
+    let init: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(init);
+    let b: i64 = source();
+    let a: i64 = 10;
+    let _k = Gd { v: b, log: &log };
+    let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+        -5
+    } else {
+        let l = log.borrow();
+        l[0].clone()
     };
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:109:8 ctrl_2");
+    let init: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(init);
+    let b: String = source_string();
+    let a: String = "c10".to_string();
+    let _k = Gd { v: b, log: &log };
+    let r: String = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+        "mark".to_string()
+    } else {
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink_string(r);
 }

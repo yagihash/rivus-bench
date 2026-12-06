@@ -21,7 +21,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_value_break() {
     let _a = p("fixture.rs:26:8 flow_value_break");
@@ -62,8 +62,47 @@ pub fn flow_value_cond() {
     sink(x);
 }
 
+pub fn flow_value_break_string() {
+    let _a = p("fixture.rs:65:8 flow_value_break_string");
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b source_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn flow_value_tail_string() {
+    let _a = p("fixture.rs:78:8 flow_value_tail_string");
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        source_string()
+    };
+    sink_string(x);
+}
+
+pub fn flow_value_cond_string() {
+    let _a = p("fixture.rs:91:8 flow_value_cond_string");
+    let k: bool = d() || source() < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:65:8 ctrl_1");
+    let _a = p("fixture.rs:104:8 ctrl_1");
     let k: bool = d() || 30 < 0;
     let _u: i64 = source();
     let x: i64 = 'b: {
@@ -73,4 +112,17 @@ pub fn ctrl_1() {
         20
     };
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:117:8 ctrl_2");
+    let k: bool = d() || 30 < 0;
+    let _u: String = source_string();
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
 }
