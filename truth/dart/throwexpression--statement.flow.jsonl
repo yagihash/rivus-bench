@@ -1,0 +1,2 @@
+{"fixture":"throwexpression--statement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:38:3","source":"fixture.dart:32:11"}
+{"fixture":"throwexpression--statement","flow":true,"func":"flow_thrown_param","id":"thrown-param","implicit":false,"sink":"fixture.dart:26:3","source":"fixture.dart:22:11"}

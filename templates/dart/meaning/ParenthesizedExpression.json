@@ -1,0 +1,3 @@
+[
+  {"row": "ParenthesizedExpression", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final u = {U};", "final x = ({A});", "{SINK}(x);"], "flows": [{"id": "paren", "from": "A", "to": "SINK", "via": "operand", "implicit": false}]}
+]

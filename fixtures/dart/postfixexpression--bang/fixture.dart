@@ -15,3 +15,23 @@ void fixture() {
   t(2);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_null_assert() {
+  p('fixture.dart:21:6 flow_null_assert');
+  final u = 20;
+  final int? n = source();
+  final x = n!;
+  sink(x);
+}
+
+void ctrl_1() {
+  p('fixture.dart:29:6 ctrl_1');
+  final u = source();
+  final int? n = 10;
+  final x = n!;
+  sink(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_assert': flow_null_assert, 'ctrl_1': ctrl_1};

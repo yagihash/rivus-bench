@@ -1,5 +1,5 @@
 [
-  {"kind": "PrefixExpression", "variant": "bang", "split": "machine", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PrefixExpression", "variant": "bang", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "PrefixExpression", "variant": "plus-plus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "PrefixExpression", "variant": "minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "PrefixExpression", "variant": "minus-minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},

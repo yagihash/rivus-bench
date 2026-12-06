@@ -19,3 +19,72 @@ void fixture() {
   t(r + 10);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_guard_a() {
+  p('fixture.dart:25:6 flow_guard_a');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  final x = switch (s) {
+    int n when n < 0 => source(),
+    int n when n >= 5 => 20,
+    _ => 30,
+  };
+  sink(x);
+}
+
+void flow_guard_b() {
+  p('fixture.dart:38:6 flow_guard_b');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  final x = switch (s) {
+    int n when n < 0 => 10,
+    int n when n >= 5 => source(),
+    _ => 30,
+  };
+  sink(x);
+}
+
+void flow_guard_default() {
+  p('fixture.dart:51:6 flow_guard_default');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  final x = switch (s) {
+    int n when n < 0 => 10,
+    int n when n >= 5 => 20,
+    _ => source(),
+  };
+  sink(x);
+}
+
+void flow_guard_scrutinee() {
+  p('fixture.dart:64:6 flow_guard_scrutinee');
+  final w = source();
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  final x = switch (s) {
+    int n when n < 0 => 10,
+    int n when n >= 5 => 20,
+    _ => 30,
+  };
+  sink(x);
+}
+
+void ctrl_1() {
+  p('fixture.dart:77:6 ctrl_1');
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = source();
+  final x = switch (s) {
+    int n when n < 0 => 10,
+    int n when n >= 5 => 20,
+    _ => 30,
+  };
+  sink(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_guard_a': flow_guard_a, 'flow_guard_b': flow_guard_b, 'flow_guard_default': flow_guard_default, 'flow_guard_scrutinee': flow_guard_scrutinee, 'ctrl_1': ctrl_1};

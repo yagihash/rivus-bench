@@ -1,0 +1,10 @@
+[
+  {
+    "row": "DotShorthandInvocation", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Dsh {", "  final int n;", "  Dsh(this.n);", "  static Dsh make(int n) {", "    @@PROBE Dsh.make|make@@", "    final r = Dsh(n);", "    return r;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final Dsh b = .make(a);", "{SINK}(b.n);"],
+    "flows": [
+      {"id": "static-call", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

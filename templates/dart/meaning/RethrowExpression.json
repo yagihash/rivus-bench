@@ -1,0 +1,9 @@
+[
+  {
+    "row": "RethrowExpression", "slots": ["A", "B", "U", "SINK"], "control": "B",
+    "body": ["final u = {U};", "var x = {B};", "try {", "  try {", "    throw {A};", "  } catch (e) {", "    rethrow;", "  }", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "rethrown-param", "from": "A", "to": "SINK", "via": "throw", "implicit": false}
+    ]
+  }
+]

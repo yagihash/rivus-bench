@@ -8,5 +8,15 @@
       {"id": "expr-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "expr-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "SwitchExpression#guard", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
+    "body": ["final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "final x = switch (s) {", "  int n when n < 0 => {A},", "  int n when n >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
+    "flows": [
+      {"id": "guard-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "guard-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "guard-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "guard-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]
