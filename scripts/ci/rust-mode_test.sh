@@ -16,5 +16,24 @@ check workflow_dispatch full
 check schedule full
 check '' full
 check - full
+
+# rust_shared_changed: the `shared` line of the index against the base's.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/rust-mode.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+idx() { printf '{\n "fixtures": {\n  "a": "%s"\n },\n "schema": 2,\n "shared": "%s"\n}\n' "$2" "$1" > "$3"; }
+idx aaaa 1111 "$tmp/base"
+idx aaaa 2222 "$tmp/other-fixture"   # only a fixture hash differs
+idx bbbb 1111 "$tmp/other-shared"
+printf '{"fixtures":{},"schema":1}\n' > "$tmp/schema1"
+shared() { # <want: changed|same> <base> <head>
+  local got=same
+  if rust_shared_changed "$2" "$3"; then got=changed; fi
+  if [ "$got" != "$1" ]; then echo "FAIL: rust_shared_changed $2 $3: got $got, want $1"; fail=1; fi
+}
+shared same "$tmp/base" "$tmp/base"
+shared same "$tmp/base" "$tmp/other-fixture"
+shared changed "$tmp/base" "$tmp/other-shared"
+shared changed "$tmp/schema1" "$tmp/base"
+shared changed "$tmp/missing" "$tmp/base"
 [ "$fail" = 0 ] && echo "rust-mode_test: ok"
 exit "$fail"

@@ -437,6 +437,8 @@ type TakeOptions struct {
 	// Only, when not empty, takes only the fixtures whose directory name matches one of these globs (path.Match). The truth files of
 	// the other fixtures are copied into the result as committed, so the result is still the whole directory.
 	Only []string
+	// ArchOnly takes only the rows with an `arch` (the truth of one machine: on that machine it is taken, elsewhere it is left as committed).
+	ArchOnly bool
 	// Index records the input hash of every fixture in truth/<lang>/_inputs.json (the result has that file); needs Lang.Inputs.
 	Index bool
 	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
@@ -597,6 +599,13 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	if len(opt.Only) > 0 {
 		if sel, err = selectIDs(ids, opt.Only); err != nil {
 			return nil, err
+		}
+	}
+	if opt.ArchOnly {
+		for i, id := range ids {
+			if byID[id].Arch == "" {
+				sel[i] = false
+			}
 		}
 	}
 	tmp := ""

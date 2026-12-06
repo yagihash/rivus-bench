@@ -54,6 +54,7 @@ git diff --exit-code fixtures/rust
 #   pr:   `-verify-inputs` (the index truth/rust/_inputs.json agrees with the inputs), then `-skip-unchanged`: only the fixtures whose input
 #         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
 #         the shared hash of the index, so it retakes everything: that is intended.
+#         When the shared hash differs from the base's, the `arch` rows are taken again too (they are taken only here).
 #   full: every fixture (push to main, workflow_dispatch, schedule, a local run). Only this is the check of determinism, and of the hashes.
 group "Check the Rust truth"
 mode=$(rust_take_mode)
@@ -63,6 +64,19 @@ rm -f "$timings"
 if [ "$mode" = pr ]; then
   go run ./harness/cmd/harness take-truth -lang rust -verify-inputs
   go run ./harness/cmd/harness take-truth -lang rust -twice=false -skip-unchanged -timings "$timings"
+  # The `arch` rows are taken only on linux/amd64, and their index entries do not depend on the shared hash, so a change of the harness,
+  # the runtime or the toolchain (the `shared` hash of the index differs from the base's) is checked here: take their truth again.
+  # The checkout of a pull request is the merge commit; its first parent is the base.
+  git show HEAD^1:truth/rust/_inputs.json > "$RUNNER_TEMP/base-inputs.json" 2>/dev/null || : > "$RUNNER_TEMP/base-inputs.json"
+  if rust_shared_changed "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json; then
+    group "The shared inputs changed: take the truth of the arch rows again"
+    go run ./harness/cmd/harness take-truth -lang rust -twice=false -arch-only
+    git add -N truth/rust
+    if ! git diff --quiet -- truth/rust; then
+      echo "::error::The shared inputs (the harness, rt.rs or the toolchain) changed and the truth of these arch rows changed with them; commit the new truth (the patch is below):"
+      git diff --name-only -- truth/rust
+    fi
+  fi
 else
   go run ./harness/cmd/harness take-truth -lang rust -twice=false -timings "$timings"
 fi

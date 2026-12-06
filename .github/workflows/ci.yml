@@ -186,6 +186,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # a pull request is checked out as a merge commit; HEAD^1 is its base (scripts/ci/rust.sh)
 
       # rustup is on ubuntu-latest. With no argument it installs the toolchain and components of rust-toolchain.toml.
       - name: Install the toolchain of rust-toolchain.toml
