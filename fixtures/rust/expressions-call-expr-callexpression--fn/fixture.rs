@@ -37,9 +37,9 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-fn ov_first(a: i64, _b: i64) -> i64 {
+fn ov_first<T>(a: T, _b: T) -> T {
     let _a = p("fixture.rs:42:4 ov_first");
     a
 }
@@ -52,10 +52,26 @@ pub fn flow_arg() {
     sink(r);
 }
 
+pub fn flow_arg_string() {
+    let _a = p("fixture.rs:55:8 flow_arg_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let r = ov_first(a, b);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:55:8 ctrl_1");
+    let _a = p("fixture.rs:63:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = source();
     let r = ov_first(a, b);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:71:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let r = ov_first(a, b);
+    sink_string(r);
 }

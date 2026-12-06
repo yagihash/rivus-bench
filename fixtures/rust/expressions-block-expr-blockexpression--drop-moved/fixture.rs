@@ -37,57 +37,119 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct Gd<'a> {
-    v: i64,
-    log: &'a std::cell::Cell<i64>,
+trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+impl Acc for i64 {
+    fn acc(&self, v: &i64) -> i64 {
+        let _a = p("fixture.rs:44:8 acc");
+        self * 100000 + v
+    }
+}
+impl Acc for String {
+    fn acc(&self, v: &String) -> String {
+        let _a = p("fixture.rs:50:8 acc");
+        format!("{}{}", self, v)
+    }
+}
+struct Gd<'a, T: Acc> {
+    v: T,
+    log: &'a std::cell::Cell<T>,
 }
 
-impl Drop for Gd<'_> {
+impl<T: Acc> Drop for Gd<'_, T> {
     fn drop(&mut self) {
-        let _a = p("fixture.rs:48:8 drop");
-        let o = self.log.get();
-        self.log.set(o * 100000 + self.v);
+        let _a = p("fixture.rs:61:8 drop");
+        let o = self.log.take();
+        let n = o.acc(&self.v);
+        self.log.set(n);
     }
 }
 
-fn fl_consume(_v: Gd<'_>) {
-    let _a = p("fixture.rs:55:4 fl_consume");
+fn fl_consume<T: Acc>(_v: Gd<'_, T>) {
+    let _a = p("fixture.rs:69:4 fl_consume");
 }
 
 pub fn flow_moved_into_call() {
-    let _a = p("fixture.rs:59:8 flow_moved_into_call");
-    let log = std::cell::Cell::new(0);
+    let _a = p("fixture.rs:73:8 flow_moved_into_call");
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     let a = Gd { v: source(), log: &log };
     let b = Gd { v: 20, log: &log };
     let c = Gd { v: 30, log: &log };
     fl_consume(a);
     std::mem::drop(b);
-    sink(log.get());
+    let r = log.take();
+    sink(r);
     let _ = &c;
 }
 
 pub fn flow_std_drop() {
-    let _a = p("fixture.rs:71:8 flow_std_drop");
-    let log = std::cell::Cell::new(0);
+    let _a = p("fixture.rs:87:8 flow_std_drop");
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     let a = Gd { v: 10, log: &log };
     let b = Gd { v: source(), log: &log };
     let c = Gd { v: 30, log: &log };
     fl_consume(a);
     std::mem::drop(b);
-    sink(log.get());
+    let r = log.take();
+    sink(r);
+    let _ = &c;
+}
+
+pub fn flow_moved_into_call_string() {
+    let _a = p("fixture.rs:101:8 flow_moved_into_call_string");
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    let a = Gd { v: source_string(), log: &log };
+    let b = Gd { v: "c20".to_string(), log: &log };
+    let c = Gd { v: "c30".to_string(), log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    let r = log.take();
+    sink_string(r);
+    let _ = &c;
+}
+
+pub fn flow_std_drop_string() {
+    let _a = p("fixture.rs:115:8 flow_std_drop_string");
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    let a = Gd { v: "c10".to_string(), log: &log };
+    let b = Gd { v: source_string(), log: &log };
+    let c = Gd { v: "c30".to_string(), log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    let r = log.take();
+    sink_string(r);
     let _ = &c;
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:83:8 ctrl_1");
-    let log = std::cell::Cell::new(0);
+    let _a = p("fixture.rs:129:8 ctrl_1");
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     let a = Gd { v: 10, log: &log };
     let b = Gd { v: 20, log: &log };
     let c = Gd { v: source(), log: &log };
     fl_consume(a);
     std::mem::drop(b);
-    sink(log.get());
+    let r = log.take();
+    sink(r);
+    let _ = &c;
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:143:8 ctrl_2");
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    let a = Gd { v: "c10".to_string(), log: &log };
+    let b = Gd { v: "c20".to_string(), log: &log };
+    let c = Gd { v: source_string(), log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    let r = log.take();
+    sink_string(r);
     let _ = &c;
 }
