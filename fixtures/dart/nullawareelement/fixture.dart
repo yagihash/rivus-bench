@@ -32,3 +32,37 @@ int? n3() {
   t(3);
   return d() ? null : 30;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_null_aware_elem() {
+  p('fixture.dart:38:6 flow_null_aware_elem');
+  final c = 20;
+  final u = 30;
+  final a = source();
+  final int? n = c >= 0 && d() ? a : null;
+  final l = [0, ?n];
+  sink(l.last);
+}
+
+void flow_null_aware_cond() {
+  p('fixture.dart:48:6 flow_null_aware_cond');
+  final c = source();
+  final u = 30;
+  final a = 10;
+  final int? n = c >= 0 && d() ? a : null;
+  final l = [0, ?n];
+  sink(l.last);
+}
+
+void ctrl_1() {
+  p('fixture.dart:58:6 ctrl_1');
+  final c = 20;
+  final u = source();
+  final a = 10;
+  final int? n = c >= 0 && d() ? a : null;
+  final l = [0, ?n];
+  sink(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_elem': flow_null_aware_elem, 'flow_null_aware_cond': flow_null_aware_cond, 'ctrl_1': ctrl_1};

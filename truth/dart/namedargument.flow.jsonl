@@ -1,0 +1,3 @@
+{"fixture":"namedargument","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:66:3","source":"fixture.dart:62:13"}
+{"fixture":"namedargument","flow":true,"func":"flow_named_h","id":"named-h","implicit":false,"sink":"fixture.dart:48:3","source":"fixture.dart:45:13"}
+{"fixture":"namedargument","flow":true,"func":"flow_named_w","id":"named-w","implicit":false,"sink":"fixture.dart:57:3","source":"fixture.dart:55:13"}

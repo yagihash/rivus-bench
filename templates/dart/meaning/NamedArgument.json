@@ -1,0 +1,11 @@
+[
+  {
+    "row": "NamedArgument", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["int area2({int w = 1, int h = 2}) {", "  @@PROBE area2|area2@@", "  return w - h;", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = area2(h: a, w: b);", "{SINK}(r);"],
+    "flows": [
+      {"id": "named-h", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "named-w", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

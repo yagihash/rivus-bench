@@ -79,3 +79,50 @@ void fixture() {
   final y = d() ? mk().w : 0;
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Gx {
+  final int _v;
+  Gx(this._v);
+  int get v {
+    p('fixture.dart:88:11 Gx.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:92:11 Gx.w');
+    return _v + 1;
+  }
+}
+
+void flow_getter_field() {
+  p('fixture.dart:98:6 flow_getter_field');
+  final u = 30;
+  final a = source();
+  final b = 20;
+  final x = Gx(a).v;
+  final y = Gx(b).w;
+  sink(x + y);
+}
+
+void flow_getter_result() {
+  p('fixture.dart:108:6 flow_getter_result');
+  final u = 30;
+  final a = 10;
+  final b = source();
+  final x = Gx(a).v;
+  final y = Gx(b).w;
+  sink(x + y);
+}
+
+void ctrl_1() {
+  p('fixture.dart:118:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final b = 20;
+  final x = Gx(a).v;
+  final y = Gx(b).w;
+  sink(x + y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_getter_field': flow_getter_field, 'flow_getter_result': flow_getter_result, 'ctrl_1': ctrl_1};

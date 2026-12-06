@@ -39,3 +39,34 @@ int m5() {
   t(5);
   return 5;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_entry_value() {
+  p('fixture.dart:45:6 flow_entry_value');
+  final u = 30;
+  final a = source();
+  final k = 20;
+  final m = {0: a, 1: 1};
+  sink(m[k & 1] ?? -5);
+}
+
+void flow_entry_lookup() {
+  p('fixture.dart:54:6 flow_entry_lookup');
+  final u = 30;
+  final a = 10;
+  final k = source();
+  final m = {0: a, 1: 1};
+  sink(m[k & 1] ?? -5);
+}
+
+void ctrl_1() {
+  p('fixture.dart:63:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final k = 20;
+  final m = {0: a, 1: 1};
+  sink(m[k & 1] ?? -5);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_entry_value': flow_entry_value, 'flow_entry_lookup': flow_entry_lookup, 'ctrl_1': ctrl_1};

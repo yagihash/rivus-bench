@@ -82,3 +82,56 @@ void fixture() {
   final q = n?.call(a);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Fx {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fx? next;
+  int get v {
+    p('fixture.dart:93:11 Fx.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:97:7 Fx.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:101:8 Fx.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:105:7 Fx.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:109:7 Fx.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:113:7 Fx.call');
+    return a;
+  }
+}
+
+void flow_call_arg_result() {
+  p('fixture.dart:119:6 flow_call_arg_result');
+  final u = 20;
+  final a = source();
+  final o = Fx();
+  final r = o.call(a);
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:128:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final o = Fx();
+  final r = o.call(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_call_arg_result': flow_call_arg_result, 'ctrl_1': ctrl_1};

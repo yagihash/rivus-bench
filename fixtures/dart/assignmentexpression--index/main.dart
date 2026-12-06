@@ -5,4 +5,4 @@
 import 'package:rivus_bench_rt/rt.dart';
 import 'fixture.dart';
 
-Future<void> main(List<String> args) => runDriver(args, fixture);
+Future<void> main(List<String> args) => runDriver(args, fixture, flows: flowVariants);

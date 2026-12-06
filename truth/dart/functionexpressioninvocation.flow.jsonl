@@ -1,0 +1,3 @@
+{"fixture":"functionexpressioninvocation","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:73:3","source":"fixture.dart:61:13"}
+{"fixture":"functionexpressioninvocation","flow":true,"func":"flow_callee_choice","id":"callee-choice","implicit":true,"sink":"fixture.dart:55:3","source":"fixture.dart:42:13"}
+{"fixture":"functionexpressioninvocation","flow":true,"func":"flow_invoke_arg","id":"invoke-arg","implicit":false,"sink":"fixture.dart:37:3","source":"fixture.dart:26:13"}

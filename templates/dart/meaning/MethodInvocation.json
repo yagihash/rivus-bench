@@ -1,0 +1,52 @@
+[
+  {
+    "row": "MethodInvocation#call-object", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final o = Fx();", "final r = o.call(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "call-arg-result", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodInvocation#cascade", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final o = Fx();", "o..put(a);", "{SINK}(o.h);"],
+    "flows": [
+      {"id": "cascade-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodInvocation#function", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["int idfn(int a) {", "  @@PROBE idfn|idfn@@", "  return a;", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final r = idfn(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "fn-arg-result", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodInvocation#implicit-call", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final o = Fx();", "final r = o(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "implicit-call-arg-result", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodInvocation#method", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final o = Fx();", "o.f = b;", "final r = o.addf(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "method-arg", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "method-receiver", "from": "B", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodInvocation#null-aware", "slots": ["A", "COND", "U", "SINK"], "control": "U",
+    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Fx();", "final Fx? o = c >= 0 && d() ? base : null;", "final r = o?.m(a);", "{SINK}(r ?? 0);"],
+    "flows": [
+      {"id": "null-aware-arg", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

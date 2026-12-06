@@ -31,3 +31,39 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+int sub2(int a, int b) {
+  p('fixture.dart:37:5 sub2');
+  return a - b;
+}
+
+void flow_first() {
+  p('fixture.dart:42:6 flow_first');
+  final u = 30;
+  final a = source();
+  final b = 20;
+  final r = sub2(a, b);
+  sink(r);
+}
+
+void flow_second() {
+  p('fixture.dart:51:6 flow_second');
+  final u = 30;
+  final a = 10;
+  final b = source();
+  final r = sub2(a, b);
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:60:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final b = 20;
+  final r = sub2(a, b);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_first': flow_first, 'flow_second': flow_second, 'ctrl_1': ctrl_1};
