@@ -1,9 +1,11 @@
 [
   {
     "row": "slices-indexfunc", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{7, x}", "i := slices.IndexFunc(s, func(v int) bool {", "\treturn v < 0", "})", "sink(i)"],
+    "decls": ["func {V}_neg(v {TYPE}) bool {", "\tif s, ok := any(v).(string); ok {", "\t\treturn len(s) > 3 && s[3] == '-'", "\t}", "\treturn any(v).(int) < 0", "}", "", "func {V}_seven() {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(\"c7\").({TYPE})", "\t}", "\treturn any(7).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []{TYPE}{{V}_seven(), x}", "i := slices.IndexFunc(s, func(v {TYPE}) bool {", "\treturn {V}_neg(v)", "})", "sink(i)"],
     "flows": [
-      {"id": "indexfunc-predicate", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true}
+      {"id": "indexfunc-predicate", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true},
+      {"id": "indexfunc-predicate-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true, "type": "string", "sink_type": "int"}
     ]
   }
 ]
