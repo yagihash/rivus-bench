@@ -554,3 +554,22 @@ The Rust take at `7804fcd` is `took 342 fixtures, left 0 as committed`: 1259 var
 **Does it fit the 10 minute budget?** Yes. The whole workflow is 3 min 45 s on main, 37% of the budget, and the longest job (`dart`, 2 min 52 s) is far under the 8 minute level at which a job would be watched. The `go` job is expected at about 1 min 40 s once its test passes (47674181823). A PR run is shorter (a job takes only the truth its inputs changed, "A pull request run" in the G9 section); it was not re-measured here.
 
 **What to watch.** `dart` (172 s) and `rust` (135 s) are the longest, and each carries about 90 s of take-truth; the slope is about 20 s per 500 added variants for Dart and Rust, so the budget is not near. No change to the workflow is proposed and no question is asked about CI time. The red `go` job of 47674677382 (`TestVerifyInputsExit` calls `take-truth rust` where the Go job has no `rustc`) needs a separate task.
+
+## The whole CI with the scale generators (G11 condition 4; run 47705149353, main at ae968a07, 2026-12-06)
+
+Main at `ae968a07` has everything of G11: the committed programs, `check-scale` in the three language scripts and the smoke build at N = 1000 (#427). Run 47705149353 is the push of the merge of #426 (the smoke is in it). The job times are from `gh run view --json jobs`; the log of a run cannot be read from the sandbox (`gh run view --log` fails on its cache file), so the **times of single steps are not known** and the cost of the scale steps is given as the difference of job times and by local timings.
+
+| job | G10 (47674181823) | main before the smoke (47704214758, `4d23b71e`) | main with the smoke (47705149353, `ae968a07`) |
+|---|---|---|---|
+| `changes` | 18 s | 19 s | 16 s |
+| `go` | 1 min 39 s | 1 min 49 s | 1 min 45 s |
+| `dart` | 2 min 43 s | 3 min 6 s | 2 min 45 s |
+| `rust` | 1 min 51 s | 2 min 25 s | 2 min 14 s |
+| the whole `CI` run | 3 min 40 s | 3 min 35 s | about 3 min 35 s (`ci-ok` started at 21:42:02, the run had not ended when this was written) |
+
+**Compared with plan §6** (estimate: +5 to 10 s per job for the committed programs, the smoke +10 to 30 s per job, Dart about 180 s, the whole about 3 min 50 s):
+- The whole run is not longer than G10's 3 min 40 s; the jobs are +6 s (Go), +2 s (Dart) and +23 s (Rust) against G10, which includes the runner spread (Rust took 63 to 84 s for the same take in G10).
+- Dart is the longest job, 165 s, under the 180 s of the estimate. The estimates held; none was exceeded, so no change moves to the scheduled workflow.
+- Local timings on one machine (4 programs at a time): `check-scale -lang go` on the 14 committed programs 8 s, `rust` 7 s; the 16 programs of N = 30 and N = 100 of one language took under 12 s together for Rust.
+
+**Does it fit the 10 minute budget?** Yes: about 3 min 35 s, 36% of it; the longest job is 2 min 45 s.
