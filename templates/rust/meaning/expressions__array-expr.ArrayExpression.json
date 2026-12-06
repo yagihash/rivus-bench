@@ -1,17 +1,29 @@
 [
   {
     "row": "expressions/array-expr.ArrayExpression#list", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let _k = {C};", "let a = [{A}, {B}];", "sink(a[0] ^ a[1]);"],
+    "body": [
+      "let _k = {C};",
+      "let x = {A};",
+      "let y = {B};",
+      "let a = [x, y];",
+      "let first = a[0].clone();",
+      "let second = a[1].clone();",
+      "let r = if crate::rt::d() { first } else { second };",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/array-expr.ArrayExpression#repeat", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["let _k = {B};", "let a = [{A}; 3];", "sink(a[2]);"],
+    "body": ["let _k = {B};", "let x: {TYPE} = {A};", "let a = [&x; 3];", "let r = a[2].clone();", "{SINK}(r);"],
     "flows": [
-      {"id": "copy", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "copy", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "copy-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

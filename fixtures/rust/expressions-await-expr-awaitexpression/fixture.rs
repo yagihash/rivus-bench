@@ -72,18 +72,18 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 async fn flow_await_output_leaf(n: i64) -> i64 {
     let _a = p("fixture.rs:77:10 flow_await_output_leaf");
-    n + 1
+    n
 }
 
 // Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
 async fn flow_await_output_held(n: i64) -> i64 {
     let _a = p("fixture.rs:83:10 flow_await_output_held");
-    let y = Yield { ready: false }.await;
-    n + y as i64
+    let _y = Yield { ready: false }.await;
+    n
 }
 
 pub fn flow_await_output() {
@@ -95,7 +95,7 @@ pub fn flow_await_output() {
     let fut = async move {
         let one = flow_await_output_leaf(a).await;
         let two = flow_await_output_held(b).await;
-        one + two
+        if crate::rt::d() { one } else { two }
     };
     let r = block_on(fut);
     sink(r);
@@ -103,14 +103,14 @@ pub fn flow_await_output() {
 
 async fn flow_await_pending_leaf(n: i64) -> i64 {
     let _a = p("fixture.rs:104:10 flow_await_pending_leaf");
-    n + 1
+    n
 }
 
 // Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
 async fn flow_await_pending_held(n: i64) -> i64 {
     let _a = p("fixture.rs:110:10 flow_await_pending_held");
-    let y = Yield { ready: false }.await;
-    n + y as i64
+    let _y = Yield { ready: false }.await;
+    n
 }
 
 pub fn flow_await_pending() {
@@ -122,26 +122,80 @@ pub fn flow_await_pending() {
     let fut = async move {
         let one = flow_await_pending_leaf(a).await;
         let two = flow_await_pending_held(b).await;
-        one + two
+        if crate::rt::d() { one } else { two }
     };
     let r = block_on(fut);
     sink(r);
 }
 
+async fn flow_await_output_string_leaf(n: String) -> String {
+    let _a = p("fixture.rs:131:10 flow_await_output_string_leaf");
+    n
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_string_held(n: String) -> String {
+    let _a = p("fixture.rs:137:10 flow_await_output_string_held");
+    let _y = Yield { ready: false }.await;
+    n
+}
+
+pub fn flow_await_output_string() {
+    let _a = p("fixture.rs:143:8 flow_await_output_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let unused = flow_await_output_string_leaf(u);
+    let fut = async move {
+        let one = flow_await_output_string_leaf(a).await;
+        let two = flow_await_output_string_held(b).await;
+        if crate::rt::d() { one } else { two }
+    };
+    let r = block_on(fut);
+    sink_string(r);
+}
+
+async fn flow_await_pending_string_leaf(n: String) -> String {
+    let _a = p("fixture.rs:158:10 flow_await_pending_string_leaf");
+    n
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_pending_string_held(n: String) -> String {
+    let _a = p("fixture.rs:164:10 flow_await_pending_string_held");
+    let _y = Yield { ready: false }.await;
+    n
+}
+
+pub fn flow_await_pending_string() {
+    let _a = p("fixture.rs:170:8 flow_await_pending_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let u: String = "c30".to_string();
+    let unused = flow_await_pending_string_leaf(u);
+    let fut = async move {
+        let one = flow_await_pending_string_leaf(a).await;
+        let two = flow_await_pending_string_held(b).await;
+        if crate::rt::d() { one } else { two }
+    };
+    let r = block_on(fut);
+    sink_string(r);
+}
+
 async fn ctrl_1_leaf(n: i64) -> i64 {
-    let _a = p("fixture.rs:131:10 ctrl_1_leaf");
-    n + 1
+    let _a = p("fixture.rs:185:10 ctrl_1_leaf");
+    n
 }
 
 // Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
 async fn ctrl_1_held(n: i64) -> i64 {
-    let _a = p("fixture.rs:137:10 ctrl_1_held");
-    let y = Yield { ready: false }.await;
-    n + y as i64
+    let _a = p("fixture.rs:191:10 ctrl_1_held");
+    let _y = Yield { ready: false }.await;
+    n
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:143:8 ctrl_1");
+    let _a = p("fixture.rs:197:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = 20;
     let u: i64 = source();
@@ -149,8 +203,35 @@ pub fn ctrl_1() {
     let fut = async move {
         let one = ctrl_1_leaf(a).await;
         let two = ctrl_1_held(b).await;
-        one + two
+        if crate::rt::d() { one } else { two }
     };
     let r = block_on(fut);
     sink(r);
+}
+
+async fn ctrl_2_leaf(n: String) -> String {
+    let _a = p("fixture.rs:212:10 ctrl_2_leaf");
+    n
+}
+
+// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_2_held(n: String) -> String {
+    let _a = p("fixture.rs:218:10 ctrl_2_held");
+    let _y = Yield { ready: false }.await;
+    n
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:224:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let u: String = source_string();
+    let unused = ctrl_2_leaf(u);
+    let fut = async move {
+        let one = ctrl_2_leaf(a).await;
+        let two = ctrl_2_held(b).await;
+        if crate::rt::d() { one } else { two }
+    };
+    let r = block_on(fut);
+    sink_string(r);
 }

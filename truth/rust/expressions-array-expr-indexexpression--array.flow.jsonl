@@ -1,4 +1,8 @@
-{"fixture":"expressions-array-expr-indexexpression--array","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:48:5","source":"fixture.rs:45:14","type":"int"}
-{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_first","id":"first","implicit":false,"sink":"fixture.rs:24:5","source":"fixture.rs:22:14","type":"int"}
-{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_second","id":"second","implicit":false,"sink":"fixture.rs:32:5","source":"fixture.rs:30:18","type":"int"}
-{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_select","id":"select","implicit":true,"sink":"fixture.rs:40:5","source":"fixture.rs:39:14","type":"int"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:107:5","source":"fixture.rs:99:14","type":"int"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:120:5","source":"fixture.rs:112:14","type":"string"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_first","id":"first","implicit":false,"sink":"fixture.rs:29:5","source":"fixture.rs:22:13","type":"int"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_first_string","id":"first-string","implicit":false,"sink":"fixture.rs:68:5","source":"fixture.rs:61:13","type":"string"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_second","id":"second","implicit":false,"sink":"fixture.rs:42:5","source":"fixture.rs:36:13","type":"int"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_second_string","id":"second-string","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:75:13","type":"string"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_select","id":"select","implicit":true,"sink":"fixture.rs:55:5","source":"fixture.rs:51:15","type":"int"}
+{"fixture":"expressions-array-expr-indexexpression--array","flow":true,"func":"flow_select_string","id":"select-string","implicit":true,"sink":"fixture.rs:94:5","sink_type":"string","source":"fixture.rs:90:15","type":"int"}

@@ -54,26 +54,48 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_move_capture() {
     let _a = p("fixture.rs:59:8 flow_move_capture");
     let mut x: i64 = source();
     let w: i64 = 20;
-    let fut = async move { x + 1 };
+    let fut = async move { x.clone() };
     x = w;
     let kept = x;
     let r = block_on(fut);
     sink(r);
 }
 
+pub fn flow_move_capture_string() {
+    let _a = p("fixture.rs:70:8 flow_move_capture_string");
+    let mut x: String = source_string();
+    let w: String = "c20".to_string();
+    let fut = async move { x.clone() };
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:70:8 ctrl_1");
+    let _a = p("fixture.rs:81:8 ctrl_1");
     let mut x: i64 = 10;
     let w: i64 = source();
-    let fut = async move { x + 1 };
+    let fut = async move { x.clone() };
     x = w;
     let kept = x;
     let r = block_on(fut);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:92:8 ctrl_2");
+    let mut x: String = "c10".to_string();
+    let w: String = source_string();
+    let fut = async move { x.clone() };
+    x = w;
+    let kept = x;
+    let r = block_on(fut);
+    sink_string(r);
 }
