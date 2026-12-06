@@ -22,9 +22,9 @@ func TestScaleCLIRefusals(t *testing.T) {
 		{"unknown shape", "gen-scale", []string{"-lang", "go", "-shape", "zigzag", "-n", "5", "-out", t.TempDir()}, 2, "unknown shape"},
 		{"n below 3", "gen-scale", []string{"-lang", "go", "-shape", "chain", "-n", "2", "-out", t.TempDir()}, 2, "-n 2"},
 		{"no out", "gen-scale", []string{"-lang", "go", "-shape", "chain", "-n", "5"}, 2, "-out is required"},
-		{"foreign out", "gen-scale", []string{"-lang", "go", "-shape", "chain", "-n", "5", "-root", root, "-out", foreign}, 1, "refusing to write into it"},
-		{"committed, lang not implemented", "gen-scale", []string{"-committed", "-lang", "c"}, 1, "not implemented yet"},
-		{"check, lang not implemented", "check-scale", []string{"-lang", "c"}, 1, "not implemented yet"},
+		{"foreign out", "gen-scale", []string{"-lang", "rust", "-shape", "chain", "-n", "5", "-root", root, "-out", foreign}, 1, "refusing to write"},
+		{"committed, lang not implemented", "gen-scale", []string{"-committed", "-lang", "cobol"}, 1, "not implemented yet"},
+		{"check, lang not implemented", "check-scale", []string{"-lang", "cobol"}, 1, "not implemented yet"},
 		{"check without lang or dir", "check-scale", nil, 2, "-lang or -dir"},
 		{"check -dir without meta", "check-scale", []string{"-dir", t.TempDir()}, 1, "meta.json"},
 	} {
