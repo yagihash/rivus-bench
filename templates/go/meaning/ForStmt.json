@@ -1,0 +1,45 @@
+[
+  {
+    "row": "ForStmt#three-clause", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["n := {COND} & 3", "r := {B}", "a := {A}", "u := {U}", "_ = u", "for i := 0; i < n && rt.D(); i++ {", "\tr = a", "}", "sink(r)"],
+    "flows": [
+      {"id": "body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skipped", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "count", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "ForStmt#cond", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["n := {COND} & 3", "r := {B}", "a := {A}", "u := {U}", "_ = u", "k := 0", "for k < n && rt.D() {", "\tr = a", "\tk++", "}", "sink(r)"],
+    "flows": [
+      {"id": "body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skipped", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "count", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "ForStmt#infinite", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["n := {COND} & 3", "r := {B}", "a := {A}", "u := {U}", "_ = u", "for i := 0; ; i++ {", "\tif i >= n || rt.D() {", "\t\tbreak", "\t}", "\tr = a", "}", "sink(r)"],
+    "flows": [
+      {"id": "body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skipped", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "count", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "ForStmt#bare", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["n := {COND} & 3", "r := {B}", "a := {A}", "u := {U}", "_ = u", "k := 0", "for {", "\tif k >= n || rt.D() {", "\t\tbreak", "\t}", "\tr = a", "\tk++", "}", "sink(r)"],
+    "flows": [
+      {"id": "body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "skipped", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "count", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "ForStmt#loopvar-closure", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["var fs []func() int", "for i, v := 0, {A}; i < 2; i, v = i+1, {B} {", "\tfs = append(fs, func() int {", "\t\treturn v", "\t})", "}", "r := fs[0]()", "sink(r)"],
+    "flows": [
+      {"id": "loopvar-first", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  }
+]

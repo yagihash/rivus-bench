@@ -19,3 +19,68 @@ again:
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_goto_not_taken() {rt.P("fixture.go:25:6 flow_goto_not_taken")
+	a := source()
+	c := 30
+	u := 40
+	_ = u
+	r := 20
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sink(r)
+}
+
+func flow_goto_taken() {rt.P("fixture.go:39:6 flow_goto_taken")
+	a := 10
+	c := 30
+	u := 40
+	_ = u
+	r := source()
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sink(r)
+}
+
+func flow_goto_cond() {rt.P("fixture.go:53:6 flow_goto_cond")
+	a := 10
+	c := source()
+	u := 40
+	_ = u
+	r := 20
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:67:6 ctrl_1")
+	a := 10
+	c := 30
+	u := source()
+	_ = u
+	r := 20
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_goto_not_taken": flow_goto_not_taken,
+	"flow_goto_taken": flow_goto_taken,
+	"flow_goto_cond": flow_goto_cond,
+	"ctrl_1": ctrl_1,
+}
