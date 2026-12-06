@@ -499,3 +499,58 @@ The Rust fixtures and variants did not change between the two runs; its take wen
 **Does it fit the 10 minute budget?** Yes. The whole workflow is 2 min 41 s on main, about a quarter of the budget, and a PR is about 2 min.
 
 **G10 (string variants roughly double the flow variants).** An upper bound that charges all of the truth step to the variants: Go truth 32 s to 64 s (`go` about 2 min 10 s), Dart truth 74 s to about 150 s (`dart` about 3 min 30 s), Rust truth 73 s to 146 s if the build doubled as well, which it does not (the build is per fixture and the string variants are variants of the existing fixtures; the flow check is 5% of the Rust take). The whole run would then be about 4 min, still under the budget, so no CI change is proposed. The slow steps to watch are the `dart` truth take (74 s) and the Rust take (73 s).
+
+## The whole CI after the string variants (G10 condition 5; runs 47674677382 and 47674181823, main, 2026-12-06)
+
+Goal G10 (condition 5). All string variants have merged for Go, Dart and Rust: the last were #391 (Rust string variants for the assert, dbg, format, mpsc, mutex, panic and println traps, `cba62af`) and #392, so main at `7804fcd` is the tree to measure. Both runs below are pushes to main, so every job ran in full mode (full truth re-take, all paths). ubuntu-latest (linux/amd64). Times are from `gh run view --json jobs` and the `##[group]` timestamps of the job logs. The "run" of a whole workflow is from the run's `createdAt` to the end of `ci-ok` (it includes the 20 to 30 s before `changes` starts, which G9's 2 min 41 s also included).
+
+**Two runs, because the run on the last commit is red in the `go` job.**
+- **47674677382**: main at `7804fcd` (the merge of #392, the last string variant). `rust`, `dart` and `changes` passed in full mode. The `go` job **failed in the `Test` step** (`go test ./...`): `TestVerifyInputsExit` in `harness/cmd/harness` reported `committed index: code 1, "take-truth rust: rustc -vV: exit status 1"` (the `go` job has no Rust toolchain installed; the test ran `take-truth rust`). The job stopped there, so its `take-truth` step did not run and `ci-ok` is red. This is a failure of main, not of this measurement; it is not fixed here (docs only) and is noted in the pull request.
+- **47674181823**: main at `fe6c8bb` (the merge of #390), the last green run on main. It has the Go and Dart string variants complete; the Rust tree differs by #391's trap rows only (342 fixtures in both, 1229 variants against 1259 now). The `go` truth step of the final tree is taken from this run: nothing under `fixtures/go` or `truth/go` (nor `dart`) changed between the two commits; the diff is 48 files, all Rust (`fixtures/rust`, `truth/rust`, `templates/rust`).
+
+**Size** (counted at `7804fcd` from `fixtures/<lang>` and `truth/<lang>/*.flow.jsonl`; one line is one flow variant, `type` is the line's own field):
+
+| | fixtures | fixtures with flow truth | flow variants | int | string | G9 variants | G9 fixtures |
+|---|---|---|---|---|---|---|---|
+| Go | 221 | 164 | 834 | 469 | 365 | 442 | 221 |
+| Dart | 250 | 215 | 1133 | 675 | 458 | 602 | 248 |
+| Rust | 342 | 237 | 1259 | 734 | 525 | 677 | 333 |
+
+The variants went up by 89% (Go), 88% (Dart) and 86% (Rust) against G9.
+
+**Jobs.**
+
+| job | G9 (47625307351) | G10 (47674677382, `7804fcd`) | G10 (47674181823, `fe6c8bb`) |
+|---|---|---|---|
+| `changes` | 16 s | 18 s | 18 s |
+| `go` | 1 min 37 s | **failed after 49 s** (`Test`, above) | **1 min 39 s** |
+| `dart` | 2 min 11 s | **2 min 52 s** | 2 min 43 s |
+| `rust` | 1 min 59 s | **2 min 15 s** | 1 min 51 s |
+| `ci-ok` | 6 s | 3 s (red) | 4 s |
+| the whole `CI` run | 2 min 41 s | **3 min 45 s** (red) | **3 min 40 s** |
+
+The longest steps (seconds from the log groups):
+
+| step | G9 | `7804fcd` | `fe6c8bb` |
+|---|---|---|---|
+| Go: take-truth + flow check + diff ("Check the truth") | 32 | not run | **36** |
+| Go: `go test ./...` ("Test") | 30 | 28 (until the failure) | 32 |
+| Go: runtime with `-race` | 9 | | 10 |
+| Dart: take-truth + flow check + diff ("Check the Dart truth") | 74 | **about 92** | about 86 |
+| Dart: runtime and truth tests | 12 | 31 | 28 |
+| Dart: `setup-dart` | about 25 | 19 | 21 |
+| Dart: list the kinds | 8 | 8 | 8 |
+| Rust: "Check the Rust truth" (take-truth, the take itself 83.4 s at `7804fcd`) | 73 | **84** | 63 |
+| Rust: toolchain install | 12 | 13 | 12 |
+| Rust: tests of the harness | 6 | 8 | 6 |
+
+The Rust take at `7804fcd` is `took 342 fixtures, left 0 as committed`: 1259 variants, summed build 303 s, summed run 26.1 s, wall 83.4 s (G9: 269 s, 18 s, 72.9 s for 333 fixtures and 677 variants).
+
+**Compared with G9.**
+- The whole run is +64 s (2 min 41 s to 3 min 45 s) on the tree with all string variants; most of the rise is Dart (+41 s in the job) and the two truth steps that grew (Dart +18 s, Rust +11 s).
+- The variants nearly doubled, the truth steps did not: Go +4 s (+12%), Dart +18 s (+24%), Rust +11 s (+15%). The take is per fixture (the build), and a string variant is one more function of an existing fixture, so the flow check is a small part of it, as the G9 upper bound (everything to double) said: the actual rise is a quarter of that bound for Dart and a sixth for Rust. Of the Rust take's 11 s, the nine fixtures since G9 are about 7 s of build at 0.8 s per fixture, and the rest is the runner's spread (the earlier sections saw 57 to 73 s for one tree). Between the two G10 runs the Rust take went 63 s to 84 s for 30 more variants and no new fixture, which is the same spread, not the 30 variants.
+- The Dart "runtime and truth tests" step went from 12 s to 31 s (more truth to check in Dart's own tests); it is the one step that grew by a factor above 2.
+
+**Does it fit the 10 minute budget?** Yes. The whole workflow is 3 min 45 s on main, 37% of the budget, and the longest job (`dart`, 2 min 52 s) is far under the 8 minute level at which a job would be watched. The `go` job is expected at about 1 min 40 s once its test passes (47674181823). A PR run is shorter (a job takes only the truth its inputs changed, "A pull request run" in the G9 section); it was not re-measured here.
+
+**What to watch.** `dart` (172 s) and `rust` (135 s) are the longest, and each carries about 90 s of take-truth; the slope is about 20 s per 500 added variants for Dart and Rust, so the budget is not near. No change to the workflow is proposed and no question is asked about CI time. The red `go` job of 47674677382 (`TestVerifyInputsExit` calls `take-truth rust` where the Go job has no `rustc`) needs a separate task.
