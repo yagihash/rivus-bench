@@ -34,9 +34,9 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-int sub2(int a, int b) {
-  p('fixture.dart:37:5 sub2');
-  return a - b;
+int sum2flow_first(int a, int b) {
+  p('fixture.dart:37:5 sum2flow_first');
+  return a + b;
 }
 
 void flow_first() {
@@ -44,26 +44,78 @@ void flow_first() {
   final u = 30;
   final a = source();
   final b = 20;
-  final r = sub2(a, b);
+  final r = sum2flow_first(a, b);
   sink(r);
+}
+
+int sum2flow_second(int a, int b) {
+  p('fixture.dart:51:5 sum2flow_second');
+  return a + b;
 }
 
 void flow_second() {
-  p('fixture.dart:51:6 flow_second');
+  p('fixture.dart:56:6 flow_second');
   final u = 30;
   final a = 10;
   final b = source();
-  final r = sub2(a, b);
+  final r = sum2flow_second(a, b);
   sink(r);
+}
+
+String sum2flow_first_string(String a, String b) {
+  p('fixture.dart:65:8 sum2flow_first_string');
+  return a + b;
+}
+
+void flow_first_string() {
+  p('fixture.dart:70:6 flow_first_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final r = sum2flow_first_string(a, b);
+  sinkString(r);
+}
+
+String sum2flow_second_string(String a, String b) {
+  p('fixture.dart:79:8 sum2flow_second_string');
+  return a + b;
+}
+
+void flow_second_string() {
+  p('fixture.dart:84:6 flow_second_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final r = sum2flow_second_string(a, b);
+  sinkString(r);
+}
+
+int sum2ctrl_1(int a, int b) {
+  p('fixture.dart:93:5 sum2ctrl_1');
+  return a + b;
 }
 
 void ctrl_1() {
-  p('fixture.dart:60:6 ctrl_1');
+  p('fixture.dart:98:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
-  final r = sub2(a, b);
+  final r = sum2ctrl_1(a, b);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_first': flow_first, 'flow_second': flow_second, 'ctrl_1': ctrl_1};
+String sum2ctrl_2(String a, String b) {
+  p('fixture.dart:107:8 sum2ctrl_2');
+  return a + b;
+}
+
+void ctrl_2() {
+  p('fixture.dart:112:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final r = sum2ctrl_2(a, b);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_first': flow_first, 'flow_second': flow_second, 'flow_first_string': flow_first_string, 'flow_second_string': flow_second_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
