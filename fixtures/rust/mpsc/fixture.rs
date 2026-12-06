@@ -47,7 +47,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_mpsc_send() {
     let _a = p("fixture.rs:52:8 flow_mpsc_send");
@@ -66,11 +66,11 @@ pub fn flow_mpsc_send() {
     sink(v);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:69:8 ctrl_1");
-    let x: i64 = 10;
-    let y: i64 = source();
-    let ch = std::sync::mpsc::channel::<i64>();
+pub fn flow_mpsc_send_string() {
+    let _a = p("fixture.rs:69:8 flow_mpsc_send_string");
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let ch = std::sync::mpsc::channel::<String>();
     let tx = ch.0;
     let rx = ch.1;
     let h = std::thread::spawn(move || {
@@ -80,5 +80,39 @@ pub fn ctrl_1() {
     let _r = h.join();
     let got = rx.recv();
     let v = got.unwrap();
+    sink_string(v);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:86:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    let ch = std::sync::mpsc::channel::<i64>();
+    let tx = ch.0;
+    let rx = ch.1;
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:93:32 closure");
+        let _s = tx.send(x);
+    });
+    let _r = h.join();
+    let got = rx.recv();
+    let v = got.unwrap();
     sink(v);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:103:8 ctrl_2");
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let ch = std::sync::mpsc::channel::<String>();
+    let tx = ch.0;
+    let rx = ch.1;
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:110:32 closure");
+        let _s = tx.send(x);
+    });
+    let _r = h.join();
+    let got = rx.recv();
+    let v = got.unwrap();
+    sink_string(v);
 }

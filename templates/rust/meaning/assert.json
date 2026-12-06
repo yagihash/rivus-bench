@@ -1,3 +1,40 @@
 [
-  {"row": "assert", "slots": ["A", "U", "SINK"], "control": "U", "body": ["use std::fmt;", "fn rec(v: i64) {", "    @@PROBE rec|rec@@", "    {SINK}(v);", "}", "struct P {", "    v: i64,", "}", "impl fmt::Display for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.v);", "        f.write_str(\"P\")", "    }", "}", "impl fmt::Debug for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.v);", "        f.write_str(\"P\")", "    }", "}", "let x = P { v: {A} };", "let z = P { v: {U} };", "assert!(d(), \"{} failed\", x);"], "flows": [{"id": "display", "from": "A", "to": "SINK", "via": "format", "implicit": false}]}
+  {
+    "row": "assert", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": [
+      "use std::fmt;",
+      "fn rec(v: {TYPE}) {",
+      "    @@PROBE rec|rec@@",
+      "    {SINK}(v);",
+      "}",
+      "struct P {",
+      "    v: {TYPE},",
+      "}",
+      "impl fmt::Display for P {",
+      "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {",
+      "        @@PROBE fmt|fmt@@",
+      "        let s = self.v.to_string();",
+      "        let c = self.v.clone();",
+      "        rec(c);",
+      "        f.write_str(&s)",
+      "    }",
+      "}",
+      "impl fmt::Debug for P {",
+      "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {",
+      "        @@PROBE fmt|fmt@@",
+      "        let s = self.v.to_string();",
+      "        let c = self.v.clone();",
+      "        rec(c);",
+      "        f.write_str(&s)",
+      "    }",
+      "}",
+      "let x = P { v: {A} };",
+      "let z = P { v: {U} };",
+      "assert!(d(), \"{} failed\", x);"
+    ],
+    "flows": [
+      {"id": "display", "from": "A", "to": "SINK", "via": "format", "implicit": false},
+      {"id": "display-string", "from": "A", "to": "SINK", "via": "format", "implicit": false, "type": "string"}
+    ]
+  }
 ]

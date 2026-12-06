@@ -1,3 +1,51 @@
 [
-  {"row": "assert-eq", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["use std::fmt;", "fn rec(v: i64) {", "    @@PROBE rec|rec@@", "    {SINK}(v);", "}", "struct P {", "    v: i64,", "    d: i64,", "}", "impl fmt::Debug for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.d);", "        f.write_str(\"P\")", "    }", "}", "impl PartialEq for P {", "    fn eq(&self, o: &P) -> bool {", "        @@PROBE eq|eq@@", "        rec(self.v + o.v);", "        self.v == o.v", "    }", "}", "let x = P { v: {A}, d: {C} };", "let y = P { v: {B}, d: 0 };", "let z = P { v: {U}, d: 0 };", "assert_eq!(x, y);"], "flows": [{"id": "eq-left", "from": "A", "to": "SINK", "via": "assert", "implicit": false}, {"id": "eq-right", "from": "B", "to": "SINK", "via": "assert", "implicit": false}, {"id": "debug-message", "from": "C", "to": "SINK", "via": "format", "implicit": false}]}
+  {
+    "row": "assert-eq", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "body": [
+      "use std::fmt;",
+      "fn rec(v: {TYPE}) {",
+      "    @@PROBE rec|rec@@",
+      "    {SINK}(v);",
+      "}",
+      "struct P {",
+      "    v: {TYPE},",
+      "    d: {TYPE},",
+      "}",
+      "impl fmt::Debug for P {",
+      "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {",
+      "        @@PROBE fmt|fmt@@",
+      "        let s = self.d.to_string();",
+      "        let c = self.d.clone();",
+      "        rec(c);",
+      "        f.write_str(&s)",
+      "    }",
+      "}",
+      "impl PartialEq for P {",
+      "    fn eq(&self, o: &P) -> bool {",
+      "        @@PROBE eq|eq@@",
+      "        let c = self.v.clone();",
+      "        rec(c);",
+      "        let c2 = o.v.clone();",
+      "        rec(c2);",
+      "        self.v == o.v",
+      "    }",
+      "}",
+      "let dz = {TYPE}::default();",
+      "let dw = {TYPE}::default();",
+      "let a: {TYPE} = {A};",
+      "let c: {TYPE} = {C};",
+      "let x = P { v: a, d: c };",
+      "let y = P { v: {B}, d: dz };",
+      "let z = P { v: {U}, d: dw };",
+      "assert_eq!(x, y);"
+    ],
+    "flows": [
+      {"id": "eq-left", "from": "A", "to": "SINK", "via": "assert", "implicit": false},
+      {"id": "eq-right", "from": "B", "to": "SINK", "via": "assert", "implicit": false},
+      {"id": "debug-message", "from": "C", "to": "SINK", "via": "format", "implicit": false},
+      {"id": "eq-left-string", "from": "A", "to": "SINK", "via": "assert", "implicit": false, "type": "string"},
+      {"id": "eq-right-string", "from": "B", "to": "SINK", "via": "assert", "implicit": false, "type": "string"},
+      {"id": "debug-message-string", "from": "C", "to": "SINK", "via": "format", "implicit": false, "type": "string"}
+    ]
+  }
 ]
