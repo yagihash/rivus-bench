@@ -1,3 +1,3 @@
 [
-  {"kind": "LabeledStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "labeledstmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "LabeledStmt", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a label only names a statement and moves no value; the jumps to it are BranchStmt#goto-label, #break-label and #continue-label", "flow_reason": "same-path", "template": "labeledstmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

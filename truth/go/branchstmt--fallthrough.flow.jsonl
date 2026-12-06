@@ -1,0 +1,4 @@
+{"fixture":"branchstmt--fallthrough","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:86:2","source":"fixture.go:76:7"}
+{"fixture":"branchstmt--fallthrough","flow":true,"func":"flow_fallthrough_cond","id":"fallthrough-cond","implicit":true,"sink":"fixture.go:69:2","source":"fixture.go:58:7"}
+{"fixture":"branchstmt--fallthrough","flow":true,"func":"flow_fallthrough_first","id":"fallthrough-first","implicit":false,"sink":"fixture.go:35:2","source":"fixture.go:22:7"}
+{"fixture":"branchstmt--fallthrough","flow":true,"func":"flow_fallthrough_next","id":"fallthrough-next","implicit":false,"sink":"fixture.go:52:2","source":"fixture.go:40:7"}

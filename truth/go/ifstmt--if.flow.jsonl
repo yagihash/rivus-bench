@@ -1,0 +1,4 @@
+{"fixture":"ifstmt--if","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:56:2","source":"fixture.go:51:7"}
+{"fixture":"ifstmt--if","flow":true,"func":"flow_if_cond","id":"if-cond","implicit":true,"sink":"fixture.go:45:2","source":"fixture.go:39:7"}
+{"fixture":"ifstmt--if","flow":true,"func":"flow_if_skip","id":"if-skip","implicit":false,"sink":"fixture.go:34:2","source":"fixture.go:27:7"}
+{"fixture":"ifstmt--if","flow":true,"func":"flow_if_then","id":"if-then","implicit":false,"sink":"fixture.go:23:2","source":"fixture.go:21:7"}

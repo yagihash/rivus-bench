@@ -29,3 +29,80 @@ func fixture() {rt.P("fixture.go:19:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_tag_zero() {rt.P("fixture.go:35:6 flow_tag_zero")
+	t := 30 & 1
+	u := 40
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := 0
+	switch t {
+	case 0:
+		r = source()
+	case 1:
+		r = 20
+	}
+	sink(r)
+}
+
+func flow_tag_one() {rt.P("fixture.go:52:6 flow_tag_one")
+	t := 30 & 1
+	u := 40
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := 0
+	switch t {
+	case 0:
+		r = 10
+	case 1:
+		r = source()
+	}
+	sink(r)
+}
+
+func flow_tag_select() {rt.P("fixture.go:69:6 flow_tag_select")
+	t := source() & 1
+	u := 40
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := 0
+	switch t {
+	case 0:
+		r = 10
+	case 1:
+		r = 20
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:86:6 ctrl_1")
+	t := 30 & 1
+	u := source()
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := 0
+	switch t {
+	case 0:
+		r = 10
+	case 1:
+		r = 20
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_tag_zero": flow_tag_zero,
+	"flow_tag_one": flow_tag_one,
+	"flow_tag_select": flow_tag_select,
+	"ctrl_1": ctrl_1,
+}

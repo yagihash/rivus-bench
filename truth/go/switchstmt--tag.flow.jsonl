@@ -1,0 +1,4 @@
+{"fixture":"switchstmt--tag","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:100:2","source":"fixture.go:88:7"}
+{"fixture":"switchstmt--tag","flow":true,"func":"flow_tag_one","id":"tag-one","implicit":false,"sink":"fixture.go:66:2","source":"fixture.go:64:7"}
+{"fixture":"switchstmt--tag","flow":true,"func":"flow_tag_select","id":"tag-select","implicit":true,"sink":"fixture.go:83:2","source":"fixture.go:70:7"}
+{"fixture":"switchstmt--tag","flow":true,"func":"flow_tag_zero","id":"tag-zero","implicit":false,"sink":"fixture.go:49:2","source":"fixture.go:45:7"}
