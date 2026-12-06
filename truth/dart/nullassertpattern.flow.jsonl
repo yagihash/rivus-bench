@@ -1,2 +1,2 @@
-{"fixture":"nullassertpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:56:5","source":"fixture.dart:54:13"}
-{"fixture":"nullassertpattern","flow":true,"func":"flow_nullassert_pass","id":"nullassert-pass","implicit":false,"sink":"fixture.dart:47:5","source":"fixture.dart:44:18"}
+{"fixture":"nullassertpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:56:5","source":"fixture.dart:54:13","type":"int"}
+{"fixture":"nullassertpattern","flow":true,"func":"flow_nullassert_pass","id":"nullassert-pass","implicit":false,"sink":"fixture.dart:47:5","source":"fixture.dart:44:18","type":"int"}

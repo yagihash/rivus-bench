@@ -1,2 +1,2 @@
-{"fixture":"inline-assembly-regoperand--const","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:67:9","source":"fixture.rs:58:22"}
-{"fixture":"inline-assembly-regoperand--const","flow":true,"func":"flow_asm_const","id":"asm-const","implicit":false,"sink":"fixture.rs:48:9","source":"fixture.rs:38:26"}
+{"fixture":"inline-assembly-regoperand--const","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:67:9","source":"fixture.rs:58:22","type":"int"}
+{"fixture":"inline-assembly-regoperand--const","flow":true,"func":"flow_asm_const","id":"asm-const","implicit":false,"sink":"fixture.rs:48:9","source":"fixture.rs:38:26","type":"int"}

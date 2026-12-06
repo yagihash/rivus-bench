@@ -1,2 +1,2 @@
-{"fixture":"typeassertexpr--interface","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:69:2","source":"fixture.go:61:7"}
-{"fixture":"typeassertexpr--interface","flow":true,"func":"flow_assert_interface","id":"assert-interface","implicit":false,"sink":"fixture.go:56:2","source":"fixture.go:47:7"}
+{"fixture":"typeassertexpr--interface","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:69:2","source":"fixture.go:61:7","type":"int"}
+{"fixture":"typeassertexpr--interface","flow":true,"func":"flow_assert_interface","id":"assert-interface","implicit":false,"sink":"fixture.go:56:2","source":"fixture.go:47:7","type":"int"}

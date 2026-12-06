@@ -1,2 +1,2 @@
-{"fixture":"vec","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:60:24"}
-{"fixture":"vec","flow":true,"func":"flow_vec_clone","id":"vec-clone","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:42:20"}
+{"fixture":"vec","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:60:24","type":"int"}
+{"fixture":"vec","flow":true,"func":"flow_vec_clone","id":"vec-clone","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:42:20","type":"int"}

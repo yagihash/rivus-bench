@@ -1,2 +1,2 @@
-{"fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:67:5","source":"fixture.rs:62:18"}
-{"fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:57:5","source":"fixture.rs:53:18"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:67:5","source":"fixture.rs:62:18","type":"int"}
+{"fixture":"expressions-method-call-expr-methodcallexpression--auto-ref","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:57:5","source":"fixture.rs:53:18","type":"int"}

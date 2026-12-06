@@ -1,2 +1,2 @@
-{"fixture":"items-enumerations-enumeration--discriminant","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:55:5","source":"fixture.rs:48:18"}
-{"fixture":"items-enumerations-enumeration--discriminant","flow":true,"func":"flow_select","id":"select","implicit":true,"sink":"fixture.rs:42:5","source":"fixture.rs:34:18"}
+{"fixture":"items-enumerations-enumeration--discriminant","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:55:5","source":"fixture.rs:48:18","type":"int"}
+{"fixture":"items-enumerations-enumeration--discriminant","flow":true,"func":"flow_select","id":"select","implicit":true,"sink":"fixture.rs:42:5","source":"fixture.rs:34:18","type":"int"}

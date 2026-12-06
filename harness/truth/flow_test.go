@@ -14,14 +14,35 @@ func TestFlowLines(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"fixture":"f","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:14:3","source":"fixture.dart:13:13"}
-{"fixture":"f","flow":true,"func":"flow_if_cond","id":"if-cond","implicit":true,"sink":"fixture.dart:9:5","source":"fixture.dart:7:13"}
-{"fixture":"f","flow":true,"func":"flow_if_then","id":"if-then","implicit":false,"sink":"fixture.dart:4:3","source":"fixture.dart:3:11"}
+	want := `{"fixture":"f","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:14:3","source":"fixture.dart:13:13","type":"int"}
+{"fixture":"f","flow":true,"func":"flow_if_cond","id":"if-cond","implicit":true,"sink":"fixture.dart:9:5","source":"fixture.dart:7:13","type":"int"}
+{"fixture":"f","flow":true,"func":"flow_if_then","id":"if-then","implicit":false,"sink":"fixture.dart:4:3","source":"fixture.dart:3:11","type":"int"}
 `
 	if string(got) != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 	if _, err := FlowLines("f", "fixture.dart", strings.Replace(src, "sink(x)", "x", 1), m); err == nil {
 		t.Error("a variant without sink() must fail")
+	}
+}
+
+func TestCheckFlowRows(t *testing.T) {
+	ok := `{"fixture":"f","type":"int"}` + "\n" + `{"fixture":"f","type":"string"}` + "\n"
+	if err := CheckFlowRows("f.flow.jsonl", []byte(ok)); err != nil {
+		t.Errorf("valid rows: %v", err)
+	}
+	for name, bad := range map[string]string{
+		"missing": `{"fixture":"f"}` + "\n",
+		"unknown": `{"fixture":"f","type":"bool"}` + "\n",
+		"not str": `{"fixture":"f","type":1}` + "\n",
+	} {
+		if err := CheckFlowRows("f.flow.jsonl", []byte(bad)); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+	m := table.Meaning{Flows: []table.Flow{{ID: "a", Type: "string"}}}
+	src := "void flow_a() {\n  var x = source();\n  sink(x);\n}\nvoid ctrl_1() {\n  final u = source();\n  sink(0);\n}\n"
+	if got, err := FlowLines("f", "fixture.dart", src, m); err != nil || !strings.Contains(string(got), `"id":"a","implicit":false,"sink":"fixture.dart:3:3","source":"fixture.dart:2:11","type":"string"`) {
+		t.Errorf("a string flow's type is written: %s %v", got, err)
 	}
 }

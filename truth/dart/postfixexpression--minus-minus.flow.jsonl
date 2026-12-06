@@ -1,2 +1,2 @@
-{"fixture":"postfixexpression--minus-minus","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:33:3","source":"fixture.dart:30:13"}
-{"fixture":"postfixexpression--minus-minus","flow":true,"func":"flow_old_value","id":"old-value","implicit":false,"sink":"fixture.dart:25:3","source":"fixture.dart:23:11"}
+{"fixture":"postfixexpression--minus-minus","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:33:3","source":"fixture.dart:30:13","type":"int"}
+{"fixture":"postfixexpression--minus-minus","flow":true,"func":"flow_old_value","id":"old-value","implicit":false,"sink":"fixture.dart:25:3","source":"fixture.dart:23:11","type":"int"}

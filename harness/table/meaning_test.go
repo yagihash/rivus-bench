@@ -110,3 +110,26 @@ func TestViaListInDesign(t *testing.T) {
 		}
 	}
 }
+
+func TestFlowType(t *testing.T) {
+	load := func(typ string) error {
+		p := filepath.Join(t.TempDir(), "K.json")
+		body := `[{"row":"K#a","slots":["A","SINK","U"],"control":"U","body":["x"],"flows":[{"id":"f","from":"A","to":"SINK","via":"assign","implicit":false` + typ + `}]}]`
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := LoadMeaning(p)
+		return err
+	}
+	for _, typ := range []string{"", `,"type":"int"`} {
+		if err := load(typ); err != nil {
+			t.Errorf("%q: %v", typ, err)
+		}
+	}
+	if err := load(`,"type":"bool"`); err == nil {
+		t.Error("want an error for an unknown type")
+	}
+	if FlowType(Flow{}) != "int" || FlowType(Flow{Type: "string"}) != "string" {
+		t.Error("FlowType: default int")
+	}
+}

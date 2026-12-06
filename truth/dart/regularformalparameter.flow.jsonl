@@ -1,2 +1,2 @@
-{"fixture":"regularformalparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:57:13"}
-{"fixture":"regularformalparameter","flow":true,"func":"flow_regular_arg_param","id":"regular-arg-param","implicit":false,"sink":"fixture.dart:46:3","source":"fixture.dart:43:13"}
+{"fixture":"regularformalparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:57:13","type":"int"}
+{"fixture":"regularformalparameter","flow":true,"func":"flow_regular_arg_param","id":"regular-arg-param","implicit":false,"sink":"fixture.dart:46:3","source":"fixture.dart:43:13","type":"int"}

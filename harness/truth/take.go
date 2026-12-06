@@ -732,6 +732,9 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 		}
 		files[id+".cfg.jsonl"], files[id+".calls.jsonl"] = outs[i].cfg, outs[i].calls
 		if outs[i].flow != nil {
+			if err := CheckFlowRows(id+".flow.jsonl", outs[i].flow); err != nil {
+				return nil, err
+			}
 			files[id+".flow.jsonl"] = outs[i].flow
 		}
 	}

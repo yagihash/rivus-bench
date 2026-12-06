@@ -1,4 +1,4 @@
-{"fixture":"assertstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:63:13"}
-{"fixture":"assertstatement","flow":true,"func":"flow_assert_cond","id":"assert-cond","implicit":true,"sink":"fixture.dart:56:3","source":"fixture.dart:49:13"}
-{"fixture":"assertstatement","flow":true,"func":"flow_assert_message","id":"assert-message","implicit":false,"sink":"fixture.dart:30:3","source":"fixture.dart:26:27"}
-{"fixture":"assertstatement","flow":true,"func":"flow_assert_pass","id":"assert-pass","implicit":false,"sink":"fixture.dart:43:3","source":"fixture.dart:35:11"}
+{"fixture":"assertstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:63:13","type":"int"}
+{"fixture":"assertstatement","flow":true,"func":"flow_assert_cond","id":"assert-cond","implicit":true,"sink":"fixture.dart:56:3","source":"fixture.dart:49:13","type":"int"}
+{"fixture":"assertstatement","flow":true,"func":"flow_assert_message","id":"assert-message","implicit":false,"sink":"fixture.dart:30:3","source":"fixture.dart:26:27","type":"int"}
+{"fixture":"assertstatement","flow":true,"func":"flow_assert_pass","id":"assert-pass","implicit":false,"sink":"fixture.dart:43:3","source":"fixture.dart:35:11","type":"int"}

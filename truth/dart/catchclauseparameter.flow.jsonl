@@ -1,2 +1,2 @@
-{"fixture":"catchclauseparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:36:11"}
-{"fixture":"catchclauseparameter","flow":true,"func":"flow_catch_param_value","id":"catch-param-value","implicit":false,"sink":"fixture.dart:30:3","source":"fixture.dart:26:11"}
+{"fixture":"catchclauseparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:36:11","type":"int"}
+{"fixture":"catchclauseparameter","flow":true,"func":"flow_catch_param_value","id":"catch-param-value","implicit":false,"sink":"fixture.dart:30:3","source":"fixture.dart:26:11","type":"int"}

@@ -1,2 +1,2 @@
-{"fixture":"macros-by-example-macrorulesdefinition--macro-use","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:63:18"}
-{"fixture":"macros-by-example-macrorulesdefinition--macro-use","flow":true,"func":"flow_macro_use_arg","id":"macro-use-arg","implicit":false,"sink":"fixture.rs:51:5","source":"fixture.rs:47:18"}
+{"fixture":"macros-by-example-macrorulesdefinition--macro-use","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:63:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--macro-use","flow":true,"func":"flow_macro_use_arg","id":"macro-use-arg","implicit":false,"sink":"fixture.rs:51:5","source":"fixture.rs:47:18","type":"int"}

@@ -1,2 +1,2 @@
-{"fixture":"assignmentexpression--eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:37:3","source":"fixture.dart:32:13"}
-{"fixture":"assignmentexpression--eq","flow":true,"func":"flow_eq_right","id":"eq-right","implicit":false,"sink":"fixture.dart:27:3","source":"fixture.dart:24:13"}
+{"fixture":"assignmentexpression--eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:37:3","source":"fixture.dart:32:13","type":"int"}
+{"fixture":"assignmentexpression--eq","flow":true,"func":"flow_eq_right","id":"eq-right","implicit":false,"sink":"fixture.dart:27:3","source":"fixture.dart:24:13","type":"int"}

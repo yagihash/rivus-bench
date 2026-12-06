@@ -1,3 +1,3 @@
-{"fixture":"expressions-field-expr-fieldexpression--field","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:50:33"}
-{"fixture":"expressions-field-expr-fieldexpression--field","flow":true,"func":"flow_read","id":"read","implicit":false,"sink":"fixture.rs:38:5","source":"fixture.rs:36:26"}
-{"fixture":"expressions-field-expr-fieldexpression--field","flow":true,"func":"flow_write","id":"write","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:44:11"}
+{"fixture":"expressions-field-expr-fieldexpression--field","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:50:33","type":"int"}
+{"fixture":"expressions-field-expr-fieldexpression--field","flow":true,"func":"flow_read","id":"read","implicit":false,"sink":"fixture.rs:38:5","source":"fixture.rs:36:26","type":"int"}
+{"fixture":"expressions-field-expr-fieldexpression--field","flow":true,"func":"flow_write","id":"write","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:44:11","type":"int"}

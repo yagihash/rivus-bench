@@ -1,2 +1,2 @@
-{"fixture":"structtype--embedded-interface","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:75:2","source":"fixture.go:71:7"}
-{"fixture":"structtype--embedded-interface","flow":true,"func":"flow_embedded_receiver","id":"embedded-receiver","implicit":false,"sink":"fixture.go:66:2","source":"fixture.go:61:7"}
+{"fixture":"structtype--embedded-interface","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:75:2","source":"fixture.go:71:7","type":"int"}
+{"fixture":"structtype--embedded-interface","flow":true,"func":"flow_embedded_receiver","id":"embedded-receiver","implicit":false,"sink":"fixture.go:66:2","source":"fixture.go:61:7","type":"int"}

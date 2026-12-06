@@ -15,6 +15,21 @@ type Flow struct {
 	To       string `json:"to"`
 	Via      string `json:"via"`
 	Implicit bool   `json:"implicit"`
+	Type     string `json:"type,omitempty"` // "int" (the default) or "string" (docs/DESIGN.md §4.3); the truth row's `type`
+}
+
+// Value types of a flow (docs/DESIGN.md §3, §4.3): what the source produces and the sink records.
+const (
+	TypeInt    = "int"
+	TypeString = "string"
+)
+
+// FlowType is the value type of the flow: its Type, "int" when the entry has none.
+func FlowType(f Flow) string {
+	if f.Type == "" {
+		return TypeInt
+	}
+	return f.Type
 }
 
 // viaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
@@ -123,6 +138,9 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			}
 			if !KnownVia(f.Via) {
 				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to viaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
+			}
+			if f.Type != "" && f.Type != TypeInt {
+				return nil, fmt.Errorf("%s: %s: flow %q: type %q: only \"int\" is generated so far (string variants come in a later G10 task, docs/DESIGN.md §4.3)", path, m.Row, f.ID, f.Type)
 			}
 			funcs[fn] = true
 		}

@@ -1,3 +1,3 @@
-{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:70:5","source":"fixture.rs:66:14"}
-{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":true,"func":"flow_f","id":"f","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:49:18"}
-{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":true,"func":"flow_g","id":"g","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:59:18"}
+{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:70:5","source":"fixture.rs:66:14","type":"int"}
+{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":true,"func":"flow_f","id":"f","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:49:18","type":"int"}
+{"fixture":"expressions-struct-expr-structexpression--shorthand","flow":true,"func":"flow_g","id":"g","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:59:18","type":"int"}

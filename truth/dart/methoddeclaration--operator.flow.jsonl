@@ -1,3 +1,3 @@
-{"fixture":"methoddeclaration--operator","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:82:3","source":"fixture.dart:78:13"}
-{"fixture":"methoddeclaration--operator","flow":true,"func":"flow_operator_operand_arg","id":"operator-operand-arg","implicit":false,"sink":"fixture.dart:63:3","source":"fixture.dart:58:13"}
-{"fixture":"methoddeclaration--operator","flow":true,"func":"flow_operator_receiver_field","id":"operator-receiver-field","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:38:13"}
+{"fixture":"methoddeclaration--operator","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:82:3","source":"fixture.dart:78:13","type":"int"}
+{"fixture":"methoddeclaration--operator","flow":true,"func":"flow_operator_operand_arg","id":"operator-operand-arg","implicit":false,"sink":"fixture.dart:63:3","source":"fixture.dart:58:13","type":"int"}
+{"fixture":"methoddeclaration--operator","flow":true,"func":"flow_operator_receiver_field","id":"operator-receiver-field","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:38:13","type":"int"}

@@ -1,2 +1,2 @@
-{"fixture":"primaryconstructordeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:50:13"}
-{"fixture":"primaryconstructordeclaration","flow":true,"func":"flow_primary_arg_field","id":"primary-arg-field","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:41:13"}
+{"fixture":"primaryconstructordeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:50:13","type":"int"}
+{"fixture":"primaryconstructordeclaration","flow":true,"func":"flow_primary_arg_field","id":"primary-arg-field","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:41:13","type":"int"}

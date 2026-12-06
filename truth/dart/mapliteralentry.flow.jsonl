@@ -1,3 +1,3 @@
-{"fixture":"mapliteralentry","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:65:13"}
-{"fixture":"mapliteralentry","flow":true,"func":"flow_entry_lookup","id":"entry-lookup","implicit":true,"sink":"fixture.dart:60:3","source":"fixture.dart:58:13"}
-{"fixture":"mapliteralentry","flow":true,"func":"flow_entry_value","id":"entry-value","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:48:13"}
+{"fixture":"mapliteralentry","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:65:13","type":"int"}
+{"fixture":"mapliteralentry","flow":true,"func":"flow_entry_lookup","id":"entry-lookup","implicit":true,"sink":"fixture.dart:60:3","source":"fixture.dart:58:13","type":"int"}
+{"fixture":"mapliteralentry","flow":true,"func":"flow_entry_value","id":"entry-value","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:48:13","type":"int"}

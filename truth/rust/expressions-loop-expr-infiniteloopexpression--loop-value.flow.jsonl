@@ -1,4 +1,4 @@
-{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:108:5","source":"fixture.rs:97:19"}
-{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_exit","id":"value-exit","implicit":true,"sink":"fixture.rs:87:5","source":"fixture.rs:71:28"}
-{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_first","id":"value-first","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:39:19"}
-{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_second","id":"value-second","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:63:19"}
+{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:108:5","source":"fixture.rs:97:19","type":"int"}
+{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_exit","id":"value-exit","implicit":true,"sink":"fixture.rs:87:5","source":"fixture.rs:71:28","type":"int"}
+{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_first","id":"value-first","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:39:19","type":"int"}
+{"fixture":"expressions-loop-expr-infiniteloopexpression--loop-value","flow":true,"func":"flow_value_second","id":"value-second","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:63:19","type":"int"}

@@ -1,2 +1,2 @@
-{"fixture":"assignstmt--tuple-call","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:41:7"}
-{"fixture":"assignstmt--tuple-call","flow":true,"func":"flow_tuple_second","id":"tuple-second","implicit":false,"sink":"fixture.go:37:2","source":"fixture.go:32:7"}
+{"fixture":"assignstmt--tuple-call","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:41:7","type":"int"}
+{"fixture":"assignstmt--tuple-call","flow":true,"func":"flow_tuple_second","id":"tuple-second","implicit":false,"sink":"fixture.go:37:2","source":"fixture.go:32:7","type":"int"}

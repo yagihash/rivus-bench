@@ -1,2 +1,2 @@
-{"fixture":"methodinvocation--cascade","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:136:3","source":"fixture.dart:132:13"}
-{"fixture":"methodinvocation--cascade","flow":true,"func":"flow_cascade_arg","id":"cascade-arg","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:124:13"}
+{"fixture":"methodinvocation--cascade","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:136:3","source":"fixture.dart:132:13","type":"int"}
+{"fixture":"methodinvocation--cascade","flow":true,"func":"flow_cascade_arg","id":"cascade-arg","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:124:13","type":"int"}
