@@ -67,12 +67,12 @@ func TestWriteJSON(t *testing.T) {
 	o := flowTree(t, `{"id":"1","flow":true,"implicit":false}`+"\n"+`{"id":"2","flow":true,"implicit":false}`+"\n")
 	n := flowTree(t, `{"id":"1","flow":false,"implicit":false}`+"\n"+`{"id":"3","flow":true,"implicit":false}`+"\n")
 	run := func() string {
-		cs, err := Diff(o, n, nil)
+		cs, err := Diff(o, n, []string{"flow"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		var b bytes.Buffer
-		if err := WriteJSON(&b, Report{Old: "WORKTREE", New: "WORKTREE", Changes: cs}); err != nil {
+		if err := WriteJSON(&b, Report{Old: "WORKTREE", New: "WORKTREE", Kinds: []string{"flow"}, Changes: cs}); err != nil {
 			t.Fatal(err)
 		}
 		return b.String()

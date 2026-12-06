@@ -31,7 +31,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	checkKeys := fs.Bool("check-keys", false, "not implemented yet")
 	digest := fs.Bool("digest", false, "not implemented yet")
 	allow := fs.String("allow", "", "-check-keys: not implemented yet")
-	reasons := fs.String("reasons", "", "not implemented yet")
+	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -40,8 +40,8 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	switch {
-	case *checkKeys || *digest || *allow != "" || *reasons != "" || *format == "md":
-		fmt.Fprintln(stderr, "truth-diff: -format md, -check-keys, -allow, -digest and -reasons: not implemented yet")
+	case *checkKeys || *digest || *allow != "" || *format == "md":
+		fmt.Fprintln(stderr, "truth-diff: -format md, -check-keys, -allow and -digest: not implemented yet")
 		return 1
 	case *format != "json":
 		return usage("-format must be json")
@@ -74,8 +74,20 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 			return usage(fmt.Sprintf("unknown ref %q", ref))
 		}
 	}
-	changes, err := truthdiff.Diff(truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root), names)
+	oldTree, newTree := truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root)
+	changes, err := truthdiff.Diff(oldTree, newTree, names)
 	if err != nil {
+		fmt.Fprintln(stderr, "truth-diff:", err)
+		return 1
+	}
+	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: gitRef(*oldRef), NewRef: gitRef(*newRef), Git: truthdiff.ExecGitLog{Dir: *root}}
+	if *reasons != "" {
+		if rctx.Overrides, err = truthdiff.LoadReasons(*reasons); err != nil {
+			fmt.Fprintln(stderr, "truth-diff:", err)
+			return 1
+		}
+	}
+	if err := truthdiff.Classify(changes, rctx); err != nil {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
 	}
@@ -94,4 +106,12 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	}
 	stdout.Write(buf.Bytes())
 	return 0
+}
+
+// gitRef is the commit a ref stands for in git log; the work tree is HEAD.
+func gitRef(ref string) string {
+	if ref == "WORKTREE" {
+		return "HEAD"
+	}
+	return ref
 }
