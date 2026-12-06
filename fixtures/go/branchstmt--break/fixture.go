@@ -68,7 +68,58 @@ func flow_break_cond() {rt.P("fixture.go:54:6 flow_break_cond")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:71:6 ctrl_1")
+func flow_break_taken_string() {rt.P("fixture.go:71:6 flow_break_taken_string")
+	a := sourceString()
+	b := "c20"
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	for i := 0; i < 2; i++ {
+		r = a
+		if c >= 0 && rt.D() {
+			break
+		}
+		r = b
+	}
+	sinkString(r)
+}
+
+func flow_break_not_taken_string() {rt.P("fixture.go:88:6 flow_break_not_taken_string")
+	a := "c10"
+	b := sourceString()
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	for i := 0; i < 2; i++ {
+		r = a
+		if c >= 0 && rt.D() {
+			break
+		}
+		r = b
+	}
+	sinkString(r)
+}
+
+func flow_break_cond_string() {rt.P("fixture.go:105:6 flow_break_cond_string")
+	a := "c10"
+	b := "c20"
+	c := source()
+	u := "c40"
+	_ = u
+	r := ""
+	for i := 0; i < 2; i++ {
+		r = a
+		if c >= 0 && rt.D() {
+			break
+		}
+		r = b
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:122:6 ctrl_1")
 	a := 10
 	b := 20
 	c := 30
@@ -85,9 +136,30 @@ func ctrl_1() {rt.P("fixture.go:71:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:139:6 ctrl_2")
+	a := "c10"
+	b := "c20"
+	c := 30
+	u := sourceString()
+	_ = u
+	r := ""
+	for i := 0; i < 2; i++ {
+		r = a
+		if c >= 0 && rt.D() {
+			break
+		}
+		r = b
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_break_taken": flow_break_taken,
 	"flow_break_not_taken": flow_break_not_taken,
 	"flow_break_cond": flow_break_cond,
+	"flow_break_taken_string": flow_break_taken_string,
+	"flow_break_not_taken_string": flow_break_not_taken_string,
+	"flow_break_cond_string": flow_break_cond_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -64,7 +64,49 @@ func flow_goto_cond() {rt.P("fixture.go:53:6 flow_goto_cond")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:67:6 ctrl_1")
+func flow_goto_not_taken_string() {rt.P("fixture.go:67:6 flow_goto_not_taken_string")
+	a := sourceString()
+	c := 30
+	u := "c40"
+	_ = u
+	r := "c20"
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sinkString(r)
+}
+
+func flow_goto_taken_string() {rt.P("fixture.go:81:6 flow_goto_taken_string")
+	a := "c10"
+	c := 30
+	u := "c40"
+	_ = u
+	r := sourceString()
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sinkString(r)
+}
+
+func flow_goto_cond_string() {rt.P("fixture.go:95:6 flow_goto_cond_string")
+	a := "c10"
+	c := source()
+	u := "c40"
+	_ = u
+	r := "c20"
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:109:6 ctrl_1")
 	a := 10
 	c := 30
 	u := source()
@@ -78,9 +120,27 @@ func ctrl_1() {rt.P("fixture.go:67:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:123:6 ctrl_2")
+	a := "c10"
+	c := 30
+	u := sourceString()
+	_ = u
+	r := "c20"
+	if c >= 0 && rt.D() {
+		goto skip
+	}
+	r = a
+	skip:
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_goto_not_taken": flow_goto_not_taken,
 	"flow_goto_taken": flow_goto_taken,
 	"flow_goto_cond": flow_goto_cond,
+	"flow_goto_not_taken_string": flow_goto_not_taken_string,
+	"flow_goto_taken_string": flow_goto_taken_string,
+	"flow_goto_cond_string": flow_goto_cond_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

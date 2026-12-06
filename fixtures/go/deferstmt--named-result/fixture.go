@@ -26,7 +26,7 @@ func result() (n int) {rt.P("fixture.go:12:6 result")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowNamed(a int) (r int) {rt.P("fixture.go:29:6 flowNamed")
+func flow_defer_result_named(a int) (r int) {rt.P("fixture.go:29:6 flow_defer_result_named")
 	defer func() {rt.P("fixture.go:30:8 func-lit")
 		r += a
 	}()
@@ -37,19 +37,58 @@ func flow_defer_result() {rt.P("fixture.go:36:6 flow_defer_result")
 	a := source()
 	u := 20
 	_ = u
-	r := flowNamed(a)
+	r := flow_defer_result_named(a)
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
+func flow_defer_result_string_named(a string) (r string) {rt.P("fixture.go:44:6 flow_defer_result_string_named")
+	defer func() {rt.P("fixture.go:45:8 func-lit")
+		r += a
+	}()
+	return ""
+}
+
+func flow_defer_result_string() {rt.P("fixture.go:51:6 flow_defer_result_string")
+	a := sourceString()
+	u := "c20"
+	_ = u
+	r := flow_defer_result_string_named(a)
+	sinkString(r)
+}
+
+func ctrl_1_named(a int) (r int) {rt.P("fixture.go:59:6 ctrl_1_named")
+	defer func() {rt.P("fixture.go:60:8 func-lit")
+		r += a
+	}()
+	return 0
+}
+
+func ctrl_1() {rt.P("fixture.go:66:6 ctrl_1")
 	a := 10
 	u := source()
 	_ = u
-	r := flowNamed(a)
+	r := ctrl_1_named(a)
 	sink(r)
+}
+
+func ctrl_2_named(a string) (r string) {rt.P("fixture.go:74:6 ctrl_2_named")
+	defer func() {rt.P("fixture.go:75:8 func-lit")
+		r += a
+	}()
+	return ""
+}
+
+func ctrl_2() {rt.P("fixture.go:81:6 ctrl_2")
+	a := "c10"
+	u := sourceString()
+	_ = u
+	r := ctrl_2_named(a)
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_defer_result": flow_defer_result,
+	"flow_defer_result_string": flow_defer_result_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
