@@ -1,18 +1,22 @@
 [
   {
-    "row": "SetOrMapLiteral#map", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final m = {k & 1: a, 2: 5};", "{SINK}(m[0] ?? -5);"],
+    "row": "SetOrMapLiteral#map", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final m = {k & 1: a, 2: {ZERO}};", "{SINK}(m[0] ?? {MARK});"],
     "flows": [
       {"id": "map-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "map-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+      {"id": "map-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true},
+      {"id": "map-value-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "map-key-string", "from": "B", "to": "SINK", "via": "index-select", "implicit": true, "sink_type": "string"}
     ]
   },
   {
     "row": "SetOrMapLiteral#set", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final s = <int>{a, b};", "{SINK}(s.first * 2 + s.last);"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final s = <{TYPE}>{a, b};", "{SINK}(s.first * 2 + s.last);"],
     "flows": [
       {"id": "set-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "set-last", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "set-last", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "set-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "set-last-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

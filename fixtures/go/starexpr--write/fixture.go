@@ -55,7 +55,29 @@ func flow_write_store() {rt.P("fixture.go:47:6 flow_write_store")
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:58:6 ctrl_1")
+func flow_write_keep_string() {rt.P("fixture.go:58:6 flow_write_keep_string")
+	x := sourceString()
+	u := "c30"
+	_ = u
+	p := &x
+	if rt.D() {
+		*p = "c20"
+	}
+	sinkString(x)
+}
+
+func flow_write_store_string() {rt.P("fixture.go:69:6 flow_write_store_string")
+	x := "c10"
+	u := "c30"
+	_ = u
+	p := &x
+	if rt.D() {
+		*p = sourceString()
+	}
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:80:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
@@ -66,8 +88,22 @@ func ctrl_1() {rt.P("fixture.go:58:6 ctrl_1")
 	sink(x)
 }
 
+func ctrl_2() {rt.P("fixture.go:91:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	p := &x
+	if rt.D() {
+		*p = "c20"
+	}
+	sinkString(x)
+}
+
 var flowVariants = map[string]func(){
 	"flow_write_keep": flow_write_keep,
 	"flow_write_store": flow_write_store,
+	"flow_write_keep_string": flow_write_keep_string,
+	"flow_write_store_string": flow_write_store_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

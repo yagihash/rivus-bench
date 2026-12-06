@@ -3,7 +3,8 @@
     "row": "Ident#shadow", "slots": ["A", "B", "SINK"], "control": "B",
     "body": ["x := {A}", "if rt.D() {", "\tx := {B}", "\t_ = x", "}", "sink(x)"],
     "flows": [
-      {"id": "outer", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "outer", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "outer-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

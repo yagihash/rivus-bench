@@ -83,16 +83,16 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-class Gx {
+class Gxflow_null_aware_field {
   final int _v;
-  Gx(this._v);
+  Gxflow_null_aware_field(this._v);
   int get v {
-    p('fixture.dart:89:11 Gx.v');
+    p('fixture.dart:89:11 Gxflow_null_aware_field.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:93:11 Gx.w');
-    return _v + 1;
+    p('fixture.dart:93:11 Gxflow_null_aware_field.w');
+    return _v + _v;
   }
 }
 
@@ -101,32 +101,130 @@ void flow_null_aware_field() {
   final c = 20;
   final u = 30;
   final a = source();
-  final base = Gx(a);
-  final Gx? o = c >= 0 && d() ? base : null;
+  final base = Gxflow_null_aware_field(a);
+  final Gxflow_null_aware_field? o = c >= 0 && d() ? base : null;
   final r = o?.v;
   sink(r ?? 0);
+}
+
+class Gxflow_null_aware_cond {
+  final int _v;
+  Gxflow_null_aware_cond(this._v);
+  int get v {
+    p('fixture.dart:113:11 Gxflow_null_aware_cond.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:117:11 Gxflow_null_aware_cond.w');
+    return _v + _v;
+  }
 }
 
 void flow_null_aware_cond() {
-  p('fixture.dart:110:6 flow_null_aware_cond');
+  p('fixture.dart:123:6 flow_null_aware_cond');
   final c = source();
   final u = 30;
   final a = 10;
-  final base = Gx(a);
-  final Gx? o = c >= 0 && d() ? base : null;
+  final base = Gxflow_null_aware_cond(a);
+  final Gxflow_null_aware_cond? o = c >= 0 && d() ? base : null;
   final r = o?.v;
   sink(r ?? 0);
+}
+
+class Gxflow_null_aware_field_string {
+  final String _v;
+  Gxflow_null_aware_field_string(this._v);
+  String get v {
+    p('fixture.dart:137:14 Gxflow_null_aware_field_string.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:141:14 Gxflow_null_aware_field_string.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field_string() {
+  p('fixture.dart:147:6 flow_null_aware_field_string');
+  final c = 20;
+  final u = "c30";
+  final a = sourceString();
+  final base = Gxflow_null_aware_field_string(a);
+  final Gxflow_null_aware_field_string? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxflow_null_aware_cond_string {
+  final String _v;
+  Gxflow_null_aware_cond_string(this._v);
+  String get v {
+    p('fixture.dart:161:14 Gxflow_null_aware_cond_string.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:165:14 Gxflow_null_aware_cond_string.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_cond_string() {
+  p('fixture.dart:171:6 flow_null_aware_cond_string');
+  final c = source();
+  final u = "c30";
+  final a = "c10";
+  final base = Gxflow_null_aware_cond_string(a);
+  final Gxflow_null_aware_cond_string? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxctrl_1 {
+  final int _v;
+  Gxctrl_1(this._v);
+  int get v {
+    p('fixture.dart:185:11 Gxctrl_1.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:189:11 Gxctrl_1.w');
+    return _v + _v;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:121:6 ctrl_1');
+  p('fixture.dart:195:6 ctrl_1');
   final c = 20;
   final u = source();
   final a = 10;
-  final base = Gx(a);
-  final Gx? o = c >= 0 && d() ? base : null;
+  final base = Gxctrl_1(a);
+  final Gxctrl_1? o = c >= 0 && d() ? base : null;
   final r = o?.v;
   sink(r ?? 0);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field': flow_null_aware_field, 'flow_null_aware_cond': flow_null_aware_cond, 'ctrl_1': ctrl_1};
+class Gxctrl_2 {
+  final String _v;
+  Gxctrl_2(this._v);
+  String get v {
+    p('fixture.dart:209:14 Gxctrl_2.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:213:14 Gxctrl_2.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:219:6 ctrl_2');
+  final c = 20;
+  final u = sourceString();
+  final a = "c10";
+  final base = Gxctrl_2(a);
+  final Gxctrl_2? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field': flow_null_aware_field, 'flow_null_aware_cond': flow_null_aware_cond, 'flow_null_aware_field_string': flow_null_aware_field_string, 'flow_null_aware_cond_string': flow_null_aware_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,2 +1,4 @@
-{"fixture":"funcdecl--value-receiver","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:59:2","source":"fixture.go:53:7","type":"int"}
-{"fixture":"funcdecl--value-receiver","flow":true,"func":"flow_receiver_copy","id":"receiver-copy","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:41:18","type":"int"}
+{"fixture":"funcdecl--value-receiver","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:92:2","source":"fixture.go:86:7","type":"int"}
+{"fixture":"funcdecl--value-receiver","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:114:2","source":"fixture.go:108:7","type":"string"}
+{"fixture":"funcdecl--value-receiver","flow":true,"func":"flow_receiver_copy","id":"receiver-copy","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:41:37","type":"int"}
+{"fixture":"funcdecl--value-receiver","flow":true,"func":"flow_receiver_copy_string","id":"receiver-copy-string","implicit":false,"sink":"fixture.go:70:2","source":"fixture.go:63:44","type":"string"}

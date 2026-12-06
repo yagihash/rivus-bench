@@ -83,17 +83,36 @@ void flow_this_field_chain() {
   sink(r);
 }
 
+class Cellflow_this_field_chain_string {
+  String v = "";
+  Cellflow_this_field_chain_string put(String x) {
+    p('fixture.dart:88:36 Cellflow_this_field_chain_string.put');
+    this.v = x;
+    return this;
+  }
+}
+
+void flow_this_field_chain_string() {
+  p('fixture.dart:95:6 flow_this_field_chain_string');
+  final a = sourceString();
+  final u = "c20";
+  final c = Cellflow_this_field_chain_string();
+  final d1 = c.put(a);
+  final r = d1.v;
+  sinkString(r);
+}
+
 class Cellctrl_1 {
   int v = 0;
   Cellctrl_1 put(int x) {
-    p('fixture.dart:88:14 Cellctrl_1.put');
+    p('fixture.dart:107:14 Cellctrl_1.put');
     this.v = x;
     return this;
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:95:6 ctrl_1');
+  p('fixture.dart:114:6 ctrl_1');
   final a = 10;
   final u = source();
   final c = Cellctrl_1();
@@ -102,4 +121,23 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_this_field_chain': flow_this_field_chain, 'ctrl_1': ctrl_1};
+class Cellctrl_2 {
+  String v = "";
+  Cellctrl_2 put(String x) {
+    p('fixture.dart:126:14 Cellctrl_2.put');
+    this.v = x;
+    return this;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:133:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final c = Cellctrl_2();
+  final d1 = c.put(a);
+  final r = d1.v;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_this_field_chain': flow_this_field_chain, 'flow_this_field_chain_string': flow_this_field_chain_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

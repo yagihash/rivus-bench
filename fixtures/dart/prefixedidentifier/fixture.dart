@@ -86,24 +86,24 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-class Fx {
+class Fxflow_prefixed_field {
   int f = 0;
   int _v = 0;
   static int _s = 0;
   int get v {
-    p('fixture.dart:93:11 Fx.v');
+    p('fixture.dart:93:11 Fxflow_prefixed_field.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:97:7 Fx.v');
+    p('fixture.dart:97:7 Fxflow_prefixed_field.v');
     _v = x;
   }
   static int get s {
-    p('fixture.dart:101:18 Fx.s');
+    p('fixture.dart:101:18 Fxflow_prefixed_field.s');
     return _s;
   }
   static set s(int x) {
-    p('fixture.dart:105:14 Fx.s');
+    p('fixture.dart:105:14 Fxflow_prefixed_field.s');
     _s = x;
   }
 }
@@ -114,62 +114,280 @@ void flow_prefixed_field() {
   final a = source();
   final b = 20;
   final c = 30;
-  final o = Fx();
+  final o = Fxflow_prefixed_field();
   o.f = a;
   o.v = b;
-  Fx.s = c;
+  Fxflow_prefixed_field.s = c;
   final x = o.f;
   final y = o.v;
-  final z = Fx.s;
+  final z = Fxflow_prefixed_field.s;
   sink(x + y + z);
 }
 
+class Fxflow_prefixed_getter {
+  int f = 0;
+  int _v = 0;
+  static int _s = 0;
+  int get v {
+    p('fixture.dart:131:11 Fxflow_prefixed_getter.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:135:7 Fxflow_prefixed_getter.v');
+    _v = x;
+  }
+  static int get s {
+    p('fixture.dart:139:18 Fxflow_prefixed_getter.s');
+    return _s;
+  }
+  static set s(int x) {
+    p('fixture.dart:143:14 Fxflow_prefixed_getter.s');
+    _s = x;
+  }
+}
+
 void flow_prefixed_getter() {
-  p('fixture.dart:127:6 flow_prefixed_getter');
+  p('fixture.dart:149:6 flow_prefixed_getter');
   final u = 40;
   final a = 10;
   final b = source();
   final c = 30;
-  final o = Fx();
+  final o = Fxflow_prefixed_getter();
   o.f = a;
   o.v = b;
-  Fx.s = c;
+  Fxflow_prefixed_getter.s = c;
   final x = o.f;
   final y = o.v;
-  final z = Fx.s;
+  final z = Fxflow_prefixed_getter.s;
   sink(x + y + z);
 }
 
+class Fxflow_prefixed_static {
+  int f = 0;
+  int _v = 0;
+  static int _s = 0;
+  int get v {
+    p('fixture.dart:169:11 Fxflow_prefixed_static.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:173:7 Fxflow_prefixed_static.v');
+    _v = x;
+  }
+  static int get s {
+    p('fixture.dart:177:18 Fxflow_prefixed_static.s');
+    return _s;
+  }
+  static set s(int x) {
+    p('fixture.dart:181:14 Fxflow_prefixed_static.s');
+    _s = x;
+  }
+}
+
 void flow_prefixed_static() {
-  p('fixture.dart:143:6 flow_prefixed_static');
+  p('fixture.dart:187:6 flow_prefixed_static');
   final u = 40;
   final a = 10;
   final b = 20;
   final c = source();
-  final o = Fx();
+  final o = Fxflow_prefixed_static();
   o.f = a;
   o.v = b;
-  Fx.s = c;
+  Fxflow_prefixed_static.s = c;
   final x = o.f;
   final y = o.v;
-  final z = Fx.s;
+  final z = Fxflow_prefixed_static.s;
   sink(x + y + z);
 }
 
+class Fxflow_prefixed_field_string {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:207:14 Fxflow_prefixed_field_string.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:211:7 Fxflow_prefixed_field_string.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:215:21 Fxflow_prefixed_field_string.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:219:14 Fxflow_prefixed_field_string.s');
+    _s = x;
+  }
+}
+
+void flow_prefixed_field_string() {
+  p('fixture.dart:225:6 flow_prefixed_field_string');
+  final u = "c40";
+  final a = sourceString();
+  final b = "c20";
+  final c = "c30";
+  final o = Fxflow_prefixed_field_string();
+  o.f = a;
+  o.v = b;
+  Fxflow_prefixed_field_string.s = c;
+  final x = o.f;
+  final y = o.v;
+  final z = Fxflow_prefixed_field_string.s;
+  sinkString(x + y + z);
+}
+
+class Fxflow_prefixed_getter_string {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:245:14 Fxflow_prefixed_getter_string.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:249:7 Fxflow_prefixed_getter_string.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:253:21 Fxflow_prefixed_getter_string.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:257:14 Fxflow_prefixed_getter_string.s');
+    _s = x;
+  }
+}
+
+void flow_prefixed_getter_string() {
+  p('fixture.dart:263:6 flow_prefixed_getter_string');
+  final u = "c40";
+  final a = "c10";
+  final b = sourceString();
+  final c = "c30";
+  final o = Fxflow_prefixed_getter_string();
+  o.f = a;
+  o.v = b;
+  Fxflow_prefixed_getter_string.s = c;
+  final x = o.f;
+  final y = o.v;
+  final z = Fxflow_prefixed_getter_string.s;
+  sinkString(x + y + z);
+}
+
+class Fxflow_prefixed_static_string {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:283:14 Fxflow_prefixed_static_string.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:287:7 Fxflow_prefixed_static_string.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:291:21 Fxflow_prefixed_static_string.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:295:14 Fxflow_prefixed_static_string.s');
+    _s = x;
+  }
+}
+
+void flow_prefixed_static_string() {
+  p('fixture.dart:301:6 flow_prefixed_static_string');
+  final u = "c40";
+  final a = "c10";
+  final b = "c20";
+  final c = sourceString();
+  final o = Fxflow_prefixed_static_string();
+  o.f = a;
+  o.v = b;
+  Fxflow_prefixed_static_string.s = c;
+  final x = o.f;
+  final y = o.v;
+  final z = Fxflow_prefixed_static_string.s;
+  sinkString(x + y + z);
+}
+
+class Fxctrl_1 {
+  int f = 0;
+  int _v = 0;
+  static int _s = 0;
+  int get v {
+    p('fixture.dart:321:11 Fxctrl_1.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:325:7 Fxctrl_1.v');
+    _v = x;
+  }
+  static int get s {
+    p('fixture.dart:329:18 Fxctrl_1.s');
+    return _s;
+  }
+  static set s(int x) {
+    p('fixture.dart:333:14 Fxctrl_1.s');
+    _s = x;
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:159:6 ctrl_1');
+  p('fixture.dart:339:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
   final c = 30;
-  final o = Fx();
+  final o = Fxctrl_1();
   o.f = a;
   o.v = b;
-  Fx.s = c;
+  Fxctrl_1.s = c;
   final x = o.f;
   final y = o.v;
-  final z = Fx.s;
+  final z = Fxctrl_1.s;
   sink(x + y + z);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field': flow_prefixed_field, 'flow_prefixed_getter': flow_prefixed_getter, 'flow_prefixed_static': flow_prefixed_static, 'ctrl_1': ctrl_1};
+class Fxctrl_2 {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:359:14 Fxctrl_2.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:363:7 Fxctrl_2.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:367:21 Fxctrl_2.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:371:14 Fxctrl_2.s');
+    _s = x;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:377:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final c = "c30";
+  final o = Fxctrl_2();
+  o.f = a;
+  o.v = b;
+  Fxctrl_2.s = c;
+  final x = o.f;
+  final y = o.v;
+  final z = Fxctrl_2.s;
+  sinkString(x + y + z);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field': flow_prefixed_field, 'flow_prefixed_getter': flow_prefixed_getter, 'flow_prefixed_static': flow_prefixed_static, 'flow_prefixed_field_string': flow_prefixed_field_string, 'flow_prefixed_getter_string': flow_prefixed_getter_string, 'flow_prefixed_static_string': flow_prefixed_static_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

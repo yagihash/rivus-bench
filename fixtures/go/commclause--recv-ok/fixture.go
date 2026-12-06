@@ -68,7 +68,51 @@ func flow_recv_ok_closed() {rt.P("fixture.go:49:6 flow_recv_ok_closed")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:71:6 ctrl_1")
+func flow_recv_ok_value_string() {rt.P("fixture.go:71:6 flow_recv_ok_value_string")
+	ch := make(chan string, 1)
+	a := sourceString()
+	b := "c20"
+	u := "c30"
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	close(ch)
+	r := ""
+	select {
+	case v, ok := <-ch:
+		if ok {
+			r = v
+		} else {
+			r = b
+		}
+	}
+	sinkString(r)
+}
+
+func flow_recv_ok_closed_string() {rt.P("fixture.go:93:6 flow_recv_ok_closed_string")
+	ch := make(chan string, 1)
+	a := "c10"
+	b := sourceString()
+	u := "c30"
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	close(ch)
+	r := ""
+	select {
+	case v, ok := <-ch:
+		if ok {
+			r = v
+		} else {
+			r = b
+		}
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:115:6 ctrl_1")
 	ch := make(chan int, 1)
 	a := 10
 	b := 20
@@ -90,8 +134,33 @@ func ctrl_1() {rt.P("fixture.go:71:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:137:6 ctrl_2")
+	ch := make(chan string, 1)
+	a := "c10"
+	b := "c20"
+	u := sourceString()
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	close(ch)
+	r := ""
+	select {
+	case v, ok := <-ch:
+		if ok {
+			r = v
+		} else {
+			r = b
+		}
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_recv_ok_value": flow_recv_ok_value,
 	"flow_recv_ok_closed": flow_recv_ok_closed,
+	"flow_recv_ok_value_string": flow_recv_ok_value_string,
+	"flow_recv_ok_closed_string": flow_recv_ok_closed_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

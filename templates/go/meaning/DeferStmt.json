@@ -1,50 +1,56 @@
 [
   {
     "row": "DeferStmt#basic", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowRun(p *int, v int) {", "    \tdefer flowStore(p, v)", "    }"],
-    "body": ["x := 0", "a := {A}", "u := {U}", "_ = u", "flowRun(&x, a)", "sink(x)"],
+    "decls": ["func {V}_store(p *{TYPE}, v {TYPE}) {", "\t*p = v", "}", "", "func {V}_run(p *{TYPE}, v {TYPE}) {", "\tdefer {V}_store(p, v)", "}"],
+    "body": ["x := {ZERO}", "a := {A}", "u := {U}", "_ = u", "{V}_run(&x, a)", "sink(x)"],
     "flows": [
-      {"id": "defer-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "defer-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "defer-call-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "DeferStmt#args", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowArgs(p *int, x, y int) {", "    \tdefer flowStore(p, x)", "    \tx = y", "    }"],
-    "body": ["x := 0", "a := {A}", "b := {B}", "flowArgs(&x, a, b)", "sink(x)"],
+    "decls": ["func {V}_store(p *{TYPE}, v {TYPE}) {", "\t*p = v", "}", "", "func {V}_args(p *{TYPE}, x, y {TYPE}) {", "\tdefer {V}_store(p, x)", "\tx = y", "}"],
+    "body": ["x := {ZERO}", "a := {A}", "b := {B}", "{V}_args(&x, a, b)", "sink(x)"],
     "flows": [
-      {"id": "defer-args-at-statement", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "defer-args-at-statement", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "defer-args-at-statement-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "DeferStmt#named-result", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowNamed(a int) (r int) {", "\tdefer func() {", "\t\tr += a", "\t}()", "\treturn 0", "}"],
-    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowNamed(a)", "sink(r)"],
+    "decls": ["func {V}_named(a {TYPE}) (r {TYPE}) {", "\tdefer func() {", "\t\tr += a", "\t}()", "\treturn {ZERO}", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := {V}_named(a)", "sink(r)"],
     "flows": [
-      {"id": "defer-result", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "defer-result", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "defer-result-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "DeferStmt#panic", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowRecover(a int) (r int) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.(int)", "\t}()", "\tpanic(a)", "}"],
-    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowRecover(a)", "sink(r)"],
+    "decls": ["func {V}_recover(a {TYPE}) (r {TYPE}) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.({TYPE})", "\t}()", "\tpanic(a)", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := {V}_recover(a)", "sink(r)"],
     "flows": [
-      {"id": "panic-value", "from": "A", "to": "SINK", "via": "recover", "implicit": false}
+      {"id": "panic-value", "from": "A", "to": "SINK", "via": "recover", "implicit": false},
+      {"id": "panic-value-string", "from": "A", "to": "SINK", "via": "recover", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "DeferStmt#loop", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["func flowStore(p *int, v int) {", "\t*p = v", "}", "", "    func flowLoop(p *int, xs [2]int) {", "    \tfor i := 0; i < 2; i++ {", "    \t\tdefer flowStore(p, xs[i])", "    \t}", "    }"],
-    "body": ["x := 0", "a := {A}", "b := {B}", "flowLoop(&x, [2]int{a, b})", "sink(x)"],
+    "decls": ["func {V}_store(p *{TYPE}, v {TYPE}) {", "\t*p = v", "}", "", "func {V}_loop(p *{TYPE}, xs [2]{TYPE}) {", "\tfor i := 0; i < 2; i++ {", "\t\tdefer {V}_store(p, xs[i])", "\t}", "}"],
+    "body": ["x := {ZERO}", "a := {A}", "b := {B}", "{V}_loop(&x, [2]{TYPE}{a, b})", "sink(x)"],
     "flows": [
-      {"id": "defer-lifo", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "defer-lifo", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "defer-lifo-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "DeferStmt#recover-indirect", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowTry() any {", "\treturn recover()", "}", "", "func flowIndirect(a int) (r int) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.(int)", "\t}()", "\tdefer func() {", "\t\tx := flowTry()", "\t\t_ = x", "\t}()", "\tpanic(a)", "}"],
-    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowIndirect(a)", "sink(r)"],
+    "decls": ["func {V}_try() any {", "\treturn recover()", "}", "", "func {V}_indirect(a {TYPE}) (r {TYPE}) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.({TYPE})", "\t}()", "\tdefer func() {", "\t\tx := {V}_try()", "\t\t_ = x", "\t}()", "\tpanic(a)", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := {V}_indirect(a)", "sink(r)"],
     "flows": [
-      {"id": "indirect-recover", "from": "A", "to": "SINK", "via": "recover", "implicit": false}
+      {"id": "indirect-recover", "from": "A", "to": "SINK", "via": "recover", "implicit": false},
+      {"id": "indirect-recover-string", "from": "A", "to": "SINK", "via": "recover", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -53,8 +53,26 @@ void flow_named_y() {
   sink(r.x * 2 + r.y);
 }
 
+void flow_named_x_string() {
+  p('fixture.dart:56:6 flow_named_x_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final r = (x: a, y: b);
+  sinkString(r.x * 2 + r.y);
+}
+
+void flow_named_y_string() {
+  p('fixture.dart:65:6 flow_named_y_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final r = (x: a, y: b);
+  sinkString(r.x * 2 + r.y);
+}
+
 void ctrl_1() {
-  p('fixture.dart:56:6 ctrl_1');
+  p('fixture.dart:74:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
@@ -62,4 +80,13 @@ void ctrl_1() {
   sink(r.x * 2 + r.y);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_named_x': flow_named_x, 'flow_named_y': flow_named_y, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:83:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final r = (x: a, y: b);
+  sinkString(r.x * 2 + r.y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_named_x': flow_named_x, 'flow_named_y': flow_named_y, 'flow_named_x_string': flow_named_x_string, 'flow_named_y_string': flow_named_y_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

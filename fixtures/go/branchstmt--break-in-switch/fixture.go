@@ -89,7 +89,73 @@ func flow_switch_break_cond() {rt.P("fixture.go:70:6 flow_switch_break_cond")
 	sink(out)
 }
 
-func ctrl_1() {rt.P("fixture.go:92:6 ctrl_1")
+func flow_switch_break_taken_string() {rt.P("fixture.go:92:6 flow_switch_break_taken_string")
+	a := sourceString()
+	b := "c20"
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	out := ""
+	for i := 0; i < 2; i++ {
+		switch {
+		case c >= 0:
+			r = a
+			if rt.D() {
+				break
+			}
+			r = b
+		}
+		out = r
+	}
+	sinkString(out)
+}
+
+func flow_switch_break_not_taken_string() {rt.P("fixture.go:114:6 flow_switch_break_not_taken_string")
+	a := "c10"
+	b := sourceString()
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	out := ""
+	for i := 0; i < 2; i++ {
+		switch {
+		case c >= 0:
+			r = a
+			if rt.D() {
+				break
+			}
+			r = b
+		}
+		out = r
+	}
+	sinkString(out)
+}
+
+func flow_switch_break_cond_string() {rt.P("fixture.go:136:6 flow_switch_break_cond_string")
+	a := "c10"
+	b := "c20"
+	c := source()
+	u := "c40"
+	_ = u
+	r := ""
+	out := ""
+	for i := 0; i < 2; i++ {
+		switch {
+		case c >= 0:
+			r = a
+			if rt.D() {
+				break
+			}
+			r = b
+		}
+		out = r
+	}
+	sinkString(out)
+}
+
+func ctrl_1() {rt.P("fixture.go:158:6 ctrl_1")
 	a := 10
 	b := 20
 	c := 30
@@ -111,9 +177,35 @@ func ctrl_1() {rt.P("fixture.go:92:6 ctrl_1")
 	sink(out)
 }
 
+func ctrl_2() {rt.P("fixture.go:180:6 ctrl_2")
+	a := "c10"
+	b := "c20"
+	c := 30
+	u := sourceString()
+	_ = u
+	r := ""
+	out := ""
+	for i := 0; i < 2; i++ {
+		switch {
+		case c >= 0:
+			r = a
+			if rt.D() {
+				break
+			}
+			r = b
+		}
+		out = r
+	}
+	sinkString(out)
+}
+
 var flowVariants = map[string]func(){
 	"flow_switch_break_taken": flow_switch_break_taken,
 	"flow_switch_break_not_taken": flow_switch_break_not_taken,
 	"flow_switch_break_cond": flow_switch_break_cond,
+	"flow_switch_break_taken_string": flow_switch_break_taken_string,
+	"flow_switch_break_not_taken_string": flow_switch_break_not_taken_string,
+	"flow_switch_break_cond_string": flow_switch_break_cond_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
