@@ -1,0 +1,2 @@
+{"fixture":"methodinvocation--call-object","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:134:3","source":"fixture.dart:130:13"}
+{"fixture":"methodinvocation--call-object","flow":true,"func":"flow_call_arg_result","id":"call-arg-result","implicit":false,"sink":"fixture.dart:125:3","source":"fixture.dart:122:13"}
