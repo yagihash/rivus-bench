@@ -1,0 +1,28 @@
+[
+  {
+    "row": "FuncDecl#plain", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["func flowPick(a, b int, rest ...int) (r int) {", "\t_ = b", "\tr = a", "\tif len(rest) > 0 {", "\t\tr = rest[0]", "\t}", "\treturn", "}"],
+    "body": ["x := {A}", "y := {B}", "z := {C}", "r := flowPick(x, y)", "if rt.D() {", "\tr = flowPick(x, y, z)", "}", "sink(r)"],
+    "flows": [
+      {"id": "param-result", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "variadic-arg", "from": "C", "to": "SINK", "via": "call-arg", "implicit": false}
+    ]
+  },
+  {
+    "row": "FuncDecl#value-receiver", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["type flowVal struct{ n int }", "", "func (c flowVal) get() int {", "\treturn c.n", "}", "", "func (c flowVal) bump(d int) int {", "\tc.n += d", "\treturn c.n", "}"],
+    "body": ["c := flowVal{n: {A}}", "d := {B}", "r := c.get()", "if rt.D() {", "\t_ = c.bump(d)", "\tr = c.n", "}", "sink(r)"],
+    "flows": [
+      {"id": "receiver-copy", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "FuncDecl#pointer-receiver", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowPtr struct{ n int }", "", "func (c *flowPtr) set(v int) {", "\tc.n = v", "}"],
+    "body": ["c := flowPtr{n: {A}}", "v := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tc.set(v)", "}", "r := c.n", "sink(r)"],
+    "flows": [
+      {"id": "receiver-keep", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "receiver-shared", "from": "B", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]

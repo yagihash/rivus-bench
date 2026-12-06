@@ -1,0 +1,2 @@
+{"fixture":"funcdecl--value-receiver","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:59:2","source":"fixture.go:53:7"}
+{"fixture":"funcdecl--value-receiver","flow":true,"func":"flow_receiver_copy","id":"receiver-copy","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:41:18"}

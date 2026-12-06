@@ -26,3 +26,53 @@ func fixture() {rt.P("fixture.go:17:6 fixture")
 	p.bump()
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowPtr struct{ n int }
+
+func (c *flowPtr) set(v int) {rt.P("fixture.go:34:19 flowPtr.set")
+	c.n = v
+}
+
+func flow_receiver_keep() {rt.P("fixture.go:38:6 flow_receiver_keep")
+	c := flowPtr{n: source()}
+	v := 20
+	u := 30
+	_ = u
+	if rt.D() {
+		c.set(v)
+	}
+	r := c.n
+	sink(r)
+}
+
+func flow_receiver_shared() {rt.P("fixture.go:50:6 flow_receiver_shared")
+	c := flowPtr{n: 10}
+	v := source()
+	u := 30
+	_ = u
+	if rt.D() {
+		c.set(v)
+	}
+	r := c.n
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:62:6 ctrl_1")
+	c := flowPtr{n: 10}
+	v := 20
+	u := source()
+	_ = u
+	if rt.D() {
+		c.set(v)
+	}
+	r := c.n
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_receiver_keep": flow_receiver_keep,
+	"flow_receiver_shared": flow_receiver_shared,
+	"ctrl_1": ctrl_1,
+}

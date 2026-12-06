@@ -1,0 +1,10 @@
+[
+  {
+    "row": "GenDecl#var-group", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["var (", "\ta = {A}", "\tb = {B}", ")", "u := {U}", "_ = u", "r := a", "if rt.D() {", "\tr = b", "}", "sink(r)"],
+    "flows": [
+      {"id": "group-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "group-second", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]
