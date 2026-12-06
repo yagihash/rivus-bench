@@ -1,19 +1,46 @@
 [
   {
     "row": "expressions/field-expr.FieldExpression#field", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}"],
-    "body": ["let mut s = OvS { f: {A}, g: {B} };", "s.g = {C};", "sink(s.f ^ s.g);"],
+    "decls": ["struct OvS<T> {", "    f: T,", "    g: T,", "}"],
+    "body": [
+      "let a = {A};",
+      "let b = {B};",
+      "let mut s = OvS { f: a, g: b };",
+      "s.g = {C};",
+      "let f = s.f.clone();",
+      "let g = s.g.clone();",
+      "let r = if crate::rt::d() { f } else { g };",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "read", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "write", "from": "C", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "write", "from": "C", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "write-string", "from": "C", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/field-expr.FieldExpression#deref", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["struct OvS {", "    f: i64,", "    g: i64,", "}", "", "struct OvW(OvS);", "", "impl std::ops::Deref for OvW {", "    type Target = OvS;", "    fn deref(&self) -> &OvS {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}"],
-    "body": ["let s = OvS { f: {A}, g: {B} };", "let w = OvW(s);", "sink(w.f);"],
+    "decls": [
+      "struct OvS<T> {",
+      "    f: T,",
+      "    g: T,",
+      "}",
+      "",
+      "struct OvW<T>(OvS<T>);",
+      "",
+      "impl<T> std::ops::Deref for OvW<T> {",
+      "    type Target = OvS<T>;",
+      "    fn deref(&self) -> &OvS<T> {",
+      "        @@PROBE deref|deref@@",
+      "        &self.0",
+      "    }",
+      "}"
+    ],
+    "body": ["let a = {A};", "let b = {B};", "let s = OvS { f: a, g: b };", "let w = OvW(s);", "let r = w.f.clone();", "{SINK}(r);"],
     "flows": [
-      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]

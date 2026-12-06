@@ -1,3 +1,6 @@
-{"fixture":"expressions-closure-expr-closureexpression--std-option","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:70:18","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-option","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:124:5","source":"fixture.rs:110:18","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-option","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:144:5","source":"fixture.rs:130:21","type":"string"}
 {"fixture":"expressions-closure-expr-closureexpression--std-option","flow":true,"func":"flow_else_result","id":"else-result","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:62:9","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-option","flow":true,"func":"flow_else_result_string","id":"else-result-string","implicit":false,"sink":"fixture.rs:104:5","source":"fixture.rs:102:9","type":"string"}
 {"fixture":"expressions-closure-expr-closureexpression--std-option","flow":true,"func":"flow_map_arg","id":"map-arg","implicit":false,"sink":"fixture.rs:44:5","source":"fixture.rs:29:18","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-option","flow":true,"func":"flow_map_arg_string","id":"map-arg-string","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:69:21","type":"string"}
