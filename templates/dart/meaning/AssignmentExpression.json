@@ -21,12 +21,21 @@
     ]
   },
   {
-    "rows": ["AssignmentExpression#minus-eq", "AssignmentExpression#star-eq", "AssignmentExpression#slash-eq", "AssignmentExpression#tilde-slash-eq", "AssignmentExpression#percent-eq"],
+    "rows": ["AssignmentExpression#minus-eq", "AssignmentExpression#slash-eq", "AssignmentExpression#tilde-slash-eq", "AssignmentExpression#percent-eq"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "num x = {A};", "x {OP} {B};", "final y = x.toInt();", "{SINK}(y);"],
     "flows": [
       {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  },
+  {
+    "row": "AssignmentExpression#star-eq", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["final u = {U};", "var x = {A};", "x *= {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "old-left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   },
   {
