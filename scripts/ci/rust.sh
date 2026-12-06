@@ -45,6 +45,15 @@ go run ./harness/cmd/harness generate -lang rust
 git add -N fixtures/rust
 git diff --exit-code fixtures/rust
 
+# The scale programs (docs/G11-PLAN.md §4.2): the committed perf/rust programs are what the generator makes, and they build and have the truth they claim.
+group "Check the Rust scale programs"
+go run ./harness/cmd/harness gen-scale -committed -lang rust
+git add -N perf/rust
+git diff --exit-code perf/rust
+
+group "Check the Rust scale truth by running"
+go run ./harness/cmd/harness check-scale -lang rust
+
 # The truth is committed from macOS and checked here on linux/amd64. One take compared with the committed files (no -twice): the diff is the
 # determinism check, and a second take on the same machine would double the longest step without seeing more (a toolchain change moves the truth
 # only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats). The truth of a row with `arch`

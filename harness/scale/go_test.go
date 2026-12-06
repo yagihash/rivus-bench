@@ -1,0 +1,183 @@
+package scale
+
+import (
+	"fmt"
+	"go/format"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func goProgram(t *testing.T, n, perFile int, typ string) Program {
+	t.Helper()
+	p, err := GenerateChecked(Options{Lang: "go", Shape: "callsites", N: n, PerFile: perFile, Types: typ, Root: repoRoot(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func text(p Program, name string) string {
+	for _, s := range p.Sources {
+		if s.Name == name {
+			return string(s.Text)
+		}
+	}
+	return "<missing " + name + ">"
+}
+
+func TestGoCallsitesText(t *testing.T) {
+	p := goProgram(t, 3, 250, "int")
+	want := "package main\n\nfunc u0() {\n\tsink(0, id(source(0)))\n}\n\nfunc u1() {\n\tsink(1, id(source(1)))\n}\n\nfunc u2() {\n\tsink(2, id(source(2)))\n}\n"
+	if got := text(p, "u0000.go"); got != want {
+		t.Errorf("u0000.go:\n%s", got)
+	}
+	run := text(p, "run.go")
+	for _, s := range []string{"func id(x int) int { return x }", "func run_int() {\n\tu0()\n\tu1()\n\tu2()\n}", `{"int", 3, run_int},`} {
+		if !strings.Contains(run, s) {
+			t.Errorf("run.go lacks %q:\n%s", s, run)
+		}
+	}
+	if got := text(p, "go.mod"); got != "module scalebench\n\ngo 1.27\n" {
+		t.Errorf("go.mod %q", got)
+	}
+	s := goProgram(t, 3, 250, "string")
+	if got := text(s, "u0000.go"); !strings.Contains(got, "func s_u1() {\n\tsinkString(1, s_id(sourceString(1)))\n}") {
+		t.Errorf("string lane:\n%s", got)
+	}
+}
+
+func TestGoSplitter(t *testing.T) {
+	p := goProgram(t, 12, 5, "int")
+	var names []string
+	for _, s := range p.Sources {
+		names = append(names, s.Name)
+	}
+	if got, want := strings.Join(names, " "), "bench.go go.mod run.go u0000.go u0001.go u0002.go"; got != want {
+		t.Errorf("files %s, want %s", got, want)
+	}
+	if !strings.Contains(text(p, "u0001.go"), "func u5() {") || strings.Contains(text(p, "u0001.go"), "func u4()") ||
+		!strings.Contains(text(p, "u0002.go"), "func u11() {") {
+		t.Error("units are not split 5 per file")
+	}
+	// ids 9 to 10 and a row whose source is in another file than its sink
+	var cross bool
+	for _, f := range p.Flows {
+		a, b, _ := strings.Cut(f.Source, ":")
+		if c, _, _ := strings.Cut(f.Sink, ":"); a != c && b != "" {
+			cross = true
+		}
+	}
+	if !cross {
+		t.Error("no row crosses files")
+	}
+}
+
+func TestGoLanes(t *testing.T) {
+	if got := GoInt.Step("x", "3"); got != "x + 3" {
+		t.Error(got)
+	}
+	if got := GoString.Step("x", "3"); got != `x + "3"` {
+		t.Error(got)
+	}
+	if GoInt.Cond("x") != "x >= 0" || GoString.Cond("x") != "len(x) > 5" || GoString.Prefix != "s_" {
+		t.Error("lane values")
+	}
+}
+
+func TestGoCanonicalAndPositions(t *testing.T) {
+	for _, typ := range []string{"int", "string", "both"} {
+		p := goProgram(t, 12, 5, typ)
+		files := map[string]string{}
+		for _, s := range p.Sources {
+			files[s.Name] = string(s.Text)
+			if strings.HasSuffix(s.Name, ".go") {
+				if out, err := format.Source(s.Text); err != nil || string(out) != string(s.Text) {
+					t.Errorf("%s (%s) is not in gofmt form: %v", s.Name, typ, err)
+				}
+			}
+		}
+		for _, f := range p.Flows {
+			checkAt(t, files, f.Source, map[string]string{"int": "source(", "string": "sourceString("}[f.Type])
+			checkAt(t, files, f.Sink, map[string]string{"int": "sink(", "string": "sinkString("}[f.Type])
+		}
+	}
+}
+
+// checkAt checks that file:line:col points at tok.
+func checkAt(t *testing.T, files map[string]string, at, tok string) {
+	t.Helper()
+	p := strings.Split(at, ":")
+	if len(p) != 3 {
+		t.Fatalf("position %q", at)
+	}
+	var line, col int
+	if _, err := fmt.Sscan(p[1], &line); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fmt.Sscan(p[2], &col); err != nil {
+		t.Fatal(err)
+	}
+	l := strings.Split(files[p[0]], "\n")
+	if line < 1 || line > len(l) || col < 1 || !strings.HasPrefix(l[line-1][col-1:], tok) {
+		t.Errorf("%s does not point at %s", at, tok)
+	}
+}
+
+func needGo(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("go is not on PATH (CI has it)")
+	}
+}
+
+func TestCheckGoCommitted(t *testing.T) {
+	needGo(t)
+	root := repoRoot(t)
+	n := 0
+	for _, tg := range Committed(root) {
+		if tg.Opts.Lang != "go" {
+			continue
+		}
+		n++
+		if err := CheckDir(filepath.Join(root, tg.Dir)); err != nil {
+			t.Errorf("%s: %v", tg.Dir, err)
+		}
+		p, err := Generate(tg.Opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range p.Files() {
+			b, err := os.ReadFile(filepath.Join(root, tg.Dir, f.Name))
+			if err != nil || string(b) != string(f.Text) {
+				t.Errorf("%s/%s is not what gen-scale -committed writes", tg.Dir, f.Name)
+			}
+		}
+	}
+	if n < 2 {
+		t.Errorf("%d committed Go programs", n)
+	}
+}
+
+// A truth that is wrong must fail the check: a dropped positive row, and a row whose sink is changed by another source.
+func TestCheckGoCatchesWrongTruth(t *testing.T) {
+	needGo(t)
+	p := goProgram(t, 3, 250, "int")
+	rows := p.Flows[:0:0]
+	for _, f := range p.Flows {
+		if f.ID != "int-1-1" {
+			rows = append(rows, f)
+		}
+	}
+	p.Flows = rows
+	dir := t.TempDir()
+	if err := WriteDir(dir, p); err != nil {
+		t.Fatal(err)
+	}
+	err := CheckDir(dir)
+	if err == nil || !strings.Contains(err.Error(), "source 1 changes sink 1") {
+		t.Errorf("a missing positive row passed the check: %v", err)
+	}
+}

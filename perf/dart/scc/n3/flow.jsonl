@@ -1,0 +1,16 @@
+{"fixture":"scc-n3","flow":true,"func":"r0","id":"int-0-0","implicit":false,"sink":"u0000.dart:4:3","source":"run.dart:8:14","type":"int"}
+{"fixture":"scc-n3","flow":true,"func":"r1","id":"int-0-1","implicit":false,"sink":"u0000.dart:16:3","source":"run.dart:8:14","type":"int"}
+{"fixture":"scc-n3","flow":true,"func":"r2","id":"int-0-2","implicit":false,"sink":"u0000.dart:28:3","source":"run.dart:8:14","type":"int"}
+{"fixture":"scc-n3","flow":true,"func":"run_int","id":"int-0-3","implicit":false,"sink":"run.dart:8:3","source":"run.dart:8:14","type":"int"}
+{"fixture":"scc-n3","flow":false,"func":"r0","id":"int-1-0","implicit":false,"sink":"u0000.dart:4:3","source":"run.dart:8:25","type":"int"}
+{"fixture":"scc-n3","flow":false,"func":"r1","id":"int-1-1","implicit":false,"sink":"u0000.dart:16:3","source":"run.dart:8:25","type":"int"}
+{"fixture":"scc-n3","flow":false,"func":"r2","id":"int-1-2","implicit":false,"sink":"u0000.dart:28:3","source":"run.dart:8:25","type":"int"}
+{"fixture":"scc-n3","flow":false,"func":"run_int","id":"int-1-3","implicit":false,"sink":"run.dart:8:3","source":"run.dart:8:25","type":"int"}
+{"fixture":"scc-n3","flow":true,"func":"s_r0","id":"string-0-0","implicit":false,"sink":"u0000.dart:10:3","source":"run.dart:12:22","type":"string"}
+{"fixture":"scc-n3","flow":true,"func":"s_r1","id":"string-0-1","implicit":false,"sink":"u0000.dart:22:3","source":"run.dart:12:22","type":"string"}
+{"fixture":"scc-n3","flow":true,"func":"s_r2","id":"string-0-2","implicit":false,"sink":"u0000.dart:34:3","source":"run.dart:12:22","type":"string"}
+{"fixture":"scc-n3","flow":true,"func":"run_string","id":"string-0-3","implicit":false,"sink":"run.dart:12:3","source":"run.dart:12:22","type":"string"}
+{"fixture":"scc-n3","flow":false,"func":"s_r0","id":"string-1-0","implicit":false,"sink":"u0000.dart:10:3","source":"run.dart:12:39","type":"string"}
+{"fixture":"scc-n3","flow":false,"func":"s_r1","id":"string-1-1","implicit":false,"sink":"u0000.dart:22:3","source":"run.dart:12:39","type":"string"}
+{"fixture":"scc-n3","flow":false,"func":"s_r2","id":"string-1-2","implicit":false,"sink":"u0000.dart:34:3","source":"run.dart:12:39","type":"string"}
+{"fixture":"scc-n3","flow":false,"func":"run_string","id":"string-1-3","implicit":false,"sink":"run.dart:12:3","source":"run.dart:12:39","type":"string"}

@@ -85,6 +85,10 @@ func TestValidate(t *testing.T) {
 // fake registers a language with one shape for the test and removes it afterwards.
 func fake(t *testing.T, pkgs bool) {
 	t.Helper()
+	// The test sees only its own registrations: the real languages and shapes are put aside and come back afterwards.
+	savedL, savedR, savedP := langs, renderers, pkgsShapes
+	langs, renderers, pkgsShapes = map[string]Checker{}, map[key]Renderer{}, map[key]bool{}
+	t.Cleanup(func() { langs, renderers, pkgsShapes = savedL, savedR, savedP })
 	RegisterLang("go", func(dir string, m Meta) error { return nil })
 	RegisterShape("go", "chain", func(o Options) (Program, error) {
 		return Program{Sources: []Source{{"u0000.go", []byte("package main\n")}, {"bench.go", []byte("package main\n\n")}},
@@ -93,11 +97,6 @@ func fake(t *testing.T, pkgs bool) {
 	if pkgs {
 		RegisterPkgs("go", "chain")
 	}
-	t.Cleanup(func() {
-		delete(langs, "go")
-		delete(renderers, key{"go", "chain"})
-		delete(pkgsShapes, key{"go", "chain"})
-	})
 }
 
 func repoRoot(t *testing.T) string {
@@ -108,15 +107,10 @@ func repoRoot(t *testing.T) string {
 func TestGenerateAndCommitted(t *testing.T) {
 	root := repoRoot(t)
 	o := Options{Lang: "go", Shape: "chain", N: 3, Root: root}
-	if _, err := Generate(o); err == nil || !strings.Contains(err.Error(), "not implemented yet") {
+	fake(t, true)
+	if _, err := Generate(Options{Lang: "dart", Shape: "chain", N: 3, Root: root}); err == nil || !strings.Contains(err.Error(), "not implemented yet") {
 		t.Fatalf("unregistered lang: %v", err)
 	}
-	for _, tg := range Committed(root) {
-		if tg.Opts.Lang == "go" {
-			t.Error("go is not registered, nothing of it is committed")
-		}
-	}
-	fake(t, true)
 	p, err := GenerateChecked(o)
 	if err != nil {
 		t.Fatal(err)

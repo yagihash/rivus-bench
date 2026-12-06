@@ -44,6 +44,15 @@ go run ./harness/cmd/harness generate -lang go
 git add -N fixtures/
 git diff --exit-code fixtures/
 
+# The scale programs (docs/G11-PLAN.md §4.2): stale or hand-edited output shows as a diff, and the committed programs are built and run.
+group "Check the scale programs"
+go run ./harness/cmd/harness gen-scale -committed -lang go
+git add -N perf/
+git diff --exit-code perf/
+
+group "Check the scale truth by running"
+go run ./harness/cmd/harness check-scale -lang go
+
 # COVERAGE.md is not committed (it is published after merge); here it only has to render.
 group "Check that the coverage renders"
 go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
