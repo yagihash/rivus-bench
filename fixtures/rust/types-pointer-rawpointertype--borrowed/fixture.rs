@@ -42,43 +42,91 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
+
+trait FlAcc { fn fl_acc(&mut self, o: &Self); }
+impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+impl FlAcc for String {
+    fn fl_acc(&mut self, o: &String) {
+        let _a = p("fixture.rs:50:8 FlAcc::fl_acc");
+        self.push_str(o);
+    }
+}
 
 pub fn flow_read_shared() {
-    let _a = p("fixture.rs:47:8 flow_read_shared");
+    let _a = p("fixture.rs:56:8 flow_read_shared");
     let a: i64 = source();
     let mut m: i64 = 20;
     let u: i64 = 30;
     let r = &a as *const i64;
     let w = &mut m as *mut i64;
     unsafe {
-        *w += *r;
+        (*w).fl_acc(&*r);
     }
     sink(m);
 }
 
 pub fn flow_write_mut() {
-    let _a = p("fixture.rs:60:8 flow_write_mut");
+    let _a = p("fixture.rs:69:8 flow_write_mut");
     let a: i64 = 10;
     let mut m: i64 = source();
     let u: i64 = 30;
     let r = &a as *const i64;
     let w = &mut m as *mut i64;
     unsafe {
-        *w += *r;
+        (*w).fl_acc(&*r);
     }
     sink(m);
 }
 
+pub fn flow_read_shared_string() {
+    let _a = p("fixture.rs:82:8 flow_read_shared_string");
+    let a: String = source_string();
+    let mut m: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let r = &a as *const String;
+    let w = &mut m as *mut String;
+    unsafe {
+        (*w).fl_acc(&*r);
+    }
+    sink_string(m);
+}
+
+pub fn flow_write_mut_string() {
+    let _a = p("fixture.rs:95:8 flow_write_mut_string");
+    let a: String = "c10".to_string();
+    let mut m: String = source_string();
+    let u: String = "c30".to_string();
+    let r = &a as *const String;
+    let w = &mut m as *mut String;
+    unsafe {
+        (*w).fl_acc(&*r);
+    }
+    sink_string(m);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:73:8 ctrl_1");
+    let _a = p("fixture.rs:108:8 ctrl_1");
     let a: i64 = 10;
     let mut m: i64 = 20;
     let u: i64 = source();
     let r = &a as *const i64;
     let w = &mut m as *mut i64;
     unsafe {
-        *w += *r;
+        (*w).fl_acc(&*r);
     }
     sink(m);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:121:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let mut m: String = "c20".to_string();
+    let u: String = source_string();
+    let r = &a as *const String;
+    let w = &mut m as *mut String;
+    unsafe {
+        (*w).fl_acc(&*r);
+    }
+    sink_string(m);
 }

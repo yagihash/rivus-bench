@@ -43,48 +43,95 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-trait FlN {
-    fn fl_n(&self) -> i64;
+trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+impl FlMix for String {
+    fn fl_mix(self, o: String) -> String {
+        let _a = p("fixture.rs:51:8 FlMix::fl_mix");
+        format!("{}{}", self, o)
+    }
 }
-trait FlLoud {
-    fn fl_l(&self) -> i64;
+
+trait FlN<T> { fn fl_n(&self) -> T; }
+trait FlLoud<T> { fn fl_l(&self) -> T; }
+struct FlDog<T> { v: T, w: T }
+impl<T: Clone> FlN<T> for FlDog<T> {
+    fn fl_n(&self) -> T {
+        let _a = p("fixture.rs:61:8 FlDog::fl_n");
+        self.v.clone()
+    }
 }
-struct FlDog { v: i64, w: i64 }
-impl FlN for FlDog {
-    fn fl_n(&self) -> i64 { self.v }
+impl<T: Clone> FlLoud<T> for FlDog<T> {
+    fn fl_l(&self) -> T {
+        let _a = p("fixture.rs:67:8 FlDog::fl_l");
+        self.w.clone()
+    }
 }
-impl FlLoud for FlDog {
-    fn fl_l(&self) -> i64 { self.w }
-}
-fn fl_both<T: FlN + FlLoud>(x: &T) -> i64 {
-    let _a = p("fixture.rs:61:4 fl_both");
+fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+    let _a = p("fixture.rs:72:4 fl_both");
     let a = x.fl_n();
     let b = x.fl_l();
-    a - b
+    a.fl_mix(b)
 }
 
 pub fn flow_first_bound() {
-    let _a = p("fixture.rs:68:8 flow_first_bound");
-    let dog = FlDog { v: source(), w: 20 };
+    let _a = p("fixture.rs:79:8 flow_first_bound");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let dog = FlDog { v: a, w: b };
     let u: i64 = 30;
     let r = fl_both(&dog);
     sink(r);
 }
 
 pub fn flow_second_bound() {
-    let _a = p("fixture.rs:76:8 flow_second_bound");
-    let dog = FlDog { v: 10, w: source() };
+    let _a = p("fixture.rs:89:8 flow_second_bound");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let dog = FlDog { v: a, w: b };
     let u: i64 = 30;
     let r = fl_both(&dog);
     sink(r);
 }
 
+pub fn flow_first_bound_string() {
+    let _a = p("fixture.rs:99:8 flow_first_bound_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let dog = FlDog { v: a, w: b };
+    let u: String = "c30".to_string();
+    let r = fl_both(&dog);
+    sink_string(r);
+}
+
+pub fn flow_second_bound_string() {
+    let _a = p("fixture.rs:109:8 flow_second_bound_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let dog = FlDog { v: a, w: b };
+    let u: String = "c30".to_string();
+    let r = fl_both(&dog);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:84:8 ctrl_1");
-    let dog = FlDog { v: 10, w: 20 };
+    let _a = p("fixture.rs:119:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let dog = FlDog { v: a, w: b };
     let u: i64 = source();
     let r = fl_both(&dog);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:129:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let dog = FlDog { v: a, w: b };
+    let u: String = source_string();
+    let r = fl_both(&dog);
+    sink_string(r);
 }
