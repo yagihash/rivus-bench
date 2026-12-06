@@ -16,10 +16,11 @@
     ]
   },
   {
-    "row": "PrefixExpression#bang", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final r = !({A} >= 0);", "{SINK}(r ? 1 : 0);"],
+    "row": "PrefixExpression#bang", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "final r = !({A} >= 0);", "final s = !{B}.isEven;", "{SINK}((r ? 1 : 0) + (s ? 2 : 0));"],
     "flows": [
-      {"id": "not", "from": "A", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "not", "from": "A", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "not-bool", "from": "B", "to": "SINK", "via": "control", "implicit": true}
     ]
   }
 ]

@@ -1,3 +1,3 @@
 [
-  {"kind": "TopLevelVariableDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "leaves.tmpl", "implicit_calls": ["lazy-init"], "fresh_process": true}
+  {"kind": "TopLevelVariableDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a lazy initializer (`int top = source();`, read later) has no variant: it runs once, on the first read, and the value-flow check runs every source value in one process, so only the first value would reach it; --flows has no fresh-process mode, so the flow table holds only the assignment in the body", "template": "leaves.tmpl", "implicit_calls": ["lazy-init"], "fresh_process": true}
 ]

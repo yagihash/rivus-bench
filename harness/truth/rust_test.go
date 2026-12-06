@@ -1082,3 +1082,13 @@ func TestRustCheckManifestCommitted(t *testing.T) {
 		}
 	}
 }
+
+// TestRustModuleTextRawAndEscapedChars: braces in a raw string that holds a quote, and in an escaped char, do not unbalance the modules.
+func TestRustModuleTextRawAndEscapedChars(t *testing.T) {
+	src := "mod a {\n    fn f() { let _ = r#\"a\"{\"#; let _ = '\\u{7b}'; }\n    use core::mem::drop;\n}\nfn g() {}\n"
+	off := strings.Index(src, "use core")
+	got := rustModuleText(src, off)
+	if !strings.Contains(got, "use core::mem::drop;") || strings.Contains(got, "fn g") {
+		t.Errorf("module text:\n%s", got)
+	}
+}

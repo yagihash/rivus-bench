@@ -19,16 +19,26 @@ void fixture() {
 
 void flow_not() {
   p('fixture.dart:20:6 flow_not');
-  final u = 20;
+  final u = 30;
   final r = !(source() >= 0);
-  sink(r ? 1 : 0);
+  final s = !20.isEven;
+  sink((r ? 1 : 0) + (s ? 2 : 0));
+}
+
+void flow_not_bool() {
+  p('fixture.dart:28:6 flow_not_bool');
+  final u = 30;
+  final r = !(10 >= 0);
+  final s = !source().isEven;
+  sink((r ? 1 : 0) + (s ? 2 : 0));
 }
 
 void ctrl_1() {
-  p('fixture.dart:27:6 ctrl_1');
+  p('fixture.dart:36:6 ctrl_1');
   final u = source();
   final r = !(10 >= 0);
-  sink(r ? 1 : 0);
+  final s = !20.isEven;
+  sink((r ? 1 : 0) + (s ? 2 : 0));
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_not': flow_not, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_not': flow_not, 'flow_not_bool': flow_not_bool, 'ctrl_1': ctrl_1};

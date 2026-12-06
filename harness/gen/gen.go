@@ -132,6 +132,31 @@ func rustCharLen(src []byte) int {
 	return 0
 }
 
+// SkipRustLiteral returns the index after the string, raw string or char literal that starts at src[i], or i when none starts there
+// (a lifetime `'a` is none).
+func SkipRustLiteral(src []byte, i int) int {
+	switch {
+	case src[i] == '"':
+		return rustSkipString(src, i)
+	case src[i] == 'r' && rustRawPrefixAt(src, i) && rustRawStringAt(src, i):
+		j := i + 1
+		for src[j] == '#' {
+			j++
+		}
+		hashes := j - i - 1
+		end := bytes.Index(src[j+1:], append([]byte{'"'}, bytes.Repeat([]byte{'#'}, hashes)...))
+		if end < 0 {
+			return len(src)
+		}
+		return j + 1 + end + 1 + hashes
+	case src[i] == '\'':
+		if n := rustCharLen(src[i:]); n > 0 {
+			return i + n
+		}
+	}
+	return i
+}
+
 // callsD reports whether src calls the runtime function `d()`. It ignores comments (`//`, and `/* */` which nests in Rust)
 // and method calls (`x.d()`). The one limit left: `d` passed by name (`f(d)`) is not a call and is missed, so the
 // import is left out there. String literals (also raw and byte ones) and char literals are skipped: a comment marker or a `d()` inside one
