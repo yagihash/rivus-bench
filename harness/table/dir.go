@@ -20,6 +20,9 @@ func kindFiles(dir string) (kinds []string, err error) {
 		return nil, err
 	}
 	for _, e := range ents {
+		if e.Name() == ".claude" {
+			continue // the sandbox makes .claude/.cc-writes in a directory a developer works in; it is not a kind
+		}
 		k, ok := strings.CutSuffix(e.Name(), ".json")
 		if !ok || e.IsDir() || k == "" {
 			return nil, fmt.Errorf("%s: stray entry %q (only <Kind>.json files are allowed)", dir, e.Name())
