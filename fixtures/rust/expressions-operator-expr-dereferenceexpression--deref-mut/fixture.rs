@@ -53,29 +53,32 @@ impl std::ops::DerefMut for OvR {
     }
 }
 
-pub fn flow_write() {
-    let _a = p("fixture.rs:56:8 flow_write");
-    let a: i64 = 10;
+pub fn flow_read() {
+    let _a = p("fixture.rs:56:8 flow_read");
+    let a: i64 = source();
+    let _k = 30;
     let mut w = OvR(a);
-    *w = source();
     let seen = *w;
-    sink(w.0 + seen);
+    *w = 20;
+    sink(w.0 ^ seen);
 }
 
-pub fn flow_read() {
-    let _a = p("fixture.rs:65:8 flow_read");
+pub fn flow_write() {
+    let _a = p("fixture.rs:66:8 flow_write");
     let a: i64 = 10;
+    let _k = 30;
     let mut w = OvR(a);
-    *w = source();
     let seen = *w;
-    sink(w.0 + seen);
+    *w = source();
+    sink(w.0 ^ seen);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:74:8 ctrl_1");
-    let a: i64 = source();
+    let _a = p("fixture.rs:76:8 ctrl_1");
+    let a: i64 = 10;
+    let _k = source();
     let mut w = OvR(a);
-    *w = 20;
     let seen = *w;
-    sink(w.0 + seen);
+    *w = 20;
+    sink(w.0 ^ seen);
 }

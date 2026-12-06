@@ -13,29 +13,32 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
-pub fn flow_write() {
-    let _a = p("fixture.rs:16:8 flow_write");
-    let mut x: i64 = 10;
+pub fn flow_read() {
+    let _a = p("fixture.rs:16:8 flow_read");
+    let mut x: i64 = source();
+    let _k = 30;
     let p = &raw mut x;
-    unsafe { *p = source(); }
     let seen = unsafe { *p };
-    sink(x + seen);
+    unsafe { *p = 20; }
+    sink(x ^ seen);
 }
 
-pub fn flow_read() {
-    let _a = p("fixture.rs:25:8 flow_read");
+pub fn flow_write() {
+    let _a = p("fixture.rs:26:8 flow_write");
     let mut x: i64 = 10;
+    let _k = 30;
     let p = &raw mut x;
-    unsafe { *p = source(); }
     let seen = unsafe { *p };
-    sink(x + seen);
+    unsafe { *p = source(); }
+    sink(x ^ seen);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:34:8 ctrl_1");
-    let mut x: i64 = source();
+    let _a = p("fixture.rs:36:8 ctrl_1");
+    let mut x: i64 = 10;
+    let _k = source();
     let p = &raw mut x;
-    unsafe { *p = 20; }
     let seen = unsafe { *p };
-    sink(x + seen);
+    unsafe { *p = 20; }
+    sink(x ^ seen);
 }
