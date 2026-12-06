@@ -53,6 +53,41 @@ git diff --exit-code perf/
 group "Check the scale truth by running"
 go run ./harness/cmd/harness check-scale -lang go
 
+# The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
+group "Scale smoke: build every shape at N = 1000"
+smoke="$RUNNER_TEMP/scale-smoke-go"
+rm -rf "$smoke"
+mkdir -p "$smoke"
+go build -o "$smoke/harness" ./harness/cmd/harness
+smoke_build() { # smoke_build <name> <gen-scale flags>: generate into $smoke/<name> and build it
+  local name=$1
+  shift
+  "$smoke/harness" gen-scale -lang go -n 1000 -type int -out "$smoke/$name" "$@" &&
+    (cd "$smoke/$name" && go build -o /dev/null ./...)
+}
+smoke_pids=()
+smoke_names=()
+for shape in chain scc callsites nest dispatch closure; do
+  smoke_build "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
+  smoke_pids+=($!)
+  smoke_names+=("$shape")
+done
+for shape in chain dispatch; do
+  smoke_build "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
+  smoke_pids+=($!)
+  smoke_names+=("$shape-p100")
+done
+smoke_failed=0
+for i in "${!smoke_pids[@]}"; do
+  if ! wait "${smoke_pids[$i]}"; then
+    echo "::error::scale smoke: ${smoke_names[$i]} does not build at N = 1000"
+    tail -n 40 "$smoke/${smoke_names[$i]}.log"
+    smoke_failed=1
+  fi
+done
+[ "$smoke_failed" = 0 ]
+
 # COVERAGE.md is not committed (it is published after merge); here it only has to render.
 group "Check that the coverage renders"
 go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
