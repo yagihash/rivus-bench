@@ -14,7 +14,7 @@ go run ./harness/cmd/harness gen-scale -lang go -shape scc -n 4000 -out $TMPDIR/
 - `-type int|string|both` (default both) picks the lanes; `-per-file U` (default 250) the units per file.
 - Run it from the repository root (it reads `truth/<lang>/_meta.json` for the toolchain line; `-root` changes where).
 
-The directory is valid code. Build it to check it (Go `go build ./...`; Dart `dart compile kernel main`-style as in `docs/DESIGN.md`, or just point your tool at it; Rust `cargo build`). It holds `flow.jsonl` (the truth) and `meta.json` (`counts`: files, lines, functions, types, sources, sinks and rows, to plot a measurement against).
+The directory is valid code. Build it to check it (Go `go build ./...`; Dart `dart compile kernel -o x.dill bench.dart`; Rust `cargo build`). It holds `flow.jsonl` (the truth) and `meta.json` (`counts`: files, lines, functions, types, sources, sinks and rows, to plot a measurement against).
 
 Large programs are input for a static analysis, not for running; a large N is not run by CI. To confirm that a directory of a size you generated builds and has the truth it claims (N small enough to run), use `go run ./harness/cmd/harness check-scale -dir <dir>`.
 

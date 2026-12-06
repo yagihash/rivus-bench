@@ -20,6 +20,8 @@ Dart calls to constructors without a body cannot be observed (no probe fits in t
 | macros | – | – | [![rust-macros](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-macros.json)](https://yagihash.github.io/rivus-bench/) |
 | traps | [![go-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fgo-traps.json)](https://yagihash.github.io/rivus-bench/) | [![dart-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fdart-traps.json)](https://yagihash.github.io/rivus-bench/) | [![rust-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-traps.json)](https://yagihash.github.io/rivus-bench/) |
 
+Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
+
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
 
 **CI.** The commands CI runs are in `scripts/ci/` (`go.sh`, `dart.sh`, `rust.sh`); run one locally with the toolchain installed (it needs `RUNNER_TEMP` set). `.github/workflows/ci.yml` only has triggers, permissions, toolchain setup and actions, so changing what CI checks means changing `scripts/ci/`, not the workflow.
