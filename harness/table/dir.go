@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -12,22 +13,25 @@ import (
 // and a slash cannot be in a file name, so it is written "__" (no kind has "__").
 func kindFile(kind string) string { return strings.ReplaceAll(kind, "/", "__") + ".json" }
 
-// kindFiles lists the <Kind>.json files of a directory (sorted by name). Anything else in
-// it, a subdirectory included, is an error: a stray file would silently never be read.
+// kindFileRe is what a <Kind>.json file name looks like: a letter, then letters, digits, "_",
+// ".", "-", " " (trap names: lowercase words joined by "-", or "fmt String") and the "__" that stands for "/".
+var kindFileRe = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9_. -]*)\.json$`)
+
+// kindFiles lists the kinds of the <Kind>.json regular files of a directory (sorted by name).
+// It reads only those: a subdirectory, a name that does not match (".claude", ".DS_Store",
+// README.md, Foo.jsn) is not read and is not an error. A kind file that is missing or misnamed
+// is still caught by the closed-set checks (check-grammar: every listed kind has its rows).
 func kindFiles(dir string) (kinds []string, err error) {
 	ents, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	for _, e := range ents {
-		if e.Name() == ".claude" {
-			continue // the sandbox makes .claude/.cc-writes in a directory a developer works in; it is not a kind
+		m := kindFileRe.FindStringSubmatch(e.Name())
+		if m == nil || !e.Type().IsRegular() {
+			continue
 		}
-		k, ok := strings.CutSuffix(e.Name(), ".json")
-		if !ok || e.IsDir() || k == "" {
-			return nil, fmt.Errorf("%s: stray entry %q (only <Kind>.json files are allowed)", dir, e.Name())
-		}
-		kinds = append(kinds, strings.ReplaceAll(k, "__", "/"))
+		kinds = append(kinds, strings.ReplaceAll(m[1], "__", "/"))
 	}
 	return kinds, nil
 }

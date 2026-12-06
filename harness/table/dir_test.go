@@ -54,8 +54,6 @@ func TestLoadDirRejects(t *testing.T) {
 		"name does not match kind": {map[string]string{"A.json": "[" + rowJSON("B", "-") + "]"}, "file name says"},
 		"kind in two files":        {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "B.json": "[" + rowJSON("A", "-") + "]"}, "is also in"},
 		"two kinds in one file":    {map[string]string{"A.json": "[" + rowJSON("A", "x") + "," + rowJSON("B", "-") + "]"}, "file name says"},
-		"stray file":               {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "notes.txt": "x"}, "stray entry"},
-		"stray directory":          {map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "sub/B.json": "[]"}, "stray entry"},
 		"bad json":                 {map[string]string{"A.json": "{"}, "A.json"},
 	} {
 		if _, err := LoadDir(dirWith(t, tc.files)); err == nil || !strings.Contains(err.Error(), tc.want) {
@@ -92,7 +90,6 @@ func TestLoadMeaningDir(t *testing.T) {
 	}{
 		"name does not match kind": {map[string]string{"A.json": "[" + meaningJSON("B#b") + "]"}, "file name says"},
 		"kind in two files":        {map[string]string{"A.json": "[" + meaningJSON("A#x") + "]", "B.json": "[" + meaningJSON("A#y") + "]"}, "is also in"},
-		"stray file":               {map[string]string{"README.md": "x"}, "stray entry"},
 	} {
 		if _, err := LoadMeaningDir(dirWith(t, tc.files)); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: err = %v, want %q", name, err, tc.want)
@@ -100,21 +97,39 @@ func TestLoadMeaningDir(t *testing.T) {
 	}
 }
 
-func TestKindFilesSkipsSandboxEntry(t *testing.T) {
+func TestKindFilesAllowlist(t *testing.T) {
 	files := map[string]string{
 		"A.json":             "[" + rowJSON("A", "-") + "]",
+		"Foo.json":           "[" + rowJSON("Foo", "-") + "]",
 		".claude/.cc-writes": "x",
+		".DS_Store":          "x",
+		"sub/B.json":         "[]",
+		"README.md":          "x",
+		".hidden.json":       "x",
 	}
-	if rows, err := LoadDir(dirWith(t, files)); err != nil || len(rows) != 1 {
-		t.Errorf("LoadDir with .claude: %v %v", rows, err)
+	rows, err := LoadDir(dirWith(t, files))
+	if err != nil || len(rows) != 2 || rows[1].Kind != "Foo" {
+		t.Errorf("LoadDir: %v %v", rows, err)
 	}
-	mfiles := map[string]string{"A.json": "[" + meaningJSON("A#x") + "]", ".claude/.cc-writes": "x"}
+	mfiles := map[string]string{"A.json": "[" + meaningJSON("A#x") + "]", ".claude/.cc-writes": "x", "README.md": "x", "sub/B.json": "[]"}
 	if ms, err := LoadMeaningDir(dirWith(t, mfiles)); err != nil || len(ms) != 1 {
-		t.Errorf("LoadMeaningDir with .claude: %v %v", ms, err)
+		t.Errorf("LoadMeaningDir: %v %v", ms, err)
 	}
-	other := map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", ".claudex": "x"}
-	if _, err := LoadDir(dirWith(t, other)); err == nil || !strings.Contains(err.Error(), "stray entry") {
-		t.Errorf("another dot entry must still fail: %v", err)
+}
+
+// A misnamed kind file is not read, and the closed-set check reports its kind as missing.
+func TestMisnamedKindFileIsMissingKind(t *testing.T) {
+	dir := dirWith(t, map[string]string{
+		"A.json":  "[" + rowJSON("A", "-") + "]",
+		"Foo.jsn": "[" + rowJSON("Foo", "-") + "]",
+	})
+	rows, err := LoadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(Validate(rows, []string{"A", "Foo"}), "\n")
+	if !strings.Contains(got, "Foo: listed kind has no source=grammar row") {
+		t.Errorf("Validate: %q", got)
 	}
 }
 
