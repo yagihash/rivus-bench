@@ -441,7 +441,7 @@ Run 47612194836 is the `CI` run (success) of the merge of #298 on main, the last
 | the `rust` job | 1 min 31 s | 1 min 48 s | 2 min 0 s | **1 min 35 s** |
 | the whole `CI` run | 2 min 21 s | not taken | not taken | **2 min 25 s** (`dart` 2 min 7 s is the longest job) |
 
-The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow variants (the run seconds) are 5%. The job of main has varied between 77 s and 175 s (mid-point section) between runs of the same tree, so the three right-hand columns say that the take stayed between 57 s and 71 s, not that it got faster.
+The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow variants (the run seconds) are 5%. The job of main has varied between 77 s and 175 s (mid-point section) between runs of main, so the three right-hand columns say that the take stayed between 57 s and 71 s, not that it got faster.
 
 **A pull request (condition 7.3).** PR mode runs `-verify-inputs` and `-skip-unchanged`.
 - #297 (run 47609942775, no input changed): `took 0 fixtures, left 333 as committed`, the take 0.1 s, "Run the Rust checks" 17 s, the `rust` job 47 s.
