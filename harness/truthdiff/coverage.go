@@ -1,0 +1,143 @@
+package truthdiff
+
+import (
+	"archive/tar"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+
+	"github.com/yagihash/rivus-bench/harness/coverage"
+)
+
+func init() {
+	Register(Kind{
+		Name:          "coverage",
+		Read:          readCoverage,
+		VerdictFields: []string{"state", "flow", "string"},
+	})
+}
+
+// RowsOf builds the coverage table of a tree with the current harness and
+// returns its rows keyed by id. A tree the harness cannot read is a WarnError.
+func RowsOf(t Tree) ([]Row, error) {
+	root, cleanup, err := materialize(t)
+	if err != nil {
+		return nil, &WarnError{err}
+	}
+	defer cleanup()
+	data, err := coverage.RenderJSON(root)
+	if err != nil {
+		return nil, &WarnError{fmt.Errorf("coverage: %v", err)}
+	}
+	var doc any
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, err
+	}
+	var rows []Row
+	seen := map[string]bool{}
+	var walk func(v any) error
+	walk = func(v any) error {
+		switch x := v.(type) {
+		case []any:
+			for _, e := range x {
+				if err := walk(e); err != nil {
+					return err
+				}
+			}
+		case map[string]any:
+			id, _ := x["id"].(string)
+			_, hasKind := x["kind"]
+			_, hasState := x["state"]
+			if id != "" && hasKind && hasState {
+				if seen[id] {
+					return fmt.Errorf("duplicate coverage id %s", id)
+				}
+				seen[id] = true
+				f := map[string]any{}
+				for k, val := range x {
+					if k != "id" {
+						f[k] = val
+					}
+				}
+				rows = append(rows, Row{Kind: "coverage", Key: id, Fields: f})
+				return nil
+			}
+			for _, e := range x {
+				if err := walk(e); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	if err := walk(doc); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+func readCoverage(t Tree) ([]Row, error) { return RowsOf(t) }
+
+// materialize returns a directory with the whole tree: the root of a DirTree,
+// or a git archive of a GitTree extracted to a temporary directory.
+func materialize(t Tree) (string, func(), error) {
+	switch x := t.(type) {
+	case DirTree:
+		return x.Root, func() {}, nil
+	case GitTree:
+		// From the top level: in a subdirectory git archive writes only that.
+		top := x.Dir
+		if b, err := exec.Command("git", "-C", x.Dir, "rev-parse", "--show-toplevel").Output(); err == nil {
+			top = string(bytes.TrimSpace(b))
+		}
+		cmd := exec.Command("git", "-C", top, "archive", "--format=tar", x.Ref)
+		var stderr bytes.Buffer
+		cmd.Stderr = &stderr
+		out, err := cmd.Output()
+		if err != nil {
+			return "", nil, fmt.Errorf("git archive %s: %v: %s", x.Ref, err, stderr.String())
+		}
+		dir, err := os.MkdirTemp("", "truthdiff-coverage-")
+		if err != nil {
+			return "", nil, err
+		}
+		cleanup := func() { os.RemoveAll(dir) }
+		if err := untar(out, dir); err != nil {
+			cleanup()
+			return "", nil, err
+		}
+		return dir, cleanup, nil
+	}
+	return "", nil, fmt.Errorf("coverage: cannot read a %T", t)
+}
+
+func untar(data []byte, dir string) error {
+	tr := tar.NewReader(bytes.NewReader(data))
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if h.Typeflag != tar.TypeReg || !filepath.IsLocal(h.Name) {
+			continue
+		}
+		p := filepath.Join(dir, h.Name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		b, err := io.ReadAll(tr)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(p, b, 0o644); err != nil {
+			return err
+		}
+	}
+}

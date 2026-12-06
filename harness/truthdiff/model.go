@@ -1,9 +1,23 @@
 package truthdiff
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 )
+
+// Warning is a kind that could not be read from a tree; it is not an error.
+type Warning struct {
+	Kind string `json:"kind"`
+	Msg  string `json:"msg"`
+}
+
+// WarnError is returned by a Read for a tree it cannot read: DiffW turns it
+// into a Warning and no rows, and the other kinds are unaffected.
+type WarnError struct{ Err error }
+
+func (e *WarnError) Error() string { return e.Err.Error() }
+func (e *WarnError) Unwrap() error { return e.Err }
 
 // Change classes.
 const (
@@ -149,6 +163,27 @@ func set(s []string) map[string]bool {
 // Diff compares the given kinds (all registered kinds when empty) of two trees.
 // The changes are sorted by kind, lang, fixture, key.
 func Diff(old, new Tree, names []string) ([]Change, error) {
+	out, _, err := DiffW(old, new, names)
+	return out, err
+}
+
+// DiffW is Diff with the warnings of the kinds a tree could not be read for.
+func DiffW(old, new Tree, names []string) ([]Change, []Warning, error) {
+	var warns []Warning
+	warned := map[string]bool{}
+	read := func(k Kind, t Tree, side string) ([]Row, error) {
+		rows, err := k.Read(t)
+		var w *WarnError
+		if errors.As(err, &w) {
+			warns = append(warns, Warning{k.Name, side + ": " + w.Error()})
+			warned[k.Name] = true
+			return nil, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%s (%s): %w", k.Name, side, err)
+		}
+		return rows, nil
+	}
 	if len(names) == 0 {
 		names = Kinds()
 	}
@@ -156,15 +191,18 @@ func Diff(old, new Tree, names []string) ([]Change, error) {
 	for _, name := range names {
 		k, ok := kinds[name]
 		if !ok {
-			return nil, fmt.Errorf("unknown kind %q", name)
+			return nil, nil, fmt.Errorf("unknown kind %q", name)
 		}
-		o, err := k.Read(old)
+		o, err := read(k, old, "old")
 		if err != nil {
-			return nil, fmt.Errorf("%s (old): %w", name, err)
+			return nil, nil, err
 		}
-		n, err := k.Read(new)
+		n, err := read(k, new, "new")
 		if err != nil {
-			return nil, fmt.Errorf("%s (new): %w", name, err)
+			return nil, nil, err
+		}
+		if warned[name] {
+			continue // one side has no rows: a pairing would list every row
 		}
 		out = append(out, k.Pair(k, o, n)...)
 	}
@@ -181,5 +219,5 @@ func Diff(old, new Tree, names []string) ([]Change, error) {
 		}
 		return a.Key < b.Key
 	})
-	return out, nil
+	return out, warns, nil
 }
