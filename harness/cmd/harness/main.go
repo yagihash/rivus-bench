@@ -265,7 +265,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		}
 		errs = append(errs, table.CheckFlowSameAs(rows, ms)...)
 		if *lang == "dart" {
-			errs = append(errs, table.CheckProbeShadow(ms)...)
+			errs = append(errs, checkProbeShadow(ms)...)
 		}
 	}
 	if len(errs) > 0 {
