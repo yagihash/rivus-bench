@@ -33,6 +33,7 @@ class _Run {
   final callSet = <String>{};
   final acts = <Map<String, Object>>[];
   final sinks = <int>[];
+  final stringSinks = <String>[];
   final open = <String, int>{};
   int cur = 0, count = 0;
   bool ended = false;
@@ -250,7 +251,7 @@ Future<Map<String, Object>> runSeq(List<bool> prefix, FutureOr<void> Function() 
     if (a['end'] == '') throw StateError('rt: the activation of ${a['callee']} did not end before the run did');
   }
   final answered = List<bool>.generate(run.count, (i) => i < prefix.length ? prefix[i] : false);
-  return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks, 'sinks': run.sinks};
+  return {'acts': run.acts, 'answered': answered, 'calls': run.calls, 'end': end, 'lines': run.lines, 'marks': run.marks, 'sinks': run.sinks, if (run.stringSinks.isNotEmpty) 'stringSinks': run.stringSinks};
 }
 
 /// Fails if something was recorded after its run ended. It lets the event loop
@@ -355,3 +356,11 @@ int source() => _sourceValue;
 
 /// The sink of the value-flow variants: records what it receives in the run.
 void sink(int v) => _current('sink')?.sinks.add(v);
+
+/// The string form of [source] (DESIGN.md §4.3): "src" and the decimal of the source value
+/// ("src-1" outside a flow check), so that it changes with it.
+String sourceString() => 'src$_sourceValue';
+
+/// The sink of the string variants: records the string in the run, apart from [sink], so the
+/// int traces do not change. The run's map has "stringSinks" only if something was recorded.
+void sinkString(String v) => _current('sinkString')?.stringSinks.add(v);

@@ -127,8 +127,10 @@ type Run struct {
 	End      string
 	Answered []bool // the decision sequence the run really answered
 	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
-	Acts     []Act  // every activation of a probed function, in the order of entry
-	Chose    []int  // what Chose recorded
+	// StringSinks: what SinkString received in the run (nil if nothing; not read by the drivers yet).
+	StringSinks []string
+	Acts        []Act // every activation of a probed function, in the order of entry
+	Chose       []int // what Chose recorded
 	// Nondeterministic: Rust, two spawned threads were alive at once, so the order of Marks is the scheduler's.
 	Nondeterministic bool
 }
@@ -148,7 +150,7 @@ type Act struct {
 func RunSeq(prefix []bool, f func()) (Run, error) {
 	start()
 	marks, lines = append([]int(nil), prelude.marks...), append([]int(nil), prelude.lines...)
-	seq, cur, count, sinks, chose = prefix, 0, 0, nil, nil
+	seq, cur, count, sinks, stringSinks, chose = prefix, 0, 0, nil, nil, nil
 	calls, callSet = append([]Call(nil), prelude.calls...), map[Call]bool{}
 	for _, c := range calls {
 		callSet[c] = true
@@ -214,7 +216,7 @@ func RunSeq(prefix []bool, f func()) (Run, error) {
 	if sk == nil {
 		sk = []int{}
 	}
-	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, Acts: as, Chose: append([]int{}, chose...)}, nil
+	return Run{Marks: m, Lines: l, Calls: cs, End: end, Answered: answered, Sinks: sk, StringSinks: stringSinks, Acts: as, Chose: append([]int{}, chose...)}, nil
 }
 
 // ParseSeq parses "--seq" values such as "1,0,1". The empty string is the empty sequence.

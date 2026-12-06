@@ -301,3 +301,24 @@ func TestExploreNDOrderIsFree(t *testing.T) {
 		t.Fatal("Explore must still fail on a leak")
 	}
 }
+
+func TestStringSourceSink(t *testing.T) {
+	if SourceString() != "src-1" {
+		t.Errorf("outside the check: %q", SourceString())
+	}
+	v := map[string]func(){"s": func() { SinkString(SourceString()); Sink(len(SourceString())) }}
+	got, err := RunFlows(v, []int{-1, 6, 37})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := [][][]int{{{5}}, {{4}}, {{5}}}; !reflect.DeepEqual(got["s"], want) {
+		t.Errorf("int traces %v, want %v", got["s"], want)
+	}
+	r, err := RunSeq(nil, func() { SinkString("a"); SinkString("b") })
+	if err != nil || !reflect.DeepEqual(r.StringSinks, []string{"a", "b"}) || len(r.Sinks) != 0 {
+		t.Errorf("run: %+v, %v", r, err)
+	}
+	if r, _ = RunSeq(nil, func() {}); r.StringSinks != nil {
+		t.Errorf("string sinks leak into the next run: %v", r.StringSinks)
+	}
+}
