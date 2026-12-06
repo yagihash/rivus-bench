@@ -101,6 +101,7 @@
           "category": "expressions",
           "source": "grammar",
           "state": "template",
+          "reason": "a constant moves no value",
           "fixture": "basiclit",
           "flow": "no-value",
           "id": "go-basiclit"
