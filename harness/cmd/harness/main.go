@@ -273,7 +273,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		srErrs, srWarns := table.CheckStringReasons(rows, ms)
 		errs = append(errs, srErrs...)
 		if len(srWarns) > 0 {
-			// DESIGN.md §4.1: an error under --no-todo once the string tasks of G10 have filled the rows in
+			// DESIGN.md §4.1: an error under --no-todo (coverage.CheckNoTodo), a warning otherwise
 			fmt.Fprintf(stderr, "check-grammar %s: warning: %d rows have flow truth but neither a string flow nor string_reason (e.g. %s)\n", *lang, len(srWarns), srWarns[0])
 		}
 		errs = append(errs, truth.CheckFlowFiles(*root, *lang)...)

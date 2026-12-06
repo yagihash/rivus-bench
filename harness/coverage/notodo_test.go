@@ -13,7 +13,7 @@ func TestCheckNoTodo(t *testing.T) {
 		{Kind: "B", Variant: "-", State: "n/a", Reason: "x"},
 		{Kind: "C", Variant: "v", State: "template", FlowReason: "no-value"},
 	}
-	if got := CheckNoTodo(clean, []table.Meaning{{Row: "A"}}); len(got) != 0 {
+	if got := CheckNoTodo(clean, []table.Meaning{{Row: "A", Flows: []table.Flow{{ID: "a", Type: "string"}}}}); len(got) != 0 {
 		t.Errorf("clean table: %v", got)
 	}
 	rows := append(clean, table.Row{Kind: "D", Variant: "-", State: "todo"}, table.Row{Kind: "E", Variant: "x", State: "template", FlowReason: "todo"})
@@ -24,11 +24,24 @@ func TestCheckNoTodo(t *testing.T) {
 		}
 	}
 	// a todo row that has a meaning entry reports its state only (its flow truth exists)
-	todo := strings.Join(CheckNoTodo([]table.Row{{Kind: "T", Variant: "-", State: "todo"}}, []table.Meaning{{Row: "T"}}), "\n")
+	todo := strings.Join(CheckNoTodo([]table.Row{{Kind: "T", Variant: "-", State: "todo"}}, []table.Meaning{{Row: "T", Flows: []table.Flow{{ID: "a", Type: "string"}}}}), "\n")
 	if !strings.Contains(todo, "state todo") || strings.Contains(todo, "flow truth") {
 		t.Errorf("todo row with a meaning entry: %q", todo)
 	}
 	if strings.Contains(got, `kind "A"`) || strings.Contains(got, `kind "C"`) {
 		t.Errorf("clean rows reported:\n%s", got)
+	}
+}
+
+func TestCheckNoTodoStringFlow(t *testing.T) {
+	intOnly := table.Meaning{Row: "I", Flows: []table.Flow{{ID: "a"}}}
+	row := func(sr string) []table.Row {
+		return []table.Row{{Kind: "I", Variant: "-", State: "template", Reason: "r", StringReason: sr}}
+	}
+	if got := CheckNoTodo(row(""), []table.Meaning{intOnly}); len(got) != 1 || !strings.Contains(got[0], "neither a string flow nor string_reason") {
+		t.Errorf("neither: %v", got)
+	}
+	if got := CheckNoTodo(row("int-only"), []table.Meaning{intOnly}); len(got) != 0 {
+		t.Errorf("string_reason: %v", got)
 	}
 }

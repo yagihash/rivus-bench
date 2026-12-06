@@ -70,17 +70,23 @@ func RowFlowReason(r table.Row, has map[string]bool) string {
 	return r.FlowReason
 }
 
-// CheckNoTodo returns one problem for every row that is `todo`, or whose flow truth is `no: todo`,
+// CheckNoTodo returns one problem for every row that is `todo`, whose flow truth is `no: todo`, or that has flow truth
+// with neither a string flow nor string_reason (G10 condition 3),
 // by kind and variant, sorted. It lives here and not in harness/table because the Rust input hashes
 // cover the files of harness/table (harness/truth/inputs.go).
 func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 	has := map[string]bool{}
+	noString := map[string]bool{}
 	for _, m := range ms {
 		has[m.Row] = true
+		noString[m.Row] = !table.HasStringFlow(m)
 	}
 	var errs []string
 	for _, r := range rows {
 		var what []string
+		if noString[r.ID()] && r.StringReason == "" {
+			what = append(what, "flow truth with neither a string flow nor string_reason")
+		}
 		if r.State == "todo" {
 			what = append(what, "state todo")
 		}
@@ -102,7 +108,7 @@ func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 func stringFlows(m table.Meaning) int {
 	n := 0
 	for _, f := range m.Flows {
-		if table.FlowType(f) == table.TypeString {
+		if table.FlowType(f) == table.TypeString || table.SinkType(f) == table.TypeString {
 			n++
 		}
 	}
