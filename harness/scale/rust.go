@@ -12,7 +12,7 @@ func init() { RegisterLang("rust", checkRust) }
 
 // The two lanes of Rust. The string lane's helpers have the prefix s_; `sink_string` takes a &str, so a String is passed as &x.
 var (
-	rustInt = Lane{Name: "int", Type: "i64", Source: "source", Sink: "sink", Lit: "0", Zero: "0",
+	rustInt = Lane{Name: "int", Type: "i64", Source: "source", Sink: "sink", Lit: "1", Zero: "0",
 		Step: func(x, c string) string { return x + " + " + c },
 		Cond: func(x string) string { return x + " >= 0" }}
 	rustString = Lane{Name: "string", Type: "String", Source: "source_string", Sink: "sink_string", Lit: `"a"`, Zero: `""`, Prefix: "s_",
