@@ -7,20 +7,20 @@ Sources, as read when this was written:
 - DESIGN.md §3 (the truth format, `*.flow.jsonl`), §4 and §4.3 (the meaning tables, the value-flow check, string variants), §6 (CI), §7 "Performance benchmarks" (the one paragraph that anticipates G11), G9 and G10 check sections.
 - `docs/G10-PLAN.md` (the shape of this document), `docs/CI-TIME.md` (measured CI times).
 - `harness/rt/{go,dart,rust}` (the source/sink runtimes), `scripts/ci/*.sh`, the committed fixtures and truth.
-- **goals.md and follow-ups.md are not in the repository.** The six shapes of section 1 are my choice, built from the four that DESIGN.md §7 names (`N` mutually recursive functions, depth `N` of nested structs, `N` interface implementations, `N` closures passed to one helper) plus two that a measurement of "work grows with N" needs (a long call chain and one helper with `N` call sites). If goals.md lists other shapes, section 1 is the part to change; the rest does not depend on which six they are. Follow-up #356 / follow-ups.md 572 is read as the task text states it (section 5). Open questions are in section 9.
+- **goals.md and follow-ups.md are not in the repository.** The shapes of section 1 are my choice, built (before the review of PR #406 gave goals.md §3 condition 1) from the four that DESIGN.md §7 names (`N` mutually recursive functions, depth `N` of nested structs, `N` interface implementations, `N` closures passed to one helper) plus two that a measurement of "work grows with N" needs (a long call chain and one helper with `N` call sites). If goals.md lists other shapes, section 1 is the part to change; the rest does not depend on which six they are. Follow-up #356 / follow-ups.md 572 is read as the task text states it (section 5). Open questions are in section 9.
 
 ## 0. Summary of the decisions
 
 | point | decision |
 |---|---|
-| shapes | `chain`, `scc`, `callsites`, `nest`, `dispatch`, `closure`: all six exist in Go, Dart and Rust (none is left out) |
+| shapes | the six of goals.md §3 condition 1 (`scc`, `chain`, `closure`, `dispatch`, `nest`, and **many packages/modules**, the last as `-pkgs P` on `chain` and `dispatch`) plus `callsites`; all exist in Go, Dart and Rust (none is left out) |
 | value type | every program has an **int lane** and a **string lane** (`-type both`, the default): the same structure twice, side by side, each with its own sources and sinks |
 | generator | new package `harness/scale` (Go stdlib only), commands `harness gen-scale` and `harness check-scale`; output is a set of named sources plus `flow.jsonl` and `meta.json` |
 | truth | `*.flow.jsonl` as it is (fields `type`, `sink_type` and the rest unchanged); derived from the generator's construction, then checked by running the program at small N |
 | committed | `perf/<lang>/<shape>/n3/` and `perf/<lang>/<shape>/n12/` (36 programs); large N is never committed |
 | CI | regenerate and `git diff --exit-code perf/`; build and run the committed programs; about +10 to +25 s per job, `fresh_process` is not used |
 | shared helper | **yes**, a small per-language, per-lane snippet table (`Lane`), not a template macro language (section 5) |
-| tasks | 20 tasks: 2 common (core, truth), 3 language bases (each also renders `callsites`), 9 per-language shape tasks (A, B, C), 3 optional `-pkgs` tasks, and the smoke build, docs and closing check (section 8) |
+| tasks | 20 tasks: 2 common (core, truth), 3 language bases (each also renders `callsites`), 9 per-language shape tasks (A, B, C), 3 per-language `-pkgs` tasks (**required**), and the smoke build, docs and closing check (section 8) |
 
 ## 1. Shapes
 
@@ -30,7 +30,7 @@ Sources, as read when this was written:
 
 **Lanes.** The int lane uses `source(k)`/`sink(j, v)` with `int` (Rust `i64`) values; the string lane uses `sourceString(k)`/`sinkString(j, v)` with strings (DESIGN.md §4.3: `"src"` plus the decimal of the pass value). A lane is a copy of the shape with its own functions, types and ids (identifiers of the string lane have the prefix `s_`), so the two lanes never share a callee and cannot hide each other's flows. Where a step does arithmetic in the int lane (`x + c`), the string lane concatenates (`x + "c"`), which is the string meaning of the same syntax (both operands flow). A step that only passes a value (a parameter, a return) is the same in both lanes. Steps with a growing result (concatenation) appear once per path, never once per hop, so a string is never longer than a few characters more than its source. `-type int` and `-type string` generate one lane.
 
-**Units, files, packages.** A *unit* is the thing that grows with N (a function, or a type with its methods). The generator writes units into files of at most `-per-file U` units (default 250), named `u0000.<ext>`, `u0001.<ext>`, ... (fixed width, so the sort order is the numeric one). One package (Go), one library set with relative imports (Dart) or one crate whose files are `mod`s (Rust) holds them all. `-pkgs P` (a later task, section 8) puts the units into `P` packages/libraries/modules that call each other in one direction; `scc` refuses `-pkgs > 1` because a cycle across Go packages is not legal, and the three languages keep one rule. Besides the unit files every program has `bench.<ext>` (the support code, the same text for every shape, section 2.4), `run.<ext>` (the functions `run_int` and `run_string` that call the entry units) and the language's build file.
+**Units, files, packages.** A *unit* is the thing that grows with N (a function, or a type with its methods). The generator writes units into files of at most `-per-file U` units (default 250), named `u0000.<ext>`, `u0001.<ext>`, ... (fixed width, so the sort order is the numeric one). By default one package (Go), one set of libraries with relative imports (Dart) or one crate whose files are `mod`s (Rust) holds them all. **`-pkgs P` is required, not optional: it is the sixth shape of goals.md §3 condition 1 (section 1.10).** It puts the units into `P` packages/libraries/modules, generated and local (no third-party code, no network), and P is a size of its own, independent of N. `scc` refuses `-pkgs > 1` because a cycle across Go packages is not legal, and the three languages keep one rule. Besides the unit files every program has `bench.<ext>` (the support code, the same text for every shape, section 2.4), `run.<ext>` (the functions `run_int` and `run_string` that call the entry units) and the language's build file.
 
 **Truth of a shape: its meaning table.** What a shape writes is short, like a meaning table (DESIGN.md §4): for each source id, which sink ids it reaches and how. The generator makes the rows from the same loop that makes the code (section 3), and the run check (section 4.3) confirms them at small N.
 
@@ -40,7 +40,7 @@ Sources, as read when this was written:
 
 **Sizes.** "per lane" below; `-type both` doubles every count except files and the support code.
 
-### 1.2 The six shapes, and what N scales
+### 1.2 The shapes, and what N scales
 
 | shape | what grows | functions | types | sources | sinks | rows (positive + control) |
 |---|---|---:|---:|---:|---:|---:|
@@ -50,6 +50,8 @@ Sources, as read when this was written:
 | `nest` | access-path depth of a nested value | 2 | N+1 | N+1 | N+1 | (N+1)+(N+1) |
 | `dispatch` | implementations of one interface | N (+N methods) | N+1 | N | N | N+N |
 | `closure` | closures passed to one helper | N+1 (+N closures) | 0 | N | N | N+N |
+
+The packages form (`chain` and `dispatch` with `-pkgs P`, section 1.10) is the seventh row of this table in effect: its counts are those of the shape it splits, plus P packages and P-1 (line) or P (star) cross-package import edges.
 
 What each stresses, in the words a user needs: `chain` is interprocedural depth and summary length; `scc` is a fixpoint over a cycle of N functions (and confusion of two parameters); `callsites` is context sensitivity (one helper, N callers, N-squared false flows if the helper is merged); `nest` is access-path length and field depth; `dispatch` is call-graph construction with N targets of one interface (N-squared edges if all call sites see all targets); `closure` is higher-order flow through one helper with N distinct captured variables.
 
@@ -168,9 +170,37 @@ func u2() { k := source(2); f := func(x int) int { return x + k }; sink(2, apply
 
 Dart `int apply(int Function(int) f, int x) => f(x);`, `void u0() { final k = source(0); sink(0, apply((int x) => x + k, 1)); }`. Rust `pub fn apply(f: &dyn Fn(i64) -> i64, x: i64) -> i64 { f(x) }`, `let k = source(0); sink(0, apply(&move |x| x + k, 1));` (`&dyn Fn`, one instance of `apply`).
 
+### 1.10 Many packages/modules: `-pkgs P` on `chain` and `dispatch`
+
+goals.md §3 condition 1 asks for a form that is split into many packages/modules. It is `-pkgs P` on two shapes, one for each import graph a tool meets: a **line** and a **star**. The unit code and the rows are those of `chain` and `dispatch` (sections 1.3 and 1.7); only where the units live changes. Everything is generated and local: no third-party import, and the support code `bench` is a package of its own that every other one imports.
+
+| form | packages | import graph | N grows | P grows | truth |
+|---|---|---|---|---|---|
+| `chain -pkgs P` | `p0 ... p(P-1)`, each with about N/P of the chain's functions; the last function of `p_k` calls the first of `p_(k+1)` | a line of P packages (`p_k` imports `p_(k+1)`), import depth P | the functions per package and the call depth | the number of packages, the import depth, the cross-package edges (P-1) | the rows of `chain` at N: the packages do not change the relation, only the places of the tokens (`file` in a row is `p3/u0000.go`) |
+| `dispatch -pkgs P` | `api` holds the interface; `p0 ... p(P-1)` hold about N/P implementations each; `main` (the entry package) imports all of them | a star: P implementation packages each importing `api`, the entry importing the P packages | the implementations in total | the packages, the fan-in of the entry, the cross-package targets of one interface | the rows of `dispatch` at N |
+
+N and P are independent: `-n 4000 -pkgs 1` and `-n 4000 -pkgs 400` are the same program split differently, so a user measures what the packages cost (the work of a tool that handles one package at a time, the cost of imports) apart from what the units cost. P is at least 1 and at most N; 1 is the default and the form of the six shapes above. Per language:
+
+- **Go:** one directory per package, `p0/`, `p1/`, ..., imported as `scalebench/p1` (the module of `go.mod`); functions are exported (`C0`) because they cross packages; `api` and `bench` are packages too. The line imports in one direction, so there is no cycle.
+- **Dart:** one directory per library group with relative imports (`import '../p1/u0000.dart';`); no `pubspec.yaml`.
+- **Rust:** one `mod p0;` per group with `p0/mod.rs` and `pub mod`, called as `crate::p1::c0(..)`; one crate, so the modules are the unit of visibility (the packages of Rust's crates would need a workspace, which is not needed for this and would make the build slower).
+
+Sketch, Go, `chain -pkgs 3` at N = 3 (one function per package; int lane):
+
+```go
+// p0/u0000.go
+package p0
+import ("scalebench/bench"; "scalebench/p1")
+func C0(x, y int) { bench.Sink(0, x); p1.C1(x, y) }
+// p1/u0000.go: package p1, C1 records sink 1 and calls p2.C2
+// p2/u0000.go: package p2, C2 records sinks 2, 3 and 4 (the end of the chain, as in 1.3)
+```
+
+(The support functions are `bench.Source` and `bench.Sink` there: a package name qualifies them; `bench.<ext>` keeps the names `source`/`sink` in the single-package forms, and the usage section says a user maps the names `source`/`Source` and so on.)
+
 ### 1.9 What is left out
 
-No shape is left out for a language: each of the six is expressible in Go, Dart and Rust. What a language cannot do is called out where it matters (Go: a cycle across packages; Rust: the recursion limit of `nest`; Dart: stack depth of a run at large N). Shapes that need a thing the languages do not share (Go channels, Dart isolates, Rust threads, generics, async) are not in G11: they are concurrency or type-system stress, not size stress, and their order is not deterministic (DESIGN.md §8.7).
+No shape is left out for a language: each of the shapes above is expressible in Go, Dart and Rust. What a language cannot do is called out where it matters (Go: a cycle across packages, so `scc` has no `-pkgs`; Rust: the recursion limit of `nest`; Dart: stack depth of a run at large N). Shapes that need a thing the languages do not share (Go channels, Dart isolates, Rust threads, generics, async) are not in G11: they are concurrency or type-system stress, not size stress, and their order is not deterministic (DESIGN.md §8.7).
 
 ## 2. The generator
 
@@ -182,7 +212,7 @@ No shape is left out for a language: each of the six is expressible in Go, Dart 
 |---|---|
 | `scale.go` | the types: `Program{Sources []Source; Flows []Flow; Meta Meta}`, `Source{Name string; Text []byte}`; the options; `Generate(lang, shape, n, opts) (Program, error)`; the writer of `flow.jsonl` and `meta.json`; the checks that every output is a function of the options only |
 | `writer.go` | a line builder that tracks the line and column of what it writes, so the generator knows the position of every `source(` and `sink(` token as it writes it |
-| `shapes.go` | the six shape tables: for a size N and a lane, the units and the rows (language-neutral, section 3) |
+| `shapes.go` | the shape tables (six shapes; the packages form changes only where units live): for a size N and a lane, the units and the rows (language-neutral, section 3) |
 | `lane.go` | the snippet table of section 5 |
 | `go.go`, `dart.go`, `rust.go` | the renderers of a language: units to text, the support file, the build file, the build and run commands |
 | `check.go` | `CheckScale`: builds, runs, compares (section 4.3) |
@@ -195,7 +225,7 @@ No shape is left out for a language: each of the six is expressible in Go, Dart 
 harness gen-scale -lang go|dart|rust -shape chain|scc|callsites|nest|dispatch|closure -n 4000 -out <dir>
                   [-type int|string|both]   (default both)
                   [-per-file 250]           (units per file)
-                  [-pkgs 1]                 (a later task)
+                  [-pkgs 1]                 (packages/libraries/modules, section 1.10; chain and dispatch)
                   [-root .]                 (where truth/<lang>/_meta.json is read)
 harness gen-scale -committed -lang go       writes (or rewrites) every perf/<lang>/ program of section 4
 harness check-scale -lang go [-only globs]  builds and runs the committed programs and checks their truth (section 4.3)
@@ -259,8 +289,9 @@ A large N is **not** run by CI and need not be run by the user: the program is i
 |---|---:|---:|---|
 | `perf/<lang>/<shape>/n3/` | 3 | 250 (default) | the size of the sketches above; one unit file; small enough to read in a review |
 | `perf/<lang>/<shape>/n12/` | 12 | 5 | N crosses a digit boundary (ids `9` to `10`, `-1` of the cyclic wrap), and three unit files make cross-file calls, imports and `mod`s appear |
+| `perf/<lang>/chain/n12-p3/`, `perf/<lang>/dispatch/n12-p3/` | 12 | 5 | the packages form (section 1.10): P = 3 packages of 4 units each, import line and star |
 
-6 shapes x 3 languages x 2 sizes = 36 programs; at about 40 to 90 lines for N = 3 and about 120 to 250 for N = 12 per program and lane, 5,000 to 8,000 lines in all (generated files, not counted in a pull request's code lines). The list is a Go table, `scale.Committed`, so a size is added in a reviewed code change. **Large N is never committed**: it is generated on demand.
+6 shapes x 3 languages x 2 sizes = 36 programs, plus 2 packages programs per language = 42; at about 40 to 90 lines for N = 3 and about 120 to 250 for N = 12 per program and lane, 5,000 to 8,000 lines in all (generated files, not counted in a pull request's code lines). The list is a Go table, `scale.Committed`, so a size is added in a reviewed code change. **Large N is never committed**: it is generated on demand.
 
 ### 4.2 How CI keeps them
 
@@ -293,21 +324,27 @@ The check does not use decision sequences (`rt.D()`): the programs have no decis
 
 ## 5. Shared-snippet helper (follow-up #356, follow-ups.md 572)
 
-**The question, as read:** the G10 stack (#356 and its siblings) wrote the same helper declarations twice, once per value type, because a meaning entry's `decls` block cannot take the type as a parameter (G10-PLAN.md section 5 noted `{T}`); does the G11 generator need a shared-snippet helper so it does not repeat that? (follow-ups.md is not in the repository; if 572 asks something else, tell me.)
+Follow-up 572 reads: "`{V}_view`/`_big`/`_text` helpers copied into 7 files; needs generator support for shared snippets". It is about the **fixture** generator: in the G10 string variants, the meaning tables (`templates/<lang>/meaning/`, expanded by `harness/gen` and checked by `harness/table`) copied the same helper declarations into 7 files. It is not about the scale generator. Two things are decided here, apart.
 
-**Decision: yes, and small.** G11 emits every program twice (an int lane, a string lane) in three languages. Without a shared piece, each of the 18 shape-by-language renderers would have its own `if lane == string { "string" } else { "int" }` for the type name, the source and sink function names, the literal syntax, the combining step (`x + c`), and the zero value. That is the repetition that #356 had in the tables and that cost it a rewrite of every body. So:
+### 5a. The scale generator: a `Lane` table (yes, small)
 
-- `lane.go` has one table per language, `type Lane struct { Type, Source, Sink, Lit, Zero, Prefix string; Step func(x, c string) string; Cond func(x string) string }`, written once for the int lane and once for the string lane of each language: 6 small values (about 12 lines each). A renderer asks the lane for names and for the two bodies that differ (`Step`, and `Cond` for the implicit flow of `chain`), and writes its structure once.
-- It is **not** a macro or template language and **not** a change to the meaning tables of the fixtures: the G10 tables stay as they are (a `{T}` placeholder for them is a separate decision for the fixture side, and nobody has asked for it in G11). The helper is code in `harness/scale`, tested by a table test that renders every lane of every language for `chain` and checks the names.
-- The shape tables (section 3) are language-neutral already, so they need nothing: the rows do not mention types, only `type`.
+G11 emits every program twice (an int lane, a string lane) in three languages. Without a shared piece, each of the shape-by-language renderers would have its own `if lane == string { "string" } else { "int" }` for the type name, the source and sink function names, the literal syntax, the combining step (`x + c`) and the zero value; that is the same kind of repetition. So `lane.go` has one table per language, `type Lane struct { Type, Source, Sink, Lit, Zero, Prefix string; Step func(x, c string) string; Cond func(x string) string }`, once for the int lane and once for the string lane of each language: 6 small values (about 12 lines each). A renderer asks the lane for names and for the two bodies that differ (`Step`, and `Cond` for the implicit flow of `chain`) and writes its structure once. It is not a macro or template language. It is code in `harness/scale`, tested by a table test that renders every lane of every language for `chain` and checks the names, and it needs nothing from the fixture generator. The shape tables (section 3) are language-neutral already.
 
-What this saves: each shape renderer is written once per language instead of once per language and lane; what it costs: one file of about 100 lines, in the base task of each language (section 8) and its shared part in the common task.
+### 5b. The fixture generator: not in G11; it goes to the G13 design
+
+Should `harness/gen`/`harness/table` get a mechanism for shared snippets (a helper declared once and used by several meaning entries) in G11? **No.** It goes to the first design task of G13, together with the three follow-ups the user already put there: the type-switching placeholder `{PARSE}` (#357), per-type bodies (#374) and the capitalising placeholder (#374). Reasons:
+
+- No G11 task needs it. The scale generator does not use the meaning tables, `harness/gen` or `harness/table` (section 2.1: `harness/scale` imports only the truth constants), and no task of section 8 edits a fixture, a template or a meaning entry.
+- The four follow-ups are one design question (what a meaning entry can parameterise: a type, a name, a body, a shared declaration). Deciding one of them in G11 would fix part of the answer before G13 has looked at all four.
+- A change to `harness/gen` or the tables changes the generated fixtures of all three languages and retakes them (and, for Rust, the shared input hash), which is a large, risky change with no benefit to G11.
+
+I found no reason for it to be needed in G11. If the user knows one, it is a task to add to section 8 (a fixture-side task, run before the shape tasks, since nothing in them depends on it).
 
 ## 6. CI time
 
 Today's CI is about 3 min 40 s (the longest job, Dart, about 172 s of it; DESIGN.md "G10 check", CI-TIME.md "The whole CI after the string variants"); the budget is 10 min. The estimates below are estimates, unmeasured, in the style of DESIGN.md §6; the G11 check task measures them.
 
-**Per committed program (36 programs, 12 per language, six shapes x two sizes):**
+**Per committed program (36 programs plus 6 packages programs, 14 per language):**
 
 | step | Go | Dart | Rust |
 |---|---|---|---|
@@ -321,6 +358,8 @@ So the committed check adds **about 5 to 10 s per job** (and at most 25 s if it 
 
 **Per shape (one program of N = 12; rough, Rust the longest):** `chain`, `scc`, `callsites`: the smallest (about 40 lines per lane); `dispatch`, `closure`: the most items per N (types, impls, closures; +20% build); `nest`: Rust may need the recursion limit and is the one to measure.
 
+**The packages programs (section 1.10):** two per language, N = 12 over 3 packages; Go builds them with `go build ./...` (3 small packages, ~0.7 s each program), Dart ~1.5 s, Rust ~1 s: about +2 to +4 s per job. P is the one size the estimate does not know: a large P (hundreds of packages) is a smoke-build question, so the smoke (below) also builds `chain -pkgs 100` at N = 1000.
+
 **`fresh_process`: not used** (no flow in these programs depends on state set once per process; the passes run in one process, section 2.4). Its cost, about 20 s per Dart row, is therefore zero.
 
 **Smoke build at a large N (a task of section 8).** To catch a generator that is right at N = 12 and breaks at 4000 (a parser limit, a recursion limit), CI builds, without running, each shape at N = 1000, int lane only: estimated Go 6 x 1.5 s, Dart 6 x 2.5 s, Rust 6 x 3 to 5 s (`nest` unknown), so **about 10 to 30 s per job** if it is serial, less in parallel. The task measures it, and the rule is: under 45 s per job it stays in `scripts/ci/<lang>.sh`; over it moves to the scheduled workflow (`latest-stable.yml`'s slot, outside the 10-minute budget), and the pull request says so. The totals stay under 4.5 min on those estimates, well inside the budget; nothing here asks for a workflow change.
@@ -328,6 +367,7 @@ So the committed check adds **about 5 to 10 s per job** (and at most 25 s if it 
 ## 7. Usage: how a user measures their tool
 
 1. Generate one program at a size: `harness gen-scale -lang go -shape scc -n 4000 -out /tmp/scc-4000` (a sweep is a loop over N, for example 250, 500, 1000, 2000, 4000, and over the shapes). The directory builds (`go build`; Dart: `dart compile kernel`; Rust: `cargo build`), which is a check that the program is valid code, and holds `flow.jsonl` and `meta.json` with the size counts.
+1a. To measure what packages cost, add `-pkgs P` for `chain` and `dispatch` (section 1.10) and sweep P with N fixed (for example `-n 4000 -pkgs 1`, `10`, `100`, `1000`): the program is the same units split into more packages, so a growth of the tool's time or memory with P, or a drop in recall, is caused by the packages. A sweep of N with P fixed, or both together (N = 40 x P), separates the two.
 2. Point the tool at the directory as it points it at any project, and tell it the names: the sources are the calls of `source` and `sourceString`, the sinks the calls of `sink` and `sinkString` (the same names in every shape and language; a tool's own configuration for them is the user's). Run it for each size; measure its time and its memory with whatever the user uses (`/usr/bin/time -v`, the tool's own report). The benchmark does not run the tool and has no tool-specific counting.
 3. Turn the tool's findings into `(source position, sink position)` pairs in the format of `flow.jsonl` (`file:line:col` of the `source(` and `sink(` tokens). The truth is complete, so: **recall** at size N = positive rows found / positive rows; **false positives** = pairs reported that are not a positive row. Both are per type, per shape, per size; "does the tool lose flows as N grows" is recall(N) against N, and "does its work grow faster than the program" is time(N) and memory(N) against `counts` in `meta.json` (lines, functions, rows). Scoring scripts belong to the user, so no tool-specific format or parser is part of G11.
 4. The committed `perf/<lang>/<shape>/n3` and `n12` are the reading copies of what the generator makes, and `harness check-scale -dir <dir>` confirms that a directory of any N a user generated builds and has the truth it claims (for N small enough to run).
@@ -342,7 +382,7 @@ G11-CORE
   ├─ G11-DART ───┤                │              │
   ├─ G11-RUST ───┤  (base of a language + G11-TRUTH)
   └─ G11-GO ─────┘
-        each base ── G11-<L>-A, G11-<L>-B, G11-<L>-C ── G11-<L>-PKGS (option)
+        each base ── G11-<L>-A, G11-<L>-B, G11-<L>-C ── G11-<L>-PKGS
                                      all of them ── G11-SMOKE ── G11-DOC ── G11-CHECK
 ```
 
@@ -356,24 +396,24 @@ G11-CORE
 | G11-DART-A / -B / -C | `feat(scale): Dart shapes chain+scc / callsites+dispatch / nest+closure` | DART, TRUTH | ~120 to 200 each |
 | G11-RUST-A / -B / -C | the same for Rust | RUST, TRUTH | ~120 to 200 each |
 | G11-GO-A / -B / -C | the same for Go | GO, TRUTH | ~100 to 150 each |
-| G11-DART-PKGS, G11-RUST-PKGS, G11-GO-PKGS | `feat(scale): -pkgs for <lang>` | the language's A, B, C | ~100 each |
-| G11-SMOKE | `chore(ci): build every shape at N = 1000 in the language jobs` | all A/B/C | ~50 |
-| G11-DOC | `docs: describe the scale generator (DESIGN.md §7, usage)` | the A/B/C tasks | docs |
-| G11-CHECK | `docs: G11 check` | all | docs |
+| G11-DART-PKGS, G11-RUST-PKGS, G11-GO-PKGS (**required**) | `feat(scale): -pkgs for <lang> (chain and dispatch over many packages)` | the language's A and B | ~100 to 150 each |
+| G11-SMOKE | `chore(ci): build every shape at N = 1000 and the packages forms in the language jobs` | all A/B/C and PKGS | ~50 |
+| G11-DOC | `docs: describe the scale generator (DESIGN.md §7, usage)` | the A/B/C and PKGS tasks | docs |
+| G11-CHECK | `docs: G11 check` | all, PKGS included | docs |
 
 ### Task bodies
 
 **G11-CORE.** Create `harness/scale` with `scale.go`, `writer.go` and the CLI wiring of `gen-scale` and `check-scale` in `harness/cmd/harness/main.go` (flags as in section 2.2; both commands exist but a language is `not implemented yet` until its base lands). `scale.go` has `Program`, `Source`, `Flow`, `Meta`, `Options` (lang, shape, n, types, per-file, pkgs), `Generate` (dispatches to a language renderer registered by name), the writers of `flow.jsonl` (sorted, keys sorted, section 3) and `meta.json` (copy `lang_version` and `toolchain` from `truth/<lang>/_meta.json` of `-root`), and the in-process determinism check (generate twice, compare). `writer.go` is the line builder that returns the line and column of a marked token. Tests: the writer's positions, the two writers against golden strings, the CLI's refusals (unknown shape, `-n` below 3, `-out` that holds foreign files). **Does not** import anything from `harness/truth` except its exported constants and the meta reader, and `harness/truth` does not import `harness/scale` (state it in a test with `go list -deps`, like `TestRustTakeGoFilesAreListed`). No shape or language yet; no `perf/` yet.
 
-**G11-TRUTH.** `shapes.go`: for each of the six shapes the language-neutral description of section 1: `Units(n)`, for each unit the source and sink calls it holds and the reach, and `Rows(n, lane)` that turns reach and the writer's positions into the rows (positives, one control per sink by the cyclic rule, the implicit row of `chain`). Tests: for N = 3 and 12, the counts of section 1.2's table (functions, sources, sinks, rows) as numbers in a table test, the cyclic control rule, `id` uniqueness, and, per shape, the reach written out as the table of section 1 (source 0 reaches sinks 0..N-1 and N+1 for `chain`, and so on). The shapes are written as short Go tables, "the meaning table of the shape", and a comment in each says what it makes. No language text.
+**G11-TRUTH.** `shapes.go`: for each of the six shapes (the packages form reuses `chain` and `dispatch`) the language-neutral description of section 1: `Units(n)`, for each unit the source and sink calls it holds and the reach, and `Rows(n, lane)` that turns reach and the writer's positions into the rows (positives, one control per sink by the cyclic rule, the implicit row of `chain`). Tests: for N = 3 and 12, the counts of section 1.2's table (functions, sources, sinks, rows) as numbers in a table test, the cyclic control rule, `id` uniqueness, and, per shape, the reach written out as the table of section 1 (source 0 reaches sinks 0..N-1 and N+1 for `chain`, and so on). The shapes are written as short Go tables, "the meaning table of the shape", and a comment in each says what it makes. No language text.
 
 **G11-DART** (RUST, GO alike, with their language words). `dart.go` with the support file `bench.dart` (section 2.4), the `Lane` values of `lane.go` for Dart (section 5: put `lane.go` itself and its table test here if it is the first base that lands, else extend it), the file splitter (units into `u%04d.dart`, imports between files), `run.dart`, the build (`dart compile kernel`) and run with `-flows`, `check-scale -lang dart`, and the two `group` parts of section 4.2 in `scripts/ci/dart.sh`. One shape, `callsites`, is rendered as the proof (so a base task produces `perf/dart/callsites/n3` and `n12`, the first committed programs and the first run of the check); the other five come in A, B, C. Tests: the generated text of `callsites` at N = 3 against the sketch of section 1.5, the splitter at `-per-file 5`, and the dart-requiring tests skip when `dart` is not on `PATH` (CI has it). **Rust:** `rust.rs` text (`Cargo.toml` and `main.rs` with the `mod` lines), `rustc` build as `take-truth` does, the 256 MiB thread; **Go:** `go.mod`, `go build`. **Does not** touch `truth/`, `fixtures/` or `.github/workflows/`.
 
 **G11-<L>-A (`chain` and `scc`), -B (`callsites`/`dispatch`; in the base's language `callsites` is already done, so -B is `dispatch` and the base's `callsites` is not repeated), -C (`nest` and `closure`).** Add the renderer of the two shapes for the language (units to text for both lanes, the lane's `Step` and `Cond`, the references between files), add the shapes to `scale.Committed` for the language, regenerate `perf/<lang>/<shape>/n3` and `n12`, and run `check-scale -only` on them. Tests: the text of N = 3 against the sketch of the plan, `-per-file 5` at N = 12 puts the cross-file calls where expected, the check passes. -C in Rust measures the recursion limit of `nest` (section 1.6) and writes what it finds in the pull request, and `closure` there uses `&dyn Fn`. Each task touches its own renderer file section and its own `perf/<lang>/<shape>/` directories, so the three of a language can run in parallel (the support file is the base's).
 
-**G11-<L>-PKGS (option; see the question).** `-pkgs P` for the language: Go `package p0 ... pP-1` in subdirectories with `import` paths of `scalebench/p<k>` and the calls from lower to higher package only (the entry package last); Dart one library per group with relative imports; Rust one `mod` per group with `pub mod` and `use crate::...`. `scc` refuses `-pkgs > 1` in all three languages (message names the Go cycle rule). Add one committed `perf/<lang>/chain/n12-p3` (3 packages). Tests: the layout and the refusal; `check-scale` runs it.
+**G11-<L>-PKGS (required).** `-pkgs P` for the language, section 1.10: `chain` as a line of P packages (the last function of `p_k` calls the first of `p_(k+1)`) and `dispatch` as a star (`api` holds the interface, `p0 ... p(P-1)` the implementations, the entry package imports all). Go: directories `p0/...`, module path `scalebench/p<k>`, exported names, `bench` and `api` as packages; Dart: relative imports of directories; Rust: `mod p<k>;` with `p<k>/mod.rs` and `pub`. The rows are those of the unsplit shape, with the positions of the split files (`p3/u0000.go:2:25`); `-pkgs` above 1 on `scc` is refused with a message that names the Go cycle rule; `-pkgs` above N is refused. Commit `perf/<lang>/chain/n12-p3` and `perf/<lang>/dispatch/n12-p3` (3 packages, `-per-file 5`), regenerate, run `check-scale -only` on them. Tests: the layout and imports at P = 3 (no cycle: Go builds), the refusals, the positions. It also gives a user the sweep of P of section 7.
 
-**G11-SMOKE.** A `scale-smoke` part in each `scripts/ci/<lang>.sh` that generates each shape at N = 1000 (int lane) into `$RUNNER_TEMP` and builds it without running, in parallel; measure the job's added time on the pull request's own CI and write it in the body. If it is over 45 s in any language, move that language's part to a scheduled workflow instead (a separate task needing the user's approval for the workflow) and say so; if CI shows a shape that does not build at 1000 (the Rust `nest`), cap its N in `scale.Limits` with the reason.
+**G11-SMOKE.** A `scale-smoke` part in each `scripts/ci/<lang>.sh` that generates each shape at N = 1000 (int lane) and `chain` and `dispatch` with `-n 1000 -pkgs 100` into `$RUNNER_TEMP` and builds them without running, in parallel; measure the job's added time on the pull request's own CI and write it in the body. If it is over 45 s in any language, move that language's part to a scheduled workflow instead (a separate task needing the user's approval for the workflow) and say so; if CI shows a shape that does not build at 1000 (the Rust `nest`), cap its N in `scale.Limits` with the reason.
 
 **G11-DOC.** Replace the performance paragraph of DESIGN.md §7 by a link and a section "Scale generators" with the shapes' table, the CLI, the output and the truth format of sections 1 to 3 (written from the code, as built), add the usage of section 7, and the `perf/` entry to the repository layout of §5. Prose only: `docs:`.
 
@@ -381,7 +421,6 @@ G11-CORE
 
 ## 9. Open questions
 
-1. **Are these the six shapes?** goals.md is not in the repository. The six are those of DESIGN.md §7 (`scc`, `nest`, `dispatch`, `closure`) plus `chain` and `callsites`. If goals.md names others (for example a wide fan-out of one source to N sinks, or N independent files that do not call each other), say which; only section 1 and the shape tasks change. *Recommended: keep these six.*
-2. **Is `-pkgs` (and so files across packages/modules/libraries) in G11, or later?** Files are in the base (every shape splits into files). Packages need three more tasks (`G11-<L>-PKGS`) and one extra committed program per language. *Recommended: keep them, last, so they can be dropped without touching the rest.*
-3. **Is the smoke build at N = 1000 in the language jobs, or only on a schedule?** *Recommended: the pull-request CI if it stays under 45 s per job (measured in G11-SMOKE), else the schedule.*
-4. **Is follow-up 572 what section 5 says?** I could not read it. If it is about something else (for example sharing text between the meaning tables of the fixtures), section 5 decides only the generator's side.
+The answers of the review of PR #406 are taken in: the shapes are these six plus `callsites` and the many-packages form is required (section 1.10, `G11-<L>-PKGS`); the smoke build is in the pull-request CI under 45 s per job, else on the schedule (section 6, `G11-SMOKE`); Dart and Rust are queued before Go; follow-up 572 is the fixture generator's and goes to G13 (section 5b). Left:
+
+1. **A reason for G11 to need shared snippets in the fixture generator.** Section 5b sends it to the G13 design and found no reason otherwise. If there is one, it becomes a fixture-side task before the shape tasks.
