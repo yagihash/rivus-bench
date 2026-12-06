@@ -79,3 +79,37 @@ func TestCheckFlowsString(t *testing.T) {
 		t.Error("an int sink of a string variant is not its sink")
 	}
 }
+
+// TestFreshFlows: a fresh_process entry runs each variant with each source value in its own call, others in one call.
+func TestFreshFlows(t *testing.T) {
+	type call struct {
+		sources int
+		only    string
+	}
+	var calls []call
+	l := Lang{Flows: func(_ string, sources []int, only string) (FlowObs, FlowStrObs, error) {
+		calls = append(calls, call{len(sources), only})
+		if only == "" {
+			return FlowObs{"flow_a": {{{1}}, {{2}}, {{3}}, {{4}}}}, nil, nil
+		}
+		return FlowObs{only: {{{sources[0]}}}}, nil, nil
+	}}
+	m := table.Meaning{Flows: []table.Flow{{ID: "a"}}}
+	if _, _, err := FreshFlows(l, "x", m); err != nil || len(calls) != 1 || calls[0] != (call{len(FlowSources), ""}) {
+		t.Errorf("one call for all: %v %v", calls, err)
+	}
+	calls = nil
+	m.FreshProcess = true
+	obs, _, err := FreshFlows(l, "x", m)
+	if err != nil || len(calls) != 2*len(FlowSources) {
+		t.Fatalf("one call per variant and source value: %v %v", calls, err)
+	}
+	for _, c := range calls {
+		if c.sources != 1 || c.only == "" {
+			t.Errorf("a fresh call has one source value and a variant: %v", c)
+		}
+	}
+	if err := CheckFlows("f", m, obs); err == nil || !strings.Contains(err.Error(), "ctrl_1 is a control") {
+		t.Errorf("the combined result has the shape of one run (here the echoing control fails): %v", err) // flow_a follows the source, so it passes
+	}
+}

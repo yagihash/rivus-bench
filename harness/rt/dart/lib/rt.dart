@@ -309,7 +309,13 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
     final fi = args.indexOf('--flows');
     if (fi >= 0) {
       final strings = <String, Object>{};
-      final out = await runFlows(flows ?? {}, parseSources(args[fi + 1]), strings);
+      // "--flows 6:flow_x" is the fresh-process form (DESIGN.md §4.3): one source value and one variant.
+      final spec = args[fi + 1].split(':');
+      var variants = flows ?? {};
+      if (spec.length == 2) {
+        variants = {for (final e in variants.entries) if (e.key == spec[1]) e.key: e.value};
+      }
+      final out = await runFlows(variants, parseSources(spec[0]), strings);
       stdout.writeln(jsonEncode({'flows': out, if (strings.isNotEmpty) 'strings': strings}));
       return;
     }

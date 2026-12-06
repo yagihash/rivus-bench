@@ -2,6 +2,7 @@ package rt
 
 import (
 	"fmt"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,6 +17,26 @@ var (
 	stringSinks []string
 	stringFlows map[string][][][]string
 )
+
+// flowOnly is the one variant that a fresh-process run (-flows=SRC:VARIANT, §4.3) runs; "" runs them all.
+var flowOnly string
+
+// init reads the fresh-process form of -flows before the package initialization of the fixture: a package-level
+// `var x = source()` is set before main, so the one source value of the process has to be known by then. The
+// argument is rewritten to the plain form (-flows=SRC), which the driver parses.
+func init() {
+	for i, a := range os.Args {
+		for _, p := range []string{"-flows=", "--flows="} {
+			if v, ok := strings.CutPrefix(a, p); ok && strings.Contains(v, ":") {
+				src, name, _ := strings.Cut(v, ":")
+				if n, err := strconv.Atoi(src); err == nil {
+					sourceValue, flowOnly = n, name
+					os.Args[i] = p + src
+				}
+			}
+		}
+	}
+}
 
 // Source is the source of the value-flow variants: the value of the current pass of the
 // check (-1 outside it). The driver of a fixture offers it to the variants as source().
@@ -64,7 +85,9 @@ func ParseSources(s string) ([]int, error) {
 func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, error) {
 	var names []string
 	for n := range variants {
-		names = append(names, n)
+		if flowOnly == "" || n == flowOnly {
+			names = append(names, n)
+		}
 	}
 	sort.Strings(names)
 	out := map[string][][][]int{}

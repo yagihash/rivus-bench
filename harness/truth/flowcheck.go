@@ -113,3 +113,41 @@ func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) e
 	}
 	return nil
 }
+
+// FreshFlows runs the variants of a fixture for the check (§4). A row whose meaning entry has fresh_process (§4.3) gets a process for
+// each variant and source value, so that a lazy or package-level initializer runs again for every source value; any other row is run in
+// one process for all variants and source values. The result has the shape of a single run.
+func FreshFlows(l Lang, art string, m table.Meaning) (FlowObs, FlowStrObs, error) {
+	if !m.FreshProcess {
+		return l.Flows(art, FlowSources, "")
+	}
+	var names []string
+	for _, f := range m.Flows {
+		names = append(names, table.FuncName(f.ID))
+	}
+	for _, c := range table.Controls(m) {
+		names = append(names, c.Name)
+	}
+	obs, strs := FlowObs{}, FlowStrObs{}
+	for _, n := range names {
+		sp := make([][][]string, len(FlowSources))
+		rec := false
+		for i, v := range FlowSources {
+			o, s, err := l.Flows(art, []int{v}, n)
+			if err != nil {
+				return nil, nil, fmt.Errorf("%s (source %d): %w", n, v, err)
+			}
+			if len(o[n]) != 1 {
+				return nil, nil, fmt.Errorf("%s (source %d): the fresh process did not report the variant", n, v)
+			}
+			obs[n] = append(obs[n], o[n][0])
+			if len(s[n]) == 1 {
+				sp[i], rec = s[n][0], true
+			}
+		}
+		if rec {
+			strs[n] = sp
+		}
+	}
+	return obs, strs, nil
+}
