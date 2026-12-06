@@ -1,10 +1,20 @@
 [
   {
     "row": "items/static-items.StaticItem#mut", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["static mut FL_S: i64 = 0;"],
-    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "unsafe {", "    FL_S = a;", "}", "let r = unsafe { FL_S };", "{SINK}(r);"],
+    "body": [
+      "static mut FL_S: {TYPE} = {ZERO};",
+      "let a: {TYPE} = {A};",
+      "let u: {TYPE} = {U};",
+      "unsafe {",
+      "    FL_S = a;",
+      "}",
+      "let p = std::ptr::addr_of!(FL_S);",
+      "let r = unsafe { (*p).clone() };",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "write-read-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

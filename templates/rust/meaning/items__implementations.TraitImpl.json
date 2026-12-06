@@ -1,51 +1,203 @@
 [
   {
     "row": "items/implementations.TraitImpl#assoc-items", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["trait FlT {", "    type Out;", "    const K: i64;", "    fn fl_get(&self) -> Self::Out;", "}", "struct FlCell { v: i64 }", "impl FlT for FlCell {", "    type Out = i64;", "    const K: i64 = 3;", "    fn fl_get(&self) -> i64 { self.v + Self::K }", "}"],
-    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "decls": [
+      "trait FlT {",
+      "    type Out;",
+      "    const K: i64;",
+      "    fn fl_get(&self) -> Self::Out;",
+      "}",
+      "struct FlCell<T> { v: T }",
+      "impl FlT for FlCell<i64> {",
+      "    type Out = i64;",
+      "    const K: i64 = 3;",
+      "    fn fl_get(&self) -> i64 { self.v + Self::K }",
+      "}",
+      "impl FlT for FlCell<String> {",
+      "    type Out = String;",
+      "    const K: i64 = 3;",
+      "    fn fl_get(&self) -> String {",
+      "        @@PROBE FlCell::fl_get|fl_get@@",
+      "        format!(\"{}{}\", self.v, Self::K)",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let c = FlCell { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_get();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "receiver-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/implementations.TraitImpl#derive-clone", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["#[derive(Clone)]", "struct FlP { v: i64 }"],
-    "body": ["let a = FlP { v: {A} };", "let u: i64 = {U};", "let b = a.clone();", "{SINK}(b.v);"],
+    "decls": [
+      "#[derive(Clone)]",
+      "struct FlP<T> { v: T }"
+    ],
+    "body": [
+      "let a = FlP { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let b = a.clone();",
+      "{SINK}(b.v);"
+    ],
     "flows": [
-      {"id": "clone", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "clone", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "clone-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/implementations.TraitImpl#derive-debug", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["#[derive(Debug)]", "struct FlP { v: i64 }"],
-    "body": ["let a = FlP { v: {A} };", "let u: i64 = {U};", "let s = format!(\"{:?}\", a);", "let n = s.len() as i64;", "{SINK}(n);"],
+    "decls": [
+      "#[derive(Debug)]",
+      "struct FlP<T> { v: T }",
+      "",
+      "trait FlOut { fn fl_out(s: String) -> Self; }",
+      "impl FlOut for i64 {",
+      "    fn fl_out(s: String) -> i64 {",
+      "        @@PROBE FlOut::fl_out|fl_out@@",
+      "        s.len() as i64",
+      "    }",
+      "}",
+      "impl FlOut for String { fn fl_out(s: String) -> String { s } }"
+    ],
+    "body": [
+      "let a = FlP { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let s = format!(\"{:?}\", a);",
+      "let n = <{TYPE} as FlOut>::fl_out(s);",
+      "{SINK}(n);"
+    ],
     "flows": [
-      {"id": "debug-text", "from": "A", "to": "SINK", "via": "format", "implicit": false}
+      {"id": "debug-text", "from": "A", "to": "SINK", "via": "format", "implicit": false},
+      {"id": "debug-text-string", "from": "A", "to": "SINK", "via": "format", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/implementations.TraitImpl#derive-partial-eq", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["struct FlIgn(i64);", "", "impl PartialEq for FlIgn {", "    fn eq(&self, _o: &FlIgn) -> bool {", "        @@PROBE eq|eq@@", "        true", "    }", "}", "", "#[derive(PartialEq)]", "struct FlP { v: i64, k: FlIgn }"],
-    "body": ["let ku: i64 = {U};", "let a = FlP { v: {A} & 1, k: FlIgn(ku) };", "let b = FlP { v: {B} & 1, k: FlIgn(ku) };", "let eq = a == b;", "let r = eq as i64;", "{SINK}(r);"],
+    "decls": [
+      "trait FlKey { fn fl_key(self) -> Self; }",
+      "impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }",
+      "impl FlKey for String {",
+      "    fn fl_key(self) -> String {",
+      "        @@PROBE FlKey::fl_key|fl_key@@",
+      "        let n = self.len() - 1;",
+      "        self[n..].to_string()",
+      "    }",
+      "}",
+      "",
+      "struct FlIgn<T>(T);",
+      "",
+      "impl<T> PartialEq for FlIgn<T> {",
+      "    fn eq(&self, _o: &FlIgn<T>) -> bool {",
+      "        @@PROBE eq|eq@@",
+      "        true",
+      "    }",
+      "}",
+      "",
+      "#[derive(PartialEq)]",
+      "struct FlP<T> { v: T, k: FlIgn<T> }"
+    ],
+    "body": [
+      "let ku: {TYPE} = {U};",
+      "let kv = ku.clone();",
+      "let ka: {TYPE} = {A};",
+      "let kb: {TYPE} = {B};",
+      "let ak = ka.fl_key();",
+      "let bk = kb.fl_key();",
+      "let a = FlP { v: ak, k: FlIgn(ku) };",
+      "let b = FlP { v: bk, k: FlIgn(kv) };",
+      "let eq = a == b;",
+      "let r = eq as i64;",
+      "sink(r);"
+    ],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": false},
-      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": false}
+      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "compare", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "compare", "implicit": false, "type": "string", "sink_type": "int"}
     ]
   },
   {
     "row": "items/implementations.TraitImpl#drop", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };"],
+    "body": [
+      "struct FlD { v: {TYPE} }",
+      "impl Drop for FlD {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        let v = self.v.clone();",
+      "        {SINK}(v);",
+      "    }",
+      "}",
+      "let u: {TYPE} = {U};",
+      "let x = FlD { v: {A} };"
+    ],
     "flows": [
-      {"id": "field", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "field", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   },
   {
     "row": "items/implementations.TraitImpl#override-default", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["trait FlG {", "    fn fl_v(&self) -> i64;", "    fn fl_m(&self) -> i64 {", "        @@PROBE FlG::fl_m|fl_m@@", "        self.fl_v()", "    }", "}", "struct FlX { v: i64 }", "struct FlY { v: i64 }", "impl FlG for FlX {", "    fn fl_v(&self) -> i64 { self.v }", "}", "impl FlG for FlY {", "    fn fl_v(&self) -> i64 { self.v }", "    fn fl_m(&self) -> i64 {", "        @@PROBE FlY::fl_m|fl_m@@", "        self.fl_v() + 1", "    }", "}"],
-    "body": ["let x = FlX { v: {A} };", "let y = FlY { v: {B} };", "let u: i64 = {U};", "let r;", "if crate::rt::d() {", "    r = x.fl_m();", "} else {", "    r = y.fl_m();", "}", "{SINK}(r);"],
+    "decls": [
+      "trait FlBump { fn fl_bump(self) -> Self; }",
+      "impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }",
+      "impl FlBump for String {",
+      "    fn fl_bump(mut self) -> String {",
+      "        @@PROBE FlBump::fl_bump|fl_bump@@",
+      "        self.push('1');",
+      "        self",
+      "    }",
+      "}",
+      "",
+      "trait FlG<T> {",
+      "    fn fl_v(&self) -> T;",
+      "    fn fl_m(&self) -> T {",
+      "        @@PROBE FlG::fl_m|fl_m@@",
+      "        self.fl_v()",
+      "    }",
+      "}",
+      "struct FlX<T> { v: T }",
+      "struct FlY<T> { v: T }",
+      "impl<T: Clone> FlG<T> for FlX<T> {",
+      "    fn fl_v(&self) -> T {",
+      "        @@PROBE FlX::fl_v|fl_v@@",
+      "        self.v.clone()",
+      "    }",
+      "}",
+      "impl<T: Clone + FlBump> FlG<T> for FlY<T> {",
+      "    fn fl_v(&self) -> T {",
+      "        @@PROBE FlY::fl_v|fl_v@@",
+      "        self.v.clone()",
+      "    }",
+      "    fn fl_m(&self) -> T {",
+      "        @@PROBE FlY::fl_m|fl_m@@",
+      "        let v = self.fl_v();",
+      "        v.fl_bump()",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let x = FlX { v: {A} };",
+      "let y = FlY { v: {B} };",
+      "let u: {TYPE} = {U};",
+      "let r;",
+      "if crate::rt::d() {",
+      "    r = x.fl_m();",
+      "} else {",
+      "    r = y.fl_m();",
+      "}",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "default-body", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
-      {"id": "override-body", "from": "B", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "override-body", "from": "B", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "default-body-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"},
+      {"id": "override-body-string", "from": "B", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   }
 ]

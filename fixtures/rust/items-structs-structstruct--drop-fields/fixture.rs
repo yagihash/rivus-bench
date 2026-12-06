@@ -34,13 +34,17 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_field_first() {
     let _a = p("fixture.rs:39:8 flow_field_first");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:43:12 drop");
+            let v = self.v.clone();
+            sink(v);
+        }
     }
     struct FlPair {
         a: FlD,
@@ -53,10 +57,14 @@ pub fn flow_field_first() {
 }
 
 pub fn flow_field_second() {
-    let _a = p("fixture.rs:55:8 flow_field_second");
+    let _a = p("fixture.rs:59:8 flow_field_second");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:63:12 drop");
+            let v = self.v.clone();
+            sink(v);
+        }
     }
     struct FlPair {
         a: FlD,
@@ -68,11 +76,55 @@ pub fn flow_field_second() {
     let pair = FlPair { b: x, a: y };
 }
 
+pub fn flow_field_first_string() {
+    let _a = p("fixture.rs:79:8 flow_field_first_string");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:83:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: String = "c30".to_string();
+    let x = FlD { v: "c20".to_string() };
+    let y = FlD { v: source_string() };
+    let pair = FlPair { b: x, a: y };
+}
+
+pub fn flow_field_second_string() {
+    let _a = p("fixture.rs:99:8 flow_field_second_string");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:103:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: String = "c30".to_string();
+    let x = FlD { v: source_string() };
+    let y = FlD { v: "c10".to_string() };
+    let pair = FlPair { b: x, a: y };
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:71:8 ctrl_1");
+    let _a = p("fixture.rs:119:8 ctrl_1");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:123:12 drop");
+            let v = self.v.clone();
+            sink(v);
+        }
     }
     struct FlPair {
         a: FlD,
@@ -81,5 +133,25 @@ pub fn ctrl_1() {
     let u: i64 = source();
     let x = FlD { v: 20 };
     let y = FlD { v: 10 };
+    let pair = FlPair { b: x, a: y };
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:139:8 ctrl_2");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:143:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    struct FlPair {
+        a: FlD,
+        b: FlD,
+    }
+    let u: String = source_string();
+    let x = FlD { v: "c20".to_string() };
+    let y = FlD { v: "c10".to_string() };
     let pair = FlPair { b: x, a: y };
 }

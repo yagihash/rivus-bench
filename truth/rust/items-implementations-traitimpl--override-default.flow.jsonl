@@ -1,3 +1,6 @@
-{"fixture":"items-implementations-traitimpl--override-default","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:112:5","source":"fixture.rs:105:18","type":"int"}
-{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_default_body","id":"default-body","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:75:22","type":"int"}
-{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_override_body","id":"override-body","implicit":false,"sink":"fixture.rs:98:5","source":"fixture.rs:90:22","type":"int"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:157:5","source":"fixture.rs:150:18","type":"int"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:171:5","source":"fixture.rs:164:21","type":"string"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_default_body","id":"default-body","implicit":false,"sink":"fixture.rs:101:5","source":"fixture.rs:92:22","type":"int"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_default_body_string","id":"default-body-string","implicit":false,"sink":"fixture.rs:129:5","source":"fixture.rs:120:22","type":"string"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_override_body","id":"override-body","implicit":false,"sink":"fixture.rs:115:5","source":"fixture.rs:107:22","type":"int"}
+{"fixture":"items-implementations-traitimpl--override-default","flow":true,"func":"flow_override_body_string","id":"override-body-string","implicit":false,"sink":"fixture.rs:143:5","source":"fixture.rs:135:22","type":"string"}
