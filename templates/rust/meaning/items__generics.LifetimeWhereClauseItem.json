@@ -1,11 +1,27 @@
 [
   {
     "row": "items/generics.LifetimeWhereClauseItem#outlives", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_pick<'a, 'b>(c: bool, x: &'a i64, y: &'b i64) -> &'a i64", "where 'b: 'a {", "    @@PROBE fl_pick|fl_pick@@", "    if c { x } else { y }", "}"],
-    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let u: i64 = {U};", "let c = crate::rt::d();", "let r = fl_pick(c, &a, &b);", "let v = *r;", "{SINK}(v);"],
+    "decls": [
+      "fn fl_pick<'a, 'b, T>(c: bool, x: &'a T, y: &'b T) -> &'a T",
+      "where 'b: 'a {",
+      "    @@PROBE fl_pick|fl_pick@@",
+      "    if c { x } else { y }",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
+      "let c = crate::rt::d();",
+      "let r = fl_pick(c, &a, &b);",
+      "let v = (*r).clone();",
+      "{SINK}(v);"
+    ],
     "flows": [
       {"id": "first", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "second", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "second", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "first-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "second-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]
