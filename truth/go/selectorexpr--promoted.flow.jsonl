@@ -1,4 +1,8 @@
-{"fixture":"selectorexpr--promoted","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:138:2","source":"fixture.go:127:49","type":"int"}
-{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_keep","id":"promoted-keep","implicit":false,"sink":"fixture.go:93:2","source":"fixture.go:82:41","type":"int"}
-{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_method","id":"promoted-method","implicit":false,"sink":"fixture.go:123:2","source":"fixture.go:114:8","type":"int"}
-{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_pointer","id":"promoted-pointer","implicit":false,"sink":"fixture.go:108:2","source":"fixture.go:98:7","type":"int"}
+{"fixture":"selectorexpr--promoted","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:249:2","source":"fixture.go:238:70","type":"int"}
+{"fixture":"selectorexpr--promoted","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:275:2","source":"fixture.go:264:73","type":"string"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_keep","id":"promoted-keep","implicit":false,"sink":"fixture.go:93:2","source":"fixture.go:82:98","type":"int"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_keep_string","id":"promoted-keep-string","implicit":false,"sink":"fixture.go:171:2","source":"fixture.go:160:119","type":"string"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_method","id":"promoted-method","implicit":false,"sink":"fixture.go:145:2","source":"fixture.go:136:8","type":"int"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_method_string","id":"promoted-method-string","implicit":false,"sink":"fixture.go:223:2","source":"fixture.go:214:8","type":"string"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_pointer","id":"promoted-pointer","implicit":false,"sink":"fixture.go:119:2","source":"fixture.go:109:7","type":"int"}
+{"fixture":"selectorexpr--promoted","flow":true,"func":"flow_promoted_pointer_string","id":"promoted-pointer-string","implicit":false,"sink":"fixture.go:197:2","source":"fixture.go:187:7","type":"string"}

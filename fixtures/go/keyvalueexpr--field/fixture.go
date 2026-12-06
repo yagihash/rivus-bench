@@ -33,21 +33,41 @@ func fixture() {rt.P("fixture.go:19:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-type flowPt struct{ x, y int }
+type flowPt_flow_field_key struct{ x, y int }
 
 func flow_field_key() {rt.P("fixture.go:38:6 flow_field_key")
-	s := flowPt{y: source(), x: 20}
+	s := flowPt_flow_field_key{y: source(), x: 20}
 	r := s.y
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
-	s := flowPt{y: 10, x: source()}
+type flowPt_flow_field_key_string struct{ x, y string }
+
+func flow_field_key_string() {rt.P("fixture.go:46:6 flow_field_key_string")
+	s := flowPt_flow_field_key_string{y: sourceString(), x: "c20"}
+	r := s.y
+	sinkString(r)
+}
+
+type flowPt_ctrl_1 struct{ x, y int }
+
+func ctrl_1() {rt.P("fixture.go:54:6 ctrl_1")
+	s := flowPt_ctrl_1{y: 10, x: source()}
 	r := s.y
 	sink(r)
+}
+
+type flowPt_ctrl_2 struct{ x, y string }
+
+func ctrl_2() {rt.P("fixture.go:62:6 ctrl_2")
+	s := flowPt_ctrl_2{y: "c10", x: sourceString()}
+	r := s.y
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_field_key": flow_field_key,
+	"flow_field_key_string": flow_field_key_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

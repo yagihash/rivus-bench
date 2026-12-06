@@ -40,7 +40,17 @@ func flow_assert_single() {rt.P("fixture.go:33:6 flow_assert_single")
 	sink(v)
 }
 
-func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+func flow_assert_single_string() {rt.P("fixture.go:43:6 flow_assert_single_string")
+	x := sourceString()
+	y := "c20"
+	var i any = x
+	var j any = y
+	_ = j
+	v := i.(string)
+	sinkString(v)
+}
+
+func ctrl_1() {rt.P("fixture.go:53:6 ctrl_1")
 	x := 10
 	y := source()
 	var i any = x
@@ -50,7 +60,19 @@ func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
 	sink(v)
 }
 
+func ctrl_2() {rt.P("fixture.go:63:6 ctrl_2")
+	x := "c10"
+	y := sourceString()
+	var i any = x
+	var j any = y
+	_ = j
+	v := i.(string)
+	sinkString(v)
+}
+
 var flowVariants = map[string]func(){
 	"flow_assert_single": flow_assert_single,
+	"flow_assert_single_string": flow_assert_single_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

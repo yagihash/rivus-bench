@@ -58,7 +58,35 @@ func flow_group_second() {rt.P("fixture.go:47:6 flow_group_second")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:61:6 ctrl_1")
+func flow_group_first_string() {rt.P("fixture.go:61:6 flow_group_first_string")
+	var (
+		a = sourceString()
+		b = "c20"
+	)
+	u := "c30"
+	_ = u
+	r := a
+	if rt.D() {
+		r = b
+	}
+	sinkString(r)
+}
+
+func flow_group_second_string() {rt.P("fixture.go:75:6 flow_group_second_string")
+	var (
+		a = "c10"
+		b = sourceString()
+	)
+	u := "c30"
+	_ = u
+	r := a
+	if rt.D() {
+		r = b
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:89:6 ctrl_1")
 	var (
 		a = 10
 		b = 20
@@ -72,8 +100,25 @@ func ctrl_1() {rt.P("fixture.go:61:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:103:6 ctrl_2")
+	var (
+		a = "c10"
+		b = "c20"
+	)
+	u := sourceString()
+	_ = u
+	r := a
+	if rt.D() {
+		r = b
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_group_first": flow_group_first,
 	"flow_group_second": flow_group_second,
+	"flow_group_first_string": flow_group_first_string,
+	"flow_group_second_string": flow_group_second_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
