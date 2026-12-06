@@ -1,2 +1,4 @@
-{"fixture":"types-function-pointer-barefunctiontype--basic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:51:18","type":"int"}
-{"fixture":"types-function-pointer-barefunctiontype--basic","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:45:5","source":"fixture.rs:37:18","type":"int"}
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:98:5","source":"fixture.rs:91:18","type":"int"}
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:111:5","source":"fixture.rs:104:21","type":"string"}
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:72:5","source":"fixture.rs:64:18","type":"int"}
+{"fixture":"types-function-pointer-barefunctiontype--basic","flow":true,"func":"flow_arg_string","id":"arg-string","implicit":false,"sink":"fixture.rs:85:5","source":"fixture.rs:77:21","type":"string"}

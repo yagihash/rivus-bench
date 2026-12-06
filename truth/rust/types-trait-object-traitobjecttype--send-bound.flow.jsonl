@@ -1,3 +1,6 @@
-{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:100:5","source":"fixture.rs:93:18","type":"int"}
-{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:86:5","source":"fixture.rs:78:26","type":"int"}
-{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:72:5","source":"fixture.rs:63:26","type":"int"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:154:5","source":"fixture.rs:147:18","type":"int"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:168:5","source":"fixture.rs:161:21","type":"string"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:112:5","source":"fixture.rs:104:26","type":"int"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_cat_impl_string","id":"cat-impl-string","implicit":false,"sink":"fixture.rs:140:5","source":"fixture.rs:132:26","type":"string"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:98:5","source":"fixture.rs:89:26","type":"int"}
+{"fixture":"types-trait-object-traitobjecttype--send-bound","flow":true,"func":"flow_dog_impl_string","id":"dog-impl-string","implicit":false,"sink":"fixture.rs:126:5","source":"fixture.rs:117:26","type":"string"}

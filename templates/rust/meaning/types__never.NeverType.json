@@ -1,10 +1,28 @@
 [
   {
     "row": "types/never.NeverType#diverge", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_diverge() -> ! {", "    @@PROBE fl_diverge|fl_diverge@@", "    panic!(\"fl_diverge\");", "}"],
-    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };", "fl_diverge();"],
+    "decls": [
+      "fn fl_diverge() -> ! {",
+      "    @@PROBE fl_diverge|fl_diverge@@",
+      "    panic!(\"fl_diverge\");",
+      "}"
+    ],
+    "body": [
+      "struct FlD { v: {TYPE} }",
+      "impl Drop for FlD {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        let v = self.v.clone();",
+      "        {SINK}(v);",
+      "    }",
+      "}",
+      "let u: {TYPE} = {U};",
+      "let x = FlD { v: {A} };",
+      "fl_diverge();"
+    ],
     "flows": [
-      {"id": "unwind-drop", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "unwind-drop", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "unwind-drop-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   }
 ]
