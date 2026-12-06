@@ -1,0 +1,2 @@
+{"fixture":"patterns-wildcardpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:79:5","source":"fixture.rs:73:26"}
+{"fixture":"patterns-wildcardpattern","flow":true,"func":"flow_let_wildcard","id":"let-wildcard","implicit":true,"sink":"fixture.rs:66:5","source":"fixture.rs:65:21"}

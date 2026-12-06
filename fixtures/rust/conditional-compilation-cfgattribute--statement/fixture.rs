@@ -30,3 +30,25 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_kept_statement() {
+    let _a = p("fixture.rs:38:8 flow_kept_statement");
+    #[cfg(any())]
+    let v: i64 = 10;
+    #[cfg(all())]
+    let v: i64 = source();
+    sink(v);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:47:8 ctrl_1");
+    #[cfg(any())]
+    let v: i64 = source();
+    #[cfg(all())]
+    let v: i64 = 20;
+    sink(v);
+}

@@ -1,3 +1,10 @@
 [
-  {"row": "conditional-compilation.CfgAttrAttribute#derive", "slots": ["A", "U", "SINK"], "control": "U", "body": ["struct Part {", "    v: i64,", "}", "impl Clone for Part {", "    fn clone(&self) -> Part {", "        @@PROBE clone|clone@@", "        Part { v: self.v }", "    }", "}", "#[cfg_attr(debug_assertions, derive(Clone))]", "struct Whole {", "    a: Part,", "    b: Part,", "}", "let w = Whole { a: Part { v: {A} }, b: Part { v: {U} } };", "let c = w.clone();", "let r = c.a.v;", "{SINK}(r);"], "flows": [{"id": "cfg-attr-derive-clone", "from": "A", "to": "SINK", "via": "call", "implicit": true}]}
+  {"row": "conditional-compilation.CfgAttrAttribute#derive", "slots": ["A", "U", "SINK"], "control": "U", "body": ["struct Part {", "    v: i64,", "}", "impl Clone for Part {", "    fn clone(&self) -> Part {", "        @@PROBE clone|clone@@", "        Part { v: self.v }", "    }", "}", "#[cfg_attr(debug_assertions, derive(Clone))]", "struct Whole {", "    a: Part,", "    b: Part,", "}", "let w = Whole { a: Part { v: {A} }, b: Part { v: {U} } };", "let c = w.clone();", "let r = c.a.v;", "{SINK}(r);"], "flows": [{"id": "cfg-attr-derive-clone", "from": "A", "to": "SINK", "via": "call", "implicit": true}]},
+  {
+    "row": "conditional-compilation.CfgAttrAttribute#cfg", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["#[cfg_attr(debug_assertions, cfg(any()))]", "fn fl_pick() -> i64 {", "    @@PROBE fl_pick|fl_pick@@", "    {A}", "}", "#[cfg_attr(not(debug_assertions), cfg(any()))]", "fn fl_pick() -> i64 {", "    @@PROBE fl_pick|fl_pick@@", "    {B}", "}", "sink(fl_pick());"],
+    "flows": [
+      {"id": "kept-by-cfg-attr", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  }
 ]

@@ -1,0 +1,10 @@
+[
+  {
+    "row": "patterns.WildcardPattern", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let s = Some(Gd { v: {B}, log: &log });", "match s {", "    Some(_) => {}", "    None => {}", "}", "let _ = Gd { v: {A}, log: &log };", "sink(log.get());", "let _ = &s;"],
+    "flows": [
+      {"id": "let-wildcard", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
+]

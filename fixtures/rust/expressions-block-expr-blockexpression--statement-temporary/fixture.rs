@@ -31,3 +31,38 @@ pub fn fixture() {
     let _s = (D { id: 13 }).get(false);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct Gd<'a> {
+    v: i64,
+    log: &'a std::cell::Cell<i64>,
+}
+
+impl Drop for Gd<'_> {
+    fn drop(&mut self) {
+        let _a = p("fixture.rs:45:8 drop");
+        let o = self.log.get();
+        self.log.set(o * 100000 + self.v);
+    }
+}
+
+pub fn flow_statement_end() {
+    let _a = p("fixture.rs:52:8 flow_statement_end");
+    let log = std::cell::Cell::new(0);
+    let _n = (Gd { v: source(), log: &log }).v;
+    let b = Gd { v: 20, log: &log };
+    sink(log.get());
+    let _ = &b;
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:61:8 ctrl_1");
+    let log = std::cell::Cell::new(0);
+    let _n = (Gd { v: 10, log: &log }).v;
+    let b = Gd { v: source(), log: &log };
+    sink(log.get());
+    let _ = &b;
+}

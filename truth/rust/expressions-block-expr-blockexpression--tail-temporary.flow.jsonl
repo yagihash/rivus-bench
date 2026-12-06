@@ -1,0 +1,3 @@
+{"fixture":"expressions-block-expr-blockexpression--tail-temporary","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:85:5","source":"fixture.rs:79:14"}
+{"fixture":"expressions-block-expr-blockexpression--tail-temporary","flow":true,"func":"flow_local","id":"local","implicit":true,"sink":"fixture.rs:74:5","source":"fixture.rs:71:26"}
+{"fixture":"expressions-block-expr-blockexpression--tail-temporary","flow":true,"func":"flow_tail_temporary","id":"tail-temporary","implicit":true,"sink":"fixture.rs:63:5","source":"fixture.rs:61:17"}

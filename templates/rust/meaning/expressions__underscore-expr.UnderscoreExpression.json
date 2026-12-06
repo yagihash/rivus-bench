@@ -1,0 +1,11 @@
+[
+  {
+    "row": "expressions/underscore-expr.UnderscoreExpression", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let x: i64;", "(x, _) = ({A}, {B});", "_ = Gd { v: {C}, log: &log };", "sink(x ^ log.get());"],
+    "flows": [
+      {"id": "destructure", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "drop-value", "from": "C", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
+]
