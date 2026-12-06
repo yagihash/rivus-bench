@@ -161,7 +161,12 @@ func CheckFlowSameAs(rows []Row, ms []Meaning) (errs []string) {
 		if len(r.FlowSameAs) == 0 {
 			errs = append(errs, id+": same-path row without flow_same_as")
 		}
+		dup := map[string]bool{}
 		for _, o := range r.FlowSameAs {
+			if dup[o] {
+				errs = append(errs, id+": flow_same_as names "+o+" more than once")
+			}
+			dup[o] = true
 			switch {
 			case !exists[o]:
 				errs = append(errs, id+": flow_same_as names "+o+", which is not a row of this language")

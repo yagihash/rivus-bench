@@ -273,6 +273,15 @@ pub fn fixture() {
 	if sh, idx, err := ReadInputs(root, "rust"); err != nil || sh != "" || len(idx) != 0 {
 		t.Errorf("schema 1: %q %v %v", sh, idx, err)
 	}
+	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), []byte(`{"fixtures":{},"schema":99}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := ReadInputs(root, "rust"); err == nil || !strings.Contains(err.Error(), "schema 99") {
+		t.Errorf("unknown schema: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if s := take(TakeOptions{Skip: true}); s.Taken != 2 {
 		t.Errorf("schema 1 index: %+v", s)
 	}

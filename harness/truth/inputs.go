@@ -162,6 +162,9 @@ func ReadInputs(root, lang string) (string, map[string]string, error) {
 	if err := json.Unmarshal(b, &v); err != nil {
 		return "", nil, fmt.Errorf("%s: %w", InputsFile, err)
 	}
+	if v.Schema != inputsSchema && v.Schema != 1 {
+		return "", nil, fmt.Errorf("%s: unknown schema %d (this harness reads schema %d, and schema 1 as empty)", InputsFile, v.Schema, inputsSchema)
+	}
 	if v.Schema != inputsSchema || v.Fixtures == nil {
 		return "", map[string]string{}, nil
 	}

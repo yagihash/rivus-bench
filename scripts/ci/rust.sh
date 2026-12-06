@@ -73,8 +73,17 @@ if [ "$mode" = pr ]; then
     go run ./harness/cmd/harness take-truth -lang rust -twice=false -arch-only
     git add -N truth/rust
     if ! git diff --quiet -- truth/rust; then
-      echo "::error::The shared inputs (the harness, rt.rs or the toolchain) changed and the truth of these arch rows changed with them; commit the new truth (the patch is below):"
+      echo "The shared inputs (the harness, rt.rs or the toolchain) changed and the truth of these arch rows changed with them; these files:"
       git diff --name-only -- truth/rust
+    fi
+  else
+    # The truth of a fixture is a function of its inputs: a truth file that changed while its fixture's input hash did not was edited by hand
+    # (or is stale), and -skip-unchanged would leave it as it is. With the shared hash changed every truth may change, so this is only here.
+    edited=$(git diff --name-only HEAD^1 HEAD -- truth/rust | rust_hand_edited "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json)
+    if [ -n "$edited" ]; then
+      echo "::error::The truth of these fixtures changed but their input hash in truth/rust/_inputs.json did not (a hand edit?): take it again with take-truth -lang rust -only <id> and commit the result:"
+      echo "$edited"
+      exit 1
     fi
   fi
 else

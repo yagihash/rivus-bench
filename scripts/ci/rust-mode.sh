@@ -20,3 +20,19 @@ rust_shared_changed() {
   head=$(_rust_shared "$2")
   [ -z "$base" ] || [ "$base" != "$head" ]
 }
+
+# `rust_hand_edited <base index file> <head index file>` reads the paths of the truth files the pull request changed (truth/rust/<id>.<kind>.jsonl,
+# one per line) on stdin and prints the id of each fixture whose truth changed while its input hash in the index did not. The truth of a fixture
+# is a function of its inputs, so that is a hand edit (or a stale commit): the fixture has to be taken again. Only for a run where the `shared`
+# hash did not change: when it did, every truth may change with the same fixture hashes. `_inputs.json` and `_meta.json` are not fixtures.
+rust_hand_edited() {
+  local f id b h
+  while IFS= read -r f; do
+    f=${f##*/}
+    case "$f" in _*) continue ;; esac
+    id=${f%.*.jsonl}
+    b=$(jq -r --arg i "$id" '.fixtures[$i] // "none"' "$1" 2>/dev/null || echo none)
+    h=$(jq -r --arg i "$id" '.fixtures[$i] // "none"' "$2" 2>/dev/null || echo none)
+    if [ "$b" = "$h" ]; then echo "$id"; fi
+  done | sort -u
+}
