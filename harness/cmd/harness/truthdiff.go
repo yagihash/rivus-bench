@@ -55,14 +55,29 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		for _, k := range truthdiff.Kinds() {
 			known[k] = true
 		}
+		seen := map[string]bool{}
 		for _, n := range names {
 			if !known[n] {
 				return usage(fmt.Sprintf("unknown kind %q (have %s)", n, strings.Join(truthdiff.Kinds(), ", ")))
 			}
+			if seen[n] {
+				return usage(fmt.Sprintf("kind %q given twice", n))
+			}
+			seen[n] = true
 		}
 	}
 	if *langs != "" {
 		langList = strings.Split(*langs, ",")
+		seen := map[string]bool{}
+		for _, l := range langList {
+			if l != "go" && l != "dart" && l != "rust" {
+				return usage(fmt.Sprintf("unknown language %q (have go, dart, rust)", l))
+			}
+			if seen[l] {
+				return usage(fmt.Sprintf("language %q given twice", l))
+			}
+			seen[l] = true
+		}
 	}
 	for _, ref := range []string{*oldRef, *newRef} {
 		if ref == "WORKTREE" {
@@ -80,7 +95,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
 	}
-	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: gitRef(*oldRef), NewRef: gitRef(*newRef), Git: truthdiff.ExecGitLog{Dir: *root}}
+	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: *oldRef, NewRef: *newRef, Toolchains: truthdiff.FingerprintReader{}, Git: truthdiff.ExecGitLog{Dir: *root}}
 	if *reasons != "" {
 		if rctx.Overrides, err = truthdiff.LoadReasons(*reasons); err != nil {
 			fmt.Fprintln(stderr, "truth-diff:", err)
@@ -92,7 +107,18 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	var buf bytes.Buffer
-	rep := truthdiff.Report{Old: *oldRef, New: *newRef, Kinds: names, Changes: truthdiff.FilterLang(changes, langList...)}
+	rep := truthdiff.Report{Old: *oldRef, New: *newRef, Kinds: names, Langs: langList, Changes: truthdiff.FilterLang(changes, langList...)}
+	if rep.OldToolchains, err = truthdiff.ToolchainInfos(oldTree); err == nil {
+		rep.NewToolchains, err = truthdiff.ToolchainInfos(newTree)
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, "truth-diff:", err)
+		return 1
+	}
+	rep.Toolchains = map[string]string{}
+	for l, i := range rep.NewToolchains {
+		rep.Toolchains[l] = i.Toolchain
+	}
 	write := truthdiff.WriteJSON
 	if *format == "md" {
 		write = truthdiff.WriteMarkdown
@@ -110,12 +136,4 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	}
 	stdout.Write(buf.Bytes())
 	return 0
-}
-
-// gitRef is the commit a ref stands for in git log; the work tree is HEAD.
-func gitRef(ref string) string {
-	if ref == "WORKTREE" {
-		return "HEAD"
-	}
-	return ref
 }

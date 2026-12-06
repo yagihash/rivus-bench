@@ -36,7 +36,14 @@ type Change struct {
 	New       map[string]any `json:"new,omitempty"`
 	Reason    string         `json:"reason,omitempty"`
 	PR        int            `json:"pr,omitempty"`
+	PRs       []PRRef        `json:"prs,omitempty"` // every PR that touched the file, newest first
 	Ambiguous bool           `json:"ambiguous,omitempty"`
+}
+
+// PRRef is a pull request (number 0: a squash commit with no number) and its title.
+type PRRef struct {
+	Number int    `json:"number,omitempty"`
+	Title  string `json:"title"`
 }
 
 // Kind is one kind of truth.

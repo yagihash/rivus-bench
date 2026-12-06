@@ -59,24 +59,9 @@ func WriteMarkdown(w io.Writer, r Report) error {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Truth changes: %s -> %s\n", r.Old, r.New)
-	if len(r.Toolchains) > 0 {
-		var langs []string
-		for l := range r.Toolchains {
-			langs = append(langs, l)
-		}
-		sort.Strings(langs)
-		for i, l := range langs {
-			langs[i] = l + " " + r.Toolchains[l]
-		}
-		fmt.Fprintf(&b, "Toolchains: %s\n", strings.Join(langs, ", "))
-	}
-	fmt.Fprintf(&b, "Unknown reasons: %d rows\n", unknown)
-	for _, nf := range r.NewFields {
-		fmt.Fprintf(&b, "New field `%s` on %d %s rows, value `%s` (not counted as changes)\n", nf.Field, nf.Rows, nf.Kind, nf.Value)
-	}
-
-	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason |\n|---|--:|--:|--:|--:|--:|---|\n")
+	b.WriteString(toolchainLine(r))
 	total := map[string]int{}
+	cells := map[string][]string{}
 	for _, k := range kinds {
 		n := map[string]int{}
 		reasons := map[string]bool{}
@@ -92,10 +77,19 @@ func WriteMarkdown(w io.Writer, r Report) error {
 			rs = append(rs, x)
 		}
 		sort.Strings(rs)
-		fmt.Fprintf(&b, "| %s | %d | %d | %d | %d | %d | %s |\n", k, n[Added], n[Removed], n[Moved], n[Verdict], n[Fields], strings.Join(rs, ", "))
+		cells[k] = []string{fmt.Sprint(n[Added]), fmt.Sprint(n[Removed]), fmt.Sprint(n[Moved]), fmt.Sprint(n[Verdict]), fmt.Sprint(n[Fields]), strings.Join(rs, ", ")}
 	}
-	fmt.Fprintf(&b, "\nTotals: +%d rows, -%d, moved %d, verdict changed %d, fields changed %d\n",
+	fmt.Fprintf(&b, "Totals: +%d rows, -%d, moved %d, verdict changed %d, fields changed %d\n",
 		total[Added], total[Removed], total[Moved], total[Verdict], total[Fields])
+	fmt.Fprintf(&b, "Unknown reasons: %d rows\n", unknown)
+	for _, nf := range r.NewFields {
+		fmt.Fprintf(&b, "New field `%s` on %d %s rows, value `%s` (not counted as changes)\n", nf.Field, nf.Rows, nf.Kind, nf.Value)
+	}
+	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason |\n|---|--:|--:|--:|--:|--:|---|\n")
+	for _, k := range kinds {
+		c := cells[k]
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s |\n", k, c[0], c[1], c[2], c[3], c[4], c[5])
+	}
 
 	for _, k := range kinds {
 		for _, g := range mdGroups(byKind[k]) {
@@ -164,14 +158,20 @@ func writeMDGroup(b *strings.Builder, kind string, g *mdGroup) {
 	if reason == "" {
 		reason = "no reason"
 	}
-	if g.pr > 0 {
+	if g.reason == Unknown {
+		if list := unknownPRs(g.rows); list != "" {
+			reason += " (" + list + ")"
+		}
+	} else if g.pr > 0 {
 		reason += fmt.Sprintf(", #%d", g.pr)
 	}
 	fmt.Fprintf(b, "\n## %s (%d %s, %s)", kind, len(g.rows), g.class, reason)
 	if g.amb {
 		b.WriteString(" **AMBIGUOUS**: paired by shape and rank, the pairing is a guess")
 	}
-	b.WriteString("\n\n```\n")
+	b.WriteString("\n\n")
+	b.WriteString(langSummary(g.rows))
+	b.WriteString("\n```\n")
 	shown := g.rows
 	if len(shown) > maxShown {
 		shown = shown[:maxShown]
@@ -215,4 +215,116 @@ func rowLine(c Change) string {
 		s += fmt.Sprintf("  %s: %v -> %v", f, c.Old[f], c.New[f])
 	}
 	return s
+}
+
+// toolchainLine is "Toolchains: unchanged (...)" when both sides match,
+// the changed languages otherwise, and the new side alone with no old one.
+func toolchainLine(r Report) string {
+	var langs []string
+	seen := map[string]bool{}
+	add := func(l string) {
+		if !seen[l] {
+			seen[l] = true
+			langs = append(langs, l)
+		}
+	}
+	for l := range r.OldToolchains {
+		add(l)
+	}
+	for l := range r.NewToolchains {
+		add(l)
+	}
+	for l := range r.Toolchains {
+		add(l)
+	}
+	rank := func(l string) int { // go, dart, rust as in docs/G12-PLAN.md section 3.4
+		for i, x := range []string{"go", "dart", "rust"} {
+			if l == x {
+				return i
+			}
+		}
+		return 3
+	}
+	sort.Slice(langs, func(i, j int) bool {
+		if rank(langs[i]) != rank(langs[j]) {
+			return rank(langs[i]) < rank(langs[j])
+		}
+		return langs[i] < langs[j]
+	})
+	if len(langs) == 0 {
+		return ""
+	}
+	if len(r.OldToolchains) == 0 && len(r.NewToolchains) == 0 {
+		for i, l := range langs {
+			langs[i] = l + " " + r.Toolchains[l]
+		}
+		return "Toolchains: " + strings.Join(langs, ", ") + "\n"
+	}
+	var same, diff []string
+	for _, l := range langs {
+		o, n := r.OldToolchains[l], r.NewToolchains[l]
+		if o == n {
+			same = append(same, n.Toolchain)
+		} else {
+			diff = append(diff, fmt.Sprintf("%s %s (%s) -> %s (%s)", l, o.Toolchain, o.LangVersion, n.Toolchain, n.LangVersion))
+		}
+	}
+	if len(diff) == 0 {
+		return "Toolchains: unchanged (" + strings.Join(same, ", ") + ")\n"
+	}
+	return "Toolchains changed: " + strings.Join(diff, "; ") + "\n"
+}
+
+// langSummary is "dart: 116 rows in 48 fixtures, go: ..." for the rows of a group.
+func langSummary(rows []Change) string {
+	n := map[string]int{}
+	fx := map[string]map[string]bool{}
+	var langs []string
+	for _, c := range rows {
+		if fx[c.Lang] == nil {
+			fx[c.Lang] = map[string]bool{}
+			langs = append(langs, c.Lang)
+		}
+		n[c.Lang]++
+		fx[c.Lang][c.Fixture] = true
+	}
+	sort.Strings(langs)
+	var parts []string
+	for _, l := range langs {
+		name := l
+		if name == "" {
+			name = "all"
+		}
+		parts = append(parts, fmt.Sprintf("%s: %d rows in %d fixtures", name, n[l], len(fx[l])))
+	}
+	return strings.Join(parts, ", ") + "\n"
+}
+
+// unknownPRs lists the PRs (number and title) that touched the files of the rows.
+func unknownPRs(rows []Change) string {
+	seen := map[PRRef]bool{}
+	var prs []PRRef
+	for _, c := range rows {
+		for _, p := range c.PRs {
+			if !seen[p] {
+				seen[p] = true
+				prs = append(prs, p)
+			}
+		}
+	}
+	sort.Slice(prs, func(i, j int) bool {
+		if prs[i].Number != prs[j].Number {
+			return prs[i].Number > prs[j].Number
+		}
+		return prs[i].Title < prs[j].Title
+	})
+	var out []string
+	for _, p := range prs {
+		if p.Number > 0 {
+			out = append(out, fmt.Sprintf("#%d %s", p.Number, p.Title))
+		} else {
+			out = append(out, p.Title)
+		}
+	}
+	return strings.Join(out, "; ")
 }
