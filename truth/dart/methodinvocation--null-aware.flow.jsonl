@@ -1,6 +1,6 @@
-{"fixture":"methodinvocation--null-aware","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:293:3","source":"fixture.dart:288:13","type":"int"}
-{"fixture":"methodinvocation--null-aware","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:335:3","source":"fixture.dart:330:13","type":"string"}
-{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_arg","id":"null-aware-arg","implicit":false,"sink":"fixture.dart:125:3","source":"fixture.dart:121:13","type":"int"}
-{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_arg_string","id":"null-aware-arg-string","implicit":false,"sink":"fixture.dart:209:3","source":"fixture.dart:205:13","type":"string"}
-{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:167:3","source":"fixture.dart:161:13","type":"int"}
-{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_cond_string","id":"null-aware-cond-string","implicit":true,"sink":"fixture.dart:251:3","sink_type":"string","source":"fixture.dart:245:13","type":"int"}
+{"fixture":"methodinvocation--null-aware","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:173:3","source":"fixture.dart:168:13","type":"int"}
+{"fixture":"methodinvocation--null-aware","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:191:3","source":"fixture.dart:186:13","type":"string"}
+{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_arg","id":"null-aware-arg","implicit":false,"sink":"fixture.dart:101:3","source":"fixture.dart:97:13","type":"int"}
+{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_arg_string","id":"null-aware-arg-string","implicit":false,"sink":"fixture.dart:137:3","source":"fixture.dart:133:13","type":"string"}
+{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:119:3","source":"fixture.dart:113:13","type":"int"}
+{"fixture":"methodinvocation--null-aware","flow":true,"func":"flow_null_aware_cond_string","id":"null-aware-cond-string","implicit":true,"sink":"fixture.dart:155:3","sink_type":"string","source":"fixture.dart:149:13","type":"int"}
