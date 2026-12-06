@@ -1,0 +1,412 @@
+// Package scale generates programs of a chosen shape and size N, with value-flow truth (docs/G11-PLAN.md). Go standard library
+// only, plus the exported constants of harness/truth; harness/truth must never import this package (the Rust shared input hash
+// covers harness/truth and what it imports). Languages and shapes register themselves (RegisterLang, RegisterShape, RegisterPkgs
+// from an init in <lang>.go and <lang>_<shape>.go), so adding one edits no central list.
+package scale
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/truth"
+)
+
+// Schema is the version of meta.json.
+const Schema = 1
+
+// Langs and Shapes are the names the CLI accepts.
+var (
+	Langs  = []string{"go", "dart", "rust"}
+	Shapes = []string{"chain", "scc", "callsites", "nest", "dispatch", "closure"}
+)
+
+// Limits of -n.
+const (
+	MinN = 3
+	MaxN = 100000
+)
+
+// Source is one generated file.
+type Source struct {
+	Name string
+	Text []byte
+}
+
+// Flow is one row of flow.jsonl. The fields are in the alphabetical order of their keys, so the encoding has sorted keys. SrcID and
+// SinkID sort the rows and are not written. sink_type is not used by G11.
+type Flow struct {
+	Fixture  string `json:"fixture"`
+	Flow     bool   `json:"flow"`
+	Func     string `json:"func"`
+	ID       string `json:"id"` // <lane>-<source id>-<sink id>
+	Implicit bool   `json:"implicit"`
+	Sink     string `json:"sink"`   // file:line:col of the sink( token
+	Source   string `json:"source"` // file:line:col of the source( token
+	Type     string `json:"type"`   // the lane: "int" or "string"
+	SrcID    int    `json:"-"`
+	SinkID   int    `json:"-"`
+}
+
+// Counts are what a user plots a measurement against.
+type Counts struct {
+	Files     int `json:"files"`
+	Functions int `json:"functions"`
+	Lines     int `json:"lines"`
+	Rows      int `json:"rows"`
+	Sinks     int `json:"sinks"`
+	Sources   int `json:"sources"`
+	Types     int `json:"types"`
+}
+
+// Meta is meta.json (keys in alphabetical order, see Flow).
+type Meta struct {
+	Complete    bool     `json:"complete"`
+	Counts      Counts   `json:"counts"`
+	FlowSources []int    `json:"flow_sources"`
+	Lang        string   `json:"lang"`
+	LangVersion string   `json:"lang_version"`
+	N           int      `json:"n"`
+	PerFile     int      `json:"per_file"`
+	Schema      int      `json:"schema"`
+	Shape       string   `json:"shape"`
+	Toolchain   string   `json:"toolchain"`
+	Types       []string `json:"types"`
+}
+
+// Program is one generated directory: the named sources, the truth and its meta.
+type Program struct {
+	Sources []Source
+	Flows   []Flow
+	Meta    Meta
+}
+
+// Options of one program. The zero Types is "both", PerFile 250, Pkgs 1, Root ".".
+type Options struct {
+	Lang, Shape string
+	N           int
+	Types       string // int, string or both
+	PerFile     int
+	Pkgs        int
+	Root        string // where truth/<lang>/_meta.json is read
+}
+
+// Lanes are the lane names of the options, in order.
+func (o Options) Lanes() []string {
+	switch o.Types {
+	case "int":
+		return []string{"int"}
+	case "string":
+		return []string{"string"}
+	}
+	return []string{"int", "string"}
+}
+
+func (o Options) withDefaults() Options {
+	if o.Types == "" {
+		o.Types = "both"
+	}
+	if o.PerFile == 0 {
+		o.PerFile = 250
+	}
+	if o.Pkgs == 0 {
+		o.Pkgs = 1
+	}
+	if o.Root == "" {
+		o.Root = "."
+	}
+	return o
+}
+
+// Validate refuses what the generator does not make; it does not look at the registry.
+func (o Options) Validate() error {
+	o = o.withDefaults()
+	if !slices.Contains(Langs, o.Lang) {
+		return fmt.Errorf("unknown lang %q (go, dart or rust)", o.Lang)
+	}
+	if !slices.Contains(Shapes, o.Shape) {
+		return fmt.Errorf("unknown shape %q (%s)", o.Shape, strings.Join(Shapes, ", "))
+	}
+	if o.N < MinN || o.N > MaxN {
+		return fmt.Errorf("-n %d: must be from %d to %d", o.N, MinN, MaxN)
+	}
+	if !slices.Contains([]string{"int", "string", "both"}, o.Types) {
+		return fmt.Errorf("-type %q: int, string or both", o.Types)
+	}
+	if o.PerFile < 1 {
+		return fmt.Errorf("-per-file %d: must be at least 1", o.PerFile)
+	}
+	if o.Pkgs < 1 {
+		return fmt.Errorf("-pkgs %d: must be at least 1", o.Pkgs)
+	}
+	if o.Pkgs > 1 {
+		switch o.Shape {
+		case "scc":
+			return fmt.Errorf("-pkgs %d: scc is one cycle, and a cycle across Go packages is not legal; the three languages keep one rule", o.Pkgs)
+		case "chain", "dispatch":
+		default:
+			return fmt.Errorf("-pkgs %d: only chain and dispatch can be split into packages", o.Pkgs)
+		}
+		if o.Pkgs > o.N {
+			return fmt.Errorf("-pkgs %d is above -n %d", o.Pkgs, o.N)
+		}
+	}
+	return nil
+}
+
+// Renderer makes the sources, the rows and the shape's counts (Functions, Types, Sources, Sinks) of one (lang, shape).
+// It reads only its options; Generate fills the rest of the meta.
+type Renderer func(o Options) (Program, error)
+
+// Checker builds and runs a generated directory and checks its truth (PLAN §4.3).
+type Checker func(dir string, m Meta) error
+
+type key struct{ lang, shape string }
+
+var (
+	langs      = map[string]Checker{}
+	renderers  = map[key]Renderer{}
+	pkgsShapes = map[key]bool{}
+)
+
+// RegisterLang registers a language (its checker); a language that is not registered is "not implemented yet".
+func RegisterLang(lang string, c Checker) { langs[lang] = c }
+
+// RegisterShape registers the renderer of a shape for a language.
+func RegisterShape(lang, shape string, r Renderer) { renderers[key{lang, shape}] = r }
+
+// RegisterPkgs says that the registered shape also supports -pkgs, which adds its n12-p3 program to Committed.
+func RegisterPkgs(lang, shape string) { pkgsShapes[key{lang, shape}] = true }
+
+// Registered says whether the language is registered.
+func Registered(lang string) bool { _, ok := langs[lang]; return ok }
+
+// Generate makes one program. The output is a function of the options and of truth/<lang>/_meta.json.
+func Generate(o Options) (Program, error) {
+	o = o.withDefaults()
+	if err := o.Validate(); err != nil {
+		return Program{}, err
+	}
+	if !Registered(o.Lang) {
+		return Program{}, fmt.Errorf("lang %s: not implemented yet", o.Lang)
+	}
+	r, ok := renderers[key{o.Lang, o.Shape}]
+	if !ok {
+		return Program{}, fmt.Errorf("shape %s for lang %s: not implemented yet", o.Shape, o.Lang)
+	}
+	if o.Pkgs > 1 && !pkgsShapes[key{o.Lang, o.Shape}] {
+		return Program{}, fmt.Errorf("-pkgs for shape %s, lang %s: not implemented yet", o.Shape, o.Lang)
+	}
+	p, err := r(o)
+	if err != nil {
+		return Program{}, err
+	}
+	ver, tool, err := readToolchain(o.Root, o.Lang)
+	if err != nil {
+		return Program{}, err
+	}
+	sort.Slice(p.Sources, func(i, j int) bool { return p.Sources[i].Name < p.Sources[j].Name })
+	for i := range p.Flows {
+		if p.Flows[i].Fixture == "" {
+			p.Flows[i].Fixture = fmt.Sprintf("%s-n%d", o.Shape, o.N)
+		}
+	}
+	sort.SliceStable(p.Flows, func(i, j int) bool {
+		a, b := p.Flows[i], p.Flows[j]
+		if a.Type != b.Type {
+			return a.Type < b.Type
+		}
+		if a.SrcID != b.SrcID {
+			return a.SrcID < b.SrcID
+		}
+		if a.SinkID != b.SinkID {
+			return a.SinkID < b.SinkID
+		}
+		return a.Flow && !b.Flow
+	})
+	c := p.Meta.Counts
+	c.Files, c.Rows, c.Lines = len(p.Sources), len(p.Flows), 0
+	for _, s := range p.Sources {
+		c.Lines += bytes.Count(s.Text, []byte("\n"))
+	}
+	p.Meta = Meta{Complete: true, Counts: c, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, N: o.N, PerFile: o.PerFile,
+		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
+	return p, nil
+}
+
+// GenerateChecked is Generate run twice; the two programs must be the same.
+func GenerateChecked(o Options) (Program, error) {
+	p, err := Generate(o)
+	if err != nil {
+		return p, err
+	}
+	q, err := Generate(o)
+	if err != nil {
+		return p, err
+	}
+	if !Same(p, q) {
+		return p, fmt.Errorf("%s %s n=%d: two runs of the generator differ", o.Lang, o.Shape, o.N)
+	}
+	return p, nil
+}
+
+// Same compares two programs by their files.
+func Same(a, b Program) bool {
+	fa, fb := a.Files(), b.Files()
+	if len(fa) != len(fb) {
+		return false
+	}
+	for i := range fa {
+		if fa[i].Name != fb[i].Name || !bytes.Equal(fa[i].Text, fb[i].Text) {
+			return false
+		}
+	}
+	return true
+}
+
+// Files are the sources and the two truth files, sorted by name: what is written to a directory.
+func (p Program) Files() []Source {
+	fs := append([]Source{}, p.Sources...)
+	fs = append(fs, Source{FlowFile, FlowJSONL(p.Flows)}, Source{MetaFile, MetaJSON(p.Meta)})
+	sort.Slice(fs, func(i, j int) bool { return fs[i].Name < fs[j].Name })
+	return fs
+}
+
+// Names of the truth files.
+const (
+	FlowFile = "flow.jsonl"
+	MetaFile = "meta.json"
+)
+
+func compact(v any) []byte {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	if err := e.Encode(v); err != nil {
+		panic(err) // plain structs of strings, numbers and bools
+	}
+	return b.Bytes()
+}
+
+// FlowJSONL is the flow.jsonl text: one compact row per line, keys sorted, rows in the order they are given (Generate sorts them
+// by type, source id, sink id, flow).
+func FlowJSONL(rows []Flow) []byte {
+	var b []byte
+	for _, r := range rows {
+		b = append(b, compact(r)...)
+	}
+	return b
+}
+
+// MetaJSON is the meta.json text.
+func MetaJSON(m Meta) []byte { return compact(m) }
+
+func readToolchain(root, lang string) (version, toolchain string, err error) {
+	b, err := os.ReadFile(filepath.Join(root, "truth", lang, "_meta.json"))
+	if err != nil {
+		return "", "", err
+	}
+	var m struct {
+		LangVersion string `json:"lang_version"`
+		Toolchain   string `json:"toolchain"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return "", "", fmt.Errorf("truth/%s/_meta.json: %v", lang, err)
+	}
+	if m.LangVersion == "" || m.Toolchain == "" {
+		return "", "", fmt.Errorf("truth/%s/_meta.json: lang_version or toolchain is missing", lang)
+	}
+	return m.LangVersion, m.Toolchain, nil
+}
+
+// WriteDir writes the program into dir. dir must not exist, or be empty, or hold a program that gen-scale wrote earlier (it has a
+// meta.json of this schema), which is then replaced; anything else is refused.
+func WriteDir(dir string, p Program) error {
+	ents, err := os.ReadDir(dir)
+	switch {
+	case os.IsNotExist(err):
+	case err != nil:
+		return err
+	case len(ents) > 0:
+		if _, err := ReadMeta(dir); err != nil {
+			return fmt.Errorf("-out %s is not empty and holds no program of gen-scale (%v): refusing to write into it", dir, err)
+		}
+		for _, e := range ents {
+			if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+				return err
+			}
+		}
+	}
+	for _, f := range p.Files() {
+		path := filepath.Join(dir, filepath.FromSlash(f.Name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, f.Text, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ReadMeta reads the meta.json of a generated directory.
+func ReadMeta(dir string) (Meta, error) {
+	var m Meta
+	b, err := os.ReadFile(filepath.Join(dir, MetaFile))
+	if err != nil {
+		return m, err
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return m, fmt.Errorf("%s: %v", MetaFile, err)
+	}
+	if m.Schema != Schema || m.Shape == "" || m.Lang == "" {
+		return m, fmt.Errorf("%s is not a scale meta.json of schema %d", MetaFile, Schema)
+	}
+	return m, nil
+}
+
+// Target is one committed program: where it lives and the options that make it.
+type Target struct {
+	Dir  string // relative to the root: perf/<lang>/<shape>/<size>
+	Opts Options
+}
+
+// Committed is every registered (lang, shape) at n3 and n12, and the packages programs of the shapes that registered -pkgs (PLAN
+// §4.1), sorted by Dir.
+func Committed(root string) []Target {
+	var ts []Target
+	for k := range renderers {
+		if !Registered(k.lang) {
+			continue
+		}
+		add := func(size string, n, perFile, pkgs int) {
+			ts = append(ts, Target{filepath.ToSlash(filepath.Join("perf", k.lang, k.shape, size)),
+				Options{Lang: k.lang, Shape: k.shape, N: n, PerFile: perFile, Pkgs: pkgs, Root: root}})
+		}
+		add("n3", 3, 250, 1)
+		add("n12", 12, 5, 1)
+		if pkgsShapes[k] {
+			add("n12-p3", 12, 5, 3)
+		}
+	}
+	sort.Slice(ts, func(i, j int) bool { return ts[i].Dir < ts[j].Dir })
+	return ts
+}
+
+// CheckDir runs the language's checker on a generated directory.
+func CheckDir(dir string) error {
+	m, err := ReadMeta(dir)
+	if err != nil {
+		return err
+	}
+	c, ok := langs[m.Lang]
+	if !ok {
+		return fmt.Errorf("lang %s: not implemented yet", m.Lang)
+	}
+	return c(dir, m)
+}
