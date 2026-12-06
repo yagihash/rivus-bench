@@ -1,0 +1,2 @@
+{"fixture":"ident--shadow","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:38:8"}
+{"fixture":"ident--shadow","flow":true,"func":"flow_outer","id":"outer","implicit":false,"sink":"fixture.go:32:2","source":"fixture.go:27:7"}
