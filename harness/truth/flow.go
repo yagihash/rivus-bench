@@ -116,6 +116,11 @@ func CheckFlowRows(name string, data []byte) error {
 		if st, ok := row["sink_type"]; ok && (st != table.TypeInt && st != table.TypeString || st == row["type"]) {
 			errs = append(errs, fmt.Sprintf("%s:%d: flow row `sink_type` is %v, want \"int\" or \"string\" and different from `type`", name, i+1, st))
 		}
+		for _, k := range []string{"fixture", "flow", "func", "id", "implicit", "sink", "source"} {
+			if _, ok := row[k]; !ok {
+				errs = append(errs, fmt.Sprintf("%s:%d: flow row without `%s`", name, i+1, k))
+			}
+		}
 		switch t, ok := row["type"]; {
 		case !ok:
 			errs = append(errs, fmt.Sprintf("%s:%d: flow row without `type`", name, i+1))
@@ -131,8 +136,11 @@ func CheckFlowRows(name string, data []byte) error {
 
 // CheckFlowFiles runs CheckFlowRows on every truth/<lang>/*.flow.jsonl under root.
 func CheckFlowFiles(root, lang string) []string {
-	files, _ := filepath.Glob(filepath.Join(root, "truth", lang, "*.flow.jsonl"))
+	files, gerr := filepath.Glob(filepath.Join(root, "truth", lang, "*.flow.jsonl"))
 	var errs []string
+	if gerr != nil {
+		errs = append(errs, gerr.Error())
+	}
 	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err == nil {

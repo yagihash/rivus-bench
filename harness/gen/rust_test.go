@@ -209,7 +209,7 @@ func TestBuildRustVariants(t *testing.T) {
 		t.Fatal(errs)
 	}
 	fx := string(files["fixture.rs"])
-	for _, w := range []string{FlowMarker, "pub fn flow_a_b() {", "pub fn ctrl_1() {", `let _a = p("fixture.rs:`, "use crate::rt::{sink, source};"} {
+	for _, w := range []string{FlowMarker, "pub fn flow_a_b() {", "pub fn ctrl_1() {", `let _a = p("fixture.rs:`, "use crate::rt::{sink};"} {
 		if !strings.Contains(fx, w) {
 			t.Errorf("missing %q in\n%s", w, fx)
 		}
