@@ -8,10 +8,11 @@ import (
 // `type: string` flow (DESIGN.md §4.1, "Rows without a string flow"). Each needs a reason text.
 var StringReasons = []string{"int-only"}
 
-// HasStringFlow reports whether a meaning entry has a flow of type string.
+// HasStringFlow reports whether a meaning entry has a flow of type string, or whose sink type is
+// string (a string value reaches the sink).
 func HasStringFlow(m Meaning) bool {
 	for _, f := range m.Flows {
-		if FlowType(f) == TypeString {
+		if FlowType(f) == TypeString || SinkType(f) == TypeString {
 			return true
 		}
 	}
@@ -21,8 +22,8 @@ func HasStringFlow(m Meaning) bool {
 // CheckStringReasons checks string_reason of the rows of one language against its meaning
 // entries. The errors: an unknown value, a row without a meaning entry, a row that already has a
 // string flow, and an empty reason text. The warnings: a row with flow truth that has neither a
-// string flow nor string_reason (an error under --no-todo once the string tasks of G10 have filled
-// the rows in). Both are returned sorted.
+// string flow nor string_reason (coverage.CheckNoTodo makes it an error under --no-todo). Both are
+// returned sorted.
 func CheckStringReasons(rows []Row, ms []Meaning) (errs, warns []string) {
 	byRow := map[string]Meaning{}
 	for _, m := range ms {

@@ -108,7 +108,7 @@ func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 func stringFlows(m table.Meaning) int {
 	n := 0
 	for _, f := range m.Flows {
-		if table.FlowType(f) == table.TypeString {
+		if table.FlowType(f) == table.TypeString || table.SinkType(f) == table.TypeString {
 			n++
 		}
 	}
