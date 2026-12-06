@@ -1,65 +1,86 @@
 [
   {
-    "row": "BranchStmt#break", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := 0", "for i := 0; i < 2; i++ {", "\tr = a", "\tif c >= 0 && rt.D() {", "\t\tbreak", "\t}", "\tr = b", "}", "sink(r)"],
+    "row": "BranchStmt#break", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := {ZERO}", "for i := 0; i < 2; i++ {", "\tr = a", "\tif c >= 0 && rt.D() {", "\t\tbreak", "\t}", "\tr = b", "}", "sink(r)"],
     "flows": [
       {"id": "break-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "break-not-taken", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "break-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "break-not-taken-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "break-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#break-in-switch", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := 0", "out := 0", "for i := 0; i < 2; i++ {", "\tswitch {", "\tcase c >= 0:", "\t\tr = a", "\t\tif rt.D() {", "\t\t\tbreak", "\t\t}", "\t\tr = b", "\t}", "\tout = r", "}", "sink(out)"],
+    "row": "BranchStmt#break-in-switch", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := {ZERO}", "out := {ZERO}", "for i := 0; i < 2; i++ {", "\tswitch {", "\tcase c >= 0:", "\t\tr = a", "\t\tif rt.D() {", "\t\t\tbreak", "\t\t}", "\t\tr = b", "\t}", "\tout = r", "}", "sink(out)"],
     "flows": [
       {"id": "switch-break-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "switch-break-not-taken", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "switch-break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "switch-break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "switch-break-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "switch-break-not-taken-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "switch-break-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#break-label", "slots": ["A", "M", "COND", "U", "SINK"], "control": "U",
-    "body": ["a := {A}", "m := {M}", "c := {COND}", "u := {U}", "_ = u", "r := 0", "outer:", "for i := 0; i < 2; i++ {", "\tr = a", "\tswitch {", "\tcase c >= 0 && rt.D():", "\t\tbreak outer", "\t}", "\tr = m", "}", "sink(r)"],
+    "row": "BranchStmt#break-label", "slots": ["A", "M", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["a := {A}", "m := {M}", "c := {COND}", "u := {U}", "_ = u", "r := {ZERO}", "outer:", "for i := 0; i < 2; i++ {", "\tr = a", "\tswitch {", "\tcase c >= 0 && rt.D():", "\t\tbreak outer", "\t}", "\tr = m", "}", "sink(r)"],
     "flows": [
       {"id": "label-break-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "label-break-skipped", "from": "M", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "label-break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "label-break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "label-break-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "label-break-skipped-string", "from": "M", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "label-break-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#continue", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BranchStmt#continue", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["a := {A}", "c := {COND}", "u := {U}", "_ = u", "out := {B}", "for i := 0; i < 2; i++ {", "\tif c >= 0 && rt.D() {", "\t\tcontinue", "\t}", "\tout = a", "}", "sink(out)"],
     "flows": [
       {"id": "continue-not-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "continue-always", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "continue-not-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "continue-always-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "continue-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#continue-label", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BranchStmt#continue-label", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["a := {A}", "c := {COND}", "u := {U}", "_ = u", "out := {B}", "outer:", "for i := 0; i < 2; i++ {", "\tswitch {", "\tcase c >= 0 && rt.D():", "\t\tcontinue outer", "\t}", "\tout = a", "}", "sink(out)"],
     "flows": [
       {"id": "label-continue-not-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "label-continue-always", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "label-continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "label-continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "label-continue-not-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "label-continue-always-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "label-continue-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#fallthrough", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := 0", "switch {", "case c >= 0 && rt.D():", "\tr = a", "\tfallthrough", "case false:", "\tr += b", "}", "sink(r)"],
+    "row": "BranchStmt#fallthrough", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["a := {A}", "b := {B}", "c := {COND}", "u := {U}", "_ = u", "r := {ZERO}", "switch {", "case c >= 0 && rt.D():", "\tr = a", "\tfallthrough", "case false:", "\tr += b", "}", "sink(r)"],
     "flows": [
       {"id": "fallthrough-first", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "fallthrough-next", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
-      {"id": "fallthrough-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "fallthrough-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "fallthrough-first-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "fallthrough-next-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "fallthrough-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BranchStmt#goto-label", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BranchStmt#goto-label", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["a := {A}", "c := {COND}", "u := {U}", "_ = u", "r := {B}", "if c >= 0 && rt.D() {", "\tgoto skip", "}", "r = a", "skip:", "sink(r)"],
     "flows": [
       {"id": "goto-not-taken", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "goto-taken", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "goto-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "goto-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "goto-not-taken-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "goto-taken-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "goto-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   }
 ]

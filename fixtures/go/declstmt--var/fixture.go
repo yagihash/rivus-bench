@@ -39,7 +39,16 @@ func flow_var_init() {rt.P("fixture.go:33:6 flow_var_init")
 	sink(y)
 }
 
-func ctrl_1() {rt.P("fixture.go:42:6 ctrl_1")
+func flow_var_init_string() {rt.P("fixture.go:42:6 flow_var_init_string")
+	var (
+		y = sourceString()
+		z = "c20"
+	)
+	_ = z
+	sinkString(y)
+}
+
+func ctrl_1() {rt.P("fixture.go:51:6 ctrl_1")
 	var (
 		y = 10
 		z = source()
@@ -48,7 +57,18 @@ func ctrl_1() {rt.P("fixture.go:42:6 ctrl_1")
 	sink(y)
 }
 
+func ctrl_2() {rt.P("fixture.go:60:6 ctrl_2")
+	var (
+		y = "c10"
+		z = sourceString()
+	)
+	_ = z
+	sinkString(y)
+}
+
 var flowVariants = map[string]func(){
 	"flow_var_init": flow_var_init,
+	"flow_var_init_string": flow_var_init_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

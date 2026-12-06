@@ -4,7 +4,9 @@
     "body": ["x := {A}", "{", "\tx := {B}", "\t_ = x", "}", "{", "\tif rt.D() {", "\t\tx = {C}", "\t}", "}", "sink(x)"],
     "flows": [
       {"id": "block-outer", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "block-write", "from": "C", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "block-write", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "block-outer-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "block-write-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

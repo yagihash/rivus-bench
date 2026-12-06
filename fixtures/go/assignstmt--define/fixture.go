@@ -76,7 +76,61 @@ func flow_define_outer() {rt.P("fixture.go:61:6 flow_define_outer")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:79:6 ctrl_1")
+func flow_define_old_string() {rt.P("fixture.go:79:6 flow_define_old_string")
+	a := sourceString()
+	x := "c40"
+	if rt.D() {
+		x := "c20"
+		_ = x
+	}
+	b, a := a, "c30"
+	r := x
+	if rt.D() {
+		r = b
+	}
+	if rt.D() {
+		r = a
+	}
+	sinkString(r)
+}
+
+func flow_define_store_string() {rt.P("fixture.go:97:6 flow_define_store_string")
+	a := "c10"
+	x := "c40"
+	if rt.D() {
+		x := "c20"
+		_ = x
+	}
+	b, a := a, sourceString()
+	r := x
+	if rt.D() {
+		r = b
+	}
+	if rt.D() {
+		r = a
+	}
+	sinkString(r)
+}
+
+func flow_define_outer_string() {rt.P("fixture.go:115:6 flow_define_outer_string")
+	a := "c10"
+	x := sourceString()
+	if rt.D() {
+		x := "c20"
+		_ = x
+	}
+	b, a := a, "c30"
+	r := x
+	if rt.D() {
+		r = b
+	}
+	if rt.D() {
+		r = a
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:133:6 ctrl_1")
 	a := 10
 	x := 40
 	if rt.D() {
@@ -94,9 +148,31 @@ func ctrl_1() {rt.P("fixture.go:79:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:151:6 ctrl_2")
+	a := "c10"
+	x := "c40"
+	if rt.D() {
+		x := sourceString()
+		_ = x
+	}
+	b, a := a, "c30"
+	r := x
+	if rt.D() {
+		r = b
+	}
+	if rt.D() {
+		r = a
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_define_old": flow_define_old,
 	"flow_define_store": flow_define_store,
 	"flow_define_outer": flow_define_outer,
+	"flow_define_old_string": flow_define_old_string,
+	"flow_define_store_string": flow_define_store_string,
+	"flow_define_outer_string": flow_define_outer_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

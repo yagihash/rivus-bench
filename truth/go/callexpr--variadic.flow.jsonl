@@ -1,4 +1,8 @@
-{"fixture":"callexpr--variadic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:129:2","source":"fixture.go:123:7","type":"int"}
-{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_first","id":"variadic-first","implicit":false,"sink":"fixture.go:90:2","source":"fixture.go:81:7","type":"int"}
-{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_second","id":"variadic-second","implicit":false,"sink":"fixture.go:103:2","source":"fixture.go:95:7","type":"int"}
-{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_spread","id":"variadic-spread","implicit":false,"sink":"fixture.go:116:2","source":"fixture.go:109:13","type":"int"}
+{"fixture":"callexpr--variadic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:213:2","source":"fixture.go:207:7","type":"int"}
+{"fixture":"callexpr--variadic","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:233:2","source":"fixture.go:227:7","type":"string"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_first","id":"variadic-first","implicit":false,"sink":"fixture.go:93:2","source":"fixture.go:84:7","type":"int"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_first_string","id":"variadic-first-string","implicit":false,"sink":"fixture.go:153:2","source":"fixture.go:144:7","type":"string"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_second","id":"variadic-second","implicit":false,"sink":"fixture.go:113:2","source":"fixture.go:105:7","type":"int"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_second_string","id":"variadic-second-string","implicit":false,"sink":"fixture.go:173:2","source":"fixture.go:165:7","type":"string"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_spread","id":"variadic-spread","implicit":false,"sink":"fixture.go:133:2","source":"fixture.go:126:13","type":"int"}
+{"fixture":"callexpr--variadic","flow":true,"func":"flow_variadic_spread_string","id":"variadic-spread-string","implicit":false,"sink":"fixture.go:193:2","source":"fixture.go:186:16","type":"string"}

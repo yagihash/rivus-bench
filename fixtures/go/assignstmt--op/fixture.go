@@ -27,32 +27,59 @@ func flow_op_left() {rt.P("fixture.go:24:6 flow_op_left")
 	u := 30
 	_ = u
 	x += y
-	x <<= 1
 	sink(x)
 }
 
-func flow_op_right() {rt.P("fixture.go:34:6 flow_op_right")
+func flow_op_right() {rt.P("fixture.go:33:6 flow_op_right")
 	x := 10
 	y := source()
 	u := 30
 	_ = u
 	x += y
-	x <<= 1
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:44:6 ctrl_1")
+func flow_op_left_string() {rt.P("fixture.go:42:6 flow_op_left_string")
+	x := sourceString()
+	y := "c20"
+	u := "c30"
+	_ = u
+	x += y
+	sinkString(x)
+}
+
+func flow_op_right_string() {rt.P("fixture.go:51:6 flow_op_right_string")
+	x := "c10"
+	y := sourceString()
+	u := "c30"
+	_ = u
+	x += y
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:60:6 ctrl_1")
 	x := 10
 	y := 20
 	u := source()
 	_ = u
 	x += y
-	x <<= 1
 	sink(x)
+}
+
+func ctrl_2() {rt.P("fixture.go:69:6 ctrl_2")
+	x := "c10"
+	y := "c20"
+	u := sourceString()
+	_ = u
+	x += y
+	sinkString(x)
 }
 
 var flowVariants = map[string]func(){
 	"flow_op_left": flow_op_left,
 	"flow_op_right": flow_op_right,
+	"flow_op_left_string": flow_op_left_string,
+	"flow_op_right_string": flow_op_right_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
