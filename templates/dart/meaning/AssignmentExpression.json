@@ -1,14 +1,27 @@
 [
   {
     "row": "AssignmentExpression#compound", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "var b = mk();", "b.v = {B};", "b += a;", "final r = b.v;", "{SINK}(r);"],
+    "decls": ["class Cp{V} {", "  {TYPE} v = {ZERO};", "  Cp{V} operator +({TYPE} by) {", "    @@PROBE Cp{V}.+|+@@", "    return Cp{V}()..v = v + by;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "var b = Cp{V}();", "b.v = {B};", "b += a;", "final r = b.v;", "{SINK}(r);"],
     "flows": [
       {"id": "operator-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "operator-self", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "operator-self", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "operator-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "operator-self-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   },
   {
-    "rows": ["AssignmentExpression#plus-eq", "AssignmentExpression#minus-eq", "AssignmentExpression#star-eq", "AssignmentExpression#slash-eq", "AssignmentExpression#tilde-slash-eq", "AssignmentExpression#percent-eq"],
+    "row": "AssignmentExpression#plus-eq", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var x = {A};", "x += {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "old-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "old-left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "rows": ["AssignmentExpression#minus-eq", "AssignmentExpression#star-eq", "AssignmentExpression#slash-eq", "AssignmentExpression#tilde-slash-eq", "AssignmentExpression#percent-eq"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "num x = {A};", "x {OP} {B};", "final y = x.toInt();", "{SINK}(y);"],
     "flows": [
@@ -35,54 +48,66 @@
     ]
   },
   {
-    "row": "AssignmentExpression#question-question-eq", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["final c = {COND};", "final u = {U};", "int? x = c >= 0 && d() ? {A} : null;", "x ??= {B};", "{SINK}(x);"],
+    "row": "AssignmentExpression#question-question-eq", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "{TYPE}? x = c >= 0 && d() ? {A} : null;", "x ??= {B};", "{SINK}(x);"],
     "flows": [
       {"id": "kept", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "null-right", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "kept-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "null-right-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
     "row": "AssignmentExpression#eq", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "final a = {A};", "final b = {B};", "var x = a;", "x = b;", "{SINK}(x);"],
     "flows": [
-      {"id": "eq-right", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "eq-right", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "eq-right-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
-    "row": "AssignmentExpression#index", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final l = [0, 1];", "l[k & 1] = a;", "final r = l[0];", "{SINK}(r);"],
+    "row": "AssignmentExpression#index", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final l = [{ZERO}, {MARK}];", "l[k & 1] = a;", "final r = l[0];", "{SINK}(r);"],
     "flows": [
       {"id": "index-store", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "index-select", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+      {"id": "index-select", "from": "B", "to": "SINK", "via": "index-select", "implicit": true},
+      {"id": "index-store-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "index-select-string", "from": "B", "to": "SINK", "via": "index-select", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "AssignmentExpression#null-assign", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "decls": ["class Fn {", "  int? _n;", "  int? get n {", "    @@PROBE Fn.n|n@@", "    return _n;", "  }", "  set n(int? x) {", "    @@PROBE Fn.n|n@@", "    _n = x;", "  }", "}"],
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final b = {B};", "final o = Fn();", "final n = c >= 0 && d() ? a : null;", "o.n = n;", "o.n ??= b;", "{SINK}(o.n ?? 0);"],
+    "row": "AssignmentExpression#null-assign", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "decls": ["class Fn{V} {", "  {TYPE}? _n;", "  {TYPE}? get n {", "    @@PROBE Fn{V}.n|n@@", "    return _n;", "  }", "  set n({TYPE}? x) {", "    @@PROBE Fn{V}.n|n@@", "    _n = x;", "  }", "}"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final b = {B};", "final o = Fn{V}();", "final n = c >= 0 && d() ? a : null;", "o.n = n;", "o.n ??= b;", "{SINK}(o.n ?? {ZERO});"],
     "flows": [
       {"id": "kept", "from": "A", "to": "SINK", "via": "call", "implicit": false},
       {"id": "null-setter", "from": "B", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "kept-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "null-setter-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
     "row": "AssignmentExpression#property", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final o = Fx();", "o.f = a;", "final r = o.f;", "{SINK}(r);"],
+    "decls": ["class Fx{V} {", "  {TYPE} f = {ZERO};", "  {TYPE} h = {ZERO};", "  {TYPE} _v = {ZERO};", "  Fx{V}? next;", "  {TYPE} get v {", "    @@PROBE Fx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Fx{V}.v|v@@", "    _v = x;", "  }", "  void put({TYPE} a) {", "    @@PROBE Fx{V}.put|put@@", "    h = a;", "  }", "  {TYPE} m({TYPE} a) {", "    @@PROBE Fx{V}.m|m@@", "    return a;", "  }", "  {TYPE} addf({TYPE} a) {", "    @@PROBE Fx{V}.addf|addf@@", "    return f + a;", "  }", "  {TYPE} call({TYPE} a) {", "    @@PROBE Fx{V}.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final o = Fx{V}();", "o.f = a;", "final r = o.f;", "{SINK}(r);"],
     "flows": [
-      {"id": "field-store", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "field-store", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "field-store-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "AssignmentExpression#setter", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final o = Fx();", "o.v = a;", "o.v += b;", "final r = o.v;", "{SINK}(r);"],
+    "decls": ["class Fx{V} {", "  {TYPE} f = {ZERO};", "  {TYPE} h = {ZERO};", "  {TYPE} _v = {ZERO};", "  Fx{V}? next;", "  {TYPE} get v {", "    @@PROBE Fx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Fx{V}.v|v@@", "    _v = x;", "  }", "  void put({TYPE} a) {", "    @@PROBE Fx{V}.put|put@@", "    h = a;", "  }", "  {TYPE} m({TYPE} a) {", "    @@PROBE Fx{V}.m|m@@", "    return a;", "  }", "  {TYPE} addf({TYPE} a) {", "    @@PROBE Fx{V}.addf|addf@@", "    return f + a;", "  }", "  {TYPE} call({TYPE} a) {", "    @@PROBE Fx{V}.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final o = Fx{V}();", "o.v = a;", "o.v += b;", "final r = o.v;", "{SINK}(r);"],
     "flows": [
       {"id": "setter-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "compound-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "compound-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "setter-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "compound-operand-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   }
 ]

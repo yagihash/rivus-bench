@@ -24,12 +24,28 @@ void flow_cast() {
   sink(x);
 }
 
+void flow_cast_string() {
+  p('fixture.dart:27:6 flow_cast_string');
+  final u = "c20";
+  final Object o = sourceString();
+  final x = o as String;
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:27:6 ctrl_1');
+  p('fixture.dart:35:6 ctrl_1');
   final u = source();
   final Object o = 10;
   final x = o as int;
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cast': flow_cast, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:43:6 ctrl_2');
+  final u = sourceString();
+  final Object o = "c10";
+  final x = o as String;
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cast': flow_cast, 'flow_cast_string': flow_cast_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

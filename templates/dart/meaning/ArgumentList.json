@@ -1,11 +1,13 @@
 [
   {
     "row": "ArgumentList", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["int sub2(int a, int b) {", "  @@PROBE sub2|sub2@@", "  return a - b;", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = sub2(a, b);", "{SINK}(r);"],
+    "decls": ["{TYPE} sum2{V}({TYPE} a, {TYPE} b) {", "  @@PROBE sum2{V}|sum2{V}@@", "  return a + b;", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = sum2{V}(a, b);", "{SINK}(r);"],
     "flows": [
       {"id": "first", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "second", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "second", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "first-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "second-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -27,8 +27,18 @@ void flow_eq_right() {
   sink(x);
 }
 
+void flow_eq_right_string() {
+  p('fixture.dart:30:6 flow_eq_right_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  var x = a;
+  x = b;
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:30:6 ctrl_1');
+  p('fixture.dart:40:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
@@ -37,4 +47,14 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_eq_right': flow_eq_right, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:50:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  var x = a;
+  x = b;
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_eq_right': flow_eq_right, 'flow_eq_right_string': flow_eq_right_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

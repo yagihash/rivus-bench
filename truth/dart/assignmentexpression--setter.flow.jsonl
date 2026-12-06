@@ -1,3 +1,6 @@
-{"fixture":"assignmentexpression--setter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:153:3","source":"fixture.dart:146:13","type":"int"}
-{"fixture":"assignmentexpression--setter","flow":true,"func":"flow_compound_operand","id":"compound-operand","implicit":false,"sink":"fixture.dart:141:3","source":"fixture.dart:136:13","type":"int"}
+{"fixture":"assignmentexpression--setter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:301:3","source":"fixture.dart:294:13","type":"int"}
+{"fixture":"assignmentexpression--setter","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:344:3","source":"fixture.dart:337:13","type":"string"}
+{"fixture":"assignmentexpression--setter","flow":true,"func":"flow_compound_operand","id":"compound-operand","implicit":false,"sink":"fixture.dart:172:3","source":"fixture.dart:167:13","type":"int"}
+{"fixture":"assignmentexpression--setter","flow":true,"func":"flow_compound_operand_string","id":"compound-operand-string","implicit":false,"sink":"fixture.dart:258:3","source":"fixture.dart:253:13","type":"string"}
 {"fixture":"assignmentexpression--setter","flow":true,"func":"flow_setter_arg","id":"setter-arg","implicit":false,"sink":"fixture.dart:129:3","source":"fixture.dart:123:13","type":"int"}
+{"fixture":"assignmentexpression--setter","flow":true,"func":"flow_setter_arg_string","id":"setter-arg-string","implicit":false,"sink":"fixture.dart:215:3","source":"fixture.dart:209:13","type":"string"}

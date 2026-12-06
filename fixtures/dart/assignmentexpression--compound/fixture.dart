@@ -86,37 +86,118 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Cpflow_operator_arg {
+  int v = 0;
+  Cpflow_operator_arg operator +(int by) {
+    p('fixture.dart:91:32 Cpflow_operator_arg.+');
+    return Cpflow_operator_arg()..v = v + by;
+  }
+}
+
 void flow_operator_arg() {
-  p('fixture.dart:89:6 flow_operator_arg');
+  p('fixture.dart:97:6 flow_operator_arg');
   final a = source();
   final u = 30;
-  var b = mk();
+  var b = Cpflow_operator_arg();
   b.v = 20;
   b += a;
   final r = b.v;
   sink(r);
 }
 
+class Cpflow_operator_self {
+  int v = 0;
+  Cpflow_operator_self operator +(int by) {
+    p('fixture.dart:110:33 Cpflow_operator_self.+');
+    return Cpflow_operator_self()..v = v + by;
+  }
+}
+
 void flow_operator_self() {
-  p('fixture.dart:100:6 flow_operator_self');
+  p('fixture.dart:116:6 flow_operator_self');
   final a = 10;
   final u = 30;
-  var b = mk();
+  var b = Cpflow_operator_self();
   b.v = source();
   b += a;
   final r = b.v;
   sink(r);
 }
 
+class Cpflow_operator_arg_string {
+  String v = "";
+  Cpflow_operator_arg_string operator +(String by) {
+    p('fixture.dart:129:39 Cpflow_operator_arg_string.+');
+    return Cpflow_operator_arg_string()..v = v + by;
+  }
+}
+
+void flow_operator_arg_string() {
+  p('fixture.dart:135:6 flow_operator_arg_string');
+  final a = sourceString();
+  final u = "c30";
+  var b = Cpflow_operator_arg_string();
+  b.v = "c20";
+  b += a;
+  final r = b.v;
+  sinkString(r);
+}
+
+class Cpflow_operator_self_string {
+  String v = "";
+  Cpflow_operator_self_string operator +(String by) {
+    p('fixture.dart:148:40 Cpflow_operator_self_string.+');
+    return Cpflow_operator_self_string()..v = v + by;
+  }
+}
+
+void flow_operator_self_string() {
+  p('fixture.dart:154:6 flow_operator_self_string');
+  final a = "c10";
+  final u = "c30";
+  var b = Cpflow_operator_self_string();
+  b.v = sourceString();
+  b += a;
+  final r = b.v;
+  sinkString(r);
+}
+
+class Cpctrl_1 {
+  int v = 0;
+  Cpctrl_1 operator +(int by) {
+    p('fixture.dart:167:21 Cpctrl_1.+');
+    return Cpctrl_1()..v = v + by;
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:111:6 ctrl_1');
+  p('fixture.dart:173:6 ctrl_1');
   final a = 10;
   final u = source();
-  var b = mk();
+  var b = Cpctrl_1();
   b.v = 20;
   b += a;
   final r = b.v;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_operator_arg': flow_operator_arg, 'flow_operator_self': flow_operator_self, 'ctrl_1': ctrl_1};
+class Cpctrl_2 {
+  String v = "";
+  Cpctrl_2 operator +(String by) {
+    p('fixture.dart:186:21 Cpctrl_2.+');
+    return Cpctrl_2()..v = v + by;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:192:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  var b = Cpctrl_2();
+  b.v = "c20";
+  b += a;
+  final r = b.v;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_operator_arg': flow_operator_arg, 'flow_operator_self': flow_operator_self, 'flow_operator_arg_string': flow_operator_arg_string, 'flow_operator_self_string': flow_operator_self_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
