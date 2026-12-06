@@ -568,7 +568,7 @@ func Check(src []byte) []string {
 	return errs
 }
 
-var flowFuncRe = regexp.MustCompile(`^(flow_\w+|ctrl_1)$`)
+var flowFuncRe = regexp.MustCompile(`^(flow_\w+|ctrl_[12])$`)
 
 // reachesD reports whether the fixture function name calls rt.D() itself or through another fixture function.
 func reachesD(funcs map[string]*ast.FuncDecl, name string, seen map[string]bool) bool {
@@ -613,7 +613,7 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 		}
 		full = append(append([]byte{}, src...), []byte("\n"+FlowMarker+"\n\n"+strings.Join(variants, "\n")+"\nvar flowVariants = map[string]func(){\n"+strings.Join(names, "")+"}\n")...)
 		driver = bytes.Replace(driver, []byte("rt.RunFlows(nil, ss)"), []byte("rt.RunFlows(flowVariants, ss)"), 1)
-		if strings.Contains(strings.Join(variants, ""), "sinkString(") {
+		if strings.Contains(strings.Join(variants, ""), "sinkString(") || strings.Contains(strings.Join(variants, ""), "sourceString(") {
 			// a string variant (§4.3): the driver offers the string ends and prints the string traces too
 			driver = bytes.Replace(driver, []byte(`map[string]any{"flows": o}`), []byte(`map[string]any{"flows": o, "strings": rt.StringFlows()}`), 1)
 			driver = append(driver, []byte("\n// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).\nfunc sourceString() string { return rt.SourceString() }\nfunc sinkString(v string) { rt.SinkString(v) }\n")...)
@@ -669,7 +669,7 @@ func Generate(root, lang string) []string {
 	}
 	variants := map[string][]string{}
 	for _, m := range meanings {
-		if lang == "rust" && table.EntryType(m) != table.TypeInt {
+		if lang == "rust" && hasString(m) {
 			return []string{m.Row + ": string variants are not generated for Rust yet (docs/DESIGN.md §4.3)"}
 		}
 		variants[m.Row] = VariantsOf(lang, m)
@@ -779,4 +779,14 @@ func Count(src []byte) (d, t int, err error) {
 		return true
 	})
 	return d, t, nil
+}
+
+// hasString tells whether the entry has a string variant (a flow with a string type or sink type).
+func hasString(m table.Meaning) bool {
+	for _, f := range m.Flows {
+		if table.ValueType(f) == table.TypeString {
+			return true
+		}
+	}
+	return false
 }

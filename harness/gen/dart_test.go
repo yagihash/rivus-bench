@@ -258,6 +258,24 @@ func TestVariantsString(t *testing.T) {
 	}
 }
 
+func TestVariantsPlaceholders(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "S", "SINK", "U"}, Control: "U", IntSlots: []string{"S"},
+		Body:  []string{"{TYPE} z = {ZERO}; var m = {MARK}; var s = {S}; var a = {A};", "{SINK}(z);"},
+		Flows: []table.Flow{{ID: "a", From: "A", To: "SINK", Via: "assign", Type: "string"}, {ID: "s", From: "S", To: "SINK", Via: "control", Type: "int", SinkType: "string"}}}
+	vs := Variants(m)
+	if !strings.Contains(vs[0], `String z = ""; var m = "mark"; var s = 20; var a = sourceString();`) || !strings.Contains(vs[1], "var s = source(); var a = \"c10\";") ||
+		!strings.Contains(vs[2], "var s = 20; var a = \"c10\";") || !strings.Contains(vs[0], "sinkString(z);") {
+		t.Errorf("placeholders and int slots: %q", vs)
+	}
+	i := table.Meaning{Slots: []string{"A", "SINK", "U"}, Control: "U", Body: []string{"{TYPE} z = {ZERO}; var m = {MARK};"}, Flows: []table.Flow{{ID: "a", From: "A", To: "SINK", Via: "assign"}}}
+	if v := Variants(i)[0]; !strings.Contains(v, "int z = 0; var m = -5;") {
+		t.Errorf("int placeholders: %q", v)
+	}
+	if v := VariantsOf("go", m)[0]; !strings.Contains(v, `var z string = ""`) && !strings.Contains(v, "string z") {
+		t.Errorf("Go type name: %q", v)
+	}
+}
+
 func TestFillProbesExpressionBody(t *testing.T) {
 	src := "int f(int a) => (" + eprobe("f") + ", a + 1).$2;\nvar g = (int a) => (" + eprobe("func-lit", "(int a)") + ", a).$2;\n"
 	out, errs := FillProbes([]byte(src))
@@ -394,5 +412,13 @@ func TestCommittedDartFixturesAreWrapperFree(t *testing.T) {
 	}
 	if len(Wrapped([]byte("void f() {\n  final $a = p('x'); try {\n}\n"))) != 1 || len(Wrapped([]byte("int f() => px(p('x'), () => 1);\n"))) != 1 {
 		t.Error("the wrapper was not detected")
+	}
+}
+
+func TestVariantsLiteralSink(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "SINK", "U"}, Control: "U", Body: []string{"var x = {A};", "sink(x);"},
+		Flows: []table.Flow{{ID: "a", From: "A", To: "SINK", Via: "assign", Type: "string"}}}
+	if vs := Variants(m); !strings.Contains(vs[0], "  sinkString(x);") || strings.Contains(vs[0], "sinkStringString") {
+		t.Errorf("a literal sink( of a string variant is the string sink: %q", vs[0])
 	}
 }
