@@ -1,0 +1,185 @@
+package truthdiff
+
+import (
+	"fmt"
+	"sort"
+)
+
+// Change classes.
+const (
+	Added   = "added"
+	Removed = "removed"
+	Moved   = "moved"
+	Verdict = "verdict"
+	Fields  = "fields"
+)
+
+// Row is one row of one kind of truth.
+type Row struct {
+	Kind    string
+	Lang    string
+	Fixture string
+	Key     string // exact identity at one ref
+	Shape   string // position-free identity (kinds that pair by shape)
+	Rank    int
+	Fields  map[string]any // values; numbers are json.Number
+}
+
+// Change is one difference between two trees.
+type Change struct {
+	Kind      string         `json:"kind"`
+	Class     string         `json:"class"`
+	Lang      string         `json:"lang,omitempty"`
+	Fixture   string         `json:"fixture,omitempty"`
+	Key       string         `json:"key"`
+	Old       map[string]any `json:"old,omitempty"` // the differing fields only
+	New       map[string]any `json:"new,omitempty"`
+	Reason    string         `json:"reason,omitempty"`
+	PR        int            `json:"pr,omitempty"`
+	Ambiguous bool           `json:"ambiguous,omitempty"`
+}
+
+// Kind is one kind of truth.
+type Kind struct {
+	Name           string
+	Read           func(Tree) ([]Row, error)
+	Pair           func(k Kind, old, new []Row) []Change
+	PositionFields []string // a difference only here is "moved"
+	VerdictFields  []string // a difference here is "verdict"
+}
+
+var kinds = map[string]Kind{}
+
+// Register adds a kind; call it from an init() of the kind's file.
+func Register(k Kind) {
+	if _, dup := kinds[k.Name]; dup {
+		panic("truthdiff: kind registered twice: " + k.Name)
+	}
+	if k.Pair == nil {
+		k.Pair = PairByKey
+	}
+	kinds[k.Name] = k
+}
+
+// Kinds returns the registered kind names, sorted.
+func Kinds() []string {
+	var s []string
+	for n := range kinds {
+		s = append(s, n)
+	}
+	sort.Strings(s)
+	return s
+}
+
+// PairByKey pairs rows with equal exact keys and classifies the differences.
+func PairByKey(k Kind, old, new []Row) []Change {
+	oldBy := map[string]Row{}
+	for _, r := range old {
+		oldBy[r.Key] = r
+	}
+	var out []Change
+	seen := map[string]bool{}
+	for _, n := range new {
+		seen[n.Key] = true
+		o, ok := oldBy[n.Key]
+		if !ok {
+			out = append(out, Change{Kind: n.Kind, Class: Added, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key})
+			continue
+		}
+		if c, ok := Compare(k, o, n); ok {
+			out = append(out, c)
+		}
+	}
+	for _, o := range old {
+		if !seen[o.Key] {
+			out = append(out, Change{Kind: o.Kind, Class: Removed, Lang: o.Lang, Fixture: o.Fixture, Key: o.Key})
+		}
+	}
+	return out
+}
+
+// Compare classifies the difference of two paired rows; false when equal.
+func Compare(k Kind, o, n Row) (Change, bool) {
+	isPos, isVerdict := set(k.PositionFields), set(k.VerdictFields)
+	c := Change{Kind: n.Kind, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key, Old: map[string]any{}, New: map[string]any{}}
+	var pos, verdict, other bool
+	names := map[string]bool{}
+	for f := range o.Fields {
+		names[f] = true
+	}
+	for f := range n.Fields {
+		names[f] = true
+	}
+	for f := range names {
+		ov, nv := o.Fields[f], n.Fields[f]
+		if fmt.Sprint(ov) == fmt.Sprint(nv) {
+			continue
+		}
+		c.Old[f], c.New[f] = ov, nv
+		switch {
+		case isPos[f]:
+			pos = true
+		case isVerdict[f]:
+			verdict = true
+		default:
+			other = true
+		}
+	}
+	switch {
+	case verdict:
+		c.Class = Verdict
+	case other:
+		c.Class = Fields
+	case pos:
+		c.Class = Moved
+	default:
+		return c, false
+	}
+	return c, true
+}
+
+func set(s []string) map[string]bool {
+	m := map[string]bool{}
+	for _, v := range s {
+		m[v] = true
+	}
+	return m
+}
+
+// Diff compares the given kinds (all registered kinds when empty) of two trees.
+// The changes are sorted by kind, lang, fixture, key.
+func Diff(old, new Tree, names []string) ([]Change, error) {
+	if len(names) == 0 {
+		names = Kinds()
+	}
+	var out []Change
+	for _, name := range names {
+		k, ok := kinds[name]
+		if !ok {
+			return nil, fmt.Errorf("unknown kind %q", name)
+		}
+		o, err := k.Read(old)
+		if err != nil {
+			return nil, fmt.Errorf("%s (old): %w", name, err)
+		}
+		n, err := k.Read(new)
+		if err != nil {
+			return nil, fmt.Errorf("%s (new): %w", name, err)
+		}
+		out = append(out, k.Pair(k, o, n)...)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Kind != b.Kind {
+			return a.Kind < b.Kind
+		}
+		if a.Lang != b.Lang {
+			return a.Lang < b.Lang
+		}
+		if a.Fixture != b.Fixture {
+			return a.Fixture < b.Fixture
+		}
+		return a.Key < b.Key
+	})
+	return out, nil
+}

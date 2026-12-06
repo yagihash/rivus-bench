@@ -1,0 +1,77 @@
+package truthdiff
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"path"
+	"strings"
+)
+
+func init() {
+	Register(Kind{
+		Name:           "flow",
+		Read:           readFlow,
+		PositionFields: []string{"source", "sink"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+	})
+}
+
+// decodeLines reads a JSON Lines file with numbers kept as json.Number.
+func decodeLines(data []byte) ([]map[string]any, error) {
+	var out []map[string]any
+	for i, line := range bytes.Split(data, []byte("\n")) {
+		if len(bytes.TrimSpace(line)) == 0 {
+			continue
+		}
+		dec := json.NewDecoder(bytes.NewReader(line))
+		dec.UseNumber()
+		m := map[string]any{}
+		if err := dec.Decode(&m); err != nil {
+			return nil, fmt.Errorf("line %d: %v", i+1, err)
+		}
+		out = append(out, m)
+	}
+	return out, nil
+}
+
+// readFlow reads truth/<lang>/<fixture>.flow.jsonl; the key is (lang, fixture, id).
+func readFlow(t Tree) ([]Row, error) {
+	files, err := t.Files("truth/")
+	if err != nil {
+		return nil, err
+	}
+	var rows []Row
+	seen := map[string]bool{}
+	for _, f := range files {
+		parts := strings.Split(f.Path, "/")
+		if len(parts) != 3 || !strings.HasSuffix(parts[2], ".flow.jsonl") {
+			continue
+		}
+		lang := parts[1]
+		recs, err := decodeLines(f.Data)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %v", f.Path, err)
+		}
+		for _, m := range recs {
+			fixture, _ := m["fixture"].(string)
+			id, _ := m["id"].(string)
+			if fixture == "" {
+				fixture = strings.TrimSuffix(path.Base(f.Path), ".flow.jsonl")
+			}
+			key := lang + "/" + fixture + "/" + id
+			if seen[key] {
+				return nil, fmt.Errorf("%s: duplicate flow key %s", f.Path, key)
+			}
+			seen[key] = true
+			// An absent type is int (DESIGN.md §3): a format change, not a row change.
+			if _, ok := m["type"]; !ok {
+				m["type"] = "int"
+			}
+			delete(m, "fixture")
+			delete(m, "id")
+			rows = append(rows, Row{Kind: "flow", Lang: lang, Fixture: fixture, Key: key, Fields: m})
+		}
+	}
+	return rows, nil
+}
