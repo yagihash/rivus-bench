@@ -19,6 +19,7 @@ import (
 	"strings"
 	"sync"
 	"text/template"
+	"unicode/utf8"
 
 	"github.com/yagihash/rivus-bench/harness/table"
 )
@@ -78,9 +79,54 @@ const rtUseMarker = "\x00rtuse\x00"
 
 var callD = regexp.MustCompile(`\bd\(\)`)
 
+func rustIdentByte(b byte) bool {
+	return b == '_' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+}
+
+// rustRawStringAt reports whether src[i:] starts a raw string: `r`, any number of `#`, `"`.
+func rustRawStringAt(src []byte, i int) bool {
+	j := i + 1
+	for j < len(src) && src[j] == '#' {
+		j++
+	}
+	return j < len(src) && src[j] == '"'
+}
+
+// rustSkipString returns the index after the string literal whose opening quote is src[i] (a backslash escapes the next byte).
+func rustSkipString(src []byte, i int) int {
+	for i++; i < len(src); i++ {
+		switch src[i] {
+		case '\\':
+			i++
+		case '"':
+			return i + 1
+		}
+	}
+	return len(src)
+}
+
+// rustCharLen is the length of the char literal that src starts with (`'x'`, `'\n'`, `'\u{41}'`, a multi-byte char), or 0 when it is a lifetime.
+func rustCharLen(src []byte) int {
+	if len(src) < 3 {
+		return 0
+	}
+	if src[1] == '\\' {
+		if k := bytes.IndexByte(src[2:], '\''); k >= 0 && k < 10 {
+			return k + 3
+		}
+		return 0
+	}
+	_, size := utf8.DecodeRune(src[1:])
+	if 1+size < len(src) && src[1+size] == '\'' {
+		return size + 2
+	}
+	return 0
+}
+
 // callsD reports whether src calls the runtime function `d()`. It ignores comments (`//`, and `/* */` which nests in Rust)
 // and method calls (`x.d()`). The one limit left: `d` passed by name (`f(d)`) is not a call and is missed, so the
-// import is left out there. String literals are not scanned either (a comment marker inside one is taken as a comment).
+// import is left out there. String literals (also raw and byte ones) and char literals are skipped: a comment marker or a `d()` inside one
+// is no comment and no call (a lifetime `'a` is not a char literal).
 func callsD(src []byte) bool {
 	var code []byte
 	for i := 0; i < len(src); {
@@ -106,6 +152,30 @@ func callsD(src []byte) bool {
 				}
 			}
 			code = append(code, ' ')
+		case src[i] == '"':
+			i = rustSkipString(src, i)
+			code = append(code, ' ')
+		case src[i] == 'r' && (i == 0 || !rustIdentByte(src[i-1])) && rustRawStringAt(src, i):
+			j := i + 1
+			for src[j] == '#' {
+				j++
+			}
+			hashes := j - i - 1
+			end := bytes.Index(src[j+1:], append([]byte{'"'}, bytes.Repeat([]byte{'#'}, hashes)...))
+			if end < 0 {
+				i = len(src)
+			} else {
+				i = j + 1 + end + 1 + hashes
+			}
+			code = append(code, ' ')
+		case src[i] == '\'':
+			if n := rustCharLen(src[i:]); n > 0 {
+				i += n
+				code = append(code, ' ')
+			} else { // a lifetime
+				code = append(code, src[i])
+				i++
+			}
 		default:
 			code = append(code, src[i])
 			i++

@@ -351,6 +351,17 @@ func TestCallsD(t *testing.T) {
 		{"method and call", "x.d(); d();", true},
 		{"longer name", "end(); odd();", false},
 		{"by name (known limit)", "f(d);", false},
+		{"// in a string", `p("//"); d();`, true},
+		{"/* in a string", `p("/*"); d();`, true},
+		{"d() in a string", `p("d()");`, false},
+		{"escaped quote", `p("\" // "); d();`, true},
+		{"raw string", `p(r#"// "x" /*"#); d();`, true},
+		{"d() in a raw string", `p(r##"d() "# d()"##);`, false},
+		{"// in a char", `let c = '/'; p("//", '"'); d();`, true},
+		{"escaped char", `p('\''); p("/*"); d();`, true},
+		{"lifetime", `fn f<'a>(x: &'a str) { d(); }`, true},
+		{"byte string", `p(b"//"); d();`, true},
+		{"ident ending in r", `bar#"x"; d();`, true},
 	} {
 		if got := callsD([]byte(c.src)); got != c.want {
 			t.Errorf("%s: callsD(%q) = %v, want %v", c.name, c.src, got, c.want)
