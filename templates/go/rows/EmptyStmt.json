@@ -1,4 +1,4 @@
 [
-  {"kind": "EmptyStmt", "variant": "explicit", "split": "hand", "source": "grammar", "state": "template", "reason": "the statement ; does nothing", "flow_reason": "todo", "template": "emptystmt.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "EmptyStmt", "variant": "label-end", "split": "hand", "source": "grammar", "state": "template", "reason": "a label at the end of a block labels an empty statement that the parser adds, with Implicit set", "flow_reason": "todo", "template": "emptystmt.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "EmptyStmt", "variant": "explicit", "split": "hand", "source": "grammar", "state": "template", "reason": "the statement ; does nothing; the empty statement does nothing", "flow_reason": "no-value", "template": "emptystmt.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "EmptyStmt", "variant": "label-end", "split": "hand", "source": "grammar", "state": "template", "reason": "a label at the end of a block labels an empty statement that the parser adds, with Implicit set; the empty statement does nothing; the goto is BranchStmt#goto-label", "flow_reason": "no-value", "template": "emptystmt.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

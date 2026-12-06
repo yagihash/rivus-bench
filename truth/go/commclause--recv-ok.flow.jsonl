@@ -1,0 +1,3 @@
+{"fixture":"commclause--recv-ok","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:90:2","source":"fixture.go:75:7"}
+{"fixture":"commclause--recv-ok","flow":true,"func":"flow_recv_ok_closed","id":"recv-ok-closed","implicit":false,"sink":"fixture.go:68:2","source":"fixture.go:52:7"}
+{"fixture":"commclause--recv-ok","flow":true,"func":"flow_recv_ok_value","id":"recv-ok-value","implicit":false,"sink":"fixture.go:46:2","source":"fixture.go:29:7"}

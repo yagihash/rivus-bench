@@ -1,0 +1,2 @@
+{"fixture":"exprstmt--builtin","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:30:2","source":"fixture.go:27:22"}
+{"fixture":"exprstmt--builtin","flow":true,"func":"flow_delete_rest","id":"delete-rest","implicit":false,"sink":"fixture.go:23:2","source":"fixture.go:20:29"}
