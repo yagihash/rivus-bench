@@ -129,18 +129,53 @@ func TestFlowType(t *testing.T) {
 	if err := load(`,"type":"bool"`); err == nil {
 		t.Error("want an error for an unknown type")
 	}
-	mixed := `[{"row":"K#a","slots":["A","SINK","U"],"control":"U","body":["x"],"flows":[{"id":"f","from":"A","to":"SINK","via":"assign","implicit":false,"type":"string"},{"id":"g","from":"A","to":"SINK","via":"assign","implicit":false}]}]`
-	p := filepath.Join(t.TempDir(), "K.json")
-	if err := os.WriteFile(p, []byte(mixed), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := LoadMeaning(p); err == nil || !strings.Contains(err.Error(), "other flows") {
-		t.Errorf("flows of one entry with different types: %v", err)
-	}
-	if EntryType(Meaning{}) != "int" || EntryType(Meaning{Flows: []Flow{{Type: "string"}}}) != "string" {
-		t.Error("EntryType")
+	if EntryValueType(Meaning{}) != "int" || EntryValueType(Meaning{Flows: []Flow{{Type: "string"}}}) != "string" ||
+		EntryValueType(Meaning{Flows: []Flow{{Type: "string", SinkType: "int"}}}) != "string" || EntryValueType(Meaning{Flows: []Flow{{SinkType: "string"}}}) != "string" {
+		t.Error("EntryValueType")
 	}
 	if FlowType(Flow{}) != "int" || FlowType(Flow{Type: "string"}) != "string" {
 		t.Error("FlowType: default int")
+	}
+}
+
+// The flows of one entry share one sink type; sink_type is written only where it differs; int_slots are slots.
+func TestFlowSinkTypeAndIntSlots(t *testing.T) {
+	flow := func(id, from, extra string) string {
+		return `{"id":"` + id + `","from":"` + from + `","to":"SINK","via":"assign","implicit":false` + extra + `}`
+	}
+	load := func(intSlots string, flows ...string) error {
+		p := filepath.Join(t.TempDir(), "K.json")
+		body := `[{"row":"K#a","slots":["A","S","SINK","U"],"control":"U",` + intSlots + `"body":["x"],"flows":[` + strings.Join(flows, ",") + `]}]`
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err := LoadMeaning(p)
+		return err
+	}
+	str, cmp := `,"type":"string"`, `,"type":"string","sink_type":"int"`
+	for name, c := range map[string]struct {
+		err   string
+		slots string
+		flows []string
+	}{
+		"comparison":      {"", "", []string{flow("a", "A", cmp)}},
+		"selector":        {"", `"int_slots":["S"],`, []string{flow("a", "A", str), flow("s", "S", `,"type":"int","sink_type":"string"`)}},
+		"mixed sinks":     {"sink type", "", []string{flow("a", "A", str), flow("b", "A", cmp)}},
+		"sink_type same":  {"already", "", []string{flow("a", "A", `,"type":"string","sink_type":"string"`)}},
+		"from int slot":   {"want \"int\"", `"int_slots":["S"],`, []string{flow("a", "A", str), flow("s", "S", str)}},
+		"int slot is not": {"int_slots", `"int_slots":["Z"],`, []string{flow("a", "A", str)}},
+	} {
+		err := load(c.slots, c.flows...)
+		if c.err == "" && err != nil || c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)) {
+			t.Errorf("%s: %v, want %q", name, err, c.err)
+		}
+	}
+	e := Meaning{Slots: []string{"A", "S", "SINK"}, Control: "A", IntSlots: []string{"S"}, Flows: []Flow{{Type: "string", SinkType: "int"}}}
+	if ControlType(e) != "string" || EntrySinkType(e) != "int" || !IntSlot(e, "S") {
+		t.Error("ControlType, EntrySinkType, IntSlot")
+	}
+	e.Control = "S"
+	if ControlType(e) != "int" {
+		t.Error("the control in an int slot is an int")
 	}
 }

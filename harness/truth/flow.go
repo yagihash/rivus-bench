@@ -52,10 +52,13 @@ func at(file string, lines []string, from, to int, fn string) (string, error) {
 func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 	lines := strings.Split(src, "\n")
 	var out []string
-	add := func(fn, fid, typ string, flow, implicit bool) error {
+	add := func(fn, fid, typ, sinkTyp string, flow, implicit bool) error {
 		srcFn, sinkFn := "source", "sink"
 		if typ == table.TypeString {
-			srcFn, sinkFn = "sourceString", "sinkString"
+			srcFn = "sourceString"
+		}
+		if sinkTyp == table.TypeString {
+			sinkFn = "sinkString"
 		}
 		from, to, err := variantSpan(lines, fn)
 		if err != nil {
@@ -69,16 +72,20 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 		if err != nil {
 			return fmt.Errorf("%s: %w", fn, err)
 		}
-		b, err := Canon(map[string]any{"fixture": id, "flow": flow, "func": fn, "id": fid, "implicit": implicit, "sink": si, "source": so, "type": typ})
+		row := map[string]any{"fixture": id, "flow": flow, "func": fn, "id": fid, "implicit": implicit, "sink": si, "source": so, "type": typ}
+		if sinkTyp != typ {
+			row["sink_type"] = sinkTyp // only where the sink's type differs (§3)
+		}
+		b, err := Canon(row)
 		out = append(out, string(b))
 		return err
 	}
 	for _, f := range m.Flows {
-		if err := add(table.FuncName(f.ID), f.ID, table.FlowType(f), true, f.Implicit); err != nil {
+		if err := add(table.FuncName(f.ID), f.ID, table.FlowType(f), table.SinkType(f), true, f.Implicit); err != nil {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
 	}
-	if err := add(table.CtrlName, table.CtrlID, table.EntryType(m), false, false); err != nil {
+	if err := add(table.CtrlName, table.CtrlID, table.ControlType(m), table.EntrySinkType(m), false, false); err != nil {
 		return nil, fmt.Errorf("%s: %w", id, err)
 	}
 	sort.Strings(out)
@@ -97,6 +104,9 @@ func CheckFlowRows(name string, data []byte) error {
 		if err := json.Unmarshal([]byte(l), &row); err != nil {
 			errs = append(errs, fmt.Sprintf("%s:%d: not a JSON object: %v", name, i+1, err))
 			continue
+		}
+		if st, ok := row["sink_type"]; ok && (st != table.TypeInt && st != table.TypeString || st == row["type"]) {
+			errs = append(errs, fmt.Sprintf("%s:%d: flow row `sink_type` is %v, want \"int\" or \"string\" and different from `type`", name, i+1, st))
 		}
 		switch t, ok := row["type"]; {
 		case !ok:

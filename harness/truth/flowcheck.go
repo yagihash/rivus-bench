@@ -74,7 +74,7 @@ func CheckFlows(id string, m table.Meaning, obs FlowObs) error {
 }
 
 // CheckFlowsTyped is CheckFlows for a row that may have string variants (§4.3): the sink of a
-// string variant is compared in strs, the same way as an int sink in obs.
+// string variant (its sink type, not its source type) is compared in strs, the same way as an int sink in obs.
 func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) error {
 	var errs []string
 	check := func(fn string, flow bool, typ string) {
@@ -103,9 +103,9 @@ func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) e
 		}
 	}
 	for _, f := range m.Flows {
-		check(table.FuncName(f.ID), true, table.FlowType(f))
+		check(table.FuncName(f.ID), true, table.SinkType(f))
 	}
-	check(table.CtrlName, false, table.EntryType(m))
+	check(table.CtrlName, false, table.EntrySinkType(m))
 	if len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}

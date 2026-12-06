@@ -15,7 +15,10 @@ type Flow struct {
 	To       string `json:"to"`
 	Via      string `json:"via"`
 	Implicit bool   `json:"implicit"`
-	Type     string `json:"type,omitempty"` // "int" (the default) or "string" (docs/DESIGN.md §4.3); the truth row's `type`
+	Type     string `json:"type,omitempty"` // "int" (the default) or "string" (docs/DESIGN.md §4.3); the type of the source, the truth row's `type`
+	// SinkType is the type of the sink when it differs from Type (a string source decides an int sink: a comparison;
+	// an int selector decides a string sink); omitted = Type. The truth row has `sink_type` only then (§4.3).
+	SinkType string `json:"sink_type,omitempty"`
 }
 
 // Value types of a flow (docs/DESIGN.md §3, §4.3): what the source produces and the sink records.
@@ -32,14 +35,53 @@ func FlowType(f Flow) string {
 	return f.Type
 }
 
-// EntryType is the value type of the entry's variants: the type of its flows (all the same), "int" for an entry
-// without flows. The control variant has it.
-func EntryType(m Meaning) string {
+// SinkType is the type of the sink of the flow: its SinkType, else its type.
+func SinkType(f Flow) string {
+	if f.SinkType == "" {
+		return FlowType(f)
+	}
+	return f.SinkType
+}
+
+// EntryValueType is the value type {TYPE} of the entry's variants (docs/DESIGN.md §4.3): "string" if the type or the
+// sink type of any flow is, else "int". An entry without flows is int.
+func EntryValueType(m Meaning) string {
+	for _, f := range m.Flows {
+		if FlowType(f) == TypeString || SinkType(f) == TypeString {
+			return TypeString
+		}
+	}
+	return TypeInt
+}
+
+// EntrySinkType is the sink type of the entry's variants, the control's too (all flows have the same one).
+func EntrySinkType(m Meaning) string {
 	if len(m.Flows) == 0 {
 		return TypeInt
 	}
-	return FlowType(m.Flows[0])
+	return SinkType(m.Flows[0])
 }
+
+// IntSlot tells whether the slot always holds an int in the entry's variants (Meaning.IntSlots).
+func IntSlot(m Meaning, slot string) bool {
+	for _, s := range m.IntSlots {
+		if s == slot {
+			return true
+		}
+	}
+	return false
+}
+
+// ControlType is the type of the control's source: int in an int slot, else the value type.
+func ControlType(m Meaning) string {
+	if IntSlot(m, m.Control) {
+		return TypeInt
+	}
+	return EntryValueType(m)
+}
+
+// placeholderNames are the {NAME}s the generator fills in itself; a slot cannot have one of these names.
+var placeholderNames = map[string]bool{"V": true, "OP": true, "TYPE": true, "ZERO": true, "MARK": true, "TRAIT": true, "METHOD": true}
 
 // viaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
 // Rust tables use. A new value is added here and in the document.
@@ -98,7 +140,10 @@ type Meaning struct {
 	Body    []string `json:"body"`
 	Decls   []string `json:"decls,omitempty"` // Dart: top-level declarations of the variants; {V} becomes the variant's function name
 	Async   bool     `json:"async,omitempty"` // Dart: the variants are Future<void> name() async
-	Flows   []Flow   `json:"flows"`
+	// IntSlots are slots that hold an int even in a string variant: the selector slots of `control`, `compare` and
+	// `index-select` flows (docs/DESIGN.md §4.3). Their constants are ints and a flow from one has type int.
+	IntSlots []string `json:"int_slots,omitempty"`
+	Flows    []Flow   `json:"flows"`
 }
 
 // FuncName is the name of the variant function of a flow id.
@@ -140,6 +185,16 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			return nil, fmt.Errorf("%s: %s: duplicate row, no body, no SINK slot or unknown control slot", path, m.Row)
 		}
 		rows[m.Row] = true
+		for _, sl := range m.Slots {
+			if placeholderNames[sl] {
+				return nil, fmt.Errorf("%s: %s: slot %q is a placeholder of the generator", path, m.Row, sl)
+			}
+		}
+		for _, sl := range m.IntSlots {
+			if !slot[sl] || sl == "SINK" {
+				return nil, fmt.Errorf("%s: %s: int_slots: %q is not a slot of the entry, or is SINK", path, m.Row, sl)
+			}
+		}
 		for _, f := range m.Flows {
 			fn := FuncName(f.ID)
 			if funcs[fn] || !slot[f.From] || f.To != "SINK" || f.From == m.Control || f.Via == "" {
@@ -148,11 +203,19 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			if !KnownVia(f.Via) {
 				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to viaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
 			}
-			if f.Type != "" && f.Type != TypeInt && f.Type != TypeString {
-				return nil, fmt.Errorf("%s: %s: flow %q: type %q, want \"int\" or \"string\" (docs/DESIGN.md §4.3)", path, m.Row, f.ID, f.Type)
+			for _, ty := range []string{f.Type, f.SinkType} {
+				if ty != "" && ty != TypeInt && ty != TypeString {
+					return nil, fmt.Errorf("%s: %s: flow %q: type %q, want \"int\" or \"string\" (docs/DESIGN.md §4.3)", path, m.Row, f.ID, ty)
+				}
 			}
-			if FlowType(f) != FlowType(m.Flows[0]) {
-				return nil, fmt.Errorf("%s: %s: flow %q: type %q, but the entry's other flows are %q (one control serves the entry, docs/DESIGN.md §4.3)", path, m.Row, f.ID, FlowType(f), FlowType(m.Flows[0]))
+			if f.SinkType != "" && f.SinkType == FlowType(f) {
+				return nil, fmt.Errorf("%s: %s: flow %q: sink_type %q is the type already: write it only where it differs", path, m.Row, f.ID, f.SinkType)
+			}
+			if SinkType(f) != EntrySinkType(m) {
+				return nil, fmt.Errorf("%s: %s: flow %q: sink type %q, but the entry's other flows have %q (one control serves the entry, docs/DESIGN.md §4.3)", path, m.Row, f.ID, SinkType(f), EntrySinkType(m))
+			}
+			if want := map[bool]string{true: TypeInt, false: EntryValueType(m)}[IntSlot(m, f.From)]; EntryValueType(m) == TypeString && FlowType(f) != want {
+				return nil, fmt.Errorf("%s: %s: flow %q: type %q from slot %s, want %q (a flow from an int slot is int, any other one has the entry's value type)", path, m.Row, f.ID, FlowType(f), f.From, want)
 			}
 			funcs[fn] = true
 		}

@@ -104,3 +104,38 @@ func TestGoStringFlowCheckFails(t *testing.T) {
 		t.Errorf("want the leaking control reported, got %v", err)
 	}
 }
+
+// {TYPE} and {ZERO}, an int selector slot (int_slots) and a string source with an int sink (sink_type) (§4.3).
+const goSelectorEntry = `[{"row": "IfStmt", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+  "body": ["var z {TYPE} = {ZERO}", "x := {A}", "y := {B}", "u := {U}", "_ = u", "if {S} >= 0 {", "\tx = y", "}", "x += z", "{SINK}(x)"],
+  "flows": [
+    {"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+    {"id": "sel", "from": "S", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}]}]`
+
+const goCompareEntry = `[{"row": "IfStmt", "slots": ["A", "U", "SINK"], "control": "U",
+  "body": ["a := {A}", "u := {U}", "_ = u", "r := 0", "if len(a) > 5 {", "\tr = 1", "}", "{SINK}(r)"],
+  "flows": [{"id": "len", "from": "A", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"}]}]`
+
+func TestGoStringSelectorAndSinkType(t *testing.T) {
+	files, err := Take(goFlowRoot(t, goSelectorEntry), GoLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(files["ifstmt.flow.jsonl"])
+	if !strings.Contains(got, `"id":"sel"`) || !strings.Contains(got, `"sink_type":"string"`) || !strings.Contains(got, `"type":"int"`) || strings.Count(got, `"sink_type"`) != 1 {
+		t.Errorf("the selector flow is int with a string sink, written once:\n%s", got)
+	}
+	files, err = Take(goFlowRoot(t, goCompareEntry), GoLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = string(files["ifstmt.flow.jsonl"])
+	if strings.Count(got, `"sink_type":"int"`) != 2 || strings.Count(got, `"type":"string"`) != 2 { // the flow and the control
+		t.Errorf("a string source with an int sink:\n%s", got)
+	}
+	// the int sink does not change with the string source: the flow fails
+	bad := strings.Replace(goCompareEntry, `len(a) > 5`, `len(a) > 0`, 1)
+	if _, err := Take(goFlowRoot(t, bad), GoLang); err == nil || !strings.Contains(err.Error(), "flow_len is a flow but the sink's value never changes") {
+		t.Errorf("want the unchanging int sink reported, got %v", err)
+	}
+}
