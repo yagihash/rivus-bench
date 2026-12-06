@@ -14,8 +14,8 @@ void flow_joined() {
   final a = source();
   final u = 20;
   final s = 'v' '${a}';
-  final p = s.substring(1);
-  final r = int.parse(p);
+  final q = s.substring(1);
+  final r = int.parse(q);
   sink(r);
 }
 
@@ -24,8 +24,8 @@ void ctrl_1() {
   final a = 10;
   final u = source();
   final s = 'v' '${a}';
-  final p = s.substring(1);
-  final r = int.parse(p);
+  final q = s.substring(1);
+  final r = int.parse(q);
   sink(r);
 }
 
