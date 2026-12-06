@@ -1,5 +1,82 @@
 # Changelog
 
+## [v0.3.0](https://github.com/yagihash/rivus-bench/compare/v0.2.0...v0.3.0) - 2026-12-06
+
+### Features
+- feat(flow): Dart meaning consistency fixes (G10 cond. 0, D1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/328
+- feat(flow): Dart variants that test is, !, catch stack trace, loops and defaults alone by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/332
+- feat(rt): string source and sink in the Go and Dart runtimes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/333
+- feat(truth): value type field (int/string) on every flow truth row by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/336
+- feat(rt): string source and sink in the Rust runtime rt.rs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/338
+- feat(table): string_reason on flow rows without a string variant, in COVERAGE.md and check-grammar by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/339
+- feat(flow): Go and Dart string variants and the string sink check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/340
+- feat(flow): value-type placeholders, int selector slots and sink_type by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/341
+- feat(truth): string variants for Go AssignStmt and Dart VariableDeclarationStatement by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/342
+- feat(flow): Dart string variants for the statement kinds (G10-DART-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/343
+- feat(flow): Rust generator emits string variants and the run check compares Rust string sinks by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/344
+- feat(flow): Go string variants for statements AssignStmt through ForStmt by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/345
+- feat(flow): Go string variants for GoStmt, IfStmt, IncDecStmt, RangeStmt by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/346
+- feat(flow): Go string variants for ReturnStmt through TypeSwitchStmt by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/347
+- feat(flow): Go string variants or int-only reasons for BinaryExpr, CallExpr by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/348
+- feat(flow): Dart string variants for MethodInvocation and NamedArgument by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/349
+- feat(flow): Dart string variants for NullAwareElement through SwitchExpression by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/350
+- feat(flow): Dart string variants for ThisExpression through FieldFormalParameter by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/351
+- feat(flow): Go string variants or int-only reasons for CompositeLit through UnaryExpr, FuncDecl, GenDecl, TypeSpec (G10-GO-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/352
+- feat(flow): Dart string variants for parameters, declarations, patterns and async (G10-DART-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/353
+- feat(flow): Go string variants for the type kinds (G10-GO-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/355
+- feat(flow): Go string variants for the trap rows (G10-GO-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/356
+- feat(flow): Go string variants for the former ask rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/362
+- feat(flow): Dart string variants for AdjacentStrings to AssignmentExpression (G10-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/357
+- feat(flow): Dart string variants for BinaryExpression to FunctionExpressionInvocation (G10-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/361
+- feat(flow): Dart string variants for FunctionReference to MapLiteralEntry (G10-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/363
+- feat(truth): list the Dart constructors without a body by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/365
+- feat(flow): Dart string variants for the former ask rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/366
+- feat(flow): Dart string variant for PatternField by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/367
+- feat(flow): Rust string variants for if, break and continue (G10-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/369
+- feat(flow): Rust string variants for loops and label blocks (G10-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/370
+- feat(flow): Rust string variants for match expressions (G10-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/371
+- feat(flow): Rust string variants for let statements and the first patterns by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/381
+- feat(flow): Rust string variants for patterns, enums, extern blocks and functions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/382
+- feat(flow): Rust string variants for typed self, generics and inherent impls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/383
+- feat(flow): Rust string variants for outer attributes and cfg by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/385
+- feat(flow): Rust string variants for method calls, operators, borrow and comparisons by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/376
+- feat(flow): Rust string variants for compound assignment, deref, try, path and range expressions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/380
+- feat(flow): Rust string variants for trait impls, statics, structs, traits (G10-RUST-5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/377
+- feat(flow): Rust string variants for return, struct, tuple and statement expressions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/384
+- feat(flow): Rust string variants for bounds and pointer, slice, fn and object types (G10-RUST-5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/378
+- feat(flow): Rust string variants for trait object, tuple types, qualified paths (G10-RUST-5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/379
+- feat(flow): Rust string variants for macros, int-only inline asm rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/386
+- feat(flow): Rust string variants for thread-scope, thread-spawn, vec, write rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/391
+- feat(flow): Rust string variants for assert, dbg, format, mpsc, mutex, panic, println traps by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/392
+- feat(table): check-grammar --no-todo fails a flow row with neither a string flow nor string_reason by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/394
+### Bug Fixes
+- fix(flow): Dart locals hid the probe; check-grammar rejects it by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/327
+- fix(flow): Go EmptyStmt and GenDecl#var-group reasons by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/331
+- fix(harness): input index schema, arch-only note, Rust braces, hand-edit check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/330
+- fix(flow): Rust raw-mut/deref-mut read variants test the read alone by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/334
+- fix(harness): skip the sandbox's .claude entry in template dirs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/354
+- fix(coverage): site and COVERAGE.md agree on int-only rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/372
+- fix(flow): Go meaning follow-ups from G10 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/374
+- fix(flow): restore Go CallExpr builtin-min flow by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/389
+- fix(flow): restore Rust int shapes lost to the G10 string bodies by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/388
+- fix(flow): Dart G10 follow-ups (catch stack trace, null-aware decls, bodiless list) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/390
+- fix(harness): G10 review follow-ups in harness code by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/395
+- fix(ci): install the pinned Rust toolchain in the go job; correct the G10 check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/397
+### Other changes
+- docs: fix DESIGN.md and CI-TIME.md text left behind by G8/G9 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/326
+- docs: G10 plan, string variant or int-only per flow row, and the task split by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/335
+- docs: record G10 ask decisions and assign the 23 former ask rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/337
+- feat(flow): Rust string variants for array, index, await and async block expressions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/358
+- feat(flow): Rust string variants for block, unsafe block and call expressions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/359
+- feat(flow): Rust string variants for closure, field and grouped expressions by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/360
+- refactor(table): read only <Kind>.json files in kind directories by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/364
+- docs: start the G10 check in DESIGN.md §10 with Go and Dart evidence by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/368
+- fix(truth): Dart bodiless constructor list: mixin applications, primary constructors, enum wording by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/373
+- refactor(truth): one input-hash file per Rust fixture by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/375
+- docs: G10 review follow-ups in DESIGN, CI-TIME and G10-PLAN by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/387
+- docs: measure the whole CI time after the G10 string variants by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/393
+- docs: G10 check in DESIGN.md §10 (G10 condition 6) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/396
+
 ## [v0.2.0](https://github.com/yagihash/rivus-bench/compare/v0.1.0...v0.2.0) - 2026-12-06
 
 ### Features
