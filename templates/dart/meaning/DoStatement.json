@@ -1,0 +1,11 @@
+[
+  {
+    "row": "DoStatement", "slots": ["B", "C", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = 0;", "final c = {COND};", "final u = {U};", "var n = 0;", "do {", "  x = n == 0 ? {B} : {C};", "  n++;", "} while (n < 2 && c >= 0 && d());", "{SINK}(x);"],
+    "flows": [
+      {"id": "do-first", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "do-repeat", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "do-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

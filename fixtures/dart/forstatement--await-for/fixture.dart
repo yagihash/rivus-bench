@@ -16,3 +16,70 @@ Future<void> fixture() async {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+Stream<int> genflow_awaitfor_first(int a, int b) async* {
+  p('fixture.dart:22:13 genflow_awaitfor_first');
+  yield a;
+  yield b;
+}
+
+Future<void> flow_awaitfor_first() async {
+  p('fixture.dart:28:14 flow_awaitfor_first');
+  final a = source();
+  final b = 20;
+  final u = 30;
+  var x = 0;
+  await for (final e in genflow_awaitfor_first(a, b)) {
+    x = e;
+    if (d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+Stream<int> genflow_awaitfor_second(int a, int b) async* {
+  p('fixture.dart:43:13 genflow_awaitfor_second');
+  yield a;
+  yield b;
+}
+
+Future<void> flow_awaitfor_second() async {
+  p('fixture.dart:49:14 flow_awaitfor_second');
+  final a = 10;
+  final b = source();
+  final u = 30;
+  var x = 0;
+  await for (final e in genflow_awaitfor_second(a, b)) {
+    x = e;
+    if (d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+Stream<int> genctrl_1(int a, int b) async* {
+  p('fixture.dart:64:13 genctrl_1');
+  yield a;
+  yield b;
+}
+
+Future<void> ctrl_1() async {
+  p('fixture.dart:70:14 ctrl_1');
+  final a = 10;
+  final b = 20;
+  final u = source();
+  var x = 0;
+  await for (final e in genctrl_1(a, b)) {
+    x = e;
+    if (d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_awaitfor_first': flow_awaitfor_first, 'flow_awaitfor_second': flow_awaitfor_second, 'ctrl_1': ctrl_1};

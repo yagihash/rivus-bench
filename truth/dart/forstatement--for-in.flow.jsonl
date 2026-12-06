@@ -1,0 +1,4 @@
+{"fixture":"forstatement--for-in","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:70:3","source":"fixture.dart:62:13"}
+{"fixture":"forstatement--for-in","flow":true,"func":"flow_forin_cond","id":"forin-cond","implicit":true,"sink":"fixture.dart:56:3","source":"fixture.dart:47:13"}
+{"fixture":"forstatement--for-in","flow":true,"func":"flow_forin_first","id":"forin-first","implicit":false,"sink":"fixture.dart:28:3","source":"fixture.dart:22:20"}
+{"fixture":"forstatement--for-in","flow":true,"func":"flow_forin_second","id":"forin-second","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:36:24"}

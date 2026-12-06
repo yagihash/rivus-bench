@@ -1,0 +1,11 @@
+[
+  {
+    "row": "LabeledStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "again:", "{", "  if (c >= 0 && d()) {", "    break again;", "  }", "  x = {B};", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "labeled-after", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "labeled-break", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "labeled-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

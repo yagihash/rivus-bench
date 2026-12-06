@@ -11,3 +11,63 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_forin_first() {
+  p('fixture.dart:17:6 flow_forin_first');
+  final c = 30;
+  final u = 40;
+  var x = 0;
+  for (final e in [source(), 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+void flow_forin_second() {
+  p('fixture.dart:31:6 flow_forin_second');
+  final c = 30;
+  final u = 40;
+  var x = 0;
+  for (final e in [10, source()]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+void flow_forin_cond() {
+  p('fixture.dart:45:6 flow_forin_cond');
+  final c = source();
+  final u = 40;
+  var x = 0;
+  for (final e in [10, 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+void ctrl_1() {
+  p('fixture.dart:59:6 ctrl_1');
+  final c = 30;
+  final u = source();
+  var x = 0;
+  for (final e in [10, 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_forin_first': flow_forin_first, 'flow_forin_second': flow_forin_second, 'flow_forin_cond': flow_forin_cond, 'ctrl_1': ctrl_1};

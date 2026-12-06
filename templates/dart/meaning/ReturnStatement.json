@@ -1,0 +1,12 @@
+[
+  {
+    "row": "ReturnStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "decls": ["int f{V}(int v, int w, int c) {", "  @@PROBE f{V}|f{V}@@", "  if (c >= 0 && d()) {", "    return v;", "  }", "  return w;", "}"],
+    "body": ["final a = {A};", "final b = {B};", "final c = {COND};", "final u = {U};", "final r = f{V}(a, b, c);", "{SINK}(r);"],
+    "flows": [
+      {"id": "return-early", "from": "A", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "return-late", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "return-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

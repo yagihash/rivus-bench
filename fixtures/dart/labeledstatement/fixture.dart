@@ -19,3 +19,67 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_labeled_after() {
+  p('fixture.dart:25:6 flow_labeled_after');
+  var x = 10;
+  final c = 30;
+  final u = 40;
+  again:
+  {
+    if (c >= 0 && d()) {
+      break again;
+    }
+    x = source();
+  }
+  sink(x);
+}
+
+void flow_labeled_break() {
+  p('fixture.dart:40:6 flow_labeled_break');
+  var x = source();
+  final c = 30;
+  final u = 40;
+  again:
+  {
+    if (c >= 0 && d()) {
+      break again;
+    }
+    x = 20;
+  }
+  sink(x);
+}
+
+void flow_labeled_cond() {
+  p('fixture.dart:55:6 flow_labeled_cond');
+  var x = 10;
+  final c = source();
+  final u = 40;
+  again:
+  {
+    if (c >= 0 && d()) {
+      break again;
+    }
+    x = 20;
+  }
+  sink(x);
+}
+
+void ctrl_1() {
+  p('fixture.dart:70:6 ctrl_1');
+  var x = 10;
+  final c = 30;
+  final u = source();
+  again:
+  {
+    if (c >= 0 && d()) {
+      break again;
+    }
+    x = 20;
+  }
+  sink(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_labeled_after': flow_labeled_after, 'flow_labeled_break': flow_labeled_break, 'flow_labeled_cond': flow_labeled_cond, 'ctrl_1': ctrl_1};
