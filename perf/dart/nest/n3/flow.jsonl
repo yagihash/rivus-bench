@@ -1,0 +1,16 @@
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-0-0","implicit":false,"sink":"u0000.dart:63:3","source":"u0000.dart:50:17","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-0-3","implicit":false,"sink":"u0000.dart:60:3","source":"u0000.dart:50:17","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-1-0","implicit":false,"sink":"u0000.dart:63:3","source":"u0000.dart:51:21","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-1-1","implicit":false,"sink":"u0000.dart:62:3","source":"u0000.dart:51:21","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-2-1","implicit":false,"sink":"u0000.dart:62:3","source":"u0000.dart:52:21","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-2-2","implicit":false,"sink":"u0000.dart:61:3","source":"u0000.dart:52:21","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-3-2","implicit":false,"sink":"u0000.dart:61:3","source":"u0000.dart:53:17","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-3-3","implicit":false,"sink":"u0000.dart:60:3","source":"u0000.dart:53:17","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-0-0","implicit":false,"sink":"u0000.dart:80:3","source":"u0000.dart:67:21","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-0-3","implicit":false,"sink":"u0000.dart:77:3","source":"u0000.dart:67:21","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-1-0","implicit":false,"sink":"u0000.dart:80:3","source":"u0000.dart:68:27","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-1-1","implicit":false,"sink":"u0000.dart:79:3","source":"u0000.dart:68:27","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-2-1","implicit":false,"sink":"u0000.dart:79:3","source":"u0000.dart:69:27","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-2-2","implicit":false,"sink":"u0000.dart:78:3","source":"u0000.dart:69:27","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-3-2","implicit":false,"sink":"u0000.dart:78:3","source":"u0000.dart:70:21","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-3-3","implicit":false,"sink":"u0000.dart:77:3","source":"u0000.dart:70:21","type":"string"}
