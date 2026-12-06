@@ -426,3 +426,34 @@ than the take's wall time. `scripts/ci/rust.sh` prints the summary in the group 
 
 PR mode (`GITHUB_EVENT_NAME=pull_request`, task 00218): `-verify-inputs` and `-skip-unchanged` took 0 fixtures and left 333 as committed (the PR changed no input); the step "Run the Rust checks" took 15 s (the full take run: 76 s) and the `rust` job 43 s (1 min 48 s).
 A PR that changes the harness, `rt.rs` or the toolchain retakes all fixtures, as the full take (about 63 s).
+
+## The Rust job at the end of stage 8 (run 47612194836, main at 2bbe765, 2026-12-06)
+
+Run 47612194836 is the `CI` run (success) of the merge of #298 on main, the last merge of stage 8 when this was measured; it is a push, so `scripts/ci/rust.sh` is in full mode (`took 333 fixtures, left 0 as committed`). Toolchain 1.100.0, edition 2024, ubuntu-latest (linux/amd64). Size: 333 fixtures, 677 flow variants in 228 fixtures (542 at the mid-point, 0 at stage 7). Step times from `gh run view --json jobs` (1 s); the take and the summary from the job log.
+
+| | stage 7 (47537378896) | mid-stage (47577026371) | after #272 (47599023101) | **now (47612194836)** |
+|---|---|---|---|---|
+| flow variants | 0 | 542 | 634 | **677** |
+| `take-truth` in CI | 48 s | 63 s | 71.2 s | **56.6 s** |
+| summed build s (per fixture) | not measured | 237.0 (0.71) | 267.6 (0.80) | **211.1 (0.63)** |
+| summed run s | not measured | 10.3 | 14.3 | **11.9** |
+| step "Run the Rust checks" | 56 s | 76 s | 87 s | **67 s** |
+| the `rust` job | 1 min 31 s | 1 min 48 s | 2 min 0 s | **1 min 35 s** |
+| the whole `CI` run | 2 min 21 s | not taken | not taken | **2 min 25 s** (`dart` 2 min 7 s is the longest job) |
+
+The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow variants (the run seconds) are 5%. The job of main has varied by about 20 s between runs of the same tree, so the three right-hand columns say that the take stayed between 57 s and 71 s, not that it got faster.
+
+**A pull request (condition 7.3).** PR mode runs `-verify-inputs` and `-skip-unchanged`.
+- #297 (run 47609942775, no input changed): `took 0 fixtures, left 333 as committed`, the take 0.1 s, "Run the Rust checks" 17 s, the `rust` job 47 s.
+- #298 (run 47611787374, which changed the harness's Go files, so every input hash moved): `took 28 fixtures, left 305 as committed` (the x86_64 rows, compared on their own machine; nothing was rebuilt because the PR had committed the retaken truth and index), "Run the Rust checks" 20 s, the job 47 s.
+- Every PR run of the day that was looked at (a dozen, from run 47589214757 on) took 0 or only these 28. A PR run is therefore about 45 s for the job against 95 s on main. What a PR run does not do is run the truth: that is the full take on main.
+
+**Compared with the earlier sections.** The take on main (56.6 s) is below the mid-point's 63 s and the 71 s after #272, and above the 48 s of stage 7 at the same fixture count. Between stage 7 and now the fixtures are the same and the flow variants went from 0 to 677; the take changed by +9 s (+18%), and the summed run seconds, the part that is the flow check, are 11.9 s, which is about 3 s of wall time on 4 vCPUs. The rest of the difference is the build and the runner's spread. The `rustc`-directly change of 00219 (-40% build seconds on the Mac, §"Lighter build") is not visible as a separate step on CI: the build seconds per fixture went 0.71, 0.80, 0.63 with no controlled pair, so no gain is claimed there.
+
+**Mac of this session** (darwin/arm64, shared machine; `take-truth -lang rust -twice -timings`, 305 fixtures, 660 variants): the first take 100.1 s (summed build 242 s, run 940 s; the mid-point's 84 s had summed build 108 s), the whole command 1 min 42 s as `time` printed it. The summed build seconds are about double the 00219 measurement on the same kind of machine; the machine was loaded (00219's note says the summed seconds swing by a factor of two with load), so this is not a regression claim. The tree was clean after the take.
+
+### Projection to the end of the first goal
+
+- **Fixtures:** the Rust count is final for the first goal (333; stage 9 adds none), and so is the flow variant count unless the Go and Dart flow `todo` rows (113 and 148, `harness coverage`) change Rust, which they do not. So the Rust job does not grow.
+- **Rust job on main:** about 1.5 to 2 min (take 55 to 70 s, setup and the other checks about 30 s); a PR about 45 s, or the full take (about the main time) when a PR changes the harness without committing the retaken truth, which CI then reports as a failure rather than takes.
+- **Whole CI:** the longest job is Dart (2 min 7 s now); the Go and Dart jobs will grow when their flow `todo` rows get truth (Go and Dart each had a per-fixture cost measured in the sections above), so the end of the first goal is set by them, not by Rust. Within the 10 minute budget with a wide margin, and the take on main is far under the 6 minutes at which a CI split (a workflow change) would be asked for.
