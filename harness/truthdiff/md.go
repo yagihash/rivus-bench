@@ -1,0 +1,218 @@
+package truthdiff
+
+import (
+	"fmt"
+	"io"
+	"sort"
+	"strings"
+)
+
+// maxShown is how many rows of a group are listed before the <details> block.
+const maxShown = 10
+
+// NewField is a field that is new in the format of a kind, with the value the
+// old format implies: counted once per kind, not per row (G12-PLAN §1.1).
+type NewField struct {
+	Kind, Field, Value string
+	Rows               int
+}
+
+var classOrder = []string{Added, Removed, Moved, Verdict, Fields}
+
+type mdGroup struct {
+	class, reason string
+	pr            int
+	amb           bool
+	rows          []Change
+}
+
+// WriteMarkdown writes the report for people (docs/G12-PLAN.md §3.1, §3.4).
+// An empty report is the one line "no truth change". No git, no I/O.
+func WriteMarkdown(w io.Writer, r Report) error {
+	if len(r.Changes) == 0 && len(r.NewFields) == 0 {
+		_, err := io.WriteString(w, "no truth change\n")
+		return err
+	}
+	kinds := append([]string(nil), r.Kinds...)
+	if len(kinds) == 0 {
+		kinds = Kinds()
+	}
+	known := map[string]bool{}
+	for _, k := range kinds {
+		known[k] = true
+	}
+	byKind := map[string][]Change{}
+	unknown := 0
+	var extra []string
+	for _, c := range r.Changes {
+		if !known[c.Kind] {
+			known[c.Kind] = true
+			extra = append(extra, c.Kind)
+		}
+		byKind[c.Kind] = append(byKind[c.Kind], c)
+		if c.Reason == "unknown" {
+			unknown++
+		}
+	}
+	sort.Strings(extra)
+	kinds = append(kinds, extra...)
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Truth changes: %s -> %s\n", r.Old, r.New)
+	if len(r.Toolchains) > 0 {
+		var langs []string
+		for l := range r.Toolchains {
+			langs = append(langs, l)
+		}
+		sort.Strings(langs)
+		for i, l := range langs {
+			langs[i] = l + " " + r.Toolchains[l]
+		}
+		fmt.Fprintf(&b, "Toolchains: %s\n", strings.Join(langs, ", "))
+	}
+	fmt.Fprintf(&b, "Unknown reasons: %d rows\n", unknown)
+	for _, nf := range r.NewFields {
+		fmt.Fprintf(&b, "New field `%s` on %d %s rows, value `%s` (not counted as changes)\n", nf.Field, nf.Rows, nf.Kind, nf.Value)
+	}
+
+	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason |\n|---|--:|--:|--:|--:|--:|---|\n")
+	total := map[string]int{}
+	for _, k := range kinds {
+		n := map[string]int{}
+		reasons := map[string]bool{}
+		for _, c := range byKind[k] {
+			n[c.Class]++
+			total[c.Class]++
+			if c.Reason != "" {
+				reasons[c.Reason] = true
+			}
+		}
+		var rs []string
+		for x := range reasons {
+			rs = append(rs, x)
+		}
+		sort.Strings(rs)
+		fmt.Fprintf(&b, "| %s | %d | %d | %d | %d | %d | %s |\n", k, n[Added], n[Removed], n[Moved], n[Verdict], n[Fields], strings.Join(rs, ", "))
+	}
+	fmt.Fprintf(&b, "\nTotals: +%d rows, -%d, moved %d, verdict changed %d, fields changed %d\n",
+		total[Added], total[Removed], total[Moved], total[Verdict], total[Fields])
+
+	for _, k := range kinds {
+		for _, g := range mdGroups(byKind[k]) {
+			writeMDGroup(&b, k, g)
+		}
+	}
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+func mdGroups(cs []Change) []*mdGroup {
+	type gk struct {
+		class, reason string
+		pr            int
+		amb           bool
+	}
+	m := map[gk]*mdGroup{}
+	var gs []*mdGroup
+	for _, c := range cs {
+		k := gk{c.Class, c.Reason, c.PR, c.Ambiguous}
+		g := m[k]
+		if g == nil {
+			g = &mdGroup{class: c.Class, reason: c.Reason, pr: c.PR, amb: c.Ambiguous}
+			m[k] = g
+			gs = append(gs, g)
+		}
+		g.rows = append(g.rows, c)
+	}
+	rank := func(class string) int {
+		for i, c := range classOrder {
+			if c == class {
+				return i
+			}
+		}
+		return len(classOrder)
+	}
+	sort.Slice(gs, func(i, j int) bool {
+		a, b := gs[i], gs[j]
+		switch {
+		case a.class != b.class:
+			return rank(a.class) < rank(b.class)
+		case a.reason != b.reason:
+			return a.reason < b.reason
+		case a.pr != b.pr:
+			return a.pr < b.pr
+		}
+		return !a.amb && b.amb
+	})
+	for _, g := range gs {
+		sort.Slice(g.rows, func(i, j int) bool {
+			a, b := g.rows[i], g.rows[j]
+			if a.Lang != b.Lang {
+				return a.Lang < b.Lang
+			}
+			if a.Fixture != b.Fixture {
+				return a.Fixture < b.Fixture
+			}
+			return a.Key < b.Key
+		})
+	}
+	return gs
+}
+
+func writeMDGroup(b *strings.Builder, kind string, g *mdGroup) {
+	reason := g.reason
+	if reason == "" {
+		reason = "no reason"
+	}
+	if g.pr > 0 {
+		reason += fmt.Sprintf(", #%d", g.pr)
+	}
+	fmt.Fprintf(b, "\n## %s (%d %s, %s)", kind, len(g.rows), g.class, reason)
+	if g.amb {
+		b.WriteString(" **AMBIGUOUS**: paired by shape and rank, the pairing is a guess")
+	}
+	b.WriteString("\n\n```\n")
+	shown := g.rows
+	if len(shown) > maxShown {
+		shown = shown[:maxShown]
+	}
+	for _, c := range shown {
+		fmt.Fprintf(b, "%s\n", rowLine(c))
+	}
+	b.WriteString("```\n")
+	if rest := g.rows[len(shown):]; len(rest) > 0 {
+		// The rest is counted per fixture, so a group of 888 rows stays short.
+		fmt.Fprintf(b, "\n<details><summary>%d more rows</summary>\n\n```\n", len(rest))
+		var order []string
+		n := map[string]int{}
+		for _, c := range rest {
+			name := strings.TrimSpace(c.Lang + " " + c.Fixture)
+			if n[name] == 0 {
+				order = append(order, name)
+			}
+			n[name]++
+		}
+		for _, name := range order {
+			fmt.Fprintf(b, "%s: %d\n", name, n[name])
+		}
+		b.WriteString("```\n\n</details>\n")
+	}
+}
+
+func rowLine(c Change) string {
+	s := strings.TrimSpace(c.Lang+" "+c.Fixture) + " " + c.Key
+	var names []string
+	for f := range c.Old {
+		names = append(names, f)
+	}
+	for f := range c.New {
+		if _, ok := c.Old[f]; !ok {
+			names = append(names, f)
+		}
+	}
+	sort.Strings(names)
+	for _, f := range names {
+		s += fmt.Sprintf("  %s: %v -> %v", f, c.Old[f], c.New[f])
+	}
+	return s
+}
