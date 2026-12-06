@@ -71,6 +71,7 @@ type Meta struct {
 	FlowSources []int    `json:"flow_sources"`
 	Lang        string   `json:"lang"`
 	LangVersion string   `json:"lang_version"`
+	MaxN        int      `json:"max_n,omitempty"` // the largest N the language builds (a cap), 0 for none
 	N           int      `json:"n"`
 	PerFile     int      `json:"per_file"`
 	Schema      int      `json:"schema"`
@@ -234,7 +235,7 @@ func Generate(o Options) (Program, error) {
 	for _, s := range p.Sources {
 		c.Lines += bytes.Count(s.Text, []byte("\n"))
 	}
-	p.Meta = Meta{Complete: true, Counts: c, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, N: o.N, PerFile: o.PerFile,
+	p.Meta = Meta{Complete: true, Counts: c, FlowSources: truth.FlowSources, Lang: o.Lang, LangVersion: ver, MaxN: p.Meta.MaxN, N: o.N, PerFile: o.PerFile,
 		Schema: Schema, Shape: o.Shape, Toolchain: tool, Types: o.Lanes()}
 	return p, nil
 }

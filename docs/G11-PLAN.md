@@ -137,6 +137,8 @@ func run_int() { read(build()) }
 
 Dart `class T1 { T0 inner; int v; T1(this.inner, this.v); }`. Rust `pub struct T1 { pub inner: Box<T0>, pub v: i64 }`, `let t1 = T1 { inner: Box::new(t0), v: source(1) };`, down: `let d2: &T2 = &t3.inner; let d1: &T1 = &d2.inner;`. **Risk (Rust):** rustc evaluates drop glue and auto traits through all nested types and has a recursion limit (128 by default); `nest` may stop building at a depth the limit allows. The Rust `nest` task measures the largest N that builds, emits `#![recursion_limit = "..."]` if it helps, and records the result (a `max_n` the plan did not know) in the PR; if it cannot, the shape's Rust size is capped and the cap is written in `meta.json` and in the docs. The runtime has no state of its own, so a deep `Box` chain is only dropped at the end of the process.
 
+**Measured (Rust, rustc 1.100.0, G11-RUST-C):** drop check overflows at the default limit of 128 (`overflow while adding drop-check rules`, N = 200), so a Rust `nest` program starts with `#![recursion_limit = "N+128"]`, which is enough up to N = 10000 with plain `rustc -C opt-level=0`. With the flags of `take-truth` and `check-scale` (`-C debuginfo=1`) rustc dies with a stack overflow in debuginfo from N = 3000 (N = 2750 builds and runs). So the Rust `nest` size is capped at **N = 2500** (`RustNestMaxN`): `gen-scale` refuses a larger N and `meta.json` of a Rust `nest` program has `"max_n": 2500`.
+
 ### 1.7 `dispatch`: N implementations of one interface
 
 An interface `Op` has one method `apply`; N types implement it, each with an own constant field `c`; N functions each build one concrete value as an `Op` and call `apply` through the interface with their own source.
