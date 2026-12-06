@@ -331,7 +331,7 @@ pub fn fixture() {
 	if err := os.WriteFile(fx, append(b, "// edit\n"...), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	shared, idx, _ := ReadInputs(root, "rust")
+	shared, _, _ := ReadInputs(root, "rust")
 	js, _ := inputsJSON(shared)
 	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), js, 0o644); err != nil {
 		t.Fatal(err)
@@ -342,7 +342,6 @@ pub fn fixture() {
 	if err := os.WriteFile(filepath.Join(root, "truth", "rust", "gone"+InputsExt), []byte("00\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_ = idx
 	msgs, err := VerifyInputs(root, RustLang)
 	if err != nil || len(msgs) != 3 {
 		t.Fatalf("msgs %q %v", msgs, err)
