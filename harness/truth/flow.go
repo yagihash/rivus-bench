@@ -54,11 +54,17 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 	var out []string
 	add := func(fn, fid, typ, sinkTyp string, flow, implicit bool) error {
 		srcFn, sinkFn := "source", "sink"
+		str := func(f string) string { // the string form of the runtime function: Go and Dart sinkString, Rust sink_string
+			if strings.HasSuffix(file, ".rs") {
+				return f + "_string"
+			}
+			return f + "String"
+		}
 		if typ == table.TypeString {
-			srcFn = "sourceString"
+			srcFn = str("source")
 		}
 		if sinkTyp == table.TypeString {
-			sinkFn = "sinkString"
+			sinkFn = str("sink")
 		}
 		from, to, err := variantSpan(lines, fn)
 		if err != nil {

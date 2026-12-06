@@ -1,9 +1,10 @@
 [
   {
     "row": "expressions/operator-expr.AssignmentExpression#value", "slots": ["A", "B", "SINK"], "control": "A",
-    "body": ["let mut x: i64 = {A};", "let w = x;", "x = {B};", "{SINK}(x);"],
+    "body": ["let mut x: {TYPE} = {A};", "let w = x;", "x = {B};", "{SINK}(x);"],
     "flows": [
-      {"id": "assign", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "assign", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "assign-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
