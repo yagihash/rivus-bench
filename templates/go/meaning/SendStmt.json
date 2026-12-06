@@ -1,23 +1,26 @@
 [
   {
     "row": "SendStmt#buffered", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["ch := make(chan int, 2)", "a := {A}", "b := {B}", "ch <- a", "ch <- b", "r := <-ch", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 2)", "a := {A}", "b := {B}", "ch <- a", "ch <- b", "r := <-ch", "sink(r)"],
     "flows": [
-      {"id": "buffered-first", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "buffered-first", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "buffered-first-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SendStmt#handoff", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["ch := make(chan int)", "a := {A}", "b := {B}", "_ = b", "go func() {", "\tch <- a", "}()", "r := <-ch", "sink(r)"],
+    "body": ["ch := make(chan {TYPE})", "a := {A}", "b := {B}", "_ = b", "go func() {", "\tch <- a", "}()", "r := <-ch", "sink(r)"],
     "flows": [
-      {"id": "handoff-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "handoff-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "handoff-recv-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SendStmt#func-value", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["k := {A}", "f := func() int {", "\treturn k", "}", "u := {U}", "_ = u", "ch := make(chan func() int, 1)", "ch <- f", "g := <-ch", "r := g()", "sink(r)"],
+    "body": ["k := {A}", "f := func() {TYPE} {", "\treturn k", "}", "u := {U}", "_ = u", "ch := make(chan func() {TYPE}, 1)", "ch <- f", "g := <-ch", "r := g()", "sink(r)"],
     "flows": [
-      {"id": "func-captured", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "func-captured", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "func-captured-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   }
 ]
