@@ -27,19 +27,20 @@ func TestFlowLines(t *testing.T) {
 }
 
 func TestCheckFlowRows(t *testing.T) {
-	ok := `{"fixture":"f","type":"int"}` + "\n" + `{"fixture":"f","type":"string"}` + "\n"
+	ok := `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"int"}` + "\n" + `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"string"}` + "\n"
 	if err := CheckFlowRows("f.flow.jsonl", []byte(ok)); err != nil {
 		t.Errorf("valid rows: %v", err)
 	}
-	if err := CheckFlowRows("f.flow.jsonl", []byte(`{"fixture":"f","type":"string","sink_type":"int"}`+"\n")); err != nil {
+	if err := CheckFlowRows("f.flow.jsonl", []byte(`{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"string","sink_type":"int"}`+"\n")); err != nil {
 		t.Errorf("sink_type: %v", err)
 	}
 	for name, bad := range map[string]string{
-		"sink_type same":    `{"fixture":"f","type":"int","sink_type":"int"}` + "\n",
-		"sink_type unknown": `{"fixture":"f","type":"int","sink_type":"bool"}` + "\n",
+		"sink_type same":    `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"int","sink_type":"int"}` + "\n",
+		"sink_type unknown": `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"int","sink_type":"bool"}` + "\n",
 		"missing":           `{"fixture":"f"}` + "\n",
-		"unknown":           `{"fixture":"f","type":"bool"}` + "\n",
-		"not str":           `{"fixture":"f","type":1}` + "\n",
+		"unknown":           `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":"bool"}` + "\n",
+		"no id":             `{"fixture":"f","flow":true,"func":"a","implicit":false,"sink":"s","source":"s","type":"int"}` + "\n",
+		"not str":           `{"fixture":"f","flow":true,"func":"a","id":"a","implicit":false,"sink":"s","source":"s","type":1}` + "\n",
 	} {
 		if err := CheckFlowRows("f.flow.jsonl", []byte(bad)); err == nil {
 			t.Errorf("%s: want an error", name)

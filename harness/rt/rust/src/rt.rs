@@ -215,8 +215,15 @@ impl Run {
             })
             .collect();
         let nondet = if self.nondeterministic { ",\"nondeterministic\":true" } else { "" };
+        // like the Go and Dart run JSON: only if something was recorded
+        let string_sinks = if self.string_sinks.is_empty() {
+            String::new()
+        } else {
+            let v: Vec<String> = self.string_sinks.iter().map(|s| json_str(s)).collect();
+            format!(",\"string_sinks\":{}", nums(&v))
+        };
         format!(
-            "{{\"acts\":{},\"answered\":{},\"calls\":{},\"end\":\"{}\",\"lines\":{},\"marks\":{}{nondet}}}",
+            "{{\"acts\":{},\"answered\":{},\"calls\":{},\"end\":\"{}\",\"lines\":{},\"marks\":{}{string_sinks}{nondet}}}",
             nums(&acts), nums(&answered), nums(&calls), self.end, nums(&lines), nums(&marks)
         )
     }
@@ -952,6 +959,7 @@ mod tests {
         let r = r.unwrap();
         assert_eq!(r[0].string_sinks, vec!["src6".to_string()]);
         assert_eq!(r[0].sinks, vec![4]);
+        assert!(r[0].json().contains(",\"string_sinks\":[\"src6\"]"), "{}", r[0].json());
         fn bad_str() {
             let h = spawn(|| sink_string("x"));
             let _ = h.join();

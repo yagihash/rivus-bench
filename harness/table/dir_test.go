@@ -117,19 +117,17 @@ func TestKindFilesAllowlist(t *testing.T) {
 	}
 }
 
-// A misnamed kind file is not read, and the closed-set check reports its kind as missing.
-func TestMisnamedKindFileIsMissingKind(t *testing.T) {
-	dir := dirWith(t, map[string]string{
-		"A.json":  "[" + rowJSON("A", "-") + "]",
-		"Foo.jsn": "[" + rowJSON("Foo", "-") + "]",
-	})
-	rows, err := LoadDir(dir)
-	if err != nil {
-		t.Fatal(err)
+// A misnamed kind file is an error: its rows would be dropped silently. Other files stay ignored.
+func TestMisnamedKindFileIsError(t *testing.T) {
+	for _, name := range []string{"Foo.jsn", "1Foo.json", "Foo!.json", "Foo.JSON"} {
+		dir := dirWith(t, map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", name: "[]"})
+		if _, err := LoadDir(dir); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%s: LoadDir error %v", name, err)
+		}
 	}
-	got := strings.Join(Validate(rows, []string{"A", "Foo"}), "\n")
-	if !strings.Contains(got, "Foo: listed kind has no source=grammar row") {
-		t.Errorf("Validate: %q", got)
+	dir := dirWith(t, map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", "README.md": "x", ".DS_Store": "x", ".hidden.json": "x"})
+	if _, err := LoadDir(dir); err != nil {
+		t.Errorf("ignored files: %v", err)
 	}
 }
 

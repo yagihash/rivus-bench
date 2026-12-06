@@ -370,6 +370,7 @@ var rustModOpenRe = regexp.MustCompile(`\bmod\s+\w+\s*$`)
 func rustModuleText(src string, off int) string {
 	type span struct{ start, end int }
 	var mods []span
+	srcB := []byte(src)
 	var stack []int // the start of each open block, -1 for a block that is no module
 	for i := 0; i < len(src); i++ {
 		switch c := src[i]; {
@@ -384,7 +385,7 @@ func rustModuleText(src string, off int) string {
 				i = len(src)
 			}
 		case c == '"' || c == '\'' || c == 'r':
-			if n := gen.SkipRustLiteral([]byte(src), i); n > i {
+			if n := gen.SkipRustLiteral(srcB, i); n > i {
 				i = n - 1
 			}
 		case c == '{':

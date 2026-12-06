@@ -101,8 +101,6 @@ func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 	return errs
 }
 
-// loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
-// the row ids that have value-flow truth and their number of flows.
 // stringFlows counts the string flows of a meaning entry. A test checks that it agrees with
 // table.HasStringFlow (harness/table is part of the Rust shared hash, so it is not shared).
 func stringFlows(m table.Meaning) int {
@@ -124,6 +122,8 @@ func stringWord(state string) string {
 	return "no: " + state
 }
 
+// loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
+// the row ids that have value-flow truth and their number of flows.
 func loadFlow(root, lang string, rows []table.Row) (map[string]flowInfo, error) {
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
 	if err != nil {

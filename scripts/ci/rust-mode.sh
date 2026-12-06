@@ -38,6 +38,7 @@ rust_hand_edited() {
     id=${f%.*.jsonl}
     b=$(_rust_hash "$1" "$id")
     h=$(_rust_hash "$2" "$id")
+    [ "$b" = none ] && [ "$h" = none ] && continue # in neither: nothing to compare
     if [ "$b" = "$h" ]; then echo "$id"; fi
   done | sort -u
 }

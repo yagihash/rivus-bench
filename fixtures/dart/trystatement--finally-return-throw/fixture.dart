@@ -60,8 +60,8 @@ void flow_frt_thrown() {
   try {
     final r = gflow_frt_thrown(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as int;
+  } catch (err) {
+    x = err as int;
   }
   sink(x);
 }
@@ -92,8 +92,8 @@ void flow_frt_finally() {
   try {
     final r = gflow_frt_finally(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as int;
+  } catch (err) {
+    x = err as int;
   }
   sink(x);
 }
@@ -124,8 +124,8 @@ void flow_frt_end() {
   try {
     final r = gflow_frt_end(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as int;
+  } catch (err) {
+    x = err as int;
   }
   sink(x);
 }
@@ -156,8 +156,8 @@ void flow_frt_cond() {
   try {
     final r = gflow_frt_cond(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as int;
+  } catch (err) {
+    x = err as int;
   }
   sink(x);
 }
@@ -188,8 +188,8 @@ void flow_frt_thrown_string() {
   try {
     final r = gflow_frt_thrown_string(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as String;
+  } catch (err) {
+    x = err as String;
   }
   sinkString(x);
 }
@@ -220,8 +220,8 @@ void flow_frt_finally_string() {
   try {
     final r = gflow_frt_finally_string(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as String;
+  } catch (err) {
+    x = err as String;
   }
   sinkString(x);
 }
@@ -252,8 +252,8 @@ void flow_frt_end_string() {
   try {
     final r = gflow_frt_end_string(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as String;
+  } catch (err) {
+    x = err as String;
   }
   sinkString(x);
 }
@@ -284,8 +284,8 @@ void flow_frt_cond_string() {
   try {
     final r = gflow_frt_cond_string(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as String;
+  } catch (err) {
+    x = err as String;
   }
   sinkString(x);
 }
@@ -316,8 +316,8 @@ void ctrl_1() {
   try {
     final r = gctrl_1(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as int;
+  } catch (err) {
+    x = err as int;
   }
   sink(x);
 }
@@ -348,8 +348,8 @@ void ctrl_2() {
   try {
     final r = gctrl_2(a, b, e, c);
     x = r;
-  } catch (t) {
-    x = t as String;
+  } catch (err) {
+    x = err as String;
   }
   sinkString(x);
 }

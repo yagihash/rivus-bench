@@ -17,10 +17,16 @@ func kindFile(kind string) string { return strings.ReplaceAll(kind, "/", "__") +
 // ".", "-", " " (trap names: lowercase words joined by "-", or "fmt String") and the "__" that stands for "/".
 var kindFileRe = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9_. -]*)\.json$`)
 
+// kindLikeRe is a regular file name that looks like a kind file and is not one (a name that kindFileRe does not
+// match, but ends in ".json" in any case or in a typo of it): that is an error, because the rows in it
+// would be ignored silently. Names that do not end like this (README.md, ".DS_Store", ".claude") stay ignored.
+var kindLikeRe = regexp.MustCompile(`(?i)\.(?:json\w*|js|jsn|jso|jsno|josn|jason|jsonl)$`)
+
 // kindFiles lists the kinds of the <Kind>.json regular files of a directory (sorted by name).
 // It reads only those: a subdirectory, a name that does not match (".claude", ".DS_Store",
-// README.md, Foo.jsn) is not read and is not an error. A kind file that is missing or misnamed
-// is still caught by the closed-set checks (check-grammar: every listed kind has its rows).
+// README.md) is not read and is not an error. A regular file that looks like a kind file and is
+// misnamed (Foo.jsn, a bad name before ".json") is an error: its rows would be dropped silently.
+// A kind file that is missing is caught by the closed-set checks (check-grammar: every listed kind has its rows).
 func kindFiles(dir string) (kinds []string, err error) {
 	ents, err := os.ReadDir(dir)
 	if err != nil {
@@ -28,7 +34,13 @@ func kindFiles(dir string) (kinds []string, err error) {
 	}
 	for _, e := range ents {
 		m := kindFileRe.FindStringSubmatch(e.Name())
-		if m == nil || !e.Type().IsRegular() {
+		if !e.Type().IsRegular() {
+			continue
+		}
+		if m == nil {
+			if !strings.HasPrefix(e.Name(), ".") && kindLikeRe.MatchString(e.Name()) {
+				return nil, fmt.Errorf("%s: %q looks like a kind file but its name is not <Kind>.json (a letter, then letters, digits, _ . - and space)", dir, e.Name())
+			}
 			continue
 		}
 		kinds = append(kinds, strings.ReplaceAll(m[1], "__", "/"))
