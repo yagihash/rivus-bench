@@ -1,0 +1,10 @@
+[
+  {
+    "row": "ForPartsWithExpression", "slots": ["A", "C", "U", "SINK"], "control": "U",
+    "body": ["int n;", "var x = {C};", "final u = {U};", "for (n = {A}; d(); ) {", "  x = n;", "  break;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "forexpr-init", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "forexpr-skip", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false}
+    ]
+  }
+]

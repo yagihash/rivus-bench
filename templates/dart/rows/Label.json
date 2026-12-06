@@ -1,3 +1,3 @@
 [
-  {"kind": "Label", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "labeledstatement.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "Label", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a label names a statement for break and continue; the paths are those of LabeledStatement", "flow_reason": "same-path", "template": "labeledstatement.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

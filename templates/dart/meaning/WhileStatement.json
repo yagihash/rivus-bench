@@ -1,0 +1,11 @@
+[
+  {
+    "row": "WhileStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "var n = 0;", "while (n < 2 && c >= 0 && d()) {", "  x = {B};", "  n++;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "while-body", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "while-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "while-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

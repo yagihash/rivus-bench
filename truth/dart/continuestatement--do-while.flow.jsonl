@@ -1,0 +1,4 @@
+{"fixture":"continuestatement--do-while","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:83:3","source":"fixture.dart:74:13"}
+{"fixture":"continuestatement--do-while","flow":true,"func":"flow_continue_do_after","id":"continue-do-after","implicit":false,"sink":"fixture.dart:35:3","source":"fixture.dart:33:9"}
+{"fixture":"continuestatement--do-while","flow":true,"func":"flow_continue_do_all","id":"continue-do-all","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:40:11"}
+{"fixture":"continuestatement--do-while","flow":true,"func":"flow_continue_do_cond","id":"continue-do-cond","implicit":true,"sink":"fixture.dart:67:3","source":"fixture.dart:57:13"}
