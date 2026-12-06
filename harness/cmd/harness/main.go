@@ -4,6 +4,8 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
+//	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L   (docs/G11-PLAN.md §2.2)
+//	harness check-scale -lang L [-only globs] | -dir dir
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
@@ -28,6 +30,9 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
+	if len(args) > 0 && (args[0] == "gen-scale" || args[0] == "check-scale") {
+		return runScale(args[0], args[1:], stdout, stderr)
+	}
 	if len(args) == 0 || (args[0] != "check-grammar" && args[0] != "generate" && args[0] != "coverage" && args[0] != "take-truth" && args[0] != "check-experiments") {
 		fmt.Fprintln(stderr, "usage: harness check-grammar|generate|take-truth|check-experiments -lang <go|dart|rust> [-root dir]\n       harness coverage (-o dir | -site dir) [-root dir]")
 		return 2
