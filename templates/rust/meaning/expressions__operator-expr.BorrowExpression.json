@@ -1,32 +1,38 @@
 [
   {
     "row": "expressions/operator-expr.BorrowExpression#ref", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["let x: i64 = {A};", "let _k = {B};", "let r = &x;", "sink(*r);"],
+    "body": ["let x: {TYPE} = {A};", "let _k = {B};", "let r = &x;", "{SINK}(r.clone());"],
     "flows": [
-      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/operator-expr.BorrowExpression#ref-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let mut x: i64 = {A};", "let _k = {C};", "let r = &mut x;", "let v = *r;", "*r = {B};", "sink(v ^ x);"],
+    "body": ["let mut x: {TYPE} = {A};", "let _k = {C};", "let r = &mut x;", "let v = r.clone();", "*r = {B};", "{SINK}(if crate::rt::d() { v } else { x });"],
     "flows": [
       {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "write-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/operator-expr.BorrowExpression#raw-const", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["let x: i64 = {A};", "let _k = {B};", "let p = &raw const x;", "let v = unsafe { *p };", "sink(v);"],
+    "body": ["let x: {TYPE} = {A};", "let _k = {B};", "let p = &raw const x;", "let v = unsafe { (*p).clone() };", "{SINK}(v);"],
     "flows": [
-      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/operator-expr.BorrowExpression#raw-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let mut x: i64 = {A};", "let _k = {C};", "let p = &raw mut x;", "let seen = unsafe { *p };", "unsafe { *p = {B}; }", "sink(x ^ seen);"],
+    "body": ["let mut x: {TYPE} = {A};", "let _k = {C};", "let p = &raw mut x;", "let seen = unsafe { (*p).clone() };", "unsafe { *p = {B}; }", "{SINK}(if crate::rt::d() { seen } else { x });"],
     "flows": [
       {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "write-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]
