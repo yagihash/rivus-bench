@@ -20,10 +20,19 @@ var FlowSources = []int{-1, 6, -37, 1000}
 // values the sink received per run, in the order of the decision sequences).
 type FlowObs map[string][][][]int
 
+// FlowStrObs is FlowObs for the string sinks of the string variants (§4.3). A variant whose
+// string sink was never called in any run may be missing.
+type FlowStrObs map[string][][][]string
+
 // Changes reports whether the sink's behaviour depends on the source's value: the set of
 // sink traces differs between two source values. It never asks whether the source value
 // arrived at the sink.
-func Changes(perSource [][][]int) bool {
+func Changes(perSource [][][]int) bool { return changes(perSource) }
+
+// ChangesString is Changes for string sinks (§4.3).
+func ChangesString(perSource [][][]string) bool { return changes(perSource) }
+
+func changes[T int | string](perSource [][][]T) bool {
 	var first string
 	for i, traces := range perSource {
 		set := map[string]bool{}
@@ -47,7 +56,7 @@ func Changes(perSource [][][]int) bool {
 }
 
 // sinkCalled reports whether the sink was called in any run for any source value.
-func sinkCalled(perSource [][][]int) bool {
+func sinkCalled[T int | string](perSource [][][]T) bool {
 	for _, traces := range perSource {
 		for _, t := range traces {
 			if len(t) > 0 {
@@ -61,24 +70,42 @@ func sinkCalled(perSource [][][]int) bool {
 // CheckFlows checks the meaning table of one row against the run (§4): a flow variant whose
 // sink never changes with the source's value, or a control whose sink does, is an error.
 func CheckFlows(id string, m table.Meaning, obs FlowObs) error {
+	return CheckFlowsTyped(id, m, obs, nil)
+}
+
+// CheckFlowsTyped is CheckFlows for a row that may have string variants (§4.3): the sink of a
+// string variant is compared in strs, the same way as an int sink in obs.
+func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) error {
 	var errs []string
-	check := func(fn string, flow bool) {
+	check := func(fn string, flow bool, typ string) {
 		per, ok := obs[fn]
-		switch {
-		case !ok || len(per) != len(FlowSources):
+		if !ok || len(per) != len(FlowSources) {
 			errs = append(errs, fmt.Sprintf("%s: %s was not run with %d source values", id, fn, len(FlowSources)))
-		case !flow && !sinkCalled(per):
+			return
+		}
+		var called, changed bool
+		if typ == table.TypeString {
+			sp := strs[fn]
+			if sp == nil { // no run recorded a string: the sink was never called
+				sp = make([][][]string, len(FlowSources))
+			}
+			called, changed = sinkCalled(sp), ChangesString(sp)
+		} else {
+			called, changed = sinkCalled(per), Changes(per)
+		}
+		switch {
+		case !flow && !called:
 			errs = append(errs, fmt.Sprintf("%s: %s is a control but its sink is never called, so it tests nothing", id, fn))
-		case flow && !Changes(per):
+		case flow && !changed:
 			errs = append(errs, fmt.Sprintf("%s: %s is a flow but the sink's value never changes with the source's (fix the template's constants so that it is observable)", id, fn))
-		case !flow && Changes(per):
+		case !flow && changed:
 			errs = append(errs, fmt.Sprintf("%s: %s is a control but the sink's value changes with the source's", id, fn))
 		}
 	}
 	for _, f := range m.Flows {
-		check(table.FuncName(f.ID), true)
+		check(table.FuncName(f.ID), true, table.FlowType(f))
 	}
-	check(table.CtrlName, false)
+	check(table.CtrlName, false, table.EntryType(m))
 	if len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}

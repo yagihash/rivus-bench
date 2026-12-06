@@ -154,7 +154,7 @@ func TestStrings(t *testing.T) {
 		t.Errorf("seq: %s", raw)
 	}
 	raw, _ = run(t, "--strings", "--flows", "-1,6")
-	if raw != "{\"flows\":{\"s\":[[[5]],[[4]]]}}\n" {
+	if raw != "{\"flows\":{\"s\":[[[5]],[[4]]]},\"strings\":{\"s\":[[[\"src-1\"]],[[\"src6\"]]]}}\n" {
 		t.Errorf("flows: %s", raw)
 	}
 }

@@ -35,7 +35,7 @@ var GoLang = Lang{
 
 // goFlows runs the value-flow variants of a built fixture with each source value (§4); the
 // driver does the exploring and prints the sink traces.
-func goFlows(bin string, sources []int) (FlowObs, error) {
+func goFlows(bin string, sources []int) (FlowObs, FlowStrObs, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -46,15 +46,16 @@ func goFlows(bin string, sources []int) (FlowObs, error) {
 	cmd := exec.CommandContext(ctx, bin, "-flows="+strings.Join(ss, ","))
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
-		Flows FlowObs `json:"flows"`
+		Flows   FlowObs    `json:"flows"`
+		Strings FlowStrObs `json:"strings"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
-		return nil, fmt.Errorf("flow check output: %w", err)
+		return nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, nil
+	return o.Flows, o.Strings, nil
 }
 
 // goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay),

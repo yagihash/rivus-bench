@@ -32,6 +32,15 @@ func FlowType(f Flow) string {
 	return f.Type
 }
 
+// EntryType is the value type of the entry's variants: the type of its flows (all the same), "int" for an entry
+// without flows. The control variant has it.
+func EntryType(m Meaning) string {
+	if len(m.Flows) == 0 {
+		return TypeInt
+	}
+	return FlowType(m.Flows[0])
+}
+
 // viaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
 // Rust tables use. A new value is added here and in the document.
 var viaValues = map[string]bool{
@@ -139,8 +148,11 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			if !KnownVia(f.Via) {
 				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to viaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
 			}
-			if f.Type != "" && f.Type != TypeInt {
-				return nil, fmt.Errorf("%s: %s: flow %q: type %q: only \"int\" is generated so far (string variants come in a later G10 task, docs/DESIGN.md §4.3)", path, m.Row, f.ID, f.Type)
+			if f.Type != "" && f.Type != TypeInt && f.Type != TypeString {
+				return nil, fmt.Errorf("%s: %s: flow %q: type %q, want \"int\" or \"string\" (docs/DESIGN.md §4.3)", path, m.Row, f.ID, f.Type)
+			}
+			if FlowType(f) != FlowType(m.Flows[0]) {
+				return nil, fmt.Errorf("%s: %s: flow %q: type %q, but the entry's other flows are %q (one control serves the entry, docs/DESIGN.md §4.3)", path, m.Row, f.ID, FlowType(f), FlowType(m.Flows[0]))
 			}
 			funcs[fn] = true
 		}

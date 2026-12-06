@@ -14,6 +14,7 @@ var (
 	sourceValue = -1
 	sinks       []int
 	stringSinks []string
+	stringFlows map[string][][][]string
 )
 
 // Source is the source of the value-flow variants: the value of the current pass of the
@@ -39,6 +40,11 @@ func SinkString(v string) {
 	stringSinks = append(stringSinks, v)
 }
 
+// StringFlows is what the last RunFlows recorded with SinkString, in the shape of RunFlows' result
+// (DESIGN.md §4.3): per variant that called SinkString in some run, and per source value, the string
+// traces of its runs. The driver of a fixture with string variants prints it as "strings".
+func StringFlows() map[string][][][]string { return stringFlows }
+
 // ParseSources parses the "-flows" value, "-1,6,-37".
 func ParseSources(s string) ([]int, error) {
 	var out []int
@@ -62,21 +68,30 @@ func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, 
 	}
 	sort.Strings(names)
 	out := map[string][][][]int{}
+	stringFlows = map[string][][][]string{}
 	for _, n := range names {
 		var per [][][]int
+		var sper [][][]string
+		rec := false
 		for _, v := range sources {
 			sourceValue = v
 			runs, err := Explore(variants[n])
 			if err != nil {
 				return nil, fmt.Errorf("%s (source %d): %w", n, v, err)
 			}
-			traces := [][]int{}
+			traces, straces := [][]int{}, [][]string{}
 			for _, r := range runs {
 				traces = append(traces, r.Sinks)
+				straces = append(straces, append([]string{}, r.StringSinks...))
+				rec = rec || len(r.StringSinks) > 0
 			}
 			per = append(per, traces)
+			sper = append(sper, straces)
 		}
 		out[n] = per
+		if rec {
+			stringFlows[n] = sper
+		}
 	}
 	sourceValue = -1
 	return out, nil

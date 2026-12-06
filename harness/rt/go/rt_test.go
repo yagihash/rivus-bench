@@ -314,6 +314,12 @@ func TestStringSourceSink(t *testing.T) {
 	if want := [][][]int{{{5}}, {{4}}, {{5}}}; !reflect.DeepEqual(got["s"], want) {
 		t.Errorf("int traces %v, want %v", got["s"], want)
 	}
+	if want := map[string][][][]string{"s": {{{"src-1"}}, {{"src6"}}, {{"src37"}}}}; !reflect.DeepEqual(StringFlows(), want) {
+		t.Errorf("string traces %v, want %v", StringFlows(), want)
+	}
+	if _, err := RunFlows(map[string]func(){"i": func() { Sink(1) }}, []int{1}); err != nil || len(StringFlows()) != 0 {
+		t.Errorf("a variant with no string sink has no string traces: %v, %v", StringFlows(), err)
+	}
 	r, err := RunSeq(nil, func() { SinkString("a"); SinkString("b") })
 	if err != nil || !reflect.DeepEqual(r.StringSinks, []string{"a", "b"}) || len(r.Sinks) != 0 {
 		t.Errorf("run: %+v, %v", r, err)

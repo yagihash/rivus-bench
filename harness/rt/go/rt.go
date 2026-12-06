@@ -127,7 +127,7 @@ type Run struct {
 	End      string
 	Answered []bool // the decision sequence the run really answered
 	Sinks    []int  // what Sink received in the run (the value-flow check, flow.go)
-	// StringSinks: what SinkString received in the run (nil if nothing; not read by the drivers yet).
+	// StringSinks: what SinkString received in the run (nil if nothing; RunFlows collects it, StringFlows).
 	StringSinks []string
 	Acts        []Act // every activation of a probed function, in the order of entry
 	Chose       []int // what Chose recorded

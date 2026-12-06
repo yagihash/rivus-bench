@@ -360,7 +360,7 @@ var DartLang = Lang{
 
 // dartFlows runs the variants of a fixture with each source value (§4); the driver does the
 // exploring and prints the sink traces.
-func dartFlows(dill string, sources []int) (FlowObs, error) {
+func dartFlows(dill string, sources []int) (FlowObs, FlowStrObs, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -371,15 +371,16 @@ func dartFlows(dill string, sources []int) (FlowObs, error) {
 	cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(ss, ","))
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
-		Flows FlowObs `json:"flows"`
+		Flows   FlowObs    `json:"flows"`
+		Strings FlowStrObs `json:"strings"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
-		return nil, fmt.Errorf("flow check output: %w", err)
+		return nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, nil
+	return o.Flows, o.Strings, nil
 }
 
 // dartBuild compiles the wrapped copy of the fixture. The copy stands in a temporary tree

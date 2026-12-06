@@ -41,8 +41,13 @@ func TestCheckFlowRows(t *testing.T) {
 		}
 	}
 	m := table.Meaning{Flows: []table.Flow{{ID: "a", Type: "string"}}}
-	src := "void flow_a() {\n  var x = source();\n  sink(x);\n}\nvoid ctrl_1() {\n  final u = source();\n  sink(0);\n}\n"
-	if got, err := FlowLines("f", "fixture.dart", src, m); err != nil || !strings.Contains(string(got), `"id":"a","implicit":false,"sink":"fixture.dart:3:3","source":"fixture.dart:2:11","type":"string"`) {
-		t.Errorf("a string flow's type is written: %s %v", got, err)
+	src := "void flow_a() {\n  var x = sourceString();\n  sinkString(x);\n}\nvoid ctrl_1() {\n  final u = sourceString();\n  sinkString('k');\n}\n"
+	got, err := FlowLines("f", "fixture.dart", src, m)
+	if err != nil || !strings.Contains(string(got), `"id":"a","implicit":false,"sink":"fixture.dart:3:3","source":"fixture.dart:2:11","type":"string"`) ||
+		!strings.Contains(string(got), `"id":"ctrl-1","implicit":false,"sink":"fixture.dart:7:3","source":"fixture.dart:6:13","type":"string"`) {
+		t.Errorf("a string flow's (and its control's) type is written, at sourceString/sinkString: %s %v", got, err)
+	}
+	if _, err := FlowLines("f", "fixture.dart", strings.ReplaceAll(src, "String(", "("), m); err == nil {
+		t.Error("a string variant that calls source()/sink() instead must fail")
 	}
 }

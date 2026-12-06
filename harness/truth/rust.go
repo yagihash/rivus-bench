@@ -965,7 +965,7 @@ func rustFlowMain(path string, fixture []byte) error {
 
 // rustFlows runs the value-flow variants of a built fixture with each source value (§4): the driver explores and
 // prints the sink traces.
-func rustFlows(bin string, sources []int) (FlowObs, error) {
+func rustFlows(bin string, sources []int) (FlowObs, FlowStrObs, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -976,16 +976,16 @@ func rustFlows(bin string, sources []int) (FlowObs, error) {
 	cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(ss, ","))
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
 		Flows FlowObs `json:"flows"`
 	}
 	out := bytes.TrimRight(stdout.Bytes(), "\n")
 	if err := json.Unmarshal(out[bytes.LastIndexByte(out, '\n')+1:], &o); err != nil {
-		return nil, fmt.Errorf("flow check output: %w", err)
+		return nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, nil
+	return o.Flows, nil, nil
 }
 
 func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {

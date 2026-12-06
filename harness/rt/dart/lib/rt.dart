@@ -308,7 +308,9 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
   try {
     final fi = args.indexOf('--flows');
     if (fi >= 0) {
-      stdout.writeln(jsonEncode({'flows': await runFlows(flows ?? {}, parseSources(args[fi + 1]))}));
+      final strings = <String, Object>{};
+      final out = await runFlows(flows ?? {}, parseSources(args[fi + 1]), strings);
+      stdout.writeln(jsonEncode({'flows': out, if (strings.isNotEmpty) 'strings': strings}));
       return;
     }
     var mode = 'explore';
@@ -334,16 +336,23 @@ List<int> parseSources(String s) => s.split(',').map(int.parse).toList();
 /// The value-flow check (§4): every variant is explored once per source value; the
 /// result is, per variant and source value, the sink traces of its runs (one list of
 /// the values the sink received per run). Whether they differ is decided by the harness.
-Future<Map<String, Object>> runFlows(Map<String, FutureOr<void> Function()> variants, List<int> sources) async {
+/// The traces of the string sinks (§4.3) of the variants that recorded any go into [strings], in the same shape.
+Future<Map<String, Object>> runFlows(Map<String, FutureOr<void> Function()> variants, List<int> sources,
+    [Map<String, Object>? strings]) async {
   final out = <String, Object>{};
   for (final name in variants.keys.toList()..sort()) {
     final per = <Object>[];
+    final sper = <Object>[];
+    var rec = false;
     for (final v in sources) {
       _sourceValue = v;
       final runs = await explore(variants[name]!);
       per.add([for (final r in runs) r['sinks']!]);
+      sper.add([for (final r in runs) r['stringSinks'] ?? <String>[]]);
+      rec = rec || runs.any((r) => r['stringSinks'] != null);
     }
     out[name] = per;
+    if (rec && strings != null) strings[name] = sper;
   }
   return out;
 }

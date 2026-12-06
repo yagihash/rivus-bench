@@ -613,6 +613,11 @@ func build(lang string, src []byte, variants []string) (map[string][]byte, []str
 		}
 		full = append(append([]byte{}, src...), []byte("\n"+FlowMarker+"\n\n"+strings.Join(variants, "\n")+"\nvar flowVariants = map[string]func(){\n"+strings.Join(names, "")+"}\n")...)
 		driver = bytes.Replace(driver, []byte("rt.RunFlows(nil, ss)"), []byte("rt.RunFlows(flowVariants, ss)"), 1)
+		if strings.Contains(strings.Join(variants, ""), "sinkString(") {
+			// a string variant (§4.3): the driver offers the string ends and prints the string traces too
+			driver = bytes.Replace(driver, []byte(`map[string]any{"flows": o}`), []byte(`map[string]any{"flows": o, "strings": rt.StringFlows()}`), 1)
+			driver = append(driver, []byte("\n// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).\nfunc sourceString() string { return rt.SourceString() }\nfunc sinkString(v string) { rt.SinkString(v) }\n")...)
+		}
 	}
 	problems := Check(full)
 	probed, perrs := InsertProbes(full)
@@ -664,6 +669,9 @@ func Generate(root, lang string) []string {
 	}
 	variants := map[string][]string{}
 	for _, m := range meanings {
+		if lang == "rust" && table.EntryType(m) != table.TypeInt {
+			return []string{m.Row + ": string variants are not generated for Rust yet (docs/DESIGN.md §4.3)"}
+		}
 		variants[m.Row] = VariantsOf(lang, m)
 	}
 	out := filepath.Join(root, "fixtures", lang)
