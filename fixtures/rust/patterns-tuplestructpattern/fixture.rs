@@ -51,30 +51,72 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct W(i64, i64);
+struct W<T>(T, T);
 
 pub fn flow_struct_first() {
     let _a = p("fixture.rs:58:8 flow_struct_first");
-    let w = W(source(), 20);
+    let a: i64 = source();
+    let b: i64 = 20;
+    let w = W(a, b);
     let _u: i64 = 30;
     let W(p, q) = w;
-    sink(p + q);
+    let z: i64 = p + &q;
+    sink(z);
 }
 
 pub fn flow_struct_second() {
-    let _a = p("fixture.rs:66:8 flow_struct_second");
-    let w = W(10, source());
+    let _a = p("fixture.rs:69:8 flow_struct_second");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let w = W(a, b);
     let _u: i64 = 30;
     let W(p, q) = w;
-    sink(p + q);
+    let z: i64 = p + &q;
+    sink(z);
+}
+
+pub fn flow_struct_first_string() {
+    let _a = p("fixture.rs:80:8 flow_struct_first_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let w = W(a, b);
+    let _u: String = "c30".to_string();
+    let W(p, q) = w;
+    let z: String = p + &q;
+    sink_string(z);
+}
+
+pub fn flow_struct_second_string() {
+    let _a = p("fixture.rs:91:8 flow_struct_second_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let w = W(a, b);
+    let _u: String = "c30".to_string();
+    let W(p, q) = w;
+    let z: String = p + &q;
+    sink_string(z);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:74:8 ctrl_1");
-    let w = W(10, 20);
+    let _a = p("fixture.rs:102:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let w = W(a, b);
     let _u: i64 = source();
     let W(p, q) = w;
-    sink(p + q);
+    let z: i64 = p + &q;
+    sink(z);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:113:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let w = W(a, b);
+    let _u: String = source_string();
+    let W(p, q) = w;
+    let z: String = p + &q;
+    sink_string(z);
 }

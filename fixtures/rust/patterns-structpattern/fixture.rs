@@ -58,33 +58,75 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct S {
-    a: i64,
-    b: i64,
+struct S<T> {
+    a: T,
+    b: T,
 }
 
 pub fn flow_field_shorthand() {
     let _a = p("fixture.rs:68:8 flow_field_shorthand");
-    let s = S { a: source(), b: 20 };
+    let a: i64 = source();
+    let b: i64 = 20;
+    let s = S { a, b };
     let _u: i64 = 30;
     let S { a, b: r } = s;
-    sink(a + r);
+    let z: i64 = a + &r;
+    sink(z);
 }
 
 pub fn flow_field_rename() {
-    let _a = p("fixture.rs:76:8 flow_field_rename");
-    let s = S { a: 10, b: source() };
+    let _a = p("fixture.rs:79:8 flow_field_rename");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let s = S { a, b };
     let _u: i64 = 30;
     let S { a, b: r } = s;
-    sink(a + r);
+    let z: i64 = a + &r;
+    sink(z);
+}
+
+pub fn flow_field_shorthand_string() {
+    let _a = p("fixture.rs:90:8 flow_field_shorthand_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let s = S { a, b };
+    let _u: String = "c30".to_string();
+    let S { a, b: r } = s;
+    let z: String = a + &r;
+    sink_string(z);
+}
+
+pub fn flow_field_rename_string() {
+    let _a = p("fixture.rs:101:8 flow_field_rename_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let s = S { a, b };
+    let _u: String = "c30".to_string();
+    let S { a, b: r } = s;
+    let z: String = a + &r;
+    sink_string(z);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:84:8 ctrl_1");
-    let s = S { a: 10, b: 20 };
+    let _a = p("fixture.rs:112:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let s = S { a, b };
     let _u: i64 = source();
     let S { a, b: r } = s;
-    sink(a + r);
+    let z: i64 = a + &r;
+    sink(z);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:123:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let s = S { a, b };
+    let _u: String = source_string();
+    let S { a, b: r } = s;
+    let z: String = a + &r;
+    sink_string(z);
 }

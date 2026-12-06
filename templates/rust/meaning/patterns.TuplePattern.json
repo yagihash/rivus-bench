@@ -1,5 +1,20 @@
 [
-  {"row": "patterns.TuplePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let t: (i64, i64) = ({A}, {B});", "let _u: i64 = {U};", "let (p, q) = t;", "{SINK}(p + q);"], "flows": [
-    {"id": "tuple-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-    {"id": "tuple-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}]}
+  {
+    "row": "patterns.TuplePattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let t: ({TYPE}, {TYPE}) = (a, b);",
+      "let _u: {TYPE} = {U};",
+      "let (p, q) = t;",
+      "let z: {TYPE} = p + &q;",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "tuple-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "tuple-second", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "tuple-first-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "tuple-second-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  }
 ]

@@ -23,22 +23,48 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-extern "C" fn fl_id(a: i64) -> i64 { a }
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_id(a: i64) -> i64 { a }
 
 pub fn flow_arg() {
-    let _a = p("fixture.rs:30:8 flow_arg");
+    let _a = p("fixture.rs:31:8 flow_arg");
     let a: i64 = source();
     let u: i64 = 20;
-    let r = fl_id(a);
+    let r = flow_arg_id(a);
     sink(r);
 }
 
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_id(a: String) -> String { a }
+
+pub fn flow_arg_string() {
+    let _a = p("fixture.rs:42:8 flow_arg_string");
+    let a: String = source_string();
+    let u: String = "c20".to_string();
+    let r = flow_arg_string_id(a);
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_id(a: i64) -> i64 { a }
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:38:8 ctrl_1");
+    let _a = p("fixture.rs:53:8 ctrl_1");
     let a: i64 = 10;
     let u: i64 = source();
-    let r = fl_id(a);
+    let r = ctrl_1_id(a);
     sink(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_id(a: String) -> String { a }
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:64:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let u: String = source_string();
+    let r = ctrl_2_id(a);
+    sink_string(r);
 }

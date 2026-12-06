@@ -1,5 +1,20 @@
 [
-  {"row": "patterns.RestPattern", "slots": ["A", "B", "C", "SINK"], "control": "B", "body": ["let arr: [i64; 3] = [{A}, {B}, {C}];", "let [first, .., last] = arr;", "{SINK}(first + last);"], "flows": [
-    {"id": "rest-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-    {"id": "rest-last", "from": "C", "to": "SINK", "via": "elem", "implicit": false}]}
+  {
+    "row": "patterns.RestPattern", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let c: {TYPE} = {C};",
+      "let arr: [{TYPE}; 3] = [a, b, c];",
+      "let [first, .., last] = arr;",
+      "let z: {TYPE} = first + &last;",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "rest-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "rest-last", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "rest-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "rest-last-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
+    ]
+  }
 ]
