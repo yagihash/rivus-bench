@@ -457,3 +457,45 @@ The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow
 - **Fixtures:** the Rust count is final for the first goal (333; stage 9 adds none), and so is the flow variant count unless the Go and Dart flow `todo` rows (113 and 148, `harness coverage`) change Rust, which they do not. So the Rust job does not grow.
 - **Rust job on main:** about 1.5 to 2 min (take 55 to 70 s, setup and the other checks about 30 s); a PR about 45 s, or the full take (about the main time) when a PR changes the harness without committing the retaken truth, which CI then reports as a failure rather than takes.
 - **Whole CI:** the longest job is Dart (2 min 7 s now); the Go and Dart jobs will grow when their flow `todo` rows get truth (Go and Dart each had a per-fixture cost measured in the sections above), so the end of the first goal is set by them, not by Rust. Within the 10 minute budget with a wide margin, and the take on main is far under the 6 minutes at which a CI split (a workflow change) would be asked for.
+
+## The whole CI after the Go and Dart flow variants (G9; run 47625307351, main at 9d6c31d, 2026-12-06)
+
+Goal G9 (condition 4). Run 47625307351 is the `CI` run (success) of the merge of #314 (`check-grammar --no-todo`, 00241) on main, after #313 (Dart statements flow, 00238) merged. It is a push, so every job ran in full mode (full truth re-take, all paths). No truth diff: the truth steps passed and `ci-ok` is green. ubuntu-latest (linux/amd64), Go 1.27.4. Times are from `gh run view --json jobs` (1 s) and the `##[group]` timestamps of the job logs.
+
+**Size** (counted from `truth/<lang>/*.flow.jsonl` and `fixtures/<lang>`; one line is one flow variant):
+
+| | fixtures | fixtures with flow truth | flow variants | flow `todo` rows left |
+|---|---|---|---|---|
+| Go | 221 | 164 | 442 | 0 (`--no-todo` is on in CI) |
+| Dart | 249 | 213 | 602 | 0 |
+| Rust | 333 | 228 | 677 | 0 |
+
+**Main run (full).** The workflow took **2 min 41 s** from the trigger to `ci-ok` (07:56:29 to 07:59:10). The jobs run in parallel, so it is the longest job plus the `changes` job (about 20 s) and `ci-ok` (about 8 s).
+
+| job | time | main parts |
+|---|---|---|
+| `changes` | 16 s | path filter |
+| `go` | **1 min 37 s** | vet 9 s; `go test` of all packages 30 s (the harness package 20 s, `grammar/rust` 20 s in parallel); `-race` runtime 9 s; check-grammar, fixtures, coverage 2 s; **`take-truth` + flow check + diff 32 s** |
+| `dart` | **2 min 11 s** | setup (`setup-dart`, cache) about 25 s; list kinds 8 s; tests of the runtime and truth 12 s; check-grammar, table, fixtures, analyze 3 s; **`take-truth` + flow check + diff 74 s** |
+| `rust` | **1 min 59 s** | toolchain install 12 s; check-grammar 3 s; table 1.5 s; runtime tests 2 s; harness tests 6 s; fixtures 1 s; **`take-truth` 73 s** (summed build 269 s, summed run 18 s, 333 fixtures, 677 variants) |
+| `ci-ok` | 6 s | |
+
+The longest job is `dart`. In each of the three, the full truth take is the largest step (32 s, 74 s, 73 s), and the rest of each job is under a minute plus setup.
+
+**A pull request run, for comparison** (run 47623470658 of #314, head ffcea44, which changed the harness; the workflow took 2 min 13 s, `changes` 21 s, `ci-ok` 3 s): `go` 1 min 22 s (truth 25 s), `dart` 1 min 41 s (truth 60 s), `rust` **50 s** (`took 0 fixtures, left 333 as committed`; the Rust take in PR mode is 0.3 s). Go and Dart retake what their input hashes say changed; as #314 changed the harness, they took more than a pure docs or template PR would (a PR that changes no input retakes none; see "The Rust take in PR mode" above for Rust's 0 s). Jobs whose paths a PR does not touch are skipped by `changes`.
+
+**Compared with G8** (the table of "The Rust job at the end of stage 8", run 47612194836, at 677 Rust variants, the same Rust count as now):
+
+| | G8 (47612194836) | G9 (47625307351) |
+|---|---|---|
+| whole `CI` run | 2 min 25 s | **2 min 41 s** |
+| `dart` | 2 min 7 s | 2 min 11 s |
+| `rust` | 1 min 35 s | 1 min 59 s |
+| Rust `take-truth` | 56.6 s | 72.9 s |
+| `go` | not measured then | 1 min 37 s |
+
+The Rust fixtures and variants did not change between the two runs; its take went up 16 s on the runner's spread (the section above saw 57 to 71 s for the same tree, and the summed build seconds are 269 now against 211 then, so the build part moved, not the flow check). The Go and Dart flow variants added since G8 changed the whole run by +16 s, and `dart` by +4 s.
+
+**Does it fit the 10 minute budget?** Yes. The whole workflow is 2 min 41 s on main, about a quarter of the budget, and a PR is about 2 min.
+
+**G10 (string variants roughly double the flow variants).** An upper bound that charges all of the truth step to the variants: Go truth 32 s to 64 s (`go` about 2 min 10 s), Dart truth 74 s to about 150 s (`dart` about 3 min 30 s), Rust truth 73 s to 146 s if the build doubled as well, which it does not (the build is per fixture and the string variants are variants of the existing fixtures; the flow check is 5% of the Rust take). The whole run would then be about 4 min, still under the budget, so no CI change is proposed. The slow steps to watch are the `dart` truth take (74 s) and the Rust take (73 s).
