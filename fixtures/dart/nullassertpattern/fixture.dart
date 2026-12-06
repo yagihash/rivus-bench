@@ -36,3 +36,25 @@ void fixture() {
   t(3);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_nullassert_pass() {
+  p('fixture.dart:42:6 flow_nullassert_pass');
+  final int? o = source();
+  final u = 20;
+  if (o case var x!) {
+    sink(x);
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:51:6 ctrl_1');
+  final int? o = 10;
+  final u = source();
+  if (o case var x!) {
+    sink(x);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_nullassert_pass': flow_nullassert_pass, 'ctrl_1': ctrl_1};

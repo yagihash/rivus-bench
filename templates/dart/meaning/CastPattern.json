@@ -1,0 +1,9 @@
+[
+  {
+    "row": "CastPattern", "slots": ["A", "U", "SINK"], "control": "U",
+    "body": ["final Object o = {A};", "final u = {U};", "if (o case var x as int) {", "  {SINK}(x);", "}"],
+    "flows": [
+      {"id": "cast-pass", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+    ]
+  }
+]

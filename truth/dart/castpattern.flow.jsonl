@@ -1,0 +1,2 @@
+{"fixture":"castpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:57:5","source":"fixture.dart:55:13"}
+{"fixture":"castpattern","flow":true,"func":"flow_cast_pass","id":"cast-pass","implicit":false,"sink":"fixture.dart:48:5","source":"fixture.dart:45:20"}

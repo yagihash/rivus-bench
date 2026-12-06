@@ -1,3 +1,3 @@
 [
-  {"kind": "NullCheckPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "NullCheckPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

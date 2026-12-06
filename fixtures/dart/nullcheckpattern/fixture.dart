@@ -39,3 +39,51 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_nullchk_then() {
+  p('fixture.dart:45:6 flow_nullchk_then');
+  final int? o = (30 >= 0 && d()) ? source() : null;
+  var r = 10;
+  final u = 40;
+  if (o case var x?) {
+    r = x;
+  }
+  sink(r);
+}
+
+void flow_nullchk_skip() {
+  p('fixture.dart:56:6 flow_nullchk_skip');
+  final int? o = (30 >= 0 && d()) ? 20 : null;
+  var r = source();
+  final u = 40;
+  if (o case var x?) {
+    r = x;
+  }
+  sink(r);
+}
+
+void flow_nullchk_decide() {
+  p('fixture.dart:67:6 flow_nullchk_decide');
+  final int? o = (source() >= 0 && d()) ? 20 : null;
+  var r = 10;
+  final u = 40;
+  if (o case var x?) {
+    r = x;
+  }
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:78:6 ctrl_1');
+  final int? o = (30 >= 0 && d()) ? 20 : null;
+  var r = 10;
+  final u = source();
+  if (o case var x?) {
+    r = x;
+  }
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_nullchk_then': flow_nullchk_then, 'flow_nullchk_skip': flow_nullchk_skip, 'flow_nullchk_decide': flow_nullchk_decide, 'ctrl_1': ctrl_1};

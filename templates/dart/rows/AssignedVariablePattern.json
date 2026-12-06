@@ -1,3 +1,3 @@
 [
-  {"kind": "AssignedVariablePattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a pattern that assigns variables that already exist", "flow_reason": "todo", "template": "pattern.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "AssignedVariablePattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a pattern that assigns variables that already exist", "template": "pattern.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

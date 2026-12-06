@@ -1,0 +1,2 @@
+{"fixture":"patternfield","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:53:5","source":"fixture.dart:51:13"}
+{"fixture":"patternfield","flow":true,"func":"flow_patfield_second","id":"patfield-second","implicit":true,"sink":"fixture.dart:42:5","source":"fixture.dart:38:13"}

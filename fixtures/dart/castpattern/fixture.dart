@@ -37,3 +37,25 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_cast_pass() {
+  p('fixture.dart:43:6 flow_cast_pass');
+  final Object o = source();
+  final u = 20;
+  if (o case var x as int) {
+    sink(x);
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:52:6 ctrl_1');
+  final Object o = 10;
+  final u = source();
+  if (o case var x as int) {
+    sink(x);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cast_pass': flow_cast_pass, 'ctrl_1': ctrl_1};

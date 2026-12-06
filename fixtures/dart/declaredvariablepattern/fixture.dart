@@ -14,3 +14,25 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_declvar_bind() {
+  p('fixture.dart:20:6 flow_declvar_bind');
+  final Object o = source();
+  final u = 20;
+  if (o case int n) {
+    sink(n);
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:29:6 ctrl_1');
+  final Object o = 10;
+  final u = source();
+  if (o case int n) {
+    sink(n);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_declvar_bind': flow_declvar_bind, 'ctrl_1': ctrl_1};
