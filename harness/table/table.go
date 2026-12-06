@@ -47,6 +47,9 @@ type Row struct {
 	// covers its value path, as a structural n/a row names the rows that contain it. Each must
 	// be a row of the same language with a meaning entry (CheckFlowSameAs).
 	FlowSameAs []string `json:"flow_same_as,omitempty"`
+	// StringReason says why a row that has value-flow truth has no `type: string` flow: one of
+	// StringReasons. Only on a row with a meaning entry and no string flow (CheckStringReasons).
+	StringReason string `json:"string_reason,omitempty"`
 	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
 	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
 	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).

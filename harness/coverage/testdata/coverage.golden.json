@@ -27,6 +27,9 @@
           "no-value": 1,
           "nondeterministic": 1,
           "todo": 2
+        },
+        "string": {
+          "todo": 1
         }
       },
       "groups": [
@@ -82,6 +85,7 @@
           "state": "template",
           "fixture": "ifstmt--if",
           "flow": "yes",
+          "string": "todo",
           "id": "go-ifstmt--if"
         },
         {
