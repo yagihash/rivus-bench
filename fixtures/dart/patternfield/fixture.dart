@@ -36,9 +36,9 @@ void flow_patfield_second() {
   p('fixture.dart:35:6 flow_patfield_second');
   final a = 10;
   final b = source();
-  final p = Pair(a, b);
+  final pr = Pair(a, b);
   final u = 30;
-  if (p case Pair(second: var v)) {
+  if (pr case Pair(second: var v)) {
     sink(v);
   }
 }
@@ -47,9 +47,9 @@ void ctrl_1() {
   p('fixture.dart:46:6 ctrl_1');
   final a = 10;
   final b = 20;
-  final p = Pair(a, b);
+  final pr = Pair(a, b);
   final u = source();
-  if (p case Pair(second: var v)) {
+  if (pr case Pair(second: var v)) {
     sink(v);
   }
 }
