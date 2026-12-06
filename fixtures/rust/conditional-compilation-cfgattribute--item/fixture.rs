@@ -45,7 +45,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_kept_item() {
     let _a = p("fixture.rs:50:8 flow_kept_item");
@@ -62,17 +62,47 @@ pub fn flow_kept_item() {
     sink(fl_pick());
 }
 
+pub fn flow_kept_item_string() {
+    let _a = p("fixture.rs:65:8 flow_kept_item_string");
+    #[cfg(any())]
+    fn fl_pick() -> String {
+        let _a = p("fixture.rs:68:8 fl_pick");
+        "c10".to_string()
+    }
+    #[cfg(all())]
+    fn fl_pick() -> String {
+        let _a = p("fixture.rs:73:8 fl_pick");
+        source_string()
+    }
+    sink_string(fl_pick());
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:65:8 ctrl_1");
+    let _a = p("fixture.rs:80:8 ctrl_1");
     #[cfg(any())]
     fn fl_pick() -> i64 {
-        let _a = p("fixture.rs:68:8 fl_pick");
+        let _a = p("fixture.rs:83:8 fl_pick");
         source()
     }
     #[cfg(all())]
     fn fl_pick() -> i64 {
-        let _a = p("fixture.rs:73:8 fl_pick");
+        let _a = p("fixture.rs:88:8 fl_pick");
         20
     }
     sink(fl_pick());
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:95:8 ctrl_2");
+    #[cfg(any())]
+    fn fl_pick() -> String {
+        let _a = p("fixture.rs:98:8 fl_pick");
+        source_string()
+    }
+    #[cfg(all())]
+    fn fl_pick() -> String {
+        let _a = p("fixture.rs:103:8 fl_pick");
+        "c20".to_string()
+    }
+    sink_string(fl_pick());
 }

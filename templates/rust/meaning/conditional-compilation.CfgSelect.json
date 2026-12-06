@@ -1,16 +1,18 @@
 [
   {
     "row": "conditional-compilation.CfgSelect#expression", "slots": ["A", "B", "SINK"], "control": "A",
-    "body": ["let n: i64 = cfg_select! {", "    false => {A},", "    true => {B},", "    _ => 0,", "};", "sink(n);"],
+    "body": ["let n: {TYPE} = cfg_select! {", "    false => {A},", "    true => {B},", "    _ => {ZERO},", "};", "{SINK}(n);"],
     "flows": [
-      {"id": "selected-arm", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "selected-arm", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "selected-arm-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "conditional-compilation.CfgSelect#item", "slots": ["A", "B", "SINK"], "control": "A",
-    "body": ["cfg_select! {", "    false => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            {A}", "        }", "    }", "    true => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            {B}", "        }", "    }", "    _ => {", "        fn fl_pick() -> i64 {", "            @@PROBE fl_pick|fl_pick@@", "            0", "        }", "    }", "}", "sink(fl_pick());"],
+    "body": ["cfg_select! {", "    false => {", "        fn fl_pick() -> {TYPE} {", "            @@PROBE fl_pick|fl_pick@@", "            {A}", "        }", "    }", "    true => {", "        fn fl_pick() -> {TYPE} {", "            @@PROBE fl_pick|fl_pick@@", "            {B}", "        }", "    }", "    _ => {", "        fn fl_pick() -> {TYPE} {", "            @@PROBE fl_pick|fl_pick@@", "            {ZERO}", "        }", "    }", "}", "{SINK}(fl_pick());"],
     "flows": [
-      {"id": "selected-item", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "selected-item", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "selected-item-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   }
 ]

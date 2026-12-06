@@ -1,2 +1,4 @@
-{"fixture":"conditional-compilation-cfgattrattribute--cfg","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:65:5","source":"fixture.rs:58:9","type":"int"}
+{"fixture":"conditional-compilation-cfgattrattribute--cfg","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:80:5","source":"fixture.rs:73:9","type":"int"}
+{"fixture":"conditional-compilation-cfgattrattribute--cfg","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:95:5","source":"fixture.rs:88:9","type":"string"}
 {"fixture":"conditional-compilation-cfgattrattribute--cfg","flow":true,"func":"flow_kept_by_cfg_attr","id":"kept-by-cfg-attr","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:48:9","type":"int"}
+{"fixture":"conditional-compilation-cfgattrattribute--cfg","flow":true,"func":"flow_kept_by_cfg_attr_string","id":"kept-by-cfg-attr-string","implicit":false,"sink":"fixture.rs:65:5","source":"fixture.rs:63:9","type":"string"}

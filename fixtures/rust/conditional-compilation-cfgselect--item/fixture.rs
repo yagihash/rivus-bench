@@ -44,7 +44,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_selected_item() {
     let _a = p("fixture.rs:49:8 flow_selected_item");
@@ -71,27 +71,77 @@ pub fn flow_selected_item() {
     sink(fl_pick());
 }
 
+pub fn flow_selected_item_string() {
+    let _a = p("fixture.rs:74:8 flow_selected_item_string");
+    cfg_select! {
+        false => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:78:16 fl_pick");
+                "c10".to_string()
+            }
+        }
+        true => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:84:16 fl_pick");
+                source_string()
+            }
+        }
+        _ => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:90:16 fl_pick");
+                String::new()
+            }
+        }
+    }
+    sink_string(fl_pick());
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:74:8 ctrl_1");
+    let _a = p("fixture.rs:99:8 ctrl_1");
     cfg_select! {
         false => {
             fn fl_pick() -> i64 {
-                let _a = p("fixture.rs:78:16 fl_pick");
+                let _a = p("fixture.rs:103:16 fl_pick");
                 source()
             }
         }
         true => {
             fn fl_pick() -> i64 {
-                let _a = p("fixture.rs:84:16 fl_pick");
+                let _a = p("fixture.rs:109:16 fl_pick");
                 20
             }
         }
         _ => {
             fn fl_pick() -> i64 {
-                let _a = p("fixture.rs:90:16 fl_pick");
+                let _a = p("fixture.rs:115:16 fl_pick");
                 0
             }
         }
     }
     sink(fl_pick());
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:124:8 ctrl_2");
+    cfg_select! {
+        false => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:128:16 fl_pick");
+                source_string()
+            }
+        }
+        true => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:134:16 fl_pick");
+                "c20".to_string()
+            }
+        }
+        _ => {
+            fn fl_pick() -> String {
+                let _a = p("fixture.rs:140:16 fl_pick");
+                String::new()
+            }
+        }
+    }
+    sink_string(fl_pick());
 }

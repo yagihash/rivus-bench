@@ -48,7 +48,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_cfg_attr_derive_clone() {
     let _a = p("fixture.rs:53:8 flow_cfg_attr_derive_clone");
@@ -58,7 +58,7 @@ pub fn flow_cfg_attr_derive_clone() {
     impl Clone for Part {
         fn clone(&self) -> Part {
             let _a = p("fixture.rs:59:12 clone");
-            Part { v: self.v }
+            Part { v: self.v.clone() }
         }
     }
     #[cfg_attr(debug_assertions, derive(Clone))]
@@ -68,19 +68,41 @@ pub fn flow_cfg_attr_derive_clone() {
     }
     let w = Whole { a: Part { v: source() }, b: Part { v: 20 } };
     let c = w.clone();
-    let r = c.a.v;
+    let r: i64 = c.a.v;
     sink(r);
 }
 
+pub fn flow_cfg_attr_derive_clone_string() {
+    let _a = p("fixture.rs:75:8 flow_cfg_attr_derive_clone_string");
+    struct Part {
+        v: String,
+    }
+    impl Clone for Part {
+        fn clone(&self) -> Part {
+            let _a = p("fixture.rs:81:12 clone");
+            Part { v: self.v.clone() }
+        }
+    }
+    #[cfg_attr(debug_assertions, derive(Clone))]
+    struct Whole {
+        a: Part,
+        b: Part,
+    }
+    let w = Whole { a: Part { v: source_string() }, b: Part { v: "c20".to_string() } };
+    let c = w.clone();
+    let r: String = c.a.v;
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:75:8 ctrl_1");
+    let _a = p("fixture.rs:97:8 ctrl_1");
     struct Part {
         v: i64,
     }
     impl Clone for Part {
         fn clone(&self) -> Part {
-            let _a = p("fixture.rs:81:12 clone");
-            Part { v: self.v }
+            let _a = p("fixture.rs:103:12 clone");
+            Part { v: self.v.clone() }
         }
     }
     #[cfg_attr(debug_assertions, derive(Clone))]
@@ -90,6 +112,28 @@ pub fn ctrl_1() {
     }
     let w = Whole { a: Part { v: 10 }, b: Part { v: source() } };
     let c = w.clone();
-    let r = c.a.v;
+    let r: i64 = c.a.v;
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:119:8 ctrl_2");
+    struct Part {
+        v: String,
+    }
+    impl Clone for Part {
+        fn clone(&self) -> Part {
+            let _a = p("fixture.rs:125:12 clone");
+            Part { v: self.v.clone() }
+        }
+    }
+    #[cfg_attr(debug_assertions, derive(Clone))]
+    struct Whole {
+        a: Part,
+        b: Part,
+    }
+    let w = Whole { a: Part { v: "c10".to_string() }, b: Part { v: source_string() } };
+    let c = w.clone();
+    let r: String = c.a.v;
+    sink_string(r);
 }
