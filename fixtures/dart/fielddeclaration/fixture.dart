@@ -30,58 +30,98 @@ void fixture() {
 
 class Cellflow_field_write_read {
   int v = 0;
+  static int lazy = 20;
 }
 
 void flow_field_write_read() {
-  p('fixture.dart:35:6 flow_field_write_read');
+  p('fixture.dart:36:6 flow_field_write_read');
   final a = source();
-  final u = 20;
+  final u = 30;
   final c = Cellflow_field_write_read();
   c.v = a;
   final r = c.v;
-  sink(r);
+  final l = Cellflow_field_write_read.lazy;
+  sink(r + l);
+}
+
+class Cellflow_static_lazy_init {
+  int v = 0;
+  static int lazy = source();
+}
+
+void flow_static_lazy_init() {
+  p('fixture.dart:52:6 flow_static_lazy_init');
+  final a = 10;
+  final u = 30;
+  final c = Cellflow_static_lazy_init();
+  c.v = a;
+  final r = c.v;
+  final l = Cellflow_static_lazy_init.lazy;
+  sink(r + l);
 }
 
 class Cellflow_field_write_read_string {
   String v = "";
+  static String lazy = "c20";
 }
 
 void flow_field_write_read_string() {
-  p('fixture.dart:49:6 flow_field_write_read_string');
+  p('fixture.dart:68:6 flow_field_write_read_string');
   final a = sourceString();
-  final u = "c20";
+  final u = "c30";
   final c = Cellflow_field_write_read_string();
   c.v = a;
   final r = c.v;
-  sinkString(r);
+  final l = Cellflow_field_write_read_string.lazy;
+  sinkString(r + l);
+}
+
+class Cellflow_static_lazy_init_string {
+  String v = "";
+  static String lazy = sourceString();
+}
+
+void flow_static_lazy_init_string() {
+  p('fixture.dart:84:6 flow_static_lazy_init_string');
+  final a = "c10";
+  final u = "c30";
+  final c = Cellflow_static_lazy_init_string();
+  c.v = a;
+  final r = c.v;
+  final l = Cellflow_static_lazy_init_string.lazy;
+  sinkString(r + l);
 }
 
 class Cellctrl_1 {
   int v = 0;
+  static int lazy = 20;
 }
 
 void ctrl_1() {
-  p('fixture.dart:63:6 ctrl_1');
+  p('fixture.dart:100:6 ctrl_1');
   final a = 10;
   final u = source();
   final c = Cellctrl_1();
   c.v = a;
   final r = c.v;
-  sink(r);
+  final l = Cellctrl_1.lazy;
+  sink(r + l);
 }
 
 class Cellctrl_2 {
   String v = "";
+  static String lazy = "c20";
 }
 
 void ctrl_2() {
-  p('fixture.dart:77:6 ctrl_2');
+  p('fixture.dart:116:6 ctrl_2');
   final a = "c10";
   final u = sourceString();
   final c = Cellctrl_2();
   c.v = a;
   final r = c.v;
-  sinkString(r);
+  final l = Cellctrl_2.lazy;
+  sinkString(r + l);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_field_write_read': flow_field_write_read, 'flow_field_write_read_string': flow_field_write_read_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
+final Map<String, dynamic Function()> flowVariants = {'flow_field_write_read': flow_field_write_read, 'flow_static_lazy_init': flow_static_lazy_init, 'flow_field_write_read_string': flow_field_write_read_string, 'flow_static_lazy_init_string': flow_static_lazy_init_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

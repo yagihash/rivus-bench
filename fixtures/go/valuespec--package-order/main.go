@@ -65,13 +65,13 @@ func main() {
 		ss, err := rt.ParseSources(*flows)
 		var o map[string][][][]int
 		if err == nil {
-			o, err = rt.RunFlows(nil, ss)
+			o, err = rt.RunFlows(flowVariants, ss)
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		b, _ := json.Marshal(map[string]any{"flows": o})
+		b, _ := json.Marshal(map[string]any{"flows": o, "strings": rt.StringFlows()})
 		fmt.Println(string(b))
 		return
 	}
@@ -112,3 +112,7 @@ func main() {
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))
 }
+
+// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).
+func sourceString() string { return rt.SourceString() }
+func sinkString(v string) { rt.SinkString(v) }

@@ -13,13 +13,27 @@ import (
 )
 
 // variantSpan returns the line index of the declaration of the variant function name and of
-// the line that closes it (a lone "}" at the start of the line).
-func variantSpan(lines []string, name string) (from, to int, err error) {
+// the line that closes it (a lone "}" at the start of the line). With decls, the span starts at the variant's own declarations, the
+// block of lines above the function that mention its name (an entry with fresh_process sets its source in an initializer there, §4.3).
+func variantSpan(lines []string, name string, decls bool) (from, to int, err error) {
 	decl := regexp.MustCompile(`\b` + name + `\(\) (?:async )?\{(?:rt\.P\("[^"]*"\))?$`)
 	for i, l := range lines {
 		if decl.MatchString(l) {
 			for j := i + 1; j < len(lines); j++ {
 				if lines[j] == "}" {
+					if decls {
+						k := i
+						for k > 0 && lines[k-1] == "" {
+							k--
+						}
+						start := k
+						for start > 0 && lines[start-1] != "" {
+							start--
+						}
+						if k < i && strings.Contains(strings.Join(lines[start:k], "\n"), name) {
+							return start, j, nil
+						}
+					}
 					return i, j, nil
 				}
 			}
@@ -66,7 +80,7 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 		if sinkTyp == table.TypeString {
 			sinkFn = str("sink")
 		}
-		from, to, err := variantSpan(lines, fn)
+		from, to, err := variantSpan(lines, fn, m.FreshProcess)
 		if err != nil {
 			return err
 		}
