@@ -22,31 +22,64 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_left() {
     let _a = p("fixture.rs:27:8 flow_left");
     let a: i64 = source();
     let b: i64 = 20;
     let _k = 30;
-    let r = (a + b) * 2;
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
     sink(r);
 }
 
 pub fn flow_right() {
-    let _a = p("fixture.rs:36:8 flow_right");
+    let _a = p("fixture.rs:37:8 flow_right");
     let a: i64 = 10;
     let b: i64 = source();
     let _k = 30;
-    let r = (a + b) * 2;
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
     sink(r);
 }
 
+pub fn flow_left_string() {
+    let _a = p("fixture.rs:47:8 flow_left_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let _k = "c30".to_string();
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
+    sink_string(r);
+}
+
+pub fn flow_right_string() {
+    let _a = p("fixture.rs:57:8 flow_right_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let _k = "c30".to_string();
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:45:8 ctrl_1");
+    let _a = p("fixture.rs:67:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = 20;
     let _k = source();
-    let r = (a + b) * 2;
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:77:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let _k = source_string();
+    #[allow(unused_parens)]
+    let r = (if crate::rt::d() { a } else { b });
+    sink_string(r);
 }

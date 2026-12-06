@@ -22,7 +22,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_map_arg() {
     let _a = p("fixture.rs:27:8 flow_map_arg");
@@ -35,7 +35,7 @@ pub fn flow_map_arg() {
     };
     let m = o.map(|x| {
         let _a = p("fixture.rs:36:19 closure");
-        x + 1
+        x
     });
     let r = m.unwrap_or_else(|| {
         let _a = p("fixture.rs:40:30 closure");
@@ -55,7 +55,7 @@ pub fn flow_else_result() {
     };
     let m = o.map(|x| {
         let _a = p("fixture.rs:56:19 closure");
-        x + 1
+        x
     });
     let r = m.unwrap_or_else(|| {
         let _a = p("fixture.rs:60:30 closure");
@@ -64,8 +64,48 @@ pub fn flow_else_result() {
     sink(r);
 }
 
+pub fn flow_map_arg_string() {
+    let _a = p("fixture.rs:67:8 flow_map_arg_string");
+    let a: String = source_string();
+    let u: String = "c30".to_string();
+    let o = if crate::rt::d() {
+        Some(a)
+    } else {
+        None
+    };
+    let m = o.map(|x| {
+        let _a = p("fixture.rs:76:19 closure");
+        x
+    });
+    let r = m.unwrap_or_else(|| {
+        let _a = p("fixture.rs:80:30 closure");
+        "c20".to_string()
+    });
+    sink_string(r);
+}
+
+pub fn flow_else_result_string() {
+    let _a = p("fixture.rs:87:8 flow_else_result_string");
+    let a: String = "c10".to_string();
+    let u: String = "c30".to_string();
+    let o = if crate::rt::d() {
+        Some(a)
+    } else {
+        None
+    };
+    let m = o.map(|x| {
+        let _a = p("fixture.rs:96:19 closure");
+        x
+    });
+    let r = m.unwrap_or_else(|| {
+        let _a = p("fixture.rs:100:30 closure");
+        source_string()
+    });
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:67:8 ctrl_1");
+    let _a = p("fixture.rs:107:8 ctrl_1");
     let a: i64 = 10;
     let u: i64 = source();
     let o = if crate::rt::d() {
@@ -74,12 +114,32 @@ pub fn ctrl_1() {
         None
     };
     let m = o.map(|x| {
-        let _a = p("fixture.rs:76:19 closure");
-        x + 1
+        let _a = p("fixture.rs:116:19 closure");
+        x
     });
     let r = m.unwrap_or_else(|| {
-        let _a = p("fixture.rs:80:30 closure");
+        let _a = p("fixture.rs:120:30 closure");
         20
     });
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:127:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let u: String = source_string();
+    let o = if crate::rt::d() {
+        Some(a)
+    } else {
+        None
+    };
+    let m = o.map(|x| {
+        let _a = p("fixture.rs:136:19 closure");
+        x
+    });
+    let r = m.unwrap_or_else(|| {
+        let _a = p("fixture.rs:140:30 closure");
+        "c20".to_string()
+    });
+    sink_string(r);
 }

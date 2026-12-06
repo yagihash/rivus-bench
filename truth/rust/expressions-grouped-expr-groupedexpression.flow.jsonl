@@ -1,3 +1,6 @@
-{"fixture":"expressions-grouped-expr-groupedexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:51:5","source":"fixture.rs:49:14","type":"int"}
-{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:33:5","source":"fixture.rs:29:18","type":"int"}
-{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:42:5","source":"fixture.rs:39:18","type":"int"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:74:5","source":"fixture.rs:71:14","type":"int"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:81:14","type":"string"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:34:5","source":"fixture.rs:29:18","type":"int"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_left_string","id":"left-string","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:49:21","type":"string"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:44:5","source":"fixture.rs:40:18","type":"int"}
+{"fixture":"expressions-grouped-expr-groupedexpression","flow":true,"func":"flow_right_string","id":"right-string","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:60:21","type":"string"}

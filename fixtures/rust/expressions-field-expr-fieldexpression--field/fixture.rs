@@ -24,30 +24,81 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvS {
-    f: i64,
-    g: i64,
+struct OvS<T> {
+    f: T,
+    g: T,
 }
 
 pub fn flow_read() {
     let _a = p("fixture.rs:34:8 flow_read");
-    let mut s = OvS { f: source(), g: 20 };
+    let a = source();
+    let b = 20;
+    let mut s = OvS { f: a, g: b };
     s.g = 30;
-    sink(s.f ^ s.g);
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink(r);
 }
 
 pub fn flow_write() {
-    let _a = p("fixture.rs:41:8 flow_write");
-    let mut s = OvS { f: 10, g: 20 };
+    let _a = p("fixture.rs:46:8 flow_write");
+    let a = 10;
+    let b = 20;
+    let mut s = OvS { f: a, g: b };
     s.g = source();
-    sink(s.f ^ s.g);
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink(r);
+}
+
+pub fn flow_read_string() {
+    let _a = p("fixture.rs:58:8 flow_read_string");
+    let a = source_string();
+    let b = "c20".to_string();
+    let mut s = OvS { f: a, g: b };
+    s.g = "c30".to_string();
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink_string(r);
+}
+
+pub fn flow_write_string() {
+    let _a = p("fixture.rs:70:8 flow_write_string");
+    let a = "c10".to_string();
+    let b = "c20".to_string();
+    let mut s = OvS { f: a, g: b };
+    s.g = source_string();
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink_string(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:48:8 ctrl_1");
-    let mut s = OvS { f: 10, g: source() };
+    let _a = p("fixture.rs:82:8 ctrl_1");
+    let a = 10;
+    let b = source();
+    let mut s = OvS { f: a, g: b };
     s.g = 30;
-    sink(s.f ^ s.g);
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:94:8 ctrl_2");
+    let a = "c10".to_string();
+    let b = source_string();
+    let mut s = OvS { f: a, g: b };
+    s.g = "c30".to_string();
+    let f = s.f.clone();
+    let g = s.g.clone();
+    let r = if crate::rt::d() { f } else { g };
+    sink_string(r);
 }
