@@ -1,4 +1,4 @@
 [
-  {"kind": "IndexListExpr", "variant": "type", "split": "hand", "source": "grammar", "state": "template", "reason": "with several type arguments the instantiation of a generic type or function is an IndexListExpr", "flow_reason": "todo", "template": "indexlistexpr.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "IndexListExpr", "variant": "func", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "indexlistexpr.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "IndexListExpr", "variant": "type", "split": "hand", "source": "grammar", "state": "template", "reason": "with several type arguments the instantiation of a generic type or function is an IndexListExpr", "template": "indexlistexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "IndexListExpr", "variant": "func", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "indexlistexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

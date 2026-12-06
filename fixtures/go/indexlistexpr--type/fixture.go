@@ -36,3 +36,31 @@ func fixture() {rt.P("fixture.go:28:6 fixture")
 	rt.T(10 + n)
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowPair[K, V any] struct {
+	k K
+	v V
+}
+
+func flow_generic_field() {rt.P("fixture.go:47:6 flow_generic_field")
+	x := source()
+	y := 20
+	p := flowPair[int, int]{k: y, v: x}
+	r := p.v
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:55:6 ctrl_1")
+	x := 10
+	y := source()
+	p := flowPair[int, int]{k: y, v: x}
+	r := p.v
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_generic_field": flow_generic_field,
+	"ctrl_1": ctrl_1,
+}

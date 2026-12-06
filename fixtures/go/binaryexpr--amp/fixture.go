@@ -24,3 +24,38 @@ func right() int {rt.P("fixture.go:23:6 right")
 	rt.T(5)
 	return 2
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_left() {rt.P("fixture.go:30:6 flow_left")
+	x := source()
+	y := 20
+	u := 30
+	_ = u
+	r := x & y
+	sink(r)
+}
+
+func flow_right() {rt.P("fixture.go:39:6 flow_right")
+	x := 10
+	y := source()
+	u := 30
+	_ = u
+	r := x & y
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:48:6 ctrl_1")
+	x := 10
+	y := 20
+	u := source()
+	_ = u
+	r := x & y
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_left": flow_left,
+	"flow_right": flow_right,
+	"ctrl_1": ctrl_1,
+}

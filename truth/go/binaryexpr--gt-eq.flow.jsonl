@@ -1,0 +1,3 @@
+{"fixture":"binaryexpr--gt-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:67:2","source":"fixture.go:61:7"}
+{"fixture":"binaryexpr--gt-eq","flow":true,"func":"flow_left","id":"left","implicit":true,"sink":"fixture.go:43:2","source":"fixture.go:35:7"}
+{"fixture":"binaryexpr--gt-eq","flow":true,"func":"flow_right","id":"right","implicit":true,"sink":"fixture.go:55:2","source":"fixture.go:48:7"}

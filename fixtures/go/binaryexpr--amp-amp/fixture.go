@@ -22,3 +22,56 @@ func right() bool {rt.P("fixture.go:21:6 right")
 	rt.T(5)
 	return rt.D()
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_then() {rt.P("fixture.go:28:6 flow_then")
+	x := 10
+	c := 30
+	u := 40
+	_ = u
+	if c >= 0 && rt.D() {
+		x = source()
+	}
+	sink(x)
+}
+
+func flow_skip() {rt.P("fixture.go:39:6 flow_skip")
+	x := source()
+	c := 30
+	u := 40
+	_ = u
+	if c >= 0 && rt.D() {
+		x = 20
+	}
+	sink(x)
+}
+
+func flow_short_circuit() {rt.P("fixture.go:50:6 flow_short_circuit")
+	x := 10
+	c := source()
+	u := 40
+	_ = u
+	if c >= 0 && rt.D() {
+		x = 20
+	}
+	sink(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:61:6 ctrl_1")
+	x := 10
+	c := 30
+	u := source()
+	_ = u
+	if c >= 0 && rt.D() {
+		x = 20
+	}
+	sink(x)
+}
+
+var flowVariants = map[string]func(){
+	"flow_then": flow_then,
+	"flow_skip": flow_skip,
+	"flow_short_circuit": flow_short_circuit,
+	"ctrl_1": ctrl_1,
+}
