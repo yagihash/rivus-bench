@@ -1,0 +1,64 @@
+package truth
+
+import (
+	"fmt"
+	"sort"
+
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+// VerifyInputs recomputes the input hash of every fixture of the language and compares it with truth/<lang>/_inputs.json, without
+// building anything. It returns one message per disagreement: a fixture whose inputs changed since its hash was recorded, a fixture
+// without an entry, an entry of a fixture that is gone. A row that this machine does not run (`arch`) is compared only on its own
+// machine (its truth, and so its entry, is taken there), but its entry must not be stale.
+func VerifyInputs(root string, l Lang) ([]string, error) {
+	if l.Inputs == nil {
+		return nil, fmt.Errorf("the input hash is for -lang rust only")
+	}
+	byID, meaning, ids, err := loadFixtures(root, l)
+	if err != nil {
+		return nil, err
+	}
+	hasher, err := l.Inputs(root)
+	if err != nil {
+		return nil, err
+	}
+	idx, err := ReadInputs(root, l.Name)
+	if err != nil {
+		return nil, err
+	}
+	var msgs []string
+	have := map[string]bool{}
+	for _, id := range ids {
+		have[id] = true
+		row, ok := byID[id]
+		if !ok {
+			msgs = append(msgs, id+": fixture has no template row in the table")
+			continue
+		}
+		if !row.OnHost() {
+			continue
+		}
+		var mp *table.Meaning
+		if m, has := meaning[id]; has {
+			mp = &m
+		}
+		h, err := hasher(id, row, mp)
+		if err != nil {
+			return nil, fmt.Errorf("%s: input hash: %w", id, err)
+		}
+		switch rec, ok := idx[id]; {
+		case !ok:
+			msgs = append(msgs, id+": no entry in "+InputsFile+" (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
+		case rec != h:
+			msgs = append(msgs, id+": its inputs changed since the hash in "+InputsFile+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
+		}
+	}
+	for id := range idx {
+		if !have[id] {
+			msgs = append(msgs, id+": entry in "+InputsFile+" of a fixture that does not exist")
+		}
+	}
+	sort.Strings(msgs)
+	return msgs, nil
+}

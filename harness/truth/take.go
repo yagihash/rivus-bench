@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -154,6 +155,8 @@ type Lang struct {
 	Select func(src []byte) (fid, site string, err error)
 	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
 	Flows func(artifact string, sources []int) (FlowObs, error)
+	// Inputs, if not nil, returns the function that hashes what decides the truth of a fixture (inputs.go); meaning is the row's meaning table, if any.
+	Inputs func(root string) (func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
 }
 
 // Langs are the languages whose truth can be taken, by name.
@@ -420,15 +423,74 @@ func callLines(id, file string, res []Resolved, extra func(i int) map[string]any
 
 // Take builds and runs every fixture under fixtures/<lang> and returns the truth files
 // (name relative to truth/<lang> -> content).
-func Take(root string, l Lang) (map[string][]byte, error) { return TakeTimed(root, l, nil) }
+func Take(root string, l Lang) (map[string][]byte, error) { return TakeWith(root, l, TakeOptions{}) }
 
 // TakeTimed is Take that, when tm is not nil, records the time of the build and of the run of each fixture in it.
 func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
+	return TakeWith(root, l, TakeOptions{Timings: tm})
+}
+
+// TakeOptions are what a take can be asked besides taking everything.
+type TakeOptions struct {
+	// Timings, when not nil, records the time of the build and of the run of each fixture taken.
+	Timings *Timings
+	// Only, when not empty, takes only the fixtures whose directory name matches one of these globs (path.Match). The truth files of
+	// the other fixtures are copied into the result as committed, so the result is still the whole directory.
+	Only []string
+	// Index records the input hash of every fixture in truth/<lang>/_inputs.json (the result has that file); needs Lang.Inputs.
+	Index bool
+	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
+	Skip bool
+	// Stats, when not nil, gets the number of fixtures taken and skipped (not asked for with Only, another machine's, unchanged).
+	Stats *TakeStats
+}
+
+// TakeStats says how many fixtures a take built and ran, and how many it left as committed.
+type TakeStats struct{ Taken, Left int }
+
+// SplitOnly splits the value of `-only` (a comma-separated list of globs) into its patterns.
+func SplitOnly(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// selectIDs says, for each id, whether one of the globs matches it. It is an error when a glob is malformed or when nothing matches.
+func selectIDs(ids, globs []string) ([]bool, error) {
+	sel := make([]bool, len(ids))
+	n := 0
+	for _, g := range globs {
+		if _, err := path.Match(g, ""); err != nil {
+			return nil, fmt.Errorf("-only %q: %w", g, err)
+		}
+	}
+	for i, id := range ids {
+		for _, g := range globs {
+			if ok, _ := path.Match(g, id); ok {
+				sel[i] = true
+				n++
+				break
+			}
+		}
+	}
+	if n == 0 {
+		return nil, fmt.Errorf("-only %s: no fixture matches", strings.Join(globs, ","))
+	}
+	return sel, nil
+}
+
+// loadFixtures reads what a take (and the check of the input index) needs to know about the fixtures of a language: the template row
+// and the meaning table of each, by fixture id, and the ids of the fixture directories, sorted.
+func loadFixtures(root string, l Lang) (byID map[string]table.Row, meaning map[string]table.Meaning, ids []string, err error) {
 	rows, err := table.LoadDir(filepath.Join(root, "templates", l.Name, "rows"))
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-	byID := map[string]table.Row{}
+	byID = map[string]table.Row{}
 	for _, r := range rows {
 		if r.Generated() && !r.Pointer() {
 			byID[gen.ID(r)] = r
@@ -436,9 +498,9 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 	}
 	meanings, err := table.LoadMeaningDir(filepath.Join(root, "templates", l.Name, "meaning"))
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-	meaning := map[string]table.Meaning{} // by fixture id
+	meaning = map[string]table.Meaning{} // by fixture id
 	for _, m := range meanings {
 		found := false
 		for _, r := range rows {
@@ -447,18 +509,51 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 			}
 		}
 		if !found {
-			return nil, fmt.Errorf("meaning table: row %s is not a template row of the table", m.Row)
+			return nil, nil, nil, fmt.Errorf("meaning table: row %s is not a template row of the table", m.Row)
 		}
 	}
 	ents, err := os.ReadDir(filepath.Join(root, "fixtures", l.Name))
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-	var ids []string
 	for _, e := range ents {
 		// A dot directory is tool state (fixtures/dart/.dart_tool after dart pub get), not a fixture.
 		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
 			ids = append(ids, e.Name())
+		}
+	}
+	return byID, meaning, ids, nil
+}
+
+// TakeWith is Take with options.
+func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	tm := opt.Timings
+	byID, meaning, ids, err := loadFixtures(root, l)
+	if err != nil {
+		return nil, err
+	}
+	var hasher func(id string, row table.Row, m *table.Meaning) (string, error)
+	var old map[string]string
+	if opt.Index {
+		if l.Inputs == nil {
+			return nil, fmt.Errorf("the input hash is for -lang rust only")
+		}
+		if hasher, err = l.Inputs(root); err != nil {
+			return nil, err
+		}
+		if old, err = ReadInputs(root, l.Name); err != nil {
+			return nil, err
+		}
+	}
+	hashes := make([]string, len(ids))
+	why := make([]byte, len(ids)) // why a fixture is kept: 'u' not asked for, 'a' another machine's, 's' unchanged
+	sel := make([]bool, len(ids))
+	for i := range sel {
+		sel[i] = true
+	}
+	if len(opt.Only) > 0 {
+		if sel, err = selectIDs(ids, opt.Only); err != nil {
+			return nil, err
 		}
 	}
 	tmp, err := os.MkdirTemp("", "take-truth-")
@@ -478,12 +573,32 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
+			if !sel[i] {
+				kept[i], why[i] = true, 'u' // not asked for (-only): its truth files stay as committed
+				return
+			}
 			row, ok := byID[id]
 			if !ok {
 				errs[i] = fmt.Errorf("%s: fixture has no template row in the table", id)
 				return
 			}
+			if hasher != nil {
+				m, has := meaning[id]
+				var mp *table.Meaning
+				if has {
+					mp = &m
+				}
+				if hashes[i], errs[i] = hasher(id, row, mp); errs[i] != nil {
+					errs[i] = fmt.Errorf("%s: input hash: %w", id, errs[i])
+					return
+				}
+				if opt.Skip && old[id] == hashes[i] && row.OnHost() && truthExists(root, l.Name, id, has) {
+					kept[i], why[i] = true, 's'
+					return
+				}
+			}
 			if !row.OnHost() {
+				why[i] = 'a'
 				kept[i] = true // the truth of this machine only: CI takes it, the files stay as committed (DESIGN.md §2.6)
 				return
 			}
@@ -568,6 +683,33 @@ func TakeTimed(root string, l Lang, tm *Timings) (map[string][]byte, error) {
 	}
 	if files["_meta.json"], err = l.Meta(root); err != nil {
 		return nil, err
+	}
+	if opt.Stats != nil {
+		for i := range ids {
+			if kept[i] {
+				opt.Stats.Left++
+			} else {
+				opt.Stats.Taken++
+			}
+		}
+	}
+	if opt.Index {
+		// A fixture taken or unchanged has its current hash. One not asked for keeps its recorded one (none: no entry). One of another
+		// machine (`arch`) keeps its recorded one too, since this machine did not take it; one without an entry gets the current hash.
+		idx := map[string]string{}
+		for i, id := range ids {
+			switch {
+			case !kept[i] || why[i] == 's':
+				idx[id] = hashes[i]
+			case old[id] != "":
+				idx[id] = old[id]
+			case why[i] == 'a':
+				idx[id] = hashes[i]
+			}
+		}
+		if files[InputsFile], err = inputsJSON(idx); err != nil {
+			return nil, err
+		}
 	}
 	return files, nil
 }
