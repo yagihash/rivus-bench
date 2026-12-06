@@ -1,0 +1,11 @@
+#![allow(dead_code)]
+
+mod bench;
+mod run;
+mod u0000;
+mod u0001;
+mod u0002;
+
+fn main() {
+    bench::entry();
+}
