@@ -35,11 +35,23 @@ func flow_loopvar_capture() {rt.P("fixture.go:26:6 flow_loopvar_capture")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:38:6 ctrl_1")
+func flow_loopvar_capture_string() {rt.P("fixture.go:38:6 flow_loopvar_capture_string")
+	s := []string{sourceString(), "c20"}
+	var fs []func() string
+	for _, v := range s {
+		fs = append(fs, func() string {rt.P("fixture.go:42:19 func-lit")
+			return v
+		})
+	}
+	r := fs[0]()
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:50:6 ctrl_1")
 	s := []int{10, source()}
 	var fs []func() int
 	for _, v := range s {
-		fs = append(fs, func() int {rt.P("fixture.go:42:19 func-lit")
+		fs = append(fs, func() int {rt.P("fixture.go:54:19 func-lit")
 			return v
 		})
 	}
@@ -47,7 +59,21 @@ func ctrl_1() {rt.P("fixture.go:38:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:62:6 ctrl_2")
+	s := []string{"c10", sourceString()}
+	var fs []func() string
+	for _, v := range s {
+		fs = append(fs, func() string {rt.P("fixture.go:66:19 func-lit")
+			return v
+		})
+	}
+	r := fs[0]()
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_loopvar_capture": flow_loopvar_capture,
+	"flow_loopvar_capture_string": flow_loopvar_capture_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
