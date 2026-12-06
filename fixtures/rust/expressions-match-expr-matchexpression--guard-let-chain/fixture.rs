@@ -41,22 +41,24 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_guard_first() {
     let _a = p("fixture.rs:46:8 flow_guard_first");
+    let a: i64 = source();
+    let b: i64 = 20;
     let o: Option<i64> = if d() {
-        Some(source())
+        Some(a)
     } else {
         None
     };
     let g: Option<i64> = if d() {
-        Some(20)
+        Some(b)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(v) if let Some(w) = g => v + w,
+        Some(v) if let Some(w) = &g => v + w,
         Some(v) => v,
         None => 30,
     };
@@ -65,19 +67,21 @@ pub fn flow_guard_first() {
 }
 
 pub fn flow_guard_second() {
-    let _a = p("fixture.rs:67:8 flow_guard_second");
+    let _a = p("fixture.rs:69:8 flow_guard_second");
+    let a: i64 = 10;
+    let b: i64 = source();
     let o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let g: Option<i64> = if d() {
-        Some(source())
+        Some(b)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(v) if let Some(w) = g => v + w,
+        Some(v) if let Some(w) = &g => v + w,
         Some(v) => v,
         None => 30,
     };
@@ -86,19 +90,21 @@ pub fn flow_guard_second() {
 }
 
 pub fn flow_guard_none() {
-    let _a = p("fixture.rs:88:8 flow_guard_none");
+    let _a = p("fixture.rs:92:8 flow_guard_none");
+    let a: i64 = 10;
+    let b: i64 = 20;
     let o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let g: Option<i64> = if d() {
-        Some(20)
+        Some(b)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(v) if let Some(w) = g => v + w,
+        Some(v) if let Some(w) = &g => v + w,
         Some(v) => v,
         None => source(),
     };
@@ -106,23 +112,117 @@ pub fn flow_guard_none() {
     sink(x);
 }
 
+pub fn flow_guard_first_string() {
+    let _a = p("fixture.rs:115:8 flow_guard_first_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let g: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(v) if let Some(w) = &g => v + w,
+        Some(v) => v,
+        None => "c30".to_string(),
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
+pub fn flow_guard_second_string() {
+    let _a = p("fixture.rs:138:8 flow_guard_second_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let g: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(v) if let Some(w) = &g => v + w,
+        Some(v) => v,
+        None => "c30".to_string(),
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
+pub fn flow_guard_none_string() {
+    let _a = p("fixture.rs:161:8 flow_guard_none_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let g: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(v) if let Some(w) = &g => v + w,
+        Some(v) => v,
+        None => source_string(),
+    };
+    let _u: String = "c40".to_string();
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:109:8 ctrl_1");
+    let _a = p("fixture.rs:184:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
     let o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let g: Option<i64> = if d() {
-        Some(20)
+        Some(b)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(v) if let Some(w) = g => v + w,
+        Some(v) if let Some(w) = &g => v + w,
         Some(v) => v,
         None => 30,
     };
     let _u: i64 = source();
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:207:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let g: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(v) if let Some(w) = &g => v + w,
+        Some(v) => v,
+        None => "c30".to_string(),
+    };
+    let _u: String = source_string();
+    sink_string(x);
 }
