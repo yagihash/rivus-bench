@@ -25,68 +25,69 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowAsString(v any) string {rt.P("fixture.go:28:6 flowAsString")
-	switch t := v.(type) {
-	case int:
-		b := byte(t & 127)
-		return string([]byte{b})
-	}
-	return v.(string)
+func flowAsStringint(v int) string {rt.P("fixture.go:28:6 flowAsStringint")
+	b := byte(v & 127)
+	return string([]byte{b})
 }
 
-func flowAddRune(r any, ch rune) any {rt.P("fixture.go:37:6 flowAddRune")
-	if _, ok := r.(int); ok {
-		return int(ch)
-	}
-	return r.(string) + string(ch)
+func flowAsStringstring(v string) string {rt.P("fixture.go:33:6 flowAsStringstring")
+	return v
 }
 
-func flow_string_rune() {rt.P("fixture.go:44:6 flow_string_rune")
+func flowAddRuneint(r int, ch rune) int {rt.P("fixture.go:37:6 flowAddRuneint")
+	return int(ch)
+}
+
+func flowAddRunestring(r string, ch rune) string {rt.P("fixture.go:41:6 flowAddRunestring")
+	return r + string(ch)
+}
+
+func flow_string_rune() {rt.P("fixture.go:45:6 flow_string_rune")
 	x := source()
 	u := 20
 	_ = u
-	s := flowAsString(x)
-	var r any = 0
+	s := flowAsStringint(x)
+	r := 0
 	for _, ch := range s {
-		r = flowAddRune(r, ch)
+		r = flowAddRuneint(r, ch)
 	}
-	sink(r.(int))
+	sink(r)
 }
 
-func flow_string_rune_string() {rt.P("fixture.go:56:6 flow_string_rune_string")
+func flow_string_rune_string() {rt.P("fixture.go:57:6 flow_string_rune_string")
 	x := sourceString()
 	u := "c20"
 	_ = u
-	s := flowAsString(x)
-	var r any = ""
+	s := flowAsStringstring(x)
+	r := ""
 	for _, ch := range s {
-		r = flowAddRune(r, ch)
+		r = flowAddRunestring(r, ch)
 	}
-	sinkString(r.(string))
+	sinkString(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:68:6 ctrl_1")
+func ctrl_1() {rt.P("fixture.go:69:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
-	s := flowAsString(x)
-	var r any = 0
+	s := flowAsStringint(x)
+	r := 0
 	for _, ch := range s {
-		r = flowAddRune(r, ch)
+		r = flowAddRuneint(r, ch)
 	}
-	sink(r.(int))
+	sink(r)
 }
 
-func ctrl_2() {rt.P("fixture.go:80:6 ctrl_2")
+func ctrl_2() {rt.P("fixture.go:81:6 ctrl_2")
 	x := "c10"
 	u := sourceString()
 	_ = u
-	s := flowAsString(x)
-	var r any = ""
+	s := flowAsStringstring(x)
+	r := ""
 	for _, ch := range s {
-		r = flowAddRune(r, ch)
+		r = flowAddRunestring(r, ch)
 	}
-	sinkString(r.(string))
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
