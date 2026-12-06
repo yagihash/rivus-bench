@@ -1,0 +1,21 @@
+[
+  {
+    "row": "SwitchStmt#tag", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["t := {COND} & 1", "u := {U}", "_ = u", "if rt.D() {", "\tt = 1", "}", "r := 0", "switch t {", "case 0:", "\tr = {A}", "case 1:", "\tr = {B}", "}", "sink(r)"],
+    "flows": [
+      {"id": "tag-zero", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "tag-one", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "tag-select", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "SwitchStmt#tagless", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "body": ["c := {COND}", "u := {U}", "_ = u", "r := 0", "switch {", "case c >= 0 && rt.D():", "\tr = {A}", "case rt.D():", "\tr = {B}", "default:", "\tr = {C}", "}", "sink(r)"],
+    "flows": [
+      {"id": "tagless-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "tagless-second", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "tagless-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "tagless-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

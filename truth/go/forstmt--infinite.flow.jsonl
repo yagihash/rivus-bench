@@ -1,0 +1,4 @@
+{"fixture":"forstmt--infinite","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:77:2","source":"fixture.go:69:7"}
+{"fixture":"forstmt--infinite","flow":true,"func":"flow_body","id":"body","implicit":false,"sink":"fixture.go:32:2","source":"fixture.go:23:7"}
+{"fixture":"forstmt--infinite","flow":true,"func":"flow_count","id":"count","implicit":true,"sink":"fixture.go:62:2","source":"fixture.go:51:7"}
+{"fixture":"forstmt--infinite","flow":true,"func":"flow_skipped","id":"skipped","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:37:7"}

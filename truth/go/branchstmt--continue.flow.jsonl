@@ -1,0 +1,4 @@
+{"fixture":"branchstmt--continue","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:77:2","source":"fixture.go:68:7"}
+{"fixture":"branchstmt--continue","flow":true,"func":"flow_continue_always","id":"continue-always","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:40:9"}
+{"fixture":"branchstmt--continue","flow":true,"func":"flow_continue_cond","id":"continue-cond","implicit":true,"sink":"fixture.go:62:2","source":"fixture.go:52:7"}
+{"fixture":"branchstmt--continue","flow":true,"func":"flow_continue_not_taken","id":"continue-not-taken","implicit":false,"sink":"fixture.go:32:2","source":"fixture.go:21:7"}

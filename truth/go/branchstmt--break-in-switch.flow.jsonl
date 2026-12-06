@@ -1,0 +1,4 @@
+{"fixture":"branchstmt--break-in-switch","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:111:2","source":"fixture.go:96:7"}
+{"fixture":"branchstmt--break-in-switch","flow":true,"func":"flow_switch_break_cond","id":"switch-break-cond","implicit":true,"sink":"fixture.go:89:2","source":"fixture.go:73:7"}
+{"fixture":"branchstmt--break-in-switch","flow":true,"func":"flow_switch_break_not_taken","id":"switch-break-not-taken","implicit":false,"sink":"fixture.go:67:2","source":"fixture.go:50:7"}
+{"fixture":"branchstmt--break-in-switch","flow":true,"func":"flow_switch_break_taken","id":"switch-break-taken","implicit":false,"sink":"fixture.go:45:2","source":"fixture.go:27:7"}

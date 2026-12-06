@@ -1,0 +1,20 @@
+[
+  {
+    "row": "CaseClause#expression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["t := 0", "k := {COND} & 1", "u := {U}", "_ = u", "if rt.D() {", "\tk = 1", "}", "r := 0", "switch t {", "case k:", "\tr = {A}", "default:", "\tr = {B}", "}", "sink(r)"],
+    "flows": [
+      {"id": "case-match", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "case-default", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "case-expr", "from": "COND", "to": "SINK", "via": "compare", "implicit": true}
+    ]
+  },
+  {
+    "row": "CaseClause#type", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "var i any = x", "if c >= 0 && rt.D() {", "\ti = \"s\"", "}", "r := 0", "switch v := i.(type) {", "case int:", "\tr = v", "case string:", "\tr = {B}", "}", "sink(r)"],
+    "flows": [
+      {"id": "type-bound", "from": "A", "to": "SINK", "via": "assert", "implicit": false},
+      {"id": "type-other", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "type-select", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

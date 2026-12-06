@@ -1,0 +1,39 @@
+[
+  {
+    "row": "IfStmt#if", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "if c >= 0 && rt.D() {", "\tx = {B}", "}", "sink(x)"],
+    "flows": [
+      {"id": "if-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "if-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "if-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "IfStmt#else", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["c := {COND}", "u := {U}", "_ = u", "r := 0", "if c >= 0 && rt.D() {", "\tr = {A}", "} else {", "\tr = {B}", "}", "sink(r)"],
+    "flows": [
+      {"id": "else-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "else-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "else-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "IfStmt#chain", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "body": ["c := {COND}", "u := {U}", "_ = u", "r := 0", "if c >= 0 && rt.D() {", "\tr = {A}", "} else if rt.D() {", "\tr = {B}", "} else {", "\tr = {C}", "}", "sink(r)"],
+    "flows": [
+      {"id": "chain-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "chain-second", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "chain-last", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  },
+  {
+    "row": "IfStmt#init", "slots": ["A", "B", "INIT", "U", "SINK"], "control": "U",
+    "body": ["u := {U}", "_ = u", "r := 0", "if v := {INIT}; v >= 0 && rt.D() {", "\tr = {A}", "} else {", "\tr = {B}", "}", "sink(r)"],
+    "flows": [
+      {"id": "init-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "init-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "init-cond", "from": "INIT", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]
