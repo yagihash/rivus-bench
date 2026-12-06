@@ -1,5 +1,22 @@
 [
-  {"row": "patterns.ReferencePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let mut x: i64 = {A};", "let r: &i64 = &x;", "let &y = r;", "x = {B};", "let _u: i64 = {U};", "{SINK}(y + x);"], "flows": [
-    {"id": "ref-copy", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-    {"id": "ref-owner", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]}
+  {
+    "row": "patterns.ReferencePattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let mut x: &{TYPE} = &a;",
+      "let r: &&{TYPE} = &x;",
+      "let &y = r;",
+      "x = &b;",
+      "let _u: {TYPE} = {U};",
+      "let z: {TYPE} = y.clone() + x;",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "ref-copy", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "ref-owner", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "ref-copy-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "ref-owner-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
+    ]
+  }
 ]

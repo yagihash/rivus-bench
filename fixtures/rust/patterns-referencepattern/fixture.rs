@@ -61,34 +61,82 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_ref_copy() {
     let _a = p("fixture.rs:66:8 flow_ref_copy");
-    let mut x: i64 = source();
-    let r: &i64 = &x;
+    let a: i64 = source();
+    let b: i64 = 20;
+    let mut x: &i64 = &a;
+    let r: &&i64 = &x;
     let &y = r;
-    x = 20;
+    x = &b;
     let _u: i64 = 30;
-    sink(y + x);
+    let z: i64 = y.clone() + x;
+    sink(z);
 }
 
 pub fn flow_ref_owner() {
-    let _a = p("fixture.rs:76:8 flow_ref_owner");
-    let mut x: i64 = 10;
-    let r: &i64 = &x;
+    let _a = p("fixture.rs:79:8 flow_ref_owner");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let mut x: &i64 = &a;
+    let r: &&i64 = &x;
     let &y = r;
-    x = source();
+    x = &b;
     let _u: i64 = 30;
-    sink(y + x);
+    let z: i64 = y.clone() + x;
+    sink(z);
+}
+
+pub fn flow_ref_copy_string() {
+    let _a = p("fixture.rs:92:8 flow_ref_copy_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let mut x: &String = &a;
+    let r: &&String = &x;
+    let &y = r;
+    x = &b;
+    let _u: String = "c30".to_string();
+    let z: String = y.clone() + x;
+    sink_string(z);
+}
+
+pub fn flow_ref_owner_string() {
+    let _a = p("fixture.rs:105:8 flow_ref_owner_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let mut x: &String = &a;
+    let r: &&String = &x;
+    let &y = r;
+    x = &b;
+    let _u: String = "c30".to_string();
+    let z: String = y.clone() + x;
+    sink_string(z);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:86:8 ctrl_1");
-    let mut x: i64 = 10;
-    let r: &i64 = &x;
+    let _a = p("fixture.rs:118:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let mut x: &i64 = &a;
+    let r: &&i64 = &x;
     let &y = r;
-    x = 20;
+    x = &b;
     let _u: i64 = source();
-    sink(y + x);
+    let z: i64 = y.clone() + x;
+    sink(z);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:131:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let mut x: &String = &a;
+    let r: &&String = &x;
+    let &y = r;
+    x = &b;
+    let _u: String = source_string();
+    let z: String = y.clone() + x;
+    sink_string(z);
 }

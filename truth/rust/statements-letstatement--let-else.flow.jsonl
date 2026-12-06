@@ -1,4 +1,8 @@
-{"fixture":"statements-letstatement--let-else","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:86:5","source":"fixture.rs:81:19","type":"int"}
-{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_diverge","id":"else-diverge","implicit":true,"sink":"fixture.rs:70:5","source":"fixture.rs:59:36","type":"int"}
-{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_kept","id":"else-kept","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:48:22","type":"int"}
-{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_matched","id":"else-matched","implicit":false,"sink":"fixture.rs:38:5","source":"fixture.rs:30:14","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:141:5","source":"fixture.rs:136:19","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:158:5","source":"fixture.rs:153:22","type":"string"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_diverge","id":"else-diverge","implicit":true,"sink":"fixture.rs:73:5","source":"fixture.rs:62:36","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_diverge_string","id":"else-diverge-string","implicit":true,"sink":"fixture.rs:124:5","sink_type":"string","source":"fixture.rs:113:39","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_kept","id":"else-kept","implicit":false,"sink":"fixture.rs:56:5","source":"fixture.rs:50:22","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_kept_string","id":"else-kept-string","implicit":false,"sink":"fixture.rs:107:5","source":"fixture.rs:101:25","type":"string"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_matched","id":"else-matched","implicit":false,"sink":"fixture.rs:39:5","source":"fixture.rs:27:18","type":"int"}
+{"fixture":"statements-letstatement--let-else","flow":true,"func":"flow_else_matched_string","id":"else-matched-string","implicit":false,"sink":"fixture.rs:90:5","source":"fixture.rs:78:21","type":"string"}
