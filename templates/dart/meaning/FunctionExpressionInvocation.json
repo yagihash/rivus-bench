@@ -1,0 +1,10 @@
+[
+  {
+    "row": "FunctionExpressionInvocation", "slots": ["A", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final f1 = (int x) {", "  @@PROBE func-lit|(int x)@@", "  return x + 1;", "};", "final f2 = (int x) {", "  @@PROBE func-lit|(int x)@@", "  return x + 2;", "};", "final g = c >= 0 && d() ? f1 : f2;", "final r = (g)(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "invoke-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "callee-choice", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

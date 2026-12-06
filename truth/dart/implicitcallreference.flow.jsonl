@@ -1,0 +1,2 @@
+{"fixture":"implicitcallreference","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:137:3","source":"fixture.dart:132:13"}
+{"fixture":"implicitcallreference","flow":true,"func":"flow_call_through_ref","id":"call-through-ref","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:123:13"}

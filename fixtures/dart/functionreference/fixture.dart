@@ -44,3 +44,30 @@ void fixture() {
   xs.sort(cmp);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+T sameg<T>(T v) {
+  p('fixture.dart:50:3 sameg');
+  return v;
+}
+
+void flow_ref_call() {
+  p('fixture.dart:55:6 flow_ref_call');
+  final u = 20;
+  final a = source();
+  final f = sameg<int>;
+  final r = f(a);
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:64:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final f = sameg<int>;
+  final r = f(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_ref_call': flow_ref_call, 'ctrl_1': ctrl_1};

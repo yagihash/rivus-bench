@@ -86,3 +86,118 @@ void fixture() {
     ..v = 4;
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Fx {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fx? next;
+  int get v {
+    p('fixture.dart:97:11 Fx.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:101:7 Fx.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:105:8 Fx.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:109:7 Fx.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:113:7 Fx.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:117:7 Fx.call');
+    return a;
+  }
+}
+
+void flow_section_field() {
+  p('fixture.dart:123:6 flow_section_field');
+  final c = 40;
+  final u = 50;
+  final a = source();
+  final b = 20;
+  final w = 30;
+  final o = Fx()
+    ..f = a
+    ..v = b;
+  final Fx? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sink(r);
+}
+
+void flow_section_setter() {
+  p('fixture.dart:139:6 flow_section_setter');
+  final c = 40;
+  final u = 50;
+  final a = 10;
+  final b = source();
+  final w = 30;
+  final o = Fx()
+    ..f = a
+    ..v = b;
+  final Fx? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sink(r);
+}
+
+void flow_null_aware_section() {
+  p('fixture.dart:155:6 flow_null_aware_section');
+  final c = 40;
+  final u = 50;
+  final a = 10;
+  final b = 20;
+  final w = source();
+  final o = Fx()
+    ..f = a
+    ..v = b;
+  final Fx? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sink(r);
+}
+
+void flow_null_aware_cond() {
+  p('fixture.dart:171:6 flow_null_aware_cond');
+  final c = source();
+  final u = 50;
+  final a = 10;
+  final b = 20;
+  final w = 30;
+  final o = Fx()
+    ..f = a
+    ..v = b;
+  final Fx? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:187:6 ctrl_1');
+  final c = 40;
+  final u = source();
+  final a = 10;
+  final b = 20;
+  final w = 30;
+  final o = Fx()
+    ..f = a
+    ..v = b;
+  final Fx? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_section_field': flow_section_field, 'flow_section_setter': flow_section_setter, 'flow_null_aware_section': flow_null_aware_section, 'flow_null_aware_cond': flow_null_aware_cond, 'ctrl_1': ctrl_1};
