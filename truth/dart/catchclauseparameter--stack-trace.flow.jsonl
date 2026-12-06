@@ -1,0 +1,1 @@
+{"fixture":"catchclauseparameter--stack-trace","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:27:5","source":"fixture.dart:25:11","type":"int"}

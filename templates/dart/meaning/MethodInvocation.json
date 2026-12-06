@@ -48,7 +48,7 @@
   },
   {
     "row": "MethodInvocation#null-aware", "slots": ["A", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
-    "decls": ["class Fx{V} {", "  {TYPE} f = {ZERO};", "  {TYPE} h = {ZERO};", "  {TYPE} _v = {ZERO};", "  Fx{V}? next;", "  {TYPE} get v {", "    @@PROBE Fx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Fx{V}.v|v@@", "    _v = x;", "  }", "  void put({TYPE} a) {", "    @@PROBE Fx{V}.put|put@@", "    h = a;", "  }", "  {TYPE} m({TYPE} a) {", "    @@PROBE Fx{V}.m|m@@", "    return a;", "  }", "  {TYPE} addf({TYPE} a) {", "    @@PROBE Fx{V}.addf|addf@@", "    return f + a;", "  }", "  {TYPE} call({TYPE} a) {", "    @@PROBE Fx{V}.call|call@@", "    return a;", "  }", "}"],
+    "decls": ["class Fx{V} {", "  {TYPE} m({TYPE} a) {", "    @@PROBE Fx{V}.m|m@@", "    return a;", "  }", "}"],
     "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Fx{V}();", "final Fx{V}? o = c >= 0 && d() ? base : null;", "final r = o?.m(a);", "{SINK}(r ?? {ZERO});"],
     "flows": [
       {"id": "null-aware-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},

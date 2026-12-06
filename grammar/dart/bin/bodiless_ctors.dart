@@ -80,10 +80,43 @@ void main(List<String> args) {
       );
     }
 
+    // The names of the generative constructors of a class of this file ('' is the unnamed one), for the
+    // forwarding constructors of a mixin application: it has one for each generative constructor of its superclass.
+    final decls = <String, Declaration>{
+      for (final d in parsed.unit.declarations)
+        if (d is ClassDeclaration) d.namePart.typeName.lexeme: d
+        else if (d is ClassTypeAlias) d.name.lexeme: d,
+    };
+    List<String> generative(String type, [int depth = 0]) {
+      final d = decls[type];
+      if (d is ClassTypeAlias && depth < 32) {
+        return generative(d.superclass.name.lexeme, depth + 1);
+      }
+      if (d is! ClassDeclaration) return const [''];
+      final names = <String>[];
+      final part = d.namePart;
+      if (part is PrimaryConstructorDeclaration) {
+        final n = part.constructorName?.name.lexeme;
+        names.add(n == null || n == 'new' ? '' : n);
+      }
+      final body = d.body;
+      if (body is BlockClassBody) {
+        for (final m in body.members) {
+          if (m is! ConstructorDeclaration || m.factoryKeyword != null) continue;
+          final n = m.name?.lexeme;
+          names.add(n == null || n == 'new' ? '' : n);
+        }
+      }
+      return names.isEmpty ? const [''] : (names..sort());
+    }
+
     for (final d in parsed.unit.declarations) {
       if (d is ClassTypeAlias) {
         // `class C = B with M;`: its implicit forwarding constructors have no body.
-        add(d.name, d.name.lexeme, d.name.lexeme, 'mixin-application');
+        final type = d.name.lexeme;
+        for (final n in generative(d.superclass.name.lexeme)) {
+          add(d.name, type, n.isEmpty ? type : '$type.$n', 'mixin-application');
+        }
       } else if (d is ClassDeclaration) {
         final part = d.namePart;
         if (part is PrimaryConstructorDeclaration) {

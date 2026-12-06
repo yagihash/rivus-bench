@@ -434,3 +434,45 @@ func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 		}
 	}
 }
+
+// The `primary` path (a bodiless primary constructor) and the forwarding constructors of a mixin application
+// are not in any committed fixture; a small source pins them, so that an analyzer upgrade cannot break them unseen.
+func TestDartBodilessCtorsPrimaryAndMixinApplication(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("no dart")
+	}
+	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
+		t.Skip("run `dart pub get` in grammar/dart first")
+	}
+	abs, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "fixtures", "dart", "x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "grammar"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(abs, "grammar", "dart"), filepath.Join(root, "grammar", "dart")); err != nil {
+		t.Fatal(err)
+	}
+	src := "class P(final int x);\nclass S {\n  S();\n  S.named();\n}\nmixin M on S {}\nclass SM = S with M;\n"
+	if err := os.WriteFile(filepath.Join(root, "fixtures", "dart", "x", "fixture.dart"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := DartBodilessCtors(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"kind":"primary","line":1,"name":"P","type":"P"`,
+		`"kind":"mixin-application","line":7,"name":"SM","type":"SM"`,
+		`"kind":"mixin-application","line":7,"name":"SM.named","type":"SM"`,
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("missing %s in:\n%s", want, got)
+		}
+	}
+}
