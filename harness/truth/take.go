@@ -439,7 +439,7 @@ type TakeOptions struct {
 	Only []string
 	// ArchOnly takes only the rows with an `arch` (the truth of one machine: on that machine it is taken, elsewhere it is left as committed).
 	ArchOnly bool
-	// Index records the input hash of every fixture in truth/<lang>/_inputs.json (the result has that file); needs Lang.Inputs.
+	// Index records the input hash of every fixture in truth/<lang>: the shared hash in _inputs.json, each fixture's in <id>.inputs; needs Lang.Inputs.
 	Index bool
 	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
 	Skip bool
@@ -768,8 +768,11 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 				idx[id] = hashes[i]
 			}
 		}
-		if files[InputsFile], err = inputsJSON(shared, idx); err != nil {
+		if files[InputsFile], err = inputsJSON(shared); err != nil {
 			return nil, err
+		}
+		for id, h := range idx {
+			files[id+InputsExt] = []byte(h + "\n")
 		}
 	}
 	return files, nil
@@ -804,7 +807,7 @@ func WriteLang(root, lang string, files map[string][]byte) error {
 	}
 	for _, e := range ents {
 		n := e.Name()
-		if files[n] == nil && (strings.HasSuffix(n, ".cfg.jsonl") || strings.HasSuffix(n, ".calls.jsonl") || strings.HasSuffix(n, ".flow.jsonl")) {
+		if files[n] == nil && (strings.HasSuffix(n, ".cfg.jsonl") || strings.HasSuffix(n, ".calls.jsonl") || strings.HasSuffix(n, ".flow.jsonl") || strings.HasSuffix(n, InputsExt)) {
 			if err := os.Remove(filepath.Join(dir, n)); err != nil {
 				return err
 			}

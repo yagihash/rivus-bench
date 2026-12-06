@@ -13,7 +13,7 @@ rust_take_mode() {
 # `rust_shared_changed <base index file> <head index file>`: succeeds when the `shared` hash of the index (docs/DESIGN.md §6) differs from the
 # one of the pull request's base, so that the harness, the runtime or the toolchain changed and the truth of the `arch` rows, which no
 # machine but linux/amd64 can take, has to be taken again here. A base file that is missing or has no `shared` (schema 1) counts as changed.
-_rust_shared() { sed -n 's/^ *"shared": *"\([0-9a-f]*\)".*/\1/p' "$1" 2>/dev/null | head -n 1; }
+_rust_shared() { sed -n 's/.*"shared": *"\([0-9a-f]*\)".*/\1/p' "$1" 2>/dev/null | head -n 1; }
 rust_shared_changed() {
   local base head
   base=$(_rust_shared "$1")
@@ -21,18 +21,23 @@ rust_shared_changed() {
   [ -z "$base" ] || [ "$base" != "$head" ]
 }
 
-# `rust_hand_edited <base index file> <head index file>` reads the paths of the truth files the pull request changed (truth/rust/<id>.<kind>.jsonl,
-# one per line) on stdin and prints the id of each fixture whose truth changed while its input hash in the index did not. The truth of a fixture
-# is a function of its inputs, so that is a hand edit (or a stale commit): the fixture has to be taken again. Only for a run where the `shared`
-# hash did not change: when it did, every truth may change with the same fixture hashes. `_inputs.json` and `_meta.json` are not fixtures.
+# `rust_hand_edited <base ref> <head ref>` reads the paths of the files the pull request changed under truth/rust (one per line) on stdin and
+# prints the id of each fixture whose truth changed while its hash file (truth/rust/<id>.inputs) did not. The truth of a fixture is a function
+# of its inputs, so that is a hand edit (or a stale commit): the fixture has to be taken again. Only for a run where the `shared` hash did not
+# change: when it did, every truth may change with the same fixture hashes. A ref is a git revision (HEAD^1, HEAD, or a worktree: `-` reads
+# the file from the working tree). Files that start with `_` and the hash files themselves are not fixtures' truth.
+_rust_hash() { # <ref> <id>
+  if [ "$1" = - ]; then cat "truth/rust/$2.inputs" 2>/dev/null || echo none
+  else git show "$1:truth/rust/$2.inputs" 2>/dev/null || echo none; fi
+}
 rust_hand_edited() {
   local f id b h
   while IFS= read -r f; do
     f=${f##*/}
-    case "$f" in _*) continue ;; esac
+    case "$f" in _*|*.inputs) continue ;; esac
     id=${f%.*.jsonl}
-    b=$(jq -r --arg i "$id" '.fixtures[$i] // "none"' "$1" 2>/dev/null || echo none)
-    h=$(jq -r --arg i "$id" '.fixtures[$i] // "none"' "$2" 2>/dev/null || echo none)
+    b=$(_rust_hash "$1" "$id")
+    h=$(_rust_hash "$2" "$id")
     if [ "$b" = "$h" ]; then echo "$id"; fi
   done | sort -u
 }

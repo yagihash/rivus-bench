@@ -265,6 +265,17 @@ pub fn fixture() {
 	if nowShared == before || now["k--one"] != hashes["k--one"] { // (k--two was restored above, so only k--one has the same inputs as before)
 		t.Errorf("shared %q -> %q, fixtures %v -> %v", before, nowShared, hashes, now)
 	}
+	// The hash of a fixture is in its own file, one line.
+	if b, err := os.ReadFile(filepath.Join(root, "truth", "rust", "k--one"+InputsExt)); err != nil || string(b) != now["k--one"]+"\n" {
+		t.Errorf("k--one.inputs: %q %v", b, err)
+	}
+	// An index of schema 2 (the hashes in it) is still read.
+	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), []byte(`{"fixtures":{"k--one":"ab"},"schema":2,"shared":"cd"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if sh, idx, err := ReadInputs(root, "rust"); err != nil || sh != "cd" || idx["k--one"] != "ab" || len(idx) != 1 {
+		t.Errorf("schema 2: %q %v %v", sh, idx, err)
+	}
 	// An index of schema 1 reads as empty: everything is stale.
 	old := `{"fixtures":{"k--one":"00"},"schema":1}`
 	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), []byte(old), 0o644); err != nil {
@@ -320,11 +331,15 @@ pub fn fixture() {
 	if err := os.WriteFile(fx, append(b, "// edit\n"...), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	shared, idx, _ := ReadInputs(root, "rust")
-	delete(idx, "k--two")
-	idx["gone"] = "00"
-	js, _ := inputsJSON(shared, idx)
+	shared, _, _ := ReadInputs(root, "rust")
+	js, _ := inputsJSON(shared)
 	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), js, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(root, "truth", "rust", "k--two"+InputsExt)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "truth", "rust", "gone"+InputsExt), []byte("00\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	msgs, err := VerifyInputs(root, RustLang)
@@ -342,7 +357,7 @@ pub fn fixture() {
 		t.Fatal(err)
 	}
 	msgs, _ = VerifyInputs(root, RustLang)
-	for i, w := range []string{"gone: entry", "k--one: its inputs changed", "k--two: no entry"} {
+	for i, w := range []string{"gone: truth/rust/gone.inputs exists", "k--one: its inputs changed", "k--two: no hash file"} {
 		if !strings.HasPrefix(msgs[i], w) {
 			t.Errorf("msg %d = %q, want prefix %q", i, msgs[i], w)
 		}

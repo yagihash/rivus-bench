@@ -8,6 +8,7 @@ import (
 
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
 // TrapCategory is the category of the trap rows.
@@ -59,7 +60,7 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool, flows m
 		return nil, err
 	}
 	for _, e := range ents {
-		if id, _, ok := strings.Cut(e.Name(), "."); ok && !strings.HasPrefix(e.Name(), "_") {
+		if id, _, ok := strings.Cut(e.Name(), "."); ok && !strings.HasPrefix(e.Name(), "_") && !strings.HasSuffix(e.Name(), truth.InputsExt) { // an input hash file is not truth
 			files[id] = append(files[id], e.Name())
 		}
 	}

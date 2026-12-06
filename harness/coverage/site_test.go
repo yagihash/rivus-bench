@@ -156,6 +156,11 @@ func TestRowInfos(t *testing.T) {
 			if r.Fixture != "" && len(r.Truth) == 0 {
 				t.Errorf("%s: fixture without truth", r.ID)
 			}
+			for _, f := range r.Truth {
+				if strings.HasSuffix(f, ".inputs") {
+					t.Errorf("%s: input hash file %s listed as truth", r.ID, f)
+				}
+			}
 			n++
 		}
 		if want := c.Grammar.Total + c.Trap.Total; n != want {

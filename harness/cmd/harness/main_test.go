@@ -60,7 +60,7 @@ func TestOnlyIsForTakeTruth(t *testing.T) {
 
 // verifyRoot returns a tree for take-truth -lang rust -verify-inputs: links to the committed tree, except truth/, a copy of
 // truth/rust whose _inputs.json is changed by edit (nil: left as it is). The committed truth/ is never written.
-func verifyRoot(t *testing.T, edit func(string) string) string {
+func verifyRoot(t *testing.T, edit func(fixtures map[string]string, shared *string)) string {
 	t.Helper()
 	repo, err := filepath.Abs("../../..")
 	if err != nil {
@@ -86,11 +86,41 @@ func verifyRoot(t *testing.T, edit func(string) string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if edit != nil {
-		b = []byte(edit(string(b)))
-	}
 	if err := os.WriteFile(filepath.Join(dir, "_inputs.json"), b, 0o644); err != nil {
 		t.Fatal(err)
+	}
+	// The hash files, which edit may change (fixture -> hash, and the shared hash).
+	hs, err := filepath.Glob(filepath.Join(repo, "truth", "rust", "*.inputs"))
+	if err != nil || len(hs) == 0 {
+		t.Fatalf("no hash files: %v", err)
+	}
+	fx := map[string]string{}
+	for _, h := range hs {
+		b, err := os.ReadFile(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fx[strings.TrimSuffix(filepath.Base(h), ".inputs")] = strings.TrimSpace(string(b))
+	}
+	var ix struct {
+		Shared string `json:"shared"`
+	}
+	if err := json.Unmarshal(b, &ix); err != nil || ix.Shared == "" {
+		t.Fatalf("_inputs.json: %v, shared %q", err, ix.Shared)
+	}
+	shared := ix.Shared
+	if edit != nil {
+		edit(fx, &shared)
+	}
+	for id, h := range fx {
+		if err := os.WriteFile(filepath.Join(dir, id+".inputs"), []byte(h+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if shared != ix.Shared {
+		if err := os.WriteFile(filepath.Join(dir, "_inputs.json"), []byte(`{"schema":3,"shared":"`+shared+`"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return root
 }
@@ -104,40 +134,17 @@ func TestVerifyInputsExit(t *testing.T) {
 		t.Fatalf("committed index: code %d, %q", code, msg)
 	}
 	// A fixture whose hash differs from its files'.
-	root := verifyRoot(t, func(s string) string {
-		return editInputs(t, s, func(fx map[string]string, _ *string) { fx[hostFixture(t, fx)] = "0" })
-	})
+	root := verifyRoot(t, func(fx map[string]string, _ *string) { fx[hostFixture(t, fx)] = "0" })
 	code, msg := runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", root)
 	if code != 1 || !strings.Contains(msg, "its inputs changed") || !strings.Contains(msg, "1 problem(s)") {
 		t.Errorf("mismatch: code %d, %q", code, msg)
 	}
 	// A changed shared hash makes every fixture of this machine stale.
-	root = verifyRoot(t, func(s string) string {
-		return editInputs(t, s, func(_ map[string]string, shared *string) { *shared = "0" })
-	})
+	root = verifyRoot(t, func(_ map[string]string, shared *string) { *shared = "0" })
 	code, msg = runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", root)
 	if code != 1 || !strings.Contains(msg, "shared inputs") {
 		t.Errorf("shared mismatch: code %d, %q", code, msg)
 	}
-}
-
-// editInputs decodes _inputs.json, lets edit change the fixture hashes and the shared one, and encodes it again.
-func editInputs(t *testing.T, s string, edit func(fixtures map[string]string, shared *string)) string {
-	t.Helper()
-	var v struct {
-		Schema   int               `json:"schema"`
-		Shared   string            `json:"shared"`
-		Fixtures map[string]string `json:"fixtures"`
-	}
-	if err := json.Unmarshal([]byte(s), &v); err != nil || len(v.Fixtures) == 0 || v.Shared == "" {
-		t.Fatalf("_inputs.json: %v, %d fixtures, shared %q", err, len(v.Fixtures), v.Shared)
-	}
-	edit(v.Fixtures, &v.Shared)
-	b, err := json.Marshal(v)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
 }
 
 // hostFixture is a fixture of the index that this machine runs (a row with an `arch` of another machine is not compared).
