@@ -187,7 +187,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # rustup is on ubuntu-latest. With no argument it installs the toolchain and components of rust-toolchain.toml.
+      # The installed toolchain (with its components) of rust-toolchain.toml. On a miss, the step below installs it as before.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+          key: rustup-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}
+
+      # rustup is on ubuntu-latest. With no argument it installs the toolchain and components of rust-toolchain.toml
+      # (a no-op for what the cache restored).
       - name: Install the toolchain of rust-toolchain.toml
         run: |
           rustup toolchain install
