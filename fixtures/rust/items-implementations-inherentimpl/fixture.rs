@@ -33,27 +33,64 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct FlCell { v: i64 }
-impl FlCell {
+trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+impl Acc for i64 {
+    fn acc(&self, v: &i64) -> i64 {
+        let _a = p("fixture.rs:40:8 acc");
+        self * 100000 + v
+    }
+}
+impl Acc for String {
+    fn acc(&self, v: &String) -> String {
+        let _a = p("fixture.rs:46:8 acc");
+        format!("{}{}", self, v)
+    }
+}
+struct FlCell<T> { v: T }
+impl<T: Acc> FlCell<T> {
     const K: i64 = 3;
-    fn fl_new(v: i64) -> FlCell { FlCell { v } }
-    fn fl_sum(&self) -> i64 { self.v + Self::K }
+    fn fl_new(v: T) -> FlCell<T> { FlCell { v } }
+    fn fl_sum(&self) -> T {
+        let _a = p("fixture.rs:55:8 FlCell::fl_sum");
+        let _k = Self::K;
+        self.v.acc(&self.v)
+    }
 }
 
 pub fn flow_new_sum() {
-    let _a = p("fixture.rs:45:8 flow_new_sum");
-    let c = FlCell::fl_new(source());
+    let _a = p("fixture.rs:62:8 flow_new_sum");
+    let a: i64 = source();
+    let c = FlCell::fl_new(a);
     let u: i64 = 20;
     let r = c.fl_sum();
     sink(r);
 }
 
+pub fn flow_new_sum_string() {
+    let _a = p("fixture.rs:71:8 flow_new_sum_string");
+    let a: String = source_string();
+    let c = FlCell::fl_new(a);
+    let u: String = "c20".to_string();
+    let r = c.fl_sum();
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:53:8 ctrl_1");
-    let c = FlCell::fl_new(10);
+    let _a = p("fixture.rs:80:8 ctrl_1");
+    let a: i64 = 10;
+    let c = FlCell::fl_new(a);
     let u: i64 = source();
     let r = c.fl_sum();
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:89:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let c = FlCell::fl_new(a);
+    let u: String = source_string();
+    let r = c.fl_sum();
+    sink_string(r);
 }

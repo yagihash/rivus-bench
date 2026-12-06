@@ -1,10 +1,23 @@
 [
   {
     "row": "items/generics.ConstParam#array-len", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_first<const N: usize>(a: [i64; N]) -> i64 { a[0] + N as i64 }"],
-    "body": ["let arr: [i64; 2] = [{A}, {U}];", "let r = fl_first(arr);", "{SINK}(r);"],
+    "decls": [
+      "fn {V}_first<const N: usize>(a: [{TYPE}; N]) -> {TYPE} {",
+      "    @@PROBE {V}_first|{V}_first@@",
+      "    let _n = N;",
+      "    a[0].clone()",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let u: {TYPE} = {U};",
+      "let arr: [{TYPE}; 2] = [a, u];",
+      "let r = {V}_first(arr);",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "elem-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]
