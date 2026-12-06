@@ -34,7 +34,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_dbg_return() {
     let _a = p("fixture.rs:39:8 flow_dbg_return");
@@ -50,21 +50,26 @@ pub fn flow_dbg_return() {
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
             let _a = p("fixture.rs:51:12 fmt");
-            rec(self.tag);
-            f.write_str("P")
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
-    let x = P { v: source(), tag: 20 };
-    let z = P { v: 30, tag: 0 };
+    let dz = i64::default();
+    let a: i64 = source();
+    let b: i64 = 20;
+    let x = P { v: a, tag: b };
+    let z = P { v: 30, tag: dz };
     let y = dbg!(x);
     rec(y.v);
 }
 
 pub fn flow_dbg_debug() {
-    let _a = p("fixture.rs:63:8 flow_dbg_debug");
+    let _a = p("fixture.rs:68:8 flow_dbg_debug");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:66:8 rec");
+        let _a = p("fixture.rs:71:8 rec");
         sink(v);
     }
     struct P {
@@ -73,22 +78,85 @@ pub fn flow_dbg_debug() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:75:12 fmt");
-            rec(self.tag);
-            f.write_str("P")
+            let _a = p("fixture.rs:80:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
-    let x = P { v: 10, tag: source() };
-    let z = P { v: 30, tag: 0 };
+    let dz = i64::default();
+    let a: i64 = 10;
+    let b: i64 = source();
+    let x = P { v: a, tag: b };
+    let z = P { v: 30, tag: dz };
+    let y = dbg!(x);
+    rec(y.v);
+}
+
+pub fn flow_dbg_return_string() {
+    let _a = p("fixture.rs:97:8 flow_dbg_return_string");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("fixture.rs:100:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+        tag: String,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:109:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let dz = String::default();
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let x = P { v: a, tag: b };
+    let z = P { v: "c30".to_string(), tag: dz };
+    let y = dbg!(x);
+    rec(y.v);
+}
+
+pub fn flow_dbg_debug_string() {
+    let _a = p("fixture.rs:126:8 flow_dbg_debug_string");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("fixture.rs:129:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+        tag: String,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:138:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let dz = String::default();
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let x = P { v: a, tag: b };
+    let z = P { v: "c30".to_string(), tag: dz };
     let y = dbg!(x);
     rec(y.v);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:87:8 ctrl_1");
+    let _a = p("fixture.rs:155:8 ctrl_1");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:90:8 rec");
+        let _a = p("fixture.rs:158:8 rec");
         sink(v);
     }
     struct P {
@@ -97,13 +165,47 @@ pub fn ctrl_1() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:99:12 fmt");
-            rec(self.tag);
-            f.write_str("P")
+            let _a = p("fixture.rs:167:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
-    let x = P { v: 10, tag: 20 };
-    let z = P { v: source(), tag: 0 };
+    let dz = i64::default();
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let x = P { v: a, tag: b };
+    let z = P { v: source(), tag: dz };
+    let y = dbg!(x);
+    rec(y.v);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:184:8 ctrl_2");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("fixture.rs:187:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+        tag: String,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:196:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let dz = String::default();
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let x = P { v: a, tag: b };
+    let z = P { v: source_string(), tag: dz };
     let y = dbg!(x);
     rec(y.v);
 }

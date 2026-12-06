@@ -1,2 +1,4 @@
-{"fixture":"mutex-arc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:67:18","type":"int"}
-{"fixture":"mutex-arc","flow":true,"func":"flow_mutex_store","id":"mutex-store","implicit":false,"sink":"fixture.rs:60:5","source":"fixture.rs:45:18","type":"int"}
+{"fixture":"mutex-arc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:105:5","source":"fixture.rs:90:18","type":"int"}
+{"fixture":"mutex-arc","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:127:5","source":"fixture.rs:112:21","type":"string"}
+{"fixture":"mutex-arc","flow":true,"func":"flow_mutex_store","id":"mutex-store","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:45:18","type":"int"}
+{"fixture":"mutex-arc","flow":true,"func":"flow_mutex_store_string","id":"mutex-store-string","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:67:21","type":"string"}

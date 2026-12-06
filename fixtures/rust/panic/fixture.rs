@@ -35,7 +35,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_display() {
     let _a = p("fixture.rs:40:8 flow_display");
@@ -50,15 +50,19 @@ pub fn flow_display() {
     impl fmt::Display for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
             let _a = p("fixture.rs:51:12 fmt");
-            rec(self.v);
-            f.write_str("P")
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:58:12 fmt");
-            rec(self.v);
-            f.write_str("P")
+            let _a = p("fixture.rs:60:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
     let x = P { v: source() };
@@ -66,11 +70,44 @@ pub fn flow_display() {
     panic!("{} went wrong", x);
 }
 
+pub fn flow_display_string() {
+    let _a = p("fixture.rs:73:8 flow_display_string");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("fixture.rs:76:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:84:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:93:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let x = P { v: source_string() };
+    let z = P { v: "c20".to_string() };
+    panic!("{} went wrong", x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:69:8 ctrl_1");
+    let _a = p("fixture.rs:106:8 ctrl_1");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:72:8 rec");
+        let _a = p("fixture.rs:109:8 rec");
         sink(v);
     }
     struct P {
@@ -78,19 +115,56 @@ pub fn ctrl_1() {
     }
     impl fmt::Display for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:80:12 fmt");
-            rec(self.v);
-            f.write_str("P")
+            let _a = p("fixture.rs:117:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:87:12 fmt");
-            rec(self.v);
-            f.write_str("P")
+            let _a = p("fixture.rs:126:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
         }
     }
     let x = P { v: 10 };
     let z = P { v: source() };
+    panic!("{} went wrong", x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:139:8 ctrl_2");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("fixture.rs:142:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+    }
+    impl fmt::Display for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:150:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:159:12 fmt");
+            let s = self.v.to_string();
+            let c = self.v.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let x = P { v: "c10".to_string() };
+    let z = P { v: source_string() };
     panic!("{} went wrong", x);
 }

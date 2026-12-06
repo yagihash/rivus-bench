@@ -1,3 +1,38 @@
 [
-  {"row": "dbg", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["use std::fmt;", "fn rec(v: i64) {", "    @@PROBE rec|rec@@", "    {SINK}(v);", "}", "struct P {", "    v: i64,", "    tag: i64,", "}", "impl fmt::Debug for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.tag);", "        f.write_str(\"P\")", "    }", "}", "let x = P { v: {A}, tag: {B} };", "let z = P { v: {U}, tag: 0 };", "let y = dbg!(x);", "rec(y.v);"], "flows": [{"id": "dbg-return", "from": "A", "to": "SINK", "via": "return", "implicit": false}, {"id": "dbg-debug", "from": "B", "to": "SINK", "via": "format", "implicit": false}]}
+  {
+    "row": "dbg", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "use std::fmt;",
+      "fn rec(v: {TYPE}) {",
+      "    @@PROBE rec|rec@@",
+      "    {SINK}(v);",
+      "}",
+      "struct P {",
+      "    v: {TYPE},",
+      "    tag: {TYPE},",
+      "}",
+      "impl fmt::Debug for P {",
+      "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {",
+      "        @@PROBE fmt|fmt@@",
+      "        let s = self.tag.to_string();",
+      "        let c = self.tag.clone();",
+      "        rec(c);",
+      "        f.write_str(&s)",
+      "    }",
+      "}",
+      "let dz = {TYPE}::default();",
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let x = P { v: a, tag: b };",
+      "let z = P { v: {U}, tag: dz };",
+      "let y = dbg!(x);",
+      "rec(y.v);"
+    ],
+    "flows": [
+      {"id": "dbg-return", "from": "A", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "dbg-debug", "from": "B", "to": "SINK", "via": "format", "implicit": false},
+      {"id": "dbg-return-string", "from": "A", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "dbg-debug-string", "from": "B", "to": "SINK", "via": "format", "implicit": false, "type": "string"}
+    ]
+  }
 ]
