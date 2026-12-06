@@ -1,0 +1,148 @@
+package scale
+
+import "fmt"
+
+// The language-neutral tables of the six shapes of docs/G11-PLAN.md §1 (the packages form of §1.10 reuses chain and dispatch).
+// A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
+// which source reaches which sink. A renderer writes the code from the same table, and Rows turns the reach into the rows of
+// flow.jsonl, so the truth and the code come from one loop. There is no language text here.
+
+// Reach says that source Src reaches sink Sink; Implicit when only a branch on the source carries it.
+type Reach struct {
+	Src, Sink int
+	Implicit  bool
+}
+
+// Unit is what one unit of a shape holds: the sink ids it records and the source ids it calls (a shape's entry calls the
+// sources that no unit holds).
+type Unit struct {
+	Sources, Sinks []int
+}
+
+// Shape is the meaning table of one shape. All counts are per lane.
+type Shape struct {
+	Name      string
+	Functions func(n int) int
+	Types     func(n int) int
+	Sources   func(n int) int
+	Sinks     func(n int) int
+	Units     func(n int) []Unit  // the things that grow with N, in order
+	Reach     func(n int) []Reach // every pair that flows; the list is complete
+}
+
+func fixed(v int) func(int) int { return func(int) int { return v } }
+func plus(k int) func(int) int  { return func(n int) int { return n + k } }
+func ints(lo, hi int) (s []int) {
+	for i := lo; i < hi; i++ {
+		s = append(s, i)
+	}
+	return
+}
+
+// diagonal is the reach of callsites, dispatch, closure and nest: source i reaches sink i and nothing else. units is how many.
+func diagonal(units func(n int) int) (func(n int) []Unit, func(n int) []Reach) {
+	return func(n int) (u []Unit) {
+			for i := 0; i < units(n); i++ {
+				u = append(u, Unit{Sources: []int{i}, Sinks: []int{i}})
+			}
+			return
+		}, func(n int) (r []Reach) {
+			for i := 0; i < units(n); i++ {
+				r = append(r, Reach{Src: i, Sink: i})
+			}
+			return
+		}
+}
+
+func mkDiagonal(name string, functions, types, count func(int) int) Shape {
+	u, r := diagonal(count)
+	return Shape{Name: name, Functions: functions, Types: types, Sources: count, Sinks: count, Units: u, Reach: r}
+}
+
+// ShapeTables are the six shapes, in the order of the plan.
+var ShapeTables = []Shape{
+	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
+	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
+	{Name: "chain", Functions: plus(0), Types: fixed(0), Sources: fixed(2), Sinks: plus(2),
+		Units: func(n int) (u []Unit) {
+			for i := 0; i < n; i++ {
+				u = append(u, Unit{Sinks: []int{i}})
+			}
+			u[n-1].Sinks = []int{n - 1, n, n + 1}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := 0; i < n; i++ {
+				r = append(r, Reach{Src: 0, Sink: i})
+			}
+			return append(r, Reach{Src: 1, Sink: n}, Reach{Src: 0, Sink: n + 1, Implicit: true})
+		}},
+	// scc (§1.4): r0..r(N-1) in one ring. Source 0 reaches the record of every function and sink N (the returned value); source
+	// 1 travels the ring unused and reaches nothing. No condition on a source, so no implicit flow.
+	{Name: "scc", Functions: plus(0), Types: fixed(0), Sources: fixed(2), Sinks: plus(1),
+		Units: func(n int) (u []Unit) {
+			for i := 0; i < n; i++ {
+				u = append(u, Unit{Sinks: []int{i}})
+			}
+			return
+		},
+		Reach: func(n int) (r []Reach) {
+			for i := 0; i <= n; i++ {
+				r = append(r, Reach{Src: 0, Sink: i})
+			}
+			return
+		}},
+	// callsites (§1.5): one helper and N callers, caller i sinks the helper's result of source i.
+	mkDiagonal("callsites", plus(1), fixed(0), func(n int) int { return n }),
+	// nest (§1.6): types T0..TN, level i holds source i; read sinks level i's value as sink i. Functions are build and read.
+	mkDiagonal("nest", fixed(2), plus(1), plus(1)),
+	// dispatch (§1.7): N implementations of one interface, unit i calls implementation i with source i.
+	mkDiagonal("dispatch", plus(0), plus(1), func(n int) int { return n }),
+	// closure (§1.8): one helper and N functions, function i passes a closure over source i to it.
+	mkDiagonal("closure", plus(1), fixed(0), func(n int) int { return n }),
+}
+
+// ShapeByName finds a shape of the table.
+func ShapeByName(name string) (Shape, bool) {
+	for _, s := range ShapeTables {
+		if s.Name == name {
+			return s, true
+		}
+	}
+	return Shape{}, false
+}
+
+// Rows makes the rows of one lane (its name, "int" or "string") without positions: the positives, one control per sink, and the
+// implicit flag of the reach. The control of sink j is the first source after the lowest source that reaches j, in cyclic id
+// order, that does not reach j (PLAN §1.1). The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
+func (s Shape) Rows(n int, lane string) []Flow {
+	reach := s.Reach(n)
+	reaches := make(map[[2]int]bool) // lookup only, never ranged over
+	lowest := make([]int, s.Sinks(n))
+	for j := range lowest {
+		lowest[j] = -1
+	}
+	var rows []Flow
+	for _, r := range reach {
+		reaches[[2]int{r.Src, r.Sink}] = true
+		if lowest[r.Sink] < 0 || r.Src < lowest[r.Sink] {
+			lowest[r.Sink] = r.Src
+		}
+		rows = append(rows, row(lane, r.Src, r.Sink, true, r.Implicit))
+	}
+	ns := s.Sources(n)
+	for j, lo := range lowest {
+		for k := 1; k < ns; k++ {
+			c := (lo + k) % ns
+			if !reaches[[2]int{c, j}] {
+				rows = append(rows, row(lane, c, j, false, false))
+				break
+			}
+		}
+	}
+	return rows
+}
+
+func row(lane string, src, sink int, flow, implicit bool) Flow {
+	return Flow{ID: fmt.Sprintf("%s-%d-%d", lane, src, sink), Flow: flow, Implicit: implicit, Type: lane, SrcID: src, SinkID: sink}
+}
