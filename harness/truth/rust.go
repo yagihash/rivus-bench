@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -594,7 +595,11 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	}
 	// everything in the fixture directory but fixture.rs: Cargo.toml, main.rs and the crates that it brings, when it has any (gen.rustCrateDirs)
 	src := filepath.Join(root, "fixtures", "rust", id)
-	err := filepath.WalkDir(src, func(path string, e os.DirEntry, err error) error {
+	cargoToml, err := os.ReadFile(filepath.Join(src, "Cargo.toml"))
+	if err != nil {
+		return "", err
+	}
+	err = filepath.WalkDir(src, func(path string, e os.DirEntry, err error) error {
 		rel, rerr := filepath.Rel(src, path)
 		if err != nil || rerr != nil || rel == "fixture.rs" {
 			return err
@@ -632,15 +637,42 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cmd := exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
+	var cmd *exec.Cmd
+	if bytes.Contains(cargoToml, []byte("[dependencies]")) {
+		cmd = exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
+		cmd.Env = rustBuildEnv(append(os.Environ(), linkEnv...), target, id)
+	} else {
+		// No dependency: rustc directly, with what cargo gives for the committed [profile.dev] (rustcArgs).
+		if err := os.MkdirAll(filepath.Join(target, "debug"), 0o755); err != nil {
+			return "", err
+		}
+		cmd = exec.Command("rustc", rustcArgs(id, filepath.Join(fx, "main.rs"), filepath.Join(target, "debug", id))...)
+		cmd.Env = append(os.Environ(), linkEnv...)
+	}
 	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
-	cmd.Env = rustBuildEnv(append(os.Environ(), linkEnv...), target, id)
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
 	}
 	return filepath.Join(target, "debug", id), nil
+}
+
+// rustDebuginfo is the `-C debuginfo` of the build (docs/RUST-BACKTRACE.md): the same as `debug = 1` of the fixtures' [profile.dev].
+const rustDebuginfo = "1"
+
+// rustcArgs is the command line of rustc for a fixture with no dependency: what cargo passes for its Cargo.toml (edition 2024, a bin
+// crate named like the package with `_` for `-`, opt-level 0, debuginfo, debug assertions and overflow checks on, panic=unwind) and the warnings of rustFlags.
+func rustcArgs(id, main, out string) []string {
+	args := []string{"--edition=2024", "--crate-type=bin", "--crate-name=" + strings.ReplaceAll(id, "-", "_"),
+		"-C", "opt-level=0", "-C", "debuginfo=" + rustDebuginfo, "-C", "debug-assertions=on", "-C", "overflow-checks=on",
+		"-C", "panic=unwind", "--color=never", "-o", out}
+	if runtime.GOOS == "darwin" {
+		// rustc's default on macOS is `packed` (dsymutil, which the sandbox cannot run); cargo's dev profile uses `unpacked`
+		args = append(args, "-C", "split-debuginfo=unpacked")
+	}
+	args = append(args, strings.Fields(rustFlags(id))...)
+	return append(args, main)
 }
 
 // rustBuildEnv is the environment of the build of a fixture: env with the target directory and the RUSTFLAGS of the fixture. Cargo
