@@ -82,16 +82,16 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-class Gx {
+class Gxflow_getter_field {
   final int _v;
-  Gx(this._v);
+  Gxflow_getter_field(this._v);
   int get v {
-    p('fixture.dart:88:11 Gx.v');
+    p('fixture.dart:88:11 Gxflow_getter_field.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:92:11 Gx.w');
-    return _v + 1;
+    p('fixture.dart:92:11 Gxflow_getter_field.w');
+    return _v + _v;
   }
 }
 
@@ -100,29 +100,124 @@ void flow_getter_field() {
   final u = 30;
   final a = source();
   final b = 20;
-  final x = Gx(a).v;
-  final y = Gx(b).w;
+  final x = Gxflow_getter_field(a).v;
+  final y = Gxflow_getter_field(b).w;
   sink(x + y);
+}
+
+class Gxflow_getter_result {
+  final int _v;
+  Gxflow_getter_result(this._v);
+  int get v {
+    p('fixture.dart:111:11 Gxflow_getter_result.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:115:11 Gxflow_getter_result.w');
+    return _v + _v;
+  }
 }
 
 void flow_getter_result() {
-  p('fixture.dart:108:6 flow_getter_result');
+  p('fixture.dart:121:6 flow_getter_result');
   final u = 30;
   final a = 10;
   final b = source();
-  final x = Gx(a).v;
-  final y = Gx(b).w;
+  final x = Gxflow_getter_result(a).v;
+  final y = Gxflow_getter_result(b).w;
   sink(x + y);
+}
+
+class Gxflow_getter_field_string {
+  final String _v;
+  Gxflow_getter_field_string(this._v);
+  String get v {
+    p('fixture.dart:134:14 Gxflow_getter_field_string.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:138:14 Gxflow_getter_field_string.w');
+    return _v + _v;
+  }
+}
+
+void flow_getter_field_string() {
+  p('fixture.dart:144:6 flow_getter_field_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final x = Gxflow_getter_field_string(a).v;
+  final y = Gxflow_getter_field_string(b).w;
+  sinkString(x + y);
+}
+
+class Gxflow_getter_result_string {
+  final String _v;
+  Gxflow_getter_result_string(this._v);
+  String get v {
+    p('fixture.dart:157:14 Gxflow_getter_result_string.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:161:14 Gxflow_getter_result_string.w');
+    return _v + _v;
+  }
+}
+
+void flow_getter_result_string() {
+  p('fixture.dart:167:6 flow_getter_result_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final x = Gxflow_getter_result_string(a).v;
+  final y = Gxflow_getter_result_string(b).w;
+  sinkString(x + y);
+}
+
+class Gxctrl_1 {
+  final int _v;
+  Gxctrl_1(this._v);
+  int get v {
+    p('fixture.dart:180:11 Gxctrl_1.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:184:11 Gxctrl_1.w');
+    return _v + _v;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:118:6 ctrl_1');
+  p('fixture.dart:190:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
-  final x = Gx(a).v;
-  final y = Gx(b).w;
+  final x = Gxctrl_1(a).v;
+  final y = Gxctrl_1(b).w;
   sink(x + y);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_getter_field': flow_getter_field, 'flow_getter_result': flow_getter_result, 'ctrl_1': ctrl_1};
+class Gxctrl_2 {
+  final String _v;
+  Gxctrl_2(this._v);
+  String get v {
+    p('fixture.dart:203:14 Gxctrl_2.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:207:14 Gxctrl_2.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:213:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final x = Gxctrl_2(a).v;
+  final y = Gxctrl_2(b).w;
+  sinkString(x + y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_getter_field': flow_getter_field, 'flow_getter_result': flow_getter_result, 'flow_getter_field_string': flow_getter_field_string, 'flow_getter_result_string': flow_getter_result_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

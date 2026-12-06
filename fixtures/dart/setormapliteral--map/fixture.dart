@@ -49,7 +49,7 @@ void flow_map_value() {
   final u = 30;
   final a = source();
   final k = 20;
-  final m = {k & 1: a, 2: 5};
+  final m = {k & 1: a, 2: 0};
   sink(m[0] ?? -5);
 }
 
@@ -58,17 +58,44 @@ void flow_map_key() {
   final u = 30;
   final a = 10;
   final k = source();
-  final m = {k & 1: a, 2: 5};
+  final m = {k & 1: a, 2: 0};
   sink(m[0] ?? -5);
+}
+
+void flow_map_value_string() {
+  p('fixture.dart:65:6 flow_map_value_string');
+  final u = "c30";
+  final a = sourceString();
+  final k = 20;
+  final m = {k & 1: a, 2: ""};
+  sinkString(m[0] ?? "mark");
+}
+
+void flow_map_key_string() {
+  p('fixture.dart:74:6 flow_map_key_string');
+  final u = "c30";
+  final a = "c10";
+  final k = source();
+  final m = {k & 1: a, 2: ""};
+  sinkString(m[0] ?? "mark");
 }
 
 void ctrl_1() {
-  p('fixture.dart:65:6 ctrl_1');
+  p('fixture.dart:83:6 ctrl_1');
   final u = source();
   final a = 10;
   final k = 20;
-  final m = {k & 1: a, 2: 5};
+  final m = {k & 1: a, 2: 0};
   sink(m[0] ?? -5);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_map_value': flow_map_value, 'flow_map_key': flow_map_key, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:92:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final k = 20;
+  final m = {k & 1: a, 2: ""};
+  sinkString(m[0] ?? "mark");
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_map_value': flow_map_value, 'flow_map_key': flow_map_key, 'flow_map_value_string': flow_map_value_string, 'flow_map_key_string': flow_map_key_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -72,22 +72,45 @@ void flow_super_method_arg() {
   sink(r);
 }
 
+class Upflow_super_method_arg_string {
+  String pass(String x) {
+    p('fixture.dart:76:10 Upflow_super_method_arg_string.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string extends Upflow_super_method_arg_string {
+  @override
+  String pass(String x) {
+    p('fixture.dart:83:10 Downflow_super_method_arg_string.pass');
+    return super.pass(x);
+  }
+}
+
+void flow_super_method_arg_string() {
+  p('fixture.dart:89:6 flow_super_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final o = Downflow_super_method_arg_string();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
 class Upctrl_1 {
   int pass(int x) {
-    p('fixture.dart:76:7 Upctrl_1.pass');
+    p('fixture.dart:99:7 Upctrl_1.pass');
     return x;
   }
 }
 class Downctrl_1 extends Upctrl_1 {
   @override
   int pass(int x) {
-    p('fixture.dart:83:7 Downctrl_1.pass');
+    p('fixture.dart:106:7 Downctrl_1.pass');
     return super.pass(x);
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:89:6 ctrl_1');
+  p('fixture.dart:112:6 ctrl_1');
   final a = 10;
   final u = source();
   final o = Downctrl_1();
@@ -95,4 +118,27 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_super_method_arg': flow_super_method_arg, 'ctrl_1': ctrl_1};
+class Upctrl_2 {
+  String pass(String x) {
+    p('fixture.dart:122:10 Upctrl_2.pass');
+    return x;
+  }
+}
+class Downctrl_2 extends Upctrl_2 {
+  @override
+  String pass(String x) {
+    p('fixture.dart:129:10 Downctrl_2.pass');
+    return super.pass(x);
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:135:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final o = Downctrl_2();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_super_method_arg': flow_super_method_arg, 'flow_super_method_arg_string': flow_super_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
