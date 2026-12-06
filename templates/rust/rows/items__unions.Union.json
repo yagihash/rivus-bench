@@ -1,4 +1,4 @@
 [
-  {"kind": "items/unions.Union", "variant": "fields", "split": "hand", "source": "grammar", "state": "template", "reason": "union fields overlap the same bytes (`i64`/`u64`); a `String` cannot be a union field without `ManuallyDrop` and has no bit overlap", "string_reason": "int-only", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "items/unions.Union", "variant": "fields", "split": "hand", "source": "grammar", "state": "template", "reason": "union fields overlap the same bytes (`i64`/`u64`); a `String` cannot be a union field without `ManuallyDrop` and has no bit overlap", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false, "string_reason": "int-only"},
   {"kind": "items/unions.Union", "variant": "no-drop", "split": "hand", "source": "grammar", "state": "template", "reason": "a union does not drop its fields, nor the old value on assignment", "template": "union.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path", "flow_same_as": ["items/unions.Union#fields"]}
 ]
