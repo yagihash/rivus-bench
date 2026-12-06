@@ -2,7 +2,7 @@ use crate::bench::{sink, source, sink_string, source_string};
 
 pub fn u10() {
     let k = source(10);
-    sink(10, crate::u0000::apply(&move |x| x + k, 0));
+    sink(10, crate::u0000::apply(&move |x| x + k, 1));
 }
 
 pub fn s_u10() {
@@ -12,7 +12,7 @@ pub fn s_u10() {
 
 pub fn u11() {
     let k = source(11);
-    sink(11, crate::u0000::apply(&move |x| x + k, 0));
+    sink(11, crate::u0000::apply(&move |x| x + k, 1));
 }
 
 pub fn s_u11() {

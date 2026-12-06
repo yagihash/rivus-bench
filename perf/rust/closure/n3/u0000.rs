@@ -6,7 +6,7 @@ pub fn s_apply(f: &dyn Fn(String) -> String, x: String) -> String { f(x) }
 
 pub fn u0() {
     let k = source(0);
-    sink(0, crate::u0000::apply(&move |x| x + k, 0));
+    sink(0, crate::u0000::apply(&move |x| x + k, 1));
 }
 
 pub fn s_u0() {
@@ -16,7 +16,7 @@ pub fn s_u0() {
 
 pub fn u1() {
     let k = source(1);
-    sink(1, crate::u0000::apply(&move |x| x + k, 0));
+    sink(1, crate::u0000::apply(&move |x| x + k, 1));
 }
 
 pub fn s_u1() {
@@ -26,7 +26,7 @@ pub fn s_u1() {
 
 pub fn u2() {
     let k = source(2);
-    sink(2, crate::u0000::apply(&move |x| x + k, 0));
+    sink(2, crate::u0000::apply(&move |x| x + k, 1));
 }
 
 pub fn s_u2() {

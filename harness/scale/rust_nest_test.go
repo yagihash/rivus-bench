@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func rustShape(t *testing.T, shape string, n, perFile int, types string) Program {
+func rustNestProg(t *testing.T, shape string, n, perFile int, types string) Program {
 	t.Helper()
 	p, err := GenerateChecked(Options{Lang: "rust", Shape: shape, N: n, PerFile: perFile, Types: types, Root: repoRoot(t)})
 	if err != nil {
@@ -16,7 +16,7 @@ func rustShape(t *testing.T, shape string, n, perFile int, types string) Program
 
 // nest at N = 3 is the sketch of PLAN §1.6: four types, build from the inside out, read one level at a time.
 func TestRustNestText(t *testing.T) {
-	p := rustShape(t, "nest", 3, 250, "int")
+	p := rustNestProg(t, "nest", 3, 250, "int")
 	want := `use crate::bench::{sink, source};
 
 pub struct T0 {
@@ -72,7 +72,7 @@ pub fn read(t3: &crate::u0000::T3) {
 
 // -per-file 5 at N = 12 spreads the 13 types over three files; build and read are in the last and name types of the others.
 func TestRustNestSplitter(t *testing.T) {
-	p := rustShape(t, "nest", 12, 5, "both")
+	p := rustNestProg(t, "nest", 12, 5, "both")
 	if u := rustText(p, "u0002.rs"); !strings.Contains(u, "pub struct T12 {") || !strings.Contains(u, "Box<crate::u0001::T9>") ||
 		!strings.Contains(u, "let t0 = crate::u0000::T0 { v: source(0) };") || !strings.Contains(u, "pub fn s_read(t12: &crate::u0002::ST12)") {
 		t.Errorf("u0002.rs:\n%s", u)
@@ -87,17 +87,17 @@ func TestRustNestSplitter(t *testing.T) {
 
 // closure at N = 3 is the sketch of PLAN §1.8; -per-file 5 at N = 12 has the later files call the helper of the first.
 func TestRustClosure(t *testing.T) {
-	p := rustShape(t, "closure", 3, 250, "int")
+	p := rustNestProg(t, "closure", 3, 250, "int")
 	u := rustText(p, "u0000.rs")
 	for _, s := range []string{
 		"pub fn apply(f: &dyn Fn(i64) -> i64, x: i64) -> i64 { f(x) }\n",
-		"pub fn u1() {\n    let k = source(1);\n    sink(1, crate::u0000::apply(&move |x| x + k, 0));\n}\n",
+		"pub fn u1() {\n    let k = source(1);\n    sink(1, crate::u0000::apply(&move |x| x + k, 1));\n}\n",
 	} {
 		if !strings.Contains(u, s) {
 			t.Errorf("u0000.rs lacks %q:\n%s", s, u)
 		}
 	}
-	q := rustShape(t, "closure", 12, 5, "both")
+	q := rustNestProg(t, "closure", 12, 5, "both")
 	if u := rustText(q, "u0002.rs"); !strings.Contains(u, `crate::u0000::s_apply(&move |x| format!("{}{}", x, k), "a".to_string())`) || strings.Contains(u, "fn apply") {
 		t.Errorf("u0002.rs:\n%s", u)
 	}
