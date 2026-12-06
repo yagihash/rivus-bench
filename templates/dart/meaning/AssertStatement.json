@@ -1,0 +1,11 @@
+[
+  {
+    "row": "AssertStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  assert(c >= 0 && d(), {B});", "} on AssertionError catch (e) {", "  x = e.message as int;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "assert-message", "from": "B", "to": "SINK", "via": "throw", "implicit": false},
+      {"id": "assert-pass", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "assert-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+{"fixture":"trystatement--finally-return-throw","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:194:3","source":"fixture.dart:187:13"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_cond","id":"frt-cond","implicit":true,"sink":"fixture.dart:162:3","source":"fixture.dart:154:13"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_end","id":"frt-end","implicit":false,"sink":"fixture.dart:130:3","source":"fixture.dart:121:13"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_finally","id":"frt-finally","implicit":false,"sink":"fixture.dart:98:3","source":"fixture.dart:88:13"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_thrown","id":"frt-thrown","implicit":false,"sink":"fixture.dart:66:3","source":"fixture.dart:55:13"}

@@ -1,5 +1,5 @@
 [
-  {"kind": "SwitchStatement", "variant": "continue-label", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "SwitchStatement", "variant": "old-style", "split": "hand", "source": "grammar", "state": "template", "reason": "a switch statement differs in old-style cases, pattern cases, or a labeled continue to a case", "flow_reason": "todo", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchStatement", "variant": "continue-label", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "SwitchStatement", "variant": "old-style", "split": "hand", "source": "grammar", "state": "template", "reason": "a switch statement differs in old-style cases, pattern cases, or a labeled continue to a case", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "SwitchStatement", "variant": "pattern", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "switchstatement.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

@@ -1,0 +1,10 @@
+[
+  {
+    "row": "SwitchDefault", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["var x = 0;", "final u = {U};", "final k = d() ? 1 : 2;", "switch (k) {", "  case 1:", "    x = {A};", "    break;", "  default:", "    x = {B};", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "default-case", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "default-default", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]
