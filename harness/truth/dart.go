@@ -550,3 +550,28 @@ func DartProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 	}
 	return project(spans, runs)
 }
+
+// BodilessCtorsFile is the list of the constructors of the fixtures that have no body (DESIGN.md §3). It is
+// read from the source with the analyzer (grammar/dart/bin/bodiless_ctors.dart), sorted, and kept in truth/dart.
+const BodilessCtorsFile = "_bodiless_ctors.json"
+
+// DartBodilessCtors makes the list for the fixtures under root. It is not part of Take (the Rust inputs hash reads take.go);
+// `harness take-truth -lang dart` writes it after the take.
+func DartBodilessCtors(root string) ([]byte, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command("dart", "run", "bin/bodiless_ctors.dart", filepath.Join(abs, "fixtures", "dart"))
+	cmd.Dir = filepath.Join(abs, "grammar", "dart")
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("list the constructors without a body (run `dart pub get` in grammar/dart first): %w\n%s", err, stderr.String())
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(stdout.Bytes(), &rows); err != nil {
+		return nil, fmt.Errorf("%s: %w", BodilessCtorsFile, err)
+	}
+	return stdout.Bytes(), nil
+}

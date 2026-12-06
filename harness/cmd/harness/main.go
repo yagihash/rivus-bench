@@ -171,6 +171,12 @@ func run(args []string, stdout, stderr *os.File) int {
 		if err == nil {
 			err = truth.WriteLang(*root, *lang, files)
 		}
+		if err == nil && *lang == "dart" {
+			var list []byte
+			if list, err = truth.DartBodilessCtors(*root); err == nil {
+				err = os.WriteFile(filepath.Join(*root, "truth", "dart", truth.BodilessCtorsFile), list, 0o644)
+			}
+		}
 		if err == nil && *archOnly && opt.Stats.Taken == 0 {
 			fmt.Fprintf(stderr, "take-truth rust -arch-only: nothing taken: this host is %s, and the `arch` rows of other machines are left as committed\n", table.HostArch())
 		}

@@ -408,3 +408,29 @@ func TestDartSiteAfterExpressionBody(t *testing.T) {
 		t.Error("no call of the closure in the truth")
 	}
 }
+
+// The list of constructors without a body is read from the committed fixtures; the file in truth/dart is the same.
+func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("no dart")
+	}
+	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
+		t.Skip("run `dart pub get` in grammar/dart first")
+	}
+	got, err := DartBodilessCtors("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile("../../truth/dart/" + BodilessCtorsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(want) {
+		t.Errorf("%s is stale: run `harness take-truth -lang dart`", BodilessCtorsFile)
+	}
+	for _, kind := range []string{"implicit-default", "bodiless", "initializer-list", "extension-type-representation"} {
+		if !strings.Contains(string(want), `"kind":"`+kind+`"`) {
+			t.Errorf("no entry of kind %s", kind)
+		}
+	}
+}
