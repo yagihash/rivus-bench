@@ -39,18 +39,6 @@ type FlowCounts struct {
 	Reasons map[string]int `json:"reasons"` // a table.FlowReasons value or "n/a"
 }
 
-// flowReason is "" for a row that has value-flow truth (a meaning entry), else its reason
-// (the state for an n/a or todo row).
-func flowReason(r table.Row, has map[string]bool) string {
-	switch {
-	case has[r.ID()]:
-		return ""
-	case r.State == "n/a" || r.State == "todo":
-		return r.State // a todo row is not written yet: its reason is its state
-	}
-	return r.FlowReason
-}
-
 // loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
 // the row ids that have value-flow truth and their number of flows.
 func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
@@ -191,7 +179,7 @@ func Section(root, lang, title string) (string, error) {
 		if r.Variant == "-" {
 			split = "-"
 		}
-		reason := flowReason(r, has)
+		reason := table.RowFlowReason(r, has)
 		flow.add(reason)
 		ft := "no: " + reason
 		if reason == "" {
@@ -354,7 +342,7 @@ func BuildSummary(root string) (Summary, error) {
 		}
 		groups := map[string]*Counts{}
 		for _, r := range rows {
-			c.Flow.add(flowReason(r, has))
+			c.Flow.add(table.RowFlowReason(r, has))
 			if r.Source == "trap" {
 				c.Trap.add(r.State)
 				continue

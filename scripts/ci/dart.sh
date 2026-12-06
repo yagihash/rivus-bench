@@ -21,7 +21,7 @@ go test ./harness/rt/dart
 go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
 
 group "Check the Dart table"
-go run ./harness/cmd/harness check-grammar -lang dart
+go run ./harness/cmd/harness check-grammar -lang dart --no-todo
 
 # Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
 group "Check that the experiments are still experiments"

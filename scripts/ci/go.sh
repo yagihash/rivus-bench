@@ -36,7 +36,7 @@ go run ./grammar/go > grammar/go/kinds.txt
 go run ./grammar/go -operators > grammar/go/operators.txt
 git add -N grammar/go/
 git diff --exit-code grammar/go/
-go run ./harness/cmd/harness check-grammar -lang go
+go run ./harness/cmd/harness check-grammar -lang go --no-todo
 
 group "Check the fixtures"
 go run ./harness/cmd/harness generate -lang go
