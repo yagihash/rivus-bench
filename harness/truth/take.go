@@ -150,6 +150,8 @@ type Lang struct {
 	// Spans, if not nil, adds the whole-run and per-function lines to the cfg (§2.4).
 	Spans func(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error)
 	Meta  func(root string) ([]byte, error)
+	// Extra, if not nil, makes more files of truth/<lang> that are not per fixture (Dart: the list of constructors without a body).
+	Extra func(root string) (map[string][]byte, error)
 	// Select, if not nil, finds the select statement of a fixture: the id of the function
 	// holding it and its position (file:line:col of the keyword), for the choices of a row with a ready set.
 	Select func(src []byte) (fid, site string, err error)
@@ -744,6 +746,15 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	}
 	if files["_meta.json"], err = l.Meta(root); err != nil {
 		return nil, err
+	}
+	if l.Extra != nil {
+		extra, err := l.Extra(root)
+		if err != nil {
+			return nil, err
+		}
+		for n, b := range extra {
+			files[n] = b
+		}
 	}
 	if opt.Stats != nil {
 		for i := range ids {

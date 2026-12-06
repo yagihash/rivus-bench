@@ -3,6 +3,8 @@
 A benchmark with ground truth for static analysis tools of Go, Dart and Rust. The fixtures and the truth are generated and taken by running
 them; see [docs/DESIGN.md](docs/DESIGN.md).
 
+Dart calls to constructors without a body are not in `truth/dart/*.calls.jsonl`; `truth/dart/_bodiless_ctors.json` lists their declarations (DESIGN.md §3).
+
 | | Go | Dart | Rust |
 |---|---|---|---|
 | all | [![go](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fgo.json)](https://yagihash.github.io/rivus-bench/) | [![dart](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fdart.json)](https://yagihash.github.io/rivus-bench/) | [![rust](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust.json)](https://yagihash.github.io/rivus-bench/) |
