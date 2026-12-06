@@ -1,9 +1,11 @@
 [
   {
     "row": "IndexExpression", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final b = mk();", "b[0] = a;", "final r = b[1];", "{SINK}(r);"],
+    "decls": ["class Ix{V} {", "  {TYPE} _v = {ZERO};", "  {TYPE} operator [](int i) {", "    @@PROBE Ix{V}.[]|[]@@", "    return _v;", "  }", "  void operator []=(int i, {TYPE} x) {", "    @@PROBE Ix{V}.[]=|[]=@@", "    _v = x;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final b = Ix{V}();", "b[0] = a;", "final r = b[1];", "{SINK}(r);"],
     "flows": [
-      {"id": "store-load", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "store-load", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "store-load-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

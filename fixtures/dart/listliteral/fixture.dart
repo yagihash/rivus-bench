@@ -41,7 +41,7 @@ void flow_list_first() {
   final a = source();
   final b = 20;
   final l = [a, b];
-  sink(l[0] * 2 + l[1]);
+  sink(l[0] + l[1]);
 }
 
 void flow_list_second() {
@@ -50,16 +50,43 @@ void flow_list_second() {
   final a = 10;
   final b = source();
   final l = [a, b];
-  sink(l[0] * 2 + l[1]);
+  sink(l[0] + l[1]);
+}
+
+void flow_list_first_string() {
+  p('fixture.dart:56:6 flow_list_first_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final l = [a, b];
+  sinkString(l[0] + l[1]);
+}
+
+void flow_list_second_string() {
+  p('fixture.dart:65:6 flow_list_second_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final l = [a, b];
+  sinkString(l[0] + l[1]);
 }
 
 void ctrl_1() {
-  p('fixture.dart:56:6 ctrl_1');
+  p('fixture.dart:74:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
   final l = [a, b];
-  sink(l[0] * 2 + l[1]);
+  sink(l[0] + l[1]);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_list_first': flow_list_first, 'flow_list_second': flow_list_second, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:83:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final l = [a, b];
+  sinkString(l[0] + l[1]);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_list_first': flow_list_first, 'flow_list_second': flow_list_second, 'flow_list_first_string': flow_list_first_string, 'flow_list_second_string': flow_list_second_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

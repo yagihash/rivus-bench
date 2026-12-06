@@ -1,3 +1,3 @@
 [
-  {"kind": "IsExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "leaves.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "IsExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the flow is an int selector choosing which runtime type is tested (`>= 0`, `& 1`); no string meaning", "string_reason": "int-only", "template": "leaves.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

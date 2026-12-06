@@ -1,5 +1,29 @@
 [
-  {"row": "InstanceCreationExpression#new", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = new Box(a).n;", "{SINK}(r);"], "flows": [{"id": "new-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]},
-  {"row": "InstanceCreationExpression#implicit", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = Box(a).n;", "{SINK}(r);"], "flows": [{"id": "implicit-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]},
-  {"row": "InstanceCreationExpression#const", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = const Cst(7).n + a;", "{SINK}(r);"], "flows": [{"id": "const-arg", "from": "A", "to": "SINK", "via": "operand", "implicit": false}]}
+  {
+    "row": "InstanceCreationExpression#new", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Bx{V} {", "  final {TYPE} n;", "  Bx{V}(this.n);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = new Bx{V}(a).n;", "{SINK}(r);"],
+    "flows": [
+      {"id": "new-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "new-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "InstanceCreationExpression#implicit", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Bx{V} {", "  final {TYPE} n;", "  Bx{V}(this.n);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Bx{V}(a).n;", "{SINK}(r);"],
+    "flows": [
+      {"id": "implicit-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "implicit-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "InstanceCreationExpression#const", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Cs{V} {", "  final {TYPE} n;", "  const Cs{V}(this.n);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = const Cs{V}({MARK}).n + a;", "{SINK}(r);"],
+    "flows": [
+      {"id": "const-arg", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "const-arg-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
+    ]
+  }
 ]

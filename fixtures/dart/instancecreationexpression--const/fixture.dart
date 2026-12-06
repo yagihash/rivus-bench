@@ -39,20 +39,56 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Csflow_const_arg {
+  final int n;
+  const Csflow_const_arg(this.n);
+}
+
 void flow_const_arg() {
-  p('fixture.dart:42:6 flow_const_arg');
+  p('fixture.dart:47:6 flow_const_arg');
   final a = source();
   final u = 20;
-  final r = const Cst(7).n + a;
+  final r = const Csflow_const_arg(-5).n + a;
   sink(r);
+}
+
+class Csflow_const_arg_string {
+  final String n;
+  const Csflow_const_arg_string(this.n);
+}
+
+void flow_const_arg_string() {
+  p('fixture.dart:60:6 flow_const_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = const Csflow_const_arg_string("mark").n + a;
+  sinkString(r);
+}
+
+class Csctrl_1 {
+  final int n;
+  const Csctrl_1(this.n);
 }
 
 void ctrl_1() {
-  p('fixture.dart:50:6 ctrl_1');
+  p('fixture.dart:73:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = const Cst(7).n + a;
+  final r = const Csctrl_1(-5).n + a;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_const_arg': flow_const_arg, 'ctrl_1': ctrl_1};
+class Csctrl_2 {
+  final String n;
+  const Csctrl_2(this.n);
+}
+
+void ctrl_2() {
+  p('fixture.dart:86:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = const Csctrl_2("mark").n + a;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_const_arg': flow_const_arg, 'flow_const_arg_string': flow_const_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
