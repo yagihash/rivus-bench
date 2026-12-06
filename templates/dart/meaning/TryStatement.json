@@ -54,7 +54,7 @@
   {
     "row": "TryStatement#finally-return-throw", "slots": ["A", "B", "E", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "decls": ["{TYPE} g{V}({TYPE} a, {TYPE} b, {TYPE} e, int c) {", "  @@PROBE g{V}|g{V}@@", "  try {", "    if (c >= 0 && d()) {", "      throw a;", "    }", "  } finally {", "    if (d()) {", "      // ignore: control_flow_in_finally", "      return b;", "    }", "  }", "  return e;", "}"],
-    "body": ["var x = {ZERO};", "final a = {A};", "final b = {B};", "final e = {E};", "final c = {COND};", "final u = {U};", "try {", "  final r = g{V}(a, b, e, c);", "  x = r;", "} catch (t) {", "  x = t as {TYPE};", "}", "{SINK}(x);"],
+    "body": ["var x = {ZERO};", "final a = {A};", "final b = {B};", "final e = {E};", "final c = {COND};", "final u = {U};", "try {", "  final r = g{V}(a, b, e, c);", "  x = r;", "} catch (err) {", "  x = err as {TYPE};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "frt-thrown", "from": "A", "to": "SINK", "via": "throw", "implicit": false},
       {"id": "frt-finally", "from": "B", "to": "SINK", "via": "return", "implicit": false},
