@@ -17,7 +17,7 @@ type Flow struct {
 	Implicit bool   `json:"implicit"`
 }
 
-// ViaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
+// viaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
 // Rust tables use. A new value is added here and in the document.
 var viaValues = map[string]bool{
 	"asm-in":        true,

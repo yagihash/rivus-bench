@@ -1,11 +1,16 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 // runArgs runs the command with files for its output and returns its exit code and what it wrote to stderr.
@@ -35,6 +40,19 @@ func TestTakeTruthFlags(t *testing.T) {
 		{"take-truth", "-lang", "rust", "-only", ","},
 	} {
 		if code, msg := runArgs(t, args...); code != 2 || !strings.Contains(msg, "take-truth:") {
+			t.Errorf("%v: code %d, %q", args, code, msg)
+		}
+	}
+}
+
+// TestOnlyIsForTakeTruth: the other subcommands reject -only instead of ignoring it.
+func TestOnlyIsForTakeTruth(t *testing.T) {
+	for _, args := range [][]string{
+		{"generate", "-lang", "go", "-only", "x"},
+		{"check-grammar", "-lang", "go", "-only", "x"},
+		{"coverage", "-o", t.TempDir(), "-only", "x"},
+	} {
+		if code, msg := runArgs(t, args...); code != 2 || !strings.Contains(msg, "-only is for take-truth only") {
 			t.Errorf("%v: code %d, %q", args, code, msg)
 		}
 	}
@@ -85,17 +103,9 @@ func TestVerifyInputsExit(t *testing.T) {
 	if code, msg := runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", verifyRoot(t, nil)); code != 0 {
 		t.Fatalf("committed index: code %d, %q", code, msg)
 	}
+	// A fixture whose hash differs from its files'.
 	root := verifyRoot(t, func(s string) string {
-		i := strings.Index(s, `: "`)
-		if i < 0 {
-			t.Fatal("no entry in _inputs.json")
-		}
-		c := s[i+3]
-		r := byte('0')
-		if c == '0' {
-			r = '1'
-		}
-		return s[:i+3] + string(r) + s[i+4:]
+		return editInputs(t, s, func(fx map[string]string, _ *string) { fx[hostFixture(t, fx)] = "0" })
 	})
 	code, msg := runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", root)
 	if code != 1 || !strings.Contains(msg, "its inputs changed") || !strings.Contains(msg, "1 problem(s)") {
@@ -103,19 +113,53 @@ func TestVerifyInputsExit(t *testing.T) {
 	}
 	// A changed shared hash makes every fixture of this machine stale.
 	root = verifyRoot(t, func(s string) string {
-		i := strings.Index(s, `"shared": "`)
-		if i < 0 {
-			t.Fatal("no shared entry in _inputs.json")
-		}
-		i += len(`"shared": "`)
-		c := byte('0')
-		if s[i] == '0' {
-			c = '1'
-		}
-		return s[:i] + string(c) + s[i+1:]
+		return editInputs(t, s, func(_ map[string]string, shared *string) { *shared = "0" })
 	})
 	code, msg = runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", root)
 	if code != 1 || !strings.Contains(msg, "shared inputs") {
 		t.Errorf("shared mismatch: code %d, %q", code, msg)
 	}
+}
+
+// editInputs decodes _inputs.json, lets edit change the fixture hashes and the shared one, and encodes it again.
+func editInputs(t *testing.T, s string, edit func(fixtures map[string]string, shared *string)) string {
+	t.Helper()
+	var v struct {
+		Schema   int               `json:"schema"`
+		Shared   string            `json:"shared"`
+		Fixtures map[string]string `json:"fixtures"`
+	}
+	if err := json.Unmarshal([]byte(s), &v); err != nil || len(v.Fixtures) == 0 || v.Shared == "" {
+		t.Fatalf("_inputs.json: %v, %d fixtures, shared %q", err, len(v.Fixtures), v.Shared)
+	}
+	edit(v.Fixtures, &v.Shared)
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// hostFixture is a fixture of the index that this machine runs (a row with an `arch` of another machine is not compared).
+func hostFixture(t *testing.T, fixtures map[string]string) string {
+	t.Helper()
+	root, err := filepath.Abs("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := table.LoadDir(filepath.Join(root, "templates", "rust", "rows"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, r := range rows {
+		if _, ok := fixtures[gen.ID(r)]; ok && r.Generated() && !r.Pointer() && r.OnHost() {
+			ids = append(ids, gen.ID(r))
+		}
+	}
+	if len(ids) == 0 {
+		t.Fatal("no host fixture in the index")
+	}
+	sort.Strings(ids)
+	return ids[0]
 }

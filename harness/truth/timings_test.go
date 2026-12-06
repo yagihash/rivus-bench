@@ -34,6 +34,9 @@ func TestTimingsAggregateAndSort(t *testing.T) {
 	if len(lines) != 4 || !strings.HasPrefix(lines[0], `{"fixture":"c","build_s":10,"run_s":0.5,"total_s":10.5`) || !strings.Contains(lines[3], `"summary":true`) {
 		t.Fatalf("json lines %q", lines)
 	}
+	if !strings.Contains(lines[3], `"dsym_found":1`) || strings.Contains(lines[3], "dsym_produced") {
+		t.Fatalf("summary line %q", lines[3])
+	}
 	b.Reset()
 	WriteTimingsTable(&b, got, s, 2)
 	if n := strings.Count(b.String(), "\n"); n != 1+2+1+1 {

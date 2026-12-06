@@ -771,8 +771,8 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	return files, nil
 }
 
-// keepCommitted copies the committed truth files of a fixture that this machine does not run (a row with `arch`) into files, so that the
-// take neither deletes nor changes them. A fixture whose truth is not committed yet has none: CI on its machine takes it.
+// keepCommitted copies the committed truth files of a fixture that this machine does not run (a row with `arch`, or a fixture that `-only`
+// does not select) into files, so that the take neither deletes nor changes them. A fixture whose truth is not committed yet has none: CI on its machine takes it.
 func keepCommitted(root, lang, id string, files map[string][]byte) error {
 	for _, ext := range []string{".cfg.jsonl", ".calls.jsonl", ".flow.jsonl"} {
 		b, err := os.ReadFile(filepath.Join(root, "truth", lang, id+ext))

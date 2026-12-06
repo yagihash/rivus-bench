@@ -379,7 +379,7 @@ What the tables show: on the Mac, the distribution is a floor. Nearly every fixt
 
 ### Mac only: debug info, `dsymutil`, and `-C split-debuginfo`
 
-- The fixtures' dev profile has `debug = 1` (line tables, the call probe needs them, RUST-BACKTRACE.md) and no `split-debuginfo` in `Cargo.toml`; on macOS cargo's default for it is `unpacked` (the debug info stays in the object files; no `.dSYM`). The summary line says: `debuginfo 1, split-debuginfo default; dsymutil: no (no .dSYM produced)`, `dsym_produced: 0` over the 305 fixtures. So **`dsymutil` is not run**, and the share of the build it takes is 0.
+- The fixtures' dev profile has `debug = 1` (line tables, the call probe needs them, RUST-BACKTRACE.md) and no `split-debuginfo` in `Cargo.toml`; on macOS cargo's default for it is `unpacked` (the debug info stays in the object files; no `.dSYM`). The summary line says: `debuginfo 1, split-debuginfo default; dsymutil: no (no .dSYM produced)`, `dsym_found: 0` over the 305 fixtures. So **`dsymutil` is not run**, and the share of the build it takes is 0.
 - Tried once each, not committed (`CARGO_PROFILE_DEV_SPLIT_DEBUGINFO` in the environment, which cargo reads over the manifest):
   - `unpacked` (the same as the default): take 85.0 s wall, build sum 110.5 s, run sum 883 s (default: 83.6 s, 108.4 s, 860 s). No difference.
   - `off`: every run fails at the first fixture's call probe ("was not called from a function of fixture.rs with a known position": the backtrace has no line positions), so there is no usable take. The wall time before the failures was 84.5 s, the same as the default.

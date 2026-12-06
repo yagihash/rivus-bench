@@ -47,6 +47,10 @@ func run(args []string, stdout, stderr *os.File) int {
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
+	if *only != "" && args[0] != "take-truth" {
+		fmt.Fprintln(stderr, args[0]+": -only is for take-truth only")
+		return 2
+	}
 	if args[0] == "coverage" && *site != "" {
 		if err := coverage.WriteSite(*root, *site); err != nil {
 			fmt.Fprintln(stderr, "coverage:", err)
