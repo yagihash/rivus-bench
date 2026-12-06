@@ -467,7 +467,7 @@ Goal G9 (condition 4). Run 47625307351 is the `CI` run (success) of the merge of
 | | fixtures | fixtures with flow truth | flow variants | flow `todo` rows left |
 |---|---|---|---|---|
 | Go | 221 | 164 | 442 | 0 (`--no-todo` is on in CI) |
-| Dart | 249 | 213 | 602 | 0 |
+| Dart | 248 | 213 | 602 | 0 |
 | Rust | 333 | 228 | 677 | 0 |
 
 **Main run (full).** The workflow took **2 min 41 s** from the trigger to `ci-ok` (07:56:29 to 07:59:10). The jobs run in parallel, so it is the longest job plus the `changes` job (about 20 s) and `ci-ok` (about 8 s).

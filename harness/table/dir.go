@@ -108,8 +108,8 @@ func LoadMeaningDir(dir string) ([]Meaning, error) {
 
 // CheckFlowReasons checks the rows of one language against its meaning entries: a row has a
 // meaning entry (value-flow truth) or, if it is generated (template or nondeterministic; n/a
-// and todo rows are exempt), a flow_reason, never both. It
-// returns every problem, sorted.
+// and todo rows are exempt), a flow_reason, never both. A no-value or same-path row also has a
+// reason text (how the value moves or why none does). It returns every problem, sorted.
 func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 	has := map[string]bool{}
 	for _, m := range ms {
@@ -125,6 +125,8 @@ func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 			errs = append(errs, id+": has a meaning entry and no flow truth reason is allowed")
 		case !has[id] && r.Generated() && r.FlowReason == "":
 			errs = append(errs, id+": no meaning entry and no flow_reason")
+		case (r.FlowReason == "no-value" || r.FlowReason == "same-path") && r.Reason == "":
+			errs = append(errs, id+": flow_reason "+r.FlowReason+" without a reason text")
 		}
 	}
 	for _, m := range ms {
