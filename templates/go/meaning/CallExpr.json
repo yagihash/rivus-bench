@@ -76,13 +76,16 @@
     ]
   },
   {
-    "row": "CallExpr#builtin", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["a := {A}", "b := {B}", "u := {U}", "_ = u", "s := append([]{TYPE}{}, a)", "t := make([]{TYPE}, 1)", "copy(t, s)", "m := max(t[0], b)", "sink(m)"],
+    "row": "CallExpr#builtin", "slots": ["A", "B", "U", "SINK", "C"], "control": "U",
+    "decls": ["func flowHi{V}() {TYPE} {", "\tvar z {TYPE}", "\tswitch p := any(&z).(type) {", "\tcase *int:", "\t\t*p = 100000", "\tcase *string:", "\t\t*p = \"zz\"", "\t}", "\treturn z", "}"],
+    "body": ["a := {A}", "b := {B}", "c := {C}", "u := {U}", "_ = u", "s := append([]{TYPE}{}, a)", "t := make([]{TYPE}, 1)", "copy(t, s)", "hi := max(t[0], b)", "top := flowHi{V}()", "lo := min(top, c)", "sink(hi + lo)"],
     "flows": [
       {"id": "builtin-append", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "builtin-max", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "builtin-min", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "builtin-append-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
-      {"id": "builtin-max-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
+      {"id": "builtin-max-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "builtin-min-string", "from": "C", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   }
 ]
