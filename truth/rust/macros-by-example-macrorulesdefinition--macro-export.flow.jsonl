@@ -1,2 +1,4 @@
-{"fixture":"macros-by-example-macrorulesdefinition--macro-export","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:59:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--macro-export","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:76:5","source":"fixture.rs:73:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--macro-export","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:90:5","source":"fixture.rs:87:21","type":"string"}
 {"fixture":"macros-by-example-macrorulesdefinition--macro-export","flow":true,"func":"flow_macro_export_arg","id":"macro-export-arg","implicit":false,"sink":"fixture.rs:48:5","source":"fixture.rs:44:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--macro-export","flow":true,"func":"flow_macro_export_arg_string","id":"macro-export-arg-string","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:58:21","type":"string"}

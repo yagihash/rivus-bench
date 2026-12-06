@@ -33,12 +33,12 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_expr_left() {
     let _a = p("fixture.rs:38:8 flow_expr_left");
     macro_rules! add {
-        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
     }
     let x: i64 = source();
     let y: i64 = 20;
@@ -50,7 +50,7 @@ pub fn flow_expr_left() {
 pub fn flow_expr_right() {
     let _a = p("fixture.rs:50:8 flow_expr_right");
     macro_rules! add {
-        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
     }
     let x: i64 = 10;
     let y: i64 = source();
@@ -59,14 +59,50 @@ pub fn flow_expr_right() {
     sink(r);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:62:8 ctrl_1");
+pub fn flow_expr_left_string() {
+    let _a = p("fixture.rs:62:8 flow_expr_left_string");
     macro_rules! add {
-        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let r = add!(x, y, u);
+    sink_string(r);
+}
+
+pub fn flow_expr_right_string() {
+    let _a = p("fixture.rs:74:8 flow_expr_right_string");
+    macro_rules! add {
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let u: String = "c30".to_string();
+    let r = add!(x, y, u);
+    sink_string(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:86:8 ctrl_1");
+    macro_rules! add {
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
     }
     let x: i64 = 10;
     let y: i64 = 20;
     let u: i64 = source();
     let r = add!(x, y, u);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:98:8 ctrl_2");
+    macro_rules! add {
+        ($a:expr, $b:expr, $skip:expr) => { $a + &$b };
+    }
+    let x: String = "c10".to_string();
+    let y: String = "c20".to_string();
+    let u: String = source_string();
+    let r = add!(x, y, u);
+    sink_string(r);
 }

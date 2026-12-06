@@ -34,7 +34,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_macro_use_arg() {
     let _a = p("fixture.rs:39:8 flow_macro_use_arg");
@@ -51,8 +51,23 @@ pub fn flow_macro_use_arg() {
     sink(r);
 }
 
+pub fn flow_macro_use_arg_string() {
+    let _a = p("fixture.rs:54:8 flow_macro_use_arg_string");
+    #[macro_use]
+    mod defs {
+        macro_rules! from_module {
+            ($e:expr) => { $e };
+        }
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let other = from_module!(y);
+    let r = from_module!(x);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:54:8 ctrl_1");
+    let _a = p("fixture.rs:69:8 ctrl_1");
     #[macro_use]
     mod defs {
         macro_rules! from_module {
@@ -64,4 +79,19 @@ pub fn ctrl_1() {
     let other = from_module!(y);
     let r = from_module!(x);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:84:8 ctrl_2");
+    #[macro_use]
+    mod defs {
+        macro_rules! from_module {
+            ($e:expr) => { $e };
+        }
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let other = from_module!(y);
+    let r = from_module!(x);
+    sink_string(r);
 }

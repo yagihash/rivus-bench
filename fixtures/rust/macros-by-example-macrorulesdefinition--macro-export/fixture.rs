@@ -32,7 +32,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 #[macro_export]
 macro_rules! flow_macro_export_arg_exp {
@@ -49,15 +49,43 @@ pub fn flow_macro_export_arg() {
 }
 
 #[macro_export]
+macro_rules! flow_macro_export_arg_string_exp {
+    ($e:expr) => { $e };
+}
+
+pub fn flow_macro_export_arg_string() {
+    let _a = p("fixture.rs:56:8 flow_macro_export_arg_string");
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let other = crate::flow_macro_export_arg_string_exp!(y);
+    let r = crate::flow_macro_export_arg_string_exp!(x);
+    sink_string(r);
+}
+
+#[macro_export]
 macro_rules! ctrl_1_exp {
     ($e:expr) => { $e };
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:56:8 ctrl_1");
+    let _a = p("fixture.rs:70:8 ctrl_1");
     let x: i64 = 10;
     let y: i64 = source();
     let other = crate::ctrl_1_exp!(y);
     let r = crate::ctrl_1_exp!(x);
     sink(r);
+}
+
+#[macro_export]
+macro_rules! ctrl_2_exp {
+    ($e:expr) => { $e };
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:84:8 ctrl_2");
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let other = crate::ctrl_2_exp!(y);
+    let r = crate::ctrl_2_exp!(x);
+    sink_string(r);
 }

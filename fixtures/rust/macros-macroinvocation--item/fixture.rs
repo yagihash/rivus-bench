@@ -37,7 +37,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_item_call() {
     let _a = p("fixture.rs:42:8 flow_item_call");
@@ -45,7 +45,7 @@ pub fn flow_item_call() {
         ($skip:expr) => {
             fn alpha(n: i64) -> i64 {
                 let _a = p("fixture.rs:46:16 alpha");
-                n + 1
+                n + &-5
             }
         };
     }
@@ -56,13 +56,30 @@ pub fn flow_item_call() {
     sink(r);
 }
 
+pub fn flow_item_call_string() {
+    let _a = p("fixture.rs:59:8 flow_item_call_string");
+    macro_rules! declare {
+        ($skip:expr) => {
+            fn alpha(n: String) -> String {
+                let _a = p("fixture.rs:63:16 alpha");
+                n + &"mark".to_string()
+            }
+        };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    declare!(y);
+    let r = alpha(x);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:59:8 ctrl_1");
+    let _a = p("fixture.rs:76:8 ctrl_1");
     macro_rules! declare {
         ($skip:expr) => {
             fn alpha(n: i64) -> i64 {
-                let _a = p("fixture.rs:63:16 alpha");
-                n + 1
+                let _a = p("fixture.rs:80:16 alpha");
+                n + &-5
             }
         };
     }
@@ -71,4 +88,21 @@ pub fn ctrl_1() {
     declare!(y);
     let r = alpha(x);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:93:8 ctrl_2");
+    macro_rules! declare {
+        ($skip:expr) => {
+            fn alpha(n: String) -> String {
+                let _a = p("fixture.rs:97:16 alpha");
+                n + &"mark".to_string()
+            }
+        };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    declare!(y);
+    let r = alpha(x);
+    sink_string(r);
 }

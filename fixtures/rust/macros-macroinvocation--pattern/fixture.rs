@@ -34,7 +34,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_pattern_arm() {
     let _a = p("fixture.rs:39:8 flow_pattern_arm");
@@ -44,22 +44,50 @@ pub fn flow_pattern_arm() {
     let n = source() & 3;
     let y: i64 = 20;
     let r = match n {
-        low!(y) => 100,
-        _ => 200,
+        low!(y) => 0,
+        _ => -5,
     };
     sink(r);
 }
 
+pub fn flow_pattern_arm_string() {
+    let _a = p("fixture.rs:53:8 flow_pattern_arm_string");
+    macro_rules! low {
+        ($skip:expr) => { 0..=2 };
+    }
+    let n = source() & 3;
+    let y: String = "c20".to_string();
+    let r = match n {
+        low!(y) => String::new(),
+        _ => "mark".to_string(),
+    };
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:53:8 ctrl_1");
+    let _a = p("fixture.rs:67:8 ctrl_1");
     macro_rules! low {
         ($skip:expr) => { 0..=2 };
     }
     let n = 10 & 3;
     let y: i64 = source();
     let r = match n {
-        low!(y) => 100,
-        _ => 200,
+        low!(y) => 0,
+        _ => -5,
     };
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:81:8 ctrl_2");
+    macro_rules! low {
+        ($skip:expr) => { 0..=2 };
+    }
+    let n = 10 & 3;
+    let y: String = source_string();
+    let r = match n {
+        low!(y) => String::new(),
+        _ => "mark".to_string(),
+    };
+    sink_string(r);
 }
