@@ -29,7 +29,15 @@ func flow_swap() {rt.P("fixture.go:24:6 flow_swap")
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:32:6 ctrl_1")
+func flow_swap_string() {rt.P("fixture.go:32:6 flow_swap_string")
+	x := "c10"
+	y := sourceString()
+	x, y = y, x
+	_ = y
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:40:6 ctrl_1")
 	x := source()
 	y := 20
 	x, y = y, x
@@ -37,7 +45,17 @@ func ctrl_1() {rt.P("fixture.go:32:6 ctrl_1")
 	sink(x)
 }
 
+func ctrl_2() {rt.P("fixture.go:48:6 ctrl_2")
+	x := sourceString()
+	y := "c20"
+	x, y = y, x
+	_ = y
+	sinkString(x)
+}
+
 var flowVariants = map[string]func(){
 	"flow_swap": flow_swap,
+	"flow_swap_string": flow_swap_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

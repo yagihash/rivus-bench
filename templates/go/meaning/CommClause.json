@@ -1,55 +1,65 @@
 [
   {
     "row": "CommClause#recv-value", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "u := {U}", "_ = u", "ch <- a", "r := 0", "select {", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "u := {U}", "_ = u", "ch <- a", "r := {ZERO}", "select {", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
     "flows": [
-      {"id": "recv-value", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "recv-value", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "recv-value-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#recv-assign", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "v := {B}", "ch <- a", "select {", "case v = <-ch:", "}", "sink(v)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "v := {B}", "ch <- a", "select {", "case v = <-ch:", "}", "sink(v)"],
     "flows": [
-      {"id": "recv-assign", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "recv-assign", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "recv-assign-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#recv-ok", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "close(ch)", "r := 0", "select {", "case v, ok := <-ch:", "\tif ok {", "\t\tr = v", "\t} else {", "\t\tr = b", "\t}", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "close(ch)", "r := {ZERO}", "select {", "case v, ok := <-ch:", "\tif ok {", "\t\tr = v", "\t} else {", "\t\tr = b", "\t}", "}", "sink(r)"],
     "flows": [
       {"id": "recv-ok-value", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
-      {"id": "recv-ok-closed", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "recv-ok-closed", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "recv-ok-value-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"},
+      {"id": "recv-ok-closed-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#send", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- b", "}", "select {", "case ch <- a:", "default:", "}", "r := <-ch", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- b", "}", "select {", "case ch <- a:", "default:", "}", "r := <-ch", "sink(r)"],
     "flows": [
       {"id": "send-ready", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
-      {"id": "send-full", "from": "B", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "send-full", "from": "B", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "send-ready-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"},
+      {"id": "send-full-string", "from": "B", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#default-first", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "r := 0", "select {", "default:", "\tr = b", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "r := {ZERO}", "select {", "default:", "\tr = b", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
     "flows": [
       {"id": "default-ready", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
-      {"id": "default-taken", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "default-taken", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "default-ready-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"},
+      {"id": "default-taken-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#nil-channel", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["var none chan int", "ch := make(chan int, 1)", "a := {A}", "ch <- a", "r := 0", "select {", "case v := <-none:", "\tr = v + {B}", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
+    "body": ["var none chan {TYPE}", "ch := make(chan {TYPE}, 1)", "a := {A}", "ch <- a", "r := {ZERO}", "select {", "case v := <-none:", "\tr = v + {B}", "case v := <-ch:", "\tr = v", "}", "sink(r)"],
     "flows": [
-      {"id": "nil-other", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "nil-other", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "nil-other-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CommClause#send-handoff", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowRecv(ch chan int, done chan int) {", "\tv := <-ch", "\tdone <- v", "}"],
-    "body": ["ch := make(chan int)", "done := make(chan int)", "a := {A}", "u := {U}", "_ = u", "go flowRecv(ch, done)", "select {", "case ch <- a:", "}", "r := <-done", "sink(r)"],
+    "decls": ["func {V}_recv(ch chan {TYPE}, done chan {TYPE}) {", "\tv := <-ch", "\tdone <- v", "}"],
+    "body": ["ch := make(chan {TYPE})", "done := make(chan {TYPE})", "a := {A}", "u := {U}", "_ = u", "go {V}_recv(ch, done)", "select {", "case ch <- a:", "}", "r := <-done", "sink(r)"],
     "flows": [
-      {"id": "handoff", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "handoff", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "handoff-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   }
 ]

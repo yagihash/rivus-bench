@@ -23,14 +23,30 @@ func flow_delete_rest() {rt.P("fixture.go:19:6 flow_delete_rest")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:26:6 ctrl_1")
+func flow_delete_rest_string() {rt.P("fixture.go:26:6 flow_delete_rest_string")
+	m := map[int]string{0: "c10", 1: sourceString()}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:33:6 ctrl_1")
 	m := map[int]int{0: source(), 1: 20}
 	delete(m, 0)
 	r := m[0] + m[1]
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:40:6 ctrl_2")
+	m := map[int]string{0: sourceString(), 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_delete_rest": flow_delete_rest,
+	"flow_delete_rest_string": flow_delete_rest_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
