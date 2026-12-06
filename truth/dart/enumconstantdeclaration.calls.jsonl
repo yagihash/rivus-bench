@@ -1,3 +1,5 @@
 {"callee":"fixture.dart:12:7 Level.bump","fixture":"enumconstantdeclaration","implicit":false,"site":"fixture.dart:35:15"}
 {"callee":"fixture.dart:18:14 Level.label","fixture":"enumconstantdeclaration","implicit":true,"kind":"getter","site":"fixture.dart:37:15"}
 {"callee":"fixture.dart:20:9 Level.other","fixture":"enumconstantdeclaration","implicit":false,"site":"fixture.dart:38:9"}
+{"callee":"fixture.dart:8:9 Level","derived":"static","fixture":"enumconstantdeclaration","implicit":false,"site":"fixture.dart:5:3"}
+{"callee":"fixture.dart:8:9 Level","derived":"static","fixture":"enumconstantdeclaration","implicit":false,"site":"fixture.dart:6:3"}

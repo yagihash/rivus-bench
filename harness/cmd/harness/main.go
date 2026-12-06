@@ -168,6 +168,13 @@ func run(args []string, stdout, stderr *os.File) int {
 				err = truth.Same(files, again)
 			}
 		}
+		if err == nil && *lang == "dart" {
+			// The calls to constructors without a body are read from the source, not observed (DESIGN.md §3, "derived").
+			var derived map[string][]string
+			if derived, err = truth.DartDerivedCalls(*root); err == nil {
+				err = truth.MergeDerivedCalls(files, derived)
+			}
+		}
 		if err == nil {
 			err = truth.WriteLang(*root, *lang, files)
 		}

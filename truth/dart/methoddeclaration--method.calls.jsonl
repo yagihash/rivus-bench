@@ -1,3 +1,4 @@
 {"callee":"fixture.dart:12:7 Box.twice","fixture":"methoddeclaration--method","implicit":false,"site":"fixture.dart:27:7"}
 {"callee":"fixture.dart:14:14 Box.make","fixture":"methoddeclaration--method","implicit":false,"site":"fixture.dart:29:17"}
+{"callee":"fixture.dart:3:7 Box","derived":"static","fixture":"methoddeclaration--method","implicit":false,"site":"fixture.dart:24:13"}
 {"callee":"fixture.dart:6:7 Box.bump","fixture":"methoddeclaration--method","implicit":false,"site":"fixture.dart:25:15"}

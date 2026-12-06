@@ -4,3 +4,5 @@
 {"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:79:3"}
 {"callee":"fixture.dart:62:5 mk","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:81:5"}
 {"callee":"fixture.dart:68:5 arg","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:40:12"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:65:10"}

@@ -2,6 +2,10 @@
 {"callee":"fixture.dart:21:7 BoxExt.thrice","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:73:19"}
 {"callee":"fixture.dart:27:7 BoxExt.add","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:68:15"}
 {"callee":"fixture.dart:32:11 BoxExt.plusOne","fixture":"extensiontypedeclaration","implicit":true,"kind":"getter","site":"fixture.dart:67:34"}
+{"callee":"fixture.dart:35:7 Sub","derived":"static","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:70:17"}
 {"callee":"fixture.dart:39:7 SubExt.thrice","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:72:15"}
+{"callee":"fixture.dart:3:7 Box","derived":"static","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:64:13"}
+{"callee":"fixture.dart:3:7 Box","derived":"static","fixture":"extensiontypedeclaration","implicit":true,"kind":"super-ctor","site":"fixture.dart:35:7","stmt":"fixture.dart:35:7"}
+{"callee":"fixture.dart:53:16 Meters","derived":"static","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:74:13"}
 {"callee":"fixture.dart:54:7 Meters.doubled","fixture":"extensiontypedeclaration","implicit":false,"site":"fixture.dart:75:15"}
 {"callee":"fixture.dart:7:11 Box.twice","fixture":"extensiontypedeclaration","implicit":true,"kind":"getter","site":"fixture.dart:66:15"}

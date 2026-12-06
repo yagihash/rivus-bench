@@ -1,1 +1,2 @@
+{"callee":"fixture.dart:13:3 A","derived":"static","fixture":"emptyfunctionbody","implicit":false,"site":"fixture.dart:19:13"}
 {"callee":"fixture.dart:3:5 m2","fixture":"emptyfunctionbody","implicit":false,"site":"fixture.dart:11:11"}

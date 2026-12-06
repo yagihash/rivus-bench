@@ -1,2 +1,3 @@
+{"callee":"fixture.dart:3:7 A","derived":"static","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:14:13"}
 {"callee":"fixture.dart:4:7 A.m","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:16:7"}
 {"callee":"fixture.dart:4:7 A.m","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:18:5"}

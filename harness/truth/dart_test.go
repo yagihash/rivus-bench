@@ -1,11 +1,13 @@
 package truth
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 
@@ -474,5 +476,191 @@ func TestDartBodilessCtorsPrimaryAndMixinApplication(t *testing.T) {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("missing %s in:\n%s", want, got)
 		}
+	}
+}
+
+// dartScratchRoot is a root with grammar/dart (linked) and one fixture, x, of the given source.
+func dartScratchRoot(t *testing.T, src string) string {
+	t.Helper()
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("no dart")
+	}
+	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
+		t.Skip("run `dart pub get` in grammar/dart first")
+	}
+	abs, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	for _, d := range []string{"fixtures/dart/x", "grammar"} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(abs, "grammar", "dart"), filepath.Join(root, "grammar", "dart")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "fixtures", "dart", "x", "fixture.dart"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// The sites and kinds of the derived calls, one case of each form (positions are those the VM reports for a probed
+// constructor; the analyzer script's --all mode compared them with every probed call of the fixtures).
+func TestDartDerivedCallsForms(t *testing.T) {
+	src := `class B {
+  B();
+  B.n();
+}
+class S extends B {
+  S() : super();
+  S.a() : super.n();
+  S.b();
+}
+class T extends B {}
+class R {
+  R();
+  R.n() : this();
+  factory R.f() = R;
+}
+enum E {
+  a,
+  b.n();
+  const E();
+  const E.n();
+}
+class G<X> {
+  G();
+  G.n();
+}
+D d() => .n();
+void f() {
+  B();
+  new B();
+  B.n();
+  new B.n();
+  const B();
+  G<int>.n();
+  R.f();
+  final D x = .new();
+}
+class D { D(); }
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+void flow() {
+  B();
+}
+`
+	got, err := DartDerivedCalls(dartScratchRoot(t, src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sites []string
+	for _, l := range got["x"] {
+		var r map[string]any
+		if err := json.Unmarshal([]byte(l), &r); err != nil {
+			t.Fatal(err)
+		}
+		if r["derived"] != "static" {
+			t.Errorf("no derived field: %s", l)
+		}
+		k, _ := r["kind"].(string)
+		sites = append(sites, strings.TrimPrefix(r["callee"].(string), "fixture.dart:")+" <- "+strings.TrimPrefix(r["site"].(string), "fixture.dart:")+" "+k)
+	}
+	want := []string{
+		"2:3 B <- 10:7 super-ctor",     // class T extends B {}: at the class name
+		"12:3 R <- 13:11 ",             // this() at `this`
+		"19:9 E <- 17:3 ",              // an enum constant, at its name
+		"20:11 E.n <- 18:5 ",           // b.n(): the name after the dot
+		"2:3 B <- 28:3 ",               // B()
+		"2:3 B <- 29:7 ",               // new B(): the type name
+		"3:5 B.n <- 30:5 ",             // B.n(): the name after the dot
+		"3:5 B.n <- 31:7 ",             // new B.n(): the type name
+		"2:3 B <- 32:9 ",               // const B()
+		"24:5 G.n <- 33:3 ",            // G<int>.n(): the type name
+		"12:3 R <- 34:5 redirect-ctor", // R.f() = R: the target, at the creation
+		"37:11 D <- 35:15 ",            // .new(): the period
+		"2:3 B <- 6:9 ",                // super(): the keyword
+		"3:5 B.n <- 7:17 ",             // super.n(): the name after the dot
+		"2:3 B <- 8:5 super-ctor",      // S.b(): the implicit super() at the constructor's name
+	}
+	sort.Strings(sites)
+	sort.Strings(want)
+	if !reflect.DeepEqual(sites, want) {
+		t.Errorf("got\n%s\nwant\n%s", strings.Join(sites, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+func TestDartCheckDerived(t *testing.T) {
+	ok := `{"callee":"fixture.dart:1:7 B","derived":"static","fixture":"x","implicit":false,"site":"fixture.dart:5:3"}` + "\n" +
+		`{"callee":"fixture.dart:1:7 B","fixture":"x","implicit":false,"site":"fixture.dart:6:3"}` + "\n"
+	if err := CheckDerived("x.calls.jsonl", []byte(ok)); err != nil {
+		t.Error(err)
+	}
+	bad := strings.Replace(ok, `"static"`, `"guess"`, 1)
+	if err := CheckDerived("x.calls.jsonl", []byte(bad)); err == nil || !strings.Contains(err.Error(), "x.calls.jsonl:1") {
+		t.Errorf("a derived value other than static is accepted: %v", err)
+	}
+}
+
+// The merge takes the derived rows a file already has, adds the current ones and keeps the lines sorted, so a take of a
+// fixture and a fixture left as committed give the same file.
+func TestDartMergeDerivedCalls(t *testing.T) {
+	taken := `{"callee":"fixture.dart:9:6 f","fixture":"x","implicit":false,"site":"fixture.dart:20:3"}` + "\n"
+	d1 := `{"callee":"fixture.dart:2:3 B","derived":"static","fixture":"x","implicit":false,"site":"fixture.dart:10:3"}` + "\n"
+	d2 := `{"callee":"fixture.dart:2:3 B","derived":"static","fixture":"x","implicit":false,"site":"fixture.dart:30:3"}` + "\n"
+	files := map[string][]byte{"x.calls.jsonl": []byte(taken + d2), "y.calls.jsonl": nil, "_meta.json": []byte("{}")}
+	if err := MergeDerivedCalls(files, map[string][]string{"x": {d2, d1}}); err != nil {
+		t.Fatal(err)
+	}
+	if want := d1 + d2 + taken; string(files["x.calls.jsonl"]) != want {
+		t.Errorf("got %q want %q", files["x.calls.jsonl"], want)
+	}
+	if len(files["y.calls.jsonl"]) != 0 {
+		t.Errorf("a fixture with no derived rows changed: %q", files["y.calls.jsonl"])
+	}
+}
+
+// The derived rows of the committed truth are what the source gives now, and none has another `derived` value.
+func TestDartDerivedCallsMatchCommitted(t *testing.T) {
+	root := "../.."
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("no dart")
+	}
+	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
+		t.Skip("run `dart pub get` in grammar/dart first")
+	}
+	derived, err := DartDerivedCalls(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := filepath.Glob(root + "/truth/dart/*.calls.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := CheckDerived(filepath.Base(f), b); err != nil {
+			t.Error(err)
+		}
+		var have []string
+		for _, l := range strings.SplitAfter(string(b), "\n") {
+			if strings.Contains(l, `"derived":"static"`) {
+				have = append(have, l)
+			}
+		}
+		id := strings.TrimSuffix(filepath.Base(f), ".calls.jsonl")
+		if !reflect.DeepEqual(have, derived[id]) && !(len(have) == 0 && len(derived[id]) == 0) {
+			t.Errorf("%s: the derived rows are stale: run `harness take-truth -lang dart`", id)
+		}
+		n += len(have)
+	}
+	if n == 0 {
+		t.Error("no derived row in the committed truth")
 	}
 }

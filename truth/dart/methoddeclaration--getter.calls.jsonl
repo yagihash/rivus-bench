@@ -1,3 +1,4 @@
 {"callee":"fixture.dart:12:11 Box.twice","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:28:17"}
 {"callee":"fixture.dart:15:10 Box.toString","fixture":"methoddeclaration--getter","implicit":true,"kind":"tostring","site":"fixture.dart:30:13","via":"std","via_syntax":"interpolation"}
+{"callee":"fixture.dart:3:7 Box","derived":"static","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:25:13"}
 {"callee":"fixture.dart:6:11 Box.n","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:26:15"}

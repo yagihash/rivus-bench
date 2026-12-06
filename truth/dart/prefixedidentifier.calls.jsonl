@@ -2,3 +2,5 @@
 {"callee":"fixture.dart:23:11 Box.w","fixture":"prefixedidentifier","implicit":true,"kind":"getter","site":"fixture.dart:82:17"}
 {"callee":"fixture.dart:25:18 Box.sg","fixture":"prefixedidentifier","implicit":true,"kind":"getter","site":"fixture.dart:80:17"}
 {"callee":"fixture.dart:62:5 mk","fixture":"prefixedidentifier","implicit":false,"site":"fixture.dart:78:13"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"prefixedidentifier","implicit":false,"site":"fixture.dart:40:12"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"prefixedidentifier","implicit":false,"site":"fixture.dart:65:10"}

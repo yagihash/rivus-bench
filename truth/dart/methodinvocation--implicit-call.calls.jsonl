@@ -2,3 +2,5 @@
 {"callee":"fixture.dart:55:7 Box.call","fixture":"methodinvocation--implicit-call","implicit":true,"kind":"call","site":"fixture.dart:82:16"}
 {"callee":"fixture.dart:62:5 mk","fixture":"methodinvocation--implicit-call","implicit":false,"site":"fixture.dart:78:13"}
 {"callee":"fixture.dart:68:5 arg","fixture":"methodinvocation--implicit-call","implicit":false,"site":"fixture.dart:81:15"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"methodinvocation--implicit-call","implicit":false,"site":"fixture.dart:40:12"}
+{"callee":"fixture.dart:9:3 Box","derived":"static","fixture":"methodinvocation--implicit-call","implicit":false,"site":"fixture.dart:65:10"}
