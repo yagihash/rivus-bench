@@ -1,27 +1,86 @@
 [
   {
     "row": "items/functions.ShorthandSelf#by-value", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_take(self) -> i64 { self.v }", "}"],
-    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_take();", "{SINK}(r);"],
+    "decls": [
+      "struct FlCell<T> { v: T }",
+      "",
+      "impl<T> FlCell<T> {",
+      "    fn fl_take(self) -> T { self.v }",
+      "}"
+    ],
+    "body": [
+      "let c = FlCell { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_take();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/functions.ShorthandSelf#by-ref", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_get(&self) -> i64 { self.v }", "}"],
-    "body": ["let c = FlCell { v: {A} };", "let u: i64 = {U};", "let r = c.fl_get();", "{SINK}(r);"],
+    "decls": [
+      "struct FlCell<T> { v: T }",
+      "",
+      "impl<T: Clone> FlCell<T> {",
+      "    fn fl_get(&self) -> T {",
+      "        @@PROBE FlCell::fl_get|fl_get@@",
+      "        self.v.clone()",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let c = FlCell { v: {A} };",
+      "let u: {TYPE} = {U};",
+      "let r = c.fl_get();",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/functions.ShorthandSelf#by-mut-ref", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["struct FlCell { v: i64 }", "", "impl FlCell {", "    fn fl_add(&mut self, n: i64) { self.v += n; }", "}"],
-    "body": ["let mut c = FlCell { v: {A} };", "let n: i64 = {B};", "let u: i64 = {U};", "c.fl_add(n);", "{SINK}(c.v);"],
+    "decls": [
+      "trait Acc: Default { fn acc(&self, v: &Self) -> Self; }",
+      "impl Acc for i64 {",
+      "    fn acc(&self, v: &i64) -> i64 {",
+      "        @@PROBE acc|acc@@",
+      "        self * 100000 + v",
+      "    }",
+      "}",
+      "impl Acc for String {",
+      "    fn acc(&self, v: &String) -> String {",
+      "        @@PROBE acc|acc@@",
+      "        format!(\"{}{}\", self, v)",
+      "    }",
+      "}",
+      "",
+      "struct FlCell<T> { v: T }",
+      "",
+      "impl<T: Acc> FlCell<T> {",
+      "    fn fl_add(&mut self, n: T) {",
+      "        @@PROBE FlCell::fl_add|fl_add@@",
+      "        let o = std::mem::take(&mut self.v);",
+      "        self.v = o.acc(&n);",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let mut c = FlCell { v: {A} };",
+      "let n: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
+      "c.fl_add(n);",
+      "{SINK}(c.v.clone());"
+    ],
     "flows": [
       {"id": "field", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
-      {"id": "arg", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "arg", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "field-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"},
+      {"id": "arg-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]

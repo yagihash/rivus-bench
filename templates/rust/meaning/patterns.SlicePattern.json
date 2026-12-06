@@ -1,5 +1,20 @@
 [
-  {"row": "patterns.SlicePattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let arr: [i64; 2] = [{A}, {B}];", "let _u: i64 = {U};", "let [p, q] = arr;", "{SINK}(p + q);"], "flows": [
-    {"id": "slice-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-    {"id": "slice-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}]}
+  {
+    "row": "patterns.SlicePattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let arr: [{TYPE}; 2] = [a, b];",
+      "let _u: {TYPE} = {U};",
+      "let [p, q] = arr;",
+      "let z: {TYPE} = p + &q;",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "slice-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "slice-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "slice-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "slice-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
+    ]
+  }
 ]
