@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -411,7 +412,7 @@ func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	lv := strings.Join(strings.SplitN(strings.TrimPrefix(gen.DartSDK, "^"), ".", 3)[:2], ".")
 	cfg := fmt.Sprintf(`{"configVersion":2,"packages":[{"name":"rivus_bench_rt","rootUri":%q,"packageUri":"lib/","languageVersion":%q},`+
 		`{"name":"rivus_bench_dart_fixtures","rootUri":"../","packageUri":"lib/","languageVersion":%q}]}`,
-		"file://"+filepath.ToSlash(filepath.Join(abs, "rt", "dart")), lv, lv)
+		(&url.URL{Scheme: "file", Path: filepath.ToSlash(filepath.Join(abs, "rt", "dart"))}).String(), lv, lv) // escaped: a path with a space or `%` stays a URI
 	if err := os.MkdirAll(filepath.Join(dir, "fixtures", "dart", ".dart_tool"), 0o755); err != nil {
 		return "", err
 	}

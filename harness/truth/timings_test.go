@@ -2,6 +2,8 @@ package truth
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -52,5 +54,19 @@ func TestParseLinkArgs(t *testing.T) {
 	}
 	if d, s := cargoDebugSettings([]byte("[profile.dev]\ndebug = 1\nsplit-debuginfo = \"packed\"\n")); d != "1" || s != "packed" {
 		t.Errorf("%q %q", d, s)
+	}
+}
+
+func TestHasDSYMLooksInDeps(t *testing.T) {
+	dir := t.TempDir()
+	art := filepath.Join(dir, "bin")
+	if hasDSYM(art) {
+		t.Fatal("found a .dSYM in an empty directory")
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "deps", "bin-abc.dSYM"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !hasDSYM(art) {
+		t.Error("a .dSYM in deps/ was not found")
 	}
 }
