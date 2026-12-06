@@ -41,22 +41,42 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvT(i64, i64);
+struct OvT<T>(T, T);
 
 pub fn flow_arg() {
     let _a = p("fixture.rs:48:8 flow_arg");
     let a: i64 = source();
     let b: i64 = 20;
     let t = OvT(a, b);
-    sink(t.0);
+    let r = t.0;
+    sink(r);
+}
+
+pub fn flow_arg_string() {
+    let _a = p("fixture.rs:57:8 flow_arg_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let t = OvT(a, b);
+    let r = t.0;
+    sink_string(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:56:8 ctrl_1");
+    let _a = p("fixture.rs:66:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = source();
     let t = OvT(a, b);
-    sink(t.0);
+    let r = t.0;
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:75:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let t = OvT(a, b);
+    let r = t.0;
+    sink_string(r);
 }
