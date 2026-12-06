@@ -525,7 +525,9 @@ harness/               generator, runner (DFS driver sources are generated from 
                        The one entry point is `harness/cmd/harness` (§6): `check-grammar`, `check-experiments`, `generate`,
                        `take-truth` and `coverage`; scripts/ci/<lang>.sh run them
 COVERAGE.md            generated, git-ignored, published after merge (not committed)
+perf/<lang>/<shape>/   generated scale programs (committed at n3, n12 and n12-p3 only) with flow.jsonl and meta.json (§7.1)
 docs/DESIGN.md         this
+docs/SCALE.md          how to use the scale generators
 ```
 
 **Tool language.** The generator and harness are written in **Go (stdlib only)** for all three target languages. Reason: Go is already needed, `text/template` and `encoding/json` are in the stdlib, one language to maintain; the per-language runtime files (`rt`) are templates the Go tool writes out. The only non-Go sources written by hand are the Dart lister (needs `analyzer`) and the small `rt` runtime templates. Alternative: each language generates its own fixtures (Dart in Dart, …): more code in three toolchains, no gain. The generator must not depend on iteration order of any `map` (sort keys) or on the time/locale/host.
@@ -585,7 +587,44 @@ Longest job decides: **≈ 8 min** with a margin of 2 min. Rust is the long pole
 ## 7. Later work, kept in mind
 
 - **Comparing with tools.** Truth is JSON Lines keyed by `fixture` and position; an adapter turns a tool's output (rivus first) into the same shape, and `harness compare` prints misses/extras per row. Positions use `file:line:col` relative to the fixture so adapters need no path mapping. Nothing in this design depends on a tool.
-- **Performance benchmarks.** The generator is a function `kind-template + parameters → source`; the same text/template machinery can take a size parameter (`N` mutually recursive functions, depth `N` of nested structs, `N` interface implementations, `N` closures passed to one helper). The generator's output type should therefore be "a set of named sources" rather than "one file", and templates may use `{{range}}`. These fixtures would live under `perf/` and would not be committed generated (or committed at one small size).
+- **Performance benchmarks.** Built as the scale generators of §7.1; how to use them is in [SCALE.md](SCALE.md).
+
+
+### 7.1 Scale generators (G11)
+
+A scale generator makes a program of a chosen **shape** and size **N**, with value-flow truth, so that a user can measure how a tool's time, memory and recall grow with N. It is `harness/scale` (Go standard library only; it imports `harness/truth` for the flow-source values and the toolchain line, and `harness/truth` never imports it, so the Rust shared input hash is not touched). It does not use the fixture templates, the meaning tables or `rt`. The plan and its reasons are in `docs/G11-PLAN.md`; the usage is in [SCALE.md](SCALE.md).
+
+**Shapes.** Six shapes exist in all three languages. `N` is a count of units, per lane:
+
+| shape | what grows with N |
+|---|---|
+| `chain` | call depth: `c0 ... c(N-1)` call each other in a line (two sources, one implicit flow from a branch on a source) |
+| `scc` | one strongly connected component of N mutually recursive functions (a second parameter that is passed along and never used) |
+| `callsites` | N call sites of one helper (context sensitivity) |
+| `nest` | access-path depth: N+1 nested types, one source per level |
+| `dispatch` | N implementations of one interface, called through it |
+| `closure` | N closures, each capturing its own source, passed to one helper |
+
+Every program has two **lanes**: an int lane (`source`/`sink`) and a string lane (`sourceString`/`sinkString`; Rust `source_string`/`sink_string`), the same structure twice with its own functions and ids (`-type int|string|both`, default both). The units go into files of `-per-file` units (default 250), named `u0000.<ext>`, `u0001.<ext>`, and so on.
+
+**The packages form.** `-pkgs P` splits `chain` and `dispatch` into P packages (Go packages, Dart library directories, Rust `mod`s), independent of N. `chain` is a line: `p0 ... p(P-1)`, the last function of `p_k` calls the first of `p_(k+1)`. `dispatch` is a star: `api` holds the interface, `p0 ... p(P-1)` hold the implementations, and the entry imports all of them. `scc` refuses `-pkgs` (a cycle across Go packages is not legal, and the three languages keep one rule), and so do the other shapes. P is at most N. In Go the support code is the package `bench` (`bench.Source`, `bench.Sink`) and functions are exported (`C0`); Dart uses relative imports; Rust uses `crate::p1::u0000::c1`. Each file name in the truth then has its package directory (`p0/u0000.go`).
+
+**The CLI** (`harness/cmd/harness`):
+
+```
+harness gen-scale -lang go|dart|rust -shape S -n N -out DIR [-type int|string|both] [-per-file 250] [-pkgs 1] [-root .]
+harness gen-scale -committed -lang L [-root .]
+harness check-scale -lang L [-only globs] [-root .]
+harness check-scale -dir DIR
+```
+
+`-n` is from 3 to 100000. `-out` must be empty, or a directory `gen-scale` wrote earlier (it has a `meta.json`); anything else is refused. `-root` is where `truth/<lang>/_meta.json` is read. A Rust `nest` is capped at N = 2500 (rustc overflows its stack on the debug info of a deeper chain with the flags of the check); `gen-scale` refuses more, and its `meta.json` has `max_n`. The output is a function of the options and of `truth/<lang>/_meta.json` only: no clock, no environment, no random source, no map order.
+
+**The output.** A set of named sources plus the truth, in `DIR`: `bench.<ext>` (the support code: source/sink functions and the entry point, the same text for every shape of a language), `run.<ext>` (`run_int`, `run_string`, which call the entry units), the unit files, the build file (Go `go.mod`, module `scalebench`; Rust `Cargo.toml` and `main.rs`; Dart none), `flow.jsonl` and `meta.json`. The entry point runs both lanes once with no argument, and with `-flows -1,6,-37,1000` runs every source id and value in one process and prints the sink values (no `fresh_process` is used anywhere in G11).
+
+**The truth format.** `flow.jsonl` is the format of §3 with no new field. `fixture` is `<shape>-n<N>`, `id` is `<lane>-<source id>-<sink id>`, `type` is the lane, `source` and `sink` are `file:line:col` of the `source(` and `sink(` token in the generated file, and `implicit` marks the flow of the branch in `chain`. Rows are made by the code that writes the program, from the positions it wrote and the shape's short reach table (which source reaches which sinks), never typed. The positive rows are **complete**: a pair that is not a positive row does not flow (`"complete": true`). There is one control row per sink, a sample of a non-flow. `meta.json` (sorted keys) has `schema`, `lang`, `lang_version` and `toolchain` (copied from `truth/<lang>/_meta.json`), `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) and, for a capped shape, `max_n`.
+
+**Committed and checked.** `perf/<lang>/<shape>/n3` and `n12` (N = 12, 5 units per file) are committed for every shape, and `perf/<lang>/{chain,dispatch}/n12-p3` (3 packages) for the packages form; a larger N is never committed. `check-scale` builds each program, runs it, and applies the rule of §4 to the whole program: for a source id, the sinks whose value changes with the source value must be exactly the sinks of its positive rows, and a control sink must not change. CI (`scripts/ci/<lang>.sh`) regenerates `perf/` and fails on a diff, then runs `check-scale`.
 
 ## 8. Where the first goal is unrealistic or should be revisited
 
