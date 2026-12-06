@@ -1,18 +1,20 @@
 [
   {
     "row": "FuncType#value", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowKeep(n int) int {", "\treturn n", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "f := flowKeep", "r := f(x)", "sink(r)"],
+    "decls": ["func {V}_keep(n {TYPE}) {TYPE} {", "\treturn n", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "f := {V}_keep", "r := f(x)", "sink(r)"],
     "flows": [
-      {"id": "value-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "value-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "value-call-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "FuncType#param", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowApply(f func(int) int, n int) int {", "\treturn f(n)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "f := func(n int) int {", "\treturn n", "}", "r := flowApply(f, x)", "sink(r)"],
+    "decls": ["func {V}_apply(f func({TYPE}) {TYPE}, n {TYPE}) {TYPE} {", "\treturn f(n)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "f := func(n {TYPE}) {TYPE} {", "\treturn n", "}", "r := {V}_apply(f, x)", "sink(r)"],
     "flows": [
-      {"id": "param-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "param-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "param-call-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -38,7 +38,7 @@ func fixture() {rt.P("fixture.go:22:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowApply(f func(int) int, n int) int {rt.P("fixture.go:41:6 flowApply")
+func flow_param_call_apply(f func(int) int, n int) int {rt.P("fixture.go:41:6 flow_param_call_apply")
 	return f(n)
 }
 
@@ -49,22 +49,58 @@ func flow_param_call() {rt.P("fixture.go:45:6 flow_param_call")
 	f := func(n int) int {rt.P("fixture.go:49:7 func-lit")
 		return n
 	}
-	r := flowApply(f, x)
+	r := flow_param_call_apply(f, x)
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:56:6 ctrl_1")
+func flow_param_call_string_apply(f func(string) string, n string) string {rt.P("fixture.go:56:6 flow_param_call_string_apply")
+	return f(n)
+}
+
+func flow_param_call_string() {rt.P("fixture.go:60:6 flow_param_call_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:64:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_1_apply(f func(int) int, n int) int {rt.P("fixture.go:71:6 ctrl_1_apply")
+	return f(n)
+}
+
+func ctrl_1() {rt.P("fixture.go:75:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
-	f := func(n int) int {rt.P("fixture.go:60:7 func-lit")
+	f := func(n int) int {rt.P("fixture.go:79:7 func-lit")
 		return n
 	}
-	r := flowApply(f, x)
+	r := ctrl_1_apply(f, x)
 	sink(r)
+}
+
+func ctrl_2_apply(f func(string) string, n string) string {rt.P("fixture.go:86:6 ctrl_2_apply")
+	return f(n)
+}
+
+func ctrl_2() {rt.P("fixture.go:90:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:94:7 func-lit")
+		return n
+	}
+	r := ctrl_2_apply(f, x)
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_param_call": flow_param_call,
+	"flow_param_call_string": flow_param_call_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -1,11 +1,13 @@
 [
   {
     "row": "InterfaceType#dynamic", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["type flowGet interface{ get() int }", "", "type flowX struct{ n int }", "", "func (x flowX) get() int {", "\treturn x.n", "}", "", "type flowY struct{ n int }", "", "func (y flowY) get() int {", "\treturn y.n + 1", "}"],
-    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "var i flowGet = flowX{n: x}", "if rt.D() {", "\ti = flowY{n: y}", "}", "r := i.get()", "sink(r)"],
+    "decls": ["type {V}_get interface{ get() {TYPE} }", "", "type {V}_x struct{ n {TYPE} }", "", "func (x {V}_x) get() {TYPE} {", "\treturn x.n", "}", "", "type {V}_y struct{ n {TYPE} }", "", "func (y {V}_y) get() {TYPE} {", "\treturn y.n + {MARK}", "}"],
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "var i {V}_get = {V}_x{n: x}", "if rt.D() {", "\ti = {V}_y{n: y}", "}", "r := i.get()", "sink(r)"],
     "flows": [
       {"id": "dynamic-first", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
-      {"id": "dynamic-second", "from": "B", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "dynamic-second", "from": "B", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "dynamic-first-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"},
+      {"id": "dynamic-second-string", "from": "B", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   }
 ]
