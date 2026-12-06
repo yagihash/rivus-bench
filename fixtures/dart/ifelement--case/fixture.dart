@@ -42,3 +42,37 @@ int m5() {
   t(5);
   return 5;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_case_bind() {
+  p('fixture.dart:48:6 flow_case_bind');
+  final c = 20;
+  final u = 30;
+  final a = source();
+  final Object o = c >= 0 && d() ? a : 'text';
+  final l = [0, if (o case int v) v];
+  sink(l.last);
+}
+
+void flow_case_test() {
+  p('fixture.dart:58:6 flow_case_test');
+  final c = source();
+  final u = 30;
+  final a = 10;
+  final Object o = c >= 0 && d() ? a : 'text';
+  final l = [0, if (o case int v) v];
+  sink(l.last);
+}
+
+void ctrl_1() {
+  p('fixture.dart:68:6 ctrl_1');
+  final c = 20;
+  final u = source();
+  final a = 10;
+  final Object o = c >= 0 && d() ? a : 'text';
+  final l = [0, if (o case int v) v];
+  sink(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_case_bind': flow_case_bind, 'flow_case_test': flow_case_test, 'ctrl_1': ctrl_1};

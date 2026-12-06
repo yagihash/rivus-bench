@@ -5,5 +5,23 @@
     "flows": [
       {"id": "set-get", "from": "A", "to": "SINK", "via": "call", "implicit": false}
     ]
+  },
+  {
+    "row": "PropertyAccess#getter", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["class Gx {", "  final int _v;", "  Gx(this._v);", "  int get v {", "    @@PROBE Gx.v|v@@", "    return _v;", "  }", "  int get w {", "    @@PROBE Gx.w|w@@", "    return _v + 1;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final x = Gx(a).v;", "final y = Gx(b).w;", "{SINK}(x + y);"],
+    "flows": [
+      {"id": "getter-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "getter-result", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  },
+  {
+    "row": "PropertyAccess#null-aware", "slots": ["A", "COND", "U", "SINK"], "control": "U",
+    "decls": ["class Gx {", "  final int _v;", "  Gx(this._v);", "  int get v {", "    @@PROBE Gx.v|v@@", "    return _v;", "  }", "  int get w {", "    @@PROBE Gx.w|w@@", "    return _v + 1;", "  }", "}"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Gx(a);", "final Gx? o = c >= 0 && d() ? base : null;", "final r = o?.v;", "{SINK}(r ?? 0);"],
+    "flows": [
+      {"id": "null-aware-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]

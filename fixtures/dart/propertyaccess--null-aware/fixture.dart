@@ -80,3 +80,53 @@ void fixture() {
   final y = b?.next?.m(a);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Gx {
+  final int _v;
+  Gx(this._v);
+  int get v {
+    p('fixture.dart:89:11 Gx.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:93:11 Gx.w');
+    return _v + 1;
+  }
+}
+
+void flow_null_aware_field() {
+  p('fixture.dart:99:6 flow_null_aware_field');
+  final c = 20;
+  final u = 30;
+  final a = source();
+  final base = Gx(a);
+  final Gx? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sink(r ?? 0);
+}
+
+void flow_null_aware_cond() {
+  p('fixture.dart:110:6 flow_null_aware_cond');
+  final c = source();
+  final u = 30;
+  final a = 10;
+  final base = Gx(a);
+  final Gx? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sink(r ?? 0);
+}
+
+void ctrl_1() {
+  p('fixture.dart:121:6 ctrl_1');
+  final c = 20;
+  final u = source();
+  final a = 10;
+  final base = Gx(a);
+  final Gx? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sink(r ?? 0);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field': flow_null_aware_field, 'flow_null_aware_cond': flow_null_aware_cond, 'ctrl_1': ctrl_1};

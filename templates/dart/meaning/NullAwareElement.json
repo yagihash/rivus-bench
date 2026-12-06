@@ -1,0 +1,10 @@
+[
+  {
+    "row": "NullAwareElement", "slots": ["A", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final int? n = c >= 0 && d() ? a : null;", "final l = [0, ?n];", "{SINK}(l.last);"],
+    "flows": [
+      {"id": "null-aware-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
+  }
+]

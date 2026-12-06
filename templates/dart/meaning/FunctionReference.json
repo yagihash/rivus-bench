@@ -1,0 +1,10 @@
+[
+  {
+    "row": "FunctionReference", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["T sameg<T>(T v) {", "  @@PROBE sameg|sameg@@", "  return v;", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final f = sameg<int>;", "final r = f(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "ref-call", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+{"fixture":"methodinvocation--implicit-call","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:135:3","source":"fixture.dart:131:13"}
+{"fixture":"methodinvocation--implicit-call","flow":true,"func":"flow_implicit_call_arg_result","id":"implicit-call-arg-result","implicit":false,"sink":"fixture.dart:126:3","source":"fixture.dart:123:13"}

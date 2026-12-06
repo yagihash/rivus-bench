@@ -1,0 +1,2 @@
+{"fixture":"assignmentexpression--property","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:70:3","source":"fixture.dart:65:13"}
+{"fixture":"assignmentexpression--property","flow":true,"func":"flow_field_store","id":"field-store","implicit":false,"sink":"fixture.dart:60:3","source":"fixture.dart:56:13"}

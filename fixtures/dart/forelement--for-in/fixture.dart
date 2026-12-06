@@ -26,3 +26,37 @@ int m3() {
   t(3);
   return 3;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_for_in_elem() {
+  p('fixture.dart:32:6 flow_for_in_elem');
+  final c = 20;
+  final u = 30;
+  final a = source();
+  final src = c >= 0 && d() ? [a] : <int>[];
+  final l = [0, for (final x in src) x];
+  sink(l.last);
+}
+
+void flow_for_in_cond() {
+  p('fixture.dart:42:6 flow_for_in_cond');
+  final c = source();
+  final u = 30;
+  final a = 10;
+  final src = c >= 0 && d() ? [a] : <int>[];
+  final l = [0, for (final x in src) x];
+  sink(l.last);
+}
+
+void ctrl_1() {
+  p('fixture.dart:52:6 ctrl_1');
+  final c = 20;
+  final u = source();
+  final a = 10;
+  final src = c >= 0 && d() ? [a] : <int>[];
+  final l = [0, for (final x in src) x];
+  sink(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_in_elem': flow_for_in_elem, 'flow_for_in_cond': flow_for_in_cond, 'ctrl_1': ctrl_1};

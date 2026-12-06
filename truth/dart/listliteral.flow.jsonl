@@ -1,0 +1,3 @@
+{"fixture":"listliteral","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:62:3","source":"fixture.dart:58:13"}
+{"fixture":"listliteral","flow":true,"func":"flow_list_first","id":"list-first","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:41:13"}
+{"fixture":"listliteral","flow":true,"func":"flow_list_second","id":"list-second","implicit":false,"sink":"fixture.dart:53:3","source":"fixture.dart:51:13"}

@@ -16,3 +16,28 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+int idfn(int a) {
+  p('fixture.dart:22:5 idfn');
+  return a;
+}
+
+void flow_fn_arg_result() {
+  p('fixture.dart:27:6 flow_fn_arg_result');
+  final u = 20;
+  final a = source();
+  final r = idfn(a);
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:35:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final r = idfn(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_fn_arg_result': flow_fn_arg_result, 'ctrl_1': ctrl_1};

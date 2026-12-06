@@ -1,0 +1,3 @@
+{"fixture":"methodinvocation--method","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:89:13"}
+{"fixture":"methodinvocation--method","flow":true,"func":"flow_method_arg","id":"method-arg","implicit":false,"sink":"fixture.dart:73:3","source":"fixture.dart:68:13"}
+{"fixture":"methodinvocation--method","flow":true,"func":"flow_method_receiver","id":"method-receiver","implicit":false,"sink":"fixture.dart:84:3","source":"fixture.dart:80:13"}

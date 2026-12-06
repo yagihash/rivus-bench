@@ -41,3 +41,34 @@ int m5() {
   t(5);
   return 5;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_map_value() {
+  p('fixture.dart:47:6 flow_map_value');
+  final u = 30;
+  final a = source();
+  final k = 20;
+  final m = {k & 1: a, 2: 5};
+  sink(m[0] ?? -5);
+}
+
+void flow_map_key() {
+  p('fixture.dart:56:6 flow_map_key');
+  final u = 30;
+  final a = 10;
+  final k = source();
+  final m = {k & 1: a, 2: 5};
+  sink(m[0] ?? -5);
+}
+
+void ctrl_1() {
+  p('fixture.dart:65:6 ctrl_1');
+  final u = source();
+  final a = 10;
+  final k = 20;
+  final m = {k & 1: a, 2: 5};
+  sink(m[0] ?? -5);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_map_value': flow_map_value, 'flow_map_key': flow_map_key, 'ctrl_1': ctrl_1};

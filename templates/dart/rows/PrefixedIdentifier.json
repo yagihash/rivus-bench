@@ -1,3 +1,3 @@
 [
-  {"kind": "PrefixedIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "prefix.name where the prefix is a variable (instance getter) or a class (static getter)", "flow_reason": "todo", "template": "member.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
+  {"kind": "PrefixedIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "prefix.name where the prefix is a variable (instance getter) or a class (static getter)", "template": "member.tmpl", "implicit_calls": ["getter"], "fresh_process": false}
 ]
