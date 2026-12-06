@@ -33,6 +33,8 @@ type RowInfo struct {
 	Truth []string `json:"truth,omitempty"`
 	// Flow is "yes" for a row with value-flow truth, else the reason for none.
 	Flow string `json:"flow"`
+	// String is the string state of a row with flow truth: "yes", a string_reason or "todo".
+	String string `json:"string,omitempty"`
 	// ID is the anchor of the row on the site.
 	ID string `json:"id"`
 }
@@ -50,7 +52,7 @@ func naKind(lang string, r table.Row) string {
 }
 
 // buildRows returns the rows of a language ordered by category, then kind, then variant (traps last).
-func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowInfo, error) {
+func buildRows(root, lang string, rows []table.Row, has map[string]bool, flows map[string]flowInfo) ([]RowInfo, error) {
 	files := map[string][]string{} // truth files by fixture id
 	ents, err := os.ReadDir(filepath.Join(root, "truth", lang))
 	if err != nil && !os.IsNotExist(err) {
@@ -76,6 +78,8 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowI
 			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", ID: lang + "-" + fid}
 		if reason := RowFlowReason(r, has); reason != "" {
 			ri.Flow = reason
+		} else {
+			ri.String = StringState(r, flows[r.ID()])
 		}
 		switch {
 		case r.Pointer():
