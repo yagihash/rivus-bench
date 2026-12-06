@@ -9,7 +9,7 @@ fixtures under fixtures/<lang>. Do not edit it by hand.
 
 Grammar rows: 5 (2 template, 1 nondeterministic, 1 todo, 1 n/a: judged by a person, 0 n/a: structural). Trap rows: 1.
 
-Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 2).
+Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 2). String: 0 yes, 1 todo.
 
 | category | template | nondeterministic | todo | n/a: judged | structural |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Flow truth: 1 rows with, 5 without (n/a 1, no-value 1, nondeterministic 1, todo 
 | BasicLit | expressions | - | - | grammar | template | fixtures/go/basiclit | 1 | 2 | 0 | no: no-value |
 | GoStmt | statements | unsynchronized | hand | grammar | nondeterministic | fixtures/go/gostmt--unsynchronized | 1 | 2 | 0 | no: nondeterministic |
 | IfStmt | statements | else | hand | grammar | todo |  |  |  | 0 | no: todo |
-| IfStmt | statements | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 2 | 1 | yes (1 file, 2 flows) |
+| IfStmt | statements | if | hand | grammar | template | fixtures/go/ifstmt--if | 1 | 2 | 1 | yes (1 file, 2 flows); string: todo |
 | fmt String | - | - | - | trap | todo |  |  |  | 0 | no: todo |
 
 ## Rust

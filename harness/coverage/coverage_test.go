@@ -143,7 +143,31 @@ func TestCommittedRustFlowColumn(t *testing.T) {
 	if !ok {
 		t.Fatal("no Rust section")
 	}
-	if !strings.Contains(rust, "| flow truth |") || !strings.Contains(rust, "assignmentexpression--value | 1 | 5 | 0 | yes (1 file, 1 flows) |") {
+	if !strings.Contains(rust, "| flow truth |") || !strings.Contains(rust, "assignmentexpression--value | 1 | 5 | 0 | yes (1 file, 1 flows); string: todo |") {
 		t.Error("the Rust flow column or the proving entry is missing")
+	}
+}
+
+func TestStringState(t *testing.T) {
+	for name, tc := range map[string]struct {
+		row  table.Row
+		fi   flowInfo
+		want string
+	}{
+		"string flow": {table.Row{}, flowInfo{Flows: 3, String: 1}, "yes"},
+		"int-only":    {table.Row{StringReason: "int-only"}, flowInfo{Flows: 2}, "int-only"},
+		"neither":     {table.Row{}, flowInfo{Flows: 2}, "todo"},
+	} {
+		if got := StringState(tc.row, tc.fi); got != tc.want {
+			t.Errorf("%s: %q, want %q", name, got, tc.want)
+		}
+	}
+	var c FlowCounts
+	c.add("", "yes")
+	c.add("", "int-only")
+	c.add("", "todo")
+	c.add("no-value", "")
+	if got, want := c.line(), "Flow truth: 3 rows with, 1 without (no-value 1). String: 1 yes, 1 int-only, 1 todo.\n\n"; got != want {
+		t.Errorf("line %q, want %q", got, want)
 	}
 }

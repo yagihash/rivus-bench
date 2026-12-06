@@ -61,7 +61,7 @@
 <td>{{$l.Title}}</td>
 <td>{{.Category}}</td>
 <td class="state {{stateClass .}}">{{stateWord .}}{{if .Reason}}{{if eq .State "n/a"}}: {{.NAKind}}{{end}}<span class="reason">{{.Reason}}</span>{{end}}</td>
-<td>{{if eq .Flow "yes"}}yes{{else}}no: {{.Flow}}{{end}}</td>
+<td>{{if eq .Flow "yes"}}yes{{if .String}} (string: {{.String}}){{end}}{{else}}no: {{.Flow}}{{end}}</td>
 <td>{{if .Fixture}}<a href="{{fixtureURL $l.ID .Fixture}}"><code>{{.Fixture}}</code></a>{{end}}{{range .Fixtures}}<a href="{{fixtureURL $l.ID .}}"><code>{{.}}</code></a> {{end}}</td>
 <td>{{range .Truth}}<a href="{{truthURL $l.ID .}}">{{.}}</a> {{end}}</td>
 </tr>
