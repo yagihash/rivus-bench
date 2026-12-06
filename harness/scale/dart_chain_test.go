@@ -58,7 +58,7 @@ func TestDartSccText(t *testing.T) {
 		t.Errorf("run.dart:\n%s", r)
 	}
 	for _, r := range p.Flows {
-		if r.ID == "int-0-3" && (!r.Flow || r.Func != "run_int" || r.Sink != "run.dart:9:3") {
+		if r.ID == "int-0-3" && (!r.Flow || r.Func != "run_int" || r.Sink != "run.dart:8:3") {
 			t.Errorf("row %+v", r)
 		}
 	}
