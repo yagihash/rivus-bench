@@ -1,1 +1,3 @@
+{"callee":"fixture.dart:20:9 Cst","derived":"static","fixture":"instancecreationexpression--const","implicit":false,"site":"fixture.dart:34:15"}
+{"callee":"fixture.dart:20:9 Cst","derived":"static","fixture":"instancecreationexpression--const","implicit":false,"site":"fixture.dart:35:15"}
 {"callee":"fixture.dart:22:11 Cst.twice","fixture":"instancecreationexpression--const","implicit":true,"kind":"getter","site":"fixture.dart:36:13"}

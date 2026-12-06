@@ -3,7 +3,7 @@
 A benchmark with ground truth for static analysis tools of Go, Dart and Rust. The fixtures and the truth are generated and taken by running
 them; see [docs/DESIGN.md](docs/DESIGN.md).
 
-Dart calls to constructors without a body are not in `truth/dart/*.calls.jsonl`; `truth/dart/_bodiless_ctors.json` lists their declarations (DESIGN.md §3).
+Dart calls to constructors without a body cannot be observed (no probe fits in them): `truth/dart/_bodiless_ctors.json` lists their declarations, and their calls are rows of `truth/dart/*.calls.jsonl` marked `"derived": "static"`, read from the source and not observed by running (DESIGN.md §3).
 
 | | Go | Dart | Rust |
 |---|---|---|---|

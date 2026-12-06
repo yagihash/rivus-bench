@@ -1,1 +1,5 @@
 {"callee":"fixture.dart:18:17 Num.==","fixture":"constantpattern","implicit":true,"kind":"operator","site":"fixture.dart:35:16"}
+{"callee":"fixture.dart:7:9 Num","derived":"static","fixture":"constantpattern","implicit":false,"site":"fixture.dart:31:16"}
+{"callee":"fixture.dart:7:9 Num","derived":"static","fixture":"constantpattern","implicit":false,"site":"fixture.dart:32:15"}
+{"callee":"fixture.dart:7:9 Num","derived":"static","fixture":"constantpattern","implicit":false,"site":"fixture.dart:35:16"}
+{"callee":"fixture.dart:7:9 Num","derived":"static","fixture":"constantpattern","implicit":false,"site":"fixture.dart:37:16"}

@@ -1,1 +1,4 @@
+{"callee":"fixture.dart:12:9 Lv","derived":"static","fixture":"constructorselector","implicit":false,"site":"fixture.dart:8:3"}
+{"callee":"fixture.dart:12:9 Lv","derived":"static","fixture":"constructorselector","implicit":false,"site":"fixture.dart:9:7"}
+{"callee":"fixture.dart:13:12 Lv.named","derived":"static","fixture":"constructorselector","implicit":false,"site":"fixture.dart:10:8"}
 {"callee":"fixture.dart:17:11 Lv.doubled","fixture":"constructorselector","implicit":true,"kind":"getter","site":"fixture.dart:31:13"}

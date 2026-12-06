@@ -2,3 +2,4 @@
 {"callee":"fixture.dart:24:11 func-lit","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:25:8"}
 {"callee":"fixture.dart:3:5 twice","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:16:11"}
 {"callee":"fixture.dart:5:5 sign","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:18:9"}
+{"callee":"fixture.dart:7:7 Box","derived":"static","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:20:13"}

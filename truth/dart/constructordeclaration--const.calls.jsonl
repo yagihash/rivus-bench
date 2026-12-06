@@ -1,2 +1,4 @@
 {"callee":"fixture.dart:11:11 K.sum","fixture":"constructordeclaration--const","implicit":true,"kind":"getter","site":"fixture.dart:26:13"}
 {"callee":"fixture.dart:30:5 m2","fixture":"constructordeclaration--const","implicit":false,"site":"fixture.dart:22:13"}
+{"callee":"fixture.dart:9:9 K","derived":"static","fixture":"constructordeclaration--const","implicit":false,"site":"fixture.dart:24:15"}
+{"callee":"fixture.dart:9:9 K","derived":"static","fixture":"constructordeclaration--const","implicit":false,"site":"fixture.dart:25:9"}

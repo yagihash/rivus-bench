@@ -1,1 +1,4 @@
+{"callee":"fixture.dart:3:7 A","derived":"static","fixture":"typeliteral","implicit":true,"kind":"super-ctor","site":"fixture.dart:5:7","stmt":"fixture.dart:5:7"}
+{"callee":"fixture.dart:7:7 Gen","derived":"static","fixture":"typeliteral","implicit":false,"site":"fixture.dart:22:19"}
+{"callee":"fixture.dart:7:7 Gen","derived":"static","fixture":"typeliteral","implicit":false,"site":"fixture.dart:24:9"}
 {"callee":"fixture.dart:8:12 Gen.type","fixture":"typeliteral","implicit":true,"kind":"getter","site":"fixture.dart:26:9"}

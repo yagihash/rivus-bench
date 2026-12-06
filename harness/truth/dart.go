@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -562,20 +563,105 @@ const BodilessCtorsFile = "_bodiless_ctors.json"
 // DartBodilessCtors makes the list for the fixtures under root. It is not part of Take (the Rust inputs hash reads take.go);
 // `harness take-truth -lang dart` writes it after the take.
 func DartBodilessCtors(root string) ([]byte, error) {
+	out, err := runBodilessScript(root, BodilessCtorsFile)
+	if err != nil {
+		return nil, err
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(out, &rows); err != nil {
+		return nil, fmt.Errorf("%s: %w", BodilessCtorsFile, err)
+	}
+	return out, nil
+}
+
+func runBodilessScript(root, what string, flags ...string) ([]byte, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return nil, err
 	}
-	cmd := exec.Command("dart", "run", "bin/bodiless_ctors.dart", filepath.Join(abs, "fixtures", "dart"))
+	args := append([]string{"run", "bin/bodiless_ctors.dart"}, flags...)
+	cmd := exec.Command("dart", append(args, filepath.Join(abs, "fixtures", "dart"))...)
 	cmd.Dir = filepath.Join(abs, "grammar", "dart")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("list the constructors without a body (run `dart pub get` in grammar/dart first): %w\n%s", err, stderr.String())
-	}
-	var rows []map[string]any
-	if err := json.Unmarshal(stdout.Bytes(), &rows); err != nil {
-		return nil, fmt.Errorf("%s: %w", BodilessCtorsFile, err)
+		return nil, fmt.Errorf("%s (run `dart pub get` in grammar/dart first): %w\n%s", what, err, stderr.String())
 	}
 	return stdout.Bytes(), nil
+}
+
+// DerivedStatic is the value of the `derived` field of a calls row that is read from the source and not observed by running (§3).
+// It is the only value there is.
+const DerivedStatic = "static"
+
+// DartDerivedCalls derives, for each fixture under root, the calls to the constructors of BodilessCtorsFile from the source
+// (grammar/dart/bin/bodiless_ctors.dart --calls; nothing is run). It returns the canonical lines of the calls file, sorted, each with
+// `"derived":"static"`, by fixture.
+func DartDerivedCalls(root string) (map[string][]string, error) {
+	out, err := runBodilessScript(root, "derive the calls to the constructors without a body", "--calls")
+	if err != nil {
+		return nil, err
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(out, &rows); err != nil {
+		return nil, fmt.Errorf("derived calls: %w", err)
+	}
+	by := map[string][]string{}
+	for _, r := range rows {
+		id, _ := r["fixture"].(string)
+		r["derived"] = DerivedStatic
+		b, err := Canon(r)
+		if err != nil {
+			return nil, err
+		}
+		by[id] = append(by[id], string(b))
+	}
+	for _, l := range by {
+		sort.Strings(l)
+	}
+	return by, nil
+}
+
+// CheckDerived fails when a line of a calls file has a `derived` field with another value than "static".
+func CheckDerived(name string, calls []byte) error {
+	for i, l := range strings.Split(string(calls), "\n") {
+		if !strings.Contains(l, `"derived"`) {
+			continue
+		}
+		var r struct {
+			Derived *string `json:"derived"`
+		}
+		if err := json.Unmarshal([]byte(l), &r); err != nil {
+			return fmt.Errorf("%s:%d: %w", name, i+1, err)
+		}
+		if r.Derived != nil && *r.Derived != DerivedStatic {
+			return fmt.Errorf("%s:%d: derived is %q, the only value is %q", name, i+1, *r.Derived, DerivedStatic)
+		}
+	}
+	return nil
+}
+
+// MergeDerivedCalls puts the derived rows into the calls files of the take (name -> content), after taking out the derived rows
+// they already hold (a fixture left as committed has them), so that the result does not depend on which fixtures were taken.
+// The lines of a file stay sorted, as callLines writes them.
+func MergeDerivedCalls(files map[string][]byte, derived map[string][]string) error {
+	for name, b := range files {
+		id, ok := strings.CutSuffix(name, ".calls.jsonl")
+		if !ok {
+			continue
+		}
+		if err := CheckDerived(name, b); err != nil {
+			return err
+		}
+		var lines []string
+		for _, l := range strings.SplitAfter(string(b), "\n") {
+			if l != "" && !strings.Contains(l, `"derived":"`+DerivedStatic+`"`) {
+				lines = append(lines, l)
+			}
+		}
+		lines = append(lines, derived[id]...)
+		sort.Strings(lines)
+		files[name] = []byte(strings.Join(slices.Compact(lines), ""))
+	}
+	return nil
 }

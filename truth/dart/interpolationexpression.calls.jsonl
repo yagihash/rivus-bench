@@ -1,3 +1,4 @@
 {"callee":"fixture.dart:15:5 m3","fixture":"interpolationexpression","implicit":false,"site":"fixture.dart:32:24"}
 {"callee":"fixture.dart:21:5 m4","fixture":"interpolationexpression","implicit":false,"site":"fixture.dart:32:31"}
+{"callee":"fixture.dart:5:3 Tag","derived":"static","fixture":"interpolationexpression","implicit":false,"site":"fixture.dart:31:13"}
 {"callee":"fixture.dart:8:10 Tag.toString","fixture":"interpolationexpression","implicit":true,"kind":"tostring","site":"fixture.dart:32:13","via":"std","via_syntax":"interpolation"}
