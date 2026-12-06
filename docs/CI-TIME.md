@@ -408,3 +408,8 @@ values; `total_s`; `variants`), slowest first, then a summary line (host, rustc,
 whether a `.dSYM` is expected (`split-debuginfo=packed`) and how many were found (next to the binary or in `deps/`), the linker found from `rustc --print link-args`, the totals and the wall time of the take). The slowest 20 are
 also printed as a table on stderr. The seconds are wall-clock of that fixture's own steps while the other workers run, so their sum is more
 than the take's wall time. `scripts/ci/rust.sh` prints the summary in the group "Rust take-truth timings (summary)". Nothing is committed.
+
+## The Rust take in PR mode (run 47585331963 of PR #283, 2026-12-06)
+
+PR mode (`GITHUB_EVENT_NAME=pull_request`, task 00218): `-verify-inputs` and `-skip-unchanged` took 0 fixtures and left 333 as committed (the PR changed no input); the step "Run the Rust checks" took 15 s (the full take run: 76 s) and the `rust` job 43 s (1 min 48 s).
+A PR that changes the harness, `rt.rs` or the toolchain retakes all fixtures, as the full take (about 63 s).

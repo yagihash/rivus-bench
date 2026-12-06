@@ -4,6 +4,10 @@
 # in the `rust-docs` component of that toolchain, and the job fails when that differs from what is committed.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+. "$(dirname "$0")/rust-mode.sh"
+
+group "Test the mode of the Rust truth check"
+./scripts/ci/rust-mode_test.sh
 
 group "Check that grammar/rust is up to date"
 # Write to a temp file and move it: a shell redirect onto kinds.txt would empty the baseline of the lister's drop check before it runs.
@@ -46,14 +50,33 @@ git diff --exit-code fixtures/rust
 # only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats). The truth of a row with `arch`
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
+# Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/DESIGN.md §6):
+#   pr:   `-verify-inputs` (the index truth/rust/_inputs.json agrees with the inputs), then `-skip-unchanged`: only the fixtures whose input
+#         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
+#         every hash, so it retakes everything: that is intended.
+#   full: every fixture (push to main, workflow_dispatch, schedule, a local run). Only this is the check of determinism, and of the hashes.
 group "Check the Rust truth"
-go run ./harness/cmd/harness take-truth -lang rust -twice=false -timings "$RUNNER_TEMP/rust-timings.jsonl"
+mode=$(rust_take_mode)
+echo "Rust truth mode: $mode (GITHUB_EVENT_NAME=${GITHUB_EVENT_NAME:-})"
+timings="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/rust-timings.jsonl"
+rm -f "$timings"
+if [ "$mode" = pr ]; then
+  go run ./harness/cmd/harness take-truth -lang rust -verify-inputs
+  go run ./harness/cmd/harness take-truth -lang rust -twice=false -skip-unchanged -timings "$timings"
+else
+  go run ./harness/cmd/harness take-truth -lang rust -twice=false -timings "$timings"
+fi
 check_clean truth/rust
 
 # docs/goals.md §3 condition 7.1: the build and run seconds per fixture. take-truth printed the slowest 20 as a table on its stderr above (once);
 # here only the summary line (JSON) with the host, rustc, debuginfo / dsymutil and the linker. Only measures; nothing here fails the job.
 group "Rust take-truth timings (summary)"
-tail -n 1 "$RUNNER_TEMP/rust-timings.jsonl"
+echo "mode: $mode (the counts of fixtures taken and left as committed are in the line 'take-truth rust: took ...' above)"
+if [ -s "$timings" ]; then
+  tail -n 1 "$timings"
+else
+  echo "no fixture was taken, so there are no timings"
+fi
 
 # COVERAGE.md is not committed; here it only has to render, with the Rust section.
 group "Check that the coverage renders with the Rust section"
