@@ -1,2 +1,4 @@
-{"fixture":"macros-by-example-macrorulesdefinition--shadowing","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:73:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--shadowing","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:97:5","source":"fixture.rs:88:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--shadowing","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:112:5","source":"fixture.rs:103:21","type":"string"}
 {"fixture":"macros-by-example-macrorulesdefinition--shadowing","flow":true,"func":"flow_later_definition","id":"later-definition","implicit":false,"sink":"fixture.rs:67:5","source":"fixture.rs:57:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--shadowing","flow":true,"func":"flow_later_definition_string","id":"later-definition-string","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:72:21","type":"string"}

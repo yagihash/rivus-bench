@@ -38,14 +38,14 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_rule_left() {
     let _a = p("fixture.rs:43:8 flow_rule_left");
     macro_rules! pick {
         () => { 0 };
         ($a:expr) => { $a };
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr) => { $a + &$b };
     }
     let x: i64 = source();
     let y: i64 = 20;
@@ -60,7 +60,7 @@ pub fn flow_rule_right() {
     macro_rules! pick {
         () => { 0 };
         ($a:expr) => { $a };
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr) => { $a + &$b };
     }
     let x: i64 = 10;
     let y: i64 = source();
@@ -70,12 +70,42 @@ pub fn flow_rule_right() {
     sink(r);
 }
 
+pub fn flow_rule_left_string() {
+    let _a = p("fixture.rs:73:8 flow_rule_left_string");
+    macro_rules! pick {
+        () => { String::new() };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + &$b };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink_string(r);
+}
+
+pub fn flow_rule_right_string() {
+    let _a = p("fixture.rs:88:8 flow_rule_right_string");
+    macro_rules! pick {
+        () => { String::new() };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + &$b };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let u: String = "c30".to_string();
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:73:8 ctrl_1");
+    let _a = p("fixture.rs:103:8 ctrl_1");
     macro_rules! pick {
         () => { 0 };
         ($a:expr) => { $a };
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr) => { $a + &$b };
     }
     let x: i64 = 10;
     let y: i64 = 20;
@@ -83,4 +113,19 @@ pub fn ctrl_1() {
     let other = pick!(u);
     let r = pick!(x, y);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:118:8 ctrl_2");
+    macro_rules! pick {
+        () => { String::new() };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + &$b };
+    }
+    let x: String = "c10".to_string();
+    let y: String = "c20".to_string();
+    let u: String = source_string();
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink_string(r);
 }

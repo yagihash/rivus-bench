@@ -1,3 +1,6 @@
-{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:113:5","source":"fixture.rs:109:18","type":"int"}
-{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_block_fragment","id":"block-fragment","implicit":false,"sink":"fixture.rs:79:5","source":"fixture.rs:73:18","type":"int"}
-{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_pat_fragment","id":"pat-fragment","implicit":true,"sink":"fixture.rs:96:5","source":"fixture.rs:91:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:157:5","source":"fixture.rs:151:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:176:5","source":"fixture.rs:170:21","type":"string"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_block_fragment","id":"block-fragment","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:73:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_block_fragment_string","id":"block-fragment-string","implicit":false,"sink":"fixture.rs:119:5","source":"fixture.rs:111:21","type":"string"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_pat_fragment","id":"pat-fragment","implicit":true,"sink":"fixture.rs:100:5","source":"fixture.rs:93:18","type":"int"}
+{"fixture":"macros-by-example-macrorulesdefinition--fragments","flow":true,"func":"flow_pat_fragment_string","id":"pat-fragment-string","implicit":true,"sink":"fixture.rs:138:5","sink_type":"string","source":"fixture.rs:131:18","type":"int"}

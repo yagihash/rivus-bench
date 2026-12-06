@@ -60,7 +60,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_block_fragment() {
     let _a = p("fixture.rs:65:8 flow_block_fragment");
@@ -68,47 +68,110 @@ pub fn flow_block_fragment() {
         ($b:block) => { $b };
     }
     macro_rules! arm {
-        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
     }
     let x: i64 = source();
     let y: i64 = 20;
     let u: i64 = 30;
     let other = blk!({ u });
     let r = blk!({ x });
-    let m = arm!(y & 1 => 1);
-    sink(r + m);
+    let zero = 0;
+    let mark = -5;
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink(r + &m);
 }
 
 pub fn flow_pat_fragment() {
-    let _a = p("fixture.rs:82:8 flow_pat_fragment");
+    let _a = p("fixture.rs:84:8 flow_pat_fragment");
     macro_rules! blk {
         ($b:block) => { $b };
     }
     macro_rules! arm {
-        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
     }
     let x: i64 = 10;
     let y: i64 = source();
     let u: i64 = 30;
     let other = blk!({ u });
     let r = blk!({ x });
-    let m = arm!(y & 1 => 1);
-    sink(r + m);
+    let zero = 0;
+    let mark = -5;
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink(r + &m);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:99:8 ctrl_1");
+pub fn flow_block_fragment_string() {
+    let _a = p("fixture.rs:103:8 flow_block_fragment_string");
     macro_rules! blk {
         ($b:block) => { $b };
     }
     macro_rules! arm {
-        ($e:expr => $p:pat) => { match $e { $p => 100, _ => 200 } };
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
+    }
+    let x: String = source_string();
+    let y: i64 = 20;
+    let u: String = "c30".to_string();
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let zero = String::new();
+    let mark = "mark".to_string();
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink_string(r + &m);
+}
+
+pub fn flow_pat_fragment_string() {
+    let _a = p("fixture.rs:122:8 flow_pat_fragment_string");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
+    }
+    let x: String = "c10".to_string();
+    let y: i64 = source();
+    let u: String = "c30".to_string();
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let zero = String::new();
+    let mark = "mark".to_string();
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink_string(r + &m);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:141:8 ctrl_1");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
     }
     let x: i64 = 10;
     let y: i64 = 20;
     let u: i64 = source();
     let other = blk!({ u });
     let r = blk!({ x });
-    let m = arm!(y & 1 => 1);
-    sink(r + m);
+    let zero = 0;
+    let mark = -5;
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink(r + &m);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:160:8 ctrl_2");
+    macro_rules! blk {
+        ($b:block) => { $b };
+    }
+    macro_rules! arm {
+        ($e:expr => $p:pat, $t:expr, $f:expr) => { match $e { $p => $t, _ => $f } };
+    }
+    let x: String = "c10".to_string();
+    let y: i64 = 20;
+    let u: String = source_string();
+    let other = blk!({ u });
+    let r = blk!({ x });
+    let zero = String::new();
+    let mark = "mark".to_string();
+    let m = arm!(y & 1 => 1, zero, mark);
+    sink_string(r + &m);
 }
