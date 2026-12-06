@@ -66,7 +66,7 @@ func readLists(t Tree) ([]Row, error) {
 			}
 			seen := map[string]bool{}
 			for _, m := range recs {
-				key := strings.Join([]string{str(m, "fixture"), str(m, "kind"), str(m, "name"), str(m, "type")}, "/")
+				key := strings.Join([]string{lang, str(m, "fixture"), str(m, "kind"), str(m, "name"), str(m, "type")}, "/")
 				if seen[key] {
 					return nil, fmt.Errorf("%s: duplicate bodiless key %s", f.Path, key)
 				}
@@ -79,7 +79,9 @@ func readLists(t Tree) ([]Row, error) {
 	return rows, nil
 }
 
-// Toolchains returns the toolchain of each language of a tree (truth/<lang>/_meta.json).
+// Toolchains returns the toolchain of each language of a tree (truth/<lang>/_meta.json):
+// "<toolchain> / <lang_version>", or the toolchain alone when lang_version is absent.
+// Either one changing changes the value.
 func Toolchains(t Tree) (map[string]string, error) {
 	rows, err := readLists(t)
 	if err != nil {
@@ -88,7 +90,11 @@ func Toolchains(t Tree) (map[string]string, error) {
 	out := map[string]string{}
 	for _, r := range rows {
 		if r.Kind == "meta" {
-			out[r.Lang], _ = r.Fields["toolchain"].(string)
+			tc, _ := r.Fields["toolchain"].(string)
+			if lv, _ := r.Fields["lang_version"].(string); lv != "" {
+				tc += " / " + lv
+			}
+			out[r.Lang] = tc
 		}
 	}
 	return out, nil
