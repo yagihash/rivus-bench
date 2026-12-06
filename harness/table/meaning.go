@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"regexp"
 	"strings"
 )
 
@@ -130,13 +129,6 @@ func LoadMeaning(path string) ([]Meaning, error) {
 	return ms, nil
 }
 
-// shadowRe finds a body line that declares a local named like a probe function (t, d, p, source,
-// sink). In Dart a local hides the function in its whole block, also before the declaration, so
-// the probe at the top of the variant would call the local (a compile error or a wrong call).
-// Go and Rust only hide it after the declaration, where no probe is written, so CheckProbeShadow
-// is for Dart.
-var shadowRe = regexp.MustCompile(`\b(?:final|var|const|let(?:\s+mut)?|int|String|bool|double|num|dynamic|Object\??)\s+(?:()(t|d|p|source|sink))\b|^\s*(?:\w+\s*,\s*)*()(t|d|p|source|sink)\s*(?:,\s*\w+\s*)*:=`)
-
 // rustOpTrait is the std::ops trait and its method that overload a Rust operator row: `+` is
 // Add/add, `+=` is AddAssign/add_assign, and `-` / `!` of a NegationExpression row are Neg/neg
 // and Not/not. {TRAIT} and {METHOD} are for the Rust tables only (Go and Dart have no operator traits): expandRows fills them in
@@ -196,16 +188,4 @@ func expandRows(ms []Meaning) ([]Meaning, error) {
 		}
 	}
 	return out, nil
-}
-
-// CheckProbeShadow reports the Dart entries whose body declares a local named like a probe function.
-func CheckProbeShadow(ms []Meaning) (errs []string) {
-	for _, m := range ms {
-		for _, l := range m.Body {
-			if mm := shadowRe.FindStringSubmatch(l); mm != nil {
-				errs = append(errs, fmt.Sprintf("%s: body line %q declares %q, which hides the probe function of that name", m.Row, l, mm[2]+mm[4]))
-			}
-		}
-	}
-	return errs
 }
