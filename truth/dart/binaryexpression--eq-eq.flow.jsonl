@@ -1,3 +1,3 @@
-{"fixture":"binaryexpression--eq-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:41:3","source":"fixture.dart:39:13"}
-{"fixture":"binaryexpression--eq-eq","flow":true,"func":"flow_left","id":"left","implicit":true,"sink":"fixture.dart:27:3","source":"fixture.dart:26:14"}
-{"fixture":"binaryexpression--eq-eq","flow":true,"func":"flow_right","id":"right","implicit":true,"sink":"fixture.dart:34:3","source":"fixture.dart:33:26"}
+{"fixture":"binaryexpression--eq-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:41:3","source":"fixture.dart:39:13","type":"int"}
+{"fixture":"binaryexpression--eq-eq","flow":true,"func":"flow_left","id":"left","implicit":true,"sink":"fixture.dart:27:3","source":"fixture.dart:26:14","type":"int"}
+{"fixture":"binaryexpression--eq-eq","flow":true,"func":"flow_right","id":"right","implicit":true,"sink":"fixture.dart:34:3","source":"fixture.dart:33:26","type":"int"}

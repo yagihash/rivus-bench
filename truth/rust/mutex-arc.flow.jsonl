@@ -1,2 +1,2 @@
-{"fixture":"mutex-arc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:67:18"}
-{"fixture":"mutex-arc","flow":true,"func":"flow_mutex_store","id":"mutex-store","implicit":false,"sink":"fixture.rs:60:5","source":"fixture.rs:45:18"}
+{"fixture":"mutex-arc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:67:18","type":"int"}
+{"fixture":"mutex-arc","flow":true,"func":"flow_mutex_store","id":"mutex-store","implicit":false,"sink":"fixture.rs:60:5","source":"fixture.rs:45:18","type":"int"}

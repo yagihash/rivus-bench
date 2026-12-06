@@ -1,3 +1,3 @@
-{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:102:5","source":"fixture.rs:94:14"}
-{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":true,"func":"flow_drop_new","id":"drop-new","implicit":true,"sink":"fixture.rs:87:5","source":"fixture.rs:78:18"}
-{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":true,"func":"flow_drop_old","id":"drop-old","implicit":true,"sink":"fixture.rs:72:5","source":"fixture.rs:62:18"}
+{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:102:5","source":"fixture.rs:94:14","type":"int"}
+{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":true,"func":"flow_drop_new","id":"drop-new","implicit":true,"sink":"fixture.rs:87:5","source":"fixture.rs:78:18","type":"int"}
+{"fixture":"expressions-operator-expr-assignmentexpression--drop-old","flow":true,"func":"flow_drop_old","id":"drop-old","implicit":true,"sink":"fixture.rs:72:5","source":"fixture.rs:62:18","type":"int"}

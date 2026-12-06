@@ -1,5 +1,5 @@
-{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:120:5","source":"fixture.rs:113:14"}
-{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:55:22"}
-{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_ovl_left","id":"ovl-left","implicit":false,"sink":"fixture.rs:92:5","source":"fixture.rs:87:18"}
-{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_ovl_right","id":"ovl-right","implicit":false,"sink":"fixture.rs:106:5","source":"fixture.rs:102:18"}
-{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:78:5","source":"fixture.rs:70:18"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:120:5","source":"fixture.rs:113:14","type":"int"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:55:22","type":"int"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_ovl_left","id":"ovl-left","implicit":false,"sink":"fixture.rs:92:5","source":"fixture.rs:87:18","type":"int"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_ovl_right","id":"ovl-right","implicit":false,"sink":"fixture.rs:106:5","source":"fixture.rs:102:18","type":"int"}
+{"fixture":"expressions-operator-expr-compoundassignmentexpression--gt-gt-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:78:5","source":"fixture.rs:70:18","type":"int"}

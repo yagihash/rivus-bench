@@ -1,2 +1,2 @@
-{"fixture":"deferstmt--loop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:46:7"}
-{"fixture":"deferstmt--loop","flow":true,"func":"flow_defer_lifo","id":"defer-lifo","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:37:7"}
+{"fixture":"deferstmt--loop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:46:7","type":"int"}
+{"fixture":"deferstmt--loop","flow":true,"func":"flow_defer_lifo","id":"defer-lifo","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:37:7","type":"int"}

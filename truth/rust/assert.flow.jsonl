@@ -1,2 +1,2 @@
-{"fixture":"assert","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:72:9","source":"fixture.rs:92:20"}
-{"fixture":"assert","flow":true,"func":"flow_display","id":"display","implicit":false,"sink":"fixture.rs:43:9","source":"fixture.rs:62:20"}
+{"fixture":"assert","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:72:9","source":"fixture.rs:92:20","type":"int"}
+{"fixture":"assert","flow":true,"func":"flow_display","id":"display","implicit":false,"sink":"fixture.rs:43:9","source":"fixture.rs:62:20","type":"int"}

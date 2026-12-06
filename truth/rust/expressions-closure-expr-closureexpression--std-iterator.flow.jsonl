@@ -1,4 +1,4 @@
-{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:122:5","source":"fixture.rs:108:18"}
-{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_filter_threshold","id":"filter-threshold","implicit":true,"sink":"fixture.rs:102:5","source":"fixture.rs:92:15"}
-{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_item_first","id":"item-first","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:47:28"}
-{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_item_second","id":"item-second","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:67:32"}
+{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:122:5","source":"fixture.rs:108:18","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_filter_threshold","id":"filter-threshold","implicit":true,"sink":"fixture.rs:102:5","source":"fixture.rs:92:15","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_item_first","id":"item-first","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:47:28","type":"int"}
+{"fixture":"expressions-closure-expr-closureexpression--std-iterator","flow":true,"func":"flow_item_second","id":"item-second","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:67:32","type":"int"}

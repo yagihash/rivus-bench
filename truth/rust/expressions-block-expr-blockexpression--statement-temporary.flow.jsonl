@@ -1,2 +1,2 @@
-{"fixture":"expressions-block-expr-blockexpression--statement-temporary","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:65:21"}
-{"fixture":"expressions-block-expr-blockexpression--statement-temporary","flow":true,"func":"flow_statement_end","id":"statement-end","implicit":true,"sink":"fixture.rs:57:5","source":"fixture.rs:55:23"}
+{"fixture":"expressions-block-expr-blockexpression--statement-temporary","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:65:21","type":"int"}
+{"fixture":"expressions-block-expr-blockexpression--statement-temporary","flow":true,"func":"flow_statement_end","id":"statement-end","implicit":true,"sink":"fixture.rs:57:5","source":"fixture.rs:55:23","type":"int"}

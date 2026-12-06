@@ -1,2 +1,2 @@
-{"fixture":"items-implementations-traitimpl--derive-clone","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:49:5","source":"fixture.rs:47:18"}
-{"fixture":"items-implementations-traitimpl--derive-clone","flow":true,"func":"flow_clone","id":"clone","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:38:22"}
+{"fixture":"items-implementations-traitimpl--derive-clone","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:49:5","source":"fixture.rs:47:18","type":"int"}
+{"fixture":"items-implementations-traitimpl--derive-clone","flow":true,"func":"flow_clone","id":"clone","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:38:22","type":"int"}

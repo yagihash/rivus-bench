@@ -1,2 +1,2 @@
-{"fixture":"deferstmt--args","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:49:2","source":"fixture.go:47:7"}
-{"fixture":"deferstmt--args","flow":true,"func":"flow_defer_args_at_statement","id":"defer-args-at-statement","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:38:7"}
+{"fixture":"deferstmt--args","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:49:2","source":"fixture.go:47:7","type":"int"}
+{"fixture":"deferstmt--args","flow":true,"func":"flow_defer_args_at_statement","id":"defer-args-at-statement","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:38:7","type":"int"}

@@ -1,2 +1,2 @@
-{"fixture":"inline-assembly-dirspec--out","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:70:9","source":"fixture.rs:59:22"}
-{"fixture":"inline-assembly-dirspec--out","flow":true,"func":"flow_asm_out","id":"asm-out","implicit":false,"sink":"fixture.rs:50:9","source":"fixture.rs:38:22"}
+{"fixture":"inline-assembly-dirspec--out","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:70:9","source":"fixture.rs:59:22","type":"int"}
+{"fixture":"inline-assembly-dirspec--out","flow":true,"func":"flow_asm_out","id":"asm-out","implicit":false,"sink":"fixture.rs:50:9","source":"fixture.rs:38:22","type":"int"}

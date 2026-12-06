@@ -1,2 +1,2 @@
-{"fixture":"macros-macroinvocation--item","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:73:5","source":"fixture.rs:70:18"}
-{"fixture":"macros-macroinvocation--item","flow":true,"func":"flow_item_call","id":"item-call","implicit":false,"sink":"fixture.rs:56:5","source":"fixture.rs:52:18"}
+{"fixture":"macros-macroinvocation--item","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:73:5","source":"fixture.rs:70:18","type":"int"}
+{"fixture":"macros-macroinvocation--item","flow":true,"func":"flow_item_call","id":"item-call","implicit":false,"sink":"fixture.rs:56:5","source":"fixture.rs:52:18","type":"int"}

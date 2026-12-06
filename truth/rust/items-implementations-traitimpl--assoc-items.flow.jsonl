@@ -1,2 +1,2 @@
-{"fixture":"items-implementations-traitimpl--assoc-items","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:60:18"}
-{"fixture":"items-implementations-traitimpl--assoc-items","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:51:25"}
+{"fixture":"items-implementations-traitimpl--assoc-items","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:60:18","type":"int"}
+{"fixture":"items-implementations-traitimpl--assoc-items","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:51:25","type":"int"}

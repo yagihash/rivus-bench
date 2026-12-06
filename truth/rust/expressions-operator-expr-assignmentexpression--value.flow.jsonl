@@ -1,2 +1,2 @@
-{"fixture":"expressions-operator-expr-assignmentexpression--value","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:38:22"}
-{"fixture":"expressions-operator-expr-assignmentexpression--value","flow":true,"func":"flow_assign","id":"assign","implicit":false,"sink":"fixture.rs:33:5","source":"fixture.rs:32:9"}
+{"fixture":"expressions-operator-expr-assignmentexpression--value","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:38:22","type":"int"}
+{"fixture":"expressions-operator-expr-assignmentexpression--value","flow":true,"func":"flow_assign","id":"assign","implicit":false,"sink":"fixture.rs:33:5","source":"fixture.rs:32:9","type":"int"}

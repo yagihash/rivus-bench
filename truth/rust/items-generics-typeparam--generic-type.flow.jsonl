@@ -1,3 +1,3 @@
-{"fixture":"items-generics-typeparam--generic-type","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:116:5","source":"fixture.rs:107:18"}
-{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:100:5","source":"fixture.rs:90:26"}
-{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:73:26"}
+{"fixture":"items-generics-typeparam--generic-type","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:116:5","source":"fixture.rs:107:18","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_cat_impl","id":"cat-impl","implicit":false,"sink":"fixture.rs:100:5","source":"fixture.rs:90:26","type":"int"}
+{"fixture":"items-generics-typeparam--generic-type","flow":true,"func":"flow_dog_impl","id":"dog-impl","implicit":false,"sink":"fixture.rs:84:5","source":"fixture.rs:73:26","type":"int"}

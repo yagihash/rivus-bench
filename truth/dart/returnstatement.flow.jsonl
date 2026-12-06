@@ -1,4 +1,4 @@
-{"fixture":"returnstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:99:3","source":"fixture.dart:97:13"}
-{"fixture":"returnstatement","flow":true,"func":"flow_return_cond","id":"return-cond","implicit":true,"sink":"fixture.dart:81:3","source":"fixture.dart:78:13"}
-{"fixture":"returnstatement","flow":true,"func":"flow_return_early","id":"return-early","implicit":false,"sink":"fixture.dart:45:3","source":"fixture.dart:40:13"}
-{"fixture":"returnstatement","flow":true,"func":"flow_return_late","id":"return-late","implicit":false,"sink":"fixture.dart:63:3","source":"fixture.dart:59:13"}
+{"fixture":"returnstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:99:3","source":"fixture.dart:97:13","type":"int"}
+{"fixture":"returnstatement","flow":true,"func":"flow_return_cond","id":"return-cond","implicit":true,"sink":"fixture.dart:81:3","source":"fixture.dart:78:13","type":"int"}
+{"fixture":"returnstatement","flow":true,"func":"flow_return_early","id":"return-early","implicit":false,"sink":"fixture.dart:45:3","source":"fixture.dart:40:13","type":"int"}
+{"fixture":"returnstatement","flow":true,"func":"flow_return_late","id":"return-late","implicit":false,"sink":"fixture.dart:63:3","source":"fixture.dart:59:13","type":"int"}

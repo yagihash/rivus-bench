@@ -1,4 +1,4 @@
-{"fixture":"whilestatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:59:13"}
-{"fixture":"whilestatement","flow":true,"func":"flow_while_body","id":"while-body","implicit":false,"sink":"fixture.dart:26:3","source":"fixture.dart:23:9"}
-{"fixture":"whilestatement","flow":true,"func":"flow_while_cond","id":"while-cond","implicit":true,"sink":"fixture.dart:52:3","source":"fixture.dart:45:13"}
-{"fixture":"whilestatement","flow":true,"func":"flow_while_skip","id":"while-skip","implicit":false,"sink":"fixture.dart:39:3","source":"fixture.dart:31:11"}
+{"fixture":"whilestatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:59:13","type":"int"}
+{"fixture":"whilestatement","flow":true,"func":"flow_while_body","id":"while-body","implicit":false,"sink":"fixture.dart:26:3","source":"fixture.dart:23:9","type":"int"}
+{"fixture":"whilestatement","flow":true,"func":"flow_while_cond","id":"while-cond","implicit":true,"sink":"fixture.dart:52:3","source":"fixture.dart:45:13","type":"int"}
+{"fixture":"whilestatement","flow":true,"func":"flow_while_skip","id":"while-skip","implicit":false,"sink":"fixture.dart:39:3","source":"fixture.dart:31:11","type":"int"}

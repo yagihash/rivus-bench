@@ -1,3 +1,3 @@
-{"fixture":"nullawareelement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:61:13"}
-{"fixture":"nullawareelement","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:55:3","source":"fixture.dart:50:13"}
-{"fixture":"nullawareelement","flow":true,"func":"flow_null_aware_elem","id":"null-aware-elem","implicit":false,"sink":"fixture.dart:45:3","source":"fixture.dart:42:13"}
+{"fixture":"nullawareelement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:61:13","type":"int"}
+{"fixture":"nullawareelement","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:55:3","source":"fixture.dart:50:13","type":"int"}
+{"fixture":"nullawareelement","flow":true,"func":"flow_null_aware_elem","id":"null-aware-elem","implicit":false,"sink":"fixture.dart:45:3","source":"fixture.dart:42:13","type":"int"}

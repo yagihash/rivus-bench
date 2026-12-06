@@ -264,6 +264,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			errs = append(errs, table.CheckFlowReasons(rows, ms)...)
 		}
 		errs = append(errs, table.CheckFlowSameAs(rows, ms)...)
+		errs = append(errs, truth.CheckFlowFiles(*root, *lang)...)
 		if *lang == "dart" {
 			errs = append(errs, checkProbeShadow(ms)...)
 		}
