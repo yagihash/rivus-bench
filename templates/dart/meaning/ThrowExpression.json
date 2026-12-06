@@ -1,17 +1,20 @@
 [
   {
     "row": "ThrowExpression#statement", "slots": ["A", "B", "U", "SINK"], "control": "B",
-    "body": ["final u = {U};", "var x = {B};", "try {", "  throw {A};", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
+    "body": ["final u = {U};", "var x = {B};", "try {", "  throw {A};", "} on {TYPE} catch (e) {", "  x = e;", "}", "{SINK}(x);"],
     "flows": [
-      {"id": "thrown-param", "from": "A", "to": "SINK", "via": "throw", "implicit": false}
+      {"id": "thrown-param", "from": "A", "to": "SINK", "via": "throw", "implicit": false},
+      {"id": "thrown-param-string", "from": "A", "to": "SINK", "via": "throw", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ThrowExpression#expression", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final int? n = d() ? {B} : null;", "int x;", "try {", "  x = n ?? (throw {A});", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
+    "body": ["final u = {U};", "final {TYPE}? n = d() ? {B} : null;", "{TYPE} x;", "try {", "  x = n ?? (throw {A});", "} on {TYPE} catch (e) {", "  x = e;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "thrown-param", "from": "A", "to": "SINK", "via": "throw", "implicit": false},
-      {"id": "left-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "left-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "thrown-param-string", "from": "A", "to": "SINK", "via": "throw", "implicit": false, "type": "string"},
+      {"id": "left-operand-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   }
 ]

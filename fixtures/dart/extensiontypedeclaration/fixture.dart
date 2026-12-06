@@ -78,22 +78,68 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+extension type Mtflow_extension_type_arg(int n) implements int {
+  int doubled() {
+    p('fixture.dart:82:7 Mtflow_extension_type_arg.doubled');
+    return n + n;
+  }
+}
+
 void flow_extension_type_arg() {
-  p('fixture.dart:81:6 flow_extension_type_arg');
+  p('fixture.dart:88:6 flow_extension_type_arg');
   final a = source();
   final u = 20;
-  final m = Meters(a);
+  final m = Mtflow_extension_type_arg(a);
   final r = m.doubled();
   sink(r);
+}
+
+extension type Mtflow_extension_type_arg_string(String n) implements String {
+  String doubled() {
+    p('fixture.dart:98:10 Mtflow_extension_type_arg_string.doubled');
+    return n + n;
+  }
+}
+
+void flow_extension_type_arg_string() {
+  p('fixture.dart:104:6 flow_extension_type_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final m = Mtflow_extension_type_arg_string(a);
+  final r = m.doubled();
+  sinkString(r);
+}
+
+extension type Mtctrl_1(int n) implements int {
+  int doubled() {
+    p('fixture.dart:114:7 Mtctrl_1.doubled');
+    return n + n;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:90:6 ctrl_1');
+  p('fixture.dart:120:6 ctrl_1');
   final a = 10;
   final u = source();
-  final m = Meters(a);
+  final m = Mtctrl_1(a);
   final r = m.doubled();
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_type_arg': flow_extension_type_arg, 'ctrl_1': ctrl_1};
+extension type Mtctrl_2(String n) implements String {
+  String doubled() {
+    p('fixture.dart:130:10 Mtctrl_2.doubled');
+    return n + n;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:136:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final m = Mtctrl_2(a);
+  final r = m.doubled();
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_type_arg': flow_extension_type_arg, 'flow_extension_type_arg_string': flow_extension_type_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

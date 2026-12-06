@@ -1,45 +1,56 @@
 [
   {
     "row": "ConstructorDeclaration#const", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = K(a).sum;", "{SINK}(r);"],
+    "decls": ["class K{V} {", "  final {TYPE} a;", "  final {TYPE} b;", "  const K{V}(this.a) : b = {ZERO};", "", "  {TYPE} get sum {", "    @@PROBE K{V}.sum|sum@@", "    return a + b;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = K{V}(a).sum;", "{SINK}(r);"],
     "flows": [
-      {"id": "const-arg-getter", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "const-arg-getter", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "const-arg-getter-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ConstructorDeclaration#factory", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = Shape(a).n;", "{SINK}(r);"],
+    "decls": ["class Shape{V} {", "  final {TYPE} n;", "  Shape{V}._(this.n);", "", "  factory Shape{V}({TYPE} n) {", "    @@PROBE Shape{V}|Shape{V}@@", "    return Shape{V}._(n);", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Shape{V}(a).n;", "{SINK}(r);"],
     "flows": [
-      {"id": "factory-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "factory-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "factory-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ConstructorDeclaration#generative", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = Pt(a).w;", "{SINK}(r);"],
+    "decls": ["class Pt{V} {", "  final {TYPE} w;", "", "  Pt{V}({TYPE} v) : w = v {", "    @@PROBE Pt{V}|Pt{V}@@", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Pt{V}(a).w;", "{SINK}(r);"],
     "flows": [
-      {"id": "generative-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "generative-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "generative-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ConstructorDeclaration#initializer-list", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["class Il{V} {", "  final int a;", "  final int b;", "  Il{V}(int v) : a = v, b = 5;", "}"],
+    "decls": ["class Il{V} {", "  final {TYPE} a;", "  final {TYPE} b;", "  Il{V}({TYPE} v) : a = v, b = {ZERO};", "}"],
     "body": ["final a = {A};", "final u = {U};", "final r = Il{V}(a).a;", "{SINK}(r);"],
     "flows": [
-      {"id": "init-list-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "init-list-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "init-list-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ConstructorDeclaration#redirecting-factory", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = Dot(a).n;", "{SINK}(r);"],
+    "decls": ["class Dot{V} {", "  final {TYPE} n;", "", "  factory Dot{V}({TYPE} n) = Dot{V}._;", "", "  Dot{V}._(this.n);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Dot{V}(a).n;", "{SINK}(r);"],
     "flows": [
-      {"id": "redirect-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "redirect-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "redirect-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ConstructorDeclaration#super-parameters", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = Derived(a, 1).a;", "{SINK}(r);"],
+    "decls": ["class Base{V} {", "  final {TYPE} a;", "  final {TYPE} b;", "  Base{V}(this.a, this.b);", "}", "", "class Derived{V} extends Base{V} {", "  Derived{V}(super.a, super.b);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Derived{V}(a, {ZERO}).a;", "{SINK}(r);"],
     "flows": [
-      {"id": "super-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "super-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "super-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -53,8 +53,26 @@ void flow_set_last() {
   sink(s.first * 2 + s.last);
 }
 
+void flow_set_first_string() {
+  p('fixture.dart:56:6 flow_set_first_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final s = <String>{a, b};
+  sinkString(s.first * 2 + s.last);
+}
+
+void flow_set_last_string() {
+  p('fixture.dart:65:6 flow_set_last_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final s = <String>{a, b};
+  sinkString(s.first * 2 + s.last);
+}
+
 void ctrl_1() {
-  p('fixture.dart:56:6 ctrl_1');
+  p('fixture.dart:74:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
@@ -62,4 +80,13 @@ void ctrl_1() {
   sink(s.first * 2 + s.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_set_first': flow_set_first, 'flow_set_last': flow_set_last, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:83:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final s = <String>{a, b};
+  sinkString(s.first * 2 + s.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_set_first': flow_set_first, 'flow_set_last': flow_set_last, 'flow_set_first_string': flow_set_first_string, 'flow_set_last_string': flow_set_last_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

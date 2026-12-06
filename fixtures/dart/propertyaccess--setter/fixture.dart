@@ -85,24 +85,92 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Bxflow_set_get {
+  int _v = 0;
+  int get v {
+    p('fixture.dart:90:11 Bxflow_set_get.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:94:7 Bxflow_set_get.v');
+    _v = x;
+  }
+}
+
 void flow_set_get() {
-  p('fixture.dart:88:6 flow_set_get');
+  p('fixture.dart:100:6 flow_set_get');
   final a = source();
   final u = 20;
-  final b = mk();
+  final b = Bxflow_set_get();
   b.v = a;
   final r = b.v;
   sink(r);
+}
+
+class Bxflow_set_get_string {
+  String _v = "";
+  String get v {
+    p('fixture.dart:112:14 Bxflow_set_get_string.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:116:7 Bxflow_set_get_string.v');
+    _v = x;
+  }
+}
+
+void flow_set_get_string() {
+  p('fixture.dart:122:6 flow_set_get_string');
+  final a = sourceString();
+  final u = "c20";
+  final b = Bxflow_set_get_string();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}
+
+class Bxctrl_1 {
+  int _v = 0;
+  int get v {
+    p('fixture.dart:134:11 Bxctrl_1.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:138:7 Bxctrl_1.v');
+    _v = x;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:98:6 ctrl_1');
+  p('fixture.dart:144:6 ctrl_1');
   final a = 10;
   final u = source();
-  final b = mk();
+  final b = Bxctrl_1();
   b.v = a;
   final r = b.v;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_set_get': flow_set_get, 'ctrl_1': ctrl_1};
+class Bxctrl_2 {
+  String _v = "";
+  String get v {
+    p('fixture.dart:156:14 Bxctrl_2.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:160:7 Bxctrl_2.v');
+    _v = x;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:166:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final b = Bxctrl_2();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_set_get': flow_set_get, 'flow_set_get_string': flow_set_get_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

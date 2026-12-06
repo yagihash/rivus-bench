@@ -44,22 +44,96 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+enum Lvflow_enum_method_arg {
+  low(0),
+  high(-5);
+
+  const Lvflow_enum_method_arg(this.rank);
+
+  final int rank;
+
+  int bump(int by) {
+    p('fixture.dart:55:7 Lvflow_enum_method_arg.bump');
+    return rank + by;
+  }
+}
+
 void flow_enum_method_arg() {
-  p('fixture.dart:47:6 flow_enum_method_arg');
+  p('fixture.dart:61:6 flow_enum_method_arg');
   final a = source();
   final u = 20;
-  final l = Level.low;
+  final l = Lvflow_enum_method_arg.low;
   final r = l.bump(a);
   sink(r);
+}
+
+enum Lvflow_enum_method_arg_string {
+  low(""),
+  high("mark");
+
+  const Lvflow_enum_method_arg_string(this.rank);
+
+  final String rank;
+
+  String bump(String by) {
+    p('fixture.dart:78:10 Lvflow_enum_method_arg_string.bump');
+    return rank + by;
+  }
+}
+
+void flow_enum_method_arg_string() {
+  p('fixture.dart:84:6 flow_enum_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final l = Lvflow_enum_method_arg_string.low;
+  final r = l.bump(a);
+  sinkString(r);
+}
+
+enum Lvctrl_1 {
+  low(0),
+  high(-5);
+
+  const Lvctrl_1(this.rank);
+
+  final int rank;
+
+  int bump(int by) {
+    p('fixture.dart:101:7 Lvctrl_1.bump');
+    return rank + by;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:56:6 ctrl_1');
+  p('fixture.dart:107:6 ctrl_1');
   final a = 10;
   final u = source();
-  final l = Level.low;
+  final l = Lvctrl_1.low;
   final r = l.bump(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg': flow_enum_method_arg, 'ctrl_1': ctrl_1};
+enum Lvctrl_2 {
+  low(""),
+  high("mark");
+
+  const Lvctrl_2(this.rank);
+
+  final String rank;
+
+  String bump(String by) {
+    p('fixture.dart:124:10 Lvctrl_2.bump');
+    return rank + by;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:130:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final l = Lvctrl_2.low;
+  final r = l.bump(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg': flow_enum_method_arg, 'flow_enum_method_arg_string': flow_enum_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
