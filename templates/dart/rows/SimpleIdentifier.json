@@ -1,3 +1,3 @@
 [
-  {"kind": "SimpleIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "flow_same_as": ["VariableDeclaration"], "template": "leaves.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "SimpleIdentifier", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a name that is read stands for the variable's value, so a value moves from the variable to where it is read, the path of a variable declaration with an initializer (VariableDeclaration)", "flow_reason": "same-path", "flow_same_as": ["VariableDeclaration"], "template": "leaves.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
