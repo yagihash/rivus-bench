@@ -12,7 +12,7 @@ func init() { RegisterLang("rust", checkRust) }
 
 // The two lanes of Rust. The string lane's helpers have the prefix s_; `sink_string` takes a &str, so a String is passed as &x.
 var (
-	rustInt = Lane{Name: "int", Type: "i64", Source: "source", Sink: "sink", Lit: "0", Zero: "0",
+	rustInt = Lane{Name: "int", Type: "i64", Source: "source", Sink: "sink", Lit: "1", Zero: "0",
 		Step: func(x, c string) string { return x + " + " + c },
 		Cond: func(x string) string { return x + " >= 0" }}
 	rustString = Lane{Name: "string", Type: "String", Source: "source_string", Sink: "sink_string", Lit: `"a"`, Zero: `""`, Prefix: "s_",
@@ -165,10 +165,19 @@ func rustUses(lanes []Lane) string {
 
 // rustSupport are the files every Rust program has besides the unit files: bench.rs, main.rs (with the mod lines) and Cargo.toml.
 func rustSupport(files int) []Source {
+	var mods []string
+	for f := 0; f < files; f++ {
+		mods = append(mods, rustMod(f))
+	}
+	return rustSupportMods(mods)
+}
+
+// rustSupportMods is rustSupport for the named top-level modules.
+func rustSupportMods(mods []string) []Source {
 	var main strings.Builder
 	main.WriteString("#![allow(dead_code)]\n\nmod bench;\nmod run;\n")
-	for f := 0; f < files; f++ {
-		fmt.Fprintf(&main, "mod %s;\n", rustMod(f))
+	for _, m := range mods {
+		fmt.Fprintf(&main, "mod %s;\n", m)
 	}
 	main.WriteString("\nfn main() {\n    bench::entry();\n}\n")
 	return []Source{{"bench.rs", []byte(rustBench)}, {"main.rs", []byte(main.String())}, {"Cargo.toml", []byte(rustCargo)}}

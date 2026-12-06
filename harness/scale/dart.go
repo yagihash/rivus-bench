@@ -103,9 +103,29 @@ void main(List<String> args) {
 
 // dartRun is run.dart: the entry units of each lane and how many sources each lane has.
 func dartRun(files int, lanes []Lane, n int) Source {
-	w := &Writer{Indent: "  "}
+	return dartRunEntries(files, lanes, n, func(l Lane) []string {
+		var c []string
+		for i := 0; i < n; i++ {
+			c = append(c, fmt.Sprintf("%su%d();", l.Prefix, i))
+		}
+		return c
+	})
+}
+
+// dartRunEntries is run.dart with the lines of each lane's entry function chosen by the shape; n is the number of source ids.
+func dartRunEntries(files int, lanes []Lane, n int, entry func(Lane) []string) Source {
+	var ps []string
 	for f := 0; f < files; f++ {
-		w.Line(fmt.Sprintf("import '%s';", dartUnitFile(f)))
+		ps = append(ps, dartUnitFile(f))
+	}
+	return dartRunPaths(ps, lanes, n, entry)
+}
+
+// dartRunPaths is dartRunEntries over the named unit files (the files of a split program live in directories).
+func dartRunPaths(paths []string, lanes []Lane, n int, entry func(Lane) []string) Source {
+	w := &Writer{Indent: "  "}
+	for _, p := range paths {
+		w.Line(fmt.Sprintf("import '%s';", p))
 	}
 	w.Line("")
 	has := map[string]bool{}
@@ -124,8 +144,8 @@ func dartRun(files int, lanes []Lane, n int) Source {
 		w.Line(fmt.Sprintf("void run_%s() {", l.Name))
 		w.Open()
 		if has[l.Name] {
-			for i := 0; i < n; i++ {
-				w.Line(fmt.Sprintf("%su%d();", l.Prefix, i))
+			for _, c := range entry(l) {
+				w.Line(c)
 			}
 		}
 		w.Close()
@@ -193,4 +213,15 @@ func checkDart(dir string, m Meta) error {
 		return err
 	}
 	return CheckPasses(dir, ps)
+}
+
+// dartRows makes the rows of one lane from the shape's table and the positions the renderer wrote: src and sink by id, and fn, the
+// function that holds sink j.
+func dartRows(shape string, n int, l Lane, src, sink map[int]string, fn func(j int) string) []Flow {
+	sh, _ := ShapeByName(shape)
+	rows := sh.Rows(n, l.Name)
+	for i := range rows {
+		rows[i].Source, rows[i].Sink, rows[i].Func = src[rows[i].SrcID], sink[rows[i].SinkID], fn(rows[i].SinkID)
+	}
+	return rows
 }
