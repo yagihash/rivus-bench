@@ -38,7 +38,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_return_a() {
     let _a = p("fixture.rs:43:8 flow_return_a");
@@ -91,10 +91,61 @@ pub fn flow_return_cond() {
     sink(r);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:94:8 ctrl_1");
-    fn run() -> i64 {
+pub fn flow_return_a_string() {
+    let _a = p("fixture.rs:94:8 flow_return_a_string");
+    fn run() -> String {
         let _a = p("fixture.rs:96:8 run");
+        if d() {
+            return source_string();
+        }
+        if 30 < 0 {
+            return String::new();
+        }
+        "c20".to_string()
+    }
+    let _u: String = "c40".to_string();
+    let r = run();
+    sink_string(r);
+}
+
+pub fn flow_return_tail_string() {
+    let _a = p("fixture.rs:111:8 flow_return_tail_string");
+    fn run() -> String {
+        let _a = p("fixture.rs:113:8 run");
+        if d() {
+            return "c10".to_string();
+        }
+        if 30 < 0 {
+            return String::new();
+        }
+        source_string()
+    }
+    let _u: String = "c40".to_string();
+    let r = run();
+    sink_string(r);
+}
+
+pub fn flow_return_cond_string() {
+    let _a = p("fixture.rs:128:8 flow_return_cond_string");
+    fn run() -> String {
+        let _a = p("fixture.rs:130:8 run");
+        if d() {
+            return "c10".to_string();
+        }
+        if source() < 0 {
+            return String::new();
+        }
+        "c20".to_string()
+    }
+    let _u: String = "c40".to_string();
+    let r = run();
+    sink_string(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:145:8 ctrl_1");
+    fn run() -> i64 {
+        let _a = p("fixture.rs:147:8 run");
         if d() {
             return 10;
         }
@@ -106,4 +157,21 @@ pub fn ctrl_1() {
     let _u: i64 = source();
     let r = run();
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:162:8 ctrl_2");
+    fn run() -> String {
+        let _a = p("fixture.rs:164:8 run");
+        if d() {
+            return "c10".to_string();
+        }
+        if 30 < 0 {
+            return String::new();
+        }
+        "c20".to_string()
+    }
+    let _u: String = source_string();
+    let r = run();
+    sink_string(r);
 }

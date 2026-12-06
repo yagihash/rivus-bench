@@ -1,10 +1,12 @@
 [
   {
     "row": "expressions/tuple-expr.TupleExpression", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let _k = {C};", "let t = ({A}, {B});", "sink(t.0 ^ t.1);"],
+    "body": ["let _k = {C};", "let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let t = (a, b);", "{SINK}(if crate::rt::d() { t.0 } else { t.1 });"],
     "flows": [
       {"id": "first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "second", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "second", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "first-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "second-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -24,7 +24,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_return_early() {
     let _a = p("fixture.rs:29:8 flow_return_early");
@@ -80,10 +80,64 @@ pub fn flow_return_skip() {
     sink(x);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:83:8 ctrl_1");
-    fn run(o: &mut i64) {
+pub fn flow_return_early_string() {
+    let _a = p("fixture.rs:83:8 flow_return_early_string");
+    fn run(o: &mut String) {
         let _a = p("fixture.rs:85:8 run");
+        *o = source_string();
+        if d() {
+            return;
+        }
+        if 30 < 0 {
+            return;
+        }
+        *o = "c20".to_string();
+    }
+    let mut x: String = "c40".to_string();
+    run(&mut x);
+    sink_string(x);
+}
+
+pub fn flow_return_late_string() {
+    let _a = p("fixture.rs:101:8 flow_return_late_string");
+    fn run(o: &mut String) {
+        let _a = p("fixture.rs:103:8 run");
+        *o = "c10".to_string();
+        if d() {
+            return;
+        }
+        if 30 < 0 {
+            return;
+        }
+        *o = source_string();
+    }
+    let mut x: String = "c40".to_string();
+    run(&mut x);
+    sink_string(x);
+}
+
+pub fn flow_return_skip_string() {
+    let _a = p("fixture.rs:119:8 flow_return_skip_string");
+    fn run(o: &mut String) {
+        let _a = p("fixture.rs:121:8 run");
+        *o = "c10".to_string();
+        if d() {
+            return;
+        }
+        if source() < 0 {
+            return;
+        }
+        *o = "c20".to_string();
+    }
+    let mut x: String = "c40".to_string();
+    run(&mut x);
+    sink_string(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:137:8 ctrl_1");
+    fn run(o: &mut i64) {
+        let _a = p("fixture.rs:139:8 run");
         *o = 10;
         if d() {
             return;
@@ -96,4 +150,22 @@ pub fn ctrl_1() {
     let mut x: i64 = source();
     run(&mut x);
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:155:8 ctrl_2");
+    fn run(o: &mut String) {
+        let _a = p("fixture.rs:157:8 run");
+        *o = "c10".to_string();
+        if d() {
+            return;
+        }
+        if 30 < 0 {
+            return;
+        }
+        *o = "c20".to_string();
+    }
+    let mut x: String = source_string();
+    run(&mut x);
+    sink_string(x);
 }

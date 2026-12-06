@@ -15,25 +15,64 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_read() {
     let _a = p("fixture.rs:20:8 flow_read");
-    let mut t = (source(), 20);
-    t.1 = 30;
-    sink(t.0 ^ t.1);
+    let a: i64 = source();
+    let b: i64 = 20;
+    let c: i64 = 30;
+    let mut t = (a, b);
+    t.1 = c;
+    sink(if crate::rt::d() { t.0 } else { t.1 });
 }
 
 pub fn flow_write() {
-    let _a = p("fixture.rs:27:8 flow_write");
-    let mut t = (10, 20);
-    t.1 = source();
-    sink(t.0 ^ t.1);
+    let _a = p("fixture.rs:30:8 flow_write");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let c: i64 = source();
+    let mut t = (a, b);
+    t.1 = c;
+    sink(if crate::rt::d() { t.0 } else { t.1 });
+}
+
+pub fn flow_read_string() {
+    let _a = p("fixture.rs:40:8 flow_read_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let c: String = "c30".to_string();
+    let mut t = (a, b);
+    t.1 = c;
+    sink_string(if crate::rt::d() { t.0 } else { t.1 });
+}
+
+pub fn flow_write_string() {
+    let _a = p("fixture.rs:50:8 flow_write_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let c: String = source_string();
+    let mut t = (a, b);
+    t.1 = c;
+    sink_string(if crate::rt::d() { t.0 } else { t.1 });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:34:8 ctrl_1");
-    let mut t = (10, source());
-    t.1 = 30;
-    sink(t.0 ^ t.1);
+    let _a = p("fixture.rs:60:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let c: i64 = 30;
+    let mut t = (a, b);
+    t.1 = c;
+    sink(if crate::rt::d() { t.0 } else { t.1 });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:70:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let c: String = "c30".to_string();
+    let mut t = (a, b);
+    t.1 = c;
+    sink_string(if crate::rt::d() { t.0 } else { t.1 });
 }
