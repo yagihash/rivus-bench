@@ -6,6 +6,7 @@
 //	harness coverage [-o dir | -site dir] [-root .]
 //	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L   (docs/G11-PLAN.md §2.2)
 //	harness check-scale -lang L [-only globs] | -dir dir
+//	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]   (docs/G12-PLAN.md §3.1)
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
@@ -30,6 +31,9 @@ func main() {
 }
 
 func run(args []string, stdout, stderr *os.File) int {
+	if len(args) > 0 && args[0] == "truth-diff" {
+		return runTruthDiff(args[1:], stdout, stderr)
+	}
 	if len(args) > 0 && (args[0] == "gen-scale" || args[0] == "check-scale") {
 		return runScale(args[0], args[1:], stdout, stderr)
 	}
