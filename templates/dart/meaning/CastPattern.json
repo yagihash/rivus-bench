@@ -1,9 +1,10 @@
 [
   {
     "row": "CastPattern", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final Object o = {A};", "final u = {U};", "if (o case var x as int) {", "  {SINK}(x);", "}"],
+    "body": ["final Object o = {A};", "final u = {U};", "if (o case var x as {TYPE}) {", "  {SINK}(x);", "}"],
     "flows": [
-      {"id": "cast-pass", "from": "A", "to": "SINK", "via": "assert", "implicit": false}
+      {"id": "cast-pass", "from": "A", "to": "SINK", "via": "assert", "implicit": false},
+      {"id": "cast-pass-string", "from": "A", "to": "SINK", "via": "assert", "implicit": false, "type": "string"}
     ]
   }
 ]

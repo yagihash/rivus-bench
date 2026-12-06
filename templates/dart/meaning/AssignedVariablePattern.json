@@ -1,9 +1,10 @@
 [
   {
     "row": "AssignedVariablePattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["int a = {A};", "int b = {B};", "final u = {U};", "[a, b] = [b, a];", "{SINK}(a);"],
+    "body": ["{TYPE} a = {A};", "{TYPE} b = {B};", "final u = {U};", "[a, b] = [b, a];", "{SINK}(a);"],
     "flows": [
-      {"id": "assignvar-swap", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "assignvar-swap", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "assignvar-swap-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

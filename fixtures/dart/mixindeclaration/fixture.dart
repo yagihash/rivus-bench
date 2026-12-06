@@ -106,16 +106,33 @@ void flow_mixin_method_arg() {
   sink(r);
 }
 
+mixin Passflow_mixin_method_arg_string {
+  String pass(String x) {
+    p('fixture.dart:110:10 Passflow_mixin_method_arg_string.pass');
+    return x;
+  }
+}
+class Hostflow_mixin_method_arg_string with Passflow_mixin_method_arg_string {}
+
+void flow_mixin_method_arg_string() {
+  p('fixture.dart:117:6 flow_mixin_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final h = Hostflow_mixin_method_arg_string();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
 mixin Passctrl_1 {
   int pass(int x) {
-    p('fixture.dart:110:7 Passctrl_1.pass');
+    p('fixture.dart:127:7 Passctrl_1.pass');
     return x;
   }
 }
 class Hostctrl_1 with Passctrl_1 {}
 
 void ctrl_1() {
-  p('fixture.dart:117:6 ctrl_1');
+  p('fixture.dart:134:6 ctrl_1');
   final a = 10;
   final u = source();
   final h = Hostctrl_1();
@@ -123,4 +140,21 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg': flow_mixin_method_arg, 'ctrl_1': ctrl_1};
+mixin Passctrl_2 {
+  String pass(String x) {
+    p('fixture.dart:144:10 Passctrl_2.pass');
+    return x;
+  }
+}
+class Hostctrl_2 with Passctrl_2 {}
+
+void ctrl_2() {
+  p('fixture.dart:151:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final h = Hostctrl_2();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg': flow_mixin_method_arg, 'flow_mixin_method_arg_string': flow_mixin_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

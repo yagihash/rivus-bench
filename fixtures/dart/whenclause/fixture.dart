@@ -57,8 +57,50 @@ void flow_when_guard() {
   sink(r);
 }
 
+void flow_when_then_string() {
+  p('fixture.dart:60:6 flow_when_then_string');
+  final int o = d() ? 30 : -1;
+  var r = "c10";
+  final u = "c40";
+  switch (o) {
+    case var x when x >= 0:
+      r = sourceString();
+    default:
+      break;
+  }
+  sinkString(r);
+}
+
+void flow_when_skip_string() {
+  p('fixture.dart:74:6 flow_when_skip_string');
+  final int o = d() ? 30 : -1;
+  var r = sourceString();
+  final u = "c40";
+  switch (o) {
+    case var x when x >= 0:
+      r = "c20";
+    default:
+      break;
+  }
+  sinkString(r);
+}
+
+void flow_when_guard_string() {
+  p('fixture.dart:88:6 flow_when_guard_string');
+  final int o = d() ? source() : -1;
+  var r = "c10";
+  final u = "c40";
+  switch (o) {
+    case var x when x >= 0:
+      r = "c20";
+    default:
+      break;
+  }
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:60:6 ctrl_1');
+  p('fixture.dart:102:6 ctrl_1');
   final int o = d() ? 30 : -1;
   var r = 10;
   final u = source();
@@ -71,4 +113,18 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_when_then': flow_when_then, 'flow_when_skip': flow_when_skip, 'flow_when_guard': flow_when_guard, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:116:6 ctrl_2');
+  final int o = d() ? 30 : -1;
+  var r = "c10";
+  final u = sourceString();
+  switch (o) {
+    case var x when x >= 0:
+      r = "c20";
+    default:
+      break;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_when_then': flow_when_then, 'flow_when_skip': flow_when_skip, 'flow_when_guard': flow_when_guard, 'flow_when_then_string': flow_when_then_string, 'flow_when_skip_string': flow_when_skip_string, 'flow_when_guard_string': flow_when_guard_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

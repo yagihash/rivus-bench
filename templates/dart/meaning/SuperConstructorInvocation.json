@@ -1,9 +1,11 @@
 [
   {
     "row": "SuperConstructorInvocation", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final r = Derived(a).a;", "{SINK}(r);"],
+    "decls": ["class Sb{V} {", "  final {TYPE} a;", "", "  Sb{V}(this.a) {", "    @@PROBE Sb{V}|Sb{V}@@", "  }", "}", "", "class Sd{V} extends Sb{V} {", "  Sd{V}({TYPE} v)", "      : super(v);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Sd{V}(a).a;", "{SINK}(r);"],
     "flows": [
-      {"id": "super-call-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "super-call-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "super-call-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

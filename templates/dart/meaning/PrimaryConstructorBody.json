@@ -1,3 +1,11 @@
 [
-  {"row": "PrimaryConstructorBody", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = Q(a).y;", "{SINK}(r);"], "flows": [{"id": "body-init-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]}
+  {
+    "row": "PrimaryConstructorBody", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Qb{V}(final {TYPE} x) {", "  final {TYPE} y;", "", "  this : y = x {", "    @@PROBE Qb{V}|this@@", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Qb{V}(a).y;", "{SINK}(r);"],
+    "flows": [
+      {"id": "body-init-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "body-init-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  }
 ]

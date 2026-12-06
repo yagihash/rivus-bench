@@ -49,8 +49,17 @@ void flow_cast_pass() {
   }
 }
 
+void flow_cast_pass_string() {
+  p('fixture.dart:52:6 flow_cast_pass_string');
+  final Object o = sourceString();
+  final u = "c20";
+  if (o case var x as String) {
+    sinkString(x);
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:52:6 ctrl_1');
+  p('fixture.dart:61:6 ctrl_1');
   final Object o = 10;
   final u = source();
   if (o case var x as int) {
@@ -58,4 +67,13 @@ void ctrl_1() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cast_pass': flow_cast_pass, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:70:6 ctrl_2');
+  final Object o = "c10";
+  final u = sourceString();
+  if (o case var x as String) {
+    sinkString(x);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cast_pass': flow_cast_pass, 'flow_cast_pass_string': flow_cast_pass_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

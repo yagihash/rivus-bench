@@ -1,11 +1,13 @@
 [
   {
     "row": "FormalParameterList", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["int mix{V}(int x, {int q = 5}) {", "  @@PROBE mix{V}|mix{V}@@", "  return x * 2 + q;", "}"],
+    "decls": ["{TYPE} mix{V}({TYPE} x, {{TYPE} q = {MARK}}) {", "  @@PROBE mix{V}|mix{V}@@", "  return x + q;", "}"],
     "body": ["final a = {A};", "final b = {B};", "final u = {U};", "final r = mix{V}(a, q: b);", "{SINK}(r);"],
     "flows": [
       {"id": "list-positional", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "list-named", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "list-named", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "list-positional-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "list-named-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

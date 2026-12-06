@@ -35,7 +35,7 @@ void fixture() {
 
 int twiceflow_regular_arg_param(x) {
   p('fixture.dart:36:5 twiceflow_regular_arg_param');
-  return x * 2;
+  return x + x;
 }
 
 void flow_regular_arg_param() {
@@ -46,17 +46,43 @@ void flow_regular_arg_param() {
   sink(r);
 }
 
+String twiceflow_regular_arg_param_string(x) {
+  p('fixture.dart:49:8 twiceflow_regular_arg_param_string');
+  return x + x;
+}
+
+void flow_regular_arg_param_string() {
+  p('fixture.dart:54:6 flow_regular_arg_param_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = twiceflow_regular_arg_param_string(a);
+  sinkString(r);
+}
+
 int twicectrl_1(x) {
-  p('fixture.dart:49:5 twicectrl_1');
-  return x * 2;
+  p('fixture.dart:62:5 twicectrl_1');
+  return x + x;
 }
 
 void ctrl_1() {
-  p('fixture.dart:54:6 ctrl_1');
+  p('fixture.dart:67:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = twicectrl_1(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_regular_arg_param': flow_regular_arg_param, 'ctrl_1': ctrl_1};
+String twicectrl_2(x) {
+  p('fixture.dart:75:8 twicectrl_2');
+  return x + x;
+}
+
+void ctrl_2() {
+  p('fixture.dart:80:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = twicectrl_2(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_regular_arg_param': flow_regular_arg_param, 'flow_regular_arg_param_string': flow_regular_arg_param_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,11 +1,13 @@
 [
   {
     "row": "FormalParameterDefaultClause", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["int grow{V}(int x, [int y = 10]) {", "  @@PROBE grow{V}|grow{V}@@", "  return x + y;", "}"],
-    "body": ["final a = {A};", "final b = {B};", "final u = {U};", "final r1 = grow{V}(a);", "final r2 = grow{V}(1, b);", "final r = r1 + r2;", "{SINK}(r);"],
+    "decls": ["{TYPE} grow{V}({TYPE} x, [{TYPE} y = {MARK}]) {", "  @@PROBE grow{V}|grow{V}@@", "  return x + y;", "}"],
+    "body": ["final a = {A};", "final b = {B};", "final u = {U};", "final r1 = grow{V}(a);", "final r2 = grow{V}({MARK}, b);", "final r = r1 + r2;", "{SINK}(r);"],
     "flows": [
       {"id": "default-kept-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "default-passed", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "default-passed", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "default-kept-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "default-passed-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

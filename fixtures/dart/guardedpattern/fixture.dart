@@ -27,8 +27,20 @@ void flow_guarded_bind() {
   }
 }
 
+void flow_guarded_bind_string() {
+  p('fixture.dart:30:6 flow_guarded_bind_string');
+  final String o = sourceString();
+  final u = "c20";
+  switch (o) {
+    case var x when d():
+      sinkString(x);
+    default:
+      break;
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:30:6 ctrl_1');
+  p('fixture.dart:42:6 ctrl_1');
   final int o = 10;
   final u = source();
   switch (o) {
@@ -39,4 +51,16 @@ void ctrl_1() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_guarded_bind': flow_guarded_bind, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:54:6 ctrl_2');
+  final String o = "c10";
+  final u = sourceString();
+  switch (o) {
+    case var x when d():
+      sinkString(x);
+    default:
+      break;
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_guarded_bind': flow_guarded_bind, 'flow_guarded_bind_string': flow_guarded_bind_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

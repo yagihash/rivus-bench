@@ -3,7 +3,8 @@
     "row": "RestPatternElement", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final l = [{A}, {B}];", "final u = {U};", "if (l case [_, ...var rest]) {", "  {SINK}(rest[0]);", "}"],
     "flows": [
-      {"id": "rest-take", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "rest-take", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "rest-take-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -1,3 +1,11 @@
 [
-  {"row": "PrimaryConstructorDeclaration", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = P(a, 1).x;", "{SINK}(r);"], "flows": [{"id": "primary-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]}
+  {
+    "row": "PrimaryConstructorDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Pd{V}(final {TYPE} x, var {TYPE} y) {", "  this {", "    @@PROBE Pd{V}|this@@", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Pd{V}(a, {MARK}).x;", "{SINK}(r);"],
+    "flows": [
+      {"id": "primary-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "primary-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  }
 ]

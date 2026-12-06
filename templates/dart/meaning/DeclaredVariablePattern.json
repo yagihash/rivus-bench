@@ -1,9 +1,10 @@
 [
   {
     "row": "DeclaredVariablePattern", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final Object o = {A};", "final u = {U};", "if (o case int n) {", "  {SINK}(n);", "}"],
+    "body": ["final Object o = {A};", "final u = {U};", "if (o case {TYPE} n) {", "  {SINK}(n);", "}"],
     "flows": [
-      {"id": "declvar-bind", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "declvar-bind", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "declvar-bind-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

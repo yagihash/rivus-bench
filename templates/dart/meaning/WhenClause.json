@@ -1,11 +1,14 @@
 [
   {
-    "row": "WhenClause", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
+    "row": "WhenClause", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final int o = d() ? {S} : -1;", "var r = {A};", "final u = {U};", "switch (o) {", "  case var x when x >= 0:", "    r = {B};", "  default:", "    break;", "}", "{SINK}(r);"],
     "flows": [
       {"id": "when-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "when-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "when-guard", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "when-guard", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "when-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "when-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "when-guard-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]
