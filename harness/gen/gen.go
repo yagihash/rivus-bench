@@ -669,9 +669,6 @@ func Generate(root, lang string) []string {
 	}
 	variants := map[string][]string{}
 	for _, m := range meanings {
-		if lang == "rust" && hasString(m) {
-			return []string{m.Row + ": string variants are not generated for Rust yet (docs/DESIGN.md §4.3)"}
-		}
 		variants[m.Row] = VariantsOf(lang, m)
 	}
 	out := filepath.Join(root, "fixtures", lang)
@@ -779,14 +776,4 @@ func Count(src []byte) (d, t int, err error) {
 		return true
 	})
 	return d, t, nil
-}
-
-// hasString tells whether the entry has a string variant (a flow with a string type or sink type).
-func hasString(m table.Meaning) bool {
-	for _, f := range m.Flows {
-		if table.ValueType(f) == table.TypeString {
-			return true
-		}
-	}
-	return false
 }

@@ -50,7 +50,33 @@ func flow_slice_written() {rt.P("fixture.go:40:6 flow_slice_written")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:53:6 ctrl_1")
+func flow_slice_first_string() {rt.P("fixture.go:53:6 flow_slice_first_string")
+	s := []string{sourceString(), "c20"}
+	c := "c30"
+	r := ""
+	for i, v := range s {
+		if i == 0 {
+			s[1] = c
+		}
+		r += v
+	}
+	sinkString(r)
+}
+
+func flow_slice_written_string() {rt.P("fixture.go:66:6 flow_slice_written_string")
+	s := []string{"c10", "c20"}
+	c := sourceString()
+	r := ""
+	for i, v := range s {
+		if i == 0 {
+			s[1] = c
+		}
+		r += v
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:79:6 ctrl_1")
 	s := []int{10, source()}
 	c := 30
 	r := 0
@@ -63,8 +89,24 @@ func ctrl_1() {rt.P("fixture.go:53:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:92:6 ctrl_2")
+	s := []string{"c10", sourceString()}
+	c := "c30"
+	r := ""
+	for i, v := range s {
+		if i == 0 {
+			s[1] = c
+		}
+		r += v
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_slice_first": flow_slice_first,
 	"flow_slice_written": flow_slice_written,
+	"flow_slice_first_string": flow_slice_first_string,
+	"flow_slice_written_string": flow_slice_written_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -73,7 +73,61 @@ func flow_array_pointer() {rt.P("fixture.go:58:6 flow_array_pointer")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:76:6 ctrl_1")
+func flow_array_first_string() {rt.P("fixture.go:76:6 flow_array_first_string")
+	var a [2]string
+	a[0] = sourceString()
+	a[1] = "c20"
+	c := "c30"
+	u := "c40"
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	sinkString(r)
+}
+
+func flow_array_second_string() {rt.P("fixture.go:94:6 flow_array_second_string")
+	var a [2]string
+	a[0] = "c10"
+	a[1] = sourceString()
+	c := "c30"
+	u := "c40"
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	sinkString(r)
+}
+
+func flow_array_pointer_string() {rt.P("fixture.go:112:6 flow_array_pointer_string")
+	var a [2]string
+	a[0] = "c10"
+	a[1] = "c20"
+	c := sourceString()
+	u := "c40"
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:130:6 ctrl_1")
 	var a [2]int
 	a[0] = 10
 	a[1] = 20
@@ -91,9 +145,31 @@ func ctrl_1() {rt.P("fixture.go:76:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:148:6 ctrl_2")
+	var a [2]string
+	a[0] = "c10"
+	a[1] = "c20"
+	c := "c30"
+	u := sourceString()
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_array_first": flow_array_first,
 	"flow_array_second": flow_array_second,
 	"flow_array_pointer": flow_array_pointer,
+	"flow_array_first_string": flow_array_first_string,
+	"flow_array_second_string": flow_array_second_string,
+	"flow_array_pointer_string": flow_array_pointer_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -1,2 +1,4 @@
-{"fixture":"extensiononclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:85:3","source":"fixture.dart:82:13","type":"int"}
-{"fixture":"extensiononclause","flow":true,"func":"flow_extension_on_sub_method_arg","id":"extension-on-sub-method-arg","implicit":false,"sink":"fixture.dart:76:3","source":"fixture.dart:72:13","type":"int"}
+{"fixture":"extensiononclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:133:3","source":"fixture.dart:130:13","type":"int"}
+{"fixture":"extensiononclause","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:155:3","source":"fixture.dart:152:13","type":"string"}
+{"fixture":"extensiononclause","flow":true,"func":"flow_extension_on_sub_method_arg","id":"extension-on-sub-method-arg","implicit":false,"sink":"fixture.dart:89:3","source":"fixture.dart:85:13","type":"int"}
+{"fixture":"extensiononclause","flow":true,"func":"flow_extension_on_sub_method_arg_string","id":"extension-on-sub-method-arg-string","implicit":false,"sink":"fixture.dart:111:3","source":"fixture.dart:107:13","type":"string"}

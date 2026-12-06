@@ -40,7 +40,29 @@ func flow_two_shared() {rt.P("fixture.go:32:6 flow_two_shared")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+func flow_two_keep_string() {rt.P("fixture.go:43:6 flow_two_keep_string")
+	s := []string{"c10", sourceString()}
+	t := s[1:]
+	c := "c30"
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[1]
+	sinkString(r)
+}
+
+func flow_two_shared_string() {rt.P("fixture.go:54:6 flow_two_shared_string")
+	s := []string{"c10", "c20"}
+	t := s[1:]
+	c := sourceString()
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[1]
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:65:6 ctrl_1")
 	s := []int{source(), 20}
 	t := s[1:]
 	c := 30
@@ -51,8 +73,22 @@ func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:76:6 ctrl_2")
+	s := []string{sourceString(), "c20"}
+	t := s[1:]
+	c := "c30"
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[1]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_two_keep": flow_two_keep,
 	"flow_two_shared": flow_two_shared,
+	"flow_two_keep_string": flow_two_keep_string,
+	"flow_two_shared_string": flow_two_shared_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

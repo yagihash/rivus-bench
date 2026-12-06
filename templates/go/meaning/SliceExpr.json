@@ -1,32 +1,39 @@
 [
   {
     "row": "SliceExpr#two-index", "slots": ["A", "B", "C", "SINK"], "control": "A",
-    "body": ["s := []int{{A}, {B}}", "t := s[1:]", "c := {C}", "if rt.D() {", "\tt[0] = c", "}", "r := s[1]", "sink(r)"],
+    "body": ["s := []{TYPE}{{A}, {B}}", "t := s[1:]", "c := {C}", "if rt.D() {", "\tt[0] = c", "}", "r := s[1]", "sink(r)"],
     "flows": [
       {"id": "two-keep", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "two-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "two-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "two-keep-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "two-shared-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SliceExpr#three-index", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["s := []int{{A}, {B}}", "t := s[0:1:1]", "c := {C}", "t = append(t, c)", "_ = t", "r := s[1]", "sink(r)"],
+    "body": ["s := []{TYPE}{{A}, {B}}", "t := s[0:1:1]", "c := {C}", "t = append(t, c)", "_ = t", "r := s[1]", "sink(r)"],
     "flows": [
-      {"id": "three-keep", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "three-keep", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "three-keep-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SliceExpr#string", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "c := byte(x)", "s := string([]byte{c, 0})", "t := s[0:1]", "r := int(t[0])", "sink(r)"],
+    "decls": ["func flowText(v any) string {", "\tif s, ok := v.(string); ok {", "\t\treturn s", "\t}", "\tn := v.(int)", "\tc := byte(n)", "\tb := []byte{c}", "\treturn string(b)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := flowText(x)", "n := len(s)", "t := s[n-1:n]", "r := {TYPE}(t[0])", "sink(r)"],
     "flows": [
-      {"id": "string-substring", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "string-substring", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "string-substring-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SliceExpr#array", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "body": ["a := [2]int{{A}, {B}}", "t := a[:]", "c := {C}", "if rt.D() {", "\tt[0] = c", "}", "r := a[0]", "sink(r)"],
+    "body": ["a := [2]{TYPE}{{A}, {B}}", "t := a[:]", "c := {C}", "if rt.D() {", "\tt[0] = c", "}", "r := a[0]", "sink(r)"],
     "flows": [
       {"id": "array-keep", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "array-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "array-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "array-keep-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "array-shared-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

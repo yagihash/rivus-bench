@@ -1,12 +1,15 @@
 [
   {
     "row": "PrefixedIdentifier", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
-    "decls": ["class Fx {", "  int f = 0;", "  int _v = 0;", "  static int _s = 0;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  static int get s {", "    @@PROBE Fx.s|s@@", "    return _s;", "  }", "  static set s(int x) {", "    @@PROBE Fx.s|s@@", "    _s = x;", "  }", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final c = {C};", "final o = Fx();", "o.f = a;", "o.v = b;", "Fx.s = c;", "final x = o.f;", "final y = o.v;", "final z = Fx.s;", "{SINK}(x + y + z);"],
+    "decls": ["class Fx{V} {", "  {TYPE} f = {ZERO};", "  {TYPE} _v = {ZERO};", "  static {TYPE} _s = {ZERO};", "  {TYPE} get v {", "    @@PROBE Fx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Fx{V}.v|v@@", "    _v = x;", "  }", "  static {TYPE} get s {", "    @@PROBE Fx{V}.s|s@@", "    return _s;", "  }", "  static set s({TYPE} x) {", "    @@PROBE Fx{V}.s|s@@", "    _s = x;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final c = {C};", "final o = Fx{V}();", "o.f = a;", "o.v = b;", "Fx{V}.s = c;", "final x = o.f;", "final y = o.v;", "final z = Fx{V}.s;", "{SINK}(x + y + z);"],
     "flows": [
       {"id": "prefixed-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
       {"id": "prefixed-getter", "from": "B", "to": "SINK", "via": "return", "implicit": false},
-      {"id": "prefixed-static", "from": "C", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "prefixed-static", "from": "C", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "prefixed-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "prefixed-getter-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "prefixed-static-string", "from": "C", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -1,2 +1,4 @@
-{"fixture":"constructordeclaration--factory","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:57:3","source":"fixture.dart:55:13","type":"int"}
-{"fixture":"constructordeclaration--factory","flow":true,"func":"flow_factory_arg_field","id":"factory-arg-field","implicit":false,"sink":"fixture.dart:49:3","source":"fixture.dart:46:13","type":"int"}
+{"fixture":"constructordeclaration--factory","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:93:13","type":"int"}
+{"fixture":"constructordeclaration--factory","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:113:3","source":"fixture.dart:111:13","type":"string"}
+{"fixture":"constructordeclaration--factory","flow":true,"func":"flow_factory_arg_field","id":"factory-arg-field","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:56:13","type":"int"}
+{"fixture":"constructordeclaration--factory","flow":true,"func":"flow_factory_arg_field_string","id":"factory-arg-field-string","implicit":false,"sink":"fixture.dart:77:3","source":"fixture.dart:74:13","type":"string"}

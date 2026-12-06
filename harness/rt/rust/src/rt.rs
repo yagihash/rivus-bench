@@ -350,6 +350,21 @@ pub fn driver(args: &[String], fixture: &str, entry: &dyn Fn()) -> Result<String
     Ok(format!("{{\"mode\":\"{mode}\",\"runs\":[{}]}}", runs.join(",")))
 }
 
+/// A JSON string literal of `s`.
+fn json_string(s: &str) -> String {
+    let mut o = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            c if (c as u32) < 0x20 => o.push_str(&format!("\\u{:04x}", c as u32)),
+            c => o.push(c),
+        }
+    }
+    o.push('"');
+    o
+}
+
 /// Parses the source values of "--flows": "-1,6,-37".
 pub fn parse_sources(s: &str) -> Result<Vec<i64>, String> {
     s.split(',').map(|x| x.trim().parse::<i64>().map_err(|_| format!("rt: bad source value {x:?} in {s:?}"))).collect()
@@ -381,13 +396,14 @@ pub fn source_string() -> String {
 }
 
 /// The sink of the string variants: records the string in the run, apart from `sink()`, so
-/// the int traces do not change.
-pub fn sink_string(v: &str) {
+/// the int traces do not change. It takes anything that is a string (`String`, `&str`, `&String`), so that a
+/// body writes `sink_string(x)` with `x: String` as it writes `sink(x)` for an `i64`.
+pub fn sink_string(v: impl AsRef<str>) {
     with_state("sink_string()", |s| {
         if s.child.is_some() {
             s.error.get_or_insert("rt: sink_string() called on a spawned thread (only the spawner records)".to_string());
         } else {
-            s.string_sinks.push(v.to_string());
+            s.string_sinks.push(v.as_ref().to_string());
         }
     });
 }
@@ -395,7 +411,9 @@ pub fn sink_string(v: &str) {
 /// The value-flow check (§4): every variant is explored once per source value. The result
 /// is, per variant (sorted by name) and source value, the sink traces of its runs (one list
 /// of the values the sink received per run, in the order of the decision sequences), as the
-/// JSON `{"flows":{"flow_x":[[[1,2],[3]],..]}}`. The harness decides whether they differ.
+/// JSON `{"flows":{"flow_x":[[[1,2],[3]],..]}}`. The harness decides whether they differ. The string sinks of the
+/// string variants (§4.3) are the same per variant, source value and run, under `"strings"`, for the variants
+/// that recorded one: `{"flows":{..},"strings":{"flow_x":[[["src6"],..],..]}}`.
 pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64]) -> Result<String, String> {
     // SOURCE goes back to -1 on every way out, an error included.
     struct Reset;
@@ -407,9 +425,9 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
     let _reset = Reset;
     let mut vs: Vec<&(&str, &dyn Fn())> = variants.iter().collect();
     vs.sort_by_key(|v| v.0);
-    let mut out = vec![];
+    let (mut out, mut strs) = (vec![], vec![]);
     for (name, f) in vs.iter().map(|v| (v.0, v.1)) {
-        let mut per = vec![];
+        let (mut per, mut sper, mut any_str) = (vec![], vec![], false);
         for &v in sources {
             SOURCE.store(v, Ordering::SeqCst);
             let runs = explore(fixture, f).map_err(|e| format!("{name} (source {v}): {e}"))?;
@@ -418,10 +436,22 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
                 .map(|r| format!("[{}]", r.sinks.iter().map(i64::to_string).collect::<Vec<_>>().join(",")))
                 .collect();
             per.push(format!("[{}]", traces.join(",")));
+            let straces: Vec<String> = runs
+                .iter()
+                .map(|r| format!("[{}]", r.string_sinks.iter().map(|x| json_string(x)).collect::<Vec<_>>().join(",")))
+                .collect();
+            sper.push(format!("[{}]", straces.join(",")));
+            any_str |= runs.iter().any(|r| !r.string_sinks.is_empty());
         }
         out.push(format!("\"{name}\":[{}]", per.join(",")));
+        if any_str {
+            strs.push(format!("\"{name}\":[{}]", sper.join(",")));
+        }
     }
-    Ok(format!("{{\"flows\":{{{}}}}}", out.join(",")))
+    if strs.is_empty() {
+        return Ok(format!("{{\"flows\":{{{}}}}}", out.join(",")));
+    }
+    Ok(format!("{{\"flows\":{{{}}},\"strings\":{{{}}}}}", out.join(","), strs.join(",")))
 }
 
 /// The driver of a fixture with value-flow variants: `--flows <values>` runs them (the
@@ -927,6 +957,25 @@ mod tests {
             let _ = h.join();
         }
         assert!(explore("rt.rs", &bad_str).is_err());
+        // the run check reports the string sinks apart from the int ones, only for the variants that recorded one;
+        // sink_string takes a String as well as a &str
+        fn through_str() {
+            let x: String = source_string();
+            sink_string(x);
+        }
+        fn constant_str() {
+            sink_string("a\"b\\");
+        }
+        fn int_only() {
+            sink(1);
+        }
+        let vs: [(&str, &dyn Fn()); 3] = [("flow_s", &through_str), ("ctrl_c", &constant_str), ("flow_i", &int_only)];
+        let out = run_flows("rt.rs", &vs, &[-1, 6]).unwrap();
+        assert_eq!(
+            out,
+            r#"{"flows":{"ctrl_c":[[[]],[[]]],"flow_i":[[[1]],[[1]]],"flow_s":[[[]],[[]]]},"strings":{"ctrl_c":[[["a\"b\\"]],[["a\"b\\"]]],"flow_s":[[["src-1"]],[["src6"]]]}}"#
+        );
+        assert!(!run_flows("rt.rs", &[("flow_i", &int_only)], &[6]).unwrap().contains("strings"));
     }
 
     fn summary(runs: &[Run]) -> Vec<(String, &'static str, Vec<i32>)> {

@@ -44,7 +44,15 @@ func flow_generic_call() {rt.P("fixture.go:39:6 flow_generic_call")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:47:6 ctrl_1")
+func flow_generic_call_string() {rt.P("fixture.go:47:6 flow_generic_call_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	r := flowIdent[string](x)
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:55:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
@@ -52,7 +60,17 @@ func ctrl_1() {rt.P("fixture.go:47:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:63:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	r := flowIdent[string](x)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_generic_call": flow_generic_call,
+	"flow_generic_call_string": flow_generic_call_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

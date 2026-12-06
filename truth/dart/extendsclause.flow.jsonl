@@ -1,2 +1,4 @@
-{"fixture":"extendsclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:89:3","source":"fixture.dart:85:13","type":"int"}
+{"fixture":"extendsclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:108:3","source":"fixture.dart:104:13","type":"int"}
+{"fixture":"extendsclause","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:123:13","type":"string"}
 {"fixture":"extendsclause","flow":true,"func":"flow_extends_inherited_field","id":"extends-inherited-field","implicit":false,"sink":"fixture.dart:70:3","source":"fixture.dart:65:13","type":"int"}
+{"fixture":"extendsclause","flow":true,"func":"flow_extends_inherited_field_string","id":"extends-inherited-field-string","implicit":false,"sink":"fixture.dart:89:3","source":"fixture.dart:84:13","type":"string"}

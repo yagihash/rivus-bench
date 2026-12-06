@@ -1,20 +1,26 @@
 [
   {
-    "row": "CaseClause#expression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["t := 0", "k := {COND} & 1", "u := {U}", "_ = u", "if rt.D() {", "\tk = 1", "}", "r := 0", "switch t {", "case k:", "\tr = {A}", "default:", "\tr = {B}", "}", "sink(r)"],
+    "row": "CaseClause#expression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["t := 0", "k := {COND} & 1", "u := {U}", "_ = u", "if rt.D() {", "\tk = 1", "}", "r := {ZERO}", "switch t {", "case k:", "\tr = {A}", "default:", "\tr = {B}", "}", "sink(r)"],
     "flows": [
       {"id": "case-match", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "case-default", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "case-expr", "from": "COND", "to": "SINK", "via": "compare", "implicit": true}
+      {"id": "case-expr", "from": "COND", "to": "SINK", "via": "compare", "implicit": true},
+      {"id": "case-match-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "case-default-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "case-expr-string", "from": "COND", "to": "SINK", "via": "compare", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "CaseClause#type", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "var i any = x", "if c >= 0 && rt.D() {", "\ti = \"s\"", "}", "r := 0", "switch v := i.(type) {", "case int:", "\tr = v", "case string:", "\tr = {B}", "}", "sink(r)"],
+    "row": "CaseClause#type", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "var i any = x", "if c >= 0 && rt.D() {", "\ti = 1.5", "}", "r := {ZERO}", "switch v := i.(type) {", "case {TYPE}:", "\tr = v", "case float64:", "\tr = {B}", "}", "sink(r)"],
     "flows": [
       {"id": "type-bound", "from": "A", "to": "SINK", "via": "assert", "implicit": false},
       {"id": "type-other", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "type-select", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "type-select", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "type-bound-string", "from": "A", "to": "SINK", "via": "assert", "implicit": false, "type": "string"},
+      {"id": "type-other-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "type-select-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   }
 ]

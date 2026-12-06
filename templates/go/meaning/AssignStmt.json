@@ -6,7 +6,9 @@
       {"id": "assign-keep", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
       {"id": "assign-copy", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "assign-pointer", "from": "C", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "assign-copy-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
+      {"id": "assign-copy-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "assign-keep-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "assign-pointer-string", "from": "C", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
@@ -15,38 +17,47 @@
     "flows": [
       {"id": "define-old", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "define-store", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "define-outer", "from": "D", "to": "SINK", "via": "fallthrough", "implicit": false}
+      {"id": "define-outer", "from": "D", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "define-old-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "define-store-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "define-outer-string", "from": "D", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "AssignStmt#op", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "x += y", "x <<= 1", "sink(x)"],
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "x += y", "sink(x)"],
     "flows": [
       {"id": "op-left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
-      {"id": "op-right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "op-right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "op-left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "op-right-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "AssignStmt#multi", "slots": ["A", "B", "SINK"], "control": "A",
     "body": ["x := {A}", "y := {B}", "x, y = y, x", "_ = y", "sink(x)"],
     "flows": [
-      {"id": "swap", "from": "B", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "swap", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "swap-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "AssignStmt#tuple-call", "slots": ["A", "B", "U", "SINK"], "control": "A",
-    "decls": ["func flowPair(p, q int) (int, int) {", "\treturn q, p", "}"],
-    "body": ["p := {A}", "q := {B}", "u := {U}", "_ = u", "a, b := flowPair(p, q)", "_ = b", "sink(a)"],
+    "decls": ["func {V}_pair(p, q {TYPE}) ({TYPE}, {TYPE}) {", "\treturn q, p", "}"],
+    "body": ["p := {A}", "q := {B}", "u := {U}", "_ = u", "a, b := {V}_pair(p, q)", "_ = b", "sink(a)"],
     "flows": [
-      {"id": "tuple-second", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "tuple-second", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "tuple-second-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   },
   {
-    "row": "AssignStmt#comma-ok", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["m := map[int]int{0: {A}}", "k := {B} & 1", "u := {U}", "_ = u", "v, ok := m[k]", "if !ok {", "\tv = -5", "}", "sink(v)"],
+    "row": "AssignStmt#comma-ok", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["m := map[int]{TYPE}{0: {A}}", "k := {B} & 1", "u := {U}", "_ = u", "v, ok := m[k]", "if !ok {", "\tv = {MARK}", "}", "sink(v)"],
     "flows": [
       {"id": "comma-ok-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "comma-ok-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+      {"id": "comma-ok-key", "from": "B", "to": "SINK", "via": "index-select", "implicit": true},
+      {"id": "comma-ok-value-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "comma-ok-key-string", "from": "B", "to": "SINK", "via": "index-select", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   }
 ]

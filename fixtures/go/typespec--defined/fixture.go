@@ -23,9 +23,9 @@ func fixture() {rt.P("fixture.go:13:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-type flowNum int
+type flowNum_flow_defined_receiver int
 
-func (n flowNum) val() int {rt.P("fixture.go:28:18 flowNum.val")
+func (n flowNum_flow_defined_receiver) val() int {rt.P("fixture.go:28:40 flowNum_flow_defined_receiver.val")
 	return int(n)
 }
 
@@ -33,21 +33,59 @@ func flow_defined_receiver() {rt.P("fixture.go:32:6 flow_defined_receiver")
 	x := source()
 	u := 20
 	_ = u
-	n := flowNum(x)
+	n := flowNum_flow_defined_receiver(x)
 	r := n.val()
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:41:6 ctrl_1")
+type flowNum_flow_defined_receiver_string string
+
+func (n flowNum_flow_defined_receiver_string) val() string {rt.P("fixture.go:43:47 flowNum_flow_defined_receiver_string.val")
+	return string(n)
+}
+
+func flow_defined_receiver_string() {rt.P("fixture.go:47:6 flow_defined_receiver_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	n := flowNum_flow_defined_receiver_string(x)
+	r := n.val()
+	sinkString(r)
+}
+
+type flowNum_ctrl_1 int
+
+func (n flowNum_ctrl_1) val() int {rt.P("fixture.go:58:25 flowNum_ctrl_1.val")
+	return int(n)
+}
+
+func ctrl_1() {rt.P("fixture.go:62:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
-	n := flowNum(x)
+	n := flowNum_ctrl_1(x)
 	r := n.val()
 	sink(r)
+}
+
+type flowNum_ctrl_2 string
+
+func (n flowNum_ctrl_2) val() string {rt.P("fixture.go:73:25 flowNum_ctrl_2.val")
+	return string(n)
+}
+
+func ctrl_2() {rt.P("fixture.go:77:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	n := flowNum_ctrl_2(x)
+	r := n.val()
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_defined_receiver": flow_defined_receiver,
+	"flow_defined_receiver_string": flow_defined_receiver_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

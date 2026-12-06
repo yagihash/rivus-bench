@@ -1,2 +1,4 @@
-{"fixture":"commclause--send-handoff","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:51:7","type":"int"}
+{"fixture":"commclause--send-handoff","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:82:2","source":"fixture.go:75:7","type":"int"}
+{"fixture":"commclause--send-handoff","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:101:2","source":"fixture.go:94:7","type":"string"}
 {"fixture":"commclause--send-handoff","flow":true,"func":"flow_handoff","id":"handoff","implicit":false,"sink":"fixture.go:44:2","source":"fixture.go:36:7","type":"int"}
+{"fixture":"commclause--send-handoff","flow":true,"func":"flow_handoff_string","id":"handoff-string","implicit":false,"sink":"fixture.go:63:2","source":"fixture.go:55:7","type":"string"}

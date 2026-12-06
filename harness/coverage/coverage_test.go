@@ -143,7 +143,7 @@ func TestCommittedRustFlowColumn(t *testing.T) {
 	if !ok {
 		t.Fatal("no Rust section")
 	}
-	if !strings.Contains(rust, "| flow truth |") || !strings.Contains(rust, "assignmentexpression--value | 1 | 5 | 0 | yes (1 file, 1 flows); string: todo |") {
+	if !strings.Contains(rust, "| flow truth |") || !strings.Contains(rust, "assignmentexpression--value | 1 | 5 | 0 | yes (1 file, 2 flows); string: yes (1 flows) |") {
 		t.Error("the Rust flow column or the proving entry is missing")
 	}
 }

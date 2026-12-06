@@ -226,3 +226,47 @@ func TestBuildRustVariants(t *testing.T) {
 		t.Error("4 d() sites in a variant were accepted")
 	}
 }
+
+// A Rust string variant (§4.3): `String` for {TYPE}, `"c20".to_string()` for the constants, source_string/sink_string, and the
+// imports of exactly the runtime functions that the variants use; an int entry keeps its `i64` and its import line.
+func TestRustStringVariants(t *testing.T) {
+	m := table.Meaning{Row: "k#v", Slots: []string{"A", "B", "SINK"}, Control: "A",
+		Body:  []string{"let mut x: {TYPE} = {A};", "x = {B};", "{SINK}(x);", "let z: {TYPE} = {ZERO};", "let m: {TYPE} = {MARK};"},
+		Flows: []table.Flow{{ID: "a", From: "B", To: "SINK", Via: "assign"}, {ID: "a-s", From: "B", To: "SINK", Via: "assign", Type: "string"}}}
+	vs := VariantsOf("rust", m)
+	got := strings.Join(vs, "\n")
+	for _, w := range []string{
+		"let mut x: i64 = 10;", "let mut x: String = \"c10\".to_string();", "x = source_string();", "sink_string(x);",
+		"let z: String = String::new();", "let m: String = \"mark\".to_string();", "let z: i64 = 0;", "let m: i64 = -5;",
+		"let mut x: String = source_string();", "x = \"c20\".to_string();",
+	} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in\n%s", w, got)
+		}
+	}
+	src := "use crate::rt::{p, t};\n\npub fn fixture() {\n    " + probe("fixture") + "\n    t(1);\n}\n"
+	files, errs := buildRust([]byte(src), vs)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if fx := string(files["fixture.rs"]); !strings.Contains(fx, "use crate::rt::{sink, sink_string, source, source_string};") {
+		t.Errorf("imports:\n%s", fx)
+	}
+}
+
+// int selector slots and a `sink_type` in a Rust string variant: the selector keeps its int constant, a string source
+// with an int sink writes `sink(` (§4.3).
+func TestRustStringSelectorAndSinkType(t *testing.T) {
+	m := table.Meaning{Row: "k#v", Slots: []string{"A", "S", "SINK"}, Control: "A", IntSlots: []string{"S"},
+		Body:  []string{"let a: {TYPE} = {A};", "let s: i64 = {S};", "let r = if a.len() > 5 && s > 0 { 1 } else { 0 };", "{SINK}(r);"},
+		Flows: []table.Flow{{ID: "len", From: "A", To: "SINK", Via: "compare", Type: "string", SinkType: "int"}}}
+	got := strings.Join(VariantsOf("rust", m), "\n")
+	for _, w := range []string{"let a: String = source_string();", "let s: i64 = 20;", "sink(r);"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, "sink_string(") {
+		t.Errorf("the sink is an int sink:\n%s", got)
+	}
+}

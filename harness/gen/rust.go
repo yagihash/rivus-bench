@@ -130,7 +130,7 @@ var (
 	dRustRe         = regexp.MustCompile(`\bd\(\)`)
 	tRustRe         = regexp.MustCompile(`\bt\(`)
 	callRustRe      = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*(?:::<[^<>()]*>)?!?\s*\(`)
-	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true, "source": true, "sink": true}
+	notACallRust    = map[string]bool{"all": true, "any": true, "not": true, "if": true, "for": true, "while": true, "match": true, "loop": true, "return": true, "fn": true, "d": true, "t": true, "p": true, "source": true, "sink": true, "source_string": true, "sink_string": true}
 	loopRustRe      = regexp.MustCompile(`^(?:let\s+[^=]+=\s*)?(?:'\w+\s*:\s*)?(?:for|while|loop)\b`)
 	fnRustRe        = regexp.MustCompile(`\bfn\s+\w+`)
 	// constFnRe is a `const fn`: its body cannot call the probe (`p` is not `const`), so it has none.
@@ -352,7 +352,13 @@ func buildRust(src []byte, variants []string) (map[string][]byte, []string) {
 	}
 	if len(variants) > 0 {
 		// the variants are public: the driver of the take's copy calls them (§4.2); the committed driver does not
-		full += "\n" + FlowMarker + "\n\nuse crate::rt::{sink, source};\n\n" + strings.Join(variants, "\n")
+		body := strings.Join(variants, "\n")
+		// sink and source as before; the string pair only when a variant uses it (an unused import fails the checks)
+		names := []string{"sink", "sink_string", "source", "source_string"}
+		names = slices.DeleteFunc(names, func(n string) bool {
+			return strings.HasSuffix(n, "_string") && !regexp.MustCompile(`\b`+n+`\b`).MatchString(body)
+		})
+		full += "\n" + FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n" + body
 	}
 	probed, perrs := FillProbesRust([]byte(full))
 	perrs = append(perrs, WrappedRust(probed)...)

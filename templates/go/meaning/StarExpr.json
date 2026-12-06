@@ -4,7 +4,9 @@
     "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "p := &x", "if rt.D() {", "\tp = &y", "}", "r := *p", "sink(r)"],
     "flows": [
       {"id": "read-first", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "read-second", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read-second", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-first-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "read-second-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
@@ -12,16 +14,20 @@
     "body": ["x := {A}", "u := {U}", "_ = u", "p := &x", "if rt.D() {", "\t*p = {B}", "}", "sink(x)"],
     "flows": [
       {"id": "write-keep", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "write-store", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "write-store", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write-keep-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "write-store-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "StarExpr#method", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["type flowAcc struct{ base int }", "", "func (a flowAcc) add(n int) int {", "\treturn a.base + n", "}"],
-    "body": ["acc := flowAcc{base: {A}}", "p := &acc", "n := {B}", "u := {U}", "_ = u", "r := p.add(n)", "sink(r)"],
+    "decls": ["type flowAcc_{V} struct{ base {TYPE} }", "", "func (a flowAcc_{V}) add(n {TYPE}) {TYPE} {", "\treturn a.base + n", "}"],
+    "body": ["acc := flowAcc_{V}{base: {A}}", "p := &acc", "n := {B}", "u := {U}", "_ = u", "r := p.add(n)", "sink(r)"],
     "flows": [
       {"id": "method-deref", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
-      {"id": "method-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "method-arg", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "method-deref-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"},
+      {"id": "method-arg-string", "from": "B", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   }
 ]

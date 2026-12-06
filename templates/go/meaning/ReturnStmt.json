@@ -1,11 +1,13 @@
 [
   {
     "row": "ReturnStmt", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["func flowPick(a, b int) (r int) {", "\tr = a", "\tif rt.D() {", "\t\treturn b", "\t}", "\treturn", "}"],
-    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := flowPick(x, y)", "sink(r)"],
+    "decls": ["func flowPick{V}(a, b {TYPE}) (r {TYPE}) {", "\tr = a", "\tif rt.D() {", "\t\treturn b", "\t}", "\treturn", "}"],
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := flowPick{V}(x, y)", "sink(r)"],
     "flows": [
       {"id": "return-named", "from": "A", "to": "SINK", "via": "return", "implicit": false},
-      {"id": "return-value", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "return-value", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "return-named-string", "from": "A", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "return-value-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   }
 ]

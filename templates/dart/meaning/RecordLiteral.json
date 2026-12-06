@@ -4,7 +4,9 @@
     "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = (a, b);", "{SINK}(r.$1 * 2 + r.$2);"],
     "flows": [
       {"id": "record-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "record-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "record-second", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "record-first-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "record-second-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -61,10 +61,10 @@ func fixture() {rt.P("fixture.go:49:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-type flowPt struct{ x, y int }
+type flowPt_flow_field_keep struct{ x, y int }
 
 func flow_field_keep() {rt.P("fixture.go:66:6 flow_field_keep")
-	s := flowPt{x: source(), y: 20}
+	s := flowPt_flow_field_keep{x: source(), y: 20}
 	c := 30
 	p := &s
 	q := p
@@ -75,8 +75,10 @@ func flow_field_keep() {rt.P("fixture.go:66:6 flow_field_keep")
 	sink(r)
 }
 
-func flow_field_shared_pointer() {rt.P("fixture.go:78:6 flow_field_shared_pointer")
-	s := flowPt{x: 10, y: 20}
+type flowPt_flow_field_shared_pointer struct{ x, y int }
+
+func flow_field_shared_pointer() {rt.P("fixture.go:80:6 flow_field_shared_pointer")
+	s := flowPt_flow_field_shared_pointer{x: 10, y: 20}
 	c := source()
 	p := &s
 	q := p
@@ -87,8 +89,38 @@ func flow_field_shared_pointer() {rt.P("fixture.go:78:6 flow_field_shared_pointe
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:90:6 ctrl_1")
-	s := flowPt{x: 10, y: source()}
+type flowPt_flow_field_keep_string struct{ x, y string }
+
+func flow_field_keep_string() {rt.P("fixture.go:94:6 flow_field_keep_string")
+	s := flowPt_flow_field_keep_string{x: sourceString(), y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_flow_field_shared_pointer_string struct{ x, y string }
+
+func flow_field_shared_pointer_string() {rt.P("fixture.go:108:6 flow_field_shared_pointer_string")
+	s := flowPt_flow_field_shared_pointer_string{x: "c10", y: "c20"}
+	c := sourceString()
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_ctrl_1 struct{ x, y int }
+
+func ctrl_1() {rt.P("fixture.go:122:6 ctrl_1")
+	s := flowPt_ctrl_1{x: 10, y: source()}
 	c := 30
 	p := &s
 	q := p
@@ -99,8 +131,25 @@ func ctrl_1() {rt.P("fixture.go:90:6 ctrl_1")
 	sink(r)
 }
 
+type flowPt_ctrl_2 struct{ x, y string }
+
+func ctrl_2() {rt.P("fixture.go:136:6 ctrl_2")
+	s := flowPt_ctrl_2{x: "c10", y: sourceString()}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_field_keep": flow_field_keep,
 	"flow_field_shared_pointer": flow_field_shared_pointer,
+	"flow_field_keep_string": flow_field_keep_string,
+	"flow_field_shared_pointer_string": flow_field_shared_pointer_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

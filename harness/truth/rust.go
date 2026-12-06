@@ -939,7 +939,7 @@ func rustToolchain(abs string) error {
 	return toolchainErr
 }
 
-var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_1)\(\) \{$`)
+var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_\d+)\(\) \{$`)
 
 // rustFlowMain gives the driver of the take's copy the value-flow variants of the fixture (§4.2): its `rt::driver` call
 // becomes `rt::driver_flows` with the list of the variants. The committed main.rs is not changed.
@@ -979,13 +979,14 @@ func rustFlows(bin string, sources []int) (FlowObs, FlowStrObs, error) {
 		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
-		Flows FlowObs `json:"flows"`
+		Flows   FlowObs    `json:"flows"`
+		Strings FlowStrObs `json:"strings"`
 	}
 	out := bytes.TrimRight(stdout.Bytes(), "\n")
 	if err := json.Unmarshal(out[bytes.LastIndexByte(out, '\n')+1:], &o); err != nil {
 		return nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, nil, nil
+	return o.Flows, o.Strings, nil
 }
 
 func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {

@@ -1,3 +1,6 @@
-{"fixture":"recordliteralnamedfield","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:62:3","source":"fixture.dart:58:13","type":"int"}
+{"fixture":"recordliteralnamedfield","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:80:3","source":"fixture.dart:76:13","type":"int"}
+{"fixture":"recordliteralnamedfield","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:89:3","source":"fixture.dart:85:13","type":"string"}
 {"fixture":"recordliteralnamedfield","flow":true,"func":"flow_named_x","id":"named-x","implicit":false,"sink":"fixture.dart:44:3","source":"fixture.dart:41:13","type":"int"}
+{"fixture":"recordliteralnamedfield","flow":true,"func":"flow_named_x_string","id":"named-x-string","implicit":false,"sink":"fixture.dart:62:3","source":"fixture.dart:59:13","type":"string"}
 {"fixture":"recordliteralnamedfield","flow":true,"func":"flow_named_y","id":"named-y","implicit":false,"sink":"fixture.dart:53:3","source":"fixture.dart:51:13","type":"int"}
+{"fixture":"recordliteralnamedfield","flow":true,"func":"flow_named_y_string","id":"named-y-string","implicit":false,"sink":"fixture.dart:71:3","source":"fixture.dart:69:13","type":"string"}

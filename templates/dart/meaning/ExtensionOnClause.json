@@ -1,9 +1,11 @@
 [
   {
     "row": "ExtensionOnClause", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final s = Sub();", "final r = s.addSub(a);", "{SINK}(r);"],
+    "decls": ["class Bq{V} {", "  {TYPE} v = {ZERO};", "}", "", "class Sq{V} extends Bq{V} {}", "", "extension SqExt{V} on Sq{V} {", "  {TYPE} addSub({TYPE} by) {", "    @@PROBE SqExt{V}.addSub|addSub@@", "    return v + by;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final s = Sq{V}();", "final r = s.addSub(a);", "{SINK}(r);"],
     "flows": [
-      {"id": "extension-on-sub-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "extension-on-sub-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "extension-on-sub-method-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

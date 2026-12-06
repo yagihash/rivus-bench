@@ -17,29 +17,63 @@ func fixture() {rt.P("fixture.go:5:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flow_string_substring() {rt.P("fixture.go:20:6 flow_string_substring")
+func flowText(v any) string {rt.P("fixture.go:20:6 flowText")
+	if s, ok := v.(string); ok {
+		return s
+	}
+	n := v.(int)
+	c := byte(n)
+	b := []byte{c}
+	return string(b)
+}
+
+func flow_string_substring() {rt.P("fixture.go:30:6 flow_string_substring")
 	x := source()
 	u := 20
 	_ = u
-	c := byte(x)
-	s := string([]byte{c, 0})
-	t := s[0:1]
+	s := flowText(x)
+	n := len(s)
+	t := s[n-1:n]
 	r := int(t[0])
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:31:6 ctrl_1")
+func flow_string_substring_string() {rt.P("fixture.go:41:6 flow_string_substring_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	s := flowText(x)
+	n := len(s)
+	t := s[n-1:n]
+	r := string(t[0])
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:52:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
-	c := byte(x)
-	s := string([]byte{c, 0})
-	t := s[0:1]
+	s := flowText(x)
+	n := len(s)
+	t := s[n-1:n]
 	r := int(t[0])
 	sink(r)
+}
+
+func ctrl_2() {rt.P("fixture.go:63:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	s := flowText(x)
+	n := len(s)
+	t := s[n-1:n]
+	r := string(t[0])
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_string_substring": flow_string_substring,
+	"flow_string_substring_string": flow_string_substring_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
