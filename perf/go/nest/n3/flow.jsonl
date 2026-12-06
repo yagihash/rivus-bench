@@ -1,0 +1,16 @@
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-0-0","implicit":false,"sink":"build.go:17:2","source":"build.go:4:15","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-0-3","implicit":false,"sink":"build.go:14:2","source":"build.go:4:15","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-1-0","implicit":false,"sink":"build.go:17:2","source":"build.go:5:26","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-1-1","implicit":false,"sink":"build.go:16:2","source":"build.go:5:26","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-2-1","implicit":false,"sink":"build.go:16:2","source":"build.go:6:26","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-2-2","implicit":false,"sink":"build.go:15:2","source":"build.go:6:26","type":"int"}
+{"fixture":"nest-n3","flow":false,"func":"read","id":"int-3-2","implicit":false,"sink":"build.go:15:2","source":"build.go:7:27","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"read","id":"int-3-3","implicit":false,"sink":"build.go:14:2","source":"build.go:7:27","type":"int"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-0-0","implicit":false,"sink":"build.go:34:2","source":"build.go:21:17","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-0-3","implicit":false,"sink":"build.go:31:2","source":"build.go:21:17","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-1-0","implicit":false,"sink":"build.go:34:2","source":"build.go:22:28","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-1-1","implicit":false,"sink":"build.go:33:2","source":"build.go:22:28","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-2-1","implicit":false,"sink":"build.go:33:2","source":"build.go:23:28","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-2-2","implicit":false,"sink":"build.go:32:2","source":"build.go:23:28","type":"string"}
+{"fixture":"nest-n3","flow":false,"func":"s_read","id":"string-3-2","implicit":false,"sink":"build.go:32:2","source":"build.go:24:29","type":"string"}
+{"fixture":"nest-n3","flow":true,"func":"s_read","id":"string-3-3","implicit":false,"sink":"build.go:31:2","source":"build.go:24:29","type":"string"}
