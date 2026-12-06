@@ -1,0 +1,10 @@
+[
+  {
+    "row": "VariableDeclarationList", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final u = {U};", "var x = {A}, y = x + {B};", "{SINK}(y);"],
+    "flows": [
+      {"id": "list-earlier-declarator", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "list-later-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+    ]
+  }
+]

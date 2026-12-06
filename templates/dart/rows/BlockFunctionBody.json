@@ -1,6 +1,6 @@
 [
   {"kind": "BlockFunctionBody", "variant": "async", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: an async body runs at the call up to its first await, and returns a future", "template": "async.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "BlockFunctionBody", "variant": "async-star", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: an async* body runs only when its stream is listened to", "template": "async.tmpl", "implicit_calls": ["await-std"], "fresh_process": false},
-  {"kind": "BlockFunctionBody", "variant": "sync", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: no modifier, so the body runs at the call; an early return leaves it", "flow_reason": "todo", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BlockFunctionBody", "variant": "sync", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: no modifier, so the body runs at the call; an early return leaves it", "template": "functiondeclaration.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "BlockFunctionBody", "variant": "sync-star", "split": "hand", "source": "grammar", "state": "template", "reason": "the body modifier: a sync* body runs only when its iterable is iterated", "template": "async.tmpl", "implicit_calls": ["sync-star-iterate"], "fresh_process": false}
 ]

@@ -1,0 +1,2 @@
+{"fixture":"methoddeclaration--setter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:74:3","source":"fixture.dart:70:13"}
+{"fixture":"methoddeclaration--setter","flow":true,"func":"flow_setter_arg_field","id":"setter-arg-field","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:47:13"}

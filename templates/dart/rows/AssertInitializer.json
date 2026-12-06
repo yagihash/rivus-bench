@@ -1,3 +1,3 @@
 [
-  {"kind": "AssertInitializer", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "assertinitializer.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "AssertInitializer", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "an assert of an initializer list only checks, and with asserts off it is skipped; it writes no field", "flow_reason": "no-value", "template": "assertinitializer.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

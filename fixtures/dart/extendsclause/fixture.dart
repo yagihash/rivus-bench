@@ -48,3 +48,45 @@ void fixture() {
   b.m();
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Upflow_extends_inherited_field {
+  int s = 0;
+  int take() {
+    p('fixture.dart:56:7 Upflow_extends_inherited_field.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field extends Upflow_extends_inherited_field {}
+
+void flow_extends_inherited_field() {
+  p('fixture.dart:63:6 flow_extends_inherited_field');
+  final a = source();
+  final u = 20;
+  final o = Downflow_extends_inherited_field();
+  o.s = a;
+  final r = o.take();
+  sink(r);
+}
+
+class Upctrl_1 {
+  int s = 0;
+  int take() {
+    p('fixture.dart:75:7 Upctrl_1.take');
+    return s;
+  }
+}
+class Downctrl_1 extends Upctrl_1 {}
+
+void ctrl_1() {
+  p('fixture.dart:82:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  final o = Downctrl_1();
+  o.s = a;
+  final r = o.take();
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extends_inherited_field': flow_extends_inherited_field, 'ctrl_1': ctrl_1};

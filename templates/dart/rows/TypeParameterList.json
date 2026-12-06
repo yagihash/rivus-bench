@@ -1,3 +1,3 @@
 [
-  {"kind": "TypeParameterList", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the list of type arguments decides a type test", "flow_reason": "todo", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "TypeParameterList", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the list of type arguments decides a type test; a list of type parameters names types, reified for a type test; no value reaches it", "flow_reason": "no-value", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

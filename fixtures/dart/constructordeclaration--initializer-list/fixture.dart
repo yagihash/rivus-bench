@@ -49,3 +49,35 @@ int m5() {
   t(5);
   return 5;
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Ilflow_init_list_arg_field {
+  final int a;
+  final int b;
+  Ilflow_init_list_arg_field(int v) : a = v, b = 5;
+}
+
+void flow_init_list_arg_field() {
+  p('fixture.dart:61:6 flow_init_list_arg_field');
+  final a = source();
+  final u = 20;
+  final r = Ilflow_init_list_arg_field(a).a;
+  sink(r);
+}
+
+class Ilctrl_1 {
+  final int a;
+  final int b;
+  Ilctrl_1(int v) : a = v, b = 5;
+}
+
+void ctrl_1() {
+  p('fixture.dart:75:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  final r = Ilctrl_1(a).a;
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_init_list_arg_field': flow_init_list_arg_field, 'ctrl_1': ctrl_1};
