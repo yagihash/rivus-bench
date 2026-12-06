@@ -38,6 +38,7 @@ var RustLang = Lang{
 	Spans:   RustProjections,
 	Meta:    rustMeta,
 	Flows:   rustFlows,
+	Inputs:  RustInputs,
 }
 
 // rustConstructs says, for each kind of implicit call a row may list, whether the source at the site is the
