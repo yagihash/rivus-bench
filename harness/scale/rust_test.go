@@ -135,3 +135,36 @@ func TestRustCommittedCheck(t *testing.T) {
 		}
 	}
 }
+
+// TestRustDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; at N = 12 with -per-file 5 the trait stays in u0000.rs and
+// the later files use it.
+func TestRustDispatchText(t *testing.T) {
+	gen := func(o Options) Program {
+		o.Lang, o.Shape, o.Root = "rust", "dispatch", repoRoot(t)
+		p, err := GenerateChecked(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	p := gen(Options{N: 3, Types: "int"})
+	u := srcText(p, "u0000.rs")
+	for _, s := range []string{"pub trait Op {\n    fn apply(&self, x: i64) -> i64;\n}", "impl Op for A1 {\n    fn apply(&self, x: i64) -> i64 { x + self.c }\n}", "pub fn u2() {\n    let o: &dyn Op = &A2 { c: 12 };\n    sink(2, o.apply(source(2)));\n}"} {
+		if !strings.Contains(u, s) {
+			t.Errorf("u0000.rs lacks %q:\n%s", s, u)
+		}
+	}
+	if r := p.Flows[0]; r.ID != "int-0-0" || p.Meta.Counts.Types != 4 || p.Meta.Counts.Functions != 3 {
+		t.Errorf("row %+v counts %+v", r, p.Meta.Counts)
+	}
+	p = gen(Options{N: 12, PerFile: 5})
+	u = srcText(p, "u0002.rs")
+	if !strings.Contains(u, "use crate::u0000::{Op, S_Op};") || !strings.Contains(u, "impl S_Op for S_A11 {") || strings.Contains(u, "pub trait") {
+		t.Errorf("u0002.rs:\n%s", u)
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.rs:") || !strings.HasPrefix(r.Sink, "u0002.rs:")) {
+			t.Errorf("control %+v", r)
+		}
+	}
+}
