@@ -72,16 +72,15 @@ fn run_all(flows: Option<String>) {
         return;
     };
     let vals: Vec<i64> = list.split(',').map(|v| v.parse().unwrap()).collect();
-    let mut lanes: Vec<String> = Vec::new();
+    let mut passes: Vec<String> = Vec::new();
     for (lane, name, count) in [(1u8, "int", crate::run::SOURCES_INT), (2u8, "string", crate::run::SOURCES_STRING)] {
-        let mut ks: Vec<String> = Vec::new();
         for k in 0..count {
-            let vs: Vec<String> = vals.iter().map(|v| format!("\"{}\":{}", v, pass(lane, k, *v))).collect();
-            ks.push(format!("\"{}\":{{{}}}", k, vs.join(",")));
+            for v in &vals {
+                passes.push(format!("{{\"lane\":\"{}\",\"src\":{},\"val\":{},\"sinks\":{}}}", name, k, v, pass(lane, k, *v)));
+            }
         }
-        lanes.push(format!("\"{}\":{{{}}}", name, ks.join(",")));
     }
-    println!("{{{}}}", lanes.join(","));
+    println!("[{}]", passes.join(","));
 }
 
 pub fn entry() {

@@ -1,7 +1,6 @@
 package scale
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -17,7 +16,7 @@ func rustProgram(t *testing.T, n, perFile int, types string) Program {
 	return p
 }
 
-func srcText(p Program, name string) string {
+func rustText(p Program, name string) string {
 	for _, s := range p.Sources {
 		if s.Name == name {
 			return string(s.Text)
@@ -61,10 +60,10 @@ pub fn u2() {
     sink(2, crate::u0000::id(source(2)));
 }
 `
-	if got := srcText(p, "u0000.rs"); got != want {
+	if got := rustText(p, "u0000.rs"); got != want {
 		t.Errorf("u0000.rs:\n%s\nwant\n%s", got, want)
 	}
-	if got := srcText(p, "main.rs"); !strings.Contains(got, "mod bench;\nmod run;\nmod u0000;\n") || strings.Contains(got, "u0001") {
+	if got := rustText(p, "main.rs"); !strings.Contains(got, "mod bench;\nmod run;\nmod u0000;\n") || strings.Contains(got, "u0001") {
 		t.Errorf("main.rs:\n%s", got)
 	}
 	if len(p.Flows) != 6 || p.Meta.Counts.Rows != 6 || p.Meta.Counts.Functions != 4 {
@@ -99,52 +98,21 @@ func atoi(s string) int {
 func TestRustSplitter(t *testing.T) {
 	p := rustProgram(t, 12, 5, "both")
 	for _, f := range []string{"u0000.rs", "u0001.rs", "u0002.rs"} {
-		if srcText(p, f) == "" {
+		if rustText(p, f) == "" {
 			t.Errorf("no %s", f)
 		}
 	}
-	if srcText(p, "u0003.rs") != "" {
+	if rustText(p, "u0003.rs") != "" {
 		t.Error("u0003.rs")
 	}
-	if u := srcText(p, "u0002.rs"); !strings.Contains(u, "pub fn u11()") || strings.Contains(u, "pub fn id(") || !strings.Contains(u, "crate::u0000::s_id(source_string(11))") {
+	if u := rustText(p, "u0002.rs"); !strings.Contains(u, "pub fn u11()") || strings.Contains(u, "pub fn id(") || !strings.Contains(u, "crate::u0000::s_id(source_string(11))") {
 		t.Errorf("u0002.rs:\n%s", u)
 	}
-	if r := srcText(p, "run.rs"); !strings.Contains(r, "crate::u0001::s_u9();") || !strings.Contains(r, "SOURCES_INT: i64 = 12") {
+	if r := rustText(p, "run.rs"); !strings.Contains(r, "crate::u0001::s_u9();") || !strings.Contains(r, "SOURCES_INT: i64 = 12") {
 		t.Errorf("run.rs:\n%s", r)
 	}
-	if m := srcText(p, "main.rs"); !strings.Contains(m, "mod u0002;") {
+	if m := rustText(p, "main.rs"); !strings.Contains(m, "mod u0002;") {
 		t.Errorf("main.rs:\n%s", m)
-	}
-}
-
-func TestRustCheckPasses(t *testing.T) {
-	dir := t.TempDir()
-	write := func(flows, out string) error {
-		os.WriteFile(filepath.Join(dir, FlowFile), []byte(flows), 0o644)
-		return checkPasses(dir, []byte(out))
-	}
-	row := `{"flow":true,"id":"int-0-0","type":"int"}` + "\n" + `{"flow":false,"id":"int-0-1","type":"int"}` + "\n"
-	ok := `{"int":{"0":{"1":{"0":1},"2":{"0":2}}}}`
-	if err := write(row, ok); err != nil {
-		t.Error(err)
-	}
-	for name, out := range map[string]string{
-		"flow not observed":     `{"int":{"0":{"1":{"0":1},"2":{"0":1}}}}`,
-		"control changes":       `{"int":{"0":{"1":{"0":1,"1":1},"2":{"0":2,"1":2}}}}`,
-		"sink with no row":      `{"int":{"0":{"1":{"0":1,"5":1},"2":{"0":2,"5":2}}}}`,
-		"source with no row":    `{"int":{"0":{"1":{"0":1},"2":{"0":2}},"1":{"1":{}}}}`,
-		"unreached is a change": `{"int":{"0":{"1":{"0":1},"2":{}}}}`,
-	} {
-		err := write(row, out)
-		if name == "unreached is a change" {
-			if err != nil {
-				t.Errorf("%s: %v", name, err)
-			}
-			continue
-		}
-		if err == nil {
-			t.Errorf("%s: not refused", name)
-		}
 	}
 }
 

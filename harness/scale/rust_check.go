@@ -1,14 +1,11 @@
 package scale
 
 import (
-	"bufio"
-	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -50,116 +47,9 @@ func checkRust(dir string, m Meta) error {
 	if err != nil {
 		return fmt.Errorf("%s: run -flows: %v", dir, err)
 	}
-	return checkPasses(dir, b)
-}
-
-// passes: lane -> source id -> source value -> sink id -> the recorded value as JSON (a sink never reached is absent).
-type passes map[string]map[string]map[string]map[string]json.RawMessage
-
-// checkPasses is §4.3 rules 1 to 4, on the output of `-flows` and the flow.jsonl of dir. It does not depend on the language.
-func checkPasses(dir string, out []byte) error {
-	var ps passes
-	if err := json.Unmarshal(out, &ps); err != nil {
-		return fmt.Errorf("%s: -flows output: %v", dir, err)
-	}
-	f, err := os.Open(filepath.Join(dir, FlowFile))
+	ps, err := DecodePasses(b)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s: %v", dir, err)
 	}
-	defer f.Close()
-	// rows: lane -> source -> sink -> flow
-	rows := map[string]map[int]map[int]bool{}
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		var r Flow
-		if err := json.Unmarshal(sc.Bytes(), &r); err != nil {
-			return fmt.Errorf("%s: %v", FlowFile, err)
-		}
-		p := strings.Split(r.ID, "-")
-		if len(p) != 3 || p[0] != r.Type {
-			return fmt.Errorf("%s: bad id %q", dir, r.ID)
-		}
-		k, e1 := strconv.Atoi(p[1])
-		j, e2 := strconv.Atoi(p[2])
-		if e1 != nil || e2 != nil {
-			return fmt.Errorf("%s: bad id %q", dir, r.ID)
-		}
-		if rows[r.Type] == nil {
-			rows[r.Type] = map[int]map[int]bool{}
-		}
-		if rows[r.Type][k] == nil {
-			rows[r.Type][k] = map[int]bool{}
-		}
-		rows[r.Type][k][j] = rows[r.Type][k][j] || r.Flow
-	}
-	var errs []string
-	for lane, byK := range rows {
-		if len(ps[lane]) != len(byK) {
-			errs = append(errs, fmt.Sprintf("%s: %d source ids run, %d in the rows", lane, len(ps[lane]), len(byK)))
-		}
-		sinksRun := map[string]bool{}
-		defer func(lane string, sinksRun map[string]bool, byK map[int]map[int]bool) {
-			for j := range sinksRun {
-				n, _ := strconv.Atoi(j)
-				known := false
-				for _, bySink := range byK {
-					if _, ok := bySink[n]; ok {
-						known = true
-					}
-				}
-				if !known {
-					errs = append(errs, fmt.Sprintf("%s: sink %d has no row", lane, n))
-				}
-			}
-		}(lane, sinksRun, byK)
-		for kk, byV := range ps[lane] {
-			k, _ := strconv.Atoi(kk)
-			changed := map[string]bool{}
-			seen := map[string]string{}
-			for _, bySink := range byV {
-				for j := range bySink {
-					sinksRun[j] = true
-				}
-			}
-			for j := range sinksRun {
-				for _, bySink := range byV {
-					v, ok := bySink[j]
-					s := "null"
-					if ok {
-						s = string(v)
-					}
-					if p, have := seen[j]; have && p != s {
-						changed[j] = true
-					}
-					seen[j] = s
-				}
-			}
-			// a sink reached in one pass and not in another is a difference too (sinksRun is the union over this source's passes)
-			for j, flow := range byK[k] {
-				_, was := changed[strconv.Itoa(j)]
-				if flow && !was {
-					errs = append(errs, fmt.Sprintf("%s: source %d does not change sink %d, the row says it flows", lane, k, j))
-				}
-				if !flow && was {
-					errs = append(errs, fmt.Sprintf("%s: control row (source %d, sink %d) changes", lane, k, j))
-				}
-			}
-			for j := range changed {
-				n, _ := strconv.Atoi(j)
-				if _, ok := byK[k][n]; !ok {
-					errs = append(errs, fmt.Sprintf("%s: source %d changes sink %d, which has no row", lane, k, n))
-				}
-			}
-		}
-	}
-	for lane := range ps {
-		if rows[lane] == nil {
-			errs = append(errs, lane+": run, but no rows")
-		}
-	}
-	if len(errs) > 0 {
-		sort.Strings(errs)
-		return fmt.Errorf("%s: the truth does not match the run:\n  %s", dir, strings.Join(errs, "\n  "))
-	}
-	return nil
+	return CheckPasses(dir, ps)
 }
