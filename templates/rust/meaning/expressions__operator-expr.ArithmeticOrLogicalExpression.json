@@ -1,6 +1,21 @@
 [
   {
-    "rows": ["expressions/operator-expr.ArithmeticOrLogicalExpression#plus", "expressions/operator-expr.ArithmeticOrLogicalExpression#minus", "expressions/operator-expr.ArithmeticOrLogicalExpression#star", "expressions/operator-expr.ArithmeticOrLogicalExpression#amp", "expressions/operator-expr.ArithmeticOrLogicalExpression#bar", "expressions/operator-expr.ArithmeticOrLogicalExpression#caret"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "row": "expressions/operator-expr.ArithmeticOrLogicalExpression#plus", "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "decls": ["trait OvJ: Sized {", "    fn plus(self, o: &Self) -> Self;", "    fn join(self, o: Self) -> Self;", "}", "", "impl OvJ for i64 {", "    fn plus(self, o: &i64) -> i64 {", "        @@PROBE plus|plus@@", "        self + o", "    }", "", "    fn join(self, o: i64) -> i64 {", "        @@PROBE join|join@@", "        self ^ o", "    }", "}", "", "impl OvJ for String {", "    fn plus(self, o: &String) -> String {", "        @@PROBE plus|plus@@", "        self + o", "    }", "", "    fn join(self, o: String) -> String {", "        @@PROBE join|join@@", "        self + &o", "    }", "}", "", "struct OvW<T>(T);", "", "impl<T: OvJ> std::ops::Add for OvW<T> {", "    type Output = OvW<T>;", "    fn add(self, o: OvW<T>) -> OvW<T> {", "        @@PROBE add|add@@", "        let v = self.0.plus(&o.0);", "        OvW(v)", "    }", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let _k = {C};", "let r = a + &b;", "let d: {TYPE} = {D};", "let e: {TYPE} = {E};", "let x = OvW(d);", "let y = OvW(e);", "let q = x + y;", "let o = r.join(q.0);", "{SINK}(o);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "D", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "E", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "ovl-left-string", "from": "D", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "ovl-right-string", "from": "E", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "rows": ["expressions/operator-expr.ArithmeticOrLogicalExpression#minus", "expressions/operator-expr.ArithmeticOrLogicalExpression#star", "expressions/operator-expr.ArithmeticOrLogicalExpression#amp", "expressions/operator-expr.ArithmeticOrLogicalExpression#bar", "expressions/operator-expr.ArithmeticOrLogicalExpression#caret"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
     "decls": ["struct OvW(i64);", "", "impl std::ops::{TRAIT} for OvW {", "    type Output = OvW;", "    fn {METHOD}(self, o: OvW) -> OvW {", "        @@PROBE {METHOD}|{METHOD}@@", "        OvW(self.0 {OP} o.0)", "    }", "}"],
     "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let r = a {OP} b;", "let d: i64 = {D};", "let e: i64 = {E};", "let x = OvW(d);", "let y = OvW(e);", "let q = x {OP} y;", "sink(r ^ q.0);"],
     "flows": [

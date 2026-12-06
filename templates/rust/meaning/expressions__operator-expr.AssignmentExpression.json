@@ -9,11 +9,13 @@
   },
   {
     "row": "expressions/operator-expr.AssignmentExpression#drop-old", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "decls": ["struct OvD<'a>(i64, &'a std::cell::Cell<i64>);", "", "impl Drop for OvD<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let v = self.1.get();", "        self.1.set(v * 100000 + self.0);", "    }", "}"],
-    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let log = std::cell::Cell::new(0);", "{", "    let mut x = OvD(a, &log);", "    let _ = &x;", "    x = OvD(b, &log);", "    let _ = &x;", "}", "sink(log.get());"],
+    "decls": ["struct OvD<'a, T: Clone>(T, &'a std::cell::RefCell<Vec<T>>);", "", "impl<T: Clone> Drop for OvD<'_, T> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let v = self.0.clone();", "        let mut l = self.1.borrow_mut();", "        l.push(v);", "    }", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let _k = {C};", "let v: Vec<{TYPE}> = Vec::new();", "let log = std::cell::RefCell::new(v);", "{", "    let mut x = OvD(a, &log);", "    let _ = &x;", "    x = OvD(b, &log);", "    let _ = &x;", "}", "let l = log.borrow();", "let first = l[0].clone();", "let second = l[1].clone();", "{SINK}(if crate::rt::d() { first } else { second });"],
     "flows": [
       {"id": "drop-old", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
-      {"id": "drop-new", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "drop-new", "from": "B", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "drop-old-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"},
+      {"id": "drop-new-string", "from": "B", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   }
 ]
