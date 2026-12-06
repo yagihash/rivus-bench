@@ -105,7 +105,9 @@ func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) e
 	for _, f := range m.Flows {
 		check(table.FuncName(f.ID), true, table.SinkType(f))
 	}
-	check(table.CtrlName, false, table.EntrySinkType(m))
+	for _, c := range table.Controls(m) {
+		check(c.Name, false, c.Sink)
+	}
 	if len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}

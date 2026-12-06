@@ -16,8 +16,8 @@ const FlowMarker = "// --- value-flow variants (templates/<lang>/meaning.json) -
 const MaxDVariant = 3
 
 // kinds is how a variant is typed: srcType is the type of the source (the from slot), sinkType of the sink,
-// and the value type of the entry (table.EntryValueType) is what the other slots hold.
-type kinds struct{ lang, srcType, sinkType string }
+// and value is the variant's value type ({TYPE}), what the other slots hold.
+type kinds struct{ lang, value, srcType, sinkType string }
 
 // typeName is the name of the value type in the language: {TYPE} becomes it.
 func typeName(lang, typ string) string {
@@ -37,7 +37,7 @@ func typeName(lang, typ string) string {
 // entry's int slots; {TYPE}, {ZERO} and {MARK} become the value type, its zero and a marker
 // that no source or constant takes (int `int`, `0`, `-5`; string `string`/`String`, `""`, `"mark"`).
 func fill(m table.Meaning, l, name, from string, k kinds) string {
-	vt := table.EntryValueType(m)
+	vt := k.value
 	zero, mark := "0", "-5"
 	if vt == table.TypeString {
 		zero, mark = `""`, `"mark"`
@@ -61,8 +61,14 @@ func fill(m table.Meaning, l, name, from string, k kinds) string {
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
-	return strings.ReplaceAll(l, "{V}", name)
+	l = strings.ReplaceAll(l, "{V}", name)
+	if k.sinkType == table.TypeString { // a body that writes `sink(` itself (not {SINK}) gets the string sink too
+		l = sinkCallRe.ReplaceAllString(l, "sinkString(")
+	}
+	return l
 }
+
+var sinkCallRe = regexp.MustCompile(`\bsink\(`)
 
 // variant renders the declarations (if per variant) and one function of a meaning entry. The probe line is filled in by FillProbes.
 func variant(lang string, m table.Meaning, name, from string, k kinds) string {
@@ -100,19 +106,8 @@ func variant(lang string, m table.Meaning, name, from string, k kinds) string {
 	return b.String() + "}\n"
 }
 
-// perVariant tells whether the declarations of the entry use a slot or {V}; if not, one block serves all variants.
-func perVariant(m table.Meaning) bool {
-	d := strings.Join(m.Decls, "\n")
-	if strings.Contains(d, "{V}") {
-		return true
-	}
-	for _, s := range m.Slots {
-		if strings.Contains(d, "{"+s+"}") {
-			return true
-		}
-	}
-	return false
-}
+// perVariant tells whether the declarations of the entry are written per variant (table.PerVariantDecls); if not, one block serves all variants.
+func perVariant(m table.Meaning) bool { return table.PerVariantDecls(m) }
 
 // Variants returns the variant functions of a row: one per flow, then the control. The
 // entry's shared declarations (no slot, no {V}) come first, before the first variant.
@@ -122,11 +117,17 @@ func Variants(m table.Meaning) []string { return VariantsOf("dart", m) }
 func VariantsOf(lang string, m table.Meaning) []string {
 	var vs []string
 	for _, f := range m.Flows {
-		vs = append(vs, variant(lang, m, table.FuncName(f.ID), f.From, kinds{srcType: table.FlowType(f), sinkType: table.SinkType(f)}))
+		vs = append(vs, variant(lang, m, table.FuncName(f.ID), f.From, kinds{value: table.ValueType(f), srcType: table.FlowType(f), sinkType: table.SinkType(f)}))
 	}
-	vs = append(vs, variant(lang, m, table.CtrlName, m.Control, kinds{srcType: table.ControlType(m), sinkType: table.EntrySinkType(m)}))
+	for _, c := range table.Controls(m) {
+		vs = append(vs, variant(lang, m, c.Name, m.Control, kinds{value: c.Value, srcType: table.ControlSource(m, c), sinkType: c.Sink}))
+	}
 	if len(m.Decls) > 0 && !perVariant(m) {
-		vs[0] = strings.Join(m.Decls, "\n") + "\n\n" + vs[0]
+		var ds []string // shared declarations: the entry has one value type (the loader checks)
+		for _, l := range m.Decls {
+			ds = append(ds, fill(m, l, "", "", kinds{lang: lang, value: table.Controls(m)[0].Value}))
+		}
+		vs[0] = strings.Join(ds, "\n") + "\n\n" + vs[0]
 	}
 	return vs
 }

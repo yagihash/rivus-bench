@@ -414,3 +414,11 @@ func TestCommittedDartFixturesAreWrapperFree(t *testing.T) {
 		t.Error("the wrapper was not detected")
 	}
 }
+
+func TestVariantsLiteralSink(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "SINK", "U"}, Control: "U", Body: []string{"var x = {A};", "sink(x);"},
+		Flows: []table.Flow{{ID: "a", From: "A", To: "SINK", Via: "assign", Type: "string"}}}
+	if vs := Variants(m); !strings.Contains(vs[0], "  sinkString(x);") || strings.Contains(vs[0], "sinkStringString") {
+		t.Errorf("a literal sink( of a string variant is the string sink: %q", vs[0])
+	}
+}

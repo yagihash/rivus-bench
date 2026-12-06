@@ -43,24 +43,45 @@ func SinkType(f Flow) string {
 	return f.SinkType
 }
 
-// EntryValueType is the value type {TYPE} of the entry's variants (docs/DESIGN.md §4.3): "string" if the type or the
-// sink type of any flow is, else "int". An entry without flows is int.
-func EntryValueType(m Meaning) string {
-	for _, f := range m.Flows {
-		if FlowType(f) == TypeString || SinkType(f) == TypeString {
-			return TypeString
-		}
+// ValueType is the value type {TYPE} of the flow's variant (docs/DESIGN.md §4.3): "string" if its type or its sink type
+// is, else "int". It is what the variant's slots hold, except the entry's int slots.
+func ValueType(f Flow) string {
+	if FlowType(f) == TypeString || SinkType(f) == TypeString {
+		return TypeString
 	}
 	return TypeInt
 }
 
-// EntrySinkType is the sink type of the entry's variants, the control's too (all flows have the same one).
-func EntrySinkType(m Meaning) string {
-	if len(m.Flows) == 0 {
-		return TypeInt
+// Control is one control variant of an entry: Value is its value type and Sink the type of its sink.
+type Control struct{ Name, ID, Value, Sink string }
+
+// Controls are the entry's controls: ctrl_1 has the value type of the entry's first flow (int for an entry without
+// flows) and, if some flow has the other value type, ctrl_2 has that one. A control's sink has the sink type
+// of the flows of its value type (the loader checks that they agree).
+func Controls(m Meaning) []Control {
+	first := TypeInt
+	if len(m.Flows) > 0 {
+		first = ValueType(m.Flows[0])
 	}
-	return SinkType(m.Flows[0])
+	sink := func(vt string) string {
+		for _, f := range m.Flows {
+			if ValueType(f) == vt {
+				return SinkType(f)
+			}
+		}
+		return vt
+	}
+	cs := []Control{{CtrlName, CtrlID, first, sink(first)}}
+	for _, f := range m.Flows {
+		if vt := ValueType(f); vt != first {
+			return append(cs, Control{CtrlName2, CtrlID2, vt, sink(vt)})
+		}
+	}
+	return cs
 }
+
+// Mixed tells whether the entry has flows of both value types.
+func Mixed(m Meaning) bool { return len(Controls(m)) > 1 }
 
 // IntSlot tells whether the slot always holds an int in the entry's variants (Meaning.IntSlots).
 func IntSlot(m Meaning, slot string) bool {
@@ -72,12 +93,12 @@ func IntSlot(m Meaning, slot string) bool {
 	return false
 }
 
-// ControlType is the type of the control's source: int in an int slot, else the value type.
-func ControlType(m Meaning) string {
+// ControlSource is the type of a control's source: int in an int slot, else its value type.
+func ControlSource(m Meaning, c Control) string {
 	if IntSlot(m, m.Control) {
 		return TypeInt
 	}
-	return EntryValueType(m)
+	return c.Value
 }
 
 // placeholderNames are the {NAME}s the generator fills in itself; a slot cannot have one of these names.
@@ -152,6 +173,12 @@ func FuncName(id string) string { return "flow_" + strings.ReplaceAll(id, "-", "
 // CtrlName is the name of the row's control function.
 const CtrlName = "ctrl_1"
 
+// CtrlName2 and CtrlID2 are the second control of an entry with int and string flows (Controls).
+const (
+	CtrlName2 = "ctrl_2"
+	CtrlID2   = "ctrl-2"
+)
+
 // CtrlID is the id of the row's control in the truth.
 const CtrlID = "ctrl-1"
 
@@ -176,7 +203,7 @@ func LoadMeaning(path string) ([]Meaning, error) {
 	}
 	rows := map[string]bool{}
 	for _, m := range ms {
-		funcs := map[string]bool{CtrlName: true} // function names only have to differ inside one row's fixture
+		funcs := map[string]bool{CtrlName: true, CtrlName2: true} // function names only have to differ inside one row's fixture
 		slot := map[string]bool{}
 		for _, s := range m.Slots {
 			slot[s] = true
@@ -185,6 +212,9 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			return nil, fmt.Errorf("%s: %s: duplicate row, no body, no SINK slot or unknown control slot", path, m.Row)
 		}
 		rows[m.Row] = true
+		if d := strings.Join(m.Decls, "\n"); Mixed(m) && usesTypeHolder(d) && !strings.Contains(d, "{V}") {
+			return nil, fmt.Errorf("%s: %s: an entry with int and string flows whose decls use {TYPE}/{ZERO}/{MARK} needs {V} in them (one block per variant)", path, m.Row)
+		}
 		for _, sl := range m.Slots {
 			if placeholderNames[sl] {
 				return nil, fmt.Errorf("%s: %s: slot %q is a placeholder of the generator", path, m.Row, sl)
@@ -211,11 +241,13 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			if f.SinkType != "" && f.SinkType == FlowType(f) {
 				return nil, fmt.Errorf("%s: %s: flow %q: sink_type %q is the type already: write it only where it differs", path, m.Row, f.ID, f.SinkType)
 			}
-			if SinkType(f) != EntrySinkType(m) {
-				return nil, fmt.Errorf("%s: %s: flow %q: sink type %q, but the entry's other flows have %q (one control serves the entry, docs/DESIGN.md §4.3)", path, m.Row, f.ID, SinkType(f), EntrySinkType(m))
+			for _, g := range m.Flows {
+				if ValueType(g) == ValueType(f) && SinkType(g) != SinkType(f) {
+					return nil, fmt.Errorf("%s: %s: flows %q and %q have the value type %s but different sink types (one control serves them, docs/DESIGN.md §4.3)", path, m.Row, g.ID, f.ID, ValueType(f))
+				}
 			}
-			if want := map[bool]string{true: TypeInt, false: EntryValueType(m)}[IntSlot(m, f.From)]; EntryValueType(m) == TypeString && FlowType(f) != want {
-				return nil, fmt.Errorf("%s: %s: flow %q: type %q from slot %s, want %q (a flow from an int slot is int, any other one has the entry's value type)", path, m.Row, f.ID, FlowType(f), f.From, want)
+			if want := map[bool]string{true: TypeInt, false: ValueType(f)}[IntSlot(m, f.From)]; ValueType(f) == TypeString && FlowType(f) != want {
+				return nil, fmt.Errorf("%s: %s: flow %q: type %q from slot %s, want %q (a flow from an int slot is int, any other one has the value type)", path, m.Row, f.ID, FlowType(f), f.From, want)
 			}
 			funcs[fn] = true
 		}
@@ -282,4 +314,24 @@ func expandRows(ms []Meaning) ([]Meaning, error) {
 		}
 	}
 	return out, nil
+}
+
+// usesTypeHolder tells whether the text has {TYPE}, {ZERO} or {MARK}.
+func usesTypeHolder(text string) bool {
+	return strings.Contains(text, "{TYPE}") || strings.Contains(text, "{ZERO}") || strings.Contains(text, "{MARK}")
+}
+
+// PerVariantDecls tells whether the entry's decls are written once per variant: they use a slot or {V}, or
+// they use a type placeholder in an entry whose variants have two value types.
+func PerVariantDecls(m Meaning) bool {
+	d := strings.Join(m.Decls, "\n")
+	if strings.Contains(d, "{V}") || Mixed(m) && usesTypeHolder(d) {
+		return true
+	}
+	for _, s := range m.Slots {
+		if strings.Contains(d, "{"+s+"}") {
+			return true
+		}
+	}
+	return false
 }

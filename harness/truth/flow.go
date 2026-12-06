@@ -85,8 +85,10 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
 	}
-	if err := add(table.CtrlName, table.CtrlID, table.ControlType(m), table.EntrySinkType(m), false, false); err != nil {
-		return nil, fmt.Errorf("%s: %w", id, err)
+	for _, c := range table.Controls(m) {
+		if err := add(c.Name, c.ID, table.ControlSource(m, c), c.Sink, false, false); err != nil {
+			return nil, fmt.Errorf("%s: %w", id, err)
+		}
 	}
 	sort.Strings(out)
 	return []byte(strings.Join(out, "")), nil
