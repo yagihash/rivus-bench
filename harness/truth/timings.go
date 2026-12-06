@@ -118,8 +118,12 @@ func WriteTimingsTable(w io.Writer, recs []FixtureTiming, s Summary, n int) {
 		fmt.Fprintf(w, "%9.2f %9.2f %9.2f %5d  %s\n", r.BuildS, r.RunS, r.TotalS, r.Variants, r.Fixture)
 	}
 	fmt.Fprintf(w, "%9.2f %9.2f %9.2f %5d  total of %d fixtures (the take took %.1f s)\n", s.BuildS, s.RunS, s.TotalS, s.Variants, s.Fixtures, s.WallS)
-	fmt.Fprintf(w, "host %s; rustc %s; debuginfo %s, split-debuginfo %s; dsymutil: %s; linker: %s (%s)\n",
-		s.Host, s.Rustc, s.Debuginfo, s.SplitDebug, s.Dsymutil, s.Linker, s.LinkerSource)
+	found := "unknown"
+	if s.DSYMDirs != nil {
+		found = fmt.Sprint(*s.DSYMDirs)
+	}
+	fmt.Fprintf(w, "host %s; rustc %s; debuginfo %s, split-debuginfo %s; dsymutil: %s, .dSYM found: %s; linker: %s (%s)\n",
+		s.Host, s.Rustc, s.Debuginfo, s.SplitDebug, s.Dsymutil, found, s.Linker, s.LinkerSource)
 }
 
 // TimingsEnv fills the environment fields of the summary for the Rust take: the rustc version, the debuginfo setting of the
@@ -140,13 +144,11 @@ func TimingsEnv(root string, s *Summary) {
 	}
 	if runtime.GOOS == "darwin" {
 		// rustc runs dsymutil only for split-debuginfo=packed; "unspecified" is cargo's default for the dev profile on macOS (unpacked).
-		packed := s.SplitDebug == "packed"
-		produced := s.DSYMDirs != nil && *s.DSYMDirs > 0
-		switch {
-		case produced || packed:
-			s.Dsymutil = "yes (a .dSYM is produced)"
-		default:
-			s.Dsymutil = "no (no .dSYM produced)"
+		// what the setting expects; the .dSYM directories that the take found are DSYMDirs, reported next to it
+		if s.SplitDebug == "packed" {
+			s.Dsymutil = "expected"
+		} else {
+			s.Dsymutil = "not expected"
 		}
 	} else {
 		s.Dsymutil = "n/a (not macOS)"
@@ -231,15 +233,18 @@ func parseLinkArgs(text string) (linker, source string) {
 	return "ld (default of " + prog + ")", "no -fuse-ld in the link command of rustc (program " + prog + ")"
 }
 
-// hasDSYM reports whether the directory of a built binary holds a .dSYM.
+// hasDSYM reports whether the directory of a built binary, or its deps/ (where cargo puts the copy it links), holds a .dSYM.
 func hasDSYM(art string) bool {
-	ents, err := os.ReadDir(filepath.Dir(art))
-	if err != nil {
-		return false
-	}
-	for _, e := range ents {
-		if strings.HasSuffix(e.Name(), ".dSYM") {
-			return true
+	dir := filepath.Dir(art)
+	for _, d := range []string{dir, filepath.Join(dir, "deps")} {
+		ents, err := os.ReadDir(d)
+		if err != nil {
+			continue
+		}
+		for _, e := range ents {
+			if strings.HasSuffix(e.Name(), ".dSYM") {
+				return true
+			}
 		}
 	}
 	return false

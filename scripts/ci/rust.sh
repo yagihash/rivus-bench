@@ -68,13 +68,12 @@ else
 fi
 check_clean truth/rust
 
-# docs/goals.md §3 condition 7.1: the build and run seconds per fixture (the slowest first), then the summary line with the host, rustc,
-# debuginfo / dsymutil and the linker. Only measures; nothing here fails the job.
+# docs/goals.md §3 condition 7.1: the build and run seconds per fixture. take-truth printed the slowest 20 as a table on its stderr above (once);
+# here only the summary line (JSON) with the host, rustc, debuginfo / dsymutil and the linker. Only measures; nothing here fails the job.
 group "Rust take-truth timings (summary)"
 echo "mode: $mode (the counts of fixtures taken and left as committed are in the line 'take-truth rust: took ...' above)"
 if [ -s "$timings" ]; then
   tail -n 1 "$timings"
-  head -n 20 "$timings"
 else
   echo "no fixture was taken, so there are no timings"
 fi
