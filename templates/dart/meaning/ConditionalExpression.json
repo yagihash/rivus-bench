@@ -1,3 +1,14 @@
 [
-  {"row": "ConditionalExpression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "body": ["final c = {COND};", "final u = {U};", "final x = (c >= 0 && d()) ? {A} : {B};", "{SINK}(x);"], "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false}, {"id": "else", "from": "B", "to": "SINK", "via": "assign", "implicit": false}, {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}]}
+  {
+    "row": "ConditionalExpression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "final x = (c >= 0 && d()) ? {A} : {B};", "{SINK}(x);"],
+    "flows": [
+      {"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "then-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "else-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
+    ]
+  }
 ]

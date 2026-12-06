@@ -2,33 +2,39 @@
   {
     "row": "ForElement#await-for", "slots": ["A", "U", "SINK"], "control": "U",
     "async": true,
-    "decls": ["Stream<int> genv{V}(int v) async* {", "  @@PROBE genv{V}|genv{V}@@", "  yield v;", "}"],
+    "decls": ["Stream<{TYPE}> genv{V}({TYPE} v) async* {", "  @@PROBE genv{V}|genv{V}@@", "  yield v;", "}"],
     "body": ["final u = {U};", "final a = {A};", "final l = [await for (final x in genv{V}(a)) x];", "{SINK}(l[0]);"],
     "flows": [
-      {"id": "await-for-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "await-for-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "await-for-elem-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "ForElement#for-3", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final l = [0, for (var i = 0; i < 1; i++) a + b];", "{SINK}(l.last);"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final l = [{ZERO}, for (var i = 0; i < 1; i++) a + b];", "{SINK}(l.last);"],
     "flows": [
       {"id": "for-3-body", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "for-3-body-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "for-3-body-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "for-3-body-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "for-3-body-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
-    "row": "ForElement#for-in", "slots": ["A", "COND", "U", "SINK"], "control": "U",
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final src = c >= 0 && d() ? [a] : <int>[];", "final l = [0, for (final x in src) x];", "{SINK}(l.last);"],
+    "row": "ForElement#for-in", "slots": ["A", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final src = c >= 0 && d() ? [a] : <{TYPE}>[];", "final l = [{ZERO}, for (final x in src) x];", "{SINK}(l.last);"],
     "flows": [
       {"id": "for-in-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "for-in-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "for-in-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "for-in-elem-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "for-in-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
     "row": "ForElement#for-pattern", "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "final a = {A};", "final l = [for (var (x, y) = (a, 0); y < 1; y++) x];", "{SINK}(l[0]);"],
     "flows": [
-      {"id": "for-pattern-bind", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "for-pattern-bind", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "for-pattern-bind-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

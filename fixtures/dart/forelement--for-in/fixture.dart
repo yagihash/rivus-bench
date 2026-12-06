@@ -49,8 +49,28 @@ void flow_for_in_cond() {
   sink(l.last);
 }
 
+void flow_for_in_elem_string() {
+  p('fixture.dart:52:6 flow_for_in_elem_string');
+  final c = 20;
+  final u = "c30";
+  final a = sourceString();
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void flow_for_in_cond_string() {
+  p('fixture.dart:62:6 flow_for_in_cond_string');
+  final c = source();
+  final u = "c30";
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
 void ctrl_1() {
-  p('fixture.dart:52:6 ctrl_1');
+  p('fixture.dart:72:6 ctrl_1');
   final c = 20;
   final u = source();
   final a = 10;
@@ -59,4 +79,14 @@ void ctrl_1() {
   sink(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_for_in_elem': flow_for_in_elem, 'flow_for_in_cond': flow_for_in_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:82:6 ctrl_2');
+  final c = 20;
+  final u = sourceString();
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_in_elem': flow_for_in_elem, 'flow_for_in_cond': flow_for_in_cond, 'flow_for_in_elem_string': flow_for_in_elem_string, 'flow_for_in_cond_string': flow_for_in_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

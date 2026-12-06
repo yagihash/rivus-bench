@@ -67,24 +67,88 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Eoflow_extension_override_getter {
+  int v = 0;
+}
+
+extension EoExtflow_extension_override_getter on Eoflow_extension_override_getter {
+  int get peek {
+    p('fixture.dart:75:11 EoExtflow_extension_override_getter.peek');
+    return v;
+  }
+}
+
 void flow_extension_override_getter() {
-  p('fixture.dart:70:6 flow_extension_override_getter');
+  p('fixture.dart:81:6 flow_extension_override_getter');
   final a = source();
   final u = 20;
-  final b = Box();
+  final b = Eoflow_extension_override_getter();
   b.v = a;
-  final r = BoxExt(b).plusOne;
+  final r = EoExtflow_extension_override_getter(b).peek;
   sink(r);
+}
+
+class Eoflow_extension_override_getter_string {
+  String v = "";
+}
+
+extension EoExtflow_extension_override_getter_string on Eoflow_extension_override_getter_string {
+  String get peek {
+    p('fixture.dart:96:14 EoExtflow_extension_override_getter_string.peek');
+    return v;
+  }
+}
+
+void flow_extension_override_getter_string() {
+  p('fixture.dart:102:6 flow_extension_override_getter_string');
+  final a = sourceString();
+  final u = "c20";
+  final b = Eoflow_extension_override_getter_string();
+  b.v = a;
+  final r = EoExtflow_extension_override_getter_string(b).peek;
+  sinkString(r);
+}
+
+class Eoctrl_1 {
+  int v = 0;
+}
+
+extension EoExtctrl_1 on Eoctrl_1 {
+  int get peek {
+    p('fixture.dart:117:11 EoExtctrl_1.peek');
+    return v;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:80:6 ctrl_1');
+  p('fixture.dart:123:6 ctrl_1');
   final a = 10;
   final u = source();
-  final b = Box();
+  final b = Eoctrl_1();
   b.v = a;
-  final r = BoxExt(b).plusOne;
+  final r = EoExtctrl_1(b).peek;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_override_getter': flow_extension_override_getter, 'ctrl_1': ctrl_1};
+class Eoctrl_2 {
+  String v = "";
+}
+
+extension EoExtctrl_2 on Eoctrl_2 {
+  String get peek {
+    p('fixture.dart:138:14 EoExtctrl_2.peek');
+    return v;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:144:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final b = Eoctrl_2();
+  b.v = a;
+  final r = EoExtctrl_2(b).peek;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_override_getter': flow_extension_override_getter, 'flow_extension_override_getter_string': flow_extension_override_getter_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,2 +1,4 @@
-{"fixture":"constructorreference","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:61:3","source":"fixture.dart:58:13","type":"int"}
-{"fixture":"constructorreference","flow":true,"func":"flow_tearoff_arg_field","id":"tearoff-arg-field","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:48:13","type":"int"}
+{"fixture":"constructorreference","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:85:3","source":"fixture.dart:82:13","type":"int"}
+{"fixture":"constructorreference","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:99:3","source":"fixture.dart:96:13","type":"string"}
+{"fixture":"constructorreference","flow":true,"func":"flow_tearoff_arg_field","id":"tearoff-arg-field","implicit":false,"sink":"fixture.dart:57:3","source":"fixture.dart:53:13","type":"int"}
+{"fixture":"constructorreference","flow":true,"func":"flow_tearoff_arg_field_string","id":"tearoff-arg-field-string","implicit":false,"sink":"fixture.dart:71:3","source":"fixture.dart:67:13","type":"string"}

@@ -1,13 +1,17 @@
 [
   {
-    "row": "CascadeExpression", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
-    "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final b = {B};", "final w = {C};", "final o = Fx()", "  ..f = a", "  ..v = b;", "final Fx? n = c >= 0 && d() ? o : null;", "n?..put(w);", "final r = o.f + o.v + o.h;", "{SINK}(r);"],
+    "row": "CascadeExpression", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "decls": ["class Fx{V} {", "  {TYPE} f = {ZERO};", "  {TYPE} h = {ZERO};", "  {TYPE} _v = {ZERO};", "  Fx{V}? next;", "  {TYPE} get v {", "    @@PROBE Fx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Fx{V}.v|v@@", "    _v = x;", "  }", "  void put({TYPE} a) {", "    @@PROBE Fx{V}.put|put@@", "    h = a;", "  }", "  {TYPE} m({TYPE} a) {", "    @@PROBE Fx{V}.m|m@@", "    return a;", "  }", "  {TYPE} addf({TYPE} a) {", "    @@PROBE Fx{V}.addf|addf@@", "    return f + a;", "  }", "  {TYPE} call({TYPE} a) {", "    @@PROBE Fx{V}.call|call@@", "    return a;", "  }", "}"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final b = {B};", "final w = {C};", "final o = Fx{V}()", "  ..f = a", "  ..v = b;", "final Fx{V}? n = c >= 0 && d() ? o : null;", "n?..put(w);", "final r = o.f + o.v + o.h;", "{SINK}(r);"],
     "flows": [
       {"id": "section-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
       {"id": "section-setter", "from": "B", "to": "SINK", "via": "call", "implicit": false},
       {"id": "null-aware-section", "from": "C", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "section-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "section-setter-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "null-aware-section-string", "from": "C", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "null-aware-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

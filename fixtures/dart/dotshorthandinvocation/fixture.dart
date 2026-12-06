@@ -51,12 +51,12 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-class Dsh {
+class Dshflow_static_call {
   final int n;
-  Dsh(this.n);
-  static Dsh make(int n) {
-    p('fixture.dart:57:14 Dsh.make');
-    final r = Dsh(n);
+  Dshflow_static_call(this.n);
+  static Dshflow_static_call make(int n) {
+    p('fixture.dart:57:30 Dshflow_static_call.make');
+    final r = Dshflow_static_call(n);
     return r;
   }
 }
@@ -65,16 +65,62 @@ void flow_static_call() {
   p('fixture.dart:64:6 flow_static_call');
   final a = source();
   final u = 20;
-  final Dsh b = .make(a);
+  final Dshflow_static_call b = .make(a);
   sink(b.n);
+}
+
+class Dshflow_static_call_string {
+  final String n;
+  Dshflow_static_call_string(this.n);
+  static Dshflow_static_call_string make(String n) {
+    p('fixture.dart:75:37 Dshflow_static_call_string.make');
+    final r = Dshflow_static_call_string(n);
+    return r;
+  }
+}
+
+void flow_static_call_string() {
+  p('fixture.dart:82:6 flow_static_call_string');
+  final a = sourceString();
+  final u = "c20";
+  final Dshflow_static_call_string b = .make(a);
+  sinkString(b.n);
+}
+
+class Dshctrl_1 {
+  final int n;
+  Dshctrl_1(this.n);
+  static Dshctrl_1 make(int n) {
+    p('fixture.dart:93:20 Dshctrl_1.make');
+    final r = Dshctrl_1(n);
+    return r;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:72:6 ctrl_1');
+  p('fixture.dart:100:6 ctrl_1');
   final a = 10;
   final u = source();
-  final Dsh b = .make(a);
+  final Dshctrl_1 b = .make(a);
   sink(b.n);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_static_call': flow_static_call, 'ctrl_1': ctrl_1};
+class Dshctrl_2 {
+  final String n;
+  Dshctrl_2(this.n);
+  static Dshctrl_2 make(String n) {
+    p('fixture.dart:111:20 Dshctrl_2.make');
+    final r = Dshctrl_2(n);
+    return r;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:118:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final Dshctrl_2 b = .make(a);
+  sinkString(b.n);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_static_call': flow_static_call, 'flow_static_call_string': flow_static_call_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

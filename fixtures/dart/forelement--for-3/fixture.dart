@@ -45,8 +45,26 @@ void flow_for_3_body_second() {
   sink(l.last);
 }
 
+void flow_for_3_body_string() {
+  p('fixture.dart:48:6 flow_for_3_body_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}
+
+void flow_for_3_body_second_string() {
+  p('fixture.dart:57:6 flow_for_3_body_second_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}
+
 void ctrl_1() {
-  p('fixture.dart:48:6 ctrl_1');
+  p('fixture.dart:66:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
@@ -54,4 +72,13 @@ void ctrl_1() {
   sink(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_for_3_body': flow_for_3_body, 'flow_for_3_body_second': flow_for_3_body_second, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:75:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_3_body': flow_for_3_body, 'flow_for_3_body_second': flow_for_3_body_second, 'flow_for_3_body_string': flow_for_3_body_string, 'flow_for_3_body_second_string': flow_for_3_body_second_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
