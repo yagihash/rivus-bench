@@ -398,7 +398,7 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
   | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
   | `n/a` | derived, not written: the row's state is `n/a` |
 
-  **`flow_same_as`** (optional, a list of row ids, `Kind#variant` or `Kind` as the rows name themselves) is only on a `same-path` row: it names the rows whose flow covers its value path, as a structural `n/a` row names the rows that contain it. `check-grammar` requires each named row to exist in the same language and to have a meaning entry, and rejects `flow_same_as` on a row whose `flow_reason` is not `same-path`. A `same-path` row without it is an error too (it was a warning until every row had been filled in). The field is not in any generated file.
+  **`flow_same_as`** (optional, a list of row ids, `Kind#variant` or `Kind` as the rows name themselves) is only on a `same-path` row: it names the rows whose flow covers its value path, as a structural `n/a` row names the rows that contain it. `check-grammar` requires each named row to exist in the same language and to have a meaning entry, and rejects `flow_same_as` on a row whose `flow_reason` is not `same-path`. A `same-path` row without it is an error too (it was a warning until every row had been filled in). A `no-value` or `same-path` row with an empty `reason` is an error as well (§5): the row has to say how the value moves or why none does. The field is not in any generated file.
 
   A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
 

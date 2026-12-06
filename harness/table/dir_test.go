@@ -108,10 +108,13 @@ func TestCheckFlowReasons(t *testing.T) {
 		{Kind: "D", Variant: "-", State: "n/a", Reason: "x"},
 		{Kind: "E", Variant: "-", State: "template"},
 		{Kind: "F", Variant: "-", State: "todo"},
+		{Kind: "G", Variant: "-", State: "template", FlowReason: "no-value"},
+		{Kind: "H", Variant: "-", State: "template", FlowReason: "same-path", Reason: "the path of A"},
+		{Kind: "I", Variant: "-", State: "template", FlowReason: "same-path"},
 	}
 	ms := []Meaning{{Row: "B"}, {Row: "E"}, {Row: "Z"}}
 	got := strings.Join(CheckFlowReasons(rows, ms), "\n")
-	want := "A: no meaning entry and no flow_reason\nB: has a meaning entry and no flow truth reason is allowed\nZ: meaning entry of a row that is not in the table"
+	want := "A: no meaning entry and no flow_reason\nB: has a meaning entry and no flow truth reason is allowed\nG: flow_reason no-value without a reason text\nI: flow_reason same-path without a reason text\nZ: meaning entry of a row that is not in the table"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
