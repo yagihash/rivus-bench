@@ -1,0 +1,3 @@
+{"fixture":"switchcase--basic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:65:3","source":"fixture.dart:55:13"}
+{"fixture":"switchcase--basic","flow":true,"func":"flow_case_one","id":"case-one","implicit":false,"sink":"fixture.dart:33:3","source":"fixture.dart:27:11"}
+{"fixture":"switchcase--basic","flow":true,"func":"flow_case_two","id":"case-two","implicit":false,"sink":"fixture.dart:49:3","source":"fixture.dart:46:11"}

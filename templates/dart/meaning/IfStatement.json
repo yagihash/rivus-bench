@@ -27,5 +27,14 @@
       {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
       {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "IfStatement#case", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["final a = {A};", "var x = {B};", "final c = {COND};", "final u = {U};", "if (a case final n when c >= 0 && d()) {", "  x = n;", "}", "{SINK}(x);"],
+    "flows": [
+      {"id": "ifcase-bound", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "ifcase-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "ifcase-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]

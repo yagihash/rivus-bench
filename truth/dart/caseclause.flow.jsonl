@@ -1,0 +1,4 @@
+{"fixture":"caseclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:70:3","source":"fixture.dart:63:13"}
+{"fixture":"caseclause","flow":true,"func":"flow_caseclause_else","id":"caseclause-else","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:40:9"}
+{"fixture":"caseclause","flow":true,"func":"flow_caseclause_scrutinee","id":"caseclause-scrutinee","implicit":true,"sink":"fixture.dart:56:3","source":"fixture.dart:48:13"}
+{"fixture":"caseclause","flow":true,"func":"flow_caseclause_then","id":"caseclause-then","implicit":false,"sink":"fixture.dart:28:3","source":"fixture.dart:24:9"}
