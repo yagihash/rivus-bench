@@ -1,11 +1,13 @@
 [
   {
     "row": "NamedArgument", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["int area2({int w = 1, int h = 2}) {", "  @@PROBE area2|area2@@", "  return w - h;", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = area2(h: a, w: b);", "{SINK}(r);"],
+    "decls": ["{TYPE} area2{V}({{TYPE} w = {ZERO}, {TYPE} h = {ZERO}}) {", "  @@PROBE area2{V}|area2{V}@@", "  return h + w;", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final r = area2{V}(h: a, w: b);", "{SINK}(r);"],
     "flows": [
       {"id": "named-h", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "named-w", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "named-w", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "named-h-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "named-w-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]
