@@ -1,0 +1,154 @@
+// Package truthdiff compares the truth of two versions of the repository.
+// It uses the standard library only, and it does not import harness/truth.
+package truthdiff
+
+import (
+	"bufio"
+	"bytes"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// File is one file of a tree; Path is slash-separated and relative to the root.
+type File struct {
+	Path string
+	Data []byte
+}
+
+// Tree is the files of one version of the repository.
+type Tree interface {
+	// Files returns the files whose path starts with one of the prefixes
+	// (all files when there is none), sorted by path.
+	Files(prefixes ...string) ([]File, error)
+}
+
+func match(path string, prefixes []string) bool {
+	if len(prefixes) == 0 {
+		return true
+	}
+	for _, p := range prefixes {
+		if strings.HasPrefix(path, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// DirTree reads the files on disk below root (the ref WORKTREE).
+type DirTree struct{ Root string }
+
+func (t DirTree) Files(prefixes ...string) ([]File, error) {
+	var out []File
+	err := filepath.WalkDir(t.Root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if d.Name() == ".git" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		rel, err := filepath.Rel(t.Root, p)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		if !match(rel, prefixes) {
+			return nil
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		out = append(out, File{rel, data})
+		return nil
+	})
+	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
+	return out, err
+}
+
+// GitTree reads the files of a git ref (`truth` and `perf` only).
+type GitTree struct {
+	Ref string
+	Dir string // the repository; empty for the current directory
+}
+
+func (t GitTree) git(stdin io.Reader, args ...string) ([]byte, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = t.Dir
+	cmd.Stdin = stdin
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("git %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
+	}
+	return out, nil
+}
+
+func (t GitTree) Files(prefixes ...string) ([]File, error) {
+	list, err := t.git(nil, "ls-tree", "-r", "-z", t.Ref, "--", "truth", "perf")
+	if err != nil {
+		return nil, err
+	}
+	var paths, objs []string
+	for _, ent := range strings.Split(string(list), "\x00") {
+		// "<mode> <type> <object>\t<path>"
+		meta, path, ok := strings.Cut(ent, "\t")
+		if !ok || !match(path, prefixes) {
+			continue
+		}
+		f := strings.Fields(meta)
+		if len(f) != 3 || f[1] != "blob" {
+			continue
+		}
+		paths = append(paths, path)
+		objs = append(objs, f[2])
+	}
+	if len(paths) == 0 {
+		return nil, nil
+	}
+	raw, err := t.git(strings.NewReader(strings.Join(objs, "\n")+"\n"), "cat-file", "--batch")
+	if err != nil {
+		return nil, err
+	}
+	r := bufio.NewReader(bytes.NewReader(raw))
+	out := make([]File, 0, len(paths))
+	for _, p := range paths {
+		hdr, err := r.ReadString('\n') // "<oid> blob <size>"
+		if err != nil {
+			return nil, fmt.Errorf("git cat-file: %v", err)
+		}
+		f := strings.Fields(hdr)
+		if len(f) != 3 || f[1] != "blob" {
+			return nil, fmt.Errorf("git cat-file: unexpected header %q", hdr)
+		}
+		n, err := strconv.Atoi(f[2])
+		if err != nil {
+			return nil, err
+		}
+		buf := make([]byte, n+1) // the content and its newline
+		if _, err := io.ReadFull(r, buf); err != nil {
+			return nil, err
+		}
+		out = append(out, File{p, buf[:n]})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
+	return out, nil
+}
+
+// TreeOf returns the tree of a ref: WORKTREE is the directory root.
+func TreeOf(ref, root string) Tree {
+	if ref == "WORKTREE" {
+		return DirTree{root}
+	}
+	return GitTree{Ref: ref, Dir: root}
+}
