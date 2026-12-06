@@ -38,35 +38,35 @@ use crate::rt::{sink, source};
 pub fn flow_expr_left() {
     let _a = p("fixture.rs:38:8 flow_expr_left");
     macro_rules! add {
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
     }
     let x: i64 = source();
     let y: i64 = 20;
     let u: i64 = 30;
-    let r = add!(x, y);
+    let r = add!(x, y, u);
     sink(r);
 }
 
 pub fn flow_expr_right() {
     let _a = p("fixture.rs:50:8 flow_expr_right");
     macro_rules! add {
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
     }
     let x: i64 = 10;
     let y: i64 = source();
     let u: i64 = 30;
-    let r = add!(x, y);
+    let r = add!(x, y, u);
     sink(r);
 }
 
 pub fn ctrl_1() {
     let _a = p("fixture.rs:62:8 ctrl_1");
     macro_rules! add {
-        ($a:expr, $b:expr) => { $a + $b };
+        ($a:expr, $b:expr, $skip:expr) => { $a + $b };
     }
     let x: i64 = 10;
     let y: i64 = 20;
     let u: i64 = source();
-    let r = add!(x, y);
+    let r = add!(x, y, u);
     sink(r);
 }

@@ -53,11 +53,16 @@ pub fn flow_payload_first() {
     let u: i64 = 30;
     let x = FlD { v: source() };
     let y = FlD { v: 20 };
-    let e = FlE::Two(x, y);
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
 }
 
 pub fn flow_payload_second() {
-    let _a = p("fixture.rs:59:8 flow_payload_second");
+    let _a = p("fixture.rs:64:8 flow_payload_second");
     struct FlD { v: i64 }
     impl Drop for FlD {
         fn drop(&mut self) { sink(self.v); }
@@ -69,11 +74,16 @@ pub fn flow_payload_second() {
     let u: i64 = 30;
     let x = FlD { v: 10 };
     let y = FlD { v: source() };
-    let e = FlE::Two(x, y);
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:75:8 ctrl_1");
+    let _a = p("fixture.rs:85:8 ctrl_1");
     struct FlD { v: i64 }
     impl Drop for FlD {
         fn drop(&mut self) { sink(self.v); }
@@ -85,5 +95,10 @@ pub fn ctrl_1() {
     let u: i64 = source();
     let x = FlD { v: 10 };
     let y = FlD { v: 20 };
-    let e = FlE::Two(x, y);
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
 }

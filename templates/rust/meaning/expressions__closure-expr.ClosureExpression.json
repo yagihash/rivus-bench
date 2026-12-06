@@ -42,7 +42,7 @@
     "flows": [
       {"id": "item-first", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
       {"id": "item-second", "from": "B", "to": "SINK", "via": "std-callback", "implicit": false},
-      {"id": "filter-threshold", "from": "C", "to": "SINK", "via": "std-callback", "implicit": true}
+      {"id": "filter-threshold", "from": "C", "to": "SINK", "via": "control", "implicit": true}
     ]
   },
   {

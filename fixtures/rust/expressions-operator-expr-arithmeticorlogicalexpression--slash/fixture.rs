@@ -56,11 +56,11 @@ impl std::ops::Div for OvW {
 pub fn flow_left() {
     let _a = p("fixture.rs:56:8 flow_left");
     let a: i64 = source();
-    let b: i64 = 20;
+    let b: i64 = (20 & 7) + 1;
     let _k = 30;
     let r = a / b;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let x = OvW(d);
     let y = OvW(e);
     let q = x / y;
@@ -70,11 +70,11 @@ pub fn flow_left() {
 pub fn flow_right() {
     let _a = p("fixture.rs:70:8 flow_right");
     let a: i64 = 10;
-    let b: i64 = source();
+    let b: i64 = (source() & 7) + 1;
     let _k = 30;
     let r = a / b;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let x = OvW(d);
     let y = OvW(e);
     let q = x / y;
@@ -84,11 +84,11 @@ pub fn flow_right() {
 pub fn flow_ovl_left() {
     let _a = p("fixture.rs:84:8 flow_ovl_left");
     let a: i64 = 10;
-    let b: i64 = 20;
+    let b: i64 = (20 & 7) + 1;
     let _k = 30;
     let r = a / b;
     let d: i64 = source();
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let x = OvW(d);
     let y = OvW(e);
     let q = x / y;
@@ -98,11 +98,11 @@ pub fn flow_ovl_left() {
 pub fn flow_ovl_right() {
     let _a = p("fixture.rs:98:8 flow_ovl_right");
     let a: i64 = 10;
-    let b: i64 = 20;
+    let b: i64 = (20 & 7) + 1;
     let _k = 30;
     let r = a / b;
     let d: i64 = 40;
-    let e: i64 = source();
+    let e: i64 = (source() & 7) + 1;
     let x = OvW(d);
     let y = OvW(e);
     let q = x / y;
@@ -112,11 +112,11 @@ pub fn flow_ovl_right() {
 pub fn ctrl_1() {
     let _a = p("fixture.rs:112:8 ctrl_1");
     let a: i64 = 10;
-    let b: i64 = 20;
+    let b: i64 = (20 & 7) + 1;
     let _k = source();
     let r = a / b;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let x = OvW(d);
     let y = OvW(e);
     let q = x / y;

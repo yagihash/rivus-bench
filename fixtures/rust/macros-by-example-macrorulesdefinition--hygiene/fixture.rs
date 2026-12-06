@@ -47,14 +47,14 @@ use crate::rt::{sink, source};
 pub fn flow_hygiene_arg() {
     let _a = p("fixture.rs:47:8 flow_hygiene_arg");
     macro_rules! shadow {
-        ($e:expr) => { { let x = 100; $e + x } };
+        ($e:expr, $skip:expr) => { { let x = 100; $e + x } };
     }
     macro_rules! make {
         ($i:ident, $v:expr) => { let $i = $v; };
     }
     let x: i64 = source();
     let u: i64 = 30;
-    let r = shadow!(x);
+    let r = shadow!(x, u);
     make!(y, 20);
     sink(r + y);
 }
@@ -62,14 +62,14 @@ pub fn flow_hygiene_arg() {
 pub fn flow_hygiene_ident() {
     let _a = p("fixture.rs:62:8 flow_hygiene_ident");
     macro_rules! shadow {
-        ($e:expr) => { { let x = 100; $e + x } };
+        ($e:expr, $skip:expr) => { { let x = 100; $e + x } };
     }
     macro_rules! make {
         ($i:ident, $v:expr) => { let $i = $v; };
     }
     let x: i64 = 10;
     let u: i64 = 30;
-    let r = shadow!(x);
+    let r = shadow!(x, u);
     make!(y, source());
     sink(r + y);
 }
@@ -77,14 +77,14 @@ pub fn flow_hygiene_ident() {
 pub fn ctrl_1() {
     let _a = p("fixture.rs:77:8 ctrl_1");
     macro_rules! shadow {
-        ($e:expr) => { { let x = 100; $e + x } };
+        ($e:expr, $skip:expr) => { { let x = 100; $e + x } };
     }
     macro_rules! make {
         ($i:ident, $v:expr) => { let $i = $v; };
     }
     let x: i64 = 10;
     let u: i64 = source();
-    let r = shadow!(x);
+    let r = shadow!(x, u);
     make!(y, 20);
     sink(r + y);
 }

@@ -31,7 +31,7 @@ pub fn flow_selected_arm() {
     let n: i64 = cfg_select! {
         false => 10,
         true => source(),
-        _ => 30,
+        _ => 0,
     };
     sink(n);
 }
@@ -41,7 +41,7 @@ pub fn ctrl_1() {
     let n: i64 = cfg_select! {
         false => source(),
         true => 20,
-        _ => 30,
+        _ => 0,
     };
     sink(n);
 }

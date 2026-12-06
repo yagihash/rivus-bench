@@ -48,10 +48,19 @@ pub fn fixture() {
 
 use crate::rt::{sink, source};
 
+struct FlErr(i64);
+
+impl From<i64> for FlErr {
+    fn from(e: i64) -> FlErr {
+        let _a = p("fixture.rs:54:8 from");
+        FlErr(e)
+    }
+}
+
 pub fn flow_try_ok() {
-    let _a = p("fixture.rs:51:8 flow_try_ok");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
-        let _a = p("fixture.rs:53:8 conv");
+    let _a = p("fixture.rs:60:8 flow_try_ok");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
+        let _a = p("fixture.rs:62:8 conv");
         let v = r?;
         *w = 5;
         Ok(v)
@@ -66,15 +75,15 @@ pub fn flow_try_ok() {
     let o = conv(r, &mut w);
     let out = match o {
         Ok(v) => v + w,
-        Err(e) => e,
+        Err(e) => e.0,
     };
     sink(out);
 }
 
 pub fn flow_try_err() {
-    let _a = p("fixture.rs:74:8 flow_try_err");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
-        let _a = p("fixture.rs:76:8 conv");
+    let _a = p("fixture.rs:83:8 flow_try_err");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
+        let _a = p("fixture.rs:85:8 conv");
         let v = r?;
         *w = 5;
         Ok(v)
@@ -89,15 +98,15 @@ pub fn flow_try_err() {
     let o = conv(r, &mut w);
     let out = match o {
         Ok(v) => v + w,
-        Err(e) => e,
+        Err(e) => e.0,
     };
     sink(out);
 }
 
 pub fn flow_try_early_return() {
-    let _a = p("fixture.rs:97:8 flow_try_early_return");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
-        let _a = p("fixture.rs:99:8 conv");
+    let _a = p("fixture.rs:106:8 flow_try_early_return");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
+        let _a = p("fixture.rs:108:8 conv");
         let v = r?;
         *w = 5;
         Ok(v)
@@ -112,15 +121,15 @@ pub fn flow_try_early_return() {
     let o = conv(r, &mut w);
     let out = match o {
         Ok(v) => v + w,
-        Err(e) => e,
+        Err(e) => e.0,
     };
     sink(out);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:120:8 ctrl_1");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, i64> {
-        let _a = p("fixture.rs:122:8 conv");
+    let _a = p("fixture.rs:129:8 ctrl_1");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
+        let _a = p("fixture.rs:131:8 conv");
         let v = r?;
         *w = 5;
         Ok(v)
@@ -135,7 +144,7 @@ pub fn ctrl_1() {
     let o = conv(r, &mut w);
     let out = match o {
         Ok(v) => v + w,
-        Err(e) => e,
+        Err(e) => e.0,
     };
     sink(out);
 }

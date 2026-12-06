@@ -25,8 +25,8 @@
   },
   {
     "row": "items/implementations.TraitImpl#derive-partial-eq", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["#[derive(PartialEq)]", "struct FlP { v: i64 }"],
-    "body": ["let a = FlP { v: {A} & 1 };", "let b = FlP { v: {B} & 1 };", "let u: i64 = {U};", "let eq = a == b;", "let r = eq as i64;", "{SINK}(r);"],
+    "decls": ["struct FlIgn(i64);", "", "impl PartialEq for FlIgn {", "    fn eq(&self, _o: &FlIgn) -> bool {", "        @@PROBE eq|eq@@", "        true", "    }", "}", "", "#[derive(PartialEq)]", "struct FlP { v: i64, k: FlIgn }"],
+    "body": ["let ku: i64 = {U};", "let a = FlP { v: {A} & 1, k: FlIgn(ku) };", "let b = FlP { v: {B} & 1, k: FlIgn(ku) };", "let eq = a == b;", "let r = eq as i64;", "{SINK}(r);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": false},
       {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": false}
