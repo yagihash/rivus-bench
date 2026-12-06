@@ -1,0 +1,31 @@
+[
+  {
+    "row": "expressions/operator-expr.BorrowExpression#ref", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let x: i64 = {A};", "let _k = {B};", "let r = &x;", "sink(*r);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/operator-expr.BorrowExpression#ref-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "body": ["let mut x: i64 = {A};", "let _k = {C};", "let r = &mut x;", "let v = *r;", "*r = {B};", "sink(v ^ x);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/operator-expr.BorrowExpression#raw-const", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let x: i64 = {A};", "let _k = {B};", "let p = &raw const x;", "let v = unsafe { *p };", "sink(v);"],
+    "flows": [
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/operator-expr.BorrowExpression#raw-mut", "slots": ["A", "B", "SINK"], "control": "A",
+    "body": ["let mut x: i64 = {A};", "let p = &raw mut x;", "unsafe { *p = {B}; }", "sink(x);"],
+    "flows": [
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+    ]
+  }
+]

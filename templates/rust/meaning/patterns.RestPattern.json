@@ -1,0 +1,5 @@
+[
+  {"row": "patterns.RestPattern", "slots": ["A", "B", "C", "SINK"], "control": "B", "body": ["let arr: [i64; 3] = [{A}, {B}, {C}];", "let [first, .., last] = arr;", "{SINK}(first + last);"], "flows": [
+    {"id": "rest-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+    {"id": "rest-last", "from": "C", "to": "SINK", "via": "elem", "implicit": false}]}
+]

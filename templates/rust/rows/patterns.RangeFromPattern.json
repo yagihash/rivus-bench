@@ -1,3 +1,3 @@
 [
-  {"kind": "patterns.RangeFromPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a..: no upper end", "template": "rangepattern.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "patterns.RangeFromPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a..: no upper end", "template": "rangepattern.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path"}
 ]

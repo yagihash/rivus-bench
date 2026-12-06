@@ -34,3 +34,42 @@ pub fn fixture() {
     t(100 + s.x * 10 + s.y / 10);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct OvS {
+    f: i64,
+    g: i64,
+}
+
+pub fn flow_written() {
+    let _a = p("fixture.rs:47:8 flow_written");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let c: i64 = source();
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink(s.f ^ s.g);
+}
+
+pub fn flow_base() {
+    let _a = p("fixture.rs:57:8 flow_base");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let c: i64 = 30;
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink(s.f ^ s.g);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:67:8 ctrl_1");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let c: i64 = 30;
+    let base = OvS { f: a, g: b };
+    let s = OvS { f: c, ..base };
+    sink(s.f ^ s.g);
+}

@@ -44,3 +44,31 @@ pub fn fixture() {
     t(6);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_tuple_first() {
+    let _a = p("fixture.rs:52:8 flow_tuple_first");
+    let t: (i64, i64) = (source(), 20);
+    let _u: i64 = 30;
+    let (p, q) = t;
+    sink(p + q);
+}
+
+pub fn flow_tuple_second() {
+    let _a = p("fixture.rs:60:8 flow_tuple_second");
+    let t: (i64, i64) = (10, source());
+    let _u: i64 = 30;
+    let (p, q) = t;
+    sink(p + q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:68:8 ctrl_1");
+    let t: (i64, i64) = (10, 20);
+    let _u: i64 = source();
+    let (p, q) = t;
+    sink(p + q);
+}

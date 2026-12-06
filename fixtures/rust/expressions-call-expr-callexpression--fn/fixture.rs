@@ -34,3 +34,28 @@ pub fn fixture() {
     t(100 + v);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+fn ov_first(a: i64, _b: i64) -> i64 {
+    let _a = p("fixture.rs:42:4 ov_first");
+    a
+}
+
+pub fn flow_arg() {
+    let _a = p("fixture.rs:47:8 flow_arg");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let r = ov_first(a, b);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:55:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let r = ov_first(a, b);
+    sink(r);
+}

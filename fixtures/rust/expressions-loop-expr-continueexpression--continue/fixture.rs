@@ -21,3 +21,71 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_continue_rest() {
+    let _a = p("fixture.rs:29:8 flow_continue_rest");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < 2 {
+        i += 1;
+        if k {
+            continue;
+        }
+        x = source();
+    }
+    sink(x);
+}
+
+pub fn flow_continue_skip() {
+    let _a = p("fixture.rs:45:8 flow_continue_skip");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = source();
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < 2 {
+        i += 1;
+        if k {
+            continue;
+        }
+        x = 10;
+    }
+    sink(x);
+}
+
+pub fn flow_continue_cond() {
+    let _a = p("fixture.rs:61:8 flow_continue_cond");
+    let k: bool = d() || source() < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    while i < 2 {
+        i += 1;
+        if k {
+            continue;
+        }
+        x = 10;
+    }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:77:8 ctrl_1");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = source();
+    let mut i: i64 = 0;
+    while i < 2 {
+        i += 1;
+        if k {
+            continue;
+        }
+        x = 10;
+    }
+    sink(x);
+}

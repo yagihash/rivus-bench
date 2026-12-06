@@ -25,3 +25,51 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_left() {
+    let _a = p("fixture.rs:33:8 flow_left");
+    let a = (source() & 1) == 0;
+    let b = (30 & 1) == 0;
+    let _k = 20;
+    let mut s: i64 = 0;
+    let r = (a && b) as i64;
+    let _t = a && { s = 1; true };
+    sink(r * 2 + s);
+}
+
+pub fn flow_right() {
+    let _a = p("fixture.rs:44:8 flow_right");
+    let a = (10 & 1) == 0;
+    let b = (source() & 1) == 0;
+    let _k = 20;
+    let mut s: i64 = 0;
+    let r = (a && b) as i64;
+    let _t = a && { s = 1; true };
+    sink(r * 2 + s);
+}
+
+pub fn flow_short_circuit() {
+    let _a = p("fixture.rs:55:8 flow_short_circuit");
+    let a = (source() & 1) == 0;
+    let b = (30 & 1) == 0;
+    let _k = 20;
+    let mut s: i64 = 0;
+    let r = (a && b) as i64;
+    let _t = a && { s = 1; true };
+    sink(r * 2 + s);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:66:8 ctrl_1");
+    let a = (10 & 1) == 0;
+    let b = (30 & 1) == 0;
+    let _k = source();
+    let mut s: i64 = 0;
+    let r = (a && b) as i64;
+    let _t = a && { s = 1; true };
+    sink(r * 2 + s);
+}

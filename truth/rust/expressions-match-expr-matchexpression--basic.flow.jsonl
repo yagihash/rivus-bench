@@ -1,0 +1,4 @@
+{"fixture":"expressions-match-expr-matchexpression--basic","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:86:5","source":"fixture.rs:85:19"}
+{"fixture":"expressions-match-expr-matchexpression--basic","flow":true,"func":"flow_arm_first","id":"arm-first","implicit":false,"sink":"fixture.rs:41:5","source":"fixture.rs:37:16"}
+{"fixture":"expressions-match-expr-matchexpression--basic","flow":true,"func":"flow_arm_last","id":"arm-last","implicit":false,"sink":"fixture.rs:56:5","source":"fixture.rs:53:14"}
+{"fixture":"expressions-match-expr-matchexpression--basic","flow":true,"func":"flow_arm_select","id":"arm-select","implicit":true,"sink":"fixture.rs:71:5","source":"fixture.rs:62:9"}

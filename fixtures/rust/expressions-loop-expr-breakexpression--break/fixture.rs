@@ -21,3 +21,71 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_break_early() {
+    let _a = p("fixture.rs:29:8 flow_break_early");
+    let k: bool = d() || 30 < 0;
+    let _u: i64 = 40;
+    let mut x: i64;
+    loop {
+        x = source();
+        if k {
+            break;
+        }
+        x = 20;
+        break;
+    }
+    sink(x);
+}
+
+pub fn flow_break_late() {
+    let _a = p("fixture.rs:45:8 flow_break_late");
+    let k: bool = d() || 30 < 0;
+    let _u: i64 = 40;
+    let mut x: i64;
+    loop {
+        x = 10;
+        if k {
+            break;
+        }
+        x = source();
+        break;
+    }
+    sink(x);
+}
+
+pub fn flow_break_cond() {
+    let _a = p("fixture.rs:61:8 flow_break_cond");
+    let k: bool = d() || source() < 0;
+    let _u: i64 = 40;
+    let mut x: i64;
+    loop {
+        x = 10;
+        if k {
+            break;
+        }
+        x = 20;
+        break;
+    }
+    sink(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:77:8 ctrl_1");
+    let k: bool = d() || 30 < 0;
+    let _u: i64 = source();
+    let mut x: i64;
+    loop {
+        x = 10;
+        if k {
+            break;
+        }
+        x = 20;
+        break;
+    }
+    sink(x);
+}

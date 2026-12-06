@@ -1,0 +1,4 @@
+{"fixture":"expressions-if-expr-ifexpression--if","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:57:5","source":"fixture.rs:56:19"}
+{"fixture":"expressions-if-expr-ifexpression--if","flow":true,"func":"flow_if_cond","id":"if-cond","implicit":true,"sink":"fixture.rs:46:5","source":"fixture.rs:40:28"}
+{"fixture":"expressions-if-expr-ifexpression--if","flow":true,"func":"flow_if_else","id":"if-else","implicit":false,"sink":"fixture.rs:35:5","source":"fixture.rs:32:9"}
+{"fixture":"expressions-if-expr-ifexpression--if","flow":true,"func":"flow_if_then","id":"if-then","implicit":false,"sink":"fixture.rs:24:5","source":"fixture.rs:19:9"}

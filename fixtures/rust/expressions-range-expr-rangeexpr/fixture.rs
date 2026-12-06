@@ -25,3 +25,34 @@ pub fn fixture() {
     t(100 + r.start * 10 + r.end);
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_start() {
+    let _a = p("fixture.rs:33:8 flow_start");
+    let _k = 30;
+    let a: i64 = source();
+    let b: i64 = 20;
+    let r = a..b;
+    sink(r.start ^ r.end);
+}
+
+pub fn flow_end() {
+    let _a = p("fixture.rs:42:8 flow_end");
+    let _k = 30;
+    let a: i64 = 10;
+    let b: i64 = source();
+    let r = a..b;
+    sink(r.start ^ r.end);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:51:8 ctrl_1");
+    let _k = source();
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let r = a..b;
+    sink(r.start ^ r.end);
+}

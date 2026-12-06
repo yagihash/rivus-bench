@@ -1,4 +1,4 @@
 [
-  {"kind": "expressions/loop-expr.InfiniteLoopExpression", "variant": "loop", "split": "hand", "source": "grammar", "state": "template", "reason": "a loop without a condition, left by break or return; break may carry a value", "template": "infiniteloop.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "expressions/loop-expr.InfiniteLoopExpression", "variant": "loop-value", "split": "hand", "source": "grammar", "state": "template", "reason": "break carries a value, which is the value of the loop expression", "template": "infiniteloop.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "expressions/loop-expr.InfiniteLoopExpression", "variant": "loop", "split": "hand", "source": "grammar", "state": "template", "reason": "a loop without a condition, left by break or return; break may carry a value", "template": "infiniteloop.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/loop-expr.InfiniteLoopExpression", "variant": "loop-value", "split": "hand", "source": "grammar", "state": "template", "reason": "break carries a value, which is the value of the loop expression", "template": "infiniteloop.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
