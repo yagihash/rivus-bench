@@ -1,36 +1,42 @@
 [
   {
     "row": "StructType#shadow", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["type flowIn struct{ v int }", "", "type flowOut struct {", "\tflowIn", "\tv int", "}"],
-    "body": ["o := flowOut{flowIn: flowIn{v: {A}}, v: {B}}", "u := {U}", "_ = u", "r := o.v", "if rt.D() {", "\tr = o.flowIn.v", "}", "sink(r)"],
+    "decls": ["type {V}_in struct{ v {TYPE} }", "", "type {V}_out struct {", "\t{V}_in", "\tv {TYPE}", "}"],
+    "body": ["o := {V}_out{{V}_in: {V}_in{v: {A}}, v: {B}}", "u := {U}", "_ = u", "r := o.v", "if rt.D() {", "\tr = o.{V}_in.v", "}", "sink(r)"],
     "flows": [
       {"id": "shadow-inner", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "shadow-outer", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "shadow-outer", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "shadow-inner-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "shadow-outer-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "StructType#pointer", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["type flowIn struct{ v int }", "", "type flowOut struct{ *flowIn }"],
-    "body": ["in := &flowIn{v: {A}}", "o := flowOut{flowIn: in}", "c := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tin.v = c", "}", "r := o.v", "sink(r)"],
+    "decls": ["type {V}_in struct{ v {TYPE} }", "", "type {V}_out struct{ *{V}_in }"],
+    "body": ["in := &{V}_in{v: {A}}", "o := {V}_out{{V}_in: in}", "c := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tin.v = c", "}", "r := o.v", "sink(r)"],
     "flows": [
       {"id": "pointer-keep", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "pointer-shared", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "pointer-shared", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "pointer-keep-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "pointer-shared-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "StructType#interface", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowGet interface{ get() int }", "", "type flowImpl struct{ n int }", "", "func (x flowImpl) get() int {", "\treturn x.n", "}", "", "type flowHolder struct{ g flowGet }"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "h := flowHolder{g: flowImpl{n: x}}", "r := h.g.get()", "sink(r)"],
+    "decls": ["type {V}_get interface{ get() {TYPE} }", "", "type {V}_impl struct{ n {TYPE} }", "", "func (x {V}_impl) get() {TYPE} {", "\treturn x.n", "}", "", "type {V}_holder struct{ g {V}_get }"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "h := {V}_holder{g: {V}_impl{n: x}}", "r := h.g.get()", "sink(r)"],
     "flows": [
-      {"id": "holder-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "holder-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "holder-receiver-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "StructType#embedded-interface", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowGet interface{ get() int }", "", "type flowImpl struct{ n int }", "", "func (x flowImpl) get() int {", "\treturn x.n", "}", "", "type flowHolder struct{ flowGet }"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "h := flowHolder{flowGet: flowImpl{n: x}}", "r := h.get()", "sink(r)"],
+    "decls": ["type {V}_get interface{ get() {TYPE} }", "", "type {V}_impl struct{ n {TYPE} }", "", "func (x {V}_impl) get() {TYPE} {", "\treturn x.n", "}", "", "type {V}_holder struct{ {V}_get }"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "h := {V}_holder{{V}_get: {V}_impl{n: x}}", "r := h.get()", "sink(r)"],
     "flows": [
-      {"id": "embedded-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "embedded-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "embedded-receiver-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   }
 ]

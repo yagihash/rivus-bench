@@ -1,9 +1,10 @@
 [
   {
     "row": "ArrayType", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["a := [2]int{{A}, 7}", "b := a", "a[0] = {B}", "sink(b[0])"],
+    "body": ["a := [2]{TYPE}{{A}, {MARK}}", "b := a", "a[0] = {B}", "sink(b[0])"],
     "flows": [
-      {"id": "array-copy", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "array-copy", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "array-copy-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]
