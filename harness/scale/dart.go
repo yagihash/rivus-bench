@@ -1,0 +1,196 @@
+package scale
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// The Lane values of Dart (PLAN §5a). Step takes the constant as decimal digits.
+var (
+	DartInt = Lane{Name: "int", Type: "int", Source: "source", Sink: "sink", Lit: "1", Zero: "0",
+		Step: func(x, c string) string { return x + " + " + c },
+		Cond: func(x string) string { return x + " >= 0" }}
+	DartString = Lane{Name: "string", Type: "String", Source: "sourceString", Sink: "sinkString", Lit: "'a'", Zero: "''", Prefix: "s_",
+		Step: func(x, c string) string { return x + " + '" + c + "'" },
+		Cond: func(x string) string { return x + ".length > 5" }}
+)
+
+func init() { RegisterLang("dart", checkDart) }
+
+// dartLanes are the lanes of the options, as Lane values.
+func dartLanes(o Options) []Lane {
+	var ls []Lane
+	for _, n := range o.Lanes() {
+		if n == "int" {
+			ls = append(ls, DartInt)
+		} else {
+			ls = append(ls, DartString)
+		}
+	}
+	return ls
+}
+
+func dartUnitFile(f int) string { return fmt.Sprintf("u%04d.dart", f) }
+
+// dartSplit is the file splitter: unit i lives in file i/perFile. It returns the number of files.
+func dartSplit(n, perFile int) int { return (n + perFile - 1) / perFile }
+
+// dartBench is the support file, the same text for every shape (PLAN §2.4): the selection state, the sources and sinks, and main.
+const dartBench = `import 'dart:convert';
+import 'dart:io';
+
+import 'run.dart';
+
+int _lane = -1;
+int _sel = -1;
+int _val = 0;
+final Map<int, Object?> _sinks = {};
+
+int source(int k) => (_lane == 0 && _sel == k) ? _val : 100 + k;
+
+String sourceString(int k) => (_lane == 1 && _sel == k) ? 'src$_val' : 'c$k';
+
+void sink(int j, int v) {
+  _sinks[j] = v;
+}
+
+void sinkString(int j, String v) {
+  _sinks[j] = v;
+}
+
+void main(List<String> args) {
+  if (args.isEmpty) {
+    run_int();
+    run_string();
+    return;
+  }
+  if (args.length != 2 || args[0] != '-flows') {
+    stderr.writeln('usage: bench [-flows v1,v2,...]');
+    exit(2);
+  }
+  final vals = args[1].split(',').map(int.parse).toList();
+  final passes = <Object?>[];
+  for (var lane = 0; lane < 2; lane++) {
+    final count = lane == 0 ? intSources : stringSources;
+    for (var k = 0; k < count; k++) {
+      for (final v in vals) {
+        _sinks.clear();
+        _lane = lane;
+        _sel = k;
+        _val = v;
+        if (lane == 0) {
+          run_int();
+        } else {
+          run_string();
+        }
+        final ids = _sinks.keys.toList()..sort();
+        passes.add({
+          'lane': lane == 0 ? 'int' : 'string',
+          'src': k,
+          'val': v,
+          'sinks': {for (final j in ids) '$j': _sinks[j]},
+        });
+      }
+    }
+  }
+  print(jsonEncode(passes));
+}
+`
+
+// dartRun is run.dart: the entry units of each lane and how many sources each lane has.
+func dartRun(files int, lanes []Lane, n int) Source {
+	w := &Writer{Indent: "  "}
+	for f := 0; f < files; f++ {
+		w.Line(fmt.Sprintf("import '%s';", dartUnitFile(f)))
+	}
+	w.Line("")
+	has := map[string]bool{}
+	for _, l := range lanes {
+		has[l.Name] = true
+	}
+	for _, name := range []string{"int", "string"} {
+		c := 0
+		if has[name] {
+			c = n
+		}
+		w.Line(fmt.Sprintf("const %sSources = %d;", name, c))
+	}
+	for _, l := range []Lane{DartInt, DartString} {
+		w.Line("")
+		w.Line(fmt.Sprintf("void run_%s() {", l.Name))
+		w.Open()
+		if has[l.Name] {
+			for i := 0; i < n; i++ {
+				w.Line(fmt.Sprintf("%su%d();", l.Prefix, i))
+			}
+		}
+		w.Close()
+		w.Line("}")
+	}
+	return Source{"run.dart", w.Bytes()}
+}
+
+var dartVerRe = regexp.MustCompile(`Dart SDK version: (\d+\.\d+\.\d+\S*) \((\w+)\)`)
+
+// dartToolchain is `dart --version` as truth/dart/_meta.json writes it, a variable so a test can replace it.
+var dartToolchain = func() (string, error) {
+	out, err := exec.Command("dart", "--version").CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("dart --version: %w", err)
+	}
+	m := dartVerRe.FindSubmatch(out)
+	if m == nil {
+		return "", fmt.Errorf("cannot read the version from %q", out)
+	}
+	return string(m[1]) + " (" + string(m[2]) + ")", nil
+}
+
+// checkDart builds the program with dart compile kernel and runs it (PLAN §2.4, §4.3). The toolchain of meta.json must be the
+// one that runs.
+func checkDart(dir string, m Meta) error {
+	if _, err := exec.LookPath("dart"); err != nil {
+		return fmt.Errorf("dart is not on PATH")
+	}
+	tc, err := dartToolchain()
+	if err != nil {
+		return err
+	}
+	if tc != m.Toolchain {
+		return fmt.Errorf("meta.json has toolchain %q, dart is %q", m.Toolchain, tc)
+	}
+	tmp, err := os.MkdirTemp("", "scale-dart-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	dill := filepath.Join(tmp, "x.dill")
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, "bench.dart")
+	cmd.Dir = abs
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("dart compile kernel: %v\n%s", err, out)
+	}
+	if out, err := exec.Command("dart", "run", dill).CombinedOutput(); err != nil {
+		return fmt.Errorf("run without arguments: %v\n%s", err, out)
+	}
+	vals := make([]string, len(m.FlowSources))
+	for i, v := range m.FlowSources {
+		vals[i] = fmt.Sprint(v)
+	}
+	out, err := exec.Command("dart", "run", dill, "-flows", strings.Join(vals, ",")).Output()
+	if err != nil {
+		return fmt.Errorf("run -flows: %v", err)
+	}
+	ps, err := DecodePasses(out)
+	if err != nil {
+		return err
+	}
+	return CheckPasses(dir, ps)
+}

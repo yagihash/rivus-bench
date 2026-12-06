@@ -111,8 +111,10 @@ func TestGenerateAndCommitted(t *testing.T) {
 	if _, err := Generate(o); err == nil || !strings.Contains(err.Error(), "not implemented yet") {
 		t.Fatalf("unregistered lang: %v", err)
 	}
-	if len(Committed(root)) != 0 {
-		t.Error("nothing is registered, nothing is committed")
+	for _, tg := range Committed(root) {
+		if tg.Opts.Lang == "go" {
+			t.Error("go is not registered, nothing of it is committed")
+		}
 	}
 	fake(t, true)
 	p, err := GenerateChecked(o)
@@ -130,7 +132,9 @@ func TestGenerateAndCommitted(t *testing.T) {
 	}
 	var dirs []string
 	for _, tg := range Committed(root) {
-		dirs = append(dirs, tg.Dir)
+		if tg.Opts.Lang == "go" {
+			dirs = append(dirs, tg.Dir)
+		}
 	}
 	if got := strings.Join(dirs, " "); got != "perf/go/chain/n12 perf/go/chain/n12-p3 perf/go/chain/n3" {
 		t.Errorf("Committed = %s", got)
