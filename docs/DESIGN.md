@@ -823,3 +823,36 @@ Still open: **nothing that a pull request left as an item.** Two things the pull
 **Main's last full retake left no truth diff.** In run 47686117401 (a push, full mode) the three jobs ran the full take and passed `git diff --exit-code` on `truth/` and `fixtures/` (`scripts/ci/{go,dart,rust}.sh`), so the committed truth and fixtures are what a retake gives, after #400 and #401 (which re-recorded the Rust shared inputs hash twice, `truth/rust/_inputs.json`, and changed the Go and Dart fixtures and truth of the four rows above). The step logs cannot be read from this sandbox; the check is the green job and the exit-code diff in the scripts. The earlier runs, 47678214153 (`55c1c340`) and 47679875984 (#395, `3dedad3c`), showed the same for the tree before #397 to #401.
 
 **6. This record.** Conditions 0 to 5 hold on `89a44e0f`; none is papered over, and every count above was re-run on this commit (the numbers of the earlier version of this section that changed: Go flow rows 164 to 166, Go string rows 143 to 145, Go flow lines 834 to 844, Dart flow lines 1133 to 1137; the Dart row counts, all Rust numbers and the `int-only` counts did not change). Open and chosen as such: the two items of condition 0, the Rust 194 against 195 count, and the single-run CI numbers (a spread of 20 s between two runs is noise).
+
+### G11 check (on main at ae968a07; the scale generators of all three languages, the packages forms and the smoke build are in)
+
+Goal G11 is the scale generators (goals.md §3, conditions 0 to 5). goals.md is not in the repository; the conditions are read as the task text of G11-CHECK lists them. This section is the close-out record; every number was taken on `ae968a07` (the toolchains: go1.27.4, Dart 3.14.2 locally and 3.14.1 in CI, rustc 1.100.0).
+
+**0. The plan exists and was approved.** Holds. `docs/G11-PLAN.md` was merged in #406 on 2026-12-06 (`gh pr view 406`: 3 approving reviews and one that requested changes, state MERGED); its §8 task list was queued and every row has merged.
+
+**1. The shapes exist for the 3 languages, the many-packages form included.** Holds, nothing left out. `ls perf/<lang>/` gives `callsites chain closure dispatch nest scc` for each of Go, Dart and Rust, and `-pkgs P` exists on `chain` (a line of packages) and `dispatch` (a star) in each. Committed programs: **14 per language** (6 shapes x N = 3 and N = 12, plus `chain` and `dispatch` at N = 12 with `-pkgs 3`), 42 in all. Counted over `perf/<lang>/*/*/` (sources, `go.mod`/`Cargo.toml`, not the truth files):
+
+| language | programs | truth rows (`flow.jsonl`) | positive / control | implicit | lines of source and build files |
+|---|---:|---:|---:|---:|---:|
+| Go | 14 | 496 | 248 / 248 | 6 | 3231 |
+| Dart | 14 | 496 | 248 / 248 | 6 | 2850 |
+| Rust | 14 | 496 | 248 / 248 | 6 | 3578 |
+
+The rows are equal across languages because the rows come from one language-neutral shape table (`harness/scale/shapes.go`). Two limits are written down, not hidden: a Go `scc` has no `-pkgs` (Go has no import cycle), and a Rust `nest` is capped at N = 2500 (rustc's debuginfo overflows its stack above it; `scale.Limits`, DESIGN.md §7.1). Neither removes a shape.
+
+**2. The generator is deterministic; large N is not committed.** Holds.
+- `harness gen-scale -committed -lang <lang>` run twice for each language left `git status` clean (the committed `perf/` is what the generator writes); CI runs the same and `git diff --exit-code perf/`.
+- Every shape of every language generated twice at N = 100 into two directories gave `diff -r` identical output (18 programs per run).
+- The largest committed program is N = 12; `perf/` holds no N above it. Larger programs are made by `gen-scale -out` (the smoke in CI builds N = 1000 into `$RUNNER_TEMP`).
+
+**3. The truth is derived from the construction, and the execution check passes.** Holds.
+- The rows come from the same loop that writes the code (`harness/scale/shapes.go`; no row is written by hand), and the check by running is `check-scale`: it builds the program, runs every pass of `-flows` and compares the sinks it saw with `flow.jsonl`.
+- At the committed small N: `check-scale -lang go` and `-lang rust` exit 0 on all 14 programs. For Dart the local SDK is 3.14.2 and `check-scale` refuses a program whose `meta.json` names another toolchain (3.14.1), so the committed Dart programs were checked here from a copy with that one string changed (14 of 14 pass); CI runs 3.14.1 and the unchanged files.
+- At N = 30 and N = 100, which are not committed: for each language the six shapes plus `chain -pkgs 5` and `dispatch -pkgs 5` (8 programs x 2 sizes x 3 languages = 48 programs, up to 2551 lines and 408 rows each) were generated and `check-scale -dir` passed on **all 48**. (Dart through the same copy-and-edit of `meta.json`; Rust needed `DEVELOPER_DIR` and `SDKROOT` set because the sandbox hides `xcode-select`, which is the sandbox, not the generator.)
+
+**4. CI runs the check; the time is recorded.** Holds. `scripts/ci/{go,dart,rust}.sh` run `gen-scale -committed` and `git diff --exit-code perf/`, `check-scale -lang <lang>` and the N = 1000 smoke build of every shape and of the packages forms. `docs/CI-TIME.md` ("The whole CI with the scale generators") records run 47705149353: whole run about 3 min 35 s, `go` 1 min 45 s, `dart` 2 min 45 s, `rust` 2 min 14 s. Plan §6 estimated about 3 min 50 s with Dart at about 180 s, so the estimate was kept; the budget is 10 min and the run uses 36% of it. The times of single steps could not be read (the sandbox cannot fetch run logs), so the smoke's own seconds are the difference of job times, not measured.
+
+**5. The usage docs exist and have no tool-specific counting.** Holds. DESIGN.md §7.1 (shapes, CLI, output, truth format) and `docs/SCALE.md` (how a user generates, points a tool at the directory and scores recall and false positives from `flow.jsonl`) exist, and README.md links SCALE.md. `grep -i` of `rivus`, `joern`, `codeql` and `semgrep` in `docs/SCALE.md` finds nothing; the scoring is described as the user's own script over `(source position, sink position)` pairs.
+
+**6. This record.** Conditions 0 to 5 hold on `ae968a07`; none is papered over. Not verified, as such: the step times of CI (logs unreadable here), and the Dart check of the committed programs and of N = 30 and 100 on the local SDK 3.14.2 used an edited `meta.json` in a temporary copy (nothing committed changed). Follow-up item, not fixed in this task: `check-scale` could name the toolchain mismatch as a hint to regenerate, but it is the intended refusal. No question is open.
+
