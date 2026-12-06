@@ -69,3 +69,38 @@ func TestGoFlowCheckFails(t *testing.T) {
 		t.Errorf("want the unobservable flow reported, got %v", err)
 	}
 }
+
+const goStringEntry = `[{"row": "IfStmt", "slots": ["A", "B", "U", "SINK"], "control": "U",
+  "body": ["u := {U}", "x := {B}", "a := {A}", "if rt.D() {", "\tx = a", "}", "{SINK}(x)", "_ = u"],
+  "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}]}]`
+
+// A string variant is generated with sourceString/sinkString, run, and written with type "string" (§4.3).
+func TestGoStringFlowCheck(t *testing.T) {
+	files, err := Take(goFlowRoot(t, goStringEntry), GoLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(files["ifstmt.flow.jsonl"])
+	for _, w := range []string{`"func":"ctrl_1"`, `"func":"flow_then"`, `"flow":true`, `"type":"string"`} {
+		if !strings.Contains(got, w) {
+			t.Errorf("flow lines lack %s:\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, `"type":"int"`) {
+		t.Errorf("no int line expected:\n%s", got)
+	}
+}
+
+// A string variant whose sink is fed a constant fails the take, and so does a control whose sink changes.
+func TestGoStringFlowCheckFails(t *testing.T) {
+	bad := strings.Replace(goStringEntry, `"{SINK}(x)"`, `"{SINK}(\"k\")", "_ = x"`, 1)
+	_, err := Take(goFlowRoot(t, bad), GoLang)
+	if err == nil || !strings.Contains(err.Error(), "flow_then is a flow but the sink's value never changes") {
+		t.Errorf("want the constant string sink reported, got %v", err)
+	}
+	leaky := strings.Replace(goStringEntry, `"{SINK}(x)"`, `"x = u", "{SINK}(x)"`, 1)
+	_, err = Take(goFlowRoot(t, leaky), GoLang)
+	if err == nil || !strings.Contains(err.Error(), "ctrl_1 is a control but the sink's value changes") {
+		t.Errorf("want the leaking control reported, got %v", err)
+	}
+}

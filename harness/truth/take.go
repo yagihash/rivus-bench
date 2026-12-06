@@ -154,7 +154,7 @@ type Lang struct {
 	// holding it and its position (file:line:col of the keyword), for the choices of a row with a ready set.
 	Select func(src []byte) (fid, site string, err error)
 	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
-	Flows func(artifact string, sources []int) (FlowObs, error)
+	Flows func(artifact string, sources []int) (FlowObs, FlowStrObs, error)
 	// Inputs, if not nil, returns the function that hashes what decides the truth of a fixture (inputs.go); meaning is the row's meaning table, if any.
 	Inputs func(root string) (string, func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
 }
@@ -702,11 +702,12 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 				if m, ok := meaning[id]; ok {
 					if l.Flows != nil {
 						var obs FlowObs
+						var strs FlowStrObs
 						t2 := time.Now()
-						obs, errs[i] = l.Flows(art, FlowSources)
+						obs, strs, errs[i] = l.Flows(art, FlowSources)
 						runT += time.Since(t2)
 						if errs[i] == nil {
-							errs[i] = CheckFlows(id, m, obs)
+							errs[i] = CheckFlowsTyped(id, m, obs, strs)
 						}
 					}
 					if errs[i] == nil {

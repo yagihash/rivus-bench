@@ -53,15 +53,19 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 	lines := strings.Split(src, "\n")
 	var out []string
 	add := func(fn, fid, typ string, flow, implicit bool) error {
+		srcFn, sinkFn := "source", "sink"
+		if typ == table.TypeString {
+			srcFn, sinkFn = "sourceString", "sinkString"
+		}
 		from, to, err := variantSpan(lines, fn)
 		if err != nil {
 			return err
 		}
-		so, err := at(file, lines, from, to, "source")
+		so, err := at(file, lines, from, to, srcFn)
 		if err != nil {
 			return fmt.Errorf("%s: %w", fn, err)
 		}
-		si, err := at(file, lines, from, to, "sink")
+		si, err := at(file, lines, from, to, sinkFn)
 		if err != nil {
 			return fmt.Errorf("%s: %w", fn, err)
 		}
@@ -74,7 +78,7 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
 	}
-	if err := add(table.CtrlName, table.CtrlID, table.TypeInt, false, false); err != nil {
+	if err := add(table.CtrlName, table.CtrlID, table.EntryType(m), false, false); err != nil {
 		return nil, fmt.Errorf("%s: %w", id, err)
 	}
 	sort.Strings(out)

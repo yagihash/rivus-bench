@@ -248,6 +248,16 @@ func TestVariants(t *testing.T) {
 	}
 }
 
+func TestVariantsString(t *testing.T) {
+	m := table.Meaning{Slots: []string{"A", "B", "U", "SINK"}, Control: "U", Body: []string{"var x = {B};", "x = {A};", "{SINK}(x);", "var u = {U};"},
+		Flows: []table.Flow{{ID: "a", From: "A", To: "SINK", Via: "assign", Type: "string"}}}
+	vs := Variants(m)
+	if len(vs) != 2 || !strings.Contains(vs[0], "var x = \"c20\";\n  x = sourceString();\n  sinkString(x);\n  var u = \"c30\";") ||
+		!strings.Contains(vs[1], "x = \"c10\";") || !strings.Contains(vs[1], "var u = sourceString();") || !strings.Contains(vs[1], "sinkString(x);") {
+		t.Errorf("string variants (the control is a string variant too): %q", vs)
+	}
+}
+
 func TestFillProbesExpressionBody(t *testing.T) {
 	src := "int f(int a) => (" + eprobe("f") + ", a + 1).$2;\nvar g = (int a) => (" + eprobe("func-lit", "(int a)") + ", a).$2;\n"
 	out, errs := FillProbes([]byte(src))

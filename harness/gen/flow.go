@@ -17,14 +17,19 @@ const MaxDVariant = 3
 
 // fill puts the variant into one line of the table: the source at slot from ("" for none),
 // sink at SINK, in the other slots the constant 10*(i+1) of the slot's position i in Slots
-// (so that a branch changes what the sink sees), the variant's name at {V}.
-func fill(m table.Meaning, l, name, from string) string {
+// (so that a branch changes what the sink sees), the variant's name at {V}. A string variant
+// (typ is table.TypeString, §4.3) has sourceString(), sinkString and the string constant "c10" instead.
+func fill(m table.Meaning, l, name, from, typ string) string {
 	for i, s := range m.Slots {
 		v := strconv.Itoa(10 * (i + 1))
+		src, snk := "source()", "sink"
+		if typ == table.TypeString {
+			v, src, snk = `"c`+v+`"`, "sourceString()", "sinkString"
+		}
 		if s == from {
-			v = "source()"
+			v = src
 		} else if s == "SINK" {
-			v = "sink"
+			v = snk
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
@@ -32,11 +37,11 @@ func fill(m table.Meaning, l, name, from string) string {
 }
 
 // variant renders the declarations (if per variant) and one function of a meaning entry. The probe line is filled in by FillProbes.
-func variant(lang string, m table.Meaning, name, from string) string {
+func variant(lang string, m table.Meaning, name, from, typ string) string {
 	var b strings.Builder
 	if perVariant(m) {
 		for _, l := range m.Decls {
-			b.WriteString(fill(m, l, name, from) + "\n")
+			b.WriteString(fill(m, l, name, from, typ) + "\n")
 		}
 		if len(m.Decls) > 0 {
 			b.WriteString("\n")
@@ -45,7 +50,7 @@ func variant(lang string, m table.Meaning, name, from string) string {
 	if lang == "go" { // the probe is written by InsertProbes, like the other functions'
 		b.WriteString("func " + name + "() {\n")
 		for _, l := range m.Body {
-			b.WriteString("\t" + fill(m, l, name, from) + "\n")
+			b.WriteString("\t" + fill(m, l, name, from, typ) + "\n")
 		}
 		return b.String() + "}\n"
 	}
@@ -61,7 +66,7 @@ func variant(lang string, m table.Meaning, name, from string) string {
 	}
 	b.WriteString(sig + "\n" + ind + "@@PROBE " + name + "|" + name + "@@\n")
 	for _, l := range m.Body {
-		b.WriteString(ind + fill(m, l, name, from) + "\n")
+		b.WriteString(ind + fill(m, l, name, from, typ) + "\n")
 	}
 	return b.String() + "}\n"
 }
@@ -88,9 +93,9 @@ func Variants(m table.Meaning) []string { return VariantsOf("dart", m) }
 func VariantsOf(lang string, m table.Meaning) []string {
 	var vs []string
 	for _, f := range m.Flows {
-		vs = append(vs, variant(lang, m, table.FuncName(f.ID), f.From))
+		vs = append(vs, variant(lang, m, table.FuncName(f.ID), f.From, table.FlowType(f)))
 	}
-	vs = append(vs, variant(lang, m, table.CtrlName, m.Control))
+	vs = append(vs, variant(lang, m, table.CtrlName, m.Control, table.EntryType(m)))
 	if len(m.Decls) > 0 && !perVariant(m) {
 		vs[0] = strings.Join(m.Decls, "\n") + "\n\n" + vs[0]
 	}

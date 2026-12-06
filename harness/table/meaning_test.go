@@ -121,13 +121,24 @@ func TestFlowType(t *testing.T) {
 		_, err := LoadMeaning(p)
 		return err
 	}
-	for _, typ := range []string{"", `,"type":"int"`} {
+	for _, typ := range []string{"", `,"type":"int"`, `,"type":"string"`} {
 		if err := load(typ); err != nil {
 			t.Errorf("%q: %v", typ, err)
 		}
 	}
 	if err := load(`,"type":"bool"`); err == nil {
 		t.Error("want an error for an unknown type")
+	}
+	mixed := `[{"row":"K#a","slots":["A","SINK","U"],"control":"U","body":["x"],"flows":[{"id":"f","from":"A","to":"SINK","via":"assign","implicit":false,"type":"string"},{"id":"g","from":"A","to":"SINK","via":"assign","implicit":false}]}]`
+	p := filepath.Join(t.TempDir(), "K.json")
+	if err := os.WriteFile(p, []byte(mixed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadMeaning(p); err == nil || !strings.Contains(err.Error(), "other flows") {
+		t.Errorf("flows of one entry with different types: %v", err)
+	}
+	if EntryType(Meaning{}) != "int" || EntryType(Meaning{Flows: []Flow{{Type: "string"}}}) != "string" {
+		t.Error("EntryType")
 	}
 	if FlowType(Flow{}) != "int" || FlowType(Flow{Type: "string"}) != "string" {
 		t.Error("FlowType: default int")
