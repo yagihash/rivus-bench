@@ -34,20 +34,20 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvX([i64; 2]);
+struct OvX<T>([T; 2]);
 
-impl std::ops::Index<usize> for OvX {
-    type Output = i64;
-    fn index(&self, i: usize) -> &i64 {
+impl<T> std::ops::Index<usize> for OvX<T> {
+    type Output = T;
+    fn index(&self, i: usize) -> &T {
         let _a = p("fixture.rs:43:8 index");
         &self.0[i]
     }
 }
 
-impl std::ops::IndexMut<usize> for OvX {
-    fn index_mut(&mut self, i: usize) -> &mut i64 {
+impl<T> std::ops::IndexMut<usize> for OvX<T> {
+    fn index_mut(&mut self, i: usize) -> &mut T {
         let _a = p("fixture.rs:50:8 index_mut");
         &mut self.0[i]
     }
@@ -55,24 +55,78 @@ impl std::ops::IndexMut<usize> for OvX {
 
 pub fn flow_written() {
     let _a = p("fixture.rs:56:8 flow_written");
-    let arr = [10, 20];
+    let p = 10;
+    let q = 20;
+    let arr = [p, q];
     let mut x = OvX(arr);
     x[0] = source();
-    sink(x[0] * 100 + x[1]);
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink(r);
 }
 
 pub fn flow_second() {
-    let _a = p("fixture.rs:64:8 flow_second");
-    let arr = [10, source()];
+    let _a = p("fixture.rs:69:8 flow_second");
+    let p = 10;
+    let q = source();
+    let arr = [p, q];
     let mut x = OvX(arr);
     x[0] = 30;
-    sink(x[0] * 100 + x[1]);
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink(r);
+}
+
+pub fn flow_written_string() {
+    let _a = p("fixture.rs:82:8 flow_written_string");
+    let p = "c10".to_string();
+    let q = "c20".to_string();
+    let arr = [p, q];
+    let mut x = OvX(arr);
+    x[0] = source_string();
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink_string(r);
+}
+
+pub fn flow_second_string() {
+    let _a = p("fixture.rs:95:8 flow_second_string");
+    let p = "c10".to_string();
+    let q = source_string();
+    let arr = [p, q];
+    let mut x = OvX(arr);
+    x[0] = "c30".to_string();
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink_string(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:72:8 ctrl_1");
-    let arr = [source(), 20];
+    let _a = p("fixture.rs:108:8 ctrl_1");
+    let p = source();
+    let q = 20;
+    let arr = [p, q];
     let mut x = OvX(arr);
     x[0] = 30;
-    sink(x[0] * 100 + x[1]);
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:121:8 ctrl_2");
+    let p = source_string();
+    let q = "c20".to_string();
+    let arr = [p, q];
+    let mut x = OvX(arr);
+    x[0] = "c30".to_string();
+    let f = x[0].clone();
+    let s = x[1].clone();
+    let r = if crate::rt::d() { f } else { s };
+    sink_string(r);
 }

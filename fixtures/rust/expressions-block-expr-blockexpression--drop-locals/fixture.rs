@@ -28,50 +28,109 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct Gd<'a> {
-    v: i64,
-    log: &'a std::cell::Cell<i64>,
+trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+impl Acc for i64 {
+    fn acc(&self, v: &i64) -> i64 {
+        let _a = p("fixture.rs:35:8 acc");
+        self * 100000 + v
+    }
+}
+impl Acc for String {
+    fn acc(&self, v: &String) -> String {
+        let _a = p("fixture.rs:41:8 acc");
+        format!("{}{}", self, v)
+    }
+}
+struct Gd<'a, T: Acc> {
+    v: T,
+    log: &'a std::cell::Cell<T>,
 }
 
-impl Drop for Gd<'_> {
+impl<T: Acc> Drop for Gd<'_, T> {
     fn drop(&mut self) {
-        let _a = p("fixture.rs:39:8 drop");
-        let o = self.log.get();
-        self.log.set(o * 100000 + self.v);
+        let _a = p("fixture.rs:52:8 drop");
+        let o = self.log.take();
+        let n = o.acc(&self.v);
+        self.log.set(n);
     }
 }
 
 pub fn flow_drop_first() {
-    let _a = p("fixture.rs:46:8 flow_drop_first");
+    let _a = p("fixture.rs:60:8 flow_drop_first");
     let _k = 30;
-    let log = std::cell::Cell::new(0);
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     {
         let _x = Gd { v: source(), log: &log };
         let _y = Gd { v: 20, log: &log };
     }
-    sink(log.get());
+    let r = log.take();
+    sink(r);
 }
 
 pub fn flow_drop_last() {
-    let _a = p("fixture.rs:57:8 flow_drop_last");
+    let _a = p("fixture.rs:73:8 flow_drop_last");
     let _k = 30;
-    let log = std::cell::Cell::new(0);
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     {
         let _x = Gd { v: 10, log: &log };
         let _y = Gd { v: source(), log: &log };
     }
-    sink(log.get());
+    let r = log.take();
+    sink(r);
+}
+
+pub fn flow_drop_first_string() {
+    let _a = p("fixture.rs:86:8 flow_drop_first_string");
+    let _k = "c30".to_string();
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    {
+        let _x = Gd { v: source_string(), log: &log };
+        let _y = Gd { v: "c20".to_string(), log: &log };
+    }
+    let r = log.take();
+    sink_string(r);
+}
+
+pub fn flow_drop_last_string() {
+    let _a = p("fixture.rs:99:8 flow_drop_last_string");
+    let _k = "c30".to_string();
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    {
+        let _x = Gd { v: "c10".to_string(), log: &log };
+        let _y = Gd { v: source_string(), log: &log };
+    }
+    let r = log.take();
+    sink_string(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:68:8 ctrl_1");
+    let _a = p("fixture.rs:112:8 ctrl_1");
     let _k = source();
-    let log = std::cell::Cell::new(0);
+    let z: i64 = 0;
+    let log = std::cell::Cell::new(z);
     {
         let _x = Gd { v: 10, log: &log };
         let _y = Gd { v: 20, log: &log };
     }
-    sink(log.get());
+    let r = log.take();
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:125:8 ctrl_2");
+    let _k = source_string();
+    let z: String = String::new();
+    let log = std::cell::Cell::new(z);
+    {
+        let _x = Gd { v: "c10".to_string(), log: &log };
+        let _y = Gd { v: "c20".to_string(), log: &log };
+    }
+    let r = log.take();
+    sink_string(r);
 }

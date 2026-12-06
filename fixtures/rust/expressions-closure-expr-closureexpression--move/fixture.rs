@@ -23,7 +23,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_copy_at_creation() {
     let _a = p("fixture.rs:28:8 flow_copy_at_creation");
@@ -32,21 +32,47 @@ pub fn flow_copy_at_creation() {
         let _a = p("fixture.rs:31:18 closure");
         x
     };
-    x += 20;
+    x = 20;
     let w = x;
     let r = f();
     sink(r);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:41:8 ctrl_1");
-    let mut x: i64 = 10;
+pub fn flow_copy_at_creation_string() {
+    let _a = p("fixture.rs:41:8 flow_copy_at_creation_string");
+    let mut x: String = source_string();
     let f = move || {
         let _a = p("fixture.rs:44:18 closure");
         x
     };
-    x += source();
+    x = "c20".to_string();
+    let w = x;
+    let r = f();
+    sink_string(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:54:8 ctrl_1");
+    let mut x: i64 = 10;
+    let f = move || {
+        let _a = p("fixture.rs:57:18 closure");
+        x
+    };
+    x = source();
     let w = x;
     let r = f();
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:67:8 ctrl_2");
+    let mut x: String = "c10".to_string();
+    let f = move || {
+        let _a = p("fixture.rs:70:18 closure");
+        x
+    };
+    x = source_string();
+    let w = x;
+    let r = f();
+    sink_string(r);
 }

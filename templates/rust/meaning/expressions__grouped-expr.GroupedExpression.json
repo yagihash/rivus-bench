@@ -1,10 +1,19 @@
 [
   {
     "row": "expressions/grouped-expr.GroupedExpression", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let _k = {C};", "let r = (a + b) * 2;", "sink(r);"],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let _k = {C};",
+      "#[allow(unused_parens)]",
+      "let r = (if crate::rt::d() { a } else { b });",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
-      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   }
 ]

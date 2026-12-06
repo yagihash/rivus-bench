@@ -1,2 +1,4 @@
-{"fixture":"expressions-field-expr-fieldexpression--deref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:62:29","type":"int"}
-{"fixture":"expressions-field-expr-fieldexpression--deref","flow":true,"func":"flow_read","id":"read","implicit":false,"sink":"fixture.rs:57:5","source":"fixture.rs:55:22","type":"int"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:80:5","source":"fixture.rs:76:13","type":"int"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:90:5","source":"fixture.rs:86:13","type":"string"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","flow":true,"func":"flow_read","id":"read","implicit":false,"sink":"fixture.rs:60:5","source":"fixture.rs:55:13","type":"int"}
+{"fixture":"expressions-field-expr-fieldexpression--deref","flow":true,"func":"flow_read_string","id":"read-string","implicit":false,"sink":"fixture.rs:70:5","source":"fixture.rs:65:13","type":"string"}
