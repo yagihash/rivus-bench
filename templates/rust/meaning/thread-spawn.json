@@ -1,3 +1,3 @@
 [
-  {"row": "thread-spawn", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {A};", "let y: i64 = {B};", "let h = std::thread::spawn(move || {", "    @@PROBE closure|move@@", "    x + 1", "});", "let r = h.join();", "let v = r.unwrap();", "{SINK}(v);"], "flows": [{"id": "spawn-join", "from": "A", "to": "SINK", "via": "join", "implicit": false}]}
+  {"row": "thread-spawn", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: {TYPE} = {A};", "let y: {TYPE} = {B};", "let h = std::thread::spawn(move || {", "    @@PROBE closure|move@@", "    x.clone()", "});", "let r = h.join();", "let v = r.unwrap();", "{SINK}(v);"], "flows": [{"id": "spawn-join", "from": "A", "to": "SINK", "via": "join", "implicit": false}, {"id": "spawn-join-string", "from": "A", "to": "SINK", "via": "join", "implicit": false, "type": "string"}]}
 ]

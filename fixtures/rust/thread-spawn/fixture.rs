@@ -35,7 +35,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_spawn_join() {
     let _a = p("fixture.rs:40:8 flow_spawn_join");
@@ -43,22 +43,48 @@ pub fn flow_spawn_join() {
     let y: i64 = 20;
     let h = std::thread::spawn(move || {
         let _a = p("fixture.rs:44:32 closure");
-        x + 1
+        x.clone()
     });
     let r = h.join();
     let v = r.unwrap();
     sink(v);
 }
 
+pub fn flow_spawn_join_string() {
+    let _a = p("fixture.rs:53:8 flow_spawn_join_string");
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:57:32 closure");
+        x.clone()
+    });
+    let r = h.join();
+    let v = r.unwrap();
+    sink_string(v);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:53:8 ctrl_1");
+    let _a = p("fixture.rs:66:8 ctrl_1");
     let x: i64 = 10;
     let y: i64 = source();
     let h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:57:32 closure");
-        x + 1
+        let _a = p("fixture.rs:70:32 closure");
+        x.clone()
     });
     let r = h.join();
     let v = r.unwrap();
     sink(v);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:79:8 ctrl_2");
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:83:32 closure");
+        x.clone()
+    });
+    let r = h.join();
+    let v = r.unwrap();
+    sink_string(v);
 }
