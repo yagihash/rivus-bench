@@ -1,2 +1,4 @@
-{"fixture":"slices-indexfunc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:47:2","source":"fixture.go:41:7","type":"int"}
-{"fixture":"slices-indexfunc","flow":true,"func":"flow_indexfunc_predicate","id":"indexfunc-predicate","implicit":true,"sink":"fixture.go:36:2","source":"fixture.go:29:7","type":"int"}
+{"fixture":"slices-indexfunc","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:103:2","source":"fixture.go:97:7","type":"int"}
+{"fixture":"slices-indexfunc","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:129:2","sink_type":"int","source":"fixture.go:123:7","type":"string"}
+{"fixture":"slices-indexfunc","flow":true,"func":"flow_indexfunc_predicate","id":"indexfunc-predicate","implicit":true,"sink":"fixture.go:51:2","source":"fixture.go:44:7","type":"int"}
+{"fixture":"slices-indexfunc","flow":true,"func":"flow_indexfunc_predicate_string","id":"indexfunc-predicate-string","implicit":true,"sink":"fixture.go:77:2","sink_type":"int","source":"fixture.go:70:7","type":"string"}

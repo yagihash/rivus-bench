@@ -35,18 +35,23 @@
   },
   {
     "rows": ["BinaryExpr#lt", "BinaryExpr#lt-eq", "BinaryExpr#gt", "BinaryExpr#gt-eq"], "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := 0", "if x {OP} y {", "\tr = 1", "}", "sink(r)"],
+    "decls": ["func {V}_k(v {TYPE}) {TYPE} {", "\tif s, ok := any(v).(string); ok {", "\t\tn := len(s) - 2", "\t\treturn any(s[n:]).({TYPE})", "\t}", "\treturn v", "}"],
+    "body": ["x0 := {A}", "y0 := {B}", "x := {V}_k(x0)", "y := {V}_k(y0)", "u := {U}", "_ = u", "r := 0", "if x {OP} y {", "\tr = 1", "}", "sink(r)"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
-      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}
+      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"}
     ]
   },
   {
     "rows": ["BinaryExpr#eq-eq", "BinaryExpr#bang-eq"], "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["x := {A} & 1", "y := {B} & 1", "u := {U}", "_ = u", "r := 0", "if x {OP} y {", "\tr = 1", "}", "sink(r)"],
+    "decls": ["func {V}_k(v {TYPE}) {TYPE} {", "\tif s, ok := any(v).(string); ok {", "\t\tn := len(s) - 1", "\t\treturn any(s[n:]).({TYPE})", "\t}", "\tn := any(v).(int) & 1", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x0 := {A}", "y0 := {B}", "x := {V}_k(x0)", "y := {V}_k(y0)", "u := {U}", "_ = u", "r := 0", "if x {OP} y {", "\tr = 1", "}", "sink(r)"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
-      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true}
+      {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "compare", "implicit": true, "type": "string", "sink_type": "int"}
     ]
   },
   {
