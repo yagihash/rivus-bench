@@ -1,4 +1,5 @@
 [
   {"kind": "expressions/array-expr.ArrayExpression", "variant": "list", "split": "hand", "source": "grammar", "state": "template", "reason": "[a, b]: the elements in written order", "template": "arrayexpression.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "expressions/array-expr.ArrayExpression", "variant": "repeat", "split": "hand", "source": "grammar", "state": "template", "reason": "[x; N]: x evaluated once", "template": "arrayexpression.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/array-expr.ArrayExpression", "variant": "repeat", "split": "hand", "source": "grammar", "state": "template", "reason": "[x; N]: x evaluated once", "template": "arrayexpression.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "expressions/array-expr.ArrayExpression", "variant": "repeat-copy", "split": "hand", "source": "grammar", "state": "template", "reason": "[x; N] with a Copy x (the plain form, not a reference): x evaluated once", "string_reason": "int-only", "template": "arrayexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

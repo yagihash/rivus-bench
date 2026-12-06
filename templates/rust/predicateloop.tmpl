@@ -1,5 +1,5 @@
 use crate::rt::{d, p, t};
-{{if eq .Variant "while-let-chain"}}
+{{if or (eq .Variant "while-let-chain") (eq .Variant "while-let-chain-direct")}}
 // A function of the fixture that the last condition calls: it is a call made while the condition is being tested.
 fn f(x: i32) -> Result<i32, i32> {
     {{probe "f"}}
@@ -18,7 +18,7 @@ pub fn fixture() {
         t(2);
         n += 1;
     }
-{{- else if eq .Variant "while-let"}}
+{{- else if or (eq .Variant "while-let") (eq .Variant "while-let-direct")}}
     // The loop ends when the pattern no longer matches: pop gives None.
     let mut v = vec![1, 2];
     while let Some(x) = v.pop() {
@@ -27,7 +27,7 @@ pub fn fixture() {
             t(3);
         }
     }
-{{- else if eq .Variant "while-let-chain"}}
+{{- else if or (eq .Variant "while-let-chain") (eq .Variant "while-let-chain-direct")}}
     // Each condition of the chain ends the loop once: `cur` is None, `d()` is false, or `f` gives Err. The body advances `cur` and ends
     // the sequence at 2, so the loop is bounded. (The conditions are on one line: the checks want the `{` on the loop line.)
     let mut cur = Some(1);
@@ -39,7 +39,7 @@ pub fn fixture() {
             cur = None;
         }
     }
-{{- else if eq .Variant "while-let-or-pattern"}}
+{{- else if or (eq .Variant "while-let-or-pattern") (eq .Variant "while-let-or-pattern-direct")}}
     // The loop goes on while one of the alternatives matches; it ends at the 3, which matches none.
     let mut v = vec![3, 1, 2];
     while let Some(1 | 2) = v.pop() {

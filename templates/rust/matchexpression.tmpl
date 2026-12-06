@@ -48,7 +48,7 @@ pub fn fixture() {
     }
 {{- else}}
     let mut n = 0;
-{{- if eq .Variant "binding"}}
+{{- if or (eq .Variant "binding") (eq .Variant "binding-range")}}
     if d() {
         n = 2;
     }
@@ -101,7 +101,7 @@ pub fn fixture() {
             t(5);
         }
     }
-{{- else if eq .Variant "binding"}}
+{{- else if or (eq .Variant "binding") (eq .Variant "binding-range")}}
     // `small @ 1..=3` binds the matched value to a name and tests the sub-pattern on it.
     match n {
         small @ 1..=3 => {

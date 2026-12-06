@@ -49,9 +49,9 @@ pub fn flow_item_first() {
     let items: [i64; 2] = [i1, i2];
     let u: i64 = 40;
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:52:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:56:27 closure");
@@ -72,9 +72,9 @@ pub fn flow_item_second() {
     let items: [i64; 2] = [i1, i2];
     let u: i64 = 40;
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:75:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:79:27 closure");
@@ -95,9 +95,9 @@ pub fn flow_filter_threshold() {
     let items: [i64; 2] = [i1, i2];
     let u: i64 = 40;
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:98:26 closure");
-        source() < 25
+        source() < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:102:27 closure");
@@ -118,9 +118,9 @@ pub fn flow_item_first_string() {
     let items: [String; 2] = [i1, i2];
     let u: String = "c40".to_string();
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:121:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:125:27 closure");
@@ -141,9 +141,9 @@ pub fn flow_item_second_string() {
     let items: [String; 2] = [i1, i2];
     let u: String = "c40".to_string();
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:144:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:148:27 closure");
@@ -164,9 +164,9 @@ pub fn flow_filter_threshold_string() {
     let items: [String; 2] = [i1, i2];
     let u: String = "c40".to_string();
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:167:26 closure");
-        source() < 25
+        source() < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:171:27 closure");
@@ -187,9 +187,9 @@ pub fn ctrl_1() {
     let items: [i64; 2] = [i1, i2];
     let u: i64 = source();
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:190:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:194:27 closure");
@@ -210,9 +210,9 @@ pub fn ctrl_2() {
     let items: [String; 2] = [i1, i2];
     let u: String = source_string();
     let it = items.iter();
-    let kept = it.filter(|_x| {
+    let kept = it.filter(|x| {
         let _a = p("fixture.rs:213:26 closure");
-        10 < 25
+        10 < 25 && **x == **x
     });
     let mapped = kept.map(|x| {
         let _a = p("fixture.rs:217:27 closure");
