@@ -181,3 +181,39 @@ func TestCheckGoCatchesWrongTruth(t *testing.T) {
 		t.Errorf("a missing positive row passed the check: %v", err)
 	}
 }
+
+// TestGoDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; at N = 12 with -per-file 5 the interface stays in the first
+// file and the control rows cross files.
+func TestGoDispatchText(t *testing.T) {
+	gen := func(o Options) Program {
+		o.Lang, o.Shape, o.Root = "go", "dispatch", repoRoot(t)
+		p, err := GenerateChecked(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	p := gen(Options{N: 3, Types: "int"})
+	u := text(p, "u0000.go")
+	for _, s := range []string{"type Op interface{ apply(x int) int }", "type A1 struct{ c int }\n\nfunc (a A1) apply(x int) int { return x + a.c }", "func u2() {\n\tvar o Op = A2{c: 12}\n\tsink(2, o.apply(source(2)))\n}"} {
+		if !strings.Contains(u, s) {
+			t.Errorf("u0000.go lacks %q:\n%s", s, u)
+		}
+	}
+	if r := p.Flows[0]; r.ID != "int-0-0" || p.Meta.Counts.Types != 4 || p.Meta.Counts.Functions != 3 {
+		t.Errorf("row %+v counts %+v", r, p.Meta.Counts)
+	}
+	p = gen(Options{N: 12, PerFile: 5})
+	u = text(p, "u0002.go")
+	if !strings.Contains(u, "type s_A11 struct{ c string }") || strings.Contains(u, "interface") {
+		t.Errorf("u0002.go:\n%s", u)
+	}
+	if !strings.Contains(text(p, "u0000.go"), `var o s_Op = s_A0{c: "10"}`) {
+		t.Error("string lane")
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.go:") || !strings.HasPrefix(r.Sink, "u0002.go:")) {
+			t.Errorf("control %+v", r)
+		}
+	}
+}
