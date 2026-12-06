@@ -1,5 +1,5 @@
 [
   {"kind": "ThrowExpression", "variant": "statement", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "throwexpression.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "ThrowExpression", "variant": "expression", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "throwexpression.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ThrowExpression", "variant": "uncaught", "split": "hand", "source": "grammar", "state": "template", "reason": "an error nothing catches ends the run with a throw", "flow_reason": "same-path", "template": "throwexpression.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ThrowExpression", "variant": "uncaught", "split": "hand", "source": "grammar", "state": "template", "reason": "an error nothing catches ends the run with a throw", "flow_reason": "same-path", "flow_same_as": ["ThrowExpression#expression", "TryStatement#catch"], "template": "throwexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

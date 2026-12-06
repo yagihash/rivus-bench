@@ -243,6 +243,12 @@ func run(args []string, stdout, stderr *os.File) int {
 		errs = append(errs, table.ValidateOperators(rows, ops)...)
 		errs = append(errs, table.ValidateMachineKinds(rows, ops)...)
 	}
+	if ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning")); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	} else {
+		errs = append(errs, table.CheckFlowSameAs(rows, ms, table.SameAsRequired[*lang])...)
+	}
 	if *lang == "dart" || *lang == "go" {
 		ops, err := table.LoadOperators(filepath.Join(*root, "grammar", *lang, "operators.txt"))
 		if err != nil {

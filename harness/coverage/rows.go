@@ -33,6 +33,8 @@ type RowInfo struct {
 	Truth []string `json:"truth,omitempty"`
 	// Flow is "yes" for a row with value-flow truth, else the reason for none.
 	Flow string `json:"flow"`
+	// SameAs is the rows whose flow truth covers a same-path row (flow_same_as).
+	SameAs []string `json:"same_as,omitempty"`
 	// ID is the anchor of the row on the site.
 	ID string `json:"id"`
 }
@@ -73,7 +75,7 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowI
 		}
 		fid := gen.ID(r)
 		ri := RowInfo{Kind: r.Kind, Variant: r.Variant, Category: cat, Source: r.Source, State: r.State, Arch: r.Arch,
-			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", ID: lang + "-" + fid}
+			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", SameAs: r.FlowSameAs, ID: lang + "-" + fid}
 		if reason := RowFlowReason(r, has); reason != "" {
 			ri.Flow = reason
 		}

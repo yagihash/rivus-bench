@@ -392,13 +392,15 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
   | `flow_reason` | meaning |
   |---|---|
   | `no-value` | the row moves no value: nothing in its syntax carries a value from one place to another |
-  | `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it) |
+  | `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it); the row names those rows in `flow_same_as` |
   | `nondeterministic` | the value that reaches the sink depends on an order the language does not decide (`select`, goroutines): no truth is written, as no deterministic one exists |
   | `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
   | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
   | `n/a` | derived, not written: the row's state is `n/a` |
 
   A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
+
+  **`flow_same_as`.** As a `n/a: structural` row names the rows that cover it, a `same-path` row names the rows it relies on: `flow_same_as` is a list of row ids (`Kind` or `Kind#variant`) of the same language, written next to `flow_reason` in the row file (`COVERAGE.md` and the site show them next to `same-path`: `no: same-path (covered by ...)`). Choose them by how the value moves in that syntax (`ParenExpr#grouping` names the operator and call rows it wraps, `FuncType#method-value` the row of the method value). `check-grammar` and `harness coverage` fail when (a) a `same-path` row has no `flow_same_as` (checked for Go and Dart; Rust is added with the Rust rows), (b) a named row is not in the table of the language, (c) a named row has no value-flow truth (no meaning entry; a row that is itself `same-path` does not count, nor does a row that names itself), or (d) a row whose `flow_reason` is not `same-path` has `flow_same_as` (`table.CheckFlowSameAs`, rules (b) to (d) hold wherever the field is written). A row whose syntax adds nothing to the value's path, so that no row can be named, is not `same-path`: it is `no-value`, and its `reason` says how the value moves (or does not).
 
 ### 4.2 Rust: what the tables write
 

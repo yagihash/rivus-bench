@@ -1,5 +1,5 @@
 [
-  {"kind": "ParenExpr", "variant": "grouping", "split": "hand", "source": "grammar", "state": "template", "reason": "parentheses change how operators bind, and they also wrap a callee or a receiver without changing the call", "flow_reason": "same-path", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ParenExpr", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "ParenExpr", "variant": "deref", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ParenExpr", "variant": "grouping", "split": "hand", "source": "grammar", "state": "template", "reason": "parentheses change how operators bind, and they also wrap a callee or a receiver without changing the call", "flow_reason": "same-path", "flow_same_as": ["BinaryExpr#plus", "BinaryExpr#star", "CallExpr#function", "CallExpr#method"], "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ParenExpr", "variant": "call", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "flow_same_as": ["CallExpr#func-value"], "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ParenExpr", "variant": "deref", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "flow_same_as": ["StarExpr#read", "StarExpr#method"], "template": "parenexpr.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

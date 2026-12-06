@@ -1,3 +1,3 @@
 [
-  {"kind": "ParenthesizedPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the parentheses only group the inner pattern; its flow is the inner pattern row's", "flow_reason": "same-path", "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ParenthesizedPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the parentheses only group the inner pattern; its flow is the inner pattern row's", "flow_reason": "same-path", "flow_same_as": ["DeclaredVariablePattern", "ConstantPattern"], "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

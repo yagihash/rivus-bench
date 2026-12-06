@@ -1,3 +1,3 @@
 [
-  {"kind": "ForPartsWithPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a pattern declares the variables of the loop; the path is that of ForStatement#for-pattern", "flow_reason": "same-path", "template": "pattern.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ForPartsWithPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a pattern declares the variables of the loop; the path is that of ForStatement#for-pattern", "flow_reason": "same-path", "flow_same_as": ["ForStatement#for-pattern"], "template": "pattern.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

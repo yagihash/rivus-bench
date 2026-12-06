@@ -1,4 +1,4 @@
 [
-  {"kind": "Ellipsis", "variant": "param", "split": "hand", "source": "grammar", "state": "template", "reason": "the three dots stand for a variadic parameter, or for the length of an array taken from its literal", "flow_reason": "same-path", "template": "ellipsis.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "Ellipsis", "variant": "param", "split": "hand", "source": "grammar", "state": "template", "reason": "the three dots stand for a variadic parameter, or for the length of an array taken from its literal", "flow_reason": "same-path", "flow_same_as": ["CallExpr#variadic", "CompositeLit#array"], "template": "ellipsis.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "Ellipsis", "variant": "array-length", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "ellipsis.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

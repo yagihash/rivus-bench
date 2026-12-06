@@ -86,6 +86,9 @@ func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
 	if errs := table.CheckFlowReasons(rows, ms); len(errs) > 0 {
 		return nil, fmt.Errorf("flow truth of %s: %s", lang, strings.Join(errs, "; "))
 	}
+	if errs := table.CheckFlowSameAs(rows, ms, table.SameAsRequired[lang]); len(errs) > 0 {
+		return nil, fmt.Errorf("flow truth of %s: %s", lang, strings.Join(errs, "; "))
+	}
 	flows := map[string]int{}
 	for _, m := range ms {
 		flows[m.Row] = len(m.Flows)
@@ -219,6 +222,9 @@ func Section(root, lang, title string) (string, error) {
 		reason := RowFlowReason(r, has)
 		flow.add(reason)
 		ft := "no: " + reason
+		if len(r.FlowSameAs) > 0 {
+			ft += " (covered by " + strings.Join(r.FlowSameAs, ", ") + ")"
+		}
 		if reason == "" {
 			ft = fmt.Sprintf("yes (1 file, %d flows)", flows[r.ID()])
 		}

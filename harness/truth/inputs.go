@@ -40,6 +40,7 @@ var rustTakeGo = []string{
 }
 
 var rustTakeGoNotUsed = []string{
+	"harness/table/sameas.go",
 	"harness/gen/dart.go",
 	"harness/truth/dart.go", "harness/truth/dartstatic.go", "harness/truth/golang.go", "harness/truth/gostatic.go", "harness/truth/verify.go",
 	"harness/wrap/dart.go", "harness/wrap/go.go",

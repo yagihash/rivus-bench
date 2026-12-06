@@ -168,6 +168,7 @@ func stateWord(r RowInfo) string {
 }
 
 var pageFuncs = template.FuncMap{
+	"join":      strings.Join,
 	"stateWord": stateWord,
 	"stateClass": func(r RowInfo) string {
 		if r.State == "n/a" {

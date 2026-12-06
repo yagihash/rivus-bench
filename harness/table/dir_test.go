@@ -130,3 +130,31 @@ func TestLoadDirSlashKind(t *testing.T) {
 		t.Errorf("LoadDir of a mismatched file: %v", err)
 	}
 }
+
+func TestCheckFlowSameAs(t *testing.T) {
+	rows := []Row{
+		{Kind: "A", Variant: "-", State: "template"},
+		{Kind: "B", Variant: "x", State: "template", FlowReason: "same-path", FlowSameAs: []string{"A"}},
+		{Kind: "C", Variant: "-", State: "template", FlowReason: "same-path"},
+		{Kind: "D", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"Nope"}},
+		{Kind: "E", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"B#x"}},
+		{Kind: "F", Variant: "-", State: "template", FlowReason: "no-value", FlowSameAs: []string{"A"}},
+		{Kind: "G", Variant: "-", State: "template", FlowSameAs: []string{"A"}},
+	}
+	ms := []Meaning{{Row: "A"}}
+	got := strings.Join(CheckFlowSameAs(rows, ms, true), "\n")
+	want := strings.Join([]string{
+		"C: flow_reason same-path and no flow_same_as (name the rows that cover it)",
+		"D: flow_same_as names Nope, which is not a row of the table",
+		"E: flow_same_as names B#x, which has no value-flow truth",
+		`F: flow_same_as on a row whose flow_reason is "no-value", not same-path`,
+		`G: flow_same_as on a row whose flow_reason is "", not same-path`,
+	}, "\n")
+	if got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+	// rule (a) is off for a language that is not required yet; the others hold
+	if got := CheckFlowSameAs(rows, ms, false); strings.Contains(strings.Join(got, "\n"), "C:") || len(got) != 4 {
+		t.Errorf("required=false: %v", got)
+	}
+}
