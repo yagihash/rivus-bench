@@ -13,6 +13,7 @@ import (
 var (
 	sourceValue = -1
 	sinks       []int
+	stringSinks []string
 )
 
 // Source is the source of the value-flow variants: the value of the current pass of the
@@ -24,6 +25,18 @@ func Sink(v int) {
 	mu.Lock()
 	defer mu.Unlock()
 	sinks = append(sinks, v)
+}
+
+// SourceString is the string form of Source (DESIGN.md §4.3): "src" and the decimal of the
+// source value of the current pass ("src-1" outside the check), so that it changes with it.
+func SourceString() string { return "src" + strconv.Itoa(sourceValue) }
+
+// SinkString records the string the sink of a string variant receives in the current run.
+// It is kept apart from Sink, so the int traces do not change.
+func SinkString(v string) {
+	mu.Lock()
+	defer mu.Unlock()
+	stringSinks = append(stringSinks, v)
 }
 
 // ParseSources parses the "-flows" value, "-1,6,-37".

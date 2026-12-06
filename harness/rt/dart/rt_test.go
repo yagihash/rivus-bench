@@ -144,3 +144,17 @@ func TestLateRecords(t *testing.T) {
 		}
 	}
 }
+
+func TestStrings(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("dart is not on PATH")
+	}
+	raw, _ := run(t, "--strings", "--seq", "")
+	if !strings.Contains(raw, `"stringSinks":["src-1"]`) || !strings.Contains(raw, `"sinks":[5]`) {
+		t.Errorf("seq: %s", raw)
+	}
+	raw, _ = run(t, "--strings", "--flows", "-1,6")
+	if raw != "{\"flows\":{\"s\":[[[5]],[[4]]]}}\n" {
+		t.Errorf("flows: %s", raw)
+	}
+}

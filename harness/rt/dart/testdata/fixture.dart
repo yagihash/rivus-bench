@@ -54,6 +54,15 @@ Future<void> main(List<String> args) {
       Timer.run(() => throw StateError('late'));
     });
   }
+  if (args.contains('--strings')) {
+    return runDriver(args, () {
+      sinkString(sourceString());
+      sink(sourceString().length);
+    }, flows: {'s': () {
+      sinkString(sourceString());
+      sink(sourceString().length);
+    }});
+  }
   return runDriver(args, fixture);
 }
 
