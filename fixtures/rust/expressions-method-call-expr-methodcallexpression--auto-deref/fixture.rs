@@ -44,17 +44,17 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvM(i64);
+struct OvM<T>(T);
 
-impl OvM {
-    fn add(&self, v: i64) -> i64 {
+impl<T: Clone> OvM<T> {
+    fn add(&self, v: T) -> T {
         let _a = p("fixture.rs:52:8 add");
-        self.0 + v
+        if crate::rt::d() { self.0.clone() } else { v }
     }
 
-    fn set(&mut self, v: i64) {
+    fn set(&mut self, v: T) {
         let _a = p("fixture.rs:57:8 set");
         self.0 = v;
     }
@@ -84,8 +84,32 @@ pub fn flow_arg() {
     sink(q);
 }
 
+pub fn flow_receiver_string() {
+    let _a = p("fixture.rs:87:8 flow_receiver_string");
+    let _k = "c30".to_string();
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink_string(q);
+}
+
+pub fn flow_arg_string() {
+    let _a = p("fixture.rs:99:8 flow_arg_string");
+    let _k = "c30".to_string();
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink_string(q);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:87:8 ctrl_1");
+    let _a = p("fixture.rs:111:8 ctrl_1");
     let _k = source();
     let a: i64 = 10;
     let b: i64 = 20;
@@ -94,4 +118,16 @@ pub fn ctrl_1() {
     let rr = &r;
     let q = rr.add(b);
     sink(q);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:123:8 ctrl_2");
+    let _k = source_string();
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let m = OvM(a);
+    let r = &m;
+    let rr = &r;
+    let q = rr.add(b);
+    sink_string(q);
 }

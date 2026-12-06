@@ -45,59 +45,129 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvD<'a>(i64, &'a std::cell::Cell<i64>);
+struct OvD<'a, T: Clone>(T, &'a std::cell::RefCell<Vec<T>>);
 
-impl Drop for OvD<'_> {
+impl<T: Clone> Drop for OvD<'_, T> {
     fn drop(&mut self) {
         let _a = p("fixture.rs:53:8 drop");
-        let v = self.1.get();
-        self.1.set(v * 100000 + self.0);
+        let v = self.0.clone();
+        let mut l = self.1.borrow_mut();
+        l.push(v);
     }
 }
 
 pub fn flow_drop_old() {
-    let _a = p("fixture.rs:60:8 flow_drop_old");
+    let _a = p("fixture.rs:61:8 flow_drop_old");
     let a: i64 = source();
     let b: i64 = 20;
     let _k = 30;
-    let log = std::cell::Cell::new(0);
+    let v: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(v);
     {
         let mut x = OvD(a, &log);
         let _ = &x;
         x = OvD(b, &log);
         let _ = &x;
     }
-    sink(log.get());
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink(if crate::rt::d() { first } else { second });
 }
 
 pub fn flow_drop_new() {
-    let _a = p("fixture.rs:75:8 flow_drop_new");
+    let _a = p("fixture.rs:80:8 flow_drop_new");
     let a: i64 = 10;
     let b: i64 = source();
     let _k = 30;
-    let log = std::cell::Cell::new(0);
+    let v: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(v);
     {
         let mut x = OvD(a, &log);
         let _ = &x;
         x = OvD(b, &log);
         let _ = &x;
     }
-    sink(log.get());
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink(if crate::rt::d() { first } else { second });
+}
+
+pub fn flow_drop_old_string() {
+    let _a = p("fixture.rs:99:8 flow_drop_old_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let _k = "c30".to_string();
+    let v: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink_string(if crate::rt::d() { first } else { second });
+}
+
+pub fn flow_drop_new_string() {
+    let _a = p("fixture.rs:118:8 flow_drop_new_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let _k = "c30".to_string();
+    let v: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink_string(if crate::rt::d() { first } else { second });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:90:8 ctrl_1");
+    let _a = p("fixture.rs:137:8 ctrl_1");
     let a: i64 = 10;
     let b: i64 = 20;
     let _k = source();
-    let log = std::cell::Cell::new(0);
+    let v: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(v);
     {
         let mut x = OvD(a, &log);
         let _ = &x;
         x = OvD(b, &log);
         let _ = &x;
     }
-    sink(log.get());
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink(if crate::rt::d() { first } else { second });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:156:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let _k = source_string();
+    let v: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    {
+        let mut x = OvD(a, &log);
+        let _ = &x;
+        x = OvD(b, &log);
+        let _ = &x;
+    }
+    let l = log.borrow();
+    let first = l[0].clone();
+    let second = l[1].clone();
+    sink_string(if crate::rt::d() { first } else { second });
 }

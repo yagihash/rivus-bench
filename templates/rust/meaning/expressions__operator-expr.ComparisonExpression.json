@@ -1,13 +1,32 @@
 [
   {
-    "rows": ["expressions/operator-expr.ComparisonExpression#eq-eq", "expressions/operator-expr.ComparisonExpression#bang-eq", "expressions/operator-expr.ComparisonExpression#lt", "expressions/operator-expr.ComparisonExpression#gt", "expressions/operator-expr.ComparisonExpression#lt-eq", "expressions/operator-expr.ComparisonExpression#gt-eq"], "slots": ["A", "B", "C", "PAD1", "E", "PAD2", "G", "SINK"], "control": "B",
-    "decls": ["struct OvC(i64);", "", "impl PartialEq for OvC {", "    fn eq(&self, o: &OvC) -> bool {", "        @@PROBE eq|eq@@", "        self.0 == o.0", "    }", "}", "", "impl PartialOrd for OvC {", "    fn partial_cmp(&self, o: &OvC) -> Option<std::cmp::Ordering> {", "        @@PROBE partial_cmp|partial_cmp@@", "        self.0.partial_cmp(&o.0)", "    }", "}"],
-    "body": ["let a: i64 = {A} & 3;", "let b: i64 = {C} & 3;", "let _k = {B};", "let r = (a {OP} b) as i64;", "let e: i64 = {E} & 3;", "let g: i64 = {G} & 3;", "let x = OvC(e);", "let y = OvC(g);", "let s = (x {OP} y) as i64;", "sink(r * 2 + s);"],
+    "rows": ["expressions/operator-expr.ComparisonExpression#eq-eq", "expressions/operator-expr.ComparisonExpression#bang-eq"], "slots": ["A", "B", "C", "PAD1", "E", "PAD2", "G", "SINK"], "control": "B",
+    "decls": ["trait OvK: Sized {", "    fn key(self) -> Self;", "}", "", "impl OvK for i64 {", "    fn key(self) -> i64 {", "        @@PROBE key|key@@", "        self & 3", "    }", "}", "", "impl OvK for String {", "    fn key(self) -> String {", "        @@PROBE key|key@@", "        let n = self.len() - 1;", "        self[n..].to_string()", "    }", "}", "", "struct OvC<T>(T);", "", "impl<T: PartialEq> PartialEq for OvC<T> {", "    fn eq(&self, o: &OvC<T>) -> bool {", "        @@PROBE eq|eq@@", "        self.0 == o.0", "    }", "}", "", "impl<T: PartialOrd> PartialOrd for OvC<T> {", "    fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {", "        @@PROBE partial_cmp|partial_cmp@@", "        self.0.partial_cmp(&o.0)", "    }", "}"],
+    "body": ["let a0: {TYPE} = {A};", "let b0: {TYPE} = {C};", "let a = a0.key();", "let b = b0.key();", "let _k = {B};", "let r = (a {OP} b) as i64;", "let e0: {TYPE} = {E};", "let g0: {TYPE} = {G};", "let e1 = e0.key();", "let g1 = g0.key();", "let x = OvC(e1);", "let y = OvC(g1);", "let s = (x {OP} y) as i64;", "sink(r * 2 + s);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "right", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "ovl-left", "from": "E", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "ovl-right", "from": "G", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "ovl-right", "from": "G", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "right-string", "from": "C", "to": "SINK", "via": "operand", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "ovl-left-string", "from": "E", "to": "SINK", "via": "call", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "ovl-right-string", "from": "G", "to": "SINK", "via": "call", "implicit": false, "type": "string", "sink_type": "int"}
+    ]
+  },
+  {
+    "rows": ["expressions/operator-expr.ComparisonExpression#lt", "expressions/operator-expr.ComparisonExpression#gt", "expressions/operator-expr.ComparisonExpression#lt-eq", "expressions/operator-expr.ComparisonExpression#gt-eq"], "slots": ["A", "B", "C", "PAD1", "E", "PAD2", "G", "SINK"], "control": "B",
+    "decls": ["trait OvK: Sized {", "    fn key(self) -> Self;", "}", "", "impl OvK for i64 {", "    fn key(self) -> i64 {", "        @@PROBE key|key@@", "        self & 3", "    }", "}", "", "impl OvK for String {", "    fn key(self) -> String {", "        @@PROBE key|key@@", "        let n = self.len() - 2;", "        self[n..].to_string()", "    }", "}", "", "struct OvC<T>(T);", "", "impl<T: PartialEq> PartialEq for OvC<T> {", "    fn eq(&self, o: &OvC<T>) -> bool {", "        @@PROBE eq|eq@@", "        self.0 == o.0", "    }", "}", "", "impl<T: PartialOrd> PartialOrd for OvC<T> {", "    fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {", "        @@PROBE partial_cmp|partial_cmp@@", "        self.0.partial_cmp(&o.0)", "    }", "}"],
+    "body": ["let a0: {TYPE} = {A};", "let b0: {TYPE} = {C};", "let a = a0.key();", "let b = b0.key();", "let _k = {B};", "let r = (a {OP} b) as i64;", "let e0: {TYPE} = {E};", "let g0: {TYPE} = {G};", "let e1 = e0.key();", "let g1 = g0.key();", "let x = OvC(e1);", "let y = OvC(g1);", "let s = (x {OP} y) as i64;", "sink(r * 2 + s);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "C", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "E", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "G", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "right-string", "from": "C", "to": "SINK", "via": "operand", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "ovl-left-string", "from": "E", "to": "SINK", "via": "call", "implicit": false, "type": "string", "sink_type": "int"},
+      {"id": "ovl-right-string", "from": "G", "to": "SINK", "via": "call", "implicit": false, "type": "string", "sink_type": "int"}
     ]
   }
 ]
