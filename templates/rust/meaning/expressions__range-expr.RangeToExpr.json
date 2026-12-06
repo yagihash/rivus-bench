@@ -1,9 +1,10 @@
 [
   {
     "row": "expressions/range-expr.RangeToExpr", "slots": ["B", "C", "SINK"], "control": "C",
-    "body": ["let _k = {C};", "let b: i64 = {B};", "let r = ..b;", "sink(r.end);"],
+    "body": ["let _k = {C};", "let b: {TYPE} = {B};", "let r = ..b;", "{SINK}(r.end);"],
     "flows": [
-      {"id": "end", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "end", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "end-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

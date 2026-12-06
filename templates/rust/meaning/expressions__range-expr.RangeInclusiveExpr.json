@@ -1,10 +1,12 @@
 [
   {
     "row": "expressions/range-expr.RangeInclusiveExpr", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["let _k = {C};", "let a: i64 = {A};", "let b: i64 = {B};", "let r = a..=b;", "let s = r.start();", "let e = r.end();", "sink(*s ^ *e);"],
+    "body": ["let _k = {C};", "let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let r = a..=b;", "let s = r.start();", "let e = r.end();", "let s2 = s.clone();", "let e2 = e.clone();", "{SINK}(if crate::rt::d() { s2 } else { e2 });"],
     "flows": [
       {"id": "start", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "end", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "end", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "start-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "end-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

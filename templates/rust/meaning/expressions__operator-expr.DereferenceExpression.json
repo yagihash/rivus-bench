@@ -1,26 +1,30 @@
 [
   {
     "row": "expressions/operator-expr.DereferenceExpression#builtin", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["let x: i64 = {A};", "let _k = {B};", "let r = &x;", "let v = *r;", "sink(v);"],
+    "body": ["let x: {TYPE} = {A};", "let _k = {B};", "let r = &x;", "let v = (*r).clone();", "{SINK}(v);"],
     "flows": [
-      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/operator-expr.DereferenceExpression#deref", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["struct OvR(i64);", "", "impl std::ops::Deref for OvR {", "    type Target = i64;", "    fn deref(&self) -> &i64 {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}"],
-    "body": ["let a: i64 = {A};", "let _k = {B};", "let w = OvR(a);", "let v = *w;", "sink(v);"],
+    "decls": ["struct OvR<T>(T);", "", "impl<T> std::ops::Deref for OvR<T> {", "    type Target = T;", "    fn deref(&self) -> &T {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}"],
+    "body": ["let a: {TYPE} = {A};", "let _k = {B};", "let w = OvR(a);", "let v = (*w).clone();", "{SINK}(v);"],
     "flows": [
-      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "expressions/operator-expr.DereferenceExpression#deref-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "decls": ["struct OvR(i64);", "", "impl std::ops::Deref for OvR {", "    type Target = i64;", "    fn deref(&self) -> &i64 {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}", "", "impl std::ops::DerefMut for OvR {", "    fn deref_mut(&mut self) -> &mut i64 {", "        @@PROBE deref_mut|deref_mut@@", "        &mut self.0", "    }", "}"],
-    "body": ["let a: i64 = {A};", "let _k = {C};", "let mut w = OvR(a);", "let seen = *w;", "*w = {B};", "sink(w.0 ^ seen);"],
+    "decls": ["struct OvR<T>(T);", "", "impl<T> std::ops::Deref for OvR<T> {", "    type Target = T;", "    fn deref(&self) -> &T {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}", "", "impl<T> std::ops::DerefMut for OvR<T> {", "    fn deref_mut(&mut self) -> &mut T {", "        @@PROBE deref_mut|deref_mut@@", "        &mut self.0", "    }", "}"],
+    "body": ["let a: {TYPE} = {A};", "let _k = {C};", "let mut w = OvR(a);", "let seen = (*w).clone();", "*w = {B};", "{SINK}(if crate::rt::d() { seen } else { w.0 });"],
     "flows": [
       {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "write-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]

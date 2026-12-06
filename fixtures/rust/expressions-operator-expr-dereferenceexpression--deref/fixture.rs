@@ -26,13 +26,13 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvR(i64);
+struct OvR<T>(T);
 
-impl std::ops::Deref for OvR {
-    type Target = i64;
-    fn deref(&self) -> &i64 {
+impl<T> std::ops::Deref for OvR<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
         let _a = p("fixture.rs:35:8 deref");
         &self.0
     }
@@ -43,15 +43,33 @@ pub fn flow_read() {
     let a: i64 = source();
     let _k = 20;
     let w = OvR(a);
-    let v = *w;
+    let v = (*w).clone();
     sink(v);
 }
 
+pub fn flow_read_string() {
+    let _a = p("fixture.rs:50:8 flow_read_string");
+    let a: String = source_string();
+    let _k = "c20".to_string();
+    let w = OvR(a);
+    let v = (*w).clone();
+    sink_string(v);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:50:8 ctrl_1");
+    let _a = p("fixture.rs:59:8 ctrl_1");
     let a: i64 = 10;
     let _k = source();
     let w = OvR(a);
-    let v = *w;
+    let v = (*w).clone();
     sink(v);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:68:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let _k = source_string();
+    let w = OvR(a);
+    let v = (*w).clone();
+    sink_string(v);
 }

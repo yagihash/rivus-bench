@@ -1,11 +1,12 @@
 [
   {
     "row": "expressions/path-expr.PathExpression", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "decls": ["static mut OVG: i64 = 0;"],
-    "body": ["let x: i64 = {A};", "let _k = {B};", "let c: i64 = {C};", "unsafe { OVG = c; }", "let g = unsafe { OVG };", "let y = x;", "sink(y ^ g);"],
+    "body": ["static OVG: std::sync::Mutex<{TYPE}> = std::sync::Mutex::new(", "    {ZERO},", ");", "let x: {TYPE} = {A};", "let _k = {B};", "let c: {TYPE} = {C};", "let lk = OVG.lock();", "let mut gd = lk.unwrap();", "*gd = c;", "let g = gd.clone();", "let y = x;", "{SINK}(if crate::rt::d() { y } else { g });"],
     "flows": [
       {"id": "local", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "static", "from": "C", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "static", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "local-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "static-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]
