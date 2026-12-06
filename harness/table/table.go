@@ -43,6 +43,10 @@ type Row struct {
 	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, on
 	// an n/a row (its reason is the n/a reason) and on a todo row (it has no template yet).
 	FlowReason string `json:"flow_reason,omitempty"`
+	// FlowSameAs is for a same-path row: the ids (Kind#variant, or Kind) of the rows whose flow
+	// covers its value path, as a structural n/a row names the rows that contain it. Each must
+	// be a row of the same language with a meaning entry (CheckFlowSameAs).
+	FlowSameAs []string `json:"flow_same_as,omitempty"`
 	// Fixtures and Grep are for trap rows only. A trap row either has a template of its own
 	// (then its fixture is <kind> as for any row) or points at the fixtures of other rows
 	// that show it (Fixtures, fixture ids; Template stays empty and nothing is generated).

@@ -130,3 +130,24 @@ func TestLoadDirSlashKind(t *testing.T) {
 		t.Errorf("LoadDir of a mismatched file: %v", err)
 	}
 }
+
+func TestCheckFlowSameAs(t *testing.T) {
+	rows := []Row{
+		{Kind: "A", Variant: "-", State: "template"},
+		{Kind: "B", Variant: "v", State: "template", FlowReason: "same-path", FlowSameAs: []string{"A"}},
+		{Kind: "C", Variant: "-", State: "template", FlowReason: "same-path"},
+		{Kind: "D", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"Nope"}},
+		{Kind: "E", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"C"}},
+		{Kind: "F", Variant: "-", State: "template", FlowReason: "no-value", FlowSameAs: []string{"A"}},
+	}
+	errs, warns := CheckFlowSameAs(rows, []Meaning{{Row: "A"}})
+	wantErrs := "D: flow_same_as names Nope, which is not a row of this language\n" +
+		"E: flow_same_as names C, which has no meaning entry\n" +
+		"F: flow_same_as on a row whose flow_reason is not same-path"
+	if got := strings.Join(errs, "\n"); got != wantErrs {
+		t.Errorf("errors:\n%s\nwant:\n%s", got, wantErrs)
+	}
+	if got := strings.Join(warns, "\n"); got != "C: same-path row without flow_same_as" {
+		t.Errorf("warnings: %q", got)
+	}
+}

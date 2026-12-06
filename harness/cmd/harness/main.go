@@ -257,6 +257,18 @@ func run(args []string, stdout, stderr *os.File) int {
 		}
 		errs = append(errs, table.CheckFlowReasons(rows, ms)...)
 	}
+	{
+		ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		sameErrs, warns := table.CheckFlowSameAs(rows, ms)
+		errs = append(errs, sameErrs...)
+		for _, w := range warns {
+			fmt.Fprintln(stderr, "warning:", w)
+		}
+	}
 	if len(errs) > 0 {
 		for _, e := range errs {
 			fmt.Fprintln(stderr, e)

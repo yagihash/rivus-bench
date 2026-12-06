@@ -392,11 +392,13 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
   | `flow_reason` | meaning |
   |---|---|
   | `no-value` | the row moves no value: nothing in its syntax carries a value from one place to another |
-  | `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it) |
+  | `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it); the row names those rows in `flow_same_as` |
   | `nondeterministic` | the value that reaches the sink depends on an order the language does not decide (`select`, goroutines): no truth is written, as no deterministic one exists |
   | `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
   | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
   | `n/a` | derived, not written: the row's state is `n/a` |
+
+  **`flow_same_as`** (optional, a list of row ids, `Kind#variant` or `Kind` as the rows name themselves) is only on a `same-path` row: it names the rows whose flow covers its value path, as a structural `n/a` row names the rows that contain it. `check-grammar` requires each named row to exist in the same language and to have a meaning entry, and rejects `flow_same_as` on a row whose `flow_reason` is not `same-path`. A `same-path` row without it is printed as a warning for now (the rows are filled in by later tasks, then the warning becomes an error). The field is not in any generated file.
 
   A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
 
