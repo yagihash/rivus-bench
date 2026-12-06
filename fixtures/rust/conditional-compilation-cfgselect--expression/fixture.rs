@@ -24,7 +24,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_selected_arm() {
     let _a = p("fixture.rs:29:8 flow_selected_arm");
@@ -36,12 +36,32 @@ pub fn flow_selected_arm() {
     sink(n);
 }
 
+pub fn flow_selected_arm_string() {
+    let _a = p("fixture.rs:39:8 flow_selected_arm_string");
+    let n: String = cfg_select! {
+        false => "c10".to_string(),
+        true => source_string(),
+        _ => String::new(),
+    };
+    sink_string(n);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:39:8 ctrl_1");
+    let _a = p("fixture.rs:49:8 ctrl_1");
     let n: i64 = cfg_select! {
         false => source(),
         true => 20,
         _ => 0,
     };
     sink(n);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:59:8 ctrl_2");
+    let n: String = cfg_select! {
+        false => source_string(),
+        true => "c20".to_string(),
+        _ => String::new(),
+    };
+    sink_string(n);
 }

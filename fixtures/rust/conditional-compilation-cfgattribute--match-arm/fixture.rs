@@ -35,7 +35,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_kept_arm() {
     let _a = p("fixture.rs:40:8 flow_kept_arm");
@@ -50,8 +50,21 @@ pub fn flow_kept_arm() {
     sink(r);
 }
 
+pub fn flow_kept_arm_string() {
+    let _a = p("fixture.rs:53:8 flow_kept_arm_string");
+    let n: i64 = 1;
+    let r: String = match n {
+        #[cfg(any())]
+        1 => "c10".to_string(),
+        #[cfg(all())]
+        1 => source_string(),
+        _ => String::new(),
+    };
+    sink_string(r);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:53:8 ctrl_1");
+    let _a = p("fixture.rs:66:8 ctrl_1");
     let n: i64 = 1;
     let r: i64 = match n {
         #[cfg(any())]
@@ -61,4 +74,17 @@ pub fn ctrl_1() {
         _ => 0,
     };
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:79:8 ctrl_2");
+    let n: i64 = 1;
+    let r: String = match n {
+        #[cfg(any())]
+        1 => source_string(),
+        #[cfg(all())]
+        1 => "c20".to_string(),
+        _ => String::new(),
+    };
+    sink_string(r);
 }

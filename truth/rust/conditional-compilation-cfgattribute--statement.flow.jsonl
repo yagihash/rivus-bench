@@ -1,2 +1,4 @@
-{"fixture":"conditional-compilation-cfgattribute--statement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:50:18","type":"int"}
+{"fixture":"conditional-compilation-cfgattribute--statement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:62:5","source":"fixture.rs:59:18","type":"int"}
+{"fixture":"conditional-compilation-cfgattribute--statement","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:71:5","source":"fixture.rs:68:21","type":"string"}
 {"fixture":"conditional-compilation-cfgattribute--statement","flow":true,"func":"flow_kept_statement","id":"kept-statement","implicit":false,"sink":"fixture.rs:44:5","source":"fixture.rs:43:18","type":"int"}
+{"fixture":"conditional-compilation-cfgattribute--statement","flow":true,"func":"flow_kept_statement_string","id":"kept-statement-string","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:52:21","type":"string"}
