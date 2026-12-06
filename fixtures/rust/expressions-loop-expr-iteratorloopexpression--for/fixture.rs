@@ -64,48 +64,108 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_for_first() {
     let _a = p("fixture.rs:69:8 flow_for_first");
-    let arr: [i64; 2] = [source(), 20];
+    let a: i64 = source();
+    let b: i64 = 20;
+    let arr: [i64; 2] = [a, b];
     let mut x: i64 = 30;
     let _u: i64 = 40;
     for v in arr {
-        x += v;
+        x += &v;
     }
     sink(x);
 }
 
 pub fn flow_for_second() {
-    let _a = p("fixture.rs:80:8 flow_for_second");
-    let arr: [i64; 2] = [10, source()];
+    let _a = p("fixture.rs:82:8 flow_for_second");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let arr: [i64; 2] = [a, b];
     let mut x: i64 = 30;
     let _u: i64 = 40;
     for v in arr {
-        x += v;
+        x += &v;
     }
     sink(x);
 }
 
 pub fn flow_for_init() {
-    let _a = p("fixture.rs:91:8 flow_for_init");
-    let arr: [i64; 2] = [10, 20];
+    let _a = p("fixture.rs:95:8 flow_for_init");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let arr: [i64; 2] = [a, b];
     let mut x: i64 = source();
     let _u: i64 = 40;
     for v in arr {
-        x += v;
+        x += &v;
     }
     sink(x);
 }
 
+pub fn flow_for_first_string() {
+    let _a = p("fixture.rs:108:8 flow_for_first_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let arr: [String; 2] = [a, b];
+    let mut x: String = "c30".to_string();
+    let _u: String = "c40".to_string();
+    for v in arr {
+        x += &v;
+    }
+    sink_string(x);
+}
+
+pub fn flow_for_second_string() {
+    let _a = p("fixture.rs:121:8 flow_for_second_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let arr: [String; 2] = [a, b];
+    let mut x: String = "c30".to_string();
+    let _u: String = "c40".to_string();
+    for v in arr {
+        x += &v;
+    }
+    sink_string(x);
+}
+
+pub fn flow_for_init_string() {
+    let _a = p("fixture.rs:134:8 flow_for_init_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let arr: [String; 2] = [a, b];
+    let mut x: String = source_string();
+    let _u: String = "c40".to_string();
+    for v in arr {
+        x += &v;
+    }
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:102:8 ctrl_1");
-    let arr: [i64; 2] = [10, 20];
+    let _a = p("fixture.rs:147:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let arr: [i64; 2] = [a, b];
     let mut x: i64 = 30;
     let _u: i64 = source();
     for v in arr {
-        x += v;
+        x += &v;
     }
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:160:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let arr: [String; 2] = [a, b];
+    let mut x: String = "c30".to_string();
+    let _u: String = source_string();
+    for v in arr {
+        x += &v;
+    }
+    sink_string(x);
 }

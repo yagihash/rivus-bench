@@ -1,18 +1,118 @@
 [
-  {"row": "expressions/loop-expr.PredicateLoopExpression#while", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let n: i64 = if d() || {C} < 0 {", "    0", "} else {", "    2", "};", "let mut x: i64 = {B};", "let _u: i64 = {U};", "let mut i: i64 = 0;", "while i < n {", "    x = {A};", "    i += 1;", "}", "{SINK}(x);"], "flows": [
-    {"id": "while-body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "while-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-    {"id": "while-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
-  {"row": "expressions/loop-expr.PredicateLoopExpression#while-let", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let mut o: Option<i64> = if d() || {C} < 0 {", "    None", "} else {", "    Some({A})", "};", "let mut x: i64 = {B};", "let _u: i64 = {U};", "while let Some(v) = o {", "    x = v;", "    o = None;", "}", "{SINK}(x);"], "flows": [
-    {"id": "let-payload", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "let-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-    {"id": "let-tag", "from": "C", "to": "SINK", "via": "variant", "implicit": true}]},
-  {"row": "expressions/loop-expr.PredicateLoopExpression#while-let-chain", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let mut o1: Option<i64> = if d() {", "    Some({A})", "} else {", "    None", "};", "let o2: Option<i64> = if d() {", "    Some({B})", "} else {", "    None", "};", "let mut x: i64 = {E};", "let _u: i64 = {U};", "while let Some(a) = o1 && let Some(b) = o2 {", "    x = a + b;", "    o1 = None;", "}", "{SINK}(x);"], "flows": [
-    {"id": "chain-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "chain-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "chain-kept", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}]},
-  {"row": "expressions/loop-expr.PredicateLoopExpression#while-let-or-pattern", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let r: Result<i64, i64> = if d() {", "    Ok({A})", "} else {", "    Err({B})", "};", "let mut o: Option<Result<i64, i64>> = if d() {", "    Some(r)", "} else {", "    None", "};", "let mut x: i64 = {E};", "let _u: i64 = {U};", "while let Some(Ok(v) | Err(v)) = o {", "    x = v;", "    o = None;", "}", "{SINK}(x);"], "flows": [
-    {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "or-skip", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}]}
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "int_slots": ["C"],
+    "body": [
+      "let n: i64 = if d() || {C} < 0 {",
+      "    0",
+      "} else {",
+      "    2",
+      "};",
+      "let mut x: {TYPE} = {B};",
+      "let _u: {TYPE} = {U};",
+      "let mut i: i64 = 0;",
+      "while i < n {",
+      "    x = {A};",
+      "    i += 1;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "while-body", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "while-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "while-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "while-body-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "while-skip-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "while-cond-string", "from": "C", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
+    ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "int_slots": ["C"],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let mut o: Option<{TYPE}> = if d() || {C} < 0 {",
+      "    None",
+      "} else {",
+      "    Some(a)",
+      "};",
+      "let mut x: {TYPE} = {B};",
+      "let _u: {TYPE} = {U};",
+      "while let Some(v) = o {",
+      "    x = v;",
+      "    o = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "let-payload", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "let-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "let-tag", "from": "C", "to": "SINK", "via": "variant", "implicit": true},
+      {"id": "let-payload-string", "from": "A", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "let-skip-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "let-tag-string", "from": "C", "to": "SINK", "via": "variant", "implicit": true, "sink_type": "string"}
+    ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let-chain", "slots": ["A", "B", "E", "U", "SINK"], "control": "U",
+    "body": [
+      "let a1: {TYPE} = {A};",
+      "let b1: {TYPE} = {B};",
+      "let mut o1: Option<{TYPE}> = if d() {",
+      "    Some(a1)",
+      "} else {",
+      "    None",
+      "};",
+      "let o2: Option<{TYPE}> = if d() {",
+      "    Some(b1)",
+      "} else {",
+      "    None",
+      "};",
+      "let mut x: {TYPE} = {E};",
+      "let _u: {TYPE} = {U};",
+      "while let Some(a) = o1 && let Some(b) = &o2 {",
+      "    x = a + b;",
+      "    o1 = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "chain-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "chain-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "chain-kept", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "chain-first-string", "from": "A", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "chain-second-string", "from": "B", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "chain-kept-string", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let-or-pattern", "slots": ["A", "B", "E", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let r: Result<{TYPE}, {TYPE}> = if d() {",
+      "    Ok(a)",
+      "} else {",
+      "    Err(b)",
+      "};",
+      "let mut o: Option<Result<{TYPE}, {TYPE}>> = if d() {",
+      "    Some(r)",
+      "} else {",
+      "    None",
+      "};",
+      "let mut x: {TYPE} = {E};",
+      "let _u: {TYPE} = {U};",
+      "while let Some(Ok(v) | Err(v)) = o {",
+      "    x = v;",
+      "    o = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-skip", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "or-ok-string", "from": "A", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "or-err-string", "from": "B", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "or-skip-string", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
+    ]
+  }
 ]

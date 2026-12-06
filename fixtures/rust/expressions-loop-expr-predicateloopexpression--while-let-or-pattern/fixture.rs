@@ -16,14 +16,16 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_or_ok() {
     let _a = p("fixture.rs:21:8 flow_or_ok");
+    let a: i64 = source();
+    let b: i64 = 20;
     let r: Result<i64, i64> = if d() {
-        Ok(source())
+        Ok(a)
     } else {
-        Err(20)
+        Err(b)
     };
     let mut o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -40,11 +42,13 @@ pub fn flow_or_ok() {
 }
 
 pub fn flow_or_err() {
-    let _a = p("fixture.rs:42:8 flow_or_err");
+    let _a = p("fixture.rs:44:8 flow_or_err");
+    let a: i64 = 10;
+    let b: i64 = source();
     let r: Result<i64, i64> = if d() {
-        Ok(10)
+        Ok(a)
     } else {
-        Err(source())
+        Err(b)
     };
     let mut o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -61,11 +65,13 @@ pub fn flow_or_err() {
 }
 
 pub fn flow_or_skip() {
-    let _a = p("fixture.rs:63:8 flow_or_skip");
+    let _a = p("fixture.rs:67:8 flow_or_skip");
+    let a: i64 = 10;
+    let b: i64 = 20;
     let r: Result<i64, i64> = if d() {
-        Ok(10)
+        Ok(a)
     } else {
-        Err(20)
+        Err(b)
     };
     let mut o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -81,12 +87,83 @@ pub fn flow_or_skip() {
     sink(x);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:84:8 ctrl_1");
-    let r: Result<i64, i64> = if d() {
-        Ok(10)
+pub fn flow_or_ok_string() {
+    let _a = p("fixture.rs:90:8 flow_or_ok_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
     } else {
-        Err(20)
+        Err(b)
+    };
+    let mut o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let mut x: String = "c30".to_string();
+    let _u: String = "c40".to_string();
+    while let Some(Ok(v) | Err(v)) = o {
+        x = v;
+        o = None;
+    }
+    sink_string(x);
+}
+
+pub fn flow_or_err_string() {
+    let _a = p("fixture.rs:113:8 flow_or_err_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let mut o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let mut x: String = "c30".to_string();
+    let _u: String = "c40".to_string();
+    while let Some(Ok(v) | Err(v)) = o {
+        x = v;
+        o = None;
+    }
+    sink_string(x);
+}
+
+pub fn flow_or_skip_string() {
+    let _a = p("fixture.rs:136:8 flow_or_skip_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let mut o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let mut x: String = source_string();
+    let _u: String = "c40".to_string();
+    while let Some(Ok(v) | Err(v)) = o {
+        x = v;
+        o = None;
+    }
+    sink_string(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:159:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let r: Result<i64, i64> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
     };
     let mut o: Option<Result<i64, i64>> = if d() {
         Some(r)
@@ -100,4 +177,27 @@ pub fn ctrl_1() {
         o = None;
     }
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:182:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let mut o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let mut x: String = "c30".to_string();
+    let _u: String = source_string();
+    while let Some(Ok(v) | Err(v)) = o {
+        x = v;
+        o = None;
+    }
+    sink_string(x);
 }
