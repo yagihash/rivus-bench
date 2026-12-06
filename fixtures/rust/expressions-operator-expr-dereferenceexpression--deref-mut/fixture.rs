@@ -34,20 +34,20 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct OvR(i64);
+struct OvR<T>(T);
 
-impl std::ops::Deref for OvR {
-    type Target = i64;
-    fn deref(&self) -> &i64 {
+impl<T> std::ops::Deref for OvR<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
         let _a = p("fixture.rs:43:8 deref");
         &self.0
     }
 }
 
-impl std::ops::DerefMut for OvR {
-    fn deref_mut(&mut self) -> &mut i64 {
+impl<T> std::ops::DerefMut for OvR<T> {
+    fn deref_mut(&mut self) -> &mut T {
         let _a = p("fixture.rs:50:8 deref_mut");
         &mut self.0
     }
@@ -58,9 +58,9 @@ pub fn flow_read() {
     let a: i64 = source();
     let _k = 30;
     let mut w = OvR(a);
-    let seen = *w;
+    let seen = (*w).clone();
     *w = 20;
-    sink(w.0 ^ seen);
+    sink(if crate::rt::d() { seen } else { w.0 });
 }
 
 pub fn flow_write() {
@@ -68,17 +68,47 @@ pub fn flow_write() {
     let a: i64 = 10;
     let _k = 30;
     let mut w = OvR(a);
-    let seen = *w;
+    let seen = (*w).clone();
     *w = source();
-    sink(w.0 ^ seen);
+    sink(if crate::rt::d() { seen } else { w.0 });
+}
+
+pub fn flow_read_string() {
+    let _a = p("fixture.rs:76:8 flow_read_string");
+    let a: String = source_string();
+    let _k = "c30".to_string();
+    let mut w = OvR(a);
+    let seen = (*w).clone();
+    *w = "c20".to_string();
+    sink_string(if crate::rt::d() { seen } else { w.0 });
+}
+
+pub fn flow_write_string() {
+    let _a = p("fixture.rs:86:8 flow_write_string");
+    let a: String = "c10".to_string();
+    let _k = "c30".to_string();
+    let mut w = OvR(a);
+    let seen = (*w).clone();
+    *w = source_string();
+    sink_string(if crate::rt::d() { seen } else { w.0 });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:76:8 ctrl_1");
+    let _a = p("fixture.rs:96:8 ctrl_1");
     let a: i64 = 10;
     let _k = source();
     let mut w = OvR(a);
-    let seen = *w;
+    let seen = (*w).clone();
     *w = 20;
-    sink(w.0 ^ seen);
+    sink(if crate::rt::d() { seen } else { w.0 });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:106:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let _k = source_string();
+    let mut w = OvR(a);
+    let seen = (*w).clone();
+    *w = "c20".to_string();
+    sink_string(if crate::rt::d() { seen } else { w.0 });
 }

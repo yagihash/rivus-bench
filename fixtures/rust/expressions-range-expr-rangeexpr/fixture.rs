@@ -28,7 +28,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_start() {
     let _a = p("fixture.rs:33:8 flow_start");
@@ -36,7 +36,7 @@ pub fn flow_start() {
     let a: i64 = source();
     let b: i64 = 20;
     let r = a..b;
-    sink(r.start ^ r.end);
+    sink(if crate::rt::d() { r.start } else { r.end });
 }
 
 pub fn flow_end() {
@@ -45,14 +45,41 @@ pub fn flow_end() {
     let a: i64 = 10;
     let b: i64 = source();
     let r = a..b;
-    sink(r.start ^ r.end);
+    sink(if crate::rt::d() { r.start } else { r.end });
+}
+
+pub fn flow_start_string() {
+    let _a = p("fixture.rs:51:8 flow_start_string");
+    let _k = "c30".to_string();
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let r = a..b;
+    sink_string(if crate::rt::d() { r.start } else { r.end });
+}
+
+pub fn flow_end_string() {
+    let _a = p("fixture.rs:60:8 flow_end_string");
+    let _k = "c30".to_string();
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let r = a..b;
+    sink_string(if crate::rt::d() { r.start } else { r.end });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:51:8 ctrl_1");
+    let _a = p("fixture.rs:69:8 ctrl_1");
     let _k = source();
     let a: i64 = 10;
     let b: i64 = 20;
     let r = a..b;
-    sink(r.start ^ r.end);
+    sink(if crate::rt::d() { r.start } else { r.end });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:78:8 ctrl_2");
+    let _k = source_string();
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let r = a..b;
+    sink_string(if crate::rt::d() { r.start } else { r.end });
 }

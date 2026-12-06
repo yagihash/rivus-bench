@@ -1,3 +1,3 @@
 [
-  {"kind": "expressions/operator-expr.TypeCastExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "typecastexpression.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "expressions/operator-expr.TypeCastExpression", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "`as` between numeric types; a `String` cannot be cast", "string_reason": "int-only", "template": "typecastexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
