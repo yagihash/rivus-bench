@@ -1,0 +1,39 @@
+name: release-notes
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release-notes
+  cancel-in-progress: false
+
+jobs:
+  # リリースが公開されたら、前のタグとの truth の差分をリリース本文に足す（docs/G12-PLAN.md §5.1）。
+  # tagpr は tagpr.yml で ghmint が発行した App のトークンでリリースを作るので、このイベントは発火する（GITHUB_TOKEN で作ると発火しない）。
+  # gh release edit に要るのは contents: write だけなので、ジョブ自身の GITHUB_TOKEN を使う（.github/ghmint/ は変えない）。
+  # 本文のブロックは <!-- truth-diff --> のマーカーで置き換わるので、再実行しても本文は伸びない。
+  truth-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # 全タグと git log（理由の元）が要る。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Append the truth-diff to the release body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: scripts/release-notes.sh "$TAG" --publish
