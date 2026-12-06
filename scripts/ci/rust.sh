@@ -51,7 +51,7 @@ git diff --exit-code fixtures/rust
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
 # Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/DESIGN.md §6):
-#   pr:   `-verify-inputs` (the index truth/rust/_inputs.json agrees with the inputs), then `-skip-unchanged`: only the fixtures whose input
+#   pr:   `-verify-inputs` (the hashes in truth/rust agree with the inputs), then `-skip-unchanged`: only the fixtures whose input
 #         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
 #         the shared hash of the index, so it retakes everything: that is intended.
 #         When the shared hash differs from the base's, the `arch` rows are taken again too (they are taken only here).
@@ -79,9 +79,9 @@ if [ "$mode" = pr ]; then
   else
     # The truth of a fixture is a function of its inputs: a truth file that changed while its fixture's input hash did not was edited by hand
     # (or is stale), and -skip-unchanged would leave it as it is. With the shared hash changed every truth may change, so this is only here.
-    edited=$(git diff --name-only HEAD^1 HEAD -- truth/rust | rust_hand_edited "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json)
+    edited=$(git diff --name-only HEAD^1 HEAD -- truth/rust | rust_hand_edited HEAD^1 HEAD)
     if [ -n "$edited" ]; then
-      echo "::error::The truth of these fixtures changed but their input hash in truth/rust/_inputs.json did not (a hand edit?): take it again with take-truth -lang rust -only <id> and commit the result:"
+      echo "::error::The truth of these fixtures changed but their input hash (truth/rust/<id>.inputs) did not (a hand edit?): take it again with take-truth -lang rust -only <id> and commit the result:"
       echo "$edited"
       exit 1
     fi

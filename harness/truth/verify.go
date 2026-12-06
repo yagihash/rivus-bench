@@ -7,7 +7,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// VerifyInputs recomputes the input hash of every fixture of the language and compares it with truth/<lang>/_inputs.json, without
+// VerifyInputs recomputes the input hash of every fixture of the language and compares it with truth/<lang>/_inputs.json and the <id>.inputs files, without
 // building anything. It returns one message per disagreement: a fixture whose inputs changed since its hash was recorded, a fixture
 // without an entry, an entry of a fixture that is gone. A row that this machine does not run (`arch`) is compared only on its own
 // machine (its truth, and so its entry, is taken there), so its entry, present or not, is not compared.
@@ -49,16 +49,16 @@ func VerifyInputs(root string, l Lang) ([]string, error) {
 		}
 		switch rec, ok := idx[id]; {
 		case oldShared != shared:
-			msgs = append(msgs, id+": the shared inputs (the harness, the runtime, rustc) changed since the hash in "+InputsFile+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
+			msgs = append(msgs, id+": the shared inputs (the harness, the runtime, rustc) changed since the hash in truth/"+l.Name+"/"+InputsFile+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
 		case !ok:
-			msgs = append(msgs, id+": no entry in "+InputsFile+" (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
+			msgs = append(msgs, id+": no hash file truth/"+l.Name+"/"+id+InputsExt+" (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
 		case rec != h:
-			msgs = append(msgs, id+": its inputs changed since the hash in "+InputsFile+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
+			msgs = append(msgs, id+": its inputs changed since the hash in truth/"+l.Name+"/"+id+InputsExt+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
 		}
 	}
 	for id := range idx {
 		if !have[id] {
-			msgs = append(msgs, id+": entry in "+InputsFile+" of a fixture that does not exist")
+			msgs = append(msgs, id+": truth/"+l.Name+"/"+id+InputsExt+" exists for a fixture that does not exist")
 		}
 	}
 	sort.Strings(msgs)

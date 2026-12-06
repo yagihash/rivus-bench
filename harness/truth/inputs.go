@@ -17,8 +17,8 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The input hash of a Rust fixture (docs/DESIGN.md §6): a hash of everything that decides its truth, recorded for every fixture in
-// truth/rust/_inputs.json. -skip-unchanged takes only the fixtures whose hash differs from the recorded one, and -verify-inputs
+// The input hash of a Rust fixture (docs/DESIGN.md §6): a hash of everything that decides its truth, recorded in truth/rust: the shared one in
+// _inputs.json, a fixture's in <id>.inputs. -skip-unchanged takes only the fixtures whose hash differs from the recorded one, and -verify-inputs
 // checks the index against the files without building anything.
 
 // InputsFile is the name of the index, in truth/<lang>.
@@ -141,11 +141,17 @@ func RustInputs(root string) (string, func(id string, row table.Row, m *table.Me
 	}, nil
 }
 
-// inputsSchema is the version of the index. Schema 1 had one hash per fixture that included the shared inputs; it is read as "everything stale".
-const inputsSchema = 2
+// inputsSchema is the version of the index. Schema 1 had one hash per fixture that included the shared inputs; it is read as "everything
+// stale". Schema 2 had every fixture's hash in the index ("fixtures"); schema 3 keeps only the shared hash there, and each fixture's hash
+// is in truth/<lang>/<id>.inputs, so that two tasks on different fixtures never write the same file.
+const inputsSchema = 3
 
-// ReadInputs reads truth/<lang>/_inputs.json: the shared hash and fixture -> hash. A missing file is an empty index, and so is one of
-// schema 1 (its fixture hashes include the shared inputs): everything is stale.
+// InputsExt is the suffix of a fixture's hash file, beside its .cfg.jsonl: one line, the sha256, and a newline.
+const InputsExt = ".inputs"
+
+// ReadInputs reads truth/<lang>/_inputs.json and the <id>.inputs files: the shared hash and fixture -> hash. A missing index is an empty
+// one, and so is one of schema 1 (its fixture hashes include the shared inputs): everything is stale. Schema 2 is read as it was written
+// (the hashes are in the index), so that the first take after this change converts it.
 func ReadInputs(root, lang string) (string, map[string]string, error) {
 	b, err := os.ReadFile(filepath.Join(root, "truth", lang, InputsFile))
 	if os.IsNotExist(err) {
@@ -162,18 +168,38 @@ func ReadInputs(root, lang string) (string, map[string]string, error) {
 	if err := json.Unmarshal(b, &v); err != nil {
 		return "", nil, fmt.Errorf("%s: %w", InputsFile, err)
 	}
-	if v.Schema != inputsSchema && v.Schema != 1 {
-		return "", nil, fmt.Errorf("%s: unknown schema %d (this harness reads schema %d, and schema 1 as empty)", InputsFile, v.Schema, inputsSchema)
-	}
-	if v.Schema != inputsSchema || v.Fixtures == nil {
+	switch v.Schema {
+	case 1:
 		return "", map[string]string{}, nil
+	case 2:
+		if v.Fixtures == nil {
+			return "", map[string]string{}, nil
+		}
+		return v.Shared, v.Fixtures, nil
+	case inputsSchema:
+	default:
+		return "", nil, fmt.Errorf("%s: unknown schema %d (this harness reads schema %d, and 2 and 1)", InputsFile, v.Schema, inputsSchema)
 	}
-	return v.Shared, v.Fixtures, nil
+	ents, err := os.ReadDir(filepath.Join(root, "truth", lang))
+	if err != nil {
+		return "", nil, err
+	}
+	idx := map[string]string{}
+	for _, e := range ents {
+		if id, ok := strings.CutSuffix(e.Name(), InputsExt); ok && !strings.HasPrefix(id, "_") {
+			h, err := os.ReadFile(filepath.Join(root, "truth", lang, e.Name()))
+			if err != nil {
+				return "", nil, err
+			}
+			idx[id] = strings.TrimSpace(string(h))
+		}
+	}
+	return v.Shared, idx, nil
 }
 
-// inputsJSON is the content of the index: the keys are sorted by encoding/json, one fixture per line.
-func inputsJSON(shared string, idx map[string]string) ([]byte, error) {
-	b, err := json.MarshalIndent(map[string]any{"schema": inputsSchema, "shared": shared, "fixtures": idx}, "", " ")
+// inputsJSON is the content of the index: the shared hash only (the fixtures' hashes are in their own files).
+func inputsJSON(shared string) ([]byte, error) {
+	b, err := json.Marshal(map[string]any{"schema": inputsSchema, "shared": shared})
 	return append(b, '\n'), err
 }
 
