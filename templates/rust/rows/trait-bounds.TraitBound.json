@@ -1,4 +1,4 @@
 [
-  {"kind": "trait-bounds.TraitBound", "variant": "maybe-sized", "split": "hand", "source": "grammar", "state": "template", "reason": "a `?Sized` bound, so the parameter is instantiated with `dyn Named` and the call goes through the vtable", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path"},
+  {"kind": "trait-bounds.TraitBound", "variant": "maybe-sized", "split": "hand", "source": "grammar", "state": "template", "reason": "a `?Sized` bound, so the parameter is instantiated with `dyn Named` and the call goes through the vtable", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path", "flow_same_as": ["types/trait-object.TraitObjectTypeOneBound#ref"]},
   {"kind": "trait-bounds.TraitBound", "variant": "multiple", "split": "hand", "source": "grammar", "state": "template", "reason": "a type parameter with two trait bounds joined by `+`: the methods of both traits are called on it", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

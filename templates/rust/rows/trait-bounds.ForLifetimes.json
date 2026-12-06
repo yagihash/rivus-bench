@@ -1,3 +1,3 @@
 [
-  {"kind": "trait-bounds.ForLifetimes", "variant": "for-lifetimes", "split": "hand", "source": "grammar", "state": "template", "reason": "a higher-ranked bound `for<'a> &'a T: Named`, checked at compile time: the call reaches the impl of the reference", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path"}
+  {"kind": "trait-bounds.ForLifetimes", "variant": "for-lifetimes", "split": "hand", "source": "grammar", "state": "template", "reason": "a higher-ranked bound `for<'a> &'a T: Named`, checked at compile time: the call reaches the impl of the reference", "template": "traitbounds.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "same-path", "flow_same_as": ["items/generics.TypeParam#bound"]}
 ]
