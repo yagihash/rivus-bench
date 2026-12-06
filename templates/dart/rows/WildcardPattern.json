@@ -1,3 +1,3 @@
 [
-  {"kind": "WildcardPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "WildcardPattern", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the pattern _ matches any value and binds nothing, so the matched value goes nowhere through it", "flow_reason": "no-value", "template": "refutable.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
