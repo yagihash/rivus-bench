@@ -105,13 +105,24 @@ func repoRoot(t *testing.T) string {
 	return filepath.Join("..", "..")
 }
 
+// committedOf is Committed of one language: the real languages register themselves in init, the test's fake one is "go".
+func committedOf(root, lang string) []Target {
+	var ts []Target
+	for _, tg := range Committed(root) {
+		if tg.Opts.Lang == lang {
+			ts = append(ts, tg)
+		}
+	}
+	return ts
+}
+
 func TestGenerateAndCommitted(t *testing.T) {
 	root := repoRoot(t)
 	o := Options{Lang: "go", Shape: "chain", N: 3, Root: root}
 	if _, err := Generate(o); err == nil || !strings.Contains(err.Error(), "not implemented yet") {
 		t.Fatalf("unregistered lang: %v", err)
 	}
-	if len(Committed(root)) != 0 {
+	if len(committedOf(root, "go")) != 0 {
 		t.Error("nothing is registered, nothing is committed")
 	}
 	fake(t, true)
@@ -129,7 +140,7 @@ func TestGenerateAndCommitted(t *testing.T) {
 		t.Errorf("shape not registered: %v", err)
 	}
 	var dirs []string
-	for _, tg := range Committed(root) {
+	for _, tg := range committedOf(root, "go") {
 		dirs = append(dirs, tg.Dir)
 	}
 	if got := strings.Join(dirs, " "); got != "perf/go/chain/n12 perf/go/chain/n12-p3 perf/go/chain/n3" {
