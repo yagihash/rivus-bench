@@ -38,13 +38,16 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_payload_first() {
     let _a = p("fixture.rs:43:8 flow_payload_first");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:47:12 drop");
+            sink(self.v.clone());
+        }
     }
     enum FlE {
         One(FlD),
@@ -62,10 +65,13 @@ pub fn flow_payload_first() {
 }
 
 pub fn flow_payload_second() {
-    let _a = p("fixture.rs:64:8 flow_payload_second");
+    let _a = p("fixture.rs:67:8 flow_payload_second");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:71:12 drop");
+            sink(self.v.clone());
+        }
     }
     enum FlE {
         One(FlD),
@@ -82,11 +88,62 @@ pub fn flow_payload_second() {
     };
 }
 
+pub fn flow_payload_first_string() {
+    let _a = p("fixture.rs:91:8 flow_payload_first_string");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:95:12 drop");
+            sink_string(self.v.clone());
+        }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: String = "c30".to_string();
+    let x = FlD { v: source_string() };
+    let y = FlD { v: "c20".to_string() };
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
+}
+
+pub fn flow_payload_second_string() {
+    let _a = p("fixture.rs:115:8 flow_payload_second_string");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:119:12 drop");
+            sink_string(self.v.clone());
+        }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: String = "c30".to_string();
+    let x = FlD { v: "c10".to_string() };
+    let y = FlD { v: source_string() };
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:85:8 ctrl_1");
+    let _a = p("fixture.rs:139:8 ctrl_1");
     struct FlD { v: i64 }
     impl Drop for FlD {
-        fn drop(&mut self) { sink(self.v); }
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:143:12 drop");
+            sink(self.v.clone());
+        }
     }
     enum FlE {
         One(FlD),
@@ -95,6 +152,30 @@ pub fn ctrl_1() {
     let u: i64 = source();
     let x = FlD { v: 10 };
     let y = FlD { v: 20 };
+    let e = if crate::rt::d() {
+        std::mem::forget(y);
+        FlE::One(x)
+    } else {
+        FlE::Two(x, y)
+    };
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:163:8 ctrl_2");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:167:12 drop");
+            sink_string(self.v.clone());
+        }
+    }
+    enum FlE {
+        One(FlD),
+        Two(FlD, FlD),
+    }
+    let u: String = source_string();
+    let x = FlD { v: "c10".to_string() };
+    let y = FlD { v: "c20".to_string() };
     let e = if crate::rt::d() {
         std::mem::forget(y);
         FlE::One(x)

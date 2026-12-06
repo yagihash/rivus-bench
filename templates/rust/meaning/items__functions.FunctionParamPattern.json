@@ -1,20 +1,52 @@
 [
   {
     "row": "items/functions.FunctionParamPattern#pattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_sub((a, b): (i64, i64)) -> i64 { a - b }"],
-    "body": ["let a: i64 = {A};", "let b: i64 = {B};", "let u: i64 = {U};", "let r = fl_sub((a, b));", "{SINK}(r);"],
+    "decls": [
+      "fn {V}_cat((a, b): ({TYPE}, {TYPE})) -> {TYPE} { a + &b }"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
+      "let r = {V}_cat((a, b));",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "part-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "part-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "part-second", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "part-first-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "part-second-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "items/functions.FunctionParamPattern#or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_open(", "    (Ok(x)", "    | Err(x)): Result<i64, i64>,", ") -> i64 {", "    @@PROBE fl_open|fl_open@@", "    x", "}"],
-    "body": ["let u: i64 = {U};", "let v: Result<i64, i64>;", "if d() {", "    v = Ok({A});", "} else {", "    v = Err({B});", "}", "let r = fl_open(v);", "{SINK}(r);"],
+    "decls": [
+      "fn {V}_open(",
+      "    (Ok(x)",
+      "    | Err(x)): Result<{TYPE}, {TYPE}>,",
+      ") -> {TYPE} {",
+      "    @@PROBE {V}_open|{V}_open@@",
+      "    x",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
+      "let v: Result<{TYPE}, {TYPE}>;",
+      "if d() {",
+      "    v = Ok(a);",
+      "} else {",
+      "    v = Err(b);",
+      "}",
+      "let r = {V}_open(v);",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "ok-arm", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-      {"id": "err-arm", "from": "B", "to": "SINK", "via": "variant", "implicit": false}
+      {"id": "err-arm", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "ok-arm-string", "from": "A", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "err-arm-string", "from": "B", "to": "SINK", "via": "variant", "implicit": false, "type": "string"}
     ]
   }
 ]

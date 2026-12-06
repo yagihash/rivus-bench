@@ -40,25 +40,70 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_rest_first() {
     let _a = p("fixture.rs:45:8 flow_rest_first");
-    let arr: [i64; 3] = [source(), 20, 30];
+    let a: i64 = source();
+    let b: i64 = 20;
+    let c: i64 = 30;
+    let arr: [i64; 3] = [a, b, c];
     let [first, .., last] = arr;
-    sink(first + last);
+    let z: i64 = first + &last;
+    sink(z);
 }
 
 pub fn flow_rest_last() {
-    let _a = p("fixture.rs:52:8 flow_rest_last");
-    let arr: [i64; 3] = [10, 20, source()];
+    let _a = p("fixture.rs:56:8 flow_rest_last");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let c: i64 = source();
+    let arr: [i64; 3] = [a, b, c];
     let [first, .., last] = arr;
-    sink(first + last);
+    let z: i64 = first + &last;
+    sink(z);
+}
+
+pub fn flow_rest_first_string() {
+    let _a = p("fixture.rs:67:8 flow_rest_first_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let c: String = "c30".to_string();
+    let arr: [String; 3] = [a, b, c];
+    let [first, .., last] = arr;
+    let z: String = first + &last;
+    sink_string(z);
+}
+
+pub fn flow_rest_last_string() {
+    let _a = p("fixture.rs:78:8 flow_rest_last_string");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let c: String = source_string();
+    let arr: [String; 3] = [a, b, c];
+    let [first, .., last] = arr;
+    let z: String = first + &last;
+    sink_string(z);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:59:8 ctrl_1");
-    let arr: [i64; 3] = [10, source(), 30];
+    let _a = p("fixture.rs:89:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let c: i64 = 30;
+    let arr: [i64; 3] = [a, b, c];
     let [first, .., last] = arr;
-    sink(first + last);
+    let z: i64 = first + &last;
+    sink(z);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:100:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let c: String = "c30".to_string();
+    let arr: [String; 3] = [a, b, c];
+    let [first, .., last] = arr;
+    let z: String = first + &last;
+    sink_string(z);
 }

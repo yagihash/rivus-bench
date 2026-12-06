@@ -25,51 +25,142 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-fn fl_open(
+fn flow_ok_arm_open(
     (Ok(x)
     | Err(x)): Result<i64, i64>,
 ) -> i64 {
-    let _a = p("fixture.rs:30:4 fl_open");
+    let _a = p("fixture.rs:30:4 flow_ok_arm_open");
     x
 }
 
 pub fn flow_ok_arm() {
     let _a = p("fixture.rs:38:8 flow_ok_arm");
+    let a: i64 = source();
+    let b: i64 = 20;
     let u: i64 = 30;
     let v: Result<i64, i64>;
     if d() {
-        v = Ok(source());
+        v = Ok(a);
     } else {
-        v = Err(20);
+        v = Err(b);
     }
-    let r = fl_open(v);
+    let r = flow_ok_arm_open(v);
     sink(r);
+}
+
+fn flow_err_arm_open(
+    (Ok(x)
+    | Err(x)): Result<i64, i64>,
+) -> i64 {
+    let _a = p("fixture.rs:53:4 flow_err_arm_open");
+    x
 }
 
 pub fn flow_err_arm() {
-    let _a = p("fixture.rs:51:8 flow_err_arm");
+    let _a = p("fixture.rs:61:8 flow_err_arm");
+    let a: i64 = 10;
+    let b: i64 = source();
     let u: i64 = 30;
     let v: Result<i64, i64>;
     if d() {
-        v = Ok(10);
+        v = Ok(a);
     } else {
-        v = Err(source());
+        v = Err(b);
     }
-    let r = fl_open(v);
+    let r = flow_err_arm_open(v);
     sink(r);
 }
 
+fn flow_ok_arm_string_open(
+    (Ok(x)
+    | Err(x)): Result<String, String>,
+) -> String {
+    let _a = p("fixture.rs:76:4 flow_ok_arm_string_open");
+    x
+}
+
+pub fn flow_ok_arm_string() {
+    let _a = p("fixture.rs:84:8 flow_ok_arm_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let v: Result<String, String>;
+    if d() {
+        v = Ok(a);
+    } else {
+        v = Err(b);
+    }
+    let r = flow_ok_arm_string_open(v);
+    sink_string(r);
+}
+
+fn flow_err_arm_string_open(
+    (Ok(x)
+    | Err(x)): Result<String, String>,
+) -> String {
+    let _a = p("fixture.rs:99:4 flow_err_arm_string_open");
+    x
+}
+
+pub fn flow_err_arm_string() {
+    let _a = p("fixture.rs:107:8 flow_err_arm_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let u: String = "c30".to_string();
+    let v: Result<String, String>;
+    if d() {
+        v = Ok(a);
+    } else {
+        v = Err(b);
+    }
+    let r = flow_err_arm_string_open(v);
+    sink_string(r);
+}
+
+fn ctrl_1_open(
+    (Ok(x)
+    | Err(x)): Result<i64, i64>,
+) -> i64 {
+    let _a = p("fixture.rs:122:4 ctrl_1_open");
+    x
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:64:8 ctrl_1");
+    let _a = p("fixture.rs:130:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
     let u: i64 = source();
     let v: Result<i64, i64>;
     if d() {
-        v = Ok(10);
+        v = Ok(a);
     } else {
-        v = Err(20);
+        v = Err(b);
     }
-    let r = fl_open(v);
+    let r = ctrl_1_open(v);
     sink(r);
+}
+
+fn ctrl_2_open(
+    (Ok(x)
+    | Err(x)): Result<String, String>,
+) -> String {
+    let _a = p("fixture.rs:145:4 ctrl_2_open");
+    x
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:153:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let u: String = source_string();
+    let v: Result<String, String>;
+    if d() {
+        v = Ok(a);
+    } else {
+        v = Err(b);
+    }
+    let r = ctrl_2_open(v);
+    sink_string(r);
 }

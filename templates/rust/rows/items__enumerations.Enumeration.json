@@ -1,4 +1,4 @@
 [
   {"kind": "items/enumerations.Enumeration", "variant": "drop-fields", "split": "hand", "source": "grammar", "state": "template", "reason": "only the fields of the variant that the value has are dropped, in the order of the variant's declaration", "template": "enumeration.tmpl", "implicit_calls": ["drop"], "fresh_process": false},
-  {"kind": "items/enumerations.Enumeration", "variant": "discriminant", "split": "hand", "source": "grammar", "state": "template", "reason": "explicit and implicit discriminants, read with `as`", "template": "enumeration.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "items/enumerations.Enumeration", "variant": "discriminant", "split": "hand", "source": "grammar", "state": "template", "reason": "the flow is an int selector (`& 1`) picking a variant whose discriminant `as i64` is read; a string has no discriminant", "string_reason": "int-only", "template": "enumeration.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

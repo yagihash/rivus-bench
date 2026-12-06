@@ -47,12 +47,13 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_mut_write() {
     let _a = p("fixture.rs:52:8 flow_mut_write");
+    let b: i64 = 20;
     let mut o: Option<i64> = if d() {
-        Some(20)
+        Some(b)
     } else {
         None
     };
@@ -70,9 +71,10 @@ pub fn flow_mut_write() {
 }
 
 pub fn flow_mut_none() {
-    let _a = p("fixture.rs:72:8 flow_mut_none");
+    let _a = p("fixture.rs:73:8 flow_mut_none");
+    let b: i64 = 20;
     let mut o: Option<i64> = if d() {
-        Some(20)
+        Some(b)
     } else {
         None
     };
@@ -89,10 +91,53 @@ pub fn flow_mut_none() {
     sink(x);
 }
 
+pub fn flow_mut_write_string() {
+    let _a = p("fixture.rs:94:8 flow_mut_write_string");
+    let b: String = "c20".to_string();
+    let mut o: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    match o {
+        Some(ref mut v) => {
+            *v = source_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => "c30".to_string(),
+    };
+    sink_string(x);
+}
+
+pub fn flow_mut_none_string() {
+    let _a = p("fixture.rs:115:8 flow_mut_none_string");
+    let b: String = "c20".to_string();
+    let mut o: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    match o {
+        Some(ref mut v) => {
+            *v = "c10".to_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => source_string(),
+    };
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:92:8 ctrl_1");
+    let _a = p("fixture.rs:136:8 ctrl_1");
+    let b: i64 = source();
     let mut o: Option<i64> = if d() {
-        Some(source())
+        Some(b)
     } else {
         None
     };
@@ -107,4 +152,25 @@ pub fn ctrl_1() {
         None => 30,
     };
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:157:8 ctrl_2");
+    let b: String = source_string();
+    let mut o: Option<String> = if d() {
+        Some(b)
+    } else {
+        None
+    };
+    match o {
+        Some(ref mut v) => {
+            *v = "c10".to_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => "c30".to_string(),
+    };
+    sink_string(x);
 }

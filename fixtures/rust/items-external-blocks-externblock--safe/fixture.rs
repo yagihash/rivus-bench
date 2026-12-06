@@ -31,33 +31,96 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-#[unsafe(export_name = "fl_twice")]
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "flow_arg_id")]
 extern "C"
-fn fl_twice(x: i64) -> i64 {
-    let _a = p("fixture.rs:38:4 fl_twice");
-    x * 2
+fn flow_arg_id(x: i64) -> i64 {
+    let _a = p("fixture.rs:39:4 flow_arg_id");
+    x
 }
 
-mod fl_ffi {
+mod flow_arg_ffi {
+    #[allow(improper_ctypes)]
     unsafe extern "C" {
-        pub safe fn fl_twice(x: i64) -> i64;
+        pub safe fn flow_arg_id(x: i64) -> i64;
     }
 }
 
 pub fn flow_arg() {
-    let _a = p("fixture.rs:49:8 flow_arg");
+    let _a = p("fixture.rs:51:8 flow_arg");
     let a: i64 = source();
     let u: i64 = 20;
-    let r = fl_ffi::fl_twice(a);
+    let r = flow_arg_ffi::flow_arg_id(a);
     sink(r);
 }
 
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "flow_arg_string_id")]
+extern "C"
+fn flow_arg_string_id(x: String) -> String {
+    let _a = p("fixture.rs:62:4 flow_arg_string_id");
+    x
+}
+
+mod flow_arg_string_ffi {
+    #[allow(improper_ctypes)]
+    unsafe extern "C" {
+        pub safe fn flow_arg_string_id(x: String) -> String;
+    }
+}
+
+pub fn flow_arg_string() {
+    let _a = p("fixture.rs:74:8 flow_arg_string");
+    let a: String = source_string();
+    let u: String = "c20".to_string();
+    let r = flow_arg_string_ffi::flow_arg_string_id(a);
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "ctrl_1_id")]
+extern "C"
+fn ctrl_1_id(x: i64) -> i64 {
+    let _a = p("fixture.rs:85:4 ctrl_1_id");
+    x
+}
+
+mod ctrl_1_ffi {
+    #[allow(improper_ctypes)]
+    unsafe extern "C" {
+        pub safe fn ctrl_1_id(x: i64) -> i64;
+    }
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:57:8 ctrl_1");
+    let _a = p("fixture.rs:97:8 ctrl_1");
     let a: i64 = 10;
     let u: i64 = source();
-    let r = fl_ffi::fl_twice(a);
+    let r = ctrl_1_ffi::ctrl_1_id(a);
     sink(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "ctrl_2_id")]
+extern "C"
+fn ctrl_2_id(x: String) -> String {
+    let _a = p("fixture.rs:108:4 ctrl_2_id");
+    x
+}
+
+mod ctrl_2_ffi {
+    #[allow(improper_ctypes)]
+    unsafe extern "C" {
+        pub safe fn ctrl_2_id(x: String) -> String;
+    }
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:120:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let u: String = source_string();
+    let r = ctrl_2_ffi::ctrl_2_id(a);
+    sink_string(r);
 }

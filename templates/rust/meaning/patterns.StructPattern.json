@@ -1,5 +1,26 @@
 [
-  {"row": "patterns.StructPattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "decls": ["struct S {", "    a: i64,", "    b: i64,", "}"], "body": ["let s = S { a: {A}, b: {B} };", "let _u: i64 = {U};", "let S { a, b: r } = s;", "{SINK}(a + r);"], "flows": [
-    {"id": "field-shorthand", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-    {"id": "field-rename", "from": "B", "to": "SINK", "via": "field", "implicit": false}]}
+  {
+    "row": "patterns.StructPattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": [
+      "struct S<T> {",
+      "    a: T,",
+      "    b: T,",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let s = S { a, b };",
+      "let _u: {TYPE} = {U};",
+      "let S { a, b: r } = s;",
+      "let z: {TYPE} = a + &r;",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "field-shorthand", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "field-rename", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "field-shorthand-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "field-rename-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  }
 ]

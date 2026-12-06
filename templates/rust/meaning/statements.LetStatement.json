@@ -1,32 +1,184 @@
 [
-  {"row": "statements.LetStatement#let", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let x: i64 = {A};", "let y = x;", "let x: i64 = {B};", "let _u: i64 = {U};", "let z = if d() {", "    y", "} else {", "    x", "};", "{SINK}(z);"], "flows": [
-    {"id": "let-copy", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "let-shadow", "from": "B", "to": "SINK", "via": "assign", "implicit": false}]},
-  {"row": "statements.LetStatement#deferred-init", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let x: i64;", "if d() || {C} < 0 {", "    x = {A};", "} else {", "    x = {B};", "}", "let _u: i64 = {U};", "{SINK}(x);"], "flows": [
-    {"id": "init-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "init-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "init-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
-  {"row": "statements.LetStatement#let-else", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let o: Option<i64> = if d() || {C} < 0 {", "    None", "} else {", "    Some({A})", "};", "let mut x: i64 = {B};", "let _u: i64 = {U};", "'b: {", "    let Some(v) = o else { break 'b; };", "    x = v;", "}", "{SINK}(x);"], "flows": [
-    {"id": "else-matched", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "else-kept", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-    {"id": "else-diverge", "from": "C", "to": "SINK", "via": "control", "implicit": true}]},
-  {"row": "statements.LetStatement#or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U", "body": ["let r: Result<i64, i64> = if d() {", "    Ok({A})", "} else {", "    Err({B})", "};", "let _u: i64 = {U};", "let (", "    Ok(x)", "    | Err(x)", ") = r;", "{SINK}(x);"], "flows": [
-    {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
-    {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false}]},
+  {
+    "row": "statements.LetStatement#let", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "let x: {TYPE} = {A};",
+      "let y = x;",
+      "let x: {TYPE} = {B};",
+      "let _u: {TYPE} = {U};",
+      "let z = if d() {",
+      "    y",
+      "} else {",
+      "    x",
+      "};",
+      "{SINK}(z);"
+    ],
+    "flows": [
+      {"id": "let-copy", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "let-shadow", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "let-copy-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "let-shadow-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "statements.LetStatement#deferred-init", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "int_slots": ["C"],
+    "body": [
+      "let x: {TYPE};",
+      "if d() || {C} < 0 {",
+      "    x = {A};",
+      "} else {",
+      "    x = {B};",
+      "}",
+      "let _u: {TYPE} = {U};",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "init-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "init-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "init-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "init-then-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "init-else-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "init-cond-string", "from": "C", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
+    ]
+  },
+  {
+    "row": "statements.LetStatement#let-else", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "int_slots": ["C"],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let o: Option<{TYPE}> = if d() || {C} < 0 {",
+      "    None",
+      "} else {",
+      "    Some(a)",
+      "};",
+      "let mut x: {TYPE} = {B};",
+      "let _u: {TYPE} = {U};",
+      "'b: {",
+      "    let Some(v) = o else { break 'b; };",
+      "    x = v;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "else-matched", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "else-kept", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "else-diverge", "from": "C", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "else-matched-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "else-kept-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "else-diverge-string", "from": "C", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
+    ]
+  },
+  {
+    "row": "statements.LetStatement#or-pattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let r: Result<{TYPE}, {TYPE}> = if d() {",
+      "    Ok(a)",
+      "} else {",
+      "    Err(b)",
+      "};",
+      "let _u: {TYPE} = {U};",
+      "let (",
+      "    Ok(x)",
+      "    | Err(x)",
+      ") = r;",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-ok-string", "from": "A", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
+      {"id": "or-err-string", "from": "B", "to": "SINK", "via": "variant", "implicit": false, "type": "string"}
+    ]
+  },
   {
     "row": "statements.LetStatement#wildcard", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
-    "body": ["let log = std::cell::Cell::new(0);", "let _ = Gd { v: {A}, log: &log };", "let b = Gd { v: {B}, log: &log };", "sink(log.get());", "let _ = &b;"],
+    "decls": [
+      "trait Acc: Default { fn acc(&self, v: &Self) -> Self; }",
+      "impl Acc for i64 {",
+      "    fn acc(&self, v: &i64) -> i64 {",
+      "        @@PROBE acc|acc@@",
+      "        self * 100000 + v",
+      "    }",
+      "}",
+      "impl Acc for String {",
+      "    fn acc(&self, v: &String) -> String {",
+      "        @@PROBE acc|acc@@",
+      "        format!(\"{}{}\", self, v)",
+      "    }",
+      "}",
+      "struct Gd<'a, T: Acc> {",
+      "    v: T,",
+      "    log: &'a std::cell::Cell<T>,",
+      "}",
+      "",
+      "impl<T: Acc> Drop for Gd<'_, T> {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        let o = self.log.take();",
+      "        let n = o.acc(&self.v);",
+      "        self.log.set(n);",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let z: {TYPE} = {ZERO};",
+      "let log = std::cell::Cell::new(z);",
+      "let _ = Gd { v: {A}, log: &log };",
+      "let b = Gd { v: {B}, log: &log };",
+      "let r = log.take();",
+      "{SINK}(r);",
+      "let _ = &b;"
+    ],
     "flows": [
-      {"id": "drop-at-once", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "drop-at-once", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "drop-at-once-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   },
   {
     "row": "statements.LetStatement#named", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
-    "body": ["let log = std::cell::Cell::new(0);", "let b = Gd { v: {B}, log: &log };", "{", "    let _x = Gd { v: {A}, log: &log };", "}", "sink(log.get());", "let _ = &b;"],
+    "decls": [
+      "trait Acc: Default { fn acc(&self, v: &Self) -> Self; }",
+      "impl Acc for i64 {",
+      "    fn acc(&self, v: &i64) -> i64 {",
+      "        @@PROBE acc|acc@@",
+      "        self * 100000 + v",
+      "    }",
+      "}",
+      "impl Acc for String {",
+      "    fn acc(&self, v: &String) -> String {",
+      "        @@PROBE acc|acc@@",
+      "        format!(\"{}{}\", self, v)",
+      "    }",
+      "}",
+      "struct Gd<'a, T: Acc> {",
+      "    v: T,",
+      "    log: &'a std::cell::Cell<T>,",
+      "}",
+      "",
+      "impl<T: Acc> Drop for Gd<'_, T> {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        let o = self.log.take();",
+      "        let n = o.acc(&self.v);",
+      "        self.log.set(n);",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let z: {TYPE} = {ZERO};",
+      "let log = std::cell::Cell::new(z);",
+      "let b = Gd { v: {B}, log: &log };",
+      "{",
+      "    let _x = Gd { v: {A}, log: &log };",
+      "}",
+      "let r = log.take();",
+      "{SINK}(r);",
+      "let _ = &b;"
+    ],
     "flows": [
-      {"id": "drop-at-scope-end", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "drop-at-scope-end", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "drop-at-scope-end-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   }
 ]
