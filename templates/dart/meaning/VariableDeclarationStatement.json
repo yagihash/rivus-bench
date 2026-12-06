@@ -3,7 +3,8 @@
     "row": "VariableDeclarationStatement", "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["final u = {U};", "var x = {A}, y = x;", "{SINK}(y);"],
     "flows": [
-      {"id": "vardecl-declarator", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "vardecl-declarator", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "vardecl-declarator-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

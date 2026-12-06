@@ -66,7 +66,23 @@ func flow_assign_pointer() {rt.P("fixture.go:53:6 flow_assign_pointer")
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:69:6 ctrl_1")
+func flow_assign_copy_string() {rt.P("fixture.go:69:6 flow_assign_copy_string")
+	x := "c10"
+	y := sourceString()
+	z := "c30"
+	u := "c40"
+	_ = u
+	p := &x
+	if rt.D() {
+		x = y
+	}
+	if rt.D() {
+		*p = z
+	}
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:85:6 ctrl_1")
 	x := 10
 	y := 20
 	z := 30
@@ -82,9 +98,27 @@ func ctrl_1() {rt.P("fixture.go:69:6 ctrl_1")
 	sink(x)
 }
 
+func ctrl_2() {rt.P("fixture.go:101:6 ctrl_2")
+	x := "c10"
+	y := "c20"
+	z := "c30"
+	u := sourceString()
+	_ = u
+	p := &x
+	if rt.D() {
+		x = y
+	}
+	if rt.D() {
+		*p = z
+	}
+	sinkString(x)
+}
+
 var flowVariants = map[string]func(){
 	"flow_assign_keep": flow_assign_keep,
 	"flow_assign_copy": flow_assign_copy,
 	"flow_assign_pointer": flow_assign_pointer,
+	"flow_assign_copy_string": flow_assign_copy_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

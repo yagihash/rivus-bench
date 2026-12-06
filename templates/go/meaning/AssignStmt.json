@@ -5,7 +5,8 @@
     "flows": [
       {"id": "assign-keep", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
       {"id": "assign-copy", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "assign-pointer", "from": "C", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "assign-pointer", "from": "C", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "assign-copy-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   },
   {
