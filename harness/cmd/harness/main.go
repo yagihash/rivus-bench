@@ -1,6 +1,6 @@
 // Command harness is the single entry point of the benchmark tooling.
 //
-//	harness check-grammar -lang go [-root .]
+//	harness check-grammar -lang go [-root .] [-no-todo]
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
@@ -42,9 +42,14 @@ func run(args []string, stdout, stderr *os.File) int {
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/_inputs.json and whose truth files exist")
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json disagrees with the files; builds nothing")
+	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
+		return 2
+	}
+	if *noTodo && args[0] != "check-grammar" {
+		fmt.Fprintln(stderr, args[0]+": -no-todo is for check-grammar only")
 		return 2
 	}
 	if *only != "" && args[0] != "take-truth" {
@@ -208,6 +213,14 @@ func run(args []string, stdout, stderr *os.File) int {
 	}
 	errs := table.Validate(rows, kinds)
 	errs = append(errs, table.ValidatePartReasons(rows)...)
+	if *noTodo {
+		ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning"))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		errs = append(errs, coverage.CheckNoTodo(rows, ms)...)
+	}
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
 		errs = append(errs, table.ValidateArch(*root, "rust", rows)...)

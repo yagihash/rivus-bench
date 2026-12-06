@@ -18,7 +18,7 @@ git add -N grammar/rust/
 git diff --exit-code grammar/rust/
 
 group "Check the Rust table"
-go run ./harness/cmd/harness check-grammar -lang rust
+go run ./harness/cmd/harness check-grammar -lang rust --no-todo
 
 # The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed by the job. The go job does not run it.
 group "Test the Rust runtime"
