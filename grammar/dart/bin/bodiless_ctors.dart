@@ -63,10 +63,35 @@ void main(List<String> args) {
       }
     }
 
+    // A primary constructor (`class P(final int x)`): bodiless unless a `this` member has a real body.
+    void primary(PrimaryConstructorDeclaration p) {
+      final type = p.typeName.lexeme;
+      final b = p.body;
+      if (b != null && b.body is! EmptyFunctionBody) return;
+      final after = p.constructorName?.name;
+      final hasInit = b != null && b.initializers.isNotEmpty;
+      add(
+        after ?? p.typeName,
+        type,
+        after == null || after.lexeme == 'new'
+            ? (after == null ? type : '$type.new')
+            : '$type.${after.lexeme}',
+        hasInit ? 'primary-initializer-list' : 'primary',
+      );
+    }
+
     for (final d in parsed.unit.declarations) {
-      if (d is ClassDeclaration) {
+      if (d is ClassTypeAlias) {
+        // `class C = B with M;`: its implicit forwarding constructors have no body.
+        add(d.name, d.name.lexeme, d.name.lexeme, 'mixin-application');
+      } else if (d is ClassDeclaration) {
         final part = d.namePart;
-        if (part is PrimaryConstructorDeclaration) continue;
+        if (part is PrimaryConstructorDeclaration) {
+          primary(part);
+          final body = d.body;
+          if (body is BlockClassBody) members(part.typeName.lexeme, body.members);
+          continue;
+        }
         final type = part.typeName.lexeme;
         final body = d.body;
         if (body is BlockClassBody &&
@@ -75,6 +100,8 @@ void main(List<String> args) {
         }
         if (body is BlockClassBody) members(type, body.members);
       } else if (d is EnumDeclaration) {
+        final np = d.namePart;
+        if (np is PrimaryConstructorDeclaration) primary(np);
         members(d.namePart.typeName.lexeme, d.body.members);
       } else if (d is ExtensionTypeDeclaration) {
         final type = d.namePart.typeName.lexeme;
