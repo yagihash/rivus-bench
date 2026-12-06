@@ -1,2 +1,2 @@
 {"fixture":"adjacentstrings","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:29:3","source":"fixture.dart:25:13"}
-{"fixture":"adjacentstrings","flow":true,"func":"flow_joined","id":"joined","implicit":false,"sink":"fixture.dart:19:3","source":"fixture.dart:14:13"}
+{"fixture":"adjacentstrings","flow":true,"func":"flow_joined","id":"joined","implicit":true,"sink":"fixture.dart:19:3","source":"fixture.dart:14:13"}

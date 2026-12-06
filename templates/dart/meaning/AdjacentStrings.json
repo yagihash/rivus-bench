@@ -3,7 +3,7 @@
     "row": "AdjacentStrings", "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["final a = {A};", "final u = {U};", "final s = 'v' '${a}';", "final q = s.substring(1);", "final r = int.parse(q);", "{SINK}(r);"],
     "flows": [
-      {"id": "joined", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "joined", "from": "A", "to": "SINK", "via": "interpolation", "implicit": true}
     ]
   }
 ]

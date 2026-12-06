@@ -3,7 +3,7 @@
     "row": "ObjectPattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final l = [{A}, {B}];", "final u = {U};", "if (l case List(last: var v)) {", "  {SINK}(v);", "}"],
     "flows": [
-      {"id": "objpat-getter", "from": "B", "to": "SINK", "via": "elem", "implicit": true}
+      {"id": "objpat-getter", "from": "B", "to": "SINK", "via": "field", "implicit": true}
     ]
   }
 ]
