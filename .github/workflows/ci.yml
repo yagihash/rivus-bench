@@ -223,6 +223,13 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # TestVerifyInputsExit runs `rustc -vV` through the rustup proxy, which reads rust-toolchain.toml. Install the pinned toolchain once
+      # here: otherwise the proxy installs it inside the test, in parallel with other packages' tests, and fails now and then.
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc -vV
+
       - name: Run the Go checks
         run: ./scripts/ci/go.sh
 
