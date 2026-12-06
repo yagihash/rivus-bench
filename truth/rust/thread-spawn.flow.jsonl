@@ -1,0 +1,2 @@
+{"fixture":"thread-spawn","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:56:18"}
+{"fixture":"thread-spawn","flow":true,"func":"flow_spawn_join","id":"spawn-join","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:42:18"}

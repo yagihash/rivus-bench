@@ -1,0 +1,3 @@
+[
+  {"row": "expressions/block-expr.UnsafeBlockExpression", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {A};", "let w: i64 = {B};", "let ptr = &raw const x;", "let v = unsafe { *ptr };", "{SINK}(v);"], "flows": [{"id": "unsafe-deref", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]}
+]

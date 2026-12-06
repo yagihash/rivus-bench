@@ -35,3 +35,52 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_rule_left() {
+    let _a = p("fixture.rs:43:8 flow_rule_left");
+    macro_rules! pick {
+        () => { 0 };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + $b };
+    }
+    let x: i64 = source();
+    let y: i64 = 20;
+    let u: i64 = 30;
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink(r);
+}
+
+pub fn flow_rule_right() {
+    let _a = p("fixture.rs:58:8 flow_rule_right");
+    macro_rules! pick {
+        () => { 0 };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + $b };
+    }
+    let x: i64 = 10;
+    let y: i64 = source();
+    let u: i64 = 30;
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:73:8 ctrl_1");
+    macro_rules! pick {
+        () => { 0 };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + $b };
+    }
+    let x: i64 = 10;
+    let y: i64 = 20;
+    let u: i64 = source();
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink(r);
+}

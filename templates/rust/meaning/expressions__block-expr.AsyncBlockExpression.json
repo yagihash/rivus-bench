@@ -1,0 +1,32 @@
+[
+  {
+    "row": "expressions/block-expr.AsyncBlockExpression#block", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": [
+      "let mut x: i64 = {A};",
+      "let w: i64 = {B};",
+      "let fut = async { x + 1 };",
+      "let r = block_on(fut);",
+      "x = w;",
+      "let kept = x;",
+      "{SINK}(r);"
+    ],
+    "flows": [
+      {"id": "block-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/block-expr.AsyncBlockExpression#move", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": [
+      "let mut x: i64 = {A};",
+      "let w: i64 = {B};",
+      "let fut = async move { x + 1 };",
+      "x = w;",
+      "let kept = x;",
+      "let r = block_on(fut);",
+      "{SINK}(r);"
+    ],
+    "flows": [
+      {"id": "move-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+    ]
+  }
+]

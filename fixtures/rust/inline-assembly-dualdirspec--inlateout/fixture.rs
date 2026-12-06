@@ -24,3 +24,64 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_asm_inlateout_x() {
+    let _a = p("fixture.rs:32:8 flow_asm_inlateout_x");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = source() as u64;
+        let y: u64 = 20 as u64;
+        let u: u64 = 30 as u64;
+        unsafe {
+            asm!(
+                "add {x}, {y}",
+                x = inlateout(reg) x,
+                y = in(reg) y,
+                options(nomem, nostack),
+            );
+        }
+        sink(x as i64);
+    }
+}
+
+pub fn flow_asm_inlateout_y() {
+    let _a = p("fixture.rs:51:8 flow_asm_inlateout_y");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = 10 as u64;
+        let y: u64 = source() as u64;
+        let u: u64 = 30 as u64;
+        unsafe {
+            asm!(
+                "add {x}, {y}",
+                x = inlateout(reg) x,
+                y = in(reg) y,
+                options(nomem, nostack),
+            );
+        }
+        sink(x as i64);
+    }
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:70:8 ctrl_1");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = 10 as u64;
+        let y: u64 = 20 as u64;
+        let u: u64 = source() as u64;
+        unsafe {
+            asm!(
+                "add {x}, {y}",
+                x = inlateout(reg) x,
+                y = in(reg) y,
+                options(nomem, nostack),
+            );
+        }
+        sink(x as i64);
+    }
+}

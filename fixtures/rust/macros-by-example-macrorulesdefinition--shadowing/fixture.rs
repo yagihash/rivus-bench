@@ -47,3 +47,37 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_later_definition() {
+    let _a = p("fixture.rs:55:8 flow_later_definition");
+    let x: i64 = source();
+    let y: i64 = 20;
+    macro_rules! which {
+        ($e:expr) => { 7 };
+    }
+    let first = which!(y);
+    macro_rules! which {
+        ($e:expr) => { $e };
+    }
+    let second = which!(x);
+    sink(first + second);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:70:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    macro_rules! which {
+        ($e:expr) => { 7 };
+    }
+    let first = which!(y);
+    macro_rules! which {
+        ($e:expr) => { $e };
+    }
+    let second = which!(x);
+    sink(first + second);
+}

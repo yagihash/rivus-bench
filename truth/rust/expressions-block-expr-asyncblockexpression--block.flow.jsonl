@@ -1,0 +1,2 @@
+{"fixture":"expressions-block-expr-asyncblockexpression--block","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:78:5","source":"fixture.rs:73:18"}
+{"fixture":"expressions-block-expr-asyncblockexpression--block","flow":true,"func":"flow_block_capture","id":"block-capture","implicit":false,"sink":"fixture.rs:67:5","source":"fixture.rs:61:22"}

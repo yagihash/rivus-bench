@@ -1,0 +1,3 @@
+[
+  {"row": "mutex-arc", "slots": ["A", "B", "SINK"], "control": "B", "body": ["use std::sync::{Arc, Mutex};", "let x: i64 = {A};", "let y: i64 = {B};", "let m = Mutex::new(0i64);", "let shared = Arc::new(m);", "let theirs = Arc::clone(&shared);", "let h = std::thread::spawn(move || {", "    @@PROBE closure|move@@", "    let lk = theirs.lock();", "    let mut g = lk.unwrap();", "    *g = x;", "});", "let _r = h.join();", "let lk2 = shared.lock();", "let g2 = lk2.unwrap();", "let v = *g2;", "{SINK}(v);"], "flows": [{"id": "mutex-store", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]}
+]

@@ -1,0 +1,3 @@
+{"fixture":"assert-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:110:9","source":"fixture.rs:130:20"}
+{"fixture":"assert-eq","flow":true,"func":"flow_eq_left","id":"eq-left","implicit":false,"sink":"fixture.rs:52:9","source":"fixture.rs:70:20"}
+{"fixture":"assert-eq","flow":true,"func":"flow_eq_right","id":"eq-right","implicit":false,"sink":"fixture.rs:81:9","source":"fixture.rs:100:20"}

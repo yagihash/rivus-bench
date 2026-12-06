@@ -32,3 +32,41 @@ pub fn fixture() {
     });
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_scope_join() {
+    let _a = p("fixture.rs:40:8 flow_scope_join");
+    let x: i64 = source();
+    let y: i64 = 20;
+    let mut out: i64 = 0;
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:45:25 closure");
+        let h = s.spawn(move || {
+            let _a = p("fixture.rs:47:25 inner");
+            x + 1
+        });
+        let r = h.join();
+        out = r.unwrap();
+    });
+    sink(out);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:57:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    let mut out: i64 = 0;
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:62:25 closure");
+        let h = s.spawn(move || {
+            let _a = p("fixture.rs:64:25 inner");
+            x + 1
+        });
+        let r = h.join();
+        out = r.unwrap();
+    });
+    sink(out);
+}

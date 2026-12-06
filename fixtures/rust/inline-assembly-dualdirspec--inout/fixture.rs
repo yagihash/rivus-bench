@@ -22,3 +22,41 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_asm_inout() {
+    let _a = p("fixture.rs:30:8 flow_asm_inout");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = source() as u64;
+        let w: u64 = 20 as u64;
+        unsafe {
+            asm!(
+                "add {x}, 5",
+                x = inout(reg) x,
+                options(nomem, nostack),
+            );
+        }
+        sink(x as i64);
+    }
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:47:8 ctrl_1");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let mut x: u64 = 10 as u64;
+        let w: u64 = source() as u64;
+        unsafe {
+            asm!(
+                "add {x}, 5",
+                x = inout(reg) x,
+                options(nomem, nostack),
+            );
+        }
+        sink(x as i64);
+    }
+}

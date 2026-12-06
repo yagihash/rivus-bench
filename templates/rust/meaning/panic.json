@@ -1,0 +1,3 @@
+[
+  {"row": "panic", "slots": ["A", "U", "SINK"], "control": "U", "body": ["use std::fmt;", "fn rec(v: i64) {", "    @@PROBE rec|rec@@", "    {SINK}(v);", "}", "struct P {", "    v: i64,", "}", "impl fmt::Display for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.v);", "        f.write_str(\"P\")", "    }", "}", "impl fmt::Debug for P {", "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {", "        @@PROBE fmt|fmt@@", "        rec(self.v);", "        f.write_str(\"P\")", "    }", "}", "let x = P { v: {A} };", "let z = P { v: {U} };", "panic!(\"{} went wrong\", x);"], "flows": [{"id": "display", "from": "A", "to": "SINK", "via": "format", "implicit": false}]}
+]

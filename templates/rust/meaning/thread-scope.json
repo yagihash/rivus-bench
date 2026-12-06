@@ -1,0 +1,3 @@
+[
+  {"row": "thread-scope", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {A};", "let y: i64 = {B};", "let mut out: i64 = 0;", "std::thread::scope(|s| {", "    @@PROBE closure|s@@", "    let h = s.spawn(move || {", "        @@PROBE inner|move@@", "        x + 1", "    });", "    let r = h.join();", "    out = r.unwrap();", "});", "{SINK}(out);"], "flows": [{"id": "scope-join", "from": "A", "to": "SINK", "via": "join", "implicit": false}]}
+]

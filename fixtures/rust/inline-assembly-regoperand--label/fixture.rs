@@ -28,3 +28,51 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_asm_label() {
+    let _a = p("fixture.rs:36:8 flow_asm_label");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let c: u64 = (source() as u64) & 1;
+        let w: u64 = 20 as u64;
+        let mut hit: i64 = 0;
+        unsafe {
+            asm!(
+                "test {c}, {c}",
+                "jnz {l}",
+                c = in(reg) c,
+                l = label {
+                    hit = 1;
+                },
+                options(nomem, nostack),
+            );
+        }
+        sink(hit);
+    }
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:58:8 ctrl_1");
+    #[cfg(target_arch = "x86_64")]
+    {
+        let c: u64 = (10 as u64) & 1;
+        let w: u64 = source() as u64;
+        let mut hit: i64 = 0;
+        unsafe {
+            asm!(
+                "test {c}, {c}",
+                "jnz {l}",
+                c = in(reg) c,
+                l = label {
+                    hit = 1;
+                },
+                options(nomem, nostack),
+            );
+        }
+        sink(hit);
+    }
+}

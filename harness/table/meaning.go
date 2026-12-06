@@ -20,10 +20,10 @@ type Flow struct {
 // ViaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
 // Rust tables use. A new value is added here and in the document.
 var viaValues = map[string]bool{
-	"assert": true, "assign": true, "call": true, "call-arg": true, "capture": true, "channel": true,
+	"asm-in": true, "asm-out": true, "assert": true, "assign": true, "call": true, "call-arg": true, "capture": true, "channel": true,
 	"compare": true, "control": true, "conversion": true, "deref": true, "elem": true,
-	"fallthrough": true, "field": true, "format": true, "future": true, "index-select": true,
-	"interpolation": true, "key": true, "operand": true, "receiver": true, "recover": true,
+	"fallthrough": true, "field": true, "format": true, "future": true, "index-select": true, "join": true,
+	"interpolation": true, "key": true, "macro-arg": true, "operand": true, "receiver": true, "recover": true,
 	"return": true, "std-callback": true, "throw": true, "tostring": true, "variant": true,
 }
 

@@ -1,3 +1,3 @@
 [
-  {"kind": "format", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "format! builds a String with the Display::fmt or Debug::fmt of the fixture type, called from std's formatting code", "template": "format.tmpl", "implicit_calls": ["fmt"], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "format", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "format! builds a String with the Display::fmt or Debug::fmt of the fixture type, called from std's formatting code", "template": "format.tmpl", "implicit_calls": ["fmt"], "fresh_process": false}
 ]
