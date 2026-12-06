@@ -62,3 +62,17 @@ fixture can `catch_unwind` its own panics and an attribution error must not look
 - Linux was run (the `rust` job, ubuntu-latest, linux/amd64, run 47466366873 of PR #161): the backtrace text has the shape the strict
   parser takes, so `testdata/` (captured on macOS) was not captured again, and the truth taken there equals the committed one. Another
   Linux libc or architecture is not checked.
+
+## The debug info setting of the build (stage 8, task 00219)
+
+A fixture with no dependency is built by `rustc` directly (`rustcArgs` in `harness/truth/rust.go`), with `-C debuginfo=1` (the same as `debug = 1` of the
+committed `[profile.dev]`), `-C split-debuginfo=unpacked` on macOS (cargo's dev default; rustc's own default, `packed`, runs `dsymutil`, which the sandbox
+cannot). The three fixtures with a path dependency still go through `cargo`. What each setting gave, checked with `take-truth -lang rust -only 'assert*,closure*,calls*'` on rustc 1.100.0, aarch64-apple-darwin:
+
+| `-C debuginfo=` | result |
+|---|---|
+| `line-directives-only` | fails: "was not called from a function of fixture.rs with a known position" (lines only, `at :0`: no column) |
+| `line-tables-only` | fails: "no frame `assert::rt::p` in the backtrace" (the symbol of the frames is not there) |
+| `1` | works (the setting of the committed truth); its object is the same size as `line-tables-only` (951648 and 951744 bytes for `assert`, `0` is 885344), so a smaller setting would not have saved build time either |
+
+`split-debuginfo=off` and `packed` fail on the Mac of the sandbox (see CI-TIME.md); nothing smaller than `1` works, so the setting is kept.
