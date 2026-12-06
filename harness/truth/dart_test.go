@@ -417,7 +417,7 @@ func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 	if _, err := os.Stat("../../grammar/dart/.dart_tool/package_config.json"); err != nil {
 		t.Skip("run `dart pub get` in grammar/dart first")
 	}
-	got, err := dartBodilessCtors("../..")
+	got, err := DartBodilessCtors("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -425,7 +425,7 @@ func TestDartBodilessCtorsMatchCommitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got[BodilessCtorsFile]) != string(want) {
+	if string(got) != string(want) {
 		t.Errorf("%s is stale: run `harness take-truth -lang dart`", BodilessCtorsFile)
 	}
 	for _, kind := range []string{"implicit-default", "bodiless", "initializer-list", "extension-type-representation"} {

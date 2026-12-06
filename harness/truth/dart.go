@@ -355,7 +355,6 @@ var DartLang = Lang{
 	Resolve: ResolveDart,
 	Spans:   DartProjections,
 	Meta:    dartMeta,
-	Extra:   dartBodilessCtors,
 	Flows:   dartFlows,
 }
 
@@ -556,7 +555,9 @@ func DartProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 // read from the source with the analyzer (grammar/dart/bin/bodiless_ctors.dart), sorted, and kept in truth/dart.
 const BodilessCtorsFile = "_bodiless_ctors.json"
 
-func dartBodilessCtors(root string) (map[string][]byte, error) {
+// DartBodilessCtors makes the list for the fixtures under root. It is not part of Take (the Rust inputs hash reads take.go);
+// `harness take-truth -lang dart` writes it after the take.
+func DartBodilessCtors(root string) ([]byte, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return nil, err
@@ -572,5 +573,5 @@ func dartBodilessCtors(root string) (map[string][]byte, error) {
 	if err := json.Unmarshal(stdout.Bytes(), &rows); err != nil {
 		return nil, fmt.Errorf("%s: %w", BodilessCtorsFile, err)
 	}
-	return map[string][]byte{BodilessCtorsFile: stdout.Bytes()}, nil
+	return stdout.Bytes(), nil
 }
