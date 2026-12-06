@@ -1,9 +1,11 @@
 [
   {
     "row": "slices-sortfunc", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{100, x}", "slices.SortFunc(s, func(a, b int) int {", "\treturn a - b", "})", "r := s[0]", "sink(r)"],
+    "decls": ["func {V}_big() {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(\"zzz\").({TYPE})", "\t}", "\treturn any(100).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []{TYPE}{{V}_big(), x}", "slices.SortFunc(s, func(a, b {TYPE}) int {", "\tif a < b {", "\t\treturn -1", "\t}", "\tif a > b {", "\t\treturn 1", "\t}", "\treturn 0", "})", "r := s[0]", "sink(r)"],
     "flows": [
-      {"id": "sortfunc-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "sortfunc-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "sortfunc-moved-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -1,10 +1,11 @@
 [
   {
     "row": "fmt-string", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowS struct{ n int }", "", "func (t flowS) String() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowS{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "decls": ["type {V}_s struct{ n {TYPE} }", "", "func (t {V}_s) String() string {", "\ttxt := {V}_text(t.n)", "\treturn \"s\" + txt", "}", "", "func {V}_text(v {TYPE}) string {", "\treturn fmt.Sprint(v)", "}", "", "func {V}_view(s string) {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(s).({TYPE})", "\t}", "\tn := len(s)", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := {V}_s{n: x}", "s := fmt.Sprint(t)", "r := {V}_view(s)", "sink(r)"],
     "flows": [
-      {"id": "fmt-string-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+      {"id": "fmt-string-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false},
+      {"id": "fmt-string-method-string", "from": "A", "to": "SINK", "via": "tostring", "implicit": false, "type": "string"}
     ]
   }
 ]

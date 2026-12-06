@@ -1,10 +1,11 @@
 [
   {
     "row": "sort-sort", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowBy []int", "", "func (s flowBy) Len() int {", "\treturn len(s)", "}", "", "func (s flowBy) Less(i, j int) bool {", "\treturn s[i] < s[j]", "}", "", "func (s flowBy) Swap(i, j int) {", "\ts[i], s[j] = s[j], s[i]", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{100, x}", "b := flowBy(s)", "sort.Sort(b)", "r := s[0]", "sink(r)"],
+    "decls": ["type {V}_by []{TYPE}", "", "func (s {V}_by) Len() int {", "\treturn len(s)", "}", "", "func (s {V}_by) Less(i, j int) bool {", "\treturn s[i] < s[j]", "}", "", "func (s {V}_by) Swap(i, j int) {", "\ts[i], s[j] = s[j], s[i]", "}", "", "func {V}_big() {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(\"zzz\").({TYPE})", "\t}", "\treturn any(100).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []{TYPE}{{V}_big(), x}", "b := {V}_by(s)", "sort.Sort(b)", "r := s[0]", "sink(r)"],
     "flows": [
-      {"id": "sort-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "sort-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "sort-moved-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

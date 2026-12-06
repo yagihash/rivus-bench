@@ -1,10 +1,11 @@
 [
   {
     "row": "fmt-format", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowF struct{ n int }", "", "func (t flowF) Format(f fmt.State, verb rune) {", "\tb := make([]byte, t.n&7)", "\tf.Write(b)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowF{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "decls": ["type {V}_f struct{ n {TYPE} }", "", "func (t {V}_f) Format(f fmt.State, verb rune) {", "\ttxt := {V}_text(t.n)", "\tb := []byte(txt)", "\tf.Write(b)", "}", "", "func {V}_text(v {TYPE}) string {", "\treturn fmt.Sprint(v)", "}", "", "func {V}_view(s string) {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(s).({TYPE})", "\t}", "\tn := len(s)", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := {V}_f{n: x}", "s := fmt.Sprint(t)", "r := {V}_view(s)", "sink(r)"],
     "flows": [
-      {"id": "fmt-format-method", "from": "A", "to": "SINK", "via": "format", "implicit": false}
+      {"id": "fmt-format-method", "from": "A", "to": "SINK", "via": "format", "implicit": false},
+      {"id": "fmt-format-method-string", "from": "A", "to": "SINK", "via": "format", "implicit": false, "type": "string"}
     ]
   }
 ]

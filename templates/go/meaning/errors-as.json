@@ -1,10 +1,11 @@
 [
   {
     "row": "errors-as", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowN struct{ n int }", "", "func (e flowN) Error() string {", "\treturn \"n\"", "}", "", "type flowW struct{ inner error }", "", "func (w flowW) Error() string {", "\treturn \"w\"", "}", "", "func (w flowW) Unwrap() error {", "\treturn w.inner", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "var inner error = flowN{n: x}", "w := flowW{inner: inner}", "var target flowN", "ok := errors.As(w, &target)", "_ = ok", "r := target.n", "sink(r)"],
+    "decls": ["type {V}_n struct{ n {TYPE} }", "", "func (e {V}_n) Error() string {", "\treturn \"n\"", "}", "", "type {V}_w struct{ inner error }", "", "func (w {V}_w) Error() string {", "\treturn \"w\"", "}", "", "func (w {V}_w) Unwrap() error {", "\treturn w.inner", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "var inner error = {V}_n{n: x}", "w := {V}_w{inner: inner}", "var target {V}_n", "ok := errors.As(w, &target)", "_ = ok", "r := target.n", "sink(r)"],
     "flows": [
-      {"id": "as-chain", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "as-chain", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "as-chain-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

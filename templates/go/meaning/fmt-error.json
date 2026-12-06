@@ -1,10 +1,11 @@
 [
   {
     "row": "fmt-error", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowE struct{ n int }", "", "func (t flowE) Error() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowE{n: x}", "s := fmt.Sprint(t)", "r := len(s)", "sink(r)"],
+    "decls": ["type {V}_e struct{ n {TYPE} }", "", "func (t {V}_e) Error() string {", "\ttxt := {V}_text(t.n)", "\treturn \"e\" + txt", "}", "", "func {V}_text(v {TYPE}) string {", "\treturn fmt.Sprint(v)", "}", "", "func {V}_view(s string) {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(s).({TYPE})", "\t}", "\tn := len(s)", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := {V}_e{n: x}", "s := fmt.Sprint(t)", "r := {V}_view(s)", "sink(r)"],
     "flows": [
-      {"id": "fmt-error-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+      {"id": "fmt-error-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false},
+      {"id": "fmt-error-method-string", "from": "A", "to": "SINK", "via": "tostring", "implicit": false, "type": "string"}
     ]
   }
 ]
