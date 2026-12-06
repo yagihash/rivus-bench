@@ -1,7 +1,7 @@
 [
-  {"kind": "PrefixExpression", "variant": "bang", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "PrefixExpression", "variant": "plus-plus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "PrefixExpression", "variant": "minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "PrefixExpression", "variant": "minus-minus", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "PrefixExpression", "variant": "tilde", "split": "machine", "source": "grammar", "state": "template", "reason": "", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "PrefixExpression", "variant": "bang", "split": "machine", "source": "grammar", "state": "template", "reason": "`!` takes a bool; the row has no string operand", "string_reason": "int-only", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PrefixExpression", "variant": "plus-plus", "split": "machine", "source": "grammar", "state": "template", "reason": "numeric prefix operator; `String` has none", "string_reason": "int-only", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PrefixExpression", "variant": "minus", "split": "machine", "source": "grammar", "state": "template", "reason": "numeric prefix operator; `String` has none", "string_reason": "int-only", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PrefixExpression", "variant": "minus-minus", "split": "machine", "source": "grammar", "state": "template", "reason": "numeric prefix operator; `String` has none", "string_reason": "int-only", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "PrefixExpression", "variant": "tilde", "split": "machine", "source": "grammar", "state": "template", "reason": "numeric prefix operator; `String` has none", "string_reason": "int-only", "template": "operators.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

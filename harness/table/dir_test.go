@@ -100,6 +100,24 @@ func TestLoadMeaningDir(t *testing.T) {
 	}
 }
 
+func TestKindFilesSkipsSandboxEntry(t *testing.T) {
+	files := map[string]string{
+		"A.json":             "[" + rowJSON("A", "-") + "]",
+		".claude/.cc-writes": "x",
+	}
+	if rows, err := LoadDir(dirWith(t, files)); err != nil || len(rows) != 1 {
+		t.Errorf("LoadDir with .claude: %v %v", rows, err)
+	}
+	mfiles := map[string]string{"A.json": "[" + meaningJSON("A#x") + "]", ".claude/.cc-writes": "x"}
+	if ms, err := LoadMeaningDir(dirWith(t, mfiles)); err != nil || len(ms) != 1 {
+		t.Errorf("LoadMeaningDir with .claude: %v %v", ms, err)
+	}
+	other := map[string]string{"A.json": "[" + rowJSON("A", "-") + "]", ".claudex": "x"}
+	if _, err := LoadDir(dirWith(t, other)); err == nil || !strings.Contains(err.Error(), "stray entry") {
+		t.Errorf("another dot entry must still fail: %v", err)
+	}
+}
+
 func TestCheckFlowReasons(t *testing.T) {
 	rows := []Row{
 		{Kind: "A", Variant: "-", State: "template"},

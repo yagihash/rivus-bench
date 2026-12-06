@@ -1,11 +1,14 @@
 [
   {
-    "row": "ConstantPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
+    "row": "ConstantPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final int o = d() ? {S} & 1 : 1;", "var r = {A};", "final u = {U};", "if (o case 0) {", "  r = {B};", "}", "{SINK}(r);"],
     "flows": [
       {"id": "constpat-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "constpat-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "constpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "constpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "constpat-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "constpat-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "constpat-decide-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

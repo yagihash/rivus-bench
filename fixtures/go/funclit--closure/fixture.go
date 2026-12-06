@@ -31,9 +31,21 @@ func flow_capture_by_reference() {rt.P("fixture.go:22:6 flow_capture_by_referenc
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
+func flow_capture_by_reference_string() {rt.P("fixture.go:34:6 flow_capture_by_reference_string")
+	x := "c10"
+	f := func() string {rt.P("fixture.go:36:7 func-lit")
+		return x
+	}
+	x = sourceString()
+	u := "c30"
+	_ = u
+	r := f()
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:46:6 ctrl_1")
 	x := source()
-	f := func() int {rt.P("fixture.go:36:7 func-lit")
+	f := func() int {rt.P("fixture.go:48:7 func-lit")
 		return x
 	}
 	x = 20
@@ -43,7 +55,21 @@ func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:58:6 ctrl_2")
+	x := sourceString()
+	f := func() string {rt.P("fixture.go:60:7 func-lit")
+		return x
+	}
+	x = "c20"
+	u := "c30"
+	_ = u
+	r := f()
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_capture_by_reference": flow_capture_by_reference,
+	"flow_capture_by_reference_string": flow_capture_by_reference_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

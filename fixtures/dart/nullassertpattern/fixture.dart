@@ -48,8 +48,17 @@ void flow_nullassert_pass() {
   }
 }
 
+void flow_nullassert_pass_string() {
+  p('fixture.dart:51:6 flow_nullassert_pass_string');
+  final String? o = sourceString();
+  final u = "c20";
+  if (o case var x!) {
+    sinkString(x);
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:51:6 ctrl_1');
+  p('fixture.dart:60:6 ctrl_1');
   final int? o = 10;
   final u = source();
   if (o case var x!) {
@@ -57,4 +66,13 @@ void ctrl_1() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_nullassert_pass': flow_nullassert_pass, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:69:6 ctrl_2');
+  final String? o = "c10";
+  final u = sourceString();
+  if (o case var x!) {
+    sinkString(x);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_nullassert_pass': flow_nullassert_pass, 'flow_nullassert_pass_string': flow_nullassert_pass_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

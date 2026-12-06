@@ -48,15 +48,31 @@ void flow_method_arg_result() {
   sink(r);
 }
 
+class Mtflow_method_arg_result_string {
+  String pass(String v) {
+    p('fixture.dart:52:10 Mtflow_method_arg_result_string.pass');
+    return v;
+  }
+}
+
+void flow_method_arg_result_string() {
+  p('fixture.dart:58:6 flow_method_arg_result_string');
+  final a = sourceString();
+  final u = "c20";
+  final o = Mtflow_method_arg_result_string();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
 class Mtctrl_1 {
   int pass(int v) {
-    p('fixture.dart:52:7 Mtctrl_1.pass');
+    p('fixture.dart:68:7 Mtctrl_1.pass');
     return v;
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:58:6 ctrl_1');
+  p('fixture.dart:74:6 ctrl_1');
   final a = 10;
   final u = source();
   final o = Mtctrl_1();
@@ -64,4 +80,20 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_method_arg_result': flow_method_arg_result, 'ctrl_1': ctrl_1};
+class Mtctrl_2 {
+  String pass(String v) {
+    p('fixture.dart:84:10 Mtctrl_2.pass');
+    return v;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:90:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final o = Mtctrl_2();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_method_arg_result': flow_method_arg_result, 'flow_method_arg_result_string': flow_method_arg_result_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -3,7 +3,8 @@
     "row": "RecordPattern", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["final r = ({A}, x: {B});", "final u = {U};", "var (_, x: b) = r;", "{SINK}(b);"],
     "flows": [
-      {"id": "recpat-named", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "recpat-named", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "recpat-named-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

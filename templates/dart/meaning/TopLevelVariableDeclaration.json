@@ -1,10 +1,11 @@
 [
   {
     "row": "TopLevelVariableDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["int top{V} = 0;"],
+    "decls": ["{TYPE} top{V} = {ZERO};"],
     "body": ["final a = {A};", "final u = {U};", "top{V} = a;", "final r = top{V};", "{SINK}(r);"],
     "flows": [
-      {"id": "top-level-write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "top-level-write-read", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "top-level-write-read-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -37,7 +37,16 @@ func flow_generic_receiver() {rt.P("fixture.go:31:6 flow_generic_receiver")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:40:6 ctrl_1")
+func flow_generic_receiver_string() {rt.P("fixture.go:40:6 flow_generic_receiver_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	b := flowBoxT[string]{v: x}
+	r := b.get()
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:49:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
@@ -46,7 +55,18 @@ func ctrl_1() {rt.P("fixture.go:40:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:58:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	b := flowBoxT[string]{v: x}
+	r := b.get()
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_generic_receiver": flow_generic_receiver,
+	"flow_generic_receiver_string": flow_generic_receiver_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

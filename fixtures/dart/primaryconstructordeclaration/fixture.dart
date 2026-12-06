@@ -36,20 +36,60 @@ int m2() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Pdflow_primary_arg_field(final int x, var int y) {
+  this {
+    p('fixture.dart:40:3 Pdflow_primary_arg_field');
+  }
+}
+
 void flow_primary_arg_field() {
-  p('fixture.dart:39:6 flow_primary_arg_field');
+  p('fixture.dart:45:6 flow_primary_arg_field');
   final a = source();
   final u = 20;
-  final r = P(a, 1).x;
+  final r = Pdflow_primary_arg_field(a, -5).x;
   sink(r);
+}
+
+class Pdflow_primary_arg_field_string(final String x, var String y) {
+  this {
+    p('fixture.dart:54:3 Pdflow_primary_arg_field_string');
+  }
+}
+
+void flow_primary_arg_field_string() {
+  p('fixture.dart:59:6 flow_primary_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Pdflow_primary_arg_field_string(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdctrl_1(final int x, var int y) {
+  this {
+    p('fixture.dart:68:3 Pdctrl_1');
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:47:6 ctrl_1');
+  p('fixture.dart:73:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = P(a, 1).x;
+  final r = Pdctrl_1(a, -5).x;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_primary_arg_field': flow_primary_arg_field, 'ctrl_1': ctrl_1};
+class Pdctrl_2(final String x, var String y) {
+  this {
+    p('fixture.dart:82:3 Pdctrl_2');
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:87:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Pdctrl_2(a, "mark").x;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_primary_arg_field': flow_primary_arg_field, 'flow_primary_arg_field_string': flow_primary_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

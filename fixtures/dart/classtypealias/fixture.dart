@@ -71,22 +71,96 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Bsflow_alias_mixin_super_arg {
+  int pass(int v) {
+    p('fixture.dart:75:7 Bsflow_alias_mixin_super_arg.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg on Bsflow_alias_mixin_super_arg {
+  int pass(int v) {
+    p('fixture.dart:81:7 Mxflow_alias_mixin_super_arg.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg = Bsflow_alias_mixin_super_arg with Mxflow_alias_mixin_super_arg;
+
 void flow_alias_mixin_super_arg() {
-  p('fixture.dart:74:6 flow_alias_mixin_super_arg');
+  p('fixture.dart:88:6 flow_alias_mixin_super_arg');
   final a = source();
   final u = 20;
-  final h = AB();
+  final h = ABflow_alias_mixin_super_arg();
   final r = h.pass(a);
   sink(r);
 }
+
+class Bsflow_alias_mixin_super_arg_string {
+  String pass(String v) {
+    p('fixture.dart:98:10 Bsflow_alias_mixin_super_arg_string.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg_string on Bsflow_alias_mixin_super_arg_string {
+  String pass(String v) {
+    p('fixture.dart:104:10 Mxflow_alias_mixin_super_arg_string.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg_string = Bsflow_alias_mixin_super_arg_string with Mxflow_alias_mixin_super_arg_string;
+
+void flow_alias_mixin_super_arg_string() {
+  p('fixture.dart:111:6 flow_alias_mixin_super_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final h = ABflow_alias_mixin_super_arg_string();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+class Bsctrl_1 {
+  int pass(int v) {
+    p('fixture.dart:121:7 Bsctrl_1.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1 on Bsctrl_1 {
+  int pass(int v) {
+    p('fixture.dart:127:7 Mxctrl_1.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1 = Bsctrl_1 with Mxctrl_1;
 
 void ctrl_1() {
-  p('fixture.dart:83:6 ctrl_1');
+  p('fixture.dart:134:6 ctrl_1');
   final a = 10;
   final u = source();
-  final h = AB();
+  final h = ABctrl_1();
   final r = h.pass(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_alias_mixin_super_arg': flow_alias_mixin_super_arg, 'ctrl_1': ctrl_1};
+class Bsctrl_2 {
+  String pass(String v) {
+    p('fixture.dart:144:10 Bsctrl_2.pass');
+    return v;
+  }
+}
+mixin Mxctrl_2 on Bsctrl_2 {
+  String pass(String v) {
+    p('fixture.dart:150:10 Mxctrl_2.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_2 = Bsctrl_2 with Mxctrl_2;
+
+void ctrl_2() {
+  p('fixture.dart:157:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final h = ABctrl_2();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_alias_mixin_super_arg': flow_alias_mixin_super_arg, 'flow_alias_mixin_super_arg_string': flow_alias_mixin_super_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

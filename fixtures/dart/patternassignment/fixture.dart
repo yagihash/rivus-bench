@@ -26,8 +26,17 @@ void flow_patassign_swap() {
   sink(a);
 }
 
+void flow_patassign_swap_string() {
+  p('fixture.dart:29:6 flow_patassign_swap_string');
+  var a = "c10";
+  var b = sourceString();
+  final u = "c30";
+  (a, b) = (b, a);
+  sinkString(a);
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:38:6 ctrl_1');
   var a = 10;
   var b = 20;
   final u = source();
@@ -35,4 +44,13 @@ void ctrl_1() {
   sink(a);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patassign_swap': flow_patassign_swap, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:47:6 ctrl_2');
+  var a = "c10";
+  var b = "c20";
+  final u = sourceString();
+  (a, b) = (b, a);
+  sinkString(a);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patassign_swap': flow_patassign_swap, 'flow_patassign_swap_string': flow_patassign_swap_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

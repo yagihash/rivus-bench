@@ -58,7 +58,40 @@ func flow_short_circuit() {rt.P("fixture.go:50:6 flow_short_circuit")
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:61:6 ctrl_1")
+func flow_then_string() {rt.P("fixture.go:61:6 flow_then_string")
+	x := "c10"
+	c := 30
+	u := "c40"
+	_ = u
+	if c < 0 || rt.D() {
+		x = sourceString()
+	}
+	sinkString(x)
+}
+
+func flow_skip_string() {rt.P("fixture.go:72:6 flow_skip_string")
+	x := sourceString()
+	c := 30
+	u := "c40"
+	_ = u
+	if c < 0 || rt.D() {
+		x = "c20"
+	}
+	sinkString(x)
+}
+
+func flow_short_circuit_string() {rt.P("fixture.go:83:6 flow_short_circuit_string")
+	x := "c10"
+	c := source()
+	u := "c40"
+	_ = u
+	if c < 0 || rt.D() {
+		x = "c20"
+	}
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:94:6 ctrl_1")
 	x := 10
 	c := 30
 	u := source()
@@ -69,9 +102,24 @@ func ctrl_1() {rt.P("fixture.go:61:6 ctrl_1")
 	sink(x)
 }
 
+func ctrl_2() {rt.P("fixture.go:105:6 ctrl_2")
+	x := "c10"
+	c := 30
+	u := sourceString()
+	_ = u
+	if c < 0 || rt.D() {
+		x = "c20"
+	}
+	sinkString(x)
+}
+
 var flowVariants = map[string]func(){
 	"flow_then": flow_then,
 	"flow_skip": flow_skip,
 	"flow_short_circuit": flow_short_circuit,
+	"flow_then_string": flow_then_string,
+	"flow_skip_string": flow_skip_string,
+	"flow_short_circuit_string": flow_short_circuit_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

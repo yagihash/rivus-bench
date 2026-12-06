@@ -23,11 +23,32 @@ void flow_list_later_operand() {
   sink(y);
 }
 
+void flow_list_earlier_declarator_string() {
+  p('fixture.dart:26:6 flow_list_earlier_declarator_string');
+  final u = "c30";
+  var x = sourceString(), y = x + "c20";
+  sinkString(y);
+}
+
+void flow_list_later_operand_string() {
+  p('fixture.dart:33:6 flow_list_later_operand_string');
+  final u = "c30";
+  var x = "c10", y = x + sourceString();
+  sinkString(y);
+}
+
 void ctrl_1() {
-  p('fixture.dart:26:6 ctrl_1');
+  p('fixture.dart:40:6 ctrl_1');
   final u = source();
   var x = 10, y = x + 20;
   sink(y);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_list_earlier_declarator': flow_list_earlier_declarator, 'flow_list_later_operand': flow_list_later_operand, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:47:6 ctrl_2');
+  final u = sourceString();
+  var x = "c10", y = x + "c20";
+  sinkString(y);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_list_earlier_declarator': flow_list_earlier_declarator, 'flow_list_later_operand': flow_list_later_operand, 'flow_list_earlier_declarator_string': flow_list_earlier_declarator_string, 'flow_list_later_operand_string': flow_list_later_operand_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

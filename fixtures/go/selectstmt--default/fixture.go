@@ -39,7 +39,25 @@ func flow_select_default() {rt.P("fixture.go:24:6 flow_select_default")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:42:6 ctrl_1")
+func flow_select_default_string() {rt.P("fixture.go:42:6 flow_select_default_string")
+	ch := make(chan string, 1)
+	a := sourceString()
+	u := "c20"
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	default:
+		r = "mark"
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:60:6 ctrl_1")
 	ch := make(chan int, 1)
 	a := 10
 	u := source()
@@ -57,7 +75,27 @@ func ctrl_1() {rt.P("fixture.go:42:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:78:6 ctrl_2")
+	ch := make(chan string, 1)
+	a := "c10"
+	u := sourceString()
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	default:
+		r = "mark"
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_select_default": flow_select_default,
+	"flow_select_default_string": flow_select_default_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

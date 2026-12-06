@@ -1,2 +1,4 @@
-{"fixture":"superformalparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:51:3","source":"fixture.dart:49:13","type":"int"}
-{"fixture":"superformalparameter","flow":true,"func":"flow_superformal_arg_field","id":"superformal-arg-field","implicit":false,"sink":"fixture.dart:43:3","source":"fixture.dart:40:13","type":"int"}
+{"fixture":"superformalparameter","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:93:13","type":"int"}
+{"fixture":"superformalparameter","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:115:3","source":"fixture.dart:113:13","type":"string"}
+{"fixture":"superformalparameter","flow":true,"func":"flow_superformal_arg_field","id":"superformal-arg-field","implicit":false,"sink":"fixture.dart:55:3","source":"fixture.dart:52:13","type":"int"}
+{"fixture":"superformalparameter","flow":true,"func":"flow_superformal_arg_field_string","id":"superformal-arg-field-string","implicit":false,"sink":"fixture.dart:75:3","source":"fixture.dart:72:13","type":"string"}

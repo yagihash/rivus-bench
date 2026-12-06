@@ -1,11 +1,14 @@
 [
   {
-    "row": "NullCheckPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
-    "body": ["final int? o = ({S} >= 0 && d()) ? {B} : null;", "var r = {A};", "final u = {U};", "if (o case var x?) {", "  r = x;", "}", "{SINK}(r);"],
+    "row": "NullCheckPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+    "body": ["final {TYPE}? o = ({S} >= 0 && d()) ? {B} : null;", "var r = {A};", "final u = {U};", "if (o case var x?) {", "  r = x;", "}", "{SINK}(r);"],
     "flows": [
       {"id": "nullchk-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "nullchk-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "nullchk-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "nullchk-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "nullchk-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "nullchk-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "nullchk-decide-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

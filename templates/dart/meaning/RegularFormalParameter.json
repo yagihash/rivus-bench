@@ -1,10 +1,11 @@
 [
   {
     "row": "RegularFormalParameter", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["int twice{V}(x) {", "  @@PROBE twice{V}|twice{V}@@", "  return x * 2;", "}"],
+    "decls": ["{TYPE} twice{V}(x) {", "  @@PROBE twice{V}|twice{V}@@", "  return x + x;", "}"],
     "body": ["final a = {A};", "final u = {U};", "final r = twice{V}(a);", "{SINK}(r);"],
     "flows": [
-      {"id": "regular-arg-param", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "regular-arg-param", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "regular-arg-param-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

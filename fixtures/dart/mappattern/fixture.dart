@@ -26,8 +26,17 @@ void flow_mappat_key() {
   }
 }
 
+void flow_mappat_key_string() {
+  p('fixture.dart:29:6 flow_mappat_key_string');
+  final m = {1: "c10", 2: sourceString()};
+  final u = "c30";
+  if (m case {2: var v}) {
+    sinkString(v);
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:38:6 ctrl_1');
   final m = {1: 10, 2: 20};
   final u = source();
   if (m case {2: var v}) {
@@ -35,4 +44,13 @@ void ctrl_1() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mappat_key': flow_mappat_key, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:47:6 ctrl_2');
+  final m = {1: "c10", 2: "c20"};
+  final u = sourceString();
+  if (m case {2: var v}) {
+    sinkString(v);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mappat_key': flow_mappat_key, 'flow_mappat_key_string': flow_mappat_key_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

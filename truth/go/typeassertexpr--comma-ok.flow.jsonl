@@ -1,2 +1,4 @@
-{"fixture":"typeassertexpr--comma-ok","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:64:2","source":"fixture.go:54:7","type":"int"}
+{"fixture":"typeassertexpr--comma-ok","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:79:2","source":"fixture.go:69:7","type":"int"}
+{"fixture":"typeassertexpr--comma-ok","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:94:2","source":"fixture.go:84:7","type":"string"}
 {"fixture":"typeassertexpr--comma-ok","flow":true,"func":"flow_assert_value","id":"assert-value","implicit":false,"sink":"fixture.go:49:2","source":"fixture.go:38:7","type":"int"}
+{"fixture":"typeassertexpr--comma-ok","flow":true,"func":"flow_assert_value_string","id":"assert-value-string","implicit":false,"sink":"fixture.go:64:2","source":"fixture.go:53:7","type":"string"}

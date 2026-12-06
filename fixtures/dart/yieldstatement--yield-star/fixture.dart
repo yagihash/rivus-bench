@@ -65,14 +65,33 @@ void flow_yield_star_value() {
   sink(r);
 }
 
+void flow_yield_star_value_string() {
+  p('fixture.dart:68:6 flow_yield_star_value_string');
+  Iterable<String> inner(String v) sync* {
+    p('fixture.dart:70:20 inner');
+    yield v;
+  }
+  Iterable<String> outer(String v) sync* {
+    p('fixture.dart:74:20 outer');
+    yield* inner(v);
+  }
+  final a = sourceString();
+  final u = "c20";
+  var r = "";
+  for (final x in outer(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:68:6 ctrl_1');
+  p('fixture.dart:87:6 ctrl_1');
   Iterable<int> inner(int v) sync* {
-    p('fixture.dart:70:17 inner');
+    p('fixture.dart:89:17 inner');
     yield v;
   }
   Iterable<int> outer(int v) sync* {
-    p('fixture.dart:74:17 outer');
+    p('fixture.dart:93:17 outer');
     yield* inner(v);
   }
   final a = 10;
@@ -84,4 +103,23 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_yield_star_value': flow_yield_star_value, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:106:6 ctrl_2');
+  Iterable<String> inner(String v) sync* {
+    p('fixture.dart:108:20 inner');
+    yield v;
+  }
+  Iterable<String> outer(String v) sync* {
+    p('fixture.dart:112:20 outer');
+    yield* inner(v);
+  }
+  final a = "c10";
+  final u = sourceString();
+  var r = "";
+  for (final x in outer(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_yield_star_value': flow_yield_star_value, 'flow_yield_star_value_string': flow_yield_star_value_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

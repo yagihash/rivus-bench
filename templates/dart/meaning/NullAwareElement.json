@@ -1,10 +1,12 @@
 [
   {
-    "row": "NullAwareElement", "slots": ["A", "COND", "U", "SINK"], "control": "U",
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final int? n = c >= 0 && d() ? a : null;", "final l = [0, ?n];", "{SINK}(l.last);"],
+    "row": "NullAwareElement", "slots": ["A", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final {TYPE}? n = c >= 0 && d() ? a : null;", "final l = [{ZERO}, ?n];", "{SINK}(l.last);"],
     "flows": [
       {"id": "null-aware-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "null-aware-elem-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "null-aware-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]
