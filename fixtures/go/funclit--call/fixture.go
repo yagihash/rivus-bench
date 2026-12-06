@@ -31,9 +31,21 @@ func flow_call_store() {rt.P("fixture.go:22:6 flow_call_store")
 	sink(x)
 }
 
-func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
+func flow_call_store_string() {rt.P("fixture.go:34:6 flow_call_store_string")
+	x := "c20"
+	set := func(n string) {rt.P("fixture.go:36:9 func-lit")
+		x = n
+	}
+	n := sourceString()
+	u := "c30"
+	_ = u
+	set(n)
+	sinkString(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:46:6 ctrl_1")
 	x := 20
-	set := func(n int) {rt.P("fixture.go:36:9 func-lit")
+	set := func(n int) {rt.P("fixture.go:48:9 func-lit")
 		x = n
 	}
 	n := 10
@@ -43,7 +55,21 @@ func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
 	sink(x)
 }
 
+func ctrl_2() {rt.P("fixture.go:58:6 ctrl_2")
+	x := "c20"
+	set := func(n string) {rt.P("fixture.go:60:9 func-lit")
+		x = n
+	}
+	n := "c10"
+	u := sourceString()
+	_ = u
+	set(n)
+	sinkString(x)
+}
+
 var flowVariants = map[string]func(){
 	"flow_call_store": flow_call_store,
+	"flow_call_store_string": flow_call_store_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

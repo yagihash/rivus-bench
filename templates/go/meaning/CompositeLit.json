@@ -1,49 +1,65 @@
 [
   {
     "row": "CompositeLit#struct", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["type flowPt struct{ x, y int }"],
-    "body": ["s := flowPt{x: {A}, y: {B}}", "u := {U}", "_ = u", "r := s.x", "if rt.D() {", "\tr = s.y", "}", "sink(r)"],
+    "decls": ["type flowPt_{V} struct{ x, y {TYPE} }"],
+    "body": ["s := flowPt_{V}{x: {A}, y: {B}}", "u := {U}", "_ = u", "r := s.x", "if rt.D() {", "\tr = s.y", "}", "sink(r)"],
     "flows": [
       {"id": "struct-first", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "struct-second", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "struct-second", "from": "B", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "struct-first-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "struct-second-string", "from": "B", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CompositeLit#array", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["a := [2]int{{A}, {B}}", "b := a", "a[0] = {C}", "r := b[0]", "if rt.D() {", "\tr = b[1]", "}", "sink(r)"],
+    "body": ["a := [2]{TYPE}{{A}, {B}}", "b := a", "a[0] = {C}", "r := b[0]", "if rt.D() {", "\tr = b[1]", "}", "sink(r)"],
     "flows": [
       {"id": "array-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "array-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "array-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "array-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "array-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CompositeLit#slice", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
-    "body": ["s := []int{{A}, {B}}", "t := s", "c := {C}", "u := {U}", "_ = u", "if rt.D() {", "\tt[0] = c", "}", "r := s[0]", "if rt.D() {", "\tr = s[1]", "}", "sink(r)"],
+    "body": ["s := []{TYPE}{{A}, {B}}", "t := s", "c := {C}", "u := {U}", "_ = u", "if rt.D() {", "\tt[0] = c", "}", "r := s[0]", "if rt.D() {", "\tr = s[1]", "}", "sink(r)"],
     "flows": [
       {"id": "slice-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "slice-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "slice-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "slice-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "slice-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "slice-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "slice-shared-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CompositeLit#map", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
-    "body": ["m := map[int]int{0: {A}, 1: {B}}", "n := m", "c := {C}", "u := {U}", "_ = u", "if rt.D() {", "\tn[0] = c", "}", "r := m[0]", "if rt.D() {", "\tr = m[1]", "}", "sink(r)"],
+    "body": ["m := map[int]{TYPE}{0: {A}, 1: {B}}", "n := m", "c := {C}", "u := {U}", "_ = u", "if rt.D() {", "\tn[0] = c", "}", "r := m[0]", "if rt.D() {", "\tr = m[1]", "}", "sink(r)"],
     "flows": [
       {"id": "map-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "map-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "map-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "map-shared", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "map-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "map-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "map-shared-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "CompositeLit#elided", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["type flowPt struct{ x, y int }"],
-    "body": ["s := []flowPt{{x: {A}, y: {B}}}", "r := s[0].x", "sink(r)"],
-    "flows": [{"id": "elided-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]
+    "decls": ["type flowPt_{V} struct{ x, y {TYPE} }"],
+    "body": ["s := []flowPt_{V}{{x: {A}, y: {B}}}", "r := s[0].x", "sink(r)"],
+    "flows": [
+      {"id": "elided-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "elided-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
   },
   {
     "row": "CompositeLit#address", "slots": ["A", "B", "SINK"], "control": "B",
-    "decls": ["type flowPt struct{ x, y int }"],
-    "body": ["p := &flowPt{x: {A}, y: {B}}", "r := p.x", "sink(r)"],
-    "flows": [{"id": "address-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]
+    "decls": ["type flowPt_{V} struct{ x, y {TYPE} }"],
+    "body": ["p := &flowPt_{V}{x: {A}, y: {B}}", "r := p.x", "sink(r)"],
+    "flows": [
+      {"id": "address-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "address-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
   }
 ]
