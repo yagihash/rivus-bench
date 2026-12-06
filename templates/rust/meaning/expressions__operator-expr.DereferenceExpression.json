@@ -15,12 +15,12 @@
     ]
   },
   {
-    "row": "expressions/operator-expr.DereferenceExpression#deref-mut", "slots": ["A", "B", "SINK"], "control": "A",
+    "row": "expressions/operator-expr.DereferenceExpression#deref-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
     "decls": ["struct OvR(i64);", "", "impl std::ops::Deref for OvR {", "    type Target = i64;", "    fn deref(&self) -> &i64 {", "        @@PROBE deref|deref@@", "        &self.0", "    }", "}", "", "impl std::ops::DerefMut for OvR {", "    fn deref_mut(&mut self) -> &mut i64 {", "        @@PROBE deref_mut|deref_mut@@", "        &mut self.0", "    }", "}"],
-    "body": ["let a: i64 = {A};", "let mut w = OvR(a);", "*w = {B};", "let seen = *w;", "sink(w.0 + seen);"],
+    "body": ["let a: i64 = {A};", "let _k = {C};", "let mut w = OvR(a);", "let seen = *w;", "*w = {B};", "sink(w.0 ^ seen);"],
     "flows": [
-      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "read", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
     ]
   }
 ]

@@ -22,11 +22,11 @@
     ]
   },
   {
-    "row": "expressions/operator-expr.BorrowExpression#raw-mut", "slots": ["A", "B", "SINK"], "control": "A",
-    "body": ["let mut x: i64 = {A};", "let p = &raw mut x;", "unsafe { *p = {B}; }", "let seen = unsafe { *p };", "sink(x + seen);"],
+    "row": "expressions/operator-expr.BorrowExpression#raw-mut", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "body": ["let mut x: i64 = {A};", "let _k = {C};", "let p = &raw mut x;", "let seen = unsafe { *p };", "unsafe { *p = {B}; }", "sink(x ^ seen);"],
     "flows": [
-      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "read", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "read", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "write", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
     ]
   }
 ]
