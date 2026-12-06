@@ -81,11 +81,11 @@ func flow_builtin_append() {rt.P("fixture.go:76:6 flow_builtin_append")
 	s := append([]int{}, a)
 	t := make([]int, 1)
 	copy(t, s)
-	m := min(t[0], b)
+	m := max(t[0], b)
 	sink(m)
 }
 
-func flow_builtin_min() {rt.P("fixture.go:88:6 flow_builtin_min")
+func flow_builtin_max() {rt.P("fixture.go:88:6 flow_builtin_max")
 	a := 10
 	b := source()
 	u := 30
@@ -93,11 +93,35 @@ func flow_builtin_min() {rt.P("fixture.go:88:6 flow_builtin_min")
 	s := append([]int{}, a)
 	t := make([]int, 1)
 	copy(t, s)
-	m := min(t[0], b)
+	m := max(t[0], b)
 	sink(m)
 }
 
-func ctrl_1() {rt.P("fixture.go:100:6 ctrl_1")
+func flow_builtin_append_string() {rt.P("fixture.go:100:6 flow_builtin_append_string")
+	a := sourceString()
+	b := "c20"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	m := max(t[0], b)
+	sinkString(m)
+}
+
+func flow_builtin_max_string() {rt.P("fixture.go:112:6 flow_builtin_max_string")
+	a := "c10"
+	b := sourceString()
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	m := max(t[0], b)
+	sinkString(m)
+}
+
+func ctrl_1() {rt.P("fixture.go:124:6 ctrl_1")
 	a := 10
 	b := 20
 	u := source()
@@ -105,12 +129,27 @@ func ctrl_1() {rt.P("fixture.go:100:6 ctrl_1")
 	s := append([]int{}, a)
 	t := make([]int, 1)
 	copy(t, s)
-	m := min(t[0], b)
+	m := max(t[0], b)
 	sink(m)
+}
+
+func ctrl_2() {rt.P("fixture.go:136:6 ctrl_2")
+	a := "c10"
+	b := "c20"
+	u := sourceString()
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	m := max(t[0], b)
+	sinkString(m)
 }
 
 var flowVariants = map[string]func(){
 	"flow_builtin_append": flow_builtin_append,
-	"flow_builtin_min": flow_builtin_min,
+	"flow_builtin_max": flow_builtin_max,
+	"flow_builtin_append_string": flow_builtin_append_string,
+	"flow_builtin_max_string": flow_builtin_max_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
