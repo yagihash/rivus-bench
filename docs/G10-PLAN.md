@@ -15,61 +15,61 @@ Sources, as read when this was written:
 |---|---|
 | `string` | The row gets a string variant. **type-agnostic**: the entry's flows carry a string unchanged (assignment, call, return, field, collection, closure, channel, pattern...). **string-specific**: the syntax has a string meaning of its own (`+`, `+=`, interpolation, adjacent strings, `fmt`/`format!`, slicing, `strings.Map`...); the note says what the string body does differently. |
 | `int-only` | The syntax has no meaning for strings (arithmetic, bitwise, numeric operators, `++`/`--`, numeric cast, asm registers...). The note is the one-line reason that goes into the row (condition 3). |
-| `ask` | Cannot be decided from the table; the note says why. All of them are grouped in section 4. |
+| `ask` | Cannot be decided from the table; the note says why. None is left: the 23 that were `ask` were decided by the user (section 4.1) and are `string`. |
 
 How the rows were decided:
 
 - **Selector and condition flows stay int.** A flow whose `via` is `control`, `compare` or `index-select` reads an int that picks a branch, a case or an index (`c >= 0`, `& 1`). The row is still `string`: the value flows are the string ones, and the entry declares the selector slots as int (the design allows a slot to be typed differently). The note lists the flow ids that stay int.
-- **Comparison rows are not `int-only` when the language compares strings.** The task text lists comparison as int-only. That is true where the operator is not defined on strings (Dart `<`, `>`, `<=`, `>=`), and those rows say so. Go's six comparison operators, Dart `==`/`!=` and Rust's `==`, `!=`, `<`... are defined on strings, but the result is a bool that the row reads through an **int** sink, so a string source would need an int sink in the same variant, which §4.3 does not have ("a variant uses one kind of sink"). These rows are `ask`, not `int-only`, because writing "no string meaning" in the row would be untrue.
-- **Estimated lines** (`~lines` below) are the size of the meaning-table change for the row. A row whose body has no int type name or int literal in it takes `type: string` on its flows: about one line per flow. A row whose body names `int`/`i64`, starts a result at `0` or uses a `-5` marker, and every string-specific row, needs a string body: body lines plus flows plus 3. The test for "names an int" is a regexp over the body and its declarations, so the numbers are estimates (about plus or minus 25% per row). int-only rows count 2 lines each for the reason text. `ask` rows count 0 until decided.
+- **Comparison rows are not `int-only` when the language compares strings.** The task text lists comparison as int-only. That is true where the operator is not defined on strings (Dart `<`, `>`, `<=`, `>=`), and those rows say so. Go's six comparison operators, Dart `==`/`!=` and Rust's `==`, `!=`, `<`... are defined on strings, but the result is a bool that the row reads through an **int** sink, so a string source would need an int sink in the same variant, which §4.3 does not have ("a variant uses one kind of sink"). These rows were `ask` and are now `string` with a `sink_type` (section 4.1), because writing "no string meaning" in the row would be untrue.
+- **Estimated lines** (`~lines` below) are the size of the meaning-table change for the row. A row whose body has no int type name or int literal in it takes `type: string` on its flows: about one line per flow. A row whose body names `int`/`i64`, starts a result at `0` or uses a `-5` marker, and every string-specific row, needs a string body: body lines plus flows plus 3. The test for "names an int" is a regexp over the body and its declarations, so the numbers are estimates (about plus or minus 25% per row). int-only rows count 2 lines each for the reason text. The 23 rows that were `ask` count 25 lines each (Go, Dart) or 35 (Rust).
 
 ## 2. Summary
 
 Counts are rows with value-flow truth. "rewrite" is the number of `string` rows that need their own string body by the estimate above.
 
 
-### Go: 164 rows: 136 string (11 string-specific, 125 type-agnostic), 21 int-only, 7 ask
+### Go: 164 rows: 143 string (11 string-specific, 132 type-agnostic), 21 int-only, 0 ask
 
 | category | rows | string | int-only | ask | rewrite | ~lines |
 |---|---:|---:|---:|---:|---:|---:|
 | statements | 68 | 62 | 6 | 0 | 55 | 947 |
-| expressions | 69 | 49 | 14 | 6 | 43 | 669 |
+| expressions | 69 | 55 | 14 | 0 | 49 | 819 |
 | declarations | 6 | 6 | 0 | 0 | 5 | 94 |
 | types | 8 | 8 | 0 | 0 | 8 | 139 |
-| traps | 13 | 11 | 1 | 1 | 11 | 215 |
-| **total** | 164 | 136 | 21 | 7 | 122 | 2064 |
+| traps | 13 | 12 | 1 | 0 | 12 | 240 |
+| **total** | 164 | 143 | 21 | 0 | 129 | 2239 |
 
-### Dart: 214 rows: 177 string (5 string-specific, 172 type-agnostic), 33 int-only, 4 ask
+### Dart: 214 rows: 181 string (5 string-specific, 176 type-agnostic), 33 int-only, 0 ask
 
 | category | rows | string | int-only | ask | rewrite | ~lines |
 |---|---:|---:|---:|---:|---:|---:|
 | statements | 43 | 43 | 0 | 0 | 34 | 653 |
-| expressions | 102 | 66 | 32 | 4 | 44 | 982 |
+| expressions | 102 | 70 | 32 | 0 | 48 | 1082 |
 | declarations | 48 | 47 | 1 | 0 | 23 | 344 |
 | patterns | 18 | 18 | 0 | 0 | 12 | 151 |
 | async | 3 | 3 | 0 | 0 | 3 | 42 |
-| **total** | 214 | 177 | 33 | 4 | 116 | 2172 |
+| **total** | 214 | 181 | 33 | 0 | 120 | 2272 |
 
-### Rust: 228 rows: 183 string (15 string-specific, 168 type-agnostic), 33 int-only, 12 ask
+### Rust: 228 rows: 195 string (15 string-specific, 180 type-agnostic), 33 int-only, 0 ask
 
 | category | rows | string | int-only | ask | rewrite | ~lines |
 |---|---:|---:|---:|---:|---:|---:|
-| expressions | 114 | 85 | 23 | 6 | 81 | 1480 |
+| expressions | 114 | 91 | 23 | 0 | 87 | 1690 |
 | statements | 9 | 9 | 0 | 0 | 9 | 151 |
 | patterns | 12 | 12 | 0 | 0 | 12 | 181 |
-| items | 37 | 30 | 2 | 5 | 30 | 516 |
-| types | 14 | 13 | 0 | 1 | 13 | 262 |
+| items | 37 | 35 | 2 | 0 | 35 | 691 |
+| types | 14 | 14 | 0 | 0 | 14 | 297 |
 | paths | 1 | 1 | 0 | 0 | 1 | 19 |
 | attributes | 8 | 8 | 0 | 0 | 8 | 131 |
 | macros | 21 | 13 | 8 | 0 | 13 | 210 |
 | traps | 12 | 12 | 0 | 0 | 12 | 299 |
-| **total** | 228 | 183 | 33 | 12 | 179 | 3249 |
+| **total** | 228 | 195 | 33 | 0 | 191 | 3669 |
 
 Reading the numbers: most rows (83% of Go, 83% of Dart, 80% of Rust) get a string variant. The `int-only` rows are concentrated in operators: Go 21 (arithmetic and bitwise `BinaryExpr`, numeric `UnaryExpr`, `IncDecStmt`, `range n`, `sort.Search`), Dart 33 (the same operator families and compound assignments, `is` and enum selectors) and Rust 33 (the same, plus asm, unions, `as`, discriminants, lazy booleans, negation). Rust has the most rewrite: its bodies spell `i64` everywhere, so almost every Rust string entry carries its own body unless the Rust string design (task 00262) gives the body a type placeholder (see section 5).
 
 ## 3. Proposed task split
 
-Budget: about 200 lines of meaning-table change per pull request, at most 3 stacked pull requests per task. Packing: rows are taken by category, then by kind (one meaning file per kind, so tasks of different kinds touch different files); a kind is never split between pull requests; a pull request is closed when the next kind would take it past about 230 lines. Small neighbouring categories share a task when together they fit 3 pull requests. A condition 3 reason goes in the same pull request as the kind's string variants, so every kind is finished by one task. `ask` rows are left out of every task below until section 4 is decided (size when decided: about 25 lines for a Go or Dart row that becomes `string`, 35 for Rust).
+Budget: about 200 lines of meaning-table change per pull request, at most 3 stacked pull requests per task. Packing: rows are taken by category, then by kind (one meaning file per kind, so tasks of different kinds touch different files); a kind is never split between pull requests; a pull request is closed when the next kind would take it past about 230 lines. Small neighbouring categories share a task when together they fit 3 pull requests. A condition 3 reason goes in the same pull request as the kind's string variants, so every kind is finished by one task. The 23 rows that were `ask` are decided (section 4.1) and are assigned below: the Rust ones to the Rust task that owns their kind (their lines are **not** in the PR line counts of that task, which are the numbers before the decision; the owner of the task re-packs, and a pull request may need to be split), the Go and Dart ones to one follow-up task.
 
 **Go and Dart tasks have no order between them**, and none among a language's tasks: they edit different `templates/<lang>/meaning/<Kind>.json` and `templates/<lang>/rows/<Kind>.json` files, and the runtimes are in place after 00261 (#333) and the generator after 00259. Truth files are regenerated by each pull request. **Rust is one chain**: the Rust runtime and the Rust inputs hash are shared by every Rust fixture, so every task starts from the one before it (the first one carries the first re-take of all string-variant fixtures).
 
@@ -138,19 +138,19 @@ Budget: about 200 lines of meaning-table change per pull request, at most 3 stac
 - PR 2: ~157 lines, 8 rows: InfiniteLoopExpression, IteratorLoopExpression, LabelBlockExpression, PredicateLoopExpression
 - PR 3: ~136 lines, 7 rows: MatchExpression
 
-**G10-RUST-3** (expressions + statements; 3 PR, about 585 lines, 63 rows)
+**G10-RUST-3** (expressions + statements; also the 6 `ComparisonExpression` ask rows, about 210 lines more, so PR 1 grows to about 420 lines and the task re-packs it; 3 PR, about 585 lines, 63 rows)
 
 - PR 1: ~211 lines, 26 rows: MethodCallExpression, ArithmeticOrLogicalExpression, AssignmentExpression, BorrowExpression, ComparisonExpression
 - PR 2: ~222 lines, 26 rows: CompoundAssignmentExpression, DereferenceExpression, LazyBooleanExpression, NegationExpression, TryPropagationExpression, TypeCastExpression, PathExpression, RangeExpr, RangeFromExpr, RangeInclusiveExpr, RangeToExpr, RangeToInclusiveExpr
 - PR 3: ~152 lines, 11 rows: ReturnExpression, StructExpression, TupleExpression, TupleIndexingExpression, UnderscoreExpression, ExpressionStatement
 
-**G10-RUST-4** (statements + patterns + items; 3 PR, about 615 lines, 42 rows)
+**G10-RUST-4** (statements + patterns + items; also the 2 `ExternBlock` and 2 `Function` ask rows (`ExternBlock#safe`, `ExternBlock#unsafe`, `Function#extern`, `Function#unsafe-extern`), about 140 lines more, so PR 2 grows to about 355 lines and the task re-packs it; 3 PR, about 615 lines, 42 rows)
 
 - PR 1: ~222 lines, 13 rows: LetStatement, IdentifierPattern, ReferencePattern, RestPattern
 - PR 2: ~216 lines, 20 rows: SlicePattern, StructPattern, TuplePattern, TupleStructPattern, WildcardPattern, Enumeration, ExternBlock, Function, FunctionParamPattern, ShorthandSelf
 - PR 3: ~177 lines, 9 rows: TypedSelf, ConstParam, GenericParams, LifetimeWhereClauseItem, TypeParam, InherentImpl
 
-**G10-RUST-5** (items + types + paths; 3 PR, about 470 lines, 28 rows)
+**G10-RUST-5** (items + types + paths; also `TraitImpl#derive-partial-eq` (PR 1, about 35 lines more) and `BareFunctionType#qualified` (PR 2, about 35 lines more); 3 PR, about 470 lines, 28 rows)
 
 - PR 1: ~189 lines, 13 rows: TraitImpl, StaticItem, StructStruct, TupleStruct, Trait, Union
 - PR 2: ~159 lines, 10 rows: TraitBound, ArrayType, BareFunctionType, ImplTraitTypeOneBound, NeverType, RawPointerType, ReferenceType, SliceType, TraitObjectType
@@ -168,9 +168,16 @@ Budget: about 200 lines of meaning-table change per pull request, at most 3 stac
 
 Order of the Rust chain: the numbers above; the first task also waits for the string runtime of 00262.
 
+### Go and Dart ask rows: 1 task, 2 pull requests, about 275 lines
+
+**G10-ASK-GODART** ("Go and Dart ask rows"; runs after G10-GO-2, G10-GO-4 and G10-DART-2, because the kinds are theirs: `BinaryExpr` and `slices-indexfunc`, `BinaryExpression` and `AssignmentExpression`; it needs `sink_type`, which 00264 writes into DESIGN.md §4.3)
+
+- PR 1: ~175 lines, 7 Go rows: `BinaryExpr#bang-eq`, `BinaryExpr#eq-eq`, `BinaryExpr#gt`, `BinaryExpr#gt-eq`, `BinaryExpr#lt`, `BinaryExpr#lt-eq`, `slices-indexfunc`
+- PR 2: ~100 lines, 4 Dart rows: `BinaryExpression#bang-eq`, `BinaryExpression#eq-eq`, `BinaryExpression#star`, `AssignmentExpression#star-eq`
+
 ## 4. Rows to ask the user about
 
-23 rows are `ask`, in three decisions.
+23 rows were `ask`, in three decisions. The user decided all three on 2026-12-06 (section 4.1); the text below is the question as it was asked.
 
 **1. Comparisons: a string source with an int sink?** 16 rows. Strings have these operators, but the result is a bool that the row reads through an **int** sink (`r ? 1 : 0`, `sink(i)`), so a string variant would need a string source and an int sink in one variant, and §4.3 says a variant uses one kind of sink.
 
@@ -183,6 +190,16 @@ Recommendation: allow it (a `sink_type` next to `type` on the flow, so a flow ca
 **2. Dart `String * int`.** 2 rows: `AssignmentExpression#star-eq`, `BinaryExpression#star`. `'ab' * 3` repeats a string: the left operand is a string flow, the right one is an int count. Recommendation: `string` for the left operand's flow only; the count stays an int selector.
 
 **3. Rust `extern "C"` with a string.** 5 rows: `items/external-blocks.ExternBlock#safe`, `items/external-blocks.ExternBlock#unsafe`, `items/functions.Function#extern`, `items/functions.Function#unsafe-extern`, `types/function-pointer.BareFunctionType#qualified`. `String` and `&str` are not FFI-safe: `improper_ctypes` and `improper_ctypes_definitions` warn. The syntax under test is the ABI qualifier. Recommendation: `string`, with `#[allow(improper_ctypes_definitions)]` in the fixture's decls; the alternative (a pointer plus a length) changes what the row shows, so the row would be `int-only` with the reason "an `extern "C"` signature takes FFI-safe types; a string is not one".
+
+## 4.1 Decisions
+
+The user decided the three questions of section 4 on 2026-12-06. All 23 rows are now `string`, and none is left `ask`.
+
+1. **Comparisons (Go 7, Dart 2, Rust 7 rows): one variant may have a string source and an int sink.** They are not `int-only`. A flow gets an optional `sink_type`, written only when it differs from `type`; when it is omitted, the sink has the source's type. (DESIGN.md §4.3 gets the field in task 00264; this plan does not change DESIGN.md.)
+2. **Dart `String * int` (`BinaryExpression#star`, `AssignmentExpression#star-eq`):** only the left operand's flow is a string; the count stays an int selector.
+3. **Rust `extern "C"` (5 rows: `ExternBlock#safe`, `ExternBlock#unsafe`, `Function#extern`, `Function#unsafe-extern`, `BareFunctionType#qualified`): string variants are allowed,** with the lint allowed on that function or block only, never crate-wide: `#[allow(improper_ctypes)]` on an extern block declaration, or `#[allow(improper_ctypes_definitions)]` on an `extern "C" fn` definition or function-pointer type, whichever is needed.
+
+Who does the rows: the Rust rows are in the Rust task that owns the kind (`ComparisonExpression` in G10-RUST-3, `ExternBlock` and `Function` in G10-RUST-4, `TraitImpl#derive-partial-eq` and `BareFunctionType#qualified` in G10-RUST-5); the Go and Dart rows are in the follow-up task "Go and Dart ask rows" (G10-ASK-GODART), which runs after G10-GO-2, G10-GO-4 and G10-DART-2 (section 3).
 
 ## 5. What each language's runtime needs
 
@@ -269,16 +286,16 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `BinaryExpr#amp` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
 | `BinaryExpr#amp-amp` | expressions | string | 3 | type-agnostic; selector flow `short-circuit` keeps the int source |
 | `BinaryExpr#amp-caret` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
-| `BinaryExpr#bang-eq` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
+| `BinaryExpr#bang-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `BinaryExpr#bar` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
 | `BinaryExpr#bar-bar` | expressions | string | 3 | type-agnostic; selector flow `short-circuit` keeps the int source |
 | `BinaryExpr#caret` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
-| `BinaryExpr#eq-eq` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
-| `BinaryExpr#gt` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
-| `BinaryExpr#gt-eq` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
+| `BinaryExpr#eq-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `BinaryExpr#gt` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `BinaryExpr#gt-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `BinaryExpr#gt-gt` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
-| `BinaryExpr#lt` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
-| `BinaryExpr#lt-eq` | expressions | ask |  | Go compares strings with this operator, but the result is a bool read through an int sink: a string source would need an int sink (cross-type variant, not in §4.3) |
+| `BinaryExpr#lt` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `BinaryExpr#lt-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `BinaryExpr#lt-lt` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
 | `BinaryExpr#minus` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
 | `BinaryExpr#percent` | expressions | int-only | 2 | arithmetic or bitwise operator on numbers; Go defines no such operator for strings |
@@ -356,7 +373,7 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `fmt-format` | traps | string | 17 | string-specific: the formatted text carries the value; the string sink reads the text itself, not `len(s)` |
 | `fmt-gostring` | traps | string | 17 | string-specific: the formatted text carries the value; the string sink reads the text itself, not `len(s)` |
 | `fmt-string` | traps | string | 17 | string-specific: the formatted text carries the value; the string sink reads the text itself, not `len(s)` |
-| `slices-indexfunc` | traps | ask |  | predicate compares the elements and the sink is the int index it returns: same cross-type question as the comparisons |
+| `slices-indexfunc` | traps | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `slices-sortfunc` | traps | string | 13 | type-agnostic (own body) |
 | `sort-search` | traps | int-only | 2 | `sort.Search` searches an int index range with an int threshold; the flow is the int `k` |
 | `sort-slice` | traps | string | 13 | type-agnostic (own body) |
@@ -430,15 +447,15 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `AssignmentExpression#question-question-eq` | expressions | string | 11 | type-agnostic; selector flow `cond` keeps the int source (own body) |
 | `AssignmentExpression#setter` | expressions | string | 43 | type-agnostic (own body) |
 | `AssignmentExpression#slash-eq` | expressions | int-only | 2 | compound arithmetic or bitwise assignment; `String` has no such operator |
-| `AssignmentExpression#star-eq` | expressions | ask |  | `String * int` repeats a string: the left operand is a string flow, the right is an int repeat count (cross-type) |
+| `AssignmentExpression#star-eq` | expressions | string | 25 | string: `String * int` repeats a string; only the left operand's flow is a string, the count stays an int selector (§4.1 decision 2) |
 | `AssignmentExpression#tilde-slash-eq` | expressions | int-only | 2 | compound arithmetic or bitwise assignment; `String` has no such operator |
 | `BinaryExpression#amp` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
 | `BinaryExpression#amp-amp` | expressions | string | 3 | type-agnostic; selector flow `short-circuit` keeps the int source |
-| `BinaryExpression#bang-eq` | expressions | ask |  | `String` has `==`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
+| `BinaryExpression#bang-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `BinaryExpression#bar` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
 | `BinaryExpression#bar-bar` | expressions | string | 3 | type-agnostic; selector flow `short-circuit` keeps the int source |
 | `BinaryExpression#caret` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
-| `BinaryExpression#eq-eq` | expressions | ask |  | `String` has `==`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
+| `BinaryExpression#eq-eq` | expressions | string | 25 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `BinaryExpression#gt` | expressions | int-only | 2 | `<`, `>`, `<=`, `>=` are defined on `num`, not on `String` |
 | `BinaryExpression#gt-eq` | expressions | int-only | 2 | `<`, `>`, `<=`, `>=` are defined on `num`, not on `String` |
 | `BinaryExpression#gt-gt` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
@@ -451,7 +468,7 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `BinaryExpression#plus` | expressions | string | 9 | string-specific: `+` concatenates |
 | `BinaryExpression#question-question` | expressions | string | 11 | type-agnostic; selector flow `cond` keeps the int source (own body) |
 | `BinaryExpression#slash` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
-| `BinaryExpression#star` | expressions | ask |  | `String * int` repeats a string: the left operand is a string flow, the right is an int repeat count (cross-type) |
+| `BinaryExpression#star` | expressions | string | 25 | string: `String * int` repeats a string; only the left operand's flow is a string, the count stays an int selector (§4.1 decision 2) |
 | `BinaryExpression#tilde-slash` | expressions | int-only | 2 | arithmetic or bitwise operator of `num`/`int`; `String` has no such operator |
 | `CascadeExpression#-` | expressions | string | 49 | type-agnostic; selector flow `null-aware-cond` keeps the int source (own body) |
 | `ConditionalExpression#-` | expressions | string | 3 | type-agnostic; selector flow `cond` keeps the int source |
@@ -660,12 +677,12 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `expressions/operator-expr.BorrowExpression#raw-mut` | expressions | string | 10 | type-agnostic (own body) |
 | `expressions/operator-expr.BorrowExpression#ref` | expressions | string | 8 | type-agnostic (own body) |
 | `expressions/operator-expr.BorrowExpression#ref-mut` | expressions | string | 11 | type-agnostic (own body) |
-| `expressions/operator-expr.ComparisonExpression#bang-eq` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
-| `expressions/operator-expr.ComparisonExpression#eq-eq` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
-| `expressions/operator-expr.ComparisonExpression#gt` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
-| `expressions/operator-expr.ComparisonExpression#gt-eq` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
-| `expressions/operator-expr.ComparisonExpression#lt` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
-| `expressions/operator-expr.ComparisonExpression#lt-eq` | expressions | ask |  | `String` implements `==`/`<`, but the result is a bool read through an int sink: cross-type variant (not in §4.3) |
+| `expressions/operator-expr.ComparisonExpression#bang-eq` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `expressions/operator-expr.ComparisonExpression#eq-eq` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `expressions/operator-expr.ComparisonExpression#gt` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `expressions/operator-expr.ComparisonExpression#gt-eq` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `expressions/operator-expr.ComparisonExpression#lt` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
+| `expressions/operator-expr.ComparisonExpression#lt-eq` | expressions | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `expressions/operator-expr.CompoundAssignmentExpression#amp-eq` | expressions | int-only | 2 | compound arithmetic or bitwise assignment on integers; `String` implements none of these |
 | `expressions/operator-expr.CompoundAssignmentExpression#bar-eq` | expressions | int-only | 2 | compound arithmetic or bitwise assignment on integers; `String` implements none of these |
 | `expressions/operator-expr.CompoundAssignmentExpression#caret-eq` | expressions | int-only | 2 | compound arithmetic or bitwise assignment on integers; `String` implements none of these |
@@ -723,14 +740,14 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `patterns.WildcardPattern#-` | patterns | string | 25 | type-agnostic (own body) |
 | `items/enumerations.Enumeration#discriminant` | items | int-only | 2 | the flow is an int selector (`& 1`) picking a variant whose discriminant `as i64` is read |
 | `items/enumerations.Enumeration#drop-fields` | items | string | 22 | type-agnostic (own body) |
-| `items/external-blocks.ExternBlock#safe` | items | ask |  | `extern "C"` signature: `String`/`&str` are not FFI-safe (`improper_ctypes` warns); the row is about the ABI qualifier, so a string form needs `#[allow(..)]` or a pointer+length form |
-| `items/external-blocks.ExternBlock#unsafe` | items | ask |  | `extern "C"` signature: `String`/`&str` are not FFI-safe (`improper_ctypes` warns); the row is about the ABI qualifier, so a string form needs `#[allow(..)]` or a pointer+length form |
+| `items/external-blocks.ExternBlock#safe` | items | string | 35 | string: `extern "C"` signature with a string; the lint is allowed on that function or block only (§4.1 decision 3) |
+| `items/external-blocks.ExternBlock#unsafe` | items | string | 35 | string: `extern "C"` signature with a string; the lint is allowed on that function or block only (§4.1 decision 3) |
 | `items/functions.Function#async-fn` | items | string | 24 | type-agnostic (own body) |
 | `items/functions.Function#basic` | items | string | 11 | type-agnostic (own body) |
 | `items/functions.Function#const` | items | string | 9 | type-agnostic (own body) |
-| `items/functions.Function#extern` | items | ask |  | `extern "C"` signature: `String`/`&str` are not FFI-safe (`improper_ctypes` warns); the row is about the ABI qualifier, so a string form needs `#[allow(..)]` or a pointer+length form |
+| `items/functions.Function#extern` | items | string | 35 | string: `extern "C"` signature with a string; the lint is allowed on that function or block only (§4.1 decision 3) |
 | `items/functions.Function#unsafe` | items | string | 9 | type-agnostic (own body) |
-| `items/functions.Function#unsafe-extern` | items | ask |  | `extern "C"` signature: `String`/`&str` are not FFI-safe (`improper_ctypes` warns); the row is about the ABI qualifier, so a string form needs `#[allow(..)]` or a pointer+length form |
+| `items/functions.Function#unsafe-extern` | items | string | 35 | string: `extern "C"` signature with a string; the lint is allowed on that function or block only (§4.1 decision 3) |
 | `items/functions.FunctionParamPattern#or-pattern` | items | string | 21 | type-agnostic (own body) |
 | `items/functions.FunctionParamPattern#pattern` | items | string | 11 | type-agnostic (own body) |
 | `items/functions.ShorthandSelf#by-mut-ref` | items | string | 15 | type-agnostic (own body) |
@@ -748,7 +765,7 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `items/implementations.TraitImpl#assoc-items` | items | string | 19 | type-agnostic (own body) |
 | `items/implementations.TraitImpl#derive-clone` | items | string | 10 | type-agnostic (own body) |
 | `items/implementations.TraitImpl#derive-debug` | items | string | 11 | string-specific: `{:?}` text of a struct holding a string; sink the text, not its length |
-| `items/implementations.TraitImpl#derive-partial-eq` | items | ask |  | derived `==` yields a bool read through an int sink: cross-type variant (not in §4.3) |
+| `items/implementations.TraitImpl#derive-partial-eq` | items | string | 35 | string: the string source has an int sink (flow `sink_type: int`; §4.1 decision 1) |
 | `items/implementations.TraitImpl#drop` | items | string | 10 | type-agnostic (own body) |
 | `items/implementations.TraitImpl#override-default` | items | string | 34 | type-agnostic (own body) |
 | `items/static-items.StaticItem#mut` | items | string | 12 | type-agnostic (own body) |
@@ -761,7 +778,7 @@ One line per row id. `~lines` is the estimate of section 1; `int-only` notes are
 | `trait-bounds.TraitBound#multiple` | types | string | 28 | type-agnostic (own body) |
 | `types/array.ArrayType#drop-elements` | types | string | 13 | type-agnostic (own body) |
 | `types/function-pointer.BareFunctionType#basic` | types | string | 15 | type-agnostic (own body) |
-| `types/function-pointer.BareFunctionType#qualified` | types | ask |  | `extern "C"` signature: `String`/`&str` are not FFI-safe (`improper_ctypes` warns); the row is about the ABI qualifier, so a string form needs `#[allow(..)]` or a pointer+length form |
+| `types/function-pointer.BareFunctionType#qualified` | types | string | 35 | string: `extern "C"` signature with a string; the lint is allowed on that function or block only (§4.1 decision 3) |
 | `types/impl-trait.ImplTraitTypeOneBound#return` | types | string | 21 | type-agnostic (own body) |
 | `types/never.NeverType#diverge` | types | string | 15 | type-agnostic (own body) |
 | `types/pointer.RawPointerType#borrowed` | types | string | 14 | string-specific: `*w += *r` becomes `w.push_str(&*r)` on a `String` |
