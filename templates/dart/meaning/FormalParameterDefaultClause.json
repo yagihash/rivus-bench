@@ -1,0 +1,10 @@
+[
+  {
+    "row": "FormalParameterDefaultClause", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["int grow{V}(int x, [int y = 10]) {", "  @@PROBE grow{V}|grow{V}@@", "  return x + y;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = grow{V}(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "default-kept-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

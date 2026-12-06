@@ -1,0 +1,2 @@
+{"fixture":"enumdeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:37:3","source":"fixture.dart:35:13"}
+{"fixture":"enumdeclaration","flow":true,"func":"flow_enum_values_select","id":"enum-values-select","implicit":true,"sink":"fixture.dart:27:3","source":"fixture.dart:24:13"}

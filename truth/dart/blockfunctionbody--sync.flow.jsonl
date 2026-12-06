@@ -1,0 +1,2 @@
+{"fixture":"blockfunctionbody--sync","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:46:3","source":"fixture.dart:44:13"}
+{"fixture":"blockfunctionbody--sync","flow":true,"func":"flow_sync_return","id":"sync-return","implicit":false,"sink":"fixture.dart:33:3","source":"fixture.dart:30:13"}

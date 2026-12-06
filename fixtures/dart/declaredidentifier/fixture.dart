@@ -19,3 +19,29 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+void flow_declared_element() {
+  p('fixture.dart:25:6 flow_declared_element');
+  final a = source();
+  final u = 20;
+  var r = 0;
+  for (final x in [a]) {
+    r = x;
+  }
+  sink(r);
+}
+
+void ctrl_1() {
+  p('fixture.dart:36:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  var r = 0;
+  for (final x in [a]) {
+    r = x;
+  }
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_declared_element': flow_declared_element, 'ctrl_1': ctrl_1};

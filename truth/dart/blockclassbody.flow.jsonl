@@ -1,0 +1,2 @@
+{"fixture":"blockclassbody","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:59:3","source":"fixture.dart:55:13"}
+{"fixture":"blockclassbody","flow":true,"func":"flow_body_field_write_read","id":"body-field-write-read","implicit":false,"sink":"fixture.dart:41:3","source":"fixture.dart:36:13"}

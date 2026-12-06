@@ -1,0 +1,3 @@
+{"fixture":"variabledeclarationlist","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:30:3","source":"fixture.dart:28:13"}
+{"fixture":"variabledeclarationlist","flow":true,"func":"flow_list_earlier_declarator","id":"list-earlier-declarator","implicit":false,"sink":"fixture.dart:16:3","source":"fixture.dart:15:11"}
+{"fixture":"variabledeclarationlist","flow":true,"func":"flow_list_later_operand","id":"list-later-operand","implicit":false,"sink":"fixture.dart:23:3","source":"fixture.dart:22:23"}

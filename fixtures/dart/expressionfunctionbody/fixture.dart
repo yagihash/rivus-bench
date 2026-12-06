@@ -25,3 +25,27 @@ void fixture() {
   a = f(a);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+int giveflow_arrow_body_result(int v) => v; // @p 41-42 fixture.dart:31:5 giveflow_arrow_body_result
+
+void flow_arrow_body_result() {
+  p('fixture.dart:33:6 flow_arrow_body_result');
+  final a = source();
+  final u = 20;
+  final r = giveflow_arrow_body_result(a);
+  sink(r);
+}
+
+int givectrl_1(int v) => v; // @p 25-26 fixture.dart:41:5 givectrl_1
+
+void ctrl_1() {
+  p('fixture.dart:43:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  final r = givectrl_1(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_arrow_body_result': flow_arrow_body_result, 'ctrl_1': ctrl_1};

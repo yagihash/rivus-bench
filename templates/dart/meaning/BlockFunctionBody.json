@@ -16,6 +16,14 @@
     ]
   },
   {
+    "row": "BlockFunctionBody#sync", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["int give{V}(int v) {", "  @@PROBE give{V}|give{V}@@", "  return v;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = give{V}(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "sync-return", "from": "A", "to": "SINK", "via": "return", "implicit": false}
+    ]
+  },
+  {
     "row": "BlockFunctionBody#sync-star", "slots": ["A", "U", "SINK"], "control": "U",
     "decls": ["Iterable<int> give{V}(int v) sync* {", "  @@PROBE give{V}|give{V}@@", "  yield v;", "}"],
     "body": ["final a = {A};", "final u = {U};", "var r = 0;", "for (final x in give{V}(a)) {", "  r = x;", "}", "{SINK}(r);"],

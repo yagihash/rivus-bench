@@ -1,3 +1,3 @@
 [
-  {"kind": "ExtendsClause", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "extends adds an implicit super() constructor call and decides what a call on the base type dispatches to", "flow_reason": "todo", "template": "class.tmpl", "implicit_calls": ["super-ctor"], "fresh_process": false}
+  {"kind": "ExtendsClause", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "extends adds an implicit super() constructor call and decides what a call on the base type dispatches to", "template": "class.tmpl", "implicit_calls": ["super-ctor"], "fresh_process": false}
 ]

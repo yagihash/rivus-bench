@@ -1,0 +1,2 @@
+{"fixture":"variabledeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:21:3","source":"fixture.dart:20:19"}
+{"fixture":"variabledeclaration","flow":true,"func":"flow_declarator_initializer","id":"declarator-initializer","implicit":false,"sink":"fixture.dart:15:3","source":"fixture.dart:14:11"}

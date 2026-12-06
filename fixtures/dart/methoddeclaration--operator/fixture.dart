@@ -22,3 +22,64 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Opflow_operator_receiver_field {
+  int n = 0;
+  int operator +(int o) {
+    p('fixture.dart:30:16 Opflow_operator_receiver_field.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field() {
+  p('fixture.dart:36:6 flow_operator_receiver_field');
+  final a = source();
+  final b = 20;
+  final u = 30;
+  final o = Opflow_operator_receiver_field();
+  o.n = a;
+  final r = o + b;
+  sink(r);
+}
+
+class Opflow_operator_operand_arg {
+  int n = 0;
+  int operator +(int o) {
+    p('fixture.dart:49:16 Opflow_operator_operand_arg.+');
+    return n + o;
+  }
+}
+
+void flow_operator_operand_arg() {
+  p('fixture.dart:55:6 flow_operator_operand_arg');
+  final a = 10;
+  final b = source();
+  final u = 30;
+  final o = Opflow_operator_operand_arg();
+  o.n = a;
+  final r = o + b;
+  sink(r);
+}
+
+class Opctrl_1 {
+  int n = 0;
+  int operator +(int o) {
+    p('fixture.dart:68:16 Opctrl_1.+');
+    return n + o;
+  }
+}
+
+void ctrl_1() {
+  p('fixture.dart:74:6 ctrl_1');
+  final a = 10;
+  final b = 20;
+  final u = source();
+  final o = Opctrl_1();
+  o.n = a;
+  final r = o + b;
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_operator_receiver_field': flow_operator_receiver_field, 'flow_operator_operand_arg': flow_operator_operand_arg, 'ctrl_1': ctrl_1};

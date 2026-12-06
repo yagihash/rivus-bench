@@ -1,0 +1,10 @@
+[
+  {
+    "row": "EnumDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["enum Shade{V} { lo, hi }"],
+    "body": ["final a = {A};", "final u = {U};", "final r = Shade{V}.values[a & 1].index;", "{SINK}(r);"],
+    "flows": [
+      {"id": "enum-values-select", "from": "A", "to": "SINK", "via": "index-select", "implicit": true}
+    ]
+  }
+]

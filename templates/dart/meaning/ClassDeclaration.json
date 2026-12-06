@@ -1,0 +1,10 @@
+[
+  {
+    "row": "ClassDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Held{V} {", "  int give(int v) {", "    @@PROBE Held{V}.give|give@@", "    return v;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final h = Held{V}();", "final r = h.give(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "class-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]

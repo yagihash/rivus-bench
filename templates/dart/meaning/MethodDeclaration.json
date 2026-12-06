@@ -1,0 +1,35 @@
+[
+  {
+    "row": "MethodDeclaration#getter", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Gt{V} {", "  int s = 0;", "  int get g {", "    @@PROBE Gt{V}.g|g@@", "    return s;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final o = Gt{V}();", "o.s = a;", "final r = o.g;", "{SINK}(r);"],
+    "flows": [
+      {"id": "getter-field-result", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodDeclaration#method", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Mt{V} {", "  int pass(int v) {", "    @@PROBE Mt{V}.pass|pass@@", "    return v;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final o = Mt{V}();", "final r = o.pass(a);", "{SINK}(r);"],
+    "flows": [
+      {"id": "method-arg-result", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodDeclaration#operator", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["class Op{V} {", "  int n = 0;", "  int operator +(int o) {", "    @@PROBE Op{V}.+|+@@", "    return n + o;", "  }", "}"],
+    "body": ["final a = {A};", "final b = {B};", "final u = {U};", "final o = Op{V}();", "o.n = a;", "final r = o + b;", "{SINK}(r);"],
+    "flows": [
+      {"id": "operator-receiver-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "operator-operand-arg", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "row": "MethodDeclaration#setter", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class St{V} {", "  int _s = 0;", "  set s(int v) {", "    @@PROBE St{V}.s=|s@@", "    _s = v;", "  }", "  int get s {", "    @@PROBE St{V}.s|s@@", "    return _s;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final o = St{V}();", "o.s = a;", "final r = o.s;", "{SINK}(r);"],
+    "flows": [
+      {"id": "setter-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

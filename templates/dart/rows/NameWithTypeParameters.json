@@ -1,3 +1,3 @@
 [
-  {"kind": "NameWithTypeParameters", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the class type argument decides a type test", "flow_reason": "todo", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "NameWithTypeParameters", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the class type argument decides a type test; a value that a generic class holds moves as it does in `ClassDeclaration` (a field, a method); the type parameter carries no value", "flow_reason": "same-path", "template": "generics.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

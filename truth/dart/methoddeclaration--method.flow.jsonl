@@ -1,0 +1,2 @@
+{"fixture":"methoddeclaration--method","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:64:3","source":"fixture.dart:61:13"}
+{"fixture":"methoddeclaration--method","flow":true,"func":"flow_method_arg_result","id":"method-arg-result","implicit":false,"sink":"fixture.dart:48:3","source":"fixture.dart:44:13"}

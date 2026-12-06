@@ -30,3 +30,33 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+int twiceflow_regular_arg_param(x) {
+  p('fixture.dart:36:5 twiceflow_regular_arg_param');
+  return x * 2;
+}
+
+void flow_regular_arg_param() {
+  p('fixture.dart:41:6 flow_regular_arg_param');
+  final a = source();
+  final u = 20;
+  final r = twiceflow_regular_arg_param(a);
+  sink(r);
+}
+
+int twicectrl_1(x) {
+  p('fixture.dart:49:5 twicectrl_1');
+  return x * 2;
+}
+
+void ctrl_1() {
+  p('fixture.dart:54:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  final r = twicectrl_1(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_regular_arg_param': flow_regular_arg_param, 'ctrl_1': ctrl_1};
