@@ -32,35 +32,82 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct Gd<'a> {
-    v: i64,
-    log: &'a std::cell::Cell<i64>,
+struct Gd<'a, T: Clone> {
+    v: T,
+    log: &'a std::cell::RefCell<Vec<T>>,
 }
 
-impl Drop for Gd<'_> {
+impl<T: Clone> Drop for Gd<'_, T> {
     fn drop(&mut self) {
         let _a = p("fixture.rs:43:8 drop");
-        let o = self.log.get();
-        self.log.set(o * 100000 + self.v);
+        let v = self.v.clone();
+        let mut l = self.log.borrow_mut();
+        l.push(v);
     }
 }
 
 pub fn flow_drop_value() {
-    let _a = p("fixture.rs:50:8 flow_drop_value");
-    let log = std::cell::Cell::new(0);
-    Gd { v: source(), log: &log };
-    let b = Gd { v: 20, log: &log };
-    sink(log.get());
-    let _ = &b;
+    let _a = p("fixture.rs:51:8 flow_drop_value");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let v: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    Gd { v: a, log: &log };
+    let g = Gd { v: b, log: &log };
+    let first = {
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink(first);
+    let _ = &g;
+}
+
+pub fn flow_drop_value_string() {
+    let _a = p("fixture.rs:67:8 flow_drop_value_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let v: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    Gd { v: a, log: &log };
+    let g = Gd { v: b, log: &log };
+    let first = {
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink_string(first);
+    let _ = &g;
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:59:8 ctrl_1");
-    let log = std::cell::Cell::new(0);
-    Gd { v: 10, log: &log };
-    let b = Gd { v: source(), log: &log };
-    sink(log.get());
-    let _ = &b;
+    let _a = p("fixture.rs:83:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let v: Vec<i64> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    Gd { v: a, log: &log };
+    let g = Gd { v: b, log: &log };
+    let first = {
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink(first);
+    let _ = &g;
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:99:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let v: Vec<String> = Vec::new();
+    let log = std::cell::RefCell::new(v);
+    Gd { v: a, log: &log };
+    let g = Gd { v: b, log: &log };
+    let first = {
+        let l = log.borrow();
+        l[0].clone()
+    };
+    sink_string(first);
+    let _ = &g;
 }

@@ -1,11 +1,13 @@
 [
   {
     "row": "expressions/underscore-expr.UnderscoreExpression", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
-    "body": ["let log = std::cell::Cell::new(0);", "let x: i64;", "(x, _) = ({A}, {B});", "_ = Gd { v: {C}, log: &log };", "sink(x ^ log.get());"],
+    "decls": ["struct Gd<'a, T: Clone> {", "    v: T,", "    log: &'a std::cell::RefCell<Vec<T>>,", "}", "", "impl<T: Clone> Drop for Gd<'_, T> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let v = self.v.clone();", "        let mut l = self.log.borrow_mut();", "        l.push(v);", "    }", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let c: {TYPE} = {C};", "let v: Vec<{TYPE}> = Vec::new();", "let log = std::cell::RefCell::new(v);", "let x: {TYPE};", "(x, _) = (a, b);", "_ = Gd { v: c, log: &log };", "let first = {", "    let l = log.borrow();", "    l[0].clone()", "};", "{SINK}(if crate::rt::d() { x } else { first });"],
     "flows": [
       {"id": "destructure", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "drop-value", "from": "C", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "drop-value", "from": "C", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "destructure-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "drop-value-string", "from": "C", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   }
 ]
