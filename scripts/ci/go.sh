@@ -26,6 +26,9 @@ if [ "${#pkgs[@]}" -eq 0 ]; then
 fi
 go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
 
+group "Test scripts/release-notes.sh"
+./scripts/ci/release-notes_test.sh
+
 # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
 group "Test the Go runtime with -race"
 go test -race -gcflags=all=-l ./harness/rt/go/...
