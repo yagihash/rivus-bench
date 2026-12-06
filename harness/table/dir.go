@@ -135,39 +135,3 @@ func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 	sort.Strings(errs)
 	return errs
 }
-
-// RowFlowReason is "" for a row that has value-flow truth (a meaning entry), else its reason
-// (the state for an n/a or todo row). harness coverage and CheckNoTodo both use it.
-func RowFlowReason(r Row, has map[string]bool) string {
-	switch {
-	case has[r.ID()]:
-		return ""
-	case r.State == "n/a" || r.State == "todo":
-		return r.State // a todo row is not written yet: its reason is its state
-	}
-	return r.FlowReason
-}
-
-// CheckNoTodo returns one problem for every row that is `todo`, or whose flow truth is `no: todo`
-// (RowFlowReason, the logic of harness coverage), by kind and variant, sorted.
-func CheckNoTodo(rows []Row, ms []Meaning) []string {
-	has := map[string]bool{}
-	for _, m := range ms {
-		has[m.Row] = true
-	}
-	var errs []string
-	for _, r := range rows {
-		var what []string
-		if r.State == "todo" {
-			what = append(what, "state todo")
-		}
-		if RowFlowReason(r, has) == "todo" {
-			what = append(what, "flow truth no: todo")
-		}
-		if len(what) > 0 {
-			errs = append(errs, fmt.Sprintf("%s (kind %q, variant %q): %s", r.ID(), r.Kind, r.Variant, strings.Join(what, ", ")))
-		}
-	}
-	sort.Strings(errs)
-	return errs
-}

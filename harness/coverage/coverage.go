@@ -39,6 +39,43 @@ type FlowCounts struct {
 	Reasons map[string]int `json:"reasons"` // a table.FlowReasons value or "n/a"
 }
 
+// RowFlowReason is "" for a row that has value-flow truth (a meaning entry), else its reason
+// (the state for an n/a or todo row). The coverage and CheckNoTodo both use it, so they cannot disagree.
+func RowFlowReason(r table.Row, has map[string]bool) string {
+	switch {
+	case has[r.ID()]:
+		return ""
+	case r.State == "n/a" || r.State == "todo":
+		return r.State // a todo row is not written yet: its reason is its state
+	}
+	return r.FlowReason
+}
+
+// CheckNoTodo returns one problem for every row that is `todo`, or whose flow truth is `no: todo`,
+// by kind and variant, sorted. It lives here and not in harness/table because the Rust input hashes
+// cover the files of harness/table (harness/truth/inputs.go).
+func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
+	has := map[string]bool{}
+	for _, m := range ms {
+		has[m.Row] = true
+	}
+	var errs []string
+	for _, r := range rows {
+		var what []string
+		if r.State == "todo" {
+			what = append(what, "state todo")
+		}
+		if RowFlowReason(r, has) == "todo" {
+			what = append(what, "flow truth no: todo")
+		}
+		if len(what) > 0 {
+			errs = append(errs, fmt.Sprintf("%s (kind %q, variant %q): %s", r.ID(), r.Kind, r.Variant, strings.Join(what, ", ")))
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
 // loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
 // the row ids that have value-flow truth and their number of flows.
 func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
@@ -179,7 +216,7 @@ func Section(root, lang, title string) (string, error) {
 		if r.Variant == "-" {
 			split = "-"
 		}
-		reason := table.RowFlowReason(r, has)
+		reason := RowFlowReason(r, has)
 		flow.add(reason)
 		ft := "no: " + reason
 		if reason == "" {
@@ -342,7 +379,7 @@ func BuildSummary(root string) (Summary, error) {
 		}
 		groups := map[string]*Counts{}
 		for _, r := range rows {
-			c.Flow.add(table.RowFlowReason(r, has))
+			c.Flow.add(RowFlowReason(r, has))
 			if r.Source == "trap" {
 				c.Trap.add(r.State)
 				continue

@@ -74,7 +74,7 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool) ([]RowI
 		fid := gen.ID(r)
 		ri := RowInfo{Kind: r.Kind, Variant: r.Variant, Category: cat, Source: r.Source, State: r.State, Arch: r.Arch,
 			NAKind: naKind(lang, r), Reason: r.Reason, Flow: "yes", ID: lang + "-" + fid}
-		if reason := table.RowFlowReason(r, has); reason != "" {
+		if reason := RowFlowReason(r, has); reason != "" {
 			ri.Flow = reason
 		}
 		switch {

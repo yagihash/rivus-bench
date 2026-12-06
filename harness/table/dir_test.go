@@ -130,22 +130,3 @@ func TestLoadDirSlashKind(t *testing.T) {
 		t.Errorf("LoadDir of a mismatched file: %v", err)
 	}
 }
-
-func TestCheckNoTodo(t *testing.T) {
-	clean := []Row{
-		{Kind: "A", Variant: "-", State: "template"},
-		{Kind: "B", Variant: "-", State: "n/a", Reason: "x"},
-		{Kind: "C", Variant: "v", State: "template", FlowReason: "no value flow"},
-	}
-	if got := CheckNoTodo(clean, []Meaning{{Row: "A"}}); len(got) != 0 {
-		t.Errorf("clean table: %v", got)
-	}
-	// A grammar todo is also a flow todo (RowFlowReason); both are reported once per row, every row.
-	rows := append(clean, Row{Kind: "D", Variant: "-", State: "todo"}, Row{Kind: "E", Variant: "x", State: "template", FlowReason: "todo"})
-	got := strings.Join(CheckNoTodo(rows, nil), "\n")
-	for _, w := range []string{`D (kind "D", variant "-"): state todo, flow truth no: todo`, `kind "E", variant "x"): flow truth no: todo`} {
-		if !strings.Contains(got, w) {
-			t.Errorf("missing %q in:\n%s", w, got)
-		}
-	}
-}

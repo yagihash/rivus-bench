@@ -219,7 +219,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
-		errs = append(errs, table.CheckNoTodo(rows, ms)...)
+		errs = append(errs, coverage.CheckNoTodo(rows, ms)...)
 	}
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
