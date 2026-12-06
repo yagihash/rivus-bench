@@ -60,7 +60,7 @@ func KnownVia(via string) bool { return viaValues[via] }
 // copied once per row, and {OP} in Body becomes the row's operator lexeme (a short
 // "operator class" list that shares one meaning between operators that behave alike).
 // Body is the code of the variant functions, with {SLOT} placeholders. A slot of a variant
-// becomes source() (the From slot), sink (the To slot) or the constant 10*(i+1) of its position i in Slots (the others). Control is a slot
+// becomes source() (the From slot), sink (the To slot) or 0 (the others). Control is a slot
 // that no flow reads: the generator puts the source there for the row's control variant.
 // Decls (Dart) are top-level declarations: written once per variant when they use a {SLOT}
 // or {V} (so names can be made unique), otherwise once per entry. Async (Dart) makes the
