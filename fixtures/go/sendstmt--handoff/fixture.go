@@ -52,19 +52,45 @@ func flow_handoff_recv() {rt.P("fixture.go:43:6 flow_handoff_recv")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:55:6 ctrl_1")
+func flow_handoff_recv_string() {rt.P("fixture.go:55:6 flow_handoff_recv_string")
+	ch := make(chan string)
+	a := sourceString()
+	b := "c20"
+	_ = b
+	go func() {rt.P("fixture.go:60:5 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:67:6 ctrl_1")
 	ch := make(chan int)
 	a := 10
 	b := source()
 	_ = b
-	go func() {rt.P("fixture.go:60:5 func-lit")
+	go func() {rt.P("fixture.go:72:5 func-lit")
 		ch <- a
 	}()
 	r := <-ch
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:79:6 ctrl_2")
+	ch := make(chan string)
+	a := "c10"
+	b := sourceString()
+	_ = b
+	go func() {rt.P("fixture.go:84:5 func-lit")
+		ch <- a
+	}()
+	r := <-ch
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_handoff_recv": flow_handoff_recv,
+	"flow_handoff_recv_string": flow_handoff_recv_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
