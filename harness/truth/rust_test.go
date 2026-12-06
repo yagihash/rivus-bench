@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"bytes"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -890,22 +891,49 @@ func TestResolveRustAllocSiteIsTheCall(t *testing.T) {
 }
 
 func TestRustDropEntry(t *testing.T) {
+	entry := func(src, text string) string {
+		i := strings.Index(src, "@")
+		return rustDropEntry(strings.Replace(src, "@", "", 1), i, text)
+	}
 	for text, want := range map[string]string{"drop(b);": "std::mem::drop", "std::mem::drop(b);": "std::mem::drop", "core::mem::drop(b);": "core::mem::drop", "::core::mem::drop(b);": "core::mem::drop", "::std::mem::drop(b);": "std::mem::drop"} {
-		if got := rustDropEntry("", text); got != want {
+		if got := entry("@", text); got != want {
 			t.Errorf("%q: %q, want %q", text, got, want)
 		}
-		if got := rustDropEntry("use std::mem;\n", text); got != want {
+		if got := entry("use std::mem;\n@", text); got != want {
 			t.Errorf("%q with a std use: %q, want %q", text, got, want)
 		}
 	}
-	for _, use := range []string{"use core::mem;\n", "use ::core::mem;\n", "use core::{mem, ptr};\n", "use core::mem::drop;\n"} {
-		for _, text := range []string{"mem::drop(b);", "drop(b);"} {
-			if got := rustDropEntry("fn f() {}\n"+use, text); got != "core::mem::drop" {
-				t.Errorf("%q with %q: %q", text, use, got)
-			}
+	for _, c := range []struct{ use, text, want string }{
+		{"use core::mem;", "mem::drop(b);", "core::mem::drop"},
+		{"use ::core::mem;", "mem::drop(b);", "core::mem::drop"},
+		{"use core::{mem, ptr};", "mem::drop(b);", "core::mem::drop"},
+		{"use core::mem::{self, swap};", "mem::drop(b);", "core::mem::drop"},
+		{"use core::mem::drop;", "drop(b);", "core::mem::drop"},
+		{"use core::mem::{swap, drop};", "drop(b);", "core::mem::drop"},
+		{"use core::{ptr, mem::drop};", "drop(b);", "core::mem::drop"},
+		// `use core::mem` or `use core::mem::swap` leaves the prelude's bare `drop`
+		{"use core::mem;", "drop(b);", "std::mem::drop"},
+		{"use core::mem::swap;", "drop(b);", "std::mem::drop"},
+		{"use core::mem::swap;", "mem::drop(b);", "std::mem::drop"},
+		{"use core::mem::drop;", "std::mem::drop(b);", "std::mem::drop"},
+		{"use core::mem;", "std::mem::drop(b);", "std::mem::drop"},
+	} {
+		if got := entry("fn f() {}\n"+c.use+"\n@", c.text); got != c.want {
+			t.Errorf("%q with %q: %q, want %q", c.text, c.use, got, c.want)
 		}
-		if got := rustDropEntry(use, "std::mem::drop(b);"); got != "std::mem::drop" {
-			t.Errorf("std path with %q: %q", use, got)
+	}
+	// a `use` is read in the module of the site: one in another module (or in a nested one) does not count, one in the enclosing module of a function does
+	for _, c := range []struct{ src, want string }{
+		{"mod a { use core::mem::drop; }\nfn f() { @drop(b); }", "std::mem::drop"},
+		{"mod a { use core::mem::drop; fn f() { @drop(b); } }", "core::mem::drop"},
+		{"use core::mem::drop;\nmod a { fn f() { @drop(b); } }", "std::mem::drop"},
+		{"use core::mem::drop;\nmod a { mod b { } fn f() { @drop(b); } }", "std::mem::drop"},
+		{"mod a { use core::mem::drop; mod b { fn f() { @drop(b); } } }", "std::mem::drop"},
+		{"mod a { use core::mem::drop; mod b { } fn f() { @drop(b); } }", "core::mem::drop"},
+		{"use core::mem::drop;\nmod a { }\nfn f() { let s = \"}{\"; @drop(b); } // }", "core::mem::drop"},
+	} {
+		if got := entry(c.src, "drop(b);"); got != c.want {
+			t.Errorf("%q: %q, want %q", c.src, got, c.want)
 		}
 	}
 	// the site `::core::mem::drop(b)` is a drop call
@@ -1004,6 +1032,53 @@ func TestRustcArgsMirrorProfileDev(t *testing.T) {
 	for _, a := range []string{"--check-cfg", "CARGO_PKG_", "CARGO_MANIFEST_DIR"} {
 		if strings.Contains(args, a) {
 			t.Errorf("rustcArgs now has %s: update the comment of this test", a)
+		}
+	}
+}
+
+func TestRustCheckManifest(t *testing.T) {
+	const ok = "[package]\nname = \"x-y\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[[bin]]\nname = \"x-y\"\npath = \"main.rs\"\n\n[profile.dev]\nopt-level = 0\ndebug = 1\nincremental = false\npanic = \"unwind\"\n"
+	if err := rustCheckManifest([]byte("# c\n"+ok), "x-y"); err != nil {
+		t.Fatal(err)
+	}
+	for name, toml := range map[string]string{
+		"lints section":     ok + "\n[lints.rust]\nunused = \"allow\"\n",
+		"features section":  ok + "\n[features]\n",
+		"dev-dependencies":  ok + "\n[dev-dependencies]\n",
+		"profile.release":   ok + "\n[profile.release]\nlto = true\n",
+		"extra profile key": strings.Replace(ok, "panic = \"unwind\"", "panic = \"unwind\"\nlto = true", 1),
+		"another opt-level": strings.Replace(ok, "opt-level = 0", "opt-level = 1", 1),
+		"another debug":     strings.Replace(ok, "debug = 1", "debug = 2", 1),
+		"another edition":   strings.Replace(ok, "2024", "2021", 1),
+		"extra package key": strings.Replace(ok, "publish = false", "publish = false\nbuild = \"build.rs\"", 1),
+		"extra bin key":     strings.Replace(ok, "path = \"main.rs\"", "path = \"main.rs\"\nrequired-features = [\"a\"]", 1),
+		"another name":      strings.Replace(ok, "[package]\nname = \"x-y\"", "[package]\nname = \"z\"", 1),
+		"second package":    ok + "\n[[package]]\n",
+		"bin as a table":    strings.Replace(ok, "[[bin]]", "[bin]", 1),
+		"workspace":         "[workspace]\n" + ok,
+	} {
+		if err := rustCheckManifest([]byte(toml), "x-y"); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// TestRustCheckManifestCommitted: the committed manifests of the fixtures built by rustc are what rustcArgs mirrors.
+func TestRustCheckManifestCommitted(t *testing.T) {
+	ms, err := filepath.Glob("../../fixtures/rust/*/Cargo.toml")
+	if err != nil || len(ms) == 0 {
+		t.Skip("no fixtures")
+	}
+	for _, m := range ms {
+		b, err := os.ReadFile(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Contains(b, []byte("[dependencies]")) {
+			continue
+		}
+		if err := rustCheckManifest(b, filepath.Base(filepath.Dir(m))); err != nil {
+			t.Errorf("%s: %v", m, err)
 		}
 	}
 }

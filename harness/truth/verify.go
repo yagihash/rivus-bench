@@ -10,7 +10,7 @@ import (
 // VerifyInputs recomputes the input hash of every fixture of the language and compares it with truth/<lang>/_inputs.json, without
 // building anything. It returns one message per disagreement: a fixture whose inputs changed since its hash was recorded, a fixture
 // without an entry, an entry of a fixture that is gone. A row that this machine does not run (`arch`) is compared only on its own
-// machine (its truth, and so its entry, is taken there), but its entry must not be stale.
+// machine (its truth, and so its entry, is taken there), so its entry, present or not, is not compared.
 func VerifyInputs(root string, l Lang) ([]string, error) {
 	if l.Inputs == nil {
 		return nil, fmt.Errorf("the input hash is for -lang rust only")

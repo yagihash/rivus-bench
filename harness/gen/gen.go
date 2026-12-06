@@ -92,6 +92,15 @@ func rustRawStringAt(src []byte, i int) bool {
 	return j < len(src) && src[j] == '"'
 }
 
+// rustRawPrefixAt reports whether the `r` at src[i] starts a raw string: no identifier byte before it, or only the `b` / `c` of a
+// raw byte / C string (`br"x"`, `cr"x"`) that has none before it.
+func rustRawPrefixAt(src []byte, i int) bool {
+	if i > 0 && (src[i-1] == 'b' || src[i-1] == 'c') {
+		i--
+	}
+	return i == 0 || !rustIdentByte(src[i-1])
+}
+
 // rustSkipString returns the index after the string literal whose opening quote is src[i] (a backslash escapes the next byte).
 func rustSkipString(src []byte, i int) int {
 	for i++; i < len(src); i++ {
@@ -155,7 +164,7 @@ func callsD(src []byte) bool {
 		case src[i] == '"':
 			i = rustSkipString(src, i)
 			code = append(code, ' ')
-		case src[i] == 'r' && (i == 0 || !rustIdentByte(src[i-1])) && rustRawStringAt(src, i):
+		case src[i] == 'r' && rustRawPrefixAt(src, i) && rustRawStringAt(src, i):
 			j := i + 1
 			for src[j] == '#' {
 				j++

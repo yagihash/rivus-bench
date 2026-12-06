@@ -50,7 +50,7 @@ type Summary struct {
 	WallS        float64 `json:"wall_s"`
 	Debuginfo    string  `json:"debuginfo,omitempty"`
 	SplitDebug   string  `json:"split_debuginfo,omitempty"`
-	DSYMDirs     *int    `json:"dsym_produced,omitempty"`
+	DSYMDirs     *int    `json:"dsym_found,omitempty"`
 	Dsymutil     string  `json:"dsymutil,omitempty"`
 	Linker       string  `json:"linker,omitempty"`
 	LinkerSource string  `json:"linker_source,omitempty"`

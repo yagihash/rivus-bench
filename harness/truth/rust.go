@@ -354,22 +354,101 @@ func rustStdEntry(text string) (string, bool) {
 // `via` (the caller is the fixture), so no `via_syntax` is written (the writer writes it with `via` only): the kind and the position tell it.
 var rustDropEndRe = regexp.MustCompile(`^(?:[};]|\S$)`)
 
-// rustCoreDropUseRe matches a `use` that brings `core`'s `mem` or `mem::drop` into scope (`use core::mem;`, `use core::mem::drop;`,
-// `use core::{mem, ..}`); a `mem::drop(x)` or `drop(x)` site in a source with one is core's.
-var rustCoreDropUseRe = regexp.MustCompile(`(?m)^\s*use\s+(?:::)?core::(?:mem\b|\{[^}]*\bmem\b)`)
+// rustCoreMemUseRe matches a `use` that brings `core`'s module `mem` into scope (`use core::mem;`, `use core::{mem, ..}`,
+// `use core::mem::{self, ..}`): a `mem::drop(x)` in its module is core's. `use core::mem::swap;` does not bring `mem`.
+var rustCoreMemUseRe = regexp.MustCompile(`(?m)^\s*use\s+(?:::)?core::(?:mem\s*;|mem::\{[^}]*\bself\b|\{[^}]*\bmem\s*[,}])`)
 
-// rustDropEntry is the path of std's `drop` as the source spells it at the site: `core::mem::drop(x)` and `::core::mem::drop(x)` are
-// `core::mem::drop`, and so is `mem::drop(x)` or `drop(x)` when the source has a `use core::mem..`; `drop(x)` of the prelude and
-// `std::mem::drop(x)` are `std::mem::drop`. src is the whole source.
-func rustDropEntry(src, text string) string {
-	t := strings.TrimPrefix(text, "::")
-	if strings.HasPrefix(t, "core::") {
-		return "core::mem::drop"
+// rustCoreDropUseRe matches a `use` that brings `core`'s function `drop` into scope (`use core::mem::drop;`, `use core::mem::{.., drop}`,
+// `use core::{.., mem::drop}`): a bare `drop(x)` in its module is core's, not the prelude's. `use core::mem;` leaves bare `drop` the prelude's.
+var rustCoreDropUseRe = regexp.MustCompile(`(?m)^\s*use\s+(?:::)?core::(?:mem::(?:drop\b|\{[^}]*\bdrop\b)|\{[^}]*\bmem::drop\b)`)
+
+var rustModOpenRe = regexp.MustCompile(`\bmod\s+\w+\s*$`)
+
+// rustModuleText is the text of the innermost `mod name { .. }` of src that holds the offset off (the whole source at the top level),
+// with the bodies of the modules nested in it blanked out: a `use` is read in the module it is written in. The limits: a `use` inside a
+// function body counts for its module, and `use super::*` / `pub use` re-exports are not followed. Comments, strings and char literals are skipped when matching braces.
+func rustModuleText(src string, off int) string {
+	type span struct{ start, end int }
+	var mods []span
+	var stack []int // the start of each open block, -1 for a block that is no module
+	for i := 0; i < len(src); i++ {
+		switch c := src[i]; {
+		case strings.HasPrefix(src[i:], "//"):
+			for i < len(src) && src[i] != '\n' {
+				i++
+			}
+		case strings.HasPrefix(src[i:], "/*"):
+			if k := strings.Index(src[i+2:], "*/"); k >= 0 {
+				i += k + 3
+			} else {
+				i = len(src)
+			}
+		case c == '"':
+			for i++; i < len(src) && src[i] != '"'; i++ {
+				if src[i] == '\\' {
+					i++
+				}
+			}
+		case c == '\'' && i+2 < len(src) && src[i+2] == '\'':
+			i += 2
+		case c == '{':
+			start := -1
+			if ls := strings.LastIndexByte(src[:i], '\n') + 1; rustModOpenRe.MatchString(src[ls:i]) {
+				start = i + 1
+			}
+			stack = append(stack, start)
+		case c == '}' && len(stack) > 0:
+			if st := stack[len(stack)-1]; st >= 0 {
+				mods = append(mods, span{st, i})
+			}
+			stack = stack[:len(stack)-1]
+		}
 	}
-	if !strings.HasPrefix(t, "std::") && rustCoreDropUseRe.MatchString(src) {
+	in := span{0, len(src)}
+	for _, m := range mods {
+		if m.start <= off && off < m.end && m.end-m.start < in.end-in.start {
+			in = m
+		}
+	}
+	b := []byte(src[in.start:in.end])
+	for _, m := range mods {
+		if m.start > in.start && m.end <= in.end {
+			for i := m.start - in.start; i < m.end-in.start; i++ {
+				if b[i] != '\n' {
+					b[i] = ' '
+				}
+			}
+		}
+	}
+	return string(b)
+}
+
+// rustDropEntry is the path of std's `drop` as the source spells it at the site (offset off of src): `core::mem::drop(x)` and
+// `::core::mem::drop(x)` are `core::mem::drop`; `mem::drop(x)` is when its module has a `use core::mem..` that brings `mem` (rustCoreMemUseRe), and a
+// bare `drop(x)` is only when its module has a `use` of `core::mem::drop` (rustCoreDropUseRe); otherwise (the prelude's `drop(x)`, `std::mem::drop(x)`) it is `std::mem::drop`.
+func rustDropEntry(src string, off int, text string) string {
+	t := strings.TrimPrefix(text, "::")
+	switch {
+	case strings.HasPrefix(t, "core::"):
+		return "core::mem::drop"
+	case strings.HasPrefix(t, "std::"):
+	case strings.HasPrefix(t, "mem::"):
+		if rustCoreMemUseRe.MatchString(rustModuleText(src, off)) {
+			return "core::mem::drop"
+		}
+	case rustCoreDropUseRe.MatchString(rustModuleText(src, off)):
 		return "core::mem::drop"
 	}
 	return "std::mem::drop"
+}
+
+// rustSiteOffset is the byte offset in the source of the 1-based line and column (lines is the source split at \n).
+func rustSiteOffset(lines []string, line, col int) int {
+	off := col - 1
+	for _, l := range lines[:line-1] {
+		off += len(l) + 1
+	}
+	return off
 }
 
 // rustDropAssignRe matches the text from the site of the `Drop::drop` of the old value of an assignment `place = new`
@@ -641,13 +720,13 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				r.ViaEntry = "std::boxed::Box::new"
 				if r.Kind == "dealloc" {
-					r.ViaEntry = rustDropEntry(string(src), text)
+					r.ViaEntry = rustDropEntry(string(src), rustSiteOffset(lines, e.Line, e.Col), text)
 				}
 			}
 			if r.Kind == "drop" { // the cause is the end of the scope or statement, which is the site
 				r.Stmt, r.StmtCol = e.Line, e.Col
 				if e.Via == "std" {
-					r.ViaEntry = rustDropEntry(string(src), text)
+					r.ViaEntry = rustDropEntry(string(src), rustSiteOffset(lines, e.Line, e.Col), text)
 				}
 			}
 			switch r.Kind {
@@ -746,7 +825,13 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	var cmd *exec.Cmd
-	if bytes.Contains(cargoToml, []byte("[dependencies]")) {
+	withCargo := bytes.Contains(cargoToml, []byte("[dependencies]"))
+	if !withCargo {
+		if err := rustCheckManifest(cargoToml, id); err != nil {
+			return "", fmt.Errorf("fixture %s: Cargo.toml: %w", id, err)
+		}
+	}
+	if withCargo {
 		cmd = exec.Command("cargo", "build", "--offline", "--quiet", "--manifest-path", filepath.Join(fx, "Cargo.toml"))
 		cmd.Env = rustBuildEnv(append(os.Environ(), linkEnv...), target, id)
 	} else {
@@ -764,6 +849,49 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
 	}
 	return filepath.Join(target, "debug", id), nil
+}
+
+// rustManifestKeys are the sections and keys of the Cargo.toml of a fixture that is built by rustc directly (no `[dependencies]`) that
+// rustcArgs mirrors, with the value where it matters: the [profile.dev] keys are the flags of rustcArgs, `edition` is its --edition, the package name is its
+// --crate-name and the [[bin]] path is its main.rs. An empty value is not compared.
+var rustManifestKeys = map[string]map[string]string{
+	"package":     {"name": "", "version": "", "edition": `"2024"`, "publish": ""},
+	"[bin]":       {"name": "", "path": `"main.rs"`},
+	"profile.dev": {"opt-level": "0", "debug": "1", "incremental": "false", "panic": `"unwind"`},
+}
+
+// rustCheckManifest fails on a section or key of the Cargo.toml that rustcArgs does not mirror, or a value it does not use: the
+// take picks rustc when there is no `[dependencies]`, and a manifest that asks for more (`[lints]`, `[features]`, `lto`, `opt-level = 1`, ..)
+// would be built differently by cargo than by the take, without a failure. Line based: the manifests are generated, one `key = value` per line.
+func rustCheckManifest(toml []byte, id string) error {
+	sec := ""
+	for _, line := range strings.Split(string(toml), "\n") {
+		line = strings.TrimSpace(line)
+		switch {
+		case line == "" || strings.HasPrefix(line, "#"):
+		case strings.HasPrefix(line, "["):
+			sec = strings.Trim(line, "[]")
+			if line == "[[bin]]" {
+				sec = "[bin]"
+			}
+			if rustManifestKeys[sec] == nil || (sec != "[bin]" && strings.HasPrefix(line, "[[")) {
+				return fmt.Errorf("the section %s is not mirrored by rustcArgs (a manifest with a dependency is built by cargo; any other section is not allowed)", line)
+			}
+		default:
+			k, v, ok := strings.Cut(line, "=")
+			k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+			want, known := rustManifestKeys[sec][k]
+			switch {
+			case !ok || !known:
+				return fmt.Errorf("the key %q of [%s] is not mirrored by rustcArgs", line, sec)
+			case want != "" && v != want:
+				return fmt.Errorf("%s = %s in [%s]: rustcArgs builds with %s", k, v, sec, want)
+			case sec == "package" && k == "name" && v != strconv.Quote(id):
+				return fmt.Errorf("package name %s is not %q, which rustcArgs gives --crate-name", v, id)
+			}
+		}
+	}
+	return nil
 }
 
 // rustDebuginfo is the `-C debuginfo` of the build (docs/RUST-BACKTRACE.md): the same as `debug = 1` of the fixtures' [profile.dev].

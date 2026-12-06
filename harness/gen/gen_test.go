@@ -361,6 +361,10 @@ func TestCallsD(t *testing.T) {
 		{"escaped char", `p('\''); p("/*"); d();`, true},
 		{"lifetime", `fn f<'a>(x: &'a str) { d(); }`, true},
 		{"byte string", `p(b"//"); d();`, true},
+		{"raw byte string, backslash before the quote", `p(br"\\"); d();`, true},
+		{"raw C string, backslash before the quote", `p(cr"\\"); d();`, true},
+		{"d() in a raw byte string", `p(br#"d() \"#);`, false},
+		{"ident ending in br", `abr"x"; d();`, true},
 		{"ident ending in r", `bar#"x"; d();`, true},
 	} {
 		if got := callsD([]byte(c.src)); got != c.want {
