@@ -23,18 +23,40 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_copy() {
     let _a = p("fixture.rs:28:8 flow_copy");
     let _k = 20;
-    let a = [source(); 3];
-    sink(a[2]);
+    let x: i64 = source();
+    let a = [&x; 3];
+    let r = a[2].clone();
+    sink(r);
+}
+
+pub fn flow_copy_string() {
+    let _a = p("fixture.rs:37:8 flow_copy_string");
+    let _k = "c20".to_string();
+    let x: String = source_string();
+    let a = [&x; 3];
+    let r = a[2].clone();
+    sink_string(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:35:8 ctrl_1");
+    let _a = p("fixture.rs:46:8 ctrl_1");
     let _k = source();
-    let a = [10; 3];
-    sink(a[2]);
+    let x: i64 = 10;
+    let a = [&x; 3];
+    let r = a[2].clone();
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:55:8 ctrl_2");
+    let _k = source_string();
+    let x: String = "c10".to_string();
+    let a = [&x; 3];
+    let r = a[2].clone();
+    sink_string(r);
 }

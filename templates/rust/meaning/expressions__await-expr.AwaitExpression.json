@@ -2,34 +2,36 @@
   {
     "row": "expressions/await-expr.AwaitExpression", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "decls": [
-      "async fn {V}_leaf(n: i64) -> i64 {",
+      "async fn {V}_leaf(n: {TYPE}) -> {TYPE} {",
       "    @@PROBE {V}_leaf|{V}_leaf@@",
-      "    n + 1",
+      "    n",
       "}",
       "",
       "// Pending once (Yield, from the template), so the value b is held in the future's state across the await point.",
-      "async fn {V}_held(n: i64) -> i64 {",
+      "async fn {V}_held(n: {TYPE}) -> {TYPE} {",
       "    @@PROBE {V}_held|{V}_held@@",
-      "    let y = Yield { ready: false }.await;",
-      "    n + y as i64",
+      "    let _y = Yield { ready: false }.await;",
+      "    n",
       "}"
     ],
     "body": [
-      "let a: i64 = {A};",
-      "let b: i64 = {B};",
-      "let u: i64 = {U};",
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
       "let unused = {V}_leaf(u);",
       "let fut = async move {",
       "    let one = {V}_leaf(a).await;",
       "    let two = {V}_held(b).await;",
-      "    one + two",
+      "    if crate::rt::d() { one } else { two }",
       "};",
       "let r = block_on(fut);",
       "{SINK}(r);"
     ],
     "flows": [
       {"id": "await-output", "from": "A", "to": "SINK", "via": "future", "implicit": false},
-      {"id": "await-pending", "from": "B", "to": "SINK", "via": "future", "implicit": false}
+      {"id": "await-pending", "from": "B", "to": "SINK", "via": "future", "implicit": false},
+      {"id": "await-output-string", "from": "A", "to": "SINK", "via": "future", "implicit": false, "type": "string"},
+      {"id": "await-pending-string", "from": "B", "to": "SINK", "via": "future", "implicit": false, "type": "string"}
     ]
   }
 ]

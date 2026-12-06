@@ -1,3 +1,6 @@
-{"fixture":"expressions-await-expr-awaitexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:155:5","source":"fixture.rs:147:18","type":"int"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:209:5","source":"fixture.rs:201:18","type":"int"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:236:5","source":"fixture.rs:228:21","type":"string"}
 {"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_output","id":"await-output","implicit":false,"sink":"fixture.rs:101:5","source":"fixture.rs:91:18","type":"int"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_output_string","id":"await-output-string","implicit":false,"sink":"fixture.rs:155:5","source":"fixture.rs:145:21","type":"string"}
 {"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_pending","id":"await-pending","implicit":false,"sink":"fixture.rs:128:5","source":"fixture.rs:119:18","type":"int"}
+{"fixture":"expressions-await-expr-awaitexpression","flow":true,"func":"flow_await_pending_string","id":"await-pending-string","implicit":false,"sink":"fixture.rs:182:5","source":"fixture.rs:173:21","type":"string"}
