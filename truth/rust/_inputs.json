@@ -1,7 +1,7 @@
 {
  "fixtures": {
-  "assert": "621bb28ebcbacbde8bc615ff2baeaa5ab6735068991b04474ef369692cc4eb88",
-  "assert-eq": "416b78b2f8285960a186c8421761ecb8f5a3002af493f3503e99262271b8c93a",
+  "assert": "265273192824b3e94ac9db6c4ba7c21e816bc72f7d557217fc4bc0302443338c",
+  "assert-eq": "b55777351f8be5f797c11319efe06910d516b7201602084a88ae832c6ba03835",
   "attributes-codegen-inlineattribute--always": "65f8927c2b34e60ea71fba8380af04c8b462e5cf0b33ba466117e577a9eda706",
   "attributes-codegen-inlineattribute--hint": "9b61bb510744d2f8b6a00353a799fa0f5eb1dd14e2d980c72bfdba87c5639098",
   "attributes-codegen-inlineattribute--never": "17d5dc1cff932af421ac51022adca3e3c1a33917137dcdde96027477ac299795",
@@ -20,7 +20,7 @@
   "conditional-compilation-cfgattribute--statement": "3cb49bc4f0e3329eb32abb7ed8b01f4b076ab5eb1cb167d2e1d0aaa2215462b7",
   "conditional-compilation-cfgselect--expression": "dca5cba1d6ad6db9eddf5ae5b53648eae1c1554fceacd5a69868b4d47df977b2",
   "conditional-compilation-cfgselect--item": "dbe9ef2a995832664ecc59ac35a45eadad69252de56c2e311433934528065aa2",
-  "dbg": "0e54a2c0f821b5b13c601fc188d40093edb4131f167517175078a3fcfc4cdb3c",
+  "dbg": "89615d0392a809adb0ab6c5cf54296ce61735dabf0c8ddc00c72234bfb5f52a0",
   "expressions-array-expr-arrayexpression--list": "7e3eee573345eaa3d5492e5d85eff55505f2fc534fa8d471a0618bc87a54d19f",
   "expressions-array-expr-arrayexpression--repeat": "92a461c5c6b56d41592ff981f321b4794d860b159cfaa31b8a8768e12af2419b",
   "expressions-array-expr-indexexpression--array": "c6a164a25ecbf806dc5b173e61fb3afe8c2f6d30fef4b8799a5692b7bdb0caba",
@@ -152,7 +152,7 @@
   "expressions-tuple-expr-tupleindexingexpression": "4778c0da94f2cec9264b80c177718dea4754b267d0d85e45865588a02a754373",
   "expressions-underscore-expr-underscoreexpression": "3374e50111adfc706b9d0119ee7518bac0b00f9d14cfd9465863ce71c97deea0",
   "extern-symbol": "575c22fcc9f78f47f943ad99c3e473f2893b16565c6f4a1ebc1f745a5831cb69",
-  "format": "291c469a618ea1bd767681dbe59a3f7144addf976ec979500da8c9296c768822",
+  "format": "f2ccd0ea66cc684d15a2dad145d6c37eeee19c72012b28afeb3778a085b83959",
   "inline-assembly-asmargs": "8b0ea40e81e3eb2306f4288f2be84a02c408aea427929e0387ad89aa6dcba6be",
   "inline-assembly-asmattrformatstring": "99f922245875edd59c87cfc0af06b49c2eb26e9d9d40b17dea68e07c54311de2",
   "inline-assembly-asmattroperand": "784176cf28c9025c2df19e48b43bb70a43945e19929b7c2bc20baeb7f846e4a6",
@@ -250,7 +250,7 @@
   "macros-macroinvocation--statement": "b566a0d4dd7f484a0cbb0cc541db20963d75bb9f4194a432646eeb98eddd534d",
   "mpsc": "7cd0da8c9dfb8e61b6f37ac4a3842ce7020aa6cd163de1e846bcfb9ee97fed4e",
   "mutex-arc": "0890aee73db851b5c0f0728a2ff4c1cd5a4957da66c02403fb99bfb32f48f387",
-  "panic": "3d537faa3d115d4f0934c7d8a56819a1b44a022946d58eafb90ae5c52668a7f7",
+  "panic": "16a92a3cf0ef79587c0b9e3973e0f2cc5c98fbd92ab98237dd8fddfb42c1aa2c",
   "paths-genericargs--turbofish": "dd0858b8627fbb35e259bef28be9e3eb4a9bc1899aedbf3e043887ead8e6eef8",
   "paths-genericargsbinding--binding": "f42bc53abaa1df199fe192deedb96eaf9986390646fd9a26ac5228f67ff91ad5",
   "paths-genericargsbounds--bounds": "942104d453f8ba0b584f7484be3e1deea88b43cbbd1e805666f63394114b3cc9",
@@ -292,7 +292,7 @@
   "patterns-tuplepattern": "a0557c569b4292339f5be27ac7be0fa6ee54899a8fa1e4d250001d402c3371c9",
   "patterns-tuplestructpattern": "87c84967590153803963feb6b4fde019a4b685524aff9f7ed09e0f404815ec71",
   "patterns-wildcardpattern": "925d2ead9e1ec197d0b29f776267b9bcbd16ca0381669938e63a25505705742e",
-  "println": "52f57f5234f3daccd64288c052ff7a1d143aeb92790b5d495d89172a06aafaf3",
+  "println": "71be6b4d0b84aed54aef3249880d56b4b2e29fa78acb79b65f6292692d088cf5",
   "procedural-macros-procmacroderiveattribute--derive": "d2097b61cbb9adc1c3f3fff3378330ae1c7c49b2fa5c8723856e6289fea94e32",
   "procedural-macros-procmacroderiveattribute--helper-attribute": "db55de697a4ef4d025b84288899fca63983062c183b7faf46422cf704b55ff43",
   "statements-expressionstatement--drop-value": "1cdb5023093979811b18ceef6769ba59973affe4aebc904763f90d676990ce67",
@@ -331,8 +331,8 @@
   "types-trait-object-traitobjecttypeonebound--default-method": "1cab5828734b644c5921edc4687e4ed13acae0a618e10ac4643d8f1d08b398b0",
   "types-trait-object-traitobjecttypeonebound--ref": "646c321511122dcfc1617c6cde156f024bdcfeb8c49570a0eaf7c389d6ed1462",
   "types-tuple-tupletype--drop-elements": "8c9092148d9c520bbe340aa71e4cc595fef8ad1db9509087db9d7c3f6342e1ba",
-  "vec": "334fbb6ad5218122234e9205ad188e37343ddd2b27ff58a1deb537d1c069c69c",
-  "write": "65a674d8db95fe2c277e3537e105c245a26ea1274fcbbb4f0a9633f67bc651f3"
+  "vec": "9a22f5160bf7a4881eb6de84e346bcb8fec4aa86cca344fa491a3f2d1a3a5362",
+  "write": "7706ceae5804a8cb800f4fe78e0db7eaf84af6a25c8d59a463a27aa6a0120182"
  },
  "schema": 1
 }
