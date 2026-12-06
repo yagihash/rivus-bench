@@ -126,7 +126,9 @@ func TestGenerateAndCommitted(t *testing.T) {
 	}
 	var dirs []string
 	for _, tg := range Committed(root) {
-		dirs = append(dirs, tg.Dir)
+		if tg.Opts.Lang == "go" {
+			dirs = append(dirs, tg.Dir)
+		}
 	}
 	if got := strings.Join(dirs, " "); got != "perf/go/chain/n12 perf/go/chain/n12-p3 perf/go/chain/n3" {
 		t.Errorf("Committed = %s", got)

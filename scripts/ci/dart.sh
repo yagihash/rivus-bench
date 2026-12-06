@@ -32,6 +32,16 @@ go run ./harness/cmd/harness generate -lang dart
 git add -N fixtures/dart
 git diff --exit-code fixtures/dart
 
+# The scale programs (docs/G11-PLAN.md §4.2): the committed perf/dart/ must be what the generator makes, and a build and run of each
+# must give the truth it claims.
+group "Check the Dart scale programs"
+go run ./harness/cmd/harness gen-scale -committed -lang dart
+git add -N perf/
+git diff --exit-code perf/
+
+group "Check the Dart scale truth by running"
+go run ./harness/cmd/harness check-scale -lang dart
+
 # The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
 # run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.
 group "Analyze one Dart fixture"
