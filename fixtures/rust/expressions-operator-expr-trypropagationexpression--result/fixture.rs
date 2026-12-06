@@ -46,12 +46,12 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
-struct FlErr(i64);
+struct FlErr<T>(T);
 
-impl From<i64> for FlErr {
-    fn from(e: i64) -> FlErr {
+impl<T> From<T> for FlErr<T> {
+    fn from(e: T) -> FlErr<T> {
         let _a = p("fixture.rs:54:8 from");
         FlErr(e)
     }
@@ -59,92 +59,200 @@ impl From<i64> for FlErr {
 
 pub fn flow_try_ok() {
     let _a = p("fixture.rs:60:8 flow_try_ok");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
         let _a = p("fixture.rs:62:8 conv");
         let v = r?;
-        *w = 5;
+        *w = -5;
         Ok(v)
     }
+    let b: i64 = 20;
+    let a: i64 = source();
     let r: Result<i64, i64> = if d() || 30 < 0 {
-        Err(20)
+        Err(b)
     } else {
-        Ok(source())
+        Ok(a)
     };
     let mut w: i64 = 0;
     let _u: i64 = 40;
     let o = conv(r, &mut w);
     let out = match o {
-        Ok(v) => v + w,
+        Ok(v) => if crate::rt::d() { v } else { w },
         Err(e) => e.0,
     };
     sink(out);
 }
 
 pub fn flow_try_err() {
-    let _a = p("fixture.rs:83:8 flow_try_err");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
-        let _a = p("fixture.rs:85:8 conv");
+    let _a = p("fixture.rs:85:8 flow_try_err");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
+        let _a = p("fixture.rs:87:8 conv");
         let v = r?;
-        *w = 5;
+        *w = -5;
         Ok(v)
     }
+    let b: i64 = source();
+    let a: i64 = 10;
     let r: Result<i64, i64> = if d() || 30 < 0 {
-        Err(source())
+        Err(b)
     } else {
-        Ok(10)
+        Ok(a)
     };
     let mut w: i64 = 0;
     let _u: i64 = 40;
     let o = conv(r, &mut w);
     let out = match o {
-        Ok(v) => v + w,
+        Ok(v) => if crate::rt::d() { v } else { w },
         Err(e) => e.0,
     };
     sink(out);
 }
 
 pub fn flow_try_early_return() {
-    let _a = p("fixture.rs:106:8 flow_try_early_return");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
-        let _a = p("fixture.rs:108:8 conv");
+    let _a = p("fixture.rs:110:8 flow_try_early_return");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
+        let _a = p("fixture.rs:112:8 conv");
         let v = r?;
-        *w = 5;
+        *w = -5;
         Ok(v)
     }
+    let b: i64 = 20;
+    let a: i64 = 10;
     let r: Result<i64, i64> = if d() || source() < 0 {
-        Err(20)
+        Err(b)
     } else {
-        Ok(10)
+        Ok(a)
     };
     let mut w: i64 = 0;
     let _u: i64 = 40;
     let o = conv(r, &mut w);
     let out = match o {
-        Ok(v) => v + w,
+        Ok(v) => if crate::rt::d() { v } else { w },
         Err(e) => e.0,
     };
     sink(out);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:129:8 ctrl_1");
-    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr> {
-        let _a = p("fixture.rs:131:8 conv");
+pub fn flow_try_ok_string() {
+    let _a = p("fixture.rs:135:8 flow_try_ok_string");
+    fn conv(r: Result<String, String>, w: &mut String) -> Result<String, FlErr<String>> {
+        let _a = p("fixture.rs:137:8 conv");
         let v = r?;
-        *w = 5;
+        *w = "mark".to_string();
         Ok(v)
     }
-    let r: Result<i64, i64> = if d() || 30 < 0 {
-        Err(20)
+    let b: String = "c20".to_string();
+    let a: String = source_string();
+    let r: Result<String, String> = if d() || 30 < 0 {
+        Err(b)
     } else {
-        Ok(10)
+        Ok(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = "c40".to_string();
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => if crate::rt::d() { v } else { w },
+        Err(e) => e.0,
+    };
+    sink_string(out);
+}
+
+pub fn flow_try_err_string() {
+    let _a = p("fixture.rs:160:8 flow_try_err_string");
+    fn conv(r: Result<String, String>, w: &mut String) -> Result<String, FlErr<String>> {
+        let _a = p("fixture.rs:162:8 conv");
+        let v = r?;
+        *w = "mark".to_string();
+        Ok(v)
+    }
+    let b: String = source_string();
+    let a: String = "c10".to_string();
+    let r: Result<String, String> = if d() || 30 < 0 {
+        Err(b)
+    } else {
+        Ok(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = "c40".to_string();
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => if crate::rt::d() { v } else { w },
+        Err(e) => e.0,
+    };
+    sink_string(out);
+}
+
+pub fn flow_try_early_return_string() {
+    let _a = p("fixture.rs:185:8 flow_try_early_return_string");
+    fn conv(r: Result<String, String>, w: &mut String) -> Result<String, FlErr<String>> {
+        let _a = p("fixture.rs:187:8 conv");
+        let v = r?;
+        *w = "mark".to_string();
+        Ok(v)
+    }
+    let b: String = "c20".to_string();
+    let a: String = "c10".to_string();
+    let r: Result<String, String> = if d() || source() < 0 {
+        Err(b)
+    } else {
+        Ok(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = "c40".to_string();
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => if crate::rt::d() { v } else { w },
+        Err(e) => e.0,
+    };
+    sink_string(out);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:210:8 ctrl_1");
+    fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
+        let _a = p("fixture.rs:212:8 conv");
+        let v = r?;
+        *w = -5;
+        Ok(v)
+    }
+    let b: i64 = 20;
+    let a: i64 = 10;
+    let r: Result<i64, i64> = if d() || 30 < 0 {
+        Err(b)
+    } else {
+        Ok(a)
     };
     let mut w: i64 = 0;
     let _u: i64 = source();
     let o = conv(r, &mut w);
     let out = match o {
-        Ok(v) => v + w,
+        Ok(v) => if crate::rt::d() { v } else { w },
         Err(e) => e.0,
     };
     sink(out);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:235:8 ctrl_2");
+    fn conv(r: Result<String, String>, w: &mut String) -> Result<String, FlErr<String>> {
+        let _a = p("fixture.rs:237:8 conv");
+        let v = r?;
+        *w = "mark".to_string();
+        Ok(v)
+    }
+    let b: String = "c20".to_string();
+    let a: String = "c10".to_string();
+    let r: Result<String, String> = if d() || 30 < 0 {
+        Err(b)
+    } else {
+        Ok(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = source_string();
+    let o = conv(r, &mut w);
+    let out = match o {
+        Ok(v) => if crate::rt::d() { v } else { w },
+        Err(e) => e.0,
+    };
+    sink_string(out);
 }

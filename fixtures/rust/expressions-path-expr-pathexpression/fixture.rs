@@ -39,39 +39,100 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
-
-static mut OVG: i64 = 0;
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_local() {
-    let _a = p("fixture.rs:46:8 flow_local");
+    let _a = p("fixture.rs:44:8 flow_local");
+    static OVG: std::sync::Mutex<i64> = std::sync::Mutex::new(
+        0,
+    );
     let x: i64 = source();
     let _k = 20;
     let c: i64 = 30;
-    unsafe { OVG = c; }
-    let g = unsafe { OVG };
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
     let y = x;
-    sink(y ^ g);
+    sink(if crate::rt::d() { y } else { g });
 }
 
 pub fn flow_static() {
-    let _a = p("fixture.rs:57:8 flow_static");
+    let _a = p("fixture.rs:60:8 flow_static");
+    static OVG: std::sync::Mutex<i64> = std::sync::Mutex::new(
+        0,
+    );
     let x: i64 = 10;
     let _k = 20;
     let c: i64 = source();
-    unsafe { OVG = c; }
-    let g = unsafe { OVG };
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
     let y = x;
-    sink(y ^ g);
+    sink(if crate::rt::d() { y } else { g });
+}
+
+pub fn flow_local_string() {
+    let _a = p("fixture.rs:76:8 flow_local_string");
+    static OVG: std::sync::Mutex<String> = std::sync::Mutex::new(
+        String::new(),
+    );
+    let x: String = source_string();
+    let _k = "c20".to_string();
+    let c: String = "c30".to_string();
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
+    let y = x;
+    sink_string(if crate::rt::d() { y } else { g });
+}
+
+pub fn flow_static_string() {
+    let _a = p("fixture.rs:92:8 flow_static_string");
+    static OVG: std::sync::Mutex<String> = std::sync::Mutex::new(
+        String::new(),
+    );
+    let x: String = "c10".to_string();
+    let _k = "c20".to_string();
+    let c: String = source_string();
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
+    let y = x;
+    sink_string(if crate::rt::d() { y } else { g });
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:68:8 ctrl_1");
+    let _a = p("fixture.rs:108:8 ctrl_1");
+    static OVG: std::sync::Mutex<i64> = std::sync::Mutex::new(
+        0,
+    );
     let x: i64 = 10;
     let _k = source();
     let c: i64 = 30;
-    unsafe { OVG = c; }
-    let g = unsafe { OVG };
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
     let y = x;
-    sink(y ^ g);
+    sink(if crate::rt::d() { y } else { g });
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:124:8 ctrl_2");
+    static OVG: std::sync::Mutex<String> = std::sync::Mutex::new(
+        String::new(),
+    );
+    let x: String = "c10".to_string();
+    let _k = source_string();
+    let c: String = "c30".to_string();
+    let lk = OVG.lock();
+    let mut gd = lk.unwrap();
+    *gd = c;
+    let g = gd.clone();
+    let y = x;
+    sink_string(if crate::rt::d() { y } else { g });
 }
