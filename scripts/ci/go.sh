@@ -7,8 +7,9 @@ set -euo pipefail
 group "Vet"
 go vet ./...
 
-# harness/rt/rust is not tested here: it runs cargo, and this job has no Rust toolchain (the rust job tests it). No other package
-# needs cargo here (the Rust tests of harness/truth and grammar/rust use the preinstalled `stable` toolchain or skip).
+# harness/rt/rust is not tested here: it runs cargo (the rust job tests it). The job installs the pinned toolchain in a step before this
+# script, so that TestVerifyInputsExit (`rustc -vV`, in the shared inputs hash) finds it installed; the other Rust tests of harness/truth and
+# grammar/rust use the preinstalled `stable` toolchain or skip.
 # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
 # "Check the truth" below (a take and its equality with the committed files via git diff).
 group "Test"
