@@ -1,5 +1,32 @@
 # Changelog
 
+## [v0.5.0](https://github.com/yagihash/rivus-bench/compare/v0.4.0...v0.5.0) - 2026-12-06
+
+### Features
+- feat(dart): call rows for bodiless constructors, derived statically by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/407
+- feat(scale): the scale generator core and gen-scale/check-scale commands by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/409
+- feat(scale): the shape tables and the truth rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/410
+- feat(scale): G11-DART: the Dart base with callsites by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/411
+- feat(scale): G11-DART-A: Dart shapes chain and scc by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/414
+- feat(scale): the Go base: support file, lanes, build and run, CI parts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/413
+- feat(scale): G11-RUST: the Rust base with callsites by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/412
+- feat(scale): G11-DART-B: Dart shapes dispatch by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/415
+- feat(scale): G11-GO-B: Go dispatch shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/420
+- feat(scale): G11-RUST-B: Rust dispatch shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/419
+- feat(scale): G11-DART-C: Dart shapes nest and closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/416
+- feat(scale): G11-GO-A: Go shapes chain and scc by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/417
+- feat(scale): G11-GO-C: Go shapes nest and closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/421
+- feat(scale): -pkgs for Dart (chain and dispatch over many packages) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/422
+- feat(scale): G11-RUST-PKGS: Rust -pkgs (chain line, dispatch star) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/423
+- feat(scale): G11-GO-PKGS: Go -pkgs (chain as a line, dispatch as a star) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/425
+- feat(scale): G11-RUST-C: Rust shapes nest and closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/424
+### Other changes
+- docs: G11 plan (scale generators: shapes, truth, CI, tasks) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/406
+- feat(scale): G11-RUST-A: Rust shapes chain and scc by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/418
+- docs: G11-DOC: describe the scale generators by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/427
+- chore(ci): smoke-build every scale shape at N = 1000 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/426
+- docs: G11-CHECK: the G11 check in DESIGN.md §10 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/428
+
 ## [v0.4.0](https://github.com/yagihash/rivus-bench/compare/v0.3.1...v0.4.0) - 2026-12-06
 
 ### Features
