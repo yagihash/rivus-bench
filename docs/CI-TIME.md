@@ -441,7 +441,7 @@ Run 47612194836 is the `CI` run (success) of the merge of #298 on main, the last
 | the `rust` job | 1 min 31 s | 1 min 48 s | 2 min 0 s | **1 min 35 s** |
 | the whole `CI` run | 2 min 21 s | not taken | not taken | **2 min 25 s** (`dart` 2 min 7 s is the longest job) |
 
-The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow variants (the run seconds) are 5%. The job of main has varied by about 20 s between runs of the same tree, so the three right-hand columns say that the take stayed between 57 s and 71 s, not that it got faster.
+The take is 96% build, as at the mid-point (211 of 223 summed seconds); the flow variants (the run seconds) are 5%. The job of main has varied between 77 s and 175 s (mid-point section) between runs of the same tree, so the three right-hand columns say that the take stayed between 57 s and 71 s, not that it got faster.
 
 **A pull request (condition 7.3).** PR mode runs `-verify-inputs` and `-skip-unchanged`.
 - #297 (run 47609942775, no input changed): `took 0 fixtures, left 333 as committed`, the take 0.1 s, "Run the Rust checks" 17 s, the `rust` job 47 s.
@@ -494,7 +494,7 @@ The longest job is `dart`. In each of the three, the full truth take is the larg
 | Rust `take-truth` | 56.6 s | 72.9 s |
 | `go` | not measured then | 1 min 37 s |
 
-The Rust fixtures and variants did not change between the two runs; its take went up 16 s on the runner's spread (the section above saw 57 to 71 s for the same tree, and the summed build seconds are 269 now against 211 then, so the build part moved, not the flow check). The Go and Dart flow variants added since G8 changed the whole run by +16 s, and `dart` by +4 s.
+The Rust fixtures and variants did not change between the two runs; its take went up 16 s on the runner's spread (the section above saw 57 to 71 s for the same tree, and the summed build seconds are 269 now against 211 then, so the build part moved, not the flow check). The whole run is +16 s against G8, and most of that is the runner's spread, not the Go and Dart flow variants added since: `dart`, the longest job, rose only 4 s, and `rust` rose 24 s with no change of fixtures.
 
 **Does it fit the 10 minute budget?** Yes. The whole workflow is 2 min 41 s on main, about a quarter of the budget, and a PR is about 2 min.
 
