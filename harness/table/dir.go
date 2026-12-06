@@ -138,9 +138,8 @@ func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 
 // CheckFlowSameAs checks flow_same_as (DESIGN.md §4.1): it is only on a row whose flow_reason is
 // same-path, and each id it names is a row of the language that has a meaning entry. Those are
-// errors. A same-path row without flow_same_as is a warning for now (the rows are filled in later).
-// Both are returned sorted.
-func CheckFlowSameAs(rows []Row, ms []Meaning) (errs, warnings []string) {
+// errors, and so is a same-path row without flow_same_as. The errors are returned sorted.
+func CheckFlowSameAs(rows []Row, ms []Meaning) (errs []string) {
 	has := map[string]bool{}
 	for _, m := range ms {
 		has[m.Row] = true
@@ -158,7 +157,7 @@ func CheckFlowSameAs(rows []Row, ms []Meaning) (errs, warnings []string) {
 			continue
 		}
 		if len(r.FlowSameAs) == 0 {
-			warnings = append(warnings, id+": same-path row without flow_same_as")
+			errs = append(errs, id+": same-path row without flow_same_as")
 		}
 		for _, o := range r.FlowSameAs {
 			switch {
@@ -170,6 +169,5 @@ func CheckFlowSameAs(rows []Row, ms []Meaning) (errs, warnings []string) {
 		}
 	}
 	sort.Strings(errs)
-	sort.Strings(warnings)
-	return errs, warnings
+	return errs
 }

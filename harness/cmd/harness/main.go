@@ -263,11 +263,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
-		sameErrs, warns := table.CheckFlowSameAs(rows, ms)
-		errs = append(errs, sameErrs...)
-		for _, w := range warns {
-			fmt.Fprintln(stderr, "warning:", w)
-		}
+		errs = append(errs, table.CheckFlowSameAs(rows, ms)...)
 	}
 	if len(errs) > 0 {
 		for _, e := range errs {
