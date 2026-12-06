@@ -14,8 +14,8 @@ import (
 func kindFile(kind string) string { return strings.ReplaceAll(kind, "/", "__") + ".json" }
 
 // kindFileRe is what a <Kind>.json file name looks like: a letter, then letters, digits, "_",
-// ".", "-" (trap names are lowercase words joined by "-") and the "__" that stands for "/".
-var kindFileRe = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9_.-]*)\.json$`)
+// ".", "-", " " (trap names: lowercase words joined by "-", or "fmt String") and the "__" that stands for "/".
+var kindFileRe = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9_. -]*)\.json$`)
 
 // kindFiles lists the kinds of the <Kind>.json regular files of a directory (sorted by name).
 // It reads only those: a subdirectory, a name that does not match (".claude", ".DS_Store",
