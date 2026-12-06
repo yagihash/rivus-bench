@@ -1,2 +1,4 @@
-{"fixture":"deferstmt--loop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:48:2","source":"fixture.go:46:7","type":"int"}
+{"fixture":"deferstmt--loop","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:76:2","source":"fixture.go:74:7","type":"int"}
+{"fixture":"deferstmt--loop","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:94:2","source":"fixture.go:92:7","type":"string"}
 {"fixture":"deferstmt--loop","flow":true,"func":"flow_defer_lifo","id":"defer-lifo","implicit":false,"sink":"fixture.go:40:2","source":"fixture.go:37:7","type":"int"}
+{"fixture":"deferstmt--loop","flow":true,"func":"flow_defer_lifo_string","id":"defer-lifo-string","implicit":false,"sink":"fixture.go:58:2","source":"fixture.go:55:7","type":"string"}

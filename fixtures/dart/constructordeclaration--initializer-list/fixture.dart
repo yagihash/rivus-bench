@@ -55,7 +55,7 @@ int m5() {
 class Ilflow_init_list_arg_field {
   final int a;
   final int b;
-  Ilflow_init_list_arg_field(int v) : a = v, b = 5;
+  Ilflow_init_list_arg_field(int v) : a = v, b = 0;
 }
 
 void flow_init_list_arg_field() {
@@ -66,18 +66,46 @@ void flow_init_list_arg_field() {
   sink(r);
 }
 
+class Ilflow_init_list_arg_field_string {
+  final String a;
+  final String b;
+  Ilflow_init_list_arg_field_string(String v) : a = v, b = "";
+}
+
+void flow_init_list_arg_field_string() {
+  p('fixture.dart:75:6 flow_init_list_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Ilflow_init_list_arg_field_string(a).a;
+  sinkString(r);
+}
+
 class Ilctrl_1 {
   final int a;
   final int b;
-  Ilctrl_1(int v) : a = v, b = 5;
+  Ilctrl_1(int v) : a = v, b = 0;
 }
 
 void ctrl_1() {
-  p('fixture.dart:75:6 ctrl_1');
+  p('fixture.dart:89:6 ctrl_1');
   final a = 10;
   final u = source();
   final r = Ilctrl_1(a).a;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_init_list_arg_field': flow_init_list_arg_field, 'ctrl_1': ctrl_1};
+class Ilctrl_2 {
+  final String a;
+  final String b;
+  Ilctrl_2(String v) : a = v, b = "";
+}
+
+void ctrl_2() {
+  p('fixture.dart:103:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Ilctrl_2(a).a;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_init_list_arg_field': flow_init_list_arg_field, 'flow_init_list_arg_field_string': flow_init_list_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

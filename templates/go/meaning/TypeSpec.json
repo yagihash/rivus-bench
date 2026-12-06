@@ -1,18 +1,20 @@
 [
   {
     "row": "TypeSpec#defined", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowNum int", "", "func (n flowNum) val() int {", "\treturn int(n)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "n := flowNum(x)", "r := n.val()", "sink(r)"],
+    "decls": ["type flowNum_{V} {TYPE}", "", "func (n flowNum_{V}) val() {TYPE} {", "\treturn {TYPE}(n)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "n := flowNum_{V}(x)", "r := n.val()", "sink(r)"],
     "flows": [
-      {"id": "defined-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "defined-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "defined-receiver-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "TypeSpec#generic", "slots": ["A", "U", "SINK"], "control": "U",
     "decls": ["type flowBoxT[T any] struct{ v T }", "", "func (b flowBoxT[T]) get() T {", "\treturn b.v", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "b := flowBoxT[int]{v: x}", "r := b.get()", "sink(r)"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "b := flowBoxT[{TYPE}]{v: x}", "r := b.get()", "sink(r)"],
     "flows": [
-      {"id": "generic-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+      {"id": "generic-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false},
+      {"id": "generic-receiver-string", "from": "A", "to": "SINK", "via": "receiver", "implicit": false, "type": "string"}
     ]
   }
 ]

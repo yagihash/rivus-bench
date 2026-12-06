@@ -62,7 +62,52 @@ func flow_continue_cond() {rt.P("fixture.go:50:6 flow_continue_cond")
 	sink(out)
 }
 
-func ctrl_1() {rt.P("fixture.go:65:6 ctrl_1")
+func flow_continue_not_taken_string() {rt.P("fixture.go:65:6 flow_continue_not_taken_string")
+	a := sourceString()
+	c := 30
+	u := "c40"
+	_ = u
+	out := "c20"
+	for i := 0; i < 2; i++ {
+		if c >= 0 && rt.D() {
+			continue
+		}
+		out = a
+	}
+	sinkString(out)
+}
+
+func flow_continue_always_string() {rt.P("fixture.go:80:6 flow_continue_always_string")
+	a := "c10"
+	c := 30
+	u := "c40"
+	_ = u
+	out := sourceString()
+	for i := 0; i < 2; i++ {
+		if c >= 0 && rt.D() {
+			continue
+		}
+		out = a
+	}
+	sinkString(out)
+}
+
+func flow_continue_cond_string() {rt.P("fixture.go:95:6 flow_continue_cond_string")
+	a := "c10"
+	c := source()
+	u := "c40"
+	_ = u
+	out := "c20"
+	for i := 0; i < 2; i++ {
+		if c >= 0 && rt.D() {
+			continue
+		}
+		out = a
+	}
+	sinkString(out)
+}
+
+func ctrl_1() {rt.P("fixture.go:110:6 ctrl_1")
 	a := 10
 	c := 30
 	u := source()
@@ -77,9 +122,28 @@ func ctrl_1() {rt.P("fixture.go:65:6 ctrl_1")
 	sink(out)
 }
 
+func ctrl_2() {rt.P("fixture.go:125:6 ctrl_2")
+	a := "c10"
+	c := 30
+	u := sourceString()
+	_ = u
+	out := "c20"
+	for i := 0; i < 2; i++ {
+		if c >= 0 && rt.D() {
+			continue
+		}
+		out = a
+	}
+	sinkString(out)
+}
+
 var flowVariants = map[string]func(){
 	"flow_continue_not_taken": flow_continue_not_taken,
 	"flow_continue_always": flow_continue_always,
 	"flow_continue_cond": flow_continue_cond,
+	"flow_continue_not_taken_string": flow_continue_not_taken_string,
+	"flow_continue_always_string": flow_continue_always_string,
+	"flow_continue_cond_string": flow_continue_cond_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

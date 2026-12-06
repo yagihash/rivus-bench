@@ -31,7 +31,18 @@ func flow_recv_assign() {rt.P("fixture.go:23:6 flow_recv_assign")
 	sink(v)
 }
 
-func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
+func flow_recv_assign_string() {rt.P("fixture.go:34:6 flow_recv_assign_string")
+	ch := make(chan string, 1)
+	a := sourceString()
+	v := "c20"
+	ch <- a
+	select {
+	case v = <-ch:
+	}
+	sinkString(v)
+}
+
+func ctrl_1() {rt.P("fixture.go:45:6 ctrl_1")
 	ch := make(chan int, 1)
 	a := 10
 	v := source()
@@ -42,7 +53,20 @@ func ctrl_1() {rt.P("fixture.go:34:6 ctrl_1")
 	sink(v)
 }
 
+func ctrl_2() {rt.P("fixture.go:56:6 ctrl_2")
+	ch := make(chan string, 1)
+	a := "c10"
+	v := sourceString()
+	ch <- a
+	select {
+	case v = <-ch:
+	}
+	sinkString(v)
+}
+
 var flowVariants = map[string]func(){
 	"flow_recv_assign": flow_recv_assign,
+	"flow_recv_assign_string": flow_recv_assign_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -73,25 +73,53 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flow_convert() {rt.P("fixture.go:76:6 flow_convert")
+type flowTflow_convert int
+
+func flow_convert() {rt.P("fixture.go:78:6 flow_convert")
 	x := source()
 	u := 20
 	_ = u
-	r := int64(x)
+	r := flowTflow_convert(x)
 	y := int(r)
 	sink(y)
 }
 
-func ctrl_1() {rt.P("fixture.go:85:6 ctrl_1")
+type flowTflow_convert_string string
+
+func flow_convert_string() {rt.P("fixture.go:89:6 flow_convert_string")
+	x := sourceString()
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTctrl_1 int
+
+func ctrl_1() {rt.P("fixture.go:100:6 ctrl_1")
 	x := 10
 	u := source()
 	_ = u
-	r := int64(x)
+	r := flowTctrl_1(x)
 	y := int(r)
 	sink(y)
+}
+
+type flowTctrl_2 string
+
+func ctrl_2() {rt.P("fixture.go:111:6 ctrl_2")
+	x := "c10"
+	u := sourceString()
+	_ = u
+	r := flowTctrl_2(x)
+	y := string(r)
+	sinkString(y)
 }
 
 var flowVariants = map[string]func(){
 	"flow_convert": flow_convert,
+	"flow_convert_string": flow_convert_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

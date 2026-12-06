@@ -55,8 +55,28 @@ void flow_null_aware_cond() {
   sink(l.last);
 }
 
+void flow_null_aware_elem_string() {
+  p('fixture.dart:58:6 flow_null_aware_elem_string');
+  final c = 20;
+  final u = "c30";
+  final a = sourceString();
+  final String? n = c >= 0 && d() ? a : null;
+  final l = ["", ?n];
+  sinkString(l.last);
+}
+
+void flow_null_aware_cond_string() {
+  p('fixture.dart:68:6 flow_null_aware_cond_string');
+  final c = source();
+  final u = "c30";
+  final a = "c10";
+  final String? n = c >= 0 && d() ? a : null;
+  final l = ["", ?n];
+  sinkString(l.last);
+}
+
 void ctrl_1() {
-  p('fixture.dart:58:6 ctrl_1');
+  p('fixture.dart:78:6 ctrl_1');
   final c = 20;
   final u = source();
   final a = 10;
@@ -65,4 +85,14 @@ void ctrl_1() {
   sink(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_elem': flow_null_aware_elem, 'flow_null_aware_cond': flow_null_aware_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:88:6 ctrl_2');
+  final c = 20;
+  final u = sourceString();
+  final a = "c10";
+  final String? n = c >= 0 && d() ? a : null;
+  final l = ["", ?n];
+  sinkString(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_elem': flow_null_aware_elem, 'flow_null_aware_cond': flow_null_aware_cond, 'flow_null_aware_elem_string': flow_null_aware_elem_string, 'flow_null_aware_cond_string': flow_null_aware_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

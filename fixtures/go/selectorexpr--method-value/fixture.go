@@ -64,14 +64,14 @@ func fixture() {rt.P("fixture.go:49:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-type flowAcc struct{ base int }
+type flowAcc_flow_bound_receiver struct{ base int }
 
-func (a flowAcc) add(n int) int {rt.P("fixture.go:69:18 flowAcc.add")
+func (a flowAcc_flow_bound_receiver) add(n int) int {rt.P("fixture.go:69:38 flowAcc_flow_bound_receiver.add")
 	return a.base + n
 }
 
 func flow_bound_receiver() {rt.P("fixture.go:73:6 flow_bound_receiver")
-	acc := flowAcc{base: source()}
+	acc := flowAcc_flow_bound_receiver{base: source()}
 	f := acc.add
 	acc.base = 20
 	n := 30
@@ -79,8 +79,14 @@ func flow_bound_receiver() {rt.P("fixture.go:73:6 flow_bound_receiver")
 	sink(r)
 }
 
-func flow_bound_arg() {rt.P("fixture.go:82:6 flow_bound_arg")
-	acc := flowAcc{base: 10}
+type flowAcc_flow_bound_arg struct{ base int }
+
+func (a flowAcc_flow_bound_arg) add(n int) int {rt.P("fixture.go:84:33 flowAcc_flow_bound_arg.add")
+	return a.base + n
+}
+
+func flow_bound_arg() {rt.P("fixture.go:88:6 flow_bound_arg")
+	acc := flowAcc_flow_bound_arg{base: 10}
 	f := acc.add
 	acc.base = 20
 	n := source()
@@ -88,8 +94,44 @@ func flow_bound_arg() {rt.P("fixture.go:82:6 flow_bound_arg")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:91:6 ctrl_1")
-	acc := flowAcc{base: 10}
+type flowAcc_flow_bound_receiver_string struct{ base string }
+
+func (a flowAcc_flow_bound_receiver_string) add(n string) string {rt.P("fixture.go:99:45 flowAcc_flow_bound_receiver_string.add")
+	return a.base + n
+}
+
+func flow_bound_receiver_string() {rt.P("fixture.go:103:6 flow_bound_receiver_string")
+	acc := flowAcc_flow_bound_receiver_string{base: sourceString()}
+	f := acc.add
+	acc.base = "c20"
+	n := "c30"
+	r := f(n)
+	sinkString(r)
+}
+
+type flowAcc_flow_bound_arg_string struct{ base string }
+
+func (a flowAcc_flow_bound_arg_string) add(n string) string {rt.P("fixture.go:114:40 flowAcc_flow_bound_arg_string.add")
+	return a.base + n
+}
+
+func flow_bound_arg_string() {rt.P("fixture.go:118:6 flow_bound_arg_string")
+	acc := flowAcc_flow_bound_arg_string{base: "c10"}
+	f := acc.add
+	acc.base = "c20"
+	n := sourceString()
+	r := f(n)
+	sinkString(r)
+}
+
+type flowAcc_ctrl_1 struct{ base int }
+
+func (a flowAcc_ctrl_1) add(n int) int {rt.P("fixture.go:129:25 flowAcc_ctrl_1.add")
+	return a.base + n
+}
+
+func ctrl_1() {rt.P("fixture.go:133:6 ctrl_1")
+	acc := flowAcc_ctrl_1{base: 10}
 	f := acc.add
 	acc.base = source()
 	n := 30
@@ -97,8 +139,26 @@ func ctrl_1() {rt.P("fixture.go:91:6 ctrl_1")
 	sink(r)
 }
 
+type flowAcc_ctrl_2 struct{ base string }
+
+func (a flowAcc_ctrl_2) add(n string) string {rt.P("fixture.go:144:25 flowAcc_ctrl_2.add")
+	return a.base + n
+}
+
+func ctrl_2() {rt.P("fixture.go:148:6 ctrl_2")
+	acc := flowAcc_ctrl_2{base: "c10"}
+	f := acc.add
+	acc.base = sourceString()
+	n := "c30"
+	r := f(n)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_bound_receiver": flow_bound_receiver,
 	"flow_bound_arg": flow_bound_arg,
+	"flow_bound_receiver_string": flow_bound_receiver_string,
+	"flow_bound_arg_string": flow_bound_arg_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

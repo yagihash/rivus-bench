@@ -83,7 +83,58 @@ func flow_tag_select() {rt.P("fixture.go:69:6 flow_tag_select")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:86:6 ctrl_1")
+func flow_tag_zero_string() {rt.P("fixture.go:86:6 flow_tag_zero_string")
+	t := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := ""
+	switch t {
+	case 0:
+		r = sourceString()
+	case 1:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_tag_one_string() {rt.P("fixture.go:103:6 flow_tag_one_string")
+	t := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := ""
+	switch t {
+	case 0:
+		r = "c10"
+	case 1:
+		r = sourceString()
+	}
+	sinkString(r)
+}
+
+func flow_tag_select_string() {rt.P("fixture.go:120:6 flow_tag_select_string")
+	t := source() & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := ""
+	switch t {
+	case 0:
+		r = "c10"
+	case 1:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:137:6 ctrl_1")
 	t := 30 & 1
 	u := source()
 	_ = u
@@ -100,9 +151,30 @@ func ctrl_1() {rt.P("fixture.go:86:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:154:6 ctrl_2")
+	t := 30 & 1
+	u := sourceString()
+	_ = u
+	if rt.D() {
+		t = 1
+	}
+	r := ""
+	switch t {
+	case 0:
+		r = "c10"
+	case 1:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_tag_zero": flow_tag_zero,
 	"flow_tag_one": flow_tag_one,
 	"flow_tag_select": flow_tag_select,
+	"flow_tag_zero_string": flow_tag_zero_string,
+	"flow_tag_one_string": flow_tag_one_string,
+	"flow_tag_select_string": flow_tag_select_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

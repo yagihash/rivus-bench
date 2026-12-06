@@ -33,8 +33,19 @@ void flow_declared_element() {
   sink(r);
 }
 
+void flow_declared_element_string() {
+  p('fixture.dart:36:6 flow_declared_element_string');
+  final a = sourceString();
+  final u = "c20";
+  var r = "";
+  for (final x in [a]) {
+    r = x;
+  }
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:36:6 ctrl_1');
+  p('fixture.dart:47:6 ctrl_1');
   final a = 10;
   final u = source();
   var r = 0;
@@ -44,4 +55,15 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_declared_element': flow_declared_element, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:58:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  var r = "";
+  for (final x in [a]) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_declared_element': flow_declared_element, 'flow_declared_element_string': flow_declared_element_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

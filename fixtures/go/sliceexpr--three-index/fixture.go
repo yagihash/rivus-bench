@@ -30,7 +30,17 @@ func flow_three_keep() {rt.P("fixture.go:23:6 flow_three_keep")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:33:6 ctrl_1")
+func flow_three_keep_string() {rt.P("fixture.go:33:6 flow_three_keep_string")
+	s := []string{"c10", sourceString()}
+	t := s[0:1:1]
+	c := "c30"
+	t = append(t, c)
+	_ = t
+	r := s[1]
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
 	s := []int{10, 20}
 	t := s[0:1:1]
 	c := source()
@@ -40,7 +50,19 @@ func ctrl_1() {rt.P("fixture.go:33:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:53:6 ctrl_2")
+	s := []string{"c10", "c20"}
+	t := s[0:1:1]
+	c := sourceString()
+	t = append(t, c)
+	_ = t
+	r := s[1]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_three_keep": flow_three_keep,
+	"flow_three_keep_string": flow_three_keep_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

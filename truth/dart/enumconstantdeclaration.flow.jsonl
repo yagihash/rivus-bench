@@ -1,2 +1,4 @@
-{"fixture":"enumconstantdeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:62:3","source":"fixture.dart:59:13","type":"int"}
-{"fixture":"enumconstantdeclaration","flow":true,"func":"flow_enum_method_arg","id":"enum-method-arg","implicit":false,"sink":"fixture.dart:53:3","source":"fixture.dart:49:13","type":"int"}
+{"fixture":"enumconstantdeclaration","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:113:3","source":"fixture.dart:110:13","type":"int"}
+{"fixture":"enumconstantdeclaration","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:136:3","source":"fixture.dart:133:13","type":"string"}
+{"fixture":"enumconstantdeclaration","flow":true,"func":"flow_enum_method_arg","id":"enum-method-arg","implicit":false,"sink":"fixture.dart:67:3","source":"fixture.dart:63:13","type":"int"}
+{"fixture":"enumconstantdeclaration","flow":true,"func":"flow_enum_method_arg_string","id":"enum-method-arg-string","implicit":false,"sink":"fixture.dart:90:3","source":"fixture.dart:86:13","type":"string"}

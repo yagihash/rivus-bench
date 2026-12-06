@@ -23,7 +23,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_assign() {
     let _a = p("fixture.rs:28:8 flow_assign");
@@ -33,10 +33,26 @@ pub fn flow_assign() {
     sink(x);
 }
 
+pub fn flow_assign_string() {
+    let _a = p("fixture.rs:36:8 flow_assign_string");
+    let mut x: String = "c10".to_string();
+    let w = x;
+    x = source_string();
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:36:8 ctrl_1");
+    let _a = p("fixture.rs:44:8 ctrl_1");
     let mut x: i64 = source();
     let w = x;
     x = 20;
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:52:8 ctrl_2");
+    let mut x: String = source_string();
+    let w = x;
+    x = "c20".to_string();
+    sink_string(x);
 }

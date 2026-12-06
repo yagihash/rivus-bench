@@ -1,4 +1,8 @@
-{"fixture":"prefixedidentifier","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:172:3","source":"fixture.dart:161:13","type":"int"}
+{"fixture":"prefixedidentifier","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:352:3","source":"fixture.dart:341:13","type":"int"}
+{"fixture":"prefixedidentifier","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:390:3","source":"fixture.dart:379:13","type":"string"}
 {"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_field","id":"prefixed-field","implicit":false,"sink":"fixture.dart:124:3","source":"fixture.dart:114:13","type":"int"}
-{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_getter","id":"prefixed-getter","implicit":false,"sink":"fixture.dart:140:3","source":"fixture.dart:131:13","type":"int"}
-{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_static","id":"prefixed-static","implicit":false,"sink":"fixture.dart:156:3","source":"fixture.dart:148:13","type":"int"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_field_string","id":"prefixed-field-string","implicit":false,"sink":"fixture.dart:238:3","source":"fixture.dart:228:13","type":"string"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_getter","id":"prefixed-getter","implicit":false,"sink":"fixture.dart:162:3","source":"fixture.dart:153:13","type":"int"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_getter_string","id":"prefixed-getter-string","implicit":false,"sink":"fixture.dart:276:3","source":"fixture.dart:267:13","type":"string"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_static","id":"prefixed-static","implicit":false,"sink":"fixture.dart:200:3","source":"fixture.dart:192:13","type":"int"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_static_string","id":"prefixed-static-string","implicit":false,"sink":"fixture.dart:314:3","source":"fixture.dart:306:13","type":"string"}

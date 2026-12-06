@@ -2,24 +2,33 @@
   {
     "row": "UnaryExpr#amp", "slots": ["A", "B", "SINK"], "control": "A",
     "body": ["x := {A}", "p := &x", "x = {B}", "r := *p", "sink(r)"],
-    "flows": [{"id": "amp-alias", "from": "B", "to": "SINK", "via": "deref", "implicit": false}]
+    "flows": [
+      {"id": "amp-alias", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "amp-alias-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
+    ]
   },
   {
     "rows": ["UnaryExpr#minus", "UnaryExpr#plus", "UnaryExpr#caret"], "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["x := {A}", "u := {U}", "_ = u", "r := {OP}x", "sink(r)"],
-    "flows": [{"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false}]
+    "flows": [
+      {"id": "operand", "from": "A", "to": "SINK", "via": "operand", "implicit": false}
+    ]
   },
   {
     "row": "UnaryExpr#bang", "slots": ["A", "U", "SINK"], "control": "U",
     "body": ["x := {A}", "u := {U}", "_ = u", "ok := x > 0", "r := 0", "if !ok {", "\tr = 1", "}", "sink(r)"],
-    "flows": [{"id": "bang-cond", "from": "A", "to": "SINK", "via": "control", "implicit": true}]
+    "flows": [
+      {"id": "bang-cond", "from": "A", "to": "SINK", "via": "control", "implicit": true}
+    ]
   },
   {
     "row": "UnaryExpr#lt-minus", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 2)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "ch <- a", "ch <- b", "v := <-ch", "w, ok := <-ch", "r := v", "if rt.D() {", "\tr = w", "}", "if !ok {", "\tr = -5", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 2)", "a := {A}", "b := {B}", "u := {U}", "_ = u", "ch <- a", "ch <- b", "v := <-ch", "w, ok := <-ch", "r := v", "if rt.D() {", "\tr = w", "}", "if !ok {", "\tr = {MARK}", "}", "sink(r)"],
     "flows": [
       {"id": "recv-first", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
-      {"id": "recv-second", "from": "B", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "recv-second", "from": "B", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "recv-first-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"},
+      {"id": "recv-second-string", "from": "B", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   }
 ]

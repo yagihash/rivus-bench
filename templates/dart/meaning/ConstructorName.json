@@ -1,3 +1,11 @@
 [
-  {"row": "ConstructorName", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final a = {A};", "final u = {U};", "final r = new Pair<int>.of(a).a;", "{SINK}(r);"], "flows": [{"id": "named-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}]}
+  {
+    "row": "ConstructorName", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Pair{V}<T> {", "  final T a;", "  Pair{V}.of(this.a);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final r = new Pair{V}<{TYPE}>.of(a).a;", "{SINK}(r);"],
+    "flows": [
+      {"id": "named-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "named-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
+    ]
+  }
 ]

@@ -26,7 +26,15 @@ func flow_amp_alias() {rt.P("fixture.go:21:6 flow_amp_alias")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:29:6 ctrl_1")
+func flow_amp_alias_string() {rt.P("fixture.go:29:6 flow_amp_alias_string")
+	x := "c10"
+	p := &x
+	x = sourceString()
+	r := *p
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:37:6 ctrl_1")
 	x := source()
 	p := &x
 	x = 20
@@ -34,7 +42,17 @@ func ctrl_1() {rt.P("fixture.go:29:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:45:6 ctrl_2")
+	x := sourceString()
+	p := &x
+	x = "c20"
+	r := *p
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_amp_alias": flow_amp_alias,
+	"flow_amp_alias_string": flow_amp_alias_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

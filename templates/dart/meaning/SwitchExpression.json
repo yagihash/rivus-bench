@@ -1,22 +1,30 @@
 [
   {
-    "row": "SwitchExpression#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
+    "row": "SwitchExpression#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "final x = switch (s) {", "  < 0 => {A},", "  >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
     "flows": [
       {"id": "expr-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "expr-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "expr-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "expr-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "expr-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "expr-a-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "expr-b-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "expr-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "expr-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "SwitchExpression#guard", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
+    "row": "SwitchExpression#guard", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "final x = switch (s) {", "  int n when n < 0 => {A},", "  int n when n >= 5 => {B},", "  _ => {C},", "};", "{SINK}(x);"],
     "flows": [
       {"id": "guard-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "guard-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "guard-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "guard-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "guard-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "guard-a-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-b-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

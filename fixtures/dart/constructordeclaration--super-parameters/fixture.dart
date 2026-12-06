@@ -35,20 +35,76 @@ int m2() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Baseflow_super_arg_field {
+  final int a;
+  final int b;
+  Baseflow_super_arg_field(this.a, this.b);
+}
+
+class Derivedflow_super_arg_field extends Baseflow_super_arg_field {
+  Derivedflow_super_arg_field(super.a, super.b);
+}
+
 void flow_super_arg_field() {
-  p('fixture.dart:38:6 flow_super_arg_field');
+  p('fixture.dart:48:6 flow_super_arg_field');
   final a = source();
   final u = 20;
-  final r = Derived(a, 1).a;
+  final r = Derivedflow_super_arg_field(a, 0).a;
   sink(r);
+}
+
+class Baseflow_super_arg_field_string {
+  final String a;
+  final String b;
+  Baseflow_super_arg_field_string(this.a, this.b);
+}
+
+class Derivedflow_super_arg_field_string extends Baseflow_super_arg_field_string {
+  Derivedflow_super_arg_field_string(super.a, super.b);
+}
+
+void flow_super_arg_field_string() {
+  p('fixture.dart:66:6 flow_super_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Derivedflow_super_arg_field_string(a, "").a;
+  sinkString(r);
+}
+
+class Basectrl_1 {
+  final int a;
+  final int b;
+  Basectrl_1(this.a, this.b);
+}
+
+class Derivedctrl_1 extends Basectrl_1 {
+  Derivedctrl_1(super.a, super.b);
 }
 
 void ctrl_1() {
-  p('fixture.dart:46:6 ctrl_1');
+  p('fixture.dart:84:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = Derived(a, 1).a;
+  final r = Derivedctrl_1(a, 0).a;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_super_arg_field': flow_super_arg_field, 'ctrl_1': ctrl_1};
+class Basectrl_2 {
+  final String a;
+  final String b;
+  Basectrl_2(this.a, this.b);
+}
+
+class Derivedctrl_2 extends Basectrl_2 {
+  Derivedctrl_2(super.a, super.b);
+}
+
+void ctrl_2() {
+  p('fixture.dart:102:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Derivedctrl_2(a, "").a;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_super_arg_field': flow_super_arg_field, 'flow_super_arg_field_string': flow_super_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

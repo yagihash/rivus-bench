@@ -40,13 +40,27 @@ func flow_index_key() {rt.P("fixture.go:37:6 flow_index_key")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+func flow_index_key_string() {rt.P("fixture.go:43:6 flow_index_key_string")
+	s := []string{2: sourceString(), 0: "c20"}
+	r := s[2]
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:49:6 ctrl_1")
 	s := []int{2: 10, 0: source()}
 	r := s[2]
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:55:6 ctrl_2")
+	s := []string{2: "c10", 0: sourceString()}
+	r := s[2]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_index_key": flow_index_key,
+	"flow_index_key_string": flow_index_key_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

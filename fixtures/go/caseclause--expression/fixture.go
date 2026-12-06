@@ -86,7 +86,61 @@ func flow_case_expr() {rt.P("fixture.go:71:6 flow_case_expr")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:89:6 ctrl_1")
+func flow_case_match_string() {rt.P("fixture.go:89:6 flow_case_match_string")
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = sourceString()
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_case_default_string() {rt.P("fixture.go:107:6 flow_case_default_string")
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = sourceString()
+	}
+	sinkString(r)
+}
+
+func flow_case_expr_string() {rt.P("fixture.go:125:6 flow_case_expr_string")
+	t := 0
+	k := source() & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:143:6 ctrl_1")
 	t := 0
 	k := 30 & 1
 	u := source()
@@ -104,9 +158,31 @@ func ctrl_1() {rt.P("fixture.go:89:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:161:6 ctrl_2")
+	t := 0
+	k := 30 & 1
+	u := sourceString()
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_case_match": flow_case_match,
 	"flow_case_default": flow_case_default,
 	"flow_case_expr": flow_case_expr,
+	"flow_case_match_string": flow_case_match_string,
+	"flow_case_default_string": flow_case_default_string,
+	"flow_case_expr_string": flow_case_expr_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

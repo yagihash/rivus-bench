@@ -1,3 +1,6 @@
-{"fixture":"propertyaccess--null-aware","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:129:3","source":"fixture.dart:124:13","type":"int"}
-{"fixture":"propertyaccess--null-aware","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:118:3","source":"fixture.dart:112:13","type":"int"}
+{"fixture":"propertyaccess--null-aware","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:203:3","source":"fixture.dart:198:13","type":"int"}
+{"fixture":"propertyaccess--null-aware","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:227:3","source":"fixture.dart:222:13","type":"string"}
+{"fixture":"propertyaccess--null-aware","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:131:3","source":"fixture.dart:125:13","type":"int"}
+{"fixture":"propertyaccess--null-aware","flow":true,"func":"flow_null_aware_cond_string","id":"null-aware-cond-string","implicit":true,"sink":"fixture.dart:179:3","sink_type":"string","source":"fixture.dart:173:13","type":"int"}
 {"fixture":"propertyaccess--null-aware","flow":true,"func":"flow_null_aware_field","id":"null-aware-field","implicit":false,"sink":"fixture.dart:107:3","source":"fixture.dart:103:13","type":"int"}
+{"fixture":"propertyaccess--null-aware","flow":true,"func":"flow_null_aware_field_string","id":"null-aware-field-string","implicit":false,"sink":"fixture.dart:155:3","source":"fixture.dart:151:13","type":"string"}

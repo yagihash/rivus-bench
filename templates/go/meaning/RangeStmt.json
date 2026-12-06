@@ -1,48 +1,59 @@
 [
   {
     "row": "RangeStmt#slice", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "body": ["s := []int{{A}, {B}}", "c := {C}", "r := 0", "for i, v := range s {", "\tif i == 0 {", "\t\ts[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
+    "body": ["s := []{TYPE}{{A}, {B}}", "c := {C}", "r := {ZERO}", "for i, v := range s {", "\tif i == 0 {", "\t\ts[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
     "flows": [
       {"id": "slice-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "slice-written", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "slice-written", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "slice-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "slice-written-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#array", "slots": ["A", "B", "C", "SINK"], "control": "C",
-    "body": ["a := [2]int{{A}, {B}}", "c := {C}", "r := 0", "for i, v := range a {", "\tif i == 0 {", "\t\ta[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
+    "body": ["a := [2]{TYPE}{{A}, {B}}", "c := {C}", "r := {ZERO}", "for i, v := range a {", "\tif i == 0 {", "\t\ta[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
     "flows": [
       {"id": "array-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "array-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "array-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "array-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "array-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#array-pointer", "slots": ["A", "B", "C", "SINK"], "control": "B",
-    "body": ["a := [2]int{{A}, {B}}", "c := {C}", "p := &a", "r := 0", "for i, v := range p {", "\tif i == 0 {", "\t\ta[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
+    "body": ["a := [2]{TYPE}{{A}, {B}}", "c := {C}", "p := &a", "r := {ZERO}", "for i, v := range p {", "\tif i == 0 {", "\t\ta[1] = c", "\t}", "\tr += v", "}", "sink(r)"],
     "flows": [
       {"id": "pointer-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "pointer-written", "from": "C", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "pointer-written", "from": "C", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "pointer-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "pointer-written-string", "from": "C", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#string", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "c := byte(x & 127)", "s := string([]byte{c})", "r := 0", "for _, ch := range s {", "\tr = int(ch)", "}", "sink(r)"],
+    "decls": ["func flowAsString(v any) string {", "\tswitch t := v.(type) {", "\tcase int:", "\t\tb := byte(t & 127)", "\t\treturn string([]byte{b})", "\t}", "\treturn v.(string)", "}", "", "func flowAddRune(r any, ch rune) any {", "\tif _, ok := r.(int); ok {", "\t\treturn int(ch)", "\t}", "\treturn r.(string) + string(ch)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := flowAsString(x)", "var r any = {ZERO}", "for _, ch := range s {", "\tr = flowAddRune(r, ch)", "}", "sink(r.({TYPE}))"],
     "flows": [
-      {"id": "string-rune", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "string-rune", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "string-rune-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#map", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["m := map[int]int{{B}: {A}}", "u := {U}", "_ = u", "rk, rv := 0, 0", "for k, v := range m {", "\trk, rv = k, v", "}", "r := rv", "if rt.D() {", "\tr = rk", "}", "sink(r)"],
+    "body": ["m := map[{TYPE}]{TYPE}{{B}: {A}}", "u := {U}", "_ = u", "rk, rv := {ZERO}, {ZERO}", "for k, v := range m {", "\trk, rv = k, v", "}", "r := rv", "if rt.D() {", "\tr = rk", "}", "sink(r)"],
     "flows": [
       {"id": "map-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "map-key", "from": "B", "to": "SINK", "via": "key", "implicit": false}
+      {"id": "map-key", "from": "B", "to": "SINK", "via": "key", "implicit": false},
+      {"id": "map-value-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "map-key-string", "from": "B", "to": "SINK", "via": "key", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#chan", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "u := {U}", "_ = u", "ch <- a", "close(ch)", "r := 0", "for v := range ch {", "\tr = v", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "u := {U}", "_ = u", "ch <- a", "close(ch)", "r := {ZERO}", "for v := range ch {", "\tr = v", "}", "sink(r)"],
     "flows": [
-      {"id": "chan-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "chan-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "chan-recv-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
@@ -54,17 +65,19 @@
   },
   {
     "row": "RangeStmt#func-iterator", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowSeq(n int) func(func(int) bool) {", "\treturn func(yield func(int) bool) {", "\t\tyield(n)", "\t}", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "r := 0", "for v := range flowSeq(x) {", "\tr = v", "}", "sink(r)"],
+    "decls": ["func flowSeq{V}(n {TYPE}) func(func({TYPE}) bool) {", "\treturn func(yield func({TYPE}) bool) {", "\t\tyield(n)", "\t}", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "r := {ZERO}", "for v := range flowSeq{V}(x) {", "\tr = v", "}", "sink(r)"],
     "flows": [
-      {"id": "iterator-yield", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "iterator-yield", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "iterator-yield-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "RangeStmt#loopvar-closure", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["s := []int{{A}, {B}}", "var fs []func() int", "for _, v := range s {", "\tfs = append(fs, func() int {", "\t\treturn v", "\t})", "}", "r := fs[0]()", "sink(r)"],
+    "body": ["s := []{TYPE}{{A}, {B}}", "var fs []func() {TYPE}", "for _, v := range s {", "\tfs = append(fs, func() {TYPE} {", "\t\treturn v", "\t})", "}", "r := fs[0]()", "sink(r)"],
     "flows": [
-      {"id": "loopvar-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "loopvar-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "loopvar-capture-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   }
 ]
