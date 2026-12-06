@@ -74,10 +74,13 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 			return usage(fmt.Sprintf("unknown ref %q", ref))
 		}
 	}
-	changes, err := truthdiff.Diff(truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root), names)
+	changes, warns, err := truthdiff.DiffW(truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root), names)
 	if err != nil {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
+	}
+	for _, w := range warns {
+		fmt.Fprintf(stderr, "truth-diff: warning: %s: %s\n", w.Kind, w.Msg)
 	}
 	var buf bytes.Buffer
 	rep := truthdiff.Report{Old: *oldRef, New: *newRef, Kinds: names, Changes: truthdiff.FilterLang(changes, langList...)}
