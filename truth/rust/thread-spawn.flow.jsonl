@@ -1,2 +1,4 @@
-{"fixture":"thread-spawn","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:56:18","type":"int"}
+{"fixture":"thread-spawn","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:76:5","source":"fixture.rs:69:18","type":"int"}
+{"fixture":"thread-spawn","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:89:5","source":"fixture.rs:82:21","type":"string"}
 {"fixture":"thread-spawn","flow":true,"func":"flow_spawn_join","id":"spawn-join","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:42:18","type":"int"}
+{"fixture":"thread-spawn","flow":true,"func":"flow_spawn_join_string","id":"spawn-join-string","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:55:21","type":"string"}

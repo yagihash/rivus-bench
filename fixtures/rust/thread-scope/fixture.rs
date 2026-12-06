@@ -35,7 +35,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_scope_join() {
     let _a = p("fixture.rs:40:8 flow_scope_join");
@@ -46,7 +46,7 @@ pub fn flow_scope_join() {
         let _a = p("fixture.rs:45:25 closure");
         let h = s.spawn(move || {
             let _a = p("fixture.rs:47:25 inner");
-            x + 1
+            x.clone()
         });
         let r = h.join();
         out = r.unwrap();
@@ -54,19 +54,53 @@ pub fn flow_scope_join() {
     sink(out);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:57:8 ctrl_1");
-    let x: i64 = 10;
-    let y: i64 = source();
-    let mut out: i64 = 0;
+pub fn flow_scope_join_string() {
+    let _a = p("fixture.rs:57:8 flow_scope_join_string");
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let mut out: String = String::new();
     std::thread::scope(|s| {
         let _a = p("fixture.rs:62:25 closure");
         let h = s.spawn(move || {
             let _a = p("fixture.rs:64:25 inner");
-            x + 1
+            x.clone()
+        });
+        let r = h.join();
+        out = r.unwrap();
+    });
+    sink_string(out);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:74:8 ctrl_1");
+    let x: i64 = 10;
+    let y: i64 = source();
+    let mut out: i64 = 0;
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:79:25 closure");
+        let h = s.spawn(move || {
+            let _a = p("fixture.rs:81:25 inner");
+            x.clone()
         });
         let r = h.join();
         out = r.unwrap();
     });
     sink(out);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:91:8 ctrl_2");
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let mut out: String = String::new();
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:96:25 closure");
+        let h = s.spawn(move || {
+            let _a = p("fixture.rs:98:25 inner");
+            x.clone()
+        });
+        let r = h.join();
+        out = r.unwrap();
+    });
+    sink_string(out);
 }
