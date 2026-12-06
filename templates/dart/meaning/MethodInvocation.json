@@ -45,7 +45,7 @@
     "decls": ["class Fx {", "  int f = 0;", "  int h = 0;", "  int _v = 0;", "  Fx? next;", "  int get v {", "    @@PROBE Fx.v|v@@", "    return _v;", "  }", "  set v(int x) {", "    @@PROBE Fx.v|v@@", "    _v = x;", "  }", "  void put(int a) {", "    @@PROBE Fx.put|put@@", "    h = a;", "  }", "  int m(int a) {", "    @@PROBE Fx.m|m@@", "    return a;", "  }", "  int addf(int a) {", "    @@PROBE Fx.addf|addf@@", "    return f + a;", "  }", "  int call(int a) {", "    @@PROBE Fx.call|call@@", "    return a;", "  }", "}"],
     "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Fx();", "final Fx? o = c >= 0 && d() ? base : null;", "final r = o?.m(a);", "{SINK}(r ?? 0);"],
     "flows": [
-      {"id": "null-aware-arg", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "null-aware-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
       {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
     ]
   }

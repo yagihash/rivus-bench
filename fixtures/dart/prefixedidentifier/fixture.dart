@@ -88,72 +88,88 @@ void fixture() {
 
 class Fx {
   int f = 0;
-  int h = 0;
   int _v = 0;
-  Fx? next;
+  static int _s = 0;
   int get v {
-    p('fixture.dart:94:11 Fx.v');
+    p('fixture.dart:93:11 Fx.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:98:7 Fx.v');
+    p('fixture.dart:97:7 Fx.v');
     _v = x;
   }
-  void put(int a) {
-    p('fixture.dart:102:8 Fx.put');
-    h = a;
+  static int get s {
+    p('fixture.dart:101:18 Fx.s');
+    return _s;
   }
-  int m(int a) {
-    p('fixture.dart:106:7 Fx.m');
-    return a;
-  }
-  int addf(int a) {
-    p('fixture.dart:110:7 Fx.addf');
-    return f + a;
-  }
-  int call(int a) {
-    p('fixture.dart:114:7 Fx.call');
-    return a;
+  static set s(int x) {
+    p('fixture.dart:105:14 Fx.s');
+    _s = x;
   }
 }
 
 void flow_prefixed_field() {
-  p('fixture.dart:120:6 flow_prefixed_field');
-  final u = 30;
+  p('fixture.dart:111:6 flow_prefixed_field');
+  final u = 40;
   final a = source();
   final b = 20;
+  final c = 30;
   final o = Fx();
   o.f = a;
   o.v = b;
+  Fx.s = c;
   final x = o.f;
   final y = o.v;
-  sink(x + y);
+  final z = Fx.s;
+  sink(x + y + z);
 }
 
 void flow_prefixed_getter() {
-  p('fixture.dart:133:6 flow_prefixed_getter');
-  final u = 30;
+  p('fixture.dart:127:6 flow_prefixed_getter');
+  final u = 40;
   final a = 10;
   final b = source();
+  final c = 30;
   final o = Fx();
   o.f = a;
   o.v = b;
+  Fx.s = c;
   final x = o.f;
   final y = o.v;
-  sink(x + y);
+  final z = Fx.s;
+  sink(x + y + z);
+}
+
+void flow_prefixed_static() {
+  p('fixture.dart:143:6 flow_prefixed_static');
+  final u = 40;
+  final a = 10;
+  final b = 20;
+  final c = source();
+  final o = Fx();
+  o.f = a;
+  o.v = b;
+  Fx.s = c;
+  final x = o.f;
+  final y = o.v;
+  final z = Fx.s;
+  sink(x + y + z);
 }
 
 void ctrl_1() {
-  p('fixture.dart:146:6 ctrl_1');
+  p('fixture.dart:159:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
+  final c = 30;
   final o = Fx();
   o.f = a;
   o.v = b;
+  Fx.s = c;
   final x = o.f;
   final y = o.v;
-  sink(x + y);
+  final z = Fx.s;
+  sink(x + y + z);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field': flow_prefixed_field, 'flow_prefixed_getter': flow_prefixed_getter, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field': flow_prefixed_field, 'flow_prefixed_getter': flow_prefixed_getter, 'flow_prefixed_static': flow_prefixed_static, 'ctrl_1': ctrl_1};
