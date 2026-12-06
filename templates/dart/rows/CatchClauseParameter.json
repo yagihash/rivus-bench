@@ -1,3 +1,3 @@
 [
-  {"kind": "CatchClauseParameter", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the parameter takes the thrown value (and the stack trace, which carries none); the path is that of CatchClause", "flow_reason": "same-path", "template": "catchclause.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "CatchClauseParameter", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "the parameter takes the thrown value (and the stack trace, which carries none); the path is that of CatchClause", "flow_reason": "same-path", "flow_same_as": ["CatchClause"], "template": "catchclause.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

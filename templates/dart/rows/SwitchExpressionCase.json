@@ -1,3 +1,3 @@
 [
-  {"kind": "SwitchExpressionCase", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "template": "switchexpression.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "SwitchExpressionCase", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "flow_same_as": ["SwitchExpression#basic", "SwitchExpression#guard"], "template": "switchexpression.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
