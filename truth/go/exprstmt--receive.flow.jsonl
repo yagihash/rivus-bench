@@ -1,0 +1,2 @@
+{"fixture":"exprstmt--receive","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:41:2","source":"fixture.go:35:7"}
+{"fixture":"exprstmt--receive","flow":true,"func":"flow_receive_next","id":"receive-next","implicit":false,"sink":"fixture.go:30:2","source":"fixture.go:25:7"}

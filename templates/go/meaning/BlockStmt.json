@@ -1,0 +1,10 @@
+[
+  {
+    "row": "BlockStmt", "slots": ["A", "B", "C", "SINK"], "control": "B",
+    "body": ["x := {A}", "{", "\tx := {B}", "\t_ = x", "}", "{", "\tif rt.D() {", "\t\tx = {C}", "\t}", "}", "sink(x)"],
+    "flows": [
+      {"id": "block-outer", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "block-write", "from": "C", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]

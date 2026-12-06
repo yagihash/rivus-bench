@@ -1,0 +1,9 @@
+[
+  {
+    "row": "DeclStmt#var", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["var (", "\ty = {A}", "\tz = {B}", ")", "_ = z", "sink(y)"],
+    "flows": [
+      {"id": "var-init", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+    ]
+  }
+]

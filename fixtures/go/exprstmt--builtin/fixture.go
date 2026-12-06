@@ -13,3 +13,24 @@ func fixture() {rt.P("fixture.go:6:6 fixture")
 	}
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_delete_rest() {rt.P("fixture.go:19:6 flow_delete_rest")
+	m := map[int]int{0: 10, 1: source()}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:26:6 ctrl_1")
+	m := map[int]int{0: source(), 1: 20}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_delete_rest": flow_delete_rest,
+	"ctrl_1": ctrl_1,
+}

@@ -38,5 +38,13 @@
     "flows": [
       {"id": "defer-lifo", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
     ]
+  },
+  {
+    "row": "DeferStmt#recover-indirect", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["func flowTry() any {", "\treturn recover()", "}", "", "func flowIndirect(a int) (r int) {", "\tdefer func() {", "\t\tv := recover()", "\t\tr = v.(int)", "\t}()", "\tdefer func() {", "\t\tx := flowTry()", "\t\t_ = x", "\t}()", "\tpanic(a)", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "r := flowIndirect(a)", "sink(r)"],
+    "flows": [
+      {"id": "indirect-recover", "from": "A", "to": "SINK", "via": "recover", "implicit": false}
+    ]
   }
 ]

@@ -1,0 +1,2 @@
+{"fixture":"exprstmt--call","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:42:2","source":"fixture.go:39:7"}
+{"fixture":"exprstmt--call","flow":true,"func":"flow_call_effect","id":"call-effect","implicit":false,"sink":"fixture.go:33:2","source":"fixture.go:29:7"}

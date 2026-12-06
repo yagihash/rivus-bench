@@ -27,3 +27,28 @@ func pair() (int, int) {rt.P("fixture.go:26:6 pair")
 	rt.T(30)
 	return 4, 5
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_var_init() {rt.P("fixture.go:33:6 flow_var_init")
+	var (
+		y = source()
+		z = 20
+	)
+	_ = z
+	sink(y)
+}
+
+func ctrl_1() {rt.P("fixture.go:42:6 ctrl_1")
+	var (
+		y = 10
+		z = source()
+	)
+	_ = z
+	sink(y)
+}
+
+var flowVariants = map[string]func(){
+	"flow_var_init": flow_var_init,
+	"ctrl_1": ctrl_1,
+}
