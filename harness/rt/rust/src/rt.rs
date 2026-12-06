@@ -44,6 +44,8 @@ struct State {
     lines: Vec<u32>,
     // What sink() received in this run (§4).
     sinks: Vec<i64>,
+    // What sink_string() received in this run, apart from sinks.
+    string_sinks: Vec<String>,
     fixture: String,
     calls: Vec<Call>,
     acts: Vec<ActRec>,
@@ -130,6 +132,8 @@ pub struct Run {
     pub lines: Vec<u32>,
     /// What `sink()` received, in order (the value-flow check, §4).
     pub sinks: Vec<i64>,
+    /// What `sink_string()` received, in order (not read by the drivers yet).
+    pub string_sinks: Vec<String>,
     /// The decision sequence the run really answered.
     pub answered: Vec<bool>,
     pub end: &'static str,
@@ -280,7 +284,7 @@ fn run_once(prefix: &[bool], fixture: &str, f: &dyn Fn()) -> Result<Run, String>
     check_late()?;
     let mut answered = vec![false; s.count];
     answered[..prefix.len().min(s.count)].copy_from_slice(&prefix[..prefix.len().min(s.count)]);
-    Ok(Run { marks: s.marks, lines: s.lines, sinks: s.sinks, answered, end, panic, calls: s.calls, acts: s.acts, nondeterministic: s.nondet })
+    Ok(Run { marks: s.marks, lines: s.lines, sinks: s.sinks, string_sinks: s.string_sinks, answered, end, panic, calls: s.calls, acts: s.acts, nondeterministic: s.nondet })
 }
 
 /// Runs `f` once with `prefix` as the decision sequence (the fresh_process path).
@@ -366,6 +370,24 @@ pub fn sink(v: i64) {
             s.error.get_or_insert("rt: sink() called on a spawned thread (only the spawner records)".to_string());
         } else {
             s.sinks.push(v);
+        }
+    });
+}
+
+/// The string form of `source()` (DESIGN.md §4.3): "src" and the decimal of the source value
+/// ("src-1" outside a flow check), so that it changes with it.
+pub fn source_string() -> String {
+    format!("src{}", source())
+}
+
+/// The sink of the string variants: records the string in the run, apart from `sink()`, so
+/// the int traces do not change.
+pub fn sink_string(v: &str) {
+    with_state("sink_string()", |s| {
+        if s.child.is_some() {
+            s.error.get_or_insert("rt: sink_string() called on a spawned thread (only the spawner records)".to_string());
+        } else {
+            s.string_sinks.push(v.to_string());
         }
     });
 }
@@ -888,6 +910,23 @@ mod tests {
         }
         assert!(run_flows("rt.rs", &[("flow_bad", &bad)], &[6]).is_err());
         assert_eq!(source(), -1);
+        // the string forms (they share SOURCE, so they are checked here and not in a test of their own)
+        assert_eq!(source_string(), "src-1");
+        fn v() {
+            sink_string(&source_string());
+            sink(source_string().len() as i64);
+        }
+        SOURCE.store(6, Ordering::SeqCst);
+        let r = explore("rt.rs", &v);
+        SOURCE.store(-1, Ordering::SeqCst);
+        let r = r.unwrap();
+        assert_eq!(r[0].string_sinks, vec!["src6".to_string()]);
+        assert_eq!(r[0].sinks, vec![4]);
+        fn bad_str() {
+            let h = spawn(|| sink_string("x"));
+            let _ = h.join();
+        }
+        assert!(explore("rt.rs", &bad_str).is_err());
     }
 
     fn summary(runs: &[Run]) -> Vec<(String, &'static str, Vec<i32>)> {
