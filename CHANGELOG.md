@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.4.0](https://github.com/yagihash/rivus-bench/compare/v0.3.1...v0.4.0) - 2026-12-06
+
+### Features
+- feat(flow): fresh-process mode for the flow check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/400
+- feat(flow): flow variants for lazy and package-level initializers by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/401
+### Other changes
+- ci(auto-merge): never auto-merge tagpr's release pull request by @yagihash in https://github.com/yagihash/rivus-bench/pull/402
+- docs: refresh the G10 check after the go-job fix and fresh-process rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/404
+- docs: G10 check: new int flow rows in v0.3.0, not 'int truth unchanged' by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/405
+
 ## [v0.3.1](https://github.com/yagihash/rivus-bench/compare/v0.3.0...v0.3.1) - 2026-12-06
 
 ### Other changes
