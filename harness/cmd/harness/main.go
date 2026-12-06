@@ -171,6 +171,9 @@ func run(args []string, stdout, stderr *os.File) int {
 		if err == nil {
 			err = truth.WriteLang(*root, *lang, files)
 		}
+		if err == nil && *archOnly && opt.Stats.Taken == 0 {
+			fmt.Fprintf(stderr, "take-truth rust -arch-only: nothing taken: this host is %s, and the `arch` rows of other machines are left as committed\n", table.HostArch())
+		}
 		if err == nil && *lang == "rust" {
 			fmt.Fprintf(stderr, "take-truth rust: took %d fixtures, left %d as committed\n", opt.Stats.Taken, opt.Stats.Left)
 		}
@@ -250,18 +253,15 @@ func run(args []string, stdout, stderr *os.File) int {
 			return 1
 		}
 		errs = append(errs, table.ValidateOperators(rows, ops)...)
-		ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning"))
-		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return 1
-		}
-		errs = append(errs, table.CheckFlowReasons(rows, ms)...)
 	}
 	{
 		ms, err := table.LoadMeaningDir(filepath.Join(*root, "templates", *lang, "meaning"))
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
+		}
+		if *lang == "dart" || *lang == "go" {
+			errs = append(errs, table.CheckFlowReasons(rows, ms)...)
 		}
 		errs = append(errs, table.CheckFlowSameAs(rows, ms)...)
 	}

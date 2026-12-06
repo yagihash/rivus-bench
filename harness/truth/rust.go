@@ -366,7 +366,7 @@ var rustModOpenRe = regexp.MustCompile(`\bmod\s+\w+\s*$`)
 
 // rustModuleText is the text of the innermost `mod name { .. }` of src that holds the offset off (the whole source at the top level),
 // with the bodies of the modules nested in it blanked out: a `use` is read in the module it is written in. The limits: a `use` inside a
-// function body counts for its module, and `use super::*` / `pub use` re-exports are not followed. Comments, strings and char literals are skipped when matching braces.
+// function body counts for its module, and `use super::*` / `pub use` re-exports are not followed. Comments, strings (raw ones too) and char literals are skipped when matching braces.
 func rustModuleText(src string, off int) string {
 	type span struct{ start, end int }
 	var mods []span
@@ -383,14 +383,10 @@ func rustModuleText(src string, off int) string {
 			} else {
 				i = len(src)
 			}
-		case c == '"':
-			for i++; i < len(src) && src[i] != '"'; i++ {
-				if src[i] == '\\' {
-					i++
-				}
+		case c == '"' || c == '\'' || c == 'r':
+			if n := gen.SkipRustLiteral([]byte(src), i); n > i {
+				i = n - 1
 			}
-		case c == '\'' && i+2 < len(src) && src[i+2] == '\'':
-			i += 2
 		case c == '{':
 			start := -1
 			if ls := strings.LastIndexByte(src[:i], '\n') + 1; rustModOpenRe.MatchString(src[ls:i]) {

@@ -142,12 +142,14 @@ func TestCheckFlowSameAs(t *testing.T) {
 		{Kind: "D", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"Nope"}},
 		{Kind: "E", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"C"}},
 		{Kind: "F", Variant: "-", State: "template", FlowReason: "no-value", FlowSameAs: []string{"A"}},
+		{Kind: "G", Variant: "-", State: "template", FlowReason: "same-path", FlowSameAs: []string{"A", "A"}},
 	}
 	errs := CheckFlowSameAs(rows, []Meaning{{Row: "A"}})
 	wantErrs := "C: same-path row without flow_same_as\n" +
 		"D: flow_same_as names Nope, which is not a row of this language\n" +
 		"E: flow_same_as names C, which has no meaning entry\n" +
-		"F: flow_same_as on a row whose flow_reason is not same-path"
+		"F: flow_same_as on a row whose flow_reason is not same-path\n" +
+		"G: flow_same_as names A more than once"
 	if got := strings.Join(errs, "\n"); got != wantErrs {
 		t.Errorf("errors:\n%s\nwant:\n%s", got, wantErrs)
 	}
