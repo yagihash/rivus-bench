@@ -1,10 +1,11 @@
 [
   {
     "row": "DotShorthandConstructorInvocation", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["class Dsh {", "  final int n;", "  Dsh(this.n);", "}"],
-    "body": ["final a = {A};", "final u = {U};", "final Dsh b = .new(a);", "{SINK}(b.n);"],
+    "decls": ["class Dsh{V} {", "  final {TYPE} n;", "  Dsh{V}(this.n);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final Dsh{V} b = .new(a);", "{SINK}(b.n);"],
     "flows": [
-      {"id": "new-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "new-arg-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "new-arg-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

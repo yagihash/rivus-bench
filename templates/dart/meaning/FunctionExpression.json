@@ -1,11 +1,14 @@
 [
   {
     "row": "FunctionExpression", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final w = {C};", "var n = 0;", "final f = (int x) {", "  @@PROBE func-lit|(int x)@@", "  n = w;", "  return x + a;", "};", "final r = f(b);", "{SINK}(r + n);"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final w = {C};", "var n = {ZERO};", "final f = ({TYPE} x) {", "  @@PROBE func-lit|({TYPE} x)@@", "  n = w;", "  return x + a;", "};", "final r = f(b);", "{SINK}(r + n);"],
     "flows": [
       {"id": "capture-read", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
       {"id": "param", "from": "B", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "capture-write", "from": "C", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "capture-write", "from": "C", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "capture-read-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"},
+      {"id": "param-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "capture-write-string", "from": "C", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -35,12 +35,28 @@ void flow_for_pattern_bind() {
   sink(l[0]);
 }
 
+void flow_for_pattern_bind_string() {
+  p('fixture.dart:38:6 flow_for_pattern_bind_string');
+  final u = "c20";
+  final a = sourceString();
+  final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+  sinkString(l[0]);
+}
+
 void ctrl_1() {
-  p('fixture.dart:38:6 ctrl_1');
+  p('fixture.dart:46:6 ctrl_1');
   final u = source();
   final a = 10;
   final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
   sink(l[0]);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_for_pattern_bind': flow_for_pattern_bind, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:54:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+  sinkString(l[0]);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_pattern_bind': flow_for_pattern_bind, 'flow_for_pattern_bind_string': flow_for_pattern_bind_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

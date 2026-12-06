@@ -1,5 +1,10 @@
-{"fixture":"cascadeexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:200:3","source":"fixture.dart:190:13","type":"int"}
-{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:184:3","source":"fixture.dart:173:13","type":"int"}
-{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_section","id":"null-aware-section","implicit":false,"sink":"fixture.dart:168:3","source":"fixture.dart:161:13","type":"int"}
+{"fixture":"cascadeexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:512:3","source":"fixture.dart:502:13","type":"int"}
+{"fixture":"cascadeexpression","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:559:3","source":"fixture.dart:549:13","type":"string"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_cond","id":"null-aware-cond","implicit":true,"sink":"fixture.dart:277:3","source":"fixture.dart:266:13","type":"int"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_cond_string","id":"null-aware-cond-string","implicit":true,"sink":"fixture.dart:465:3","sink_type":"string","source":"fixture.dart:454:13","type":"int"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_section","id":"null-aware-section","implicit":false,"sink":"fixture.dart:230:3","source":"fixture.dart:223:13","type":"int"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_null_aware_section_string","id":"null-aware-section-string","implicit":false,"sink":"fixture.dart:418:3","source":"fixture.dart:411:13","type":"string"}
 {"fixture":"cascadeexpression","flow":true,"func":"flow_section_field","id":"section-field","implicit":false,"sink":"fixture.dart:136:3","source":"fixture.dart:127:13","type":"int"}
-{"fixture":"cascadeexpression","flow":true,"func":"flow_section_setter","id":"section-setter","implicit":false,"sink":"fixture.dart:152:3","source":"fixture.dart:144:13","type":"int"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_section_field_string","id":"section-field-string","implicit":false,"sink":"fixture.dart:324:3","source":"fixture.dart:315:13","type":"string"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_section_setter","id":"section-setter","implicit":false,"sink":"fixture.dart:183:3","source":"fixture.dart:175:13","type":"int"}
+{"fixture":"cascadeexpression","flow":true,"func":"flow_section_setter_string","id":"section-setter-string","implicit":false,"sink":"fixture.dart:371:3","source":"fixture.dart:363:13","type":"string"}
