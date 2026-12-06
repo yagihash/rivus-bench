@@ -53,7 +53,7 @@ git diff --exit-code fixtures/rust
 # Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/DESIGN.md §6):
 #   pr:   `-verify-inputs` (the index truth/rust/_inputs.json agrees with the inputs), then `-skip-unchanged`: only the fixtures whose input
 #         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
-#         every hash, so it retakes everything: that is intended.
+#         the shared hash of the index, so it retakes everything: that is intended.
 #   full: every fixture (push to main, workflow_dispatch, schedule, a local run). Only this is the check of determinism, and of the hashes.
 group "Check the Rust truth"
 mode=$(rust_take_mode)

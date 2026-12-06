@@ -3,6 +3,7 @@ package table
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -68,5 +69,44 @@ func TestViaVocabulary(t *testing.T) {
 	}
 	if err := load("made-up"); err == nil || !strings.Contains(err.Error(), "unknown via") {
 		t.Errorf("made-up: want an unknown via error, got %v", err)
+	}
+}
+
+// TestViaListInDesign: the list of via values in docs/DESIGN.md §4 (one `- `value` — meaning` per line, sorted, between the via-values
+// markers) equals viaValues, so the document cannot drift and two additions are two separate lines.
+func TestViaListInDesign(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "DESIGN.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	i, j := strings.Index(s, "<!-- via-values -->\n"), strings.Index(s, "<!-- /via-values -->")
+	if i < 0 || j < i {
+		t.Fatal("no via-values list in DESIGN.md")
+	}
+	var got []string
+	for _, l := range strings.Split(strings.TrimSpace(s[i+len("<!-- via-values -->"):j]), "\n") {
+		rest, ok := strings.CutPrefix(l, "- `")
+		v, meaning, ok2 := strings.Cut(rest, "` — ")
+		if !ok || !ok2 || meaning == "" {
+			t.Errorf("not a `- `value` — meaning` line: %q", l)
+			continue
+		}
+		got = append(got, v)
+	}
+	if !sort.StringsAreSorted(got) {
+		t.Errorf("the list is not sorted: %q", got)
+	}
+	in := map[string]bool{}
+	for _, v := range got {
+		in[v] = true
+		if !viaValues[v] {
+			t.Errorf("DESIGN.md lists %q, which is not in viaValues", v)
+		}
+	}
+	for v := range viaValues {
+		if !in[v] {
+			t.Errorf("viaValues has %q, which DESIGN.md does not list", v)
+		}
 	}
 }
