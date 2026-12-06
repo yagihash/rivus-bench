@@ -29,45 +29,115 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, source, source_string};
 
-struct FlIgn(i64);
+trait FlKey { fn fl_key(self) -> Self; }
+impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+impl FlKey for String {
+    fn fl_key(self) -> String {
+        let _a = p("fixture.rs:37:8 FlKey::fl_key");
+        let n = self.len() - 1;
+        self[n..].to_string()
+    }
+}
 
-impl PartialEq for FlIgn {
-    fn eq(&self, _o: &FlIgn) -> bool {
-        let _a = p("fixture.rs:37:8 eq");
+struct FlIgn<T>(T);
+
+impl<T> PartialEq for FlIgn<T> {
+    fn eq(&self, _o: &FlIgn<T>) -> bool {
+        let _a = p("fixture.rs:47:8 eq");
         true
     }
 }
 
 #[derive(PartialEq)]
-struct FlP { v: i64, k: FlIgn }
+struct FlP<T> { v: T, k: FlIgn<T> }
 
 pub fn flow_left() {
-    let _a = p("fixture.rs:46:8 flow_left");
+    let _a = p("fixture.rs:56:8 flow_left");
     let ku: i64 = 30;
-    let a = FlP { v: source() & 1, k: FlIgn(ku) };
-    let b = FlP { v: 20 & 1, k: FlIgn(ku) };
+    let kv = ku.clone();
+    let ka: i64 = source();
+    let kb: i64 = 20;
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
     let eq = a == b;
     let r = eq as i64;
     sink(r);
 }
 
 pub fn flow_right() {
-    let _a = p("fixture.rs:56:8 flow_right");
+    let _a = p("fixture.rs:71:8 flow_right");
     let ku: i64 = 30;
-    let a = FlP { v: 10 & 1, k: FlIgn(ku) };
-    let b = FlP { v: source() & 1, k: FlIgn(ku) };
+    let kv = ku.clone();
+    let ka: i64 = 10;
+    let kb: i64 = source();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
+
+pub fn flow_left_string() {
+    let _a = p("fixture.rs:86:8 flow_left_string");
+    let ku: String = "c30".to_string();
+    let kv = ku.clone();
+    let ka: String = source_string();
+    let kb: String = "c20".to_string();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
+
+pub fn flow_right_string() {
+    let _a = p("fixture.rs:101:8 flow_right_string");
+    let ku: String = "c30".to_string();
+    let kv = ku.clone();
+    let ka: String = "c10".to_string();
+    let kb: String = source_string();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
     let eq = a == b;
     let r = eq as i64;
     sink(r);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:66:8 ctrl_1");
+    let _a = p("fixture.rs:116:8 ctrl_1");
     let ku: i64 = source();
-    let a = FlP { v: 10 & 1, k: FlIgn(ku) };
-    let b = FlP { v: 20 & 1, k: FlIgn(ku) };
+    let kv = ku.clone();
+    let ka: i64 = 10;
+    let kb: i64 = 20;
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:131:8 ctrl_2");
+    let ku: String = source_string();
+    let kv = ku.clone();
+    let ka: String = "c10".to_string();
+    let kb: String = "c20".to_string();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
     let eq = a == b;
     let r = eq as i64;
     sink(r);

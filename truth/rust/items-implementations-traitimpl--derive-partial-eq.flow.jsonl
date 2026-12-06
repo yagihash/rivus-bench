@@ -1,3 +1,6 @@
-{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:73:5","source":"fixture.rs:68:19","type":"int"}
-{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:53:5","source":"fixture.rs:49:22","type":"int"}
-{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:60:22","type":"int"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:128:5","source":"fixture.rs:118:19","type":"int"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:143:5","sink_type":"int","source":"fixture.rs:133:22","type":"string"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_left","id":"left","implicit":false,"sink":"fixture.rs:68:5","source":"fixture.rs:60:19","type":"int"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_left_string","id":"left-string","implicit":false,"sink":"fixture.rs:98:5","sink_type":"int","source":"fixture.rs:90:22","type":"string"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_right","id":"right","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:76:19","type":"int"}
+{"fixture":"items-implementations-traitimpl--derive-partial-eq","flow":true,"func":"flow_right_string","id":"right-string","implicit":false,"sink":"fixture.rs:113:5","sink_type":"int","source":"fixture.rs:106:22","type":"string"}

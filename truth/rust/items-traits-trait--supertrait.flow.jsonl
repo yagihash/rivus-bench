@@ -1,2 +1,4 @@
-{"fixture":"items-traits-trait--supertrait","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:67:5","source":"fixture.rs:65:18","type":"int"}
-{"fixture":"items-traits-trait--supertrait","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:59:5","source":"fixture.rs:56:25","type":"int"}
+{"fixture":"items-traits-trait--supertrait","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:89:5","source":"fixture.rs:87:18","type":"int"}
+{"fixture":"items-traits-trait--supertrait","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:97:5","source":"fixture.rs:95:21","type":"string"}
+{"fixture":"items-traits-trait--supertrait","flow":true,"func":"flow_receiver","id":"receiver","implicit":false,"sink":"fixture.rs:73:5","source":"fixture.rs:70:25","type":"int"}
+{"fixture":"items-traits-trait--supertrait","flow":true,"func":"flow_receiver_string","id":"receiver-string","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:78:25","type":"string"}

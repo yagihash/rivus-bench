@@ -1,10 +1,29 @@
 [
   {
     "row": "items/structs.StructStruct#drop-fields", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "struct FlPair {", "    a: FlD,", "    b: FlD,", "}", "let u: i64 = {U};", "let x = FlD { v: {B} };", "let y = FlD { v: {A} };", "let pair = FlPair { b: x, a: y };"],
+    "body": [
+      "struct FlD { v: {TYPE} }",
+      "impl Drop for FlD {",
+      "    fn drop(&mut self) {",
+      "        @@PROBE drop|drop@@",
+      "        let v = self.v.clone();",
+      "        {SINK}(v);",
+      "    }",
+      "}",
+      "struct FlPair {",
+      "    a: FlD,",
+      "    b: FlD,",
+      "}",
+      "let u: {TYPE} = {U};",
+      "let x = FlD { v: {B} };",
+      "let y = FlD { v: {A} };",
+      "let pair = FlPair { b: x, a: y };"
+    ],
     "flows": [
       {"id": "field-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
-      {"id": "field-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+      {"id": "field-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "field-first-string", "from": "A", "to": "SINK", "via": "deref", "implicit": true, "type": "string"},
+      {"id": "field-second-string", "from": "B", "to": "SINK", "via": "deref", "implicit": true, "type": "string"}
     ]
   }
 ]
