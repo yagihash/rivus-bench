@@ -1,10 +1,32 @@
 [
   {
     "row": "types/pointer.RawPointerType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["let a: i64 = {A};", "let mut m: i64 = {B};", "let u: i64 = {U};", "let r = &a as *const i64;", "let w = &mut m as *mut i64;", "unsafe {", "    *w += *r;", "}", "{SINK}(m);"],
+    "decls": [
+      "trait FlAcc { fn fl_acc(&mut self, o: &Self); }",
+      "impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }",
+      "impl FlAcc for String {",
+      "    fn fl_acc(&mut self, o: &String) {",
+      "        @@PROBE FlAcc::fl_acc|fl_acc@@",
+      "        self.push_str(o);",
+      "    }",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let mut m: {TYPE} = {B};",
+      "let u: {TYPE} = {U};",
+      "let r = &a as *const {TYPE};",
+      "let w = &mut m as *mut {TYPE};",
+      "unsafe {",
+      "    (*w).fl_acc(&*r);",
+      "}",
+      "{SINK}(m);"
+    ],
     "flows": [
       {"id": "read-shared", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
-      {"id": "write-mut", "from": "B", "to": "SINK", "via": "deref", "implicit": false}
+      {"id": "write-mut", "from": "B", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "read-shared-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"},
+      {"id": "write-mut-string", "from": "B", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
     ]
   }
 ]

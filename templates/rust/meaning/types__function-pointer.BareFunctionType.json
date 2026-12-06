@@ -1,18 +1,70 @@
 [
   {
     "row": "types/function-pointer.BareFunctionType#basic", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["fn fl_inc(x: i64) -> i64 { x + 1 }", "fn fl_dec(x: i64) -> i64 { x - 1 }"],
-    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let f: fn(i64) -> i64 = if crate::rt::d() {", "    fl_inc", "} else {", "    fl_dec", "};", "let r = f(a);", "{SINK}(r);"],
+    "decls": [
+      "trait FlStep {",
+      "    fn fl_up(self) -> Self;",
+      "    fn fl_down(self) -> Self;",
+      "}",
+      "impl FlStep for i64 {",
+      "    fn fl_up(self) -> i64 { self + 1 }",
+      "    fn fl_down(self) -> i64 { self - 1 }",
+      "}",
+      "impl FlStep for String {",
+      "    fn fl_up(mut self) -> String {",
+      "        @@PROBE FlStep::fl_up|fl_up@@",
+      "        self.push('1');",
+      "        self",
+      "    }",
+      "    fn fl_down(mut self) -> String {",
+      "        @@PROBE FlStep::fl_down|fl_down@@",
+      "        self.push('2');",
+      "        self",
+      "    }",
+      "}",
+      "",
+      "fn fl_inc<T: FlStep>(x: T) -> T {",
+      "    @@PROBE fl_inc|fl_inc@@",
+      "    x.fl_up()",
+      "}",
+      "fn fl_dec<T: FlStep>(x: T) -> T {",
+      "    @@PROBE fl_dec|fl_dec@@",
+      "    x.fl_down()",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let u: {TYPE} = {U};",
+      "let f: fn({TYPE}) -> {TYPE} = if crate::rt::d() {",
+      "    fl_inc",
+      "} else {",
+      "    fl_dec",
+      "};",
+      "let r = f(a);",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "types/function-pointer.BareFunctionType#qualified", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["extern \"C\" fn fl_ext(x: i64) -> i64 { x }"],
-    "body": ["let a: i64 = {A};", "let u: i64 = {U};", "let f: unsafe extern \"C\" fn(i64) -> i64 = fl_ext;", "let r = unsafe { f(a) };", "{SINK}(r);"],
+    "decls": [
+      "#[allow(improper_ctypes_definitions)]",
+      "extern \"C\" fn {V}_ext(x: {TYPE}) -> {TYPE} { x }"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let u: {TYPE} = {U};",
+      "#[allow(improper_ctypes_definitions)]",
+      "let f: unsafe extern \"C\" fn({TYPE}) -> {TYPE} = {V}_ext;",
+      "let r = unsafe { f(a) };",
+      "{SINK}(r);"
+    ],
     "flows": [
-      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

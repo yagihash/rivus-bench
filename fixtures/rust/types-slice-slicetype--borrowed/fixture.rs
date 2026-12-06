@@ -35,34 +35,91 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
+
+trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+impl FlMix for String {
+    fn fl_mix(self, o: String) -> String {
+        let _a = p("fixture.rs:43:8 FlMix::fl_mix");
+        format!("{}{}", self, o)
+    }
+}
 
 pub fn flow_elem_first() {
-    let _a = p("fixture.rs:40:8 flow_elem_first");
-    let arr: [i64; 2] = [source(), 20];
+    let _a = p("fixture.rs:49:8 flow_elem_first");
+    let a: i64 = source();
+    let b: i64 = 20;
+    let arr: [i64; 2] = [a, b];
     let u: i64 = 30;
     let s: &[i64] = &arr;
-    let x = s[0];
-    let y = s[1];
-    sink(x - y);
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink(m);
 }
 
 pub fn flow_elem_second() {
-    let _a = p("fixture.rs:50:8 flow_elem_second");
-    let arr: [i64; 2] = [10, source()];
+    let _a = p("fixture.rs:62:8 flow_elem_second");
+    let a: i64 = 10;
+    let b: i64 = source();
+    let arr: [i64; 2] = [a, b];
     let u: i64 = 30;
     let s: &[i64] = &arr;
-    let x = s[0];
-    let y = s[1];
-    sink(x - y);
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink(m);
+}
+
+pub fn flow_elem_first_string() {
+    let _a = p("fixture.rs:75:8 flow_elem_first_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
+    let arr: [String; 2] = [a, b];
+    let u: String = "c30".to_string();
+    let s: &[String] = &arr;
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink_string(m);
+}
+
+pub fn flow_elem_second_string() {
+    let _a = p("fixture.rs:88:8 flow_elem_second_string");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
+    let arr: [String; 2] = [a, b];
+    let u: String = "c30".to_string();
+    let s: &[String] = &arr;
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink_string(m);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:60:8 ctrl_1");
-    let arr: [i64; 2] = [10, 20];
+    let _a = p("fixture.rs:101:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let arr: [i64; 2] = [a, b];
     let u: i64 = source();
     let s: &[i64] = &arr;
-    let x = s[0];
-    let y = s[1];
-    sink(x - y);
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink(m);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:114:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let arr: [String; 2] = [a, b];
+    let u: String = source_string();
+    let s: &[String] = &arr;
+    let x = s[0].clone();
+    let y = s[1].clone();
+    let m = x.fl_mix(y);
+    sink_string(m);
 }

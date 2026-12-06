@@ -1,11 +1,51 @@
 [
   {
     "row": "trait-bounds.TraitBound#multiple", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["trait FlN {", "    fn fl_n(&self) -> i64;", "}", "trait FlLoud {", "    fn fl_l(&self) -> i64;", "}", "struct FlDog { v: i64, w: i64 }", "impl FlN for FlDog {", "    fn fl_n(&self) -> i64 { self.v }", "}", "impl FlLoud for FlDog {", "    fn fl_l(&self) -> i64 { self.w }", "}", "fn fl_both<T: FlN + FlLoud>(x: &T) -> i64 {", "    @@PROBE fl_both|fl_both@@", "    let a = x.fl_n();", "    let b = x.fl_l();", "    a - b", "}"],
-    "body": ["let dog = FlDog { v: {A}, w: {B} };", "let u: i64 = {U};", "let r = fl_both(&dog);", "{SINK}(r);"],
+    "decls": [
+      "trait FlMix { fn fl_mix(self, o: Self) -> Self; }",
+      "impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }",
+      "impl FlMix for String {",
+      "    fn fl_mix(self, o: String) -> String {",
+      "        @@PROBE FlMix::fl_mix|fl_mix@@",
+      "        format!(\"{}{}\", self, o)",
+      "    }",
+      "}",
+      "",
+      "trait FlN<T> { fn fl_n(&self) -> T; }",
+      "trait FlLoud<T> { fn fl_l(&self) -> T; }",
+      "struct FlDog<T> { v: T, w: T }",
+      "impl<T: Clone> FlN<T> for FlDog<T> {",
+      "    fn fl_n(&self) -> T {",
+      "        @@PROBE FlDog::fl_n|fl_n@@",
+      "        self.v.clone()",
+      "    }",
+      "}",
+      "impl<T: Clone> FlLoud<T> for FlDog<T> {",
+      "    fn fl_l(&self) -> T {",
+      "        @@PROBE FlDog::fl_l|fl_l@@",
+      "        self.w.clone()",
+      "    }",
+      "}",
+      "fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {",
+      "    @@PROBE fl_both|fl_both@@",
+      "    let a = x.fl_n();",
+      "    let b = x.fl_l();",
+      "    a.fl_mix(b)",
+      "}"
+    ],
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let dog = FlDog { v: a, w: b };",
+      "let u: {TYPE} = {U};",
+      "let r = fl_both(&dog);",
+      "{SINK}(r);"
+    ],
     "flows": [
       {"id": "first-bound", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "second-bound", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "second-bound", "from": "B", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "first-bound-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "second-bound-string", "from": "B", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]
