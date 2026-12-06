@@ -44,8 +44,8 @@ void flow_to_string() {
   final u = 20;
   final o = Tag(a);
   final s = 'v${o}';
-  final p = s.substring(4);
-  final r = int.parse(p);
+  final q = s.substring(4);
+  final r = int.parse(q);
   sink(r);
 }
 
@@ -55,8 +55,8 @@ void ctrl_1() {
   final u = source();
   final o = Tag(a);
   final s = 'v${o}';
-  final p = s.substring(4);
-  final r = int.parse(p);
+  final q = s.substring(4);
+  final r = int.parse(q);
   sink(r);
 }
 
