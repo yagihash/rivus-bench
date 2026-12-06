@@ -28,7 +28,7 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-class Cell {
+class Cellflow_field_write_read {
   int v = 0;
 }
 
@@ -36,20 +36,52 @@ void flow_field_write_read() {
   p('fixture.dart:35:6 flow_field_write_read');
   final a = source();
   final u = 20;
-  final c = Cell();
+  final c = Cellflow_field_write_read();
   c.v = a;
   final r = c.v;
   sink(r);
+}
+
+class Cellflow_field_write_read_string {
+  String v = "";
+}
+
+void flow_field_write_read_string() {
+  p('fixture.dart:49:6 flow_field_write_read_string');
+  final a = sourceString();
+  final u = "c20";
+  final c = Cellflow_field_write_read_string();
+  c.v = a;
+  final r = c.v;
+  sinkString(r);
+}
+
+class Cellctrl_1 {
+  int v = 0;
 }
 
 void ctrl_1() {
-  p('fixture.dart:45:6 ctrl_1');
+  p('fixture.dart:63:6 ctrl_1');
   final a = 10;
   final u = source();
-  final c = Cell();
+  final c = Cellctrl_1();
   c.v = a;
   final r = c.v;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_field_write_read': flow_field_write_read, 'ctrl_1': ctrl_1};
+class Cellctrl_2 {
+  String v = "";
+}
+
+void ctrl_2() {
+  p('fixture.dart:77:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final c = Cellctrl_2();
+  c.v = a;
+  final r = c.v;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_field_write_read': flow_field_write_read, 'flow_field_write_read_string': flow_field_write_read_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

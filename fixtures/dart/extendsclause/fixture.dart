@@ -70,17 +70,36 @@ void flow_extends_inherited_field() {
   sink(r);
 }
 
+class Upflow_extends_inherited_field_string {
+  String s = "";
+  String take() {
+    p('fixture.dart:75:10 Upflow_extends_inherited_field_string.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string extends Upflow_extends_inherited_field_string {}
+
+void flow_extends_inherited_field_string() {
+  p('fixture.dart:82:6 flow_extends_inherited_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
 class Upctrl_1 {
   int s = 0;
   int take() {
-    p('fixture.dart:75:7 Upctrl_1.take');
+    p('fixture.dart:94:7 Upctrl_1.take');
     return s;
   }
 }
 class Downctrl_1 extends Upctrl_1 {}
 
 void ctrl_1() {
-  p('fixture.dart:82:6 ctrl_1');
+  p('fixture.dart:101:6 ctrl_1');
   final a = 10;
   final u = source();
   final o = Downctrl_1();
@@ -89,4 +108,23 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extends_inherited_field': flow_extends_inherited_field, 'ctrl_1': ctrl_1};
+class Upctrl_2 {
+  String s = "";
+  String take() {
+    p('fixture.dart:113:10 Upctrl_2.take');
+    return s;
+  }
+}
+class Downctrl_2 extends Upctrl_2 {}
+
+void ctrl_2() {
+  p('fixture.dart:120:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final o = Downctrl_2();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extends_inherited_field': flow_extends_inherited_field, 'flow_extends_inherited_field_string': flow_extends_inherited_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

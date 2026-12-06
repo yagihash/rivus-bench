@@ -44,20 +44,56 @@ int m4() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Fiflow_init_arg_field {
+  final int b;
+  Fiflow_init_arg_field(int v) : this.b = v;
+}
+
 void flow_init_arg_field() {
-  p('fixture.dart:47:6 flow_init_arg_field');
+  p('fixture.dart:52:6 flow_init_arg_field');
   final a = source();
   final u = 20;
-  final r = Fi(a).b;
+  final r = Fiflow_init_arg_field(a).b;
   sink(r);
+}
+
+class Fiflow_init_arg_field_string {
+  final String b;
+  Fiflow_init_arg_field_string(String v) : this.b = v;
+}
+
+void flow_init_arg_field_string() {
+  p('fixture.dart:65:6 flow_init_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Fiflow_init_arg_field_string(a).b;
+  sinkString(r);
+}
+
+class Fictrl_1 {
+  final int b;
+  Fictrl_1(int v) : this.b = v;
 }
 
 void ctrl_1() {
-  p('fixture.dart:55:6 ctrl_1');
+  p('fixture.dart:78:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = Fi(a).b;
+  final r = Fictrl_1(a).b;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_init_arg_field': flow_init_arg_field, 'ctrl_1': ctrl_1};
+class Fictrl_2 {
+  final String b;
+  Fictrl_2(String v) : this.b = v;
+}
+
+void ctrl_2() {
+  p('fixture.dart:91:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Fictrl_2(a).b;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_init_arg_field': flow_init_arg_field, 'flow_init_arg_field_string': flow_init_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

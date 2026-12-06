@@ -1,10 +1,11 @@
 [
   {
     "row": "ExpressionFunctionBody", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["int give{V}(int v) => (@@EPROBE give{V}|give{V}@@, v).$2;"],
+    "decls": ["{TYPE} give{V}({TYPE} v) => (@@EPROBE give{V}|give{V}@@, v).$2;"],
     "body": ["final a = {A};", "final u = {U};", "final r = give{V}(a);", "{SINK}(r);"],
     "flows": [
-      {"id": "arrow-body-result", "from": "A", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "arrow-body-result", "from": "A", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "arrow-body-result-string", "from": "A", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   }
 ]

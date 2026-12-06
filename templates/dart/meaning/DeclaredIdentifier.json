@@ -1,9 +1,10 @@
 [
   {
     "row": "DeclaredIdentifier", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "var r = 0;", "for (final x in [a]) {", "  r = x;", "}", "{SINK}(r);"],
+    "body": ["final a = {A};", "final u = {U};", "var r = {ZERO};", "for (final x in [a]) {", "  r = x;", "}", "{SINK}(r);"],
     "flows": [
-      {"id": "declared-element", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "declared-element", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "declared-element-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -41,16 +41,34 @@ void flow_body_field_write_read() {
   sink(r);
 }
 
+class Slotflow_body_field_write_read_string {
+  String s = "";
+  String take() {
+    p('fixture.dart:46:10 Slotflow_body_field_write_read_string.take');
+    return s;
+  }
+}
+
+void flow_body_field_write_read_string() {
+  p('fixture.dart:52:6 flow_body_field_write_read_string');
+  final a = sourceString();
+  final u = "c20";
+  final o = Slotflow_body_field_write_read_string();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
 class Slotctrl_1 {
   int s = 0;
   int take() {
-    p('fixture.dart:46:7 Slotctrl_1.take');
+    p('fixture.dart:64:7 Slotctrl_1.take');
     return s;
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:52:6 ctrl_1');
+  p('fixture.dart:70:6 ctrl_1');
   final a = 10;
   final u = source();
   final o = Slotctrl_1();
@@ -59,4 +77,22 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read': flow_body_field_write_read, 'ctrl_1': ctrl_1};
+class Slotctrl_2 {
+  String s = "";
+  String take() {
+    p('fixture.dart:82:10 Slotctrl_2.take');
+    return s;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:88:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final o = Slotctrl_2();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read': flow_body_field_write_read, 'flow_body_field_write_read_string': flow_body_field_write_read_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

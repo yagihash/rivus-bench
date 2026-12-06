@@ -67,22 +67,84 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Bxflow_extension_method_arg {
+  int v = 0;
+}
+
+extension BxExtflow_extension_method_arg on Bxflow_extension_method_arg {
+  int add(int by) {
+    p('fixture.dart:75:7 BxExtflow_extension_method_arg.add');
+    return v + by;
+  }
+}
+
 void flow_extension_method_arg() {
-  p('fixture.dart:70:6 flow_extension_method_arg');
+  p('fixture.dart:81:6 flow_extension_method_arg');
   final a = source();
   final u = 20;
-  final b = Box();
+  final b = Bxflow_extension_method_arg();
   final r = b.add(a);
   sink(r);
+}
+
+class Bxflow_extension_method_arg_string {
+  String v = "";
+}
+
+extension BxExtflow_extension_method_arg_string on Bxflow_extension_method_arg_string {
+  String add(String by) {
+    p('fixture.dart:95:10 BxExtflow_extension_method_arg_string.add');
+    return v + by;
+  }
+}
+
+void flow_extension_method_arg_string() {
+  p('fixture.dart:101:6 flow_extension_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final b = Bxflow_extension_method_arg_string();
+  final r = b.add(a);
+  sinkString(r);
+}
+
+class Bxctrl_1 {
+  int v = 0;
+}
+
+extension BxExtctrl_1 on Bxctrl_1 {
+  int add(int by) {
+    p('fixture.dart:115:7 BxExtctrl_1.add');
+    return v + by;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:79:6 ctrl_1');
+  p('fixture.dart:121:6 ctrl_1');
   final a = 10;
   final u = source();
-  final b = Box();
+  final b = Bxctrl_1();
   final r = b.add(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_method_arg': flow_extension_method_arg, 'ctrl_1': ctrl_1};
+class Bxctrl_2 {
+  String v = "";
+}
+
+extension BxExtctrl_2 on Bxctrl_2 {
+  String add(String by) {
+    p('fixture.dart:135:10 BxExtctrl_2.add');
+    return v + by;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:141:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final b = Bxctrl_2();
+  final r = b.add(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_method_arg': flow_extension_method_arg, 'flow_extension_method_arg_string': flow_extension_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
