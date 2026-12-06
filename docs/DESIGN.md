@@ -398,7 +398,7 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
   | `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
   | `n/a` | derived, not written: the row's state is `n/a` |
 
-  **`flow_same_as`** (optional, a list of row ids, `Kind#variant` or `Kind` as the rows name themselves) is only on a `same-path` row: it names the rows whose flow covers its value path, as a structural `n/a` row names the rows that contain it. `check-grammar` requires each named row to exist in the same language and to have a meaning entry, and rejects `flow_same_as` on a row whose `flow_reason` is not `same-path`. A `same-path` row without it is printed as a warning for now (the rows are filled in by later tasks, then the warning becomes an error). The field is not in any generated file.
+  **`flow_same_as`** (optional, a list of row ids, `Kind#variant` or `Kind` as the rows name themselves) is only on a `same-path` row: it names the rows whose flow covers its value path, as a structural `n/a` row names the rows that contain it. `check-grammar` requires each named row to exist in the same language and to have a meaning entry, and rejects `flow_same_as` on a row whose `flow_reason` is not `same-path`. A `same-path` row without it is an error too (it was a warning until every row had been filled in). The field is not in any generated file.
 
   A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
 
@@ -695,3 +695,15 @@ Goal G9 is the close of the first goal (stage 9 above). The goals document is no
    Every row has a state, and every `n/a` has a reason (`check-grammar --no-todo`, above). Every fixture has both committed truth files; the Dart rows without a fixture of their own are the 32 trap rows, which name the fixtures of other rows (280 template rows, 248 fixtures, 32 traps). Every row that has flow truth has a `flow` file taken by running: the take of each language runs the check by running (§4: each `flow_<id>` and `ctrl_<n>` is run per source value, and a positive flow whose sink never changes or a control whose sink changes fails the take), and the three takes of run 47626245244 passed. `generate` and `take-truth` leave no diff on main (the truth section above). The toolchains are recorded in the `_meta.json` of each language (`go1.27.4`, Dart `3.14.1 (stable)`, Rust `1.100.0`).
 
 **Open items, none of which makes a condition fail:** (a) the 35 rows without flow truth and without a reason text (condition 1); (b) the `meaning.go` comment (condition 3); (c) `docs/CI-TIME.md` says 249 Dart fixtures, which counts `fixtures/dart/pubspec.yaml`; there are 248 fixture directories; (d) CI takes once (`-twice=false`), so the two-take determinism is checked on a developer's machine only, as before; (e) the CI numbers are single runs.
+
+### G9 check, condition 6: `same-path` rows name their covering rows (the user's same-path instruction)
+
+6. **Every `same-path` row names the rows that cover it, or is `no-value`.** Holds. `check-grammar` now fails (it was a warning) on a `same-path` row without `flow_same_as` (§4.1), and also on a name that is not a row of the language or has no meaning entry, so a `same-path` row cannot say "the other table covers it" without naming that table. The counts are from `templates/<lang>/rows` and `templates/<lang>/meaning` on this commit, against main before the field existed (87ea78f4, the merge of #317); the rows with `flow_same_as` are the `same-path` rows:
+
+   | | `same-path` rows before | `same-path` rows now (all with `flow_same_as`) | changed to `no-value` | `same-path` rows changed to another reason | rows that got a meaning entry |
+   |---|---|---|---|---|---|
+   | Go | 24 | 22 | 2 | 0 | 0 |
+   | Dart | 14 | 11 | 3 | 0 | 0 |
+   | Rust | 65 | 44 | 21 | 0 | 0 |
+
+   No `same-path` row got a meaning entry of its own: a row either names rows that already have one, or it moves no value (a constant, an attribute, a hygiene rule) and became `no-value`. `check-grammar -lang <lang> --no-todo` passes for all three: `go: ok (232 rows, 58 kinds)`, `dart: ok (308 rows, 183 kinds)`, `rust: ok (556 rows, 351 kinds)`. The `same-path` column of the condition 1 table above is the number before this change.
