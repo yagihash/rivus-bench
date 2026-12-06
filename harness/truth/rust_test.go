@@ -951,3 +951,59 @@ pub fn fixture() {
 		t.Error("a pattern that matches no fixture must fail")
 	}
 }
+
+// TestRustcArgsMirrorProfileDev: rustcArgs copies the [profile.dev] of the fixtures' Cargo.toml by hand, so every key of that
+// section must be mirrored by an argument (the test fails when a key is added to the generator's Cargo.toml and not to rustcArgs).
+// What rustcArgs does not do, on purpose: it passes no `--check-cfg` (cargo does, so an unknown cfg is a warning only under cargo)
+// and sets no CARGO_PKG_* / CARGO_MANIFEST_DIR, so a fixture without a dependency must not read them (env!, option_env!).
+func TestRustcArgsMirrorProfileDev(t *testing.T) {
+	b, err := os.ReadFile("../../fixtures/rust/write/Cargo.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	args := strings.Join(rustcArgs("write", "main.rs", "out"), " ")
+	in := false
+	n := 0
+	for _, l := range strings.Split(string(b), "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "[") {
+			in = l == "[profile.dev]"
+			continue
+		}
+		k, v, ok := strings.Cut(l, "=")
+		if !in || !ok {
+			continue
+		}
+		k, v = strings.TrimSpace(k), strings.Trim(strings.TrimSpace(v), `"`)
+		n++
+		switch k {
+		case "opt-level":
+			if !strings.Contains(args, "-C opt-level="+v) {
+				t.Errorf("opt-level = %s not in %s", v, args)
+			}
+		case "debug":
+			if v != rustDebuginfo || !strings.Contains(args, "-C debuginfo="+v) {
+				t.Errorf("debug = %s, rustDebuginfo %s, args %s", v, rustDebuginfo, args)
+			}
+		case "panic":
+			if !strings.Contains(args, "-C panic="+v) {
+				t.Errorf("panic = %s not in %s", v, args)
+			}
+		case "incremental":
+			// rustc is incremental only with -C incremental=<dir>; `false` is its default
+			if v != "false" || strings.Contains(args, "incremental") {
+				t.Errorf("incremental = %s, args %s", v, args)
+			}
+		default:
+			t.Errorf("[profile.dev] key %q is not mirrored by rustcArgs: add it there and here", k)
+		}
+	}
+	if n == 0 {
+		t.Error("no [profile.dev] key read")
+	}
+	for _, a := range []string{"--check-cfg", "CARGO_PKG_", "CARGO_MANIFEST_DIR"} {
+		if strings.Contains(args, a) {
+			t.Errorf("rustcArgs now has %s: update the comment of this test", a)
+		}
+	}
+}

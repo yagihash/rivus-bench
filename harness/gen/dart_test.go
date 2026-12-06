@@ -186,8 +186,38 @@ func TestRuntimePubspecMatchesDartSDK(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(g), "sdk: "+DartSDK+"\n") {
-		t.Errorf("DartSDK %s differs from harness/rt/dart/pubspec.yaml", DartSDK)
+	if got := pubspecSDK(string(g)); got != DartSDK {
+		t.Errorf("DartSDK %s differs from harness/rt/dart/pubspec.yaml (%q)", DartSDK, got)
+	}
+}
+
+// pubspecSDK returns the value of `sdk:` under `environment:`, without quotes, comment and \r.
+func pubspecSDK(s string) string {
+	in := false
+	for _, l := range strings.Split(s, "\n") {
+		l = strings.TrimRight(l, "\r")
+		if l != "" && l[0] != ' ' && l[0] != '\t' && l[0] != '#' {
+			in = strings.TrimSpace(l) == "environment:"
+			continue
+		}
+		if k, v, ok := strings.Cut(strings.TrimSpace(l), ":"); in && ok && k == "sdk" {
+			if i := strings.Index(v, " #"); i >= 0 {
+				v = v[:i]
+			}
+			return strings.Trim(strings.TrimSpace(v), `"'`)
+		}
+	}
+	return ""
+}
+
+func TestPubspecSDK(t *testing.T) {
+	for _, s := range []string{"environment:\n  sdk: ^3.1.0\n", "environment:\r\n  sdk: \"^3.1.0\"\r\n", "name: x\nenvironment:\n  sdk: '^3.1.0' # c\n"} {
+		if got := pubspecSDK(s); got != "^3.1.0" {
+			t.Errorf("%q: %q", s, got)
+		}
+	}
+	if got := pubspecSDK("sdk: ^1\nenvironment:\n  flutter: 1\n"); got != "" {
+		t.Errorf("outside environment: %q", got)
 	}
 }
 
