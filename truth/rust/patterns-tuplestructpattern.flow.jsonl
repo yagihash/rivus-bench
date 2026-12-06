@@ -1,3 +1,6 @@
-{"fixture":"patterns-tuplestructpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:79:5","source":"fixture.rs:77:19","type":"int"}
-{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_first","id":"struct-first","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:60:15","type":"int"}
-{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_second","id":"struct-second","implicit":false,"sink":"fixture.rs:71:5","source":"fixture.rs:68:19","type":"int"}
+{"fixture":"patterns-tuplestructpattern","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:110:5","source":"fixture.rs:107:19","type":"int"}
+{"fixture":"patterns-tuplestructpattern","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:121:5","source":"fixture.rs:118:22","type":"string"}
+{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_first","id":"struct-first","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:60:18","type":"int"}
+{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_first_string","id":"struct-first-string","implicit":false,"sink":"fixture.rs:88:5","source":"fixture.rs:82:21","type":"string"}
+{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_second","id":"struct-second","implicit":false,"sink":"fixture.rs:77:5","source":"fixture.rs:72:18","type":"int"}
+{"fixture":"patterns-tuplestructpattern","flow":true,"func":"flow_struct_second_string","id":"struct-second-string","implicit":false,"sink":"fixture.rs:99:5","source":"fixture.rs:94:21","type":"string"}
