@@ -1,4 +1,8 @@
-{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:127:5","source":"fixture.rs:126:19","type":"int"}
-{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_first","id":"guard-first","implicit":false,"sink":"fixture.rs:64:5","source":"fixture.rs:49:14","type":"int"}
-{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_none","id":"guard-none","implicit":false,"sink":"fixture.rs:106:5","source":"fixture.rs:103:17","type":"int"}
-{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_second","id":"guard-second","implicit":false,"sink":"fixture.rs:85:5","source":"fixture.rs:75:14","type":"int"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:204:5","source":"fixture.rs:203:19","type":"int"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:227:5","source":"fixture.rs:226:22","type":"string"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_first","id":"guard-first","implicit":false,"sink":"fixture.rs:66:5","source":"fixture.rs:48:18","type":"int"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_first_string","id":"guard-first-string","implicit":false,"sink":"fixture.rs:135:5","source":"fixture.rs:117:21","type":"string"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_none","id":"guard-none","implicit":false,"sink":"fixture.rs:112:5","source":"fixture.rs:109:17","type":"int"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_none_string","id":"guard-none-string","implicit":false,"sink":"fixture.rs:181:5","source":"fixture.rs:178:17","type":"string"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_second","id":"guard-second","implicit":false,"sink":"fixture.rs:89:5","source":"fixture.rs:72:18","type":"int"}
+{"fixture":"expressions-match-expr-matchexpression--guard-let-chain","flow":true,"func":"flow_guard_second_string","id":"guard-second-string","implicit":false,"sink":"fixture.rs:158:5","source":"fixture.rs:141:21","type":"string"}
