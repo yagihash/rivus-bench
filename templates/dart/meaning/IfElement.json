@@ -7,5 +7,13 @@
       {"id": "ifel-skip", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "ifel-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
     ]
+  },
+  {
+    "row": "IfElement#case", "slots": ["A", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final Object o = c >= 0 && d() ? a : 'text';", "final l = [0, if (o case int v) v];", "{SINK}(l.last);"],
+    "flows": [
+      {"id": "case-bind", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "case-test", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+    ]
   }
 ]

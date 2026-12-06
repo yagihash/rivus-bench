@@ -1,0 +1,3 @@
+{"fixture":"prefixedidentifier","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:156:3","source":"fixture.dart:148:13"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_field","id":"prefixed-field","implicit":false,"sink":"fixture.dart:130:3","source":"fixture.dart:123:13"}
+{"fixture":"prefixedidentifier","flow":true,"func":"flow_prefixed_getter","id":"prefixed-getter","implicit":false,"sink":"fixture.dart:143:3","source":"fixture.dart:137:13"}

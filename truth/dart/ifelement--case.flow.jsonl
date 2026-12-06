@@ -1,0 +1,3 @@
+{"fixture":"ifelement--case","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:75:3","source":"fixture.dart:71:13"}
+{"fixture":"ifelement--case","flow":true,"func":"flow_case_bind","id":"case-bind","implicit":false,"sink":"fixture.dart:55:3","source":"fixture.dart:52:13"}
+{"fixture":"ifelement--case","flow":true,"func":"flow_case_test","id":"case-test","implicit":true,"sink":"fixture.dart:65:3","source":"fixture.dart:60:13"}

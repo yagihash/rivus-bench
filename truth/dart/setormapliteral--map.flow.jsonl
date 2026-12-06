@@ -1,0 +1,3 @@
+{"fixture":"setormapliteral--map","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:71:3","source":"fixture.dart:67:13"}
+{"fixture":"setormapliteral--map","flow":true,"func":"flow_map_key","id":"map-key","implicit":true,"sink":"fixture.dart:62:3","source":"fixture.dart:60:13"}
+{"fixture":"setormapliteral--map","flow":true,"func":"flow_map_value","id":"map-value","implicit":false,"sink":"fixture.dart:53:3","source":"fixture.dart:50:13"}
