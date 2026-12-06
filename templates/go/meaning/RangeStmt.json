@@ -31,8 +31,8 @@
   },
   {
     "row": "RangeStmt#string", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowAsString(v any) string {", "\tswitch t := v.(type) {", "\tcase int:", "\t\tb := byte(t & 127)", "\t\treturn string([]byte{b})", "\t}", "\treturn v.(string)", "}", "", "func flowAddRune(r any, ch rune) any {", "\tif _, ok := r.(int); ok {", "\t\treturn int(ch)", "\t}", "\treturn r.(string) + string(ch)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "s := flowAsString(x)", "var r any = {ZERO}", "for _, ch := range s {", "\tr = flowAddRune(r, ch)", "}", "sink(r.({TYPE}))"],
+    "decls": ["func flowAsStringint(v int) string {", "\tb := byte(v & 127)", "\treturn string([]byte{b})", "}", "", "func flowAsStringstring(v string) string {", "\treturn v", "}", "", "func flowAddRuneint(r int, ch rune) int {", "\treturn int(ch)", "}", "", "func flowAddRunestring(r string, ch rune) string {", "\treturn r + string(ch)", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := flowAsString{TYPE}(x)", "r := {ZERO}", "for _, ch := range s {", "\tr = flowAddRune{TYPE}(r, ch)", "}", "sink(r)"],
     "flows": [
       {"id": "string-rune", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "string-rune-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}

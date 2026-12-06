@@ -31,20 +31,20 @@ func right() int {rt.P("fixture.go:27:6 right")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flow_left_k(v int) int {rt.P("fixture.go:34:6 flow_left_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(int)
-	}
-	n := any(v).(int) & 1
-	return any(n).(int)
+func flowKeyint(v int) int {rt.P("fixture.go:34:6 flowKeyint")
+	return v & 1
+}
+
+func flowKeystring(v string) string {rt.P("fixture.go:38:6 flowKeystring")
+	n := len(v) - 1
+	return v[n:]
 }
 
 func flow_left() {rt.P("fixture.go:43:6 flow_left")
 	x0 := source()
 	y0 := 20
-	x := flow_left_k(x0)
-	y := flow_left_k(y0)
+	x := flowKeyint(x0)
+	y := flowKeyint(y0)
 	u := 30
 	_ = u
 	r := 0
@@ -54,20 +54,11 @@ func flow_left() {rt.P("fixture.go:43:6 flow_left")
 	sink(r)
 }
 
-func flow_right_k(v int) int {rt.P("fixture.go:57:6 flow_right_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(int)
-	}
-	n := any(v).(int) & 1
-	return any(n).(int)
-}
-
-func flow_right() {rt.P("fixture.go:66:6 flow_right")
+func flow_right() {rt.P("fixture.go:57:6 flow_right")
 	x0 := 10
 	y0 := source()
-	x := flow_right_k(x0)
-	y := flow_right_k(y0)
+	x := flowKeyint(x0)
+	y := flowKeyint(y0)
 	u := 30
 	_ = u
 	r := 0
@@ -77,20 +68,11 @@ func flow_right() {rt.P("fixture.go:66:6 flow_right")
 	sink(r)
 }
 
-func flow_left_string_k(v string) string {rt.P("fixture.go:80:6 flow_left_string_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(string)
-	}
-	n := any(v).(int) & 1
-	return any(n).(string)
-}
-
-func flow_left_string() {rt.P("fixture.go:89:6 flow_left_string")
+func flow_left_string() {rt.P("fixture.go:71:6 flow_left_string")
 	x0 := sourceString()
 	y0 := "c20"
-	x := flow_left_string_k(x0)
-	y := flow_left_string_k(y0)
+	x := flowKeystring(x0)
+	y := flowKeystring(y0)
 	u := "c30"
 	_ = u
 	r := 0
@@ -100,20 +82,11 @@ func flow_left_string() {rt.P("fixture.go:89:6 flow_left_string")
 	sink(r)
 }
 
-func flow_right_string_k(v string) string {rt.P("fixture.go:103:6 flow_right_string_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(string)
-	}
-	n := any(v).(int) & 1
-	return any(n).(string)
-}
-
-func flow_right_string() {rt.P("fixture.go:112:6 flow_right_string")
+func flow_right_string() {rt.P("fixture.go:85:6 flow_right_string")
 	x0 := "c10"
 	y0 := sourceString()
-	x := flow_right_string_k(x0)
-	y := flow_right_string_k(y0)
+	x := flowKeystring(x0)
+	y := flowKeystring(y0)
 	u := "c30"
 	_ = u
 	r := 0
@@ -123,20 +96,11 @@ func flow_right_string() {rt.P("fixture.go:112:6 flow_right_string")
 	sink(r)
 }
 
-func ctrl_1_k(v int) int {rt.P("fixture.go:126:6 ctrl_1_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(int)
-	}
-	n := any(v).(int) & 1
-	return any(n).(int)
-}
-
-func ctrl_1() {rt.P("fixture.go:135:6 ctrl_1")
+func ctrl_1() {rt.P("fixture.go:99:6 ctrl_1")
 	x0 := 10
 	y0 := 20
-	x := ctrl_1_k(x0)
-	y := ctrl_1_k(y0)
+	x := flowKeyint(x0)
+	y := flowKeyint(y0)
 	u := source()
 	_ = u
 	r := 0
@@ -146,20 +110,11 @@ func ctrl_1() {rt.P("fixture.go:135:6 ctrl_1")
 	sink(r)
 }
 
-func ctrl_2_k(v string) string {rt.P("fixture.go:149:6 ctrl_2_k")
-	if s, ok := any(v).(string); ok {
-		n := len(s) - 1
-		return any(s[n:]).(string)
-	}
-	n := any(v).(int) & 1
-	return any(n).(string)
-}
-
-func ctrl_2() {rt.P("fixture.go:158:6 ctrl_2")
+func ctrl_2() {rt.P("fixture.go:113:6 ctrl_2")
 	x0 := "c10"
 	y0 := "c20"
-	x := ctrl_2_k(x0)
-	y := ctrl_2_k(y0)
+	x := flowKeystring(x0)
+	y := flowKeystring(y0)
 	u := sourceString()
 	_ = u
 	r := 0
