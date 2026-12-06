@@ -1,0 +1,36 @@
+[
+  {
+    "row": "StructType#shadow", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowIn struct{ v int }", "", "type flowOut struct {", "\tflowIn", "\tv int", "}"],
+    "body": ["o := flowOut{flowIn: flowIn{v: {A}}, v: {B}}", "u := {U}", "_ = u", "r := o.v", "if rt.D() {", "\tr = o.flowIn.v", "}", "sink(r)"],
+    "flows": [
+      {"id": "shadow-inner", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "shadow-outer", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "StructType#pointer", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "decls": ["type flowIn struct{ v int }", "", "type flowOut struct{ *flowIn }"],
+    "body": ["in := &flowIn{v: {A}}", "o := flowOut{flowIn: in}", "c := {B}", "u := {U}", "_ = u", "if rt.D() {", "\tin.v = c", "}", "r := o.v", "sink(r)"],
+    "flows": [
+      {"id": "pointer-keep", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "pointer-shared", "from": "B", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  },
+  {
+    "row": "StructType#interface", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowGet interface{ get() int }", "", "type flowImpl struct{ n int }", "", "func (x flowImpl) get() int {", "\treturn x.n", "}", "", "type flowHolder struct{ g flowGet }"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "h := flowHolder{g: flowImpl{n: x}}", "r := h.g.get()", "sink(r)"],
+    "flows": [
+      {"id": "holder-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  },
+  {
+    "row": "StructType#embedded-interface", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["type flowGet interface{ get() int }", "", "type flowImpl struct{ n int }", "", "func (x flowImpl) get() int {", "\treturn x.n", "}", "", "type flowHolder struct{ flowGet }"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "h := flowHolder{flowGet: flowImpl{n: x}}", "r := h.get()", "sink(r)"],
+    "flows": [
+      {"id": "embedded-receiver", "from": "A", "to": "SINK", "via": "receiver", "implicit": false}
+    ]
+  }
+]

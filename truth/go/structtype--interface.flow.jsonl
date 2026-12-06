@@ -1,0 +1,2 @@
+{"fixture":"structtype--interface","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:75:2","source":"fixture.go:71:7"}
+{"fixture":"structtype--interface","flow":true,"func":"flow_holder_receiver","id":"holder-receiver","implicit":false,"sink":"fixture.go:66:2","source":"fixture.go:61:7"}

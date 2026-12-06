@@ -1,3 +1,3 @@
 [
-  {"kind": "ChanType", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a channel type has no run-time behaviour of its own; the template shows the send, receive and close it adds, in one goroutine, with functions passed through a buffered channel", "flow_reason": "todo", "template": "chantype.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "ChanType", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "a channel type has no run-time behaviour of its own; the template shows the send, receive and close it adds, in one goroutine, with functions passed through a buffered channel; the value takes the channel path of SendStmt#buffered", "flow_reason": "same-path", "template": "chantype.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
