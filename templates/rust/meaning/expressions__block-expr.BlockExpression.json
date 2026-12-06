@@ -1,4 +1,47 @@
 [
   {"row": "expressions/block-expr.BlockExpression#value", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {", "    let _s: i64 = {B};", "    {A}", "};", "{SINK}(x);"], "flows": [
-    {"id": "tail-value", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}
+    {"id": "tail-value", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]},
+  {
+    "row": "expressions/block-expr.BlockExpression#drop-locals", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let _k = {C};", "let log = std::cell::Cell::new(0);", "{", "    let _x = Gd { v: {A}, log: &log };", "    let _y = Gd { v: {B}, log: &log };", "}", "sink(log.get());"],
+    "flows": [
+      {"id": "drop-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "drop-last", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/block-expr.BlockExpression#drop-moved", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}", "", "fn fl_consume(_v: Gd<'_>) {", "    @@PROBE fl_consume|fl_consume@@", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let a = Gd { v: {A}, log: &log };", "let b = Gd { v: {B}, log: &log };", "let c = Gd { v: {C}, log: &log };", "fl_consume(a);", "std::mem::drop(b);", "sink(log.get());", "let _ = &c;"],
+    "flows": [
+      {"id": "moved-into-call", "from": "A", "to": "SINK", "via": "call", "implicit": true},
+      {"id": "std-drop", "from": "B", "to": "SINK", "via": "call", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/block-expr.BlockExpression#tail-temporary", "slots": ["A", "B", "C", "SINK"], "control": "C",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let _k = {C};", "let log = std::cell::Cell::new(0);", "let _r = {", "    let _l = Gd { v: {B}, log: &log };", "    Gd { v: {A}, log: &log }.v", "};", "sink(log.get());"],
+    "flows": [
+      {"id": "tail-temporary", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
+      {"id": "local", "from": "B", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/block-expr.BlockExpression#drop-unwind", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let b = Gd { v: {B}, log: &log };", "let risky = std::panic::AssertUnwindSafe(|| {", "    @@PROBE closure||@@", "    let _g = Gd { v: {A}, log: &log };", "    panic!(\"unwinding\");", "});", "let _ = std::panic::catch_unwind(risky);", "sink(log.get());", "let _ = &b;"],
+    "flows": [
+      {"id": "unwind", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/block-expr.BlockExpression#statement-temporary", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["struct Gd<'a> {", "    v: i64,", "    log: &'a std::cell::Cell<i64>,", "}", "", "impl Drop for Gd<'_> {", "    fn drop(&mut self) {", "        @@PROBE drop|drop@@", "        let o = self.log.get();", "        self.log.set(o * 100000 + self.v);", "    }", "}"],
+    "body": ["let log = std::cell::Cell::new(0);", "let _n = (Gd { v: {A}, log: &log }).v;", "let b = Gd { v: {B}, log: &log };", "sink(log.get());", "let _ = &b;"],
+    "flows": [
+      {"id": "statement-end", "from": "A", "to": "SINK", "via": "deref", "implicit": true}
+    ]
+  }
 ]

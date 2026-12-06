@@ -1,0 +1,3 @@
+{"fixture":"expressions-underscore-expr-underscoreexpression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:58:5","source":"fixture.rs:56:19"}
+{"fixture":"expressions-underscore-expr-underscoreexpression","flow":true,"func":"flow_destructure","id":"destructure","implicit":false,"sink":"fixture.rs:40:5","source":"fixture.rs:38:15"}
+{"fixture":"expressions-underscore-expr-underscoreexpression","flow":true,"func":"flow_drop_value","id":"drop-value","implicit":true,"sink":"fixture.rs:49:5","source":"fixture.rs:48:17"}

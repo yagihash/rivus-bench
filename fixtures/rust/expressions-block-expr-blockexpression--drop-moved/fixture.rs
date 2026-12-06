@@ -34,3 +34,60 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+struct Gd<'a> {
+    v: i64,
+    log: &'a std::cell::Cell<i64>,
+}
+
+impl Drop for Gd<'_> {
+    fn drop(&mut self) {
+        let _a = p("fixture.rs:48:8 drop");
+        let o = self.log.get();
+        self.log.set(o * 100000 + self.v);
+    }
+}
+
+fn fl_consume(_v: Gd<'_>) {
+    let _a = p("fixture.rs:55:4 fl_consume");
+}
+
+pub fn flow_moved_into_call() {
+    let _a = p("fixture.rs:59:8 flow_moved_into_call");
+    let log = std::cell::Cell::new(0);
+    let a = Gd { v: source(), log: &log };
+    let b = Gd { v: 20, log: &log };
+    let c = Gd { v: 30, log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    sink(log.get());
+    let _ = &c;
+}
+
+pub fn flow_std_drop() {
+    let _a = p("fixture.rs:71:8 flow_std_drop");
+    let log = std::cell::Cell::new(0);
+    let a = Gd { v: 10, log: &log };
+    let b = Gd { v: source(), log: &log };
+    let c = Gd { v: 30, log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    sink(log.get());
+    let _ = &c;
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:83:8 ctrl_1");
+    let log = std::cell::Cell::new(0);
+    let a = Gd { v: 10, log: &log };
+    let b = Gd { v: 20, log: &log };
+    let c = Gd { v: source(), log: &log };
+    fl_consume(a);
+    std::mem::drop(b);
+    sink(log.get());
+    let _ = &c;
+}

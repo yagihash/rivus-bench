@@ -41,3 +41,57 @@ pub fn fixture() {
     }
     t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+pub fn flow_selected_item() {
+    let _a = p("fixture.rs:49:8 flow_selected_item");
+    cfg_select! {
+        false => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:53:16 fl_pick");
+                10
+            }
+        }
+        true => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:59:16 fl_pick");
+                source()
+            }
+        }
+        _ => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:65:16 fl_pick");
+                30
+            }
+        }
+    }
+    sink(fl_pick());
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:74:8 ctrl_1");
+    cfg_select! {
+        false => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:78:16 fl_pick");
+                source()
+            }
+        }
+        true => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:84:16 fl_pick");
+                20
+            }
+        }
+        _ => {
+            fn fl_pick() -> i64 {
+                let _a = p("fixture.rs:90:16 fl_pick");
+                30
+            }
+        }
+    }
+    sink(fl_pick());
+}

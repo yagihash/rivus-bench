@@ -1,4 +1,4 @@
 [
-  {"kind": "conditional-compilation.CfgSelect", "variant": "expression", "split": "hand", "source": "grammar", "state": "template", "reason": "cfg_select! in expression position: the first arm whose predicate holds is the value", "template": "cfgselect.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"},
-  {"kind": "conditional-compilation.CfgSelect", "variant": "item", "split": "hand", "source": "grammar", "state": "template", "reason": "cfg_select! in item position: the first arm whose predicate holds declares the items", "template": "cfgselect.tmpl", "implicit_calls": [], "fresh_process": false, "flow_reason": "todo"}
+  {"kind": "conditional-compilation.CfgSelect", "variant": "expression", "split": "hand", "source": "grammar", "state": "template", "reason": "cfg_select! in expression position: the first arm whose predicate holds is the value", "template": "cfgselect.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "conditional-compilation.CfgSelect", "variant": "item", "split": "hand", "source": "grammar", "state": "template", "reason": "cfg_select! in item position: the first arm whose predicate holds declares the items", "template": "cfgselect.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
