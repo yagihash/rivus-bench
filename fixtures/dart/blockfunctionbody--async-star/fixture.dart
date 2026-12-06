@@ -41,13 +41,29 @@ Future<void> flow_async_star_yield() async {
   sink(r);
 }
 
+Stream<String> giveflow_async_star_yield_string(String v) async* {
+  p('fixture.dart:44:16 giveflow_async_star_yield_string');
+  yield v;
+}
+
+Future<void> flow_async_star_yield_string() async {
+  p('fixture.dart:49:14 flow_async_star_yield_string');
+  final a = sourceString();
+  final u = "c20";
+  var r = "";
+  await for (final x in giveflow_async_star_yield_string(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
 Stream<int> givectrl_1(int v) async* {
-  p('fixture.dart:44:13 givectrl_1');
+  p('fixture.dart:60:13 givectrl_1');
   yield v;
 }
 
 Future<void> ctrl_1() async {
-  p('fixture.dart:49:14 ctrl_1');
+  p('fixture.dart:65:14 ctrl_1');
   final a = 10;
   final u = source();
   var r = 0;
@@ -57,4 +73,20 @@ Future<void> ctrl_1() async {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield': flow_async_star_yield, 'ctrl_1': ctrl_1};
+Stream<String> givectrl_2(String v) async* {
+  p('fixture.dart:76:16 givectrl_2');
+  yield v;
+}
+
+Future<void> ctrl_2() async {
+  p('fixture.dart:81:14 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  var r = "";
+  await for (final x in givectrl_2(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield': flow_async_star_yield, 'flow_async_star_yield_string': flow_async_star_yield_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -67,22 +67,92 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Bqflow_extension_on_sub_method_arg {
+  int v = 0;
+}
+
+class Sqflow_extension_on_sub_method_arg extends Bqflow_extension_on_sub_method_arg {}
+
+extension SqExtflow_extension_on_sub_method_arg on Sqflow_extension_on_sub_method_arg {
+  int addSub(int by) {
+    p('fixture.dart:77:7 SqExtflow_extension_on_sub_method_arg.addSub');
+    return v + by;
+  }
+}
+
 void flow_extension_on_sub_method_arg() {
-  p('fixture.dart:70:6 flow_extension_on_sub_method_arg');
+  p('fixture.dart:83:6 flow_extension_on_sub_method_arg');
   final a = source();
   final u = 20;
-  final s = Sub();
+  final s = Sqflow_extension_on_sub_method_arg();
   final r = s.addSub(a);
   sink(r);
+}
+
+class Bqflow_extension_on_sub_method_arg_string {
+  String v = "";
+}
+
+class Sqflow_extension_on_sub_method_arg_string extends Bqflow_extension_on_sub_method_arg_string {}
+
+extension SqExtflow_extension_on_sub_method_arg_string on Sqflow_extension_on_sub_method_arg_string {
+  String addSub(String by) {
+    p('fixture.dart:99:10 SqExtflow_extension_on_sub_method_arg_string.addSub');
+    return v + by;
+  }
+}
+
+void flow_extension_on_sub_method_arg_string() {
+  p('fixture.dart:105:6 flow_extension_on_sub_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final s = Sqflow_extension_on_sub_method_arg_string();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+class Bqctrl_1 {
+  int v = 0;
+}
+
+class Sqctrl_1 extends Bqctrl_1 {}
+
+extension SqExtctrl_1 on Sqctrl_1 {
+  int addSub(int by) {
+    p('fixture.dart:121:7 SqExtctrl_1.addSub');
+    return v + by;
+  }
 }
 
 void ctrl_1() {
-  p('fixture.dart:79:6 ctrl_1');
+  p('fixture.dart:127:6 ctrl_1');
   final a = 10;
   final u = source();
-  final s = Sub();
+  final s = Sqctrl_1();
   final r = s.addSub(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg': flow_extension_on_sub_method_arg, 'ctrl_1': ctrl_1};
+class Bqctrl_2 {
+  String v = "";
+}
+
+class Sqctrl_2 extends Bqctrl_2 {}
+
+extension SqExtctrl_2 on Sqctrl_2 {
+  String addSub(String by) {
+    p('fixture.dart:143:10 SqExtctrl_2.addSub');
+    return v + by;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:149:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final s = Sqctrl_2();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg': flow_extension_on_sub_method_arg, 'flow_extension_on_sub_method_arg_string': flow_extension_on_sub_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

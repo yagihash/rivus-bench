@@ -26,8 +26,20 @@ void flow_thrown_param() {
   sink(x);
 }
 
+void flow_thrown_param_string() {
+  p('fixture.dart:29:6 flow_thrown_param_string');
+  final u = "c30";
+  var x = "c20";
+  try {
+    throw sourceString();
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:41:6 ctrl_1');
   final u = 30;
   var x = source();
   try {
@@ -38,4 +50,16 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_thrown_param': flow_thrown_param, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:53:6 ctrl_2');
+  final u = "c30";
+  var x = sourceString();
+  try {
+    throw "c10";
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_thrown_param': flow_thrown_param, 'flow_thrown_param_string': flow_thrown_param_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

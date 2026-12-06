@@ -1,10 +1,11 @@
 [
   {
     "row": "FieldDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["class Cell {", "  int v = 0;", "}"],
-    "body": ["final a = {A};", "final u = {U};", "final c = Cell();", "c.v = a;", "final r = c.v;", "{SINK}(r);"],
+    "decls": ["class Cell{V} {", "  {TYPE} v = {ZERO};", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final c = Cell{V}();", "c.v = a;", "final r = c.v;", "{SINK}(r);"],
     "flows": [
-      {"id": "field-write-read", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "field-write-read", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "field-write-read-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]
