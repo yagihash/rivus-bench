@@ -217,3 +217,76 @@ func TestGoDispatchText(t *testing.T) {
 		}
 	}
 }
+
+func goGen(t *testing.T, shape string, o Options) Program {
+	t.Helper()
+	o.Lang, o.Shape, o.Root = "go", shape, repoRoot(t)
+	p, err := GenerateChecked(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// TestGoNestText is the sketch of PLAN §1.6 at N = 3, int lane; at N = 12 with -per-file 5 the types are split over three files and
+// build.go (which holds every source and sink) is another file than the types.
+func TestGoNestText(t *testing.T) {
+	p := goGen(t, "nest", Options{N: 3, Types: "int"})
+	if got, want := text(p, "u0000.go"), "package main\n\ntype T0 struct{ v int }\n\ntype T1 struct {\n\tinner *T0\n\tv int\n}\n\ntype T2 struct {\n\tinner *T1\n\tv int\n}\n\ntype T3 struct {\n\tinner *T2\n\tv int\n}\n"; got != want {
+		t.Errorf("u0000.go:\n%s", got)
+	}
+	want := "func build() *T3 {\n\tt0 := &T0{v: source(0)}\n\tt1 := &T1{inner: t0, v: source(1)}\n\tt2 := &T2{inner: t1, v: source(2)}\n\treturn &T3{inner: t2, v: source(3)}\n}\n\n" +
+		"func read(t3 *T3) {\n\td2 := t3.inner\n\td1 := d2.inner\n\td0 := d1.inner\n\tsink(3, t3.v)\n\tsink(2, d2.v)\n\tsink(1, d1.v)\n\tsink(0, d0.v)\n}\n"
+	if got := text(p, "build.go"); !strings.Contains(got, want) {
+		t.Errorf("build.go:\n%s", got)
+	}
+	if !strings.Contains(text(p, "run.go"), "func run_int() {\n\tread(build())\n}") || p.Meta.Counts.Types != 4 || p.Meta.Counts.Sinks != 4 {
+		t.Errorf("run.go or counts %+v", p.Meta.Counts)
+	}
+	p = goGen(t, "nest", Options{N: 12, PerFile: 5})
+	if u := text(p, "u0002.go"); !strings.Contains(u, "type T12 struct") || !strings.Contains(u, "type s_T10 struct") || strings.Contains(u, "T9 ") {
+		t.Errorf("u0002.go:\n%s", u)
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-1" && (r.Flow || !strings.HasPrefix(r.Source, "build.go:") || !strings.HasPrefix(r.Sink, "build.go:")) {
+			t.Errorf("control %+v", r)
+		}
+	}
+}
+
+// TestGoClosureText is the sketch of PLAN §1.8 at N = 3, int lane (gofmt puts the closure on its own line); at N = 12 with
+// -per-file 5 the helper is in run.go, so every unit calls across files.
+func TestGoClosureText(t *testing.T) {
+	p := goGen(t, "closure", Options{N: 3, Types: "int"})
+	if got := text(p, "u0000.go"); !strings.Contains(got, "func u1() {\n\tk := source(1)\n\tf := func(x int) int { return x + k }\n\tsink(1, apply(f, 1))\n}") {
+		t.Errorf("u0000.go:\n%s", got)
+	}
+	if !strings.Contains(text(p, "run.go"), "func apply(f func(int) int, x int) int { return f(x) }") || p.Meta.Counts.Functions != 4 {
+		t.Errorf("run.go or counts %+v", p.Meta.Counts)
+	}
+	p = goGen(t, "closure", Options{N: 12, PerFile: 5})
+	if !strings.Contains(text(p, "u0000.go"), `func s_u4() {`+"\n\tk := sourceString(4)\n\tf := func(x string) string { return x + k }\n\tsinkString(4, s_apply(f, \"a\"))") {
+		t.Error("string lane")
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.go:") || !strings.HasPrefix(r.Sink, "u0002.go:")) {
+			t.Errorf("control %+v", r)
+		}
+	}
+}
+
+// The new shapes pass the run check at N = 3 and N = 12 (CI runs it on the committed programs too).
+func TestCheckGoNestClosure(t *testing.T) {
+	needGo(t)
+	for _, shape := range []string{"nest", "closure"} {
+		for _, n := range []int{3, 12} {
+			dir := t.TempDir()
+			if err := WriteDir(dir, goGen(t, shape, Options{N: n, PerFile: 5})); err != nil {
+				t.Fatal(err)
+			}
+			if err := CheckDir(dir); err != nil {
+				t.Errorf("%s n=%d: %v", shape, n, err)
+			}
+		}
+	}
+}
