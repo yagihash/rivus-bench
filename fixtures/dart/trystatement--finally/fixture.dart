@@ -105,8 +105,96 @@ void flow_finally_cond() {
   sink(x);
 }
 
+void flow_finally_try_string() {
+  p('fixture.dart:108:6 flow_finally_try_string');
+  var x = "c10";
+  final c = 40;
+  final u = "c50";
+  try {
+    try {
+      if (c >= 0 && d()) {
+        throw 1;
+      }
+      x = sourceString();
+    } finally {
+      if (d()) {
+        x = "c30";
+      }
+    }
+  } catch (e) {
+    // the throw ends here
+  }
+  sinkString(x);
+}
+
+void flow_finally_finally_string() {
+  p('fixture.dart:130:6 flow_finally_finally_string');
+  var x = "c10";
+  final c = 40;
+  final u = "c50";
+  try {
+    try {
+      if (c >= 0 && d()) {
+        throw 1;
+      }
+      x = "c20";
+    } finally {
+      if (d()) {
+        x = sourceString();
+      }
+    }
+  } catch (e) {
+    // the throw ends here
+  }
+  sinkString(x);
+}
+
+void flow_finally_thrown_string() {
+  p('fixture.dart:152:6 flow_finally_thrown_string');
+  var x = sourceString();
+  final c = 40;
+  final u = "c50";
+  try {
+    try {
+      if (c >= 0 && d()) {
+        throw 1;
+      }
+      x = "c20";
+    } finally {
+      if (d()) {
+        x = "c30";
+      }
+    }
+  } catch (e) {
+    // the throw ends here
+  }
+  sinkString(x);
+}
+
+void flow_finally_cond_string() {
+  p('fixture.dart:174:6 flow_finally_cond_string');
+  var x = "c10";
+  final c = source();
+  final u = "c50";
+  try {
+    try {
+      if (c >= 0 && d()) {
+        throw 1;
+      }
+      x = "c20";
+    } finally {
+      if (d()) {
+        x = "c30";
+      }
+    }
+  } catch (e) {
+    // the throw ends here
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:108:6 ctrl_1');
+  p('fixture.dart:196:6 ctrl_1');
   var x = 10;
   final c = 40;
   final u = source();
@@ -127,4 +215,26 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_finally_try': flow_finally_try, 'flow_finally_finally': flow_finally_finally, 'flow_finally_thrown': flow_finally_thrown, 'flow_finally_cond': flow_finally_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:218:6 ctrl_2');
+  var x = "c10";
+  final c = 40;
+  final u = sourceString();
+  try {
+    try {
+      if (c >= 0 && d()) {
+        throw 1;
+      }
+      x = "c20";
+    } finally {
+      if (d()) {
+        x = "c30";
+      }
+    }
+  } catch (e) {
+    // the throw ends here
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_finally_try': flow_finally_try, 'flow_finally_finally': flow_finally_finally, 'flow_finally_thrown': flow_finally_thrown, 'flow_finally_cond': flow_finally_cond, 'flow_finally_try_string': flow_finally_try_string, 'flow_finally_finally_string': flow_finally_finally_string, 'flow_finally_thrown_string': flow_finally_thrown_string, 'flow_finally_cond_string': flow_finally_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

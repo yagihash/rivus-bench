@@ -1,11 +1,14 @@
 [
   {
-    "row": "CaseClause", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final s = {S};", "final u = {U};", "final v = d() ? s : 0;", "if (v case > 0) {", "  x = {A};", "} else {", "  x = {B};", "}", "{SINK}(x);"],
+    "row": "CaseClause", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+    "body": ["{TYPE} x;", "final s = {S};", "final u = {U};", "final v = d() ? s : 0;", "if (v case > 0) {", "  x = {A};", "} else {", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "caseclause-then", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "caseclause-else", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "caseclause-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "caseclause-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "caseclause-then-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "caseclause-else-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "caseclause-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

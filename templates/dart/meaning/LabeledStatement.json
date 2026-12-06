@@ -1,11 +1,14 @@
 [
   {
-    "row": "LabeledStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "LabeledStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "again:", "{", "  if (c >= 0 && d()) {", "    break again;", "  }", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "labeled-after", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "labeled-break", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "labeled-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "labeled-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "labeled-after-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "labeled-break-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "labeled-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

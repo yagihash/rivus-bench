@@ -1,49 +1,65 @@
 [
   {
-    "row": "ForStatement#for-3", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "ForStatement#for-3", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "for (var i = 0; i < 2 && c >= 0 && d(); i++) {", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "for3-body", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "for3-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "for3-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "for3-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "for3-body-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "for3-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "for3-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ForStatement#for-empty", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "ForStatement#for-empty", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "var n = 0;", "for (;;) {", "  if (n >= 2 || c < 0 || !d()) {", "    break;", "  }", "  x = {B};", "  n++;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "forempty-body", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "forempty-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "forempty-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "forempty-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "forempty-body-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "forempty-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "forempty-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ForStatement#for-in", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
-    "body": ["final c = {COND};", "final u = {U};", "var x = 0;", "for (final e in [{A}, {B}]) {", "  x = e;", "  if (c >= 0 && d()) {", "    break;", "  }", "}", "{SINK}(x);"],
+    "row": "ForStatement#for-in", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "var x = {ZERO};", "for (final e in [{A}, {B}]) {", "  x = e;", "  if (c >= 0 && d()) {", "    break;", "  }", "}", "{SINK}(x);"],
     "flows": [
       {"id": "forin-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "forin-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "forin-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "forin-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "forin-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "forin-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "forin-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ForStatement#for-pattern", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "row": "ForStatement#for-pattern", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {C};", "final a = {A};", "final b = {B};", "final c = {COND};", "final u = {U};", "for (var (i, j) = (a, b); c >= 0 && d(); ) {", "  x = d() ? i : j;", "  break;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "forpat-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "forpat-second", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "forpat-skip", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "forpat-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "forpat-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "forpat-first-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "forpat-second-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "forpat-skip-string", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "forpat-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ForStatement#await-for", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "async": true,
-    "decls": ["Stream<int> gen{V}(int a, int b) async* {", "  @@PROBE gen{V}|gen{V}@@", "  yield a;", "  yield b;", "}"],
-    "body": ["final a = {A};", "final b = {B};", "final c = {COND};", "final u = {U};", "var x = 0;", "await for (final e in gen{V}(a, b)) {", "  x = e;", "  if (c >= 0 && d()) {", "    break;", "  }", "}", "{SINK}(x);"],
+    "row": "ForStatement#await-for", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"], "async": true,
+    "decls": ["Stream<{TYPE}> gen{V}({TYPE} a, {TYPE} b) async* {", "  @@PROBE gen{V}|gen{V}@@", "  yield a;", "  yield b;", "}"],
+    "body": ["final a = {A};", "final b = {B};", "final c = {COND};", "final u = {U};", "var x = {ZERO};", "await for (final e in gen{V}(a, b)) {", "  x = e;", "  if (c >= 0 && d()) {", "    break;", "  }", "}", "{SINK}(x);"],
     "flows": [
       {"id": "awaitfor-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "awaitfor-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "awaitfor-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "awaitfor-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "awaitfor-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "awaitfor-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "awaitfor-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

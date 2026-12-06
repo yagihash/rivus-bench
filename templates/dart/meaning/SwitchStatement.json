@@ -1,31 +1,42 @@
 [
   {
-    "row": "SwitchStatement#pattern", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "switch (s) {", "  case < 0:", "    x = {A};", "  case >= 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
+    "row": "SwitchStatement#pattern", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+    "body": ["{TYPE} x;", "final w = {S};", "final s = d() ? w : (d() ? -w : 0);", "final u = {U};", "switch (s) {", "  case < 0:", "    x = {A};", "  case >= 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "switch-a", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "switch-b", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "switch-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "switch-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "switch-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "switch-a-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "switch-b-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "switch-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "switch-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "SwitchStatement#old-style", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
-    "body": ["var x = 0;", "final s = {S} & 3;", "final u = {U};", "final k = d() ? s : (d() ? 1 : 3);", "switch (k) {", "  case 1:", "  case 2:", "    x = {A};", "    break;", "  case 3:", "    x = {B};", "    break;", "  default:", "    x = {C};", "}", "{SINK}(x);"],
+    "row": "SwitchStatement#old-style", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+    "body": ["var x = {ZERO};", "final s = {S} & 3;", "final u = {U};", "final k = d() ? s : (d() ? 1 : 3);", "switch (k) {", "  case 1:", "  case 2:", "    x = {A};", "    break;", "  case 3:", "    x = {B};", "    break;", "  default:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "old-case12", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "old-case3", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "old-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "old-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "old-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "old-case12-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "old-case3-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "old-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "old-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "SwitchStatement#continue-label", "slots": ["B", "C", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = 0;", "final c = {COND};", "final u = {U};", "final k = 1;", "switch (k) {", "  case 1:", "    x = {B};", "    if (c >= 0 && d()) {", "      continue next;", "    }", "    break;", "  next:", "  case 2:", "    x = {C};", "}", "{SINK}(x);"],
+    "row": "SwitchStatement#continue-label", "slots": ["B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["var x = {ZERO};", "final c = {COND};", "final u = {U};", "final k = 1;", "switch (k) {", "  case 1:", "    x = {B};", "    if (c >= 0 && d()) {", "      continue next;", "    }", "    break;", "  next:", "  case 2:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "cont-case1", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "cont-case2", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "cont-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "cont-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "cont-case1-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cont-case2-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cont-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

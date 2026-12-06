@@ -1,10 +1,11 @@
 [
   {
     "row": "ForEachPartsWithDeclaration", "slots": ["A", "U", "SINK"], "control": "U", "async": true,
-    "decls": ["Stream<int> gen{V}(int v) async* {", "  @@PROBE gen{V}|gen{V}@@", "  yield v;", "}"],
-    "body": ["final a = {A};", "final u = {U};", "var r = 0;", "await for (final x in gen{V}(a)) {", "  r = x;", "}", "{SINK}(r);"],
+    "decls": ["Stream<{TYPE}> gen{V}({TYPE} v) async* {", "  @@PROBE gen{V}|gen{V}@@", "  yield v;", "}"],
+    "body": ["final a = {A};", "final u = {U};", "var r = {ZERO};", "await for (final x in gen{V}(a)) {", "  r = x;", "}", "{SINK}(r);"],
     "flows": [
-      {"id": "await-for-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "await-for-elem", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "await-for-elem-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
   }
 ]

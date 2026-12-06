@@ -33,13 +33,29 @@ Future<void> flow_await_for_elem() async {
   sink(r);
 }
 
+Stream<String> genflow_await_for_elem_string(String v) async* {
+  p('fixture.dart:36:16 genflow_await_for_elem_string');
+  yield v;
+}
+
+Future<void> flow_await_for_elem_string() async {
+  p('fixture.dart:41:14 flow_await_for_elem_string');
+  final a = sourceString();
+  final u = "c20";
+  var r = "";
+  await for (final x in genflow_await_for_elem_string(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
 Stream<int> genctrl_1(int v) async* {
-  p('fixture.dart:36:13 genctrl_1');
+  p('fixture.dart:52:13 genctrl_1');
   yield v;
 }
 
 Future<void> ctrl_1() async {
-  p('fixture.dart:41:14 ctrl_1');
+  p('fixture.dart:57:14 ctrl_1');
   final a = 10;
   final u = source();
   var r = 0;
@@ -49,4 +65,20 @@ Future<void> ctrl_1() async {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_await_for_elem': flow_await_for_elem, 'ctrl_1': ctrl_1};
+Stream<String> genctrl_2(String v) async* {
+  p('fixture.dart:68:16 genctrl_2');
+  yield v;
+}
+
+Future<void> ctrl_2() async {
+  p('fixture.dart:73:14 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  var r = "";
+  await for (final x in genctrl_2(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_await_for_elem': flow_await_for_elem, 'flow_await_for_elem_string': flow_await_for_elem_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

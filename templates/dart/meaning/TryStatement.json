@@ -1,62 +1,84 @@
 [
   {
-    "row": "TryStatement#catch", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final c = {COND};", "final u = {U};", "try {", "  x = {A};", "  if (c >= 0 && d()) {", "    throw {B};", "  }", "} catch (e) {", "  x = {C};", "}", "{SINK}(x);"],
+    "row": "TryStatement#catch", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["{TYPE} x;", "final c = {COND};", "final u = {U};", "try {", "  x = {A};", "  if (c >= 0 && d()) {", "    throw {B};", "  }", "} catch (e) {", "  x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "try-assign", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "catch-assign", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "try-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "try-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "try-assign-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "catch-assign-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "try-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "TryStatement#on-catch", "slots": ["A", "T", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
+    "row": "TryStatement#on-catch", "slots": ["A", "T", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "} on {TYPE} catch (e) {", "  x = e;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "thrown-param", "from": "T", "to": "SINK", "via": "throw", "implicit": false},
       {"id": "thrown-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "thrown-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "thrown-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "thrown-param-string", "from": "T", "to": "SINK", "via": "throw", "implicit": false, "type": "string"},
+      {"id": "thrown-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "thrown-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "TryStatement#finally", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "row": "TryStatement#finally", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  try {", "    if (c >= 0 && d()) {", "      throw 1;", "    }", "    x = {B};", "  } finally {", "    if (d()) {", "      x = {C};", "    }", "  }", "} catch (e) {", "  // the throw ends here", "}", "{SINK}(x);"],
     "flows": [
       {"id": "finally-try", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "finally-finally", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "finally-thrown", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "finally-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "finally-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "finally-try-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "finally-finally-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "finally-thrown-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "finally-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "TryStatement#catch-finally", "slots": ["B", "C", "D", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = 0;", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw 1;", "  }", "  x = {B};", "} catch (e) {", "  x = {C};", "} finally {", "  if (d()) {", "    x = {D};", "  }", "}", "{SINK}(x);"],
+    "row": "TryStatement#catch-finally", "slots": ["B", "C", "D", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["var x = {ZERO};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw 1;", "  }", "  x = {B};", "} catch (e) {", "  x = {C};", "} finally {", "  if (d()) {", "    x = {D};", "  }", "}", "{SINK}(x);"],
     "flows": [
       {"id": "cf-try", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "cf-catch", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "cf-finally", "from": "D", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "cf-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "cf-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "cf-try-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cf-catch-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cf-finally-string", "from": "D", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "cf-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "TryStatement#finally-return-throw", "slots": ["A", "B", "E", "COND", "U", "SINK"], "control": "U",
-    "decls": ["int g{V}(int a, int b, int e, int c) {", "  @@PROBE g{V}|g{V}@@", "  try {", "    if (c >= 0 && d()) {", "      throw a;", "    }", "  } finally {", "    if (d()) {", "      // ignore: control_flow_in_finally", "      return b;", "    }", "  }", "  return e;", "}"],
-    "body": ["var x = 0;", "final a = {A};", "final b = {B};", "final e = {E};", "final c = {COND};", "final u = {U};", "try {", "  final r = g{V}(a, b, e, c);", "  x = r;", "} catch (t) {", "  x = t as int;", "}", "{SINK}(x);"],
+    "row": "TryStatement#finally-return-throw", "slots": ["A", "B", "E", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "decls": ["{TYPE} g{V}({TYPE} a, {TYPE} b, {TYPE} e, int c) {", "  @@PROBE g{V}|g{V}@@", "  try {", "    if (c >= 0 && d()) {", "      throw a;", "    }", "  } finally {", "    if (d()) {", "      // ignore: control_flow_in_finally", "      return b;", "    }", "  }", "  return e;", "}"],
+    "body": ["var x = {ZERO};", "final a = {A};", "final b = {B};", "final e = {E};", "final c = {COND};", "final u = {U};", "try {", "  final r = g{V}(a, b, e, c);", "  x = r;", "} catch (t) {", "  x = t as {TYPE};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "frt-thrown", "from": "A", "to": "SINK", "via": "throw", "implicit": false},
       {"id": "frt-finally", "from": "B", "to": "SINK", "via": "return", "implicit": false},
       {"id": "frt-end", "from": "E", "to": "SINK", "via": "return", "implicit": false},
-      {"id": "frt-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "frt-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "frt-thrown-string", "from": "A", "to": "SINK", "via": "throw", "implicit": false, "type": "string"},
+      {"id": "frt-finally-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "frt-end-string", "from": "E", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "frt-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "TryStatement#finally-return-return", "slots": ["A", "B", "E", "COND", "U", "SINK"], "control": "U",
-    "decls": ["int g{V}(int a, int b, int e, int c) {", "  @@PROBE g{V}|g{V}@@", "  try {", "    if (c >= 0 && d()) {", "      return a;", "    }", "  } finally {", "    if (d()) {", "      // ignore: control_flow_in_finally", "      return b;", "    }", "  }", "  return e;", "}"],
+    "row": "TryStatement#finally-return-return", "slots": ["A", "B", "E", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "decls": ["{TYPE} g{V}({TYPE} a, {TYPE} b, {TYPE} e, int c) {", "  @@PROBE g{V}|g{V}@@", "  try {", "    if (c >= 0 && d()) {", "      return a;", "    }", "  } finally {", "    if (d()) {", "      // ignore: control_flow_in_finally", "      return b;", "    }", "  }", "  return e;", "}"],
     "body": ["final a = {A};", "final b = {B};", "final e = {E};", "final c = {COND};", "final u = {U};", "final r = g{V}(a, b, e, c);", "{SINK}(r);"],
     "flows": [
       {"id": "frr-try", "from": "A", "to": "SINK", "via": "return", "implicit": false},
       {"id": "frr-finally", "from": "B", "to": "SINK", "via": "return", "implicit": false},
       {"id": "frr-end", "from": "E", "to": "SINK", "via": "return", "implicit": false},
-      {"id": "frr-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "frr-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "frr-try-string", "from": "A", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "frr-finally-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "frr-end-string", "from": "E", "to": "SINK", "via": "return", "implicit": false, "type": "string"},
+      {"id": "frr-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

@@ -84,8 +84,68 @@ void flow_cont_cond() {
   sink(x);
 }
 
+void flow_cont_case1_string() {
+  p('fixture.dart:87:6 flow_cont_case1_string');
+  var x = "";
+  final c = 30;
+  final u = "c40";
+  final k = 1;
+  switch (k) {
+    case 1:
+      x = sourceString();
+      if (c >= 0 && d()) {
+        continue next;
+      }
+      break;
+    next:
+    case 2:
+      x = "c20";
+  }
+  sinkString(x);
+}
+
+void flow_cont_case2_string() {
+  p('fixture.dart:107:6 flow_cont_case2_string');
+  var x = "";
+  final c = 30;
+  final u = "c40";
+  final k = 1;
+  switch (k) {
+    case 1:
+      x = "c10";
+      if (c >= 0 && d()) {
+        continue next;
+      }
+      break;
+    next:
+    case 2:
+      x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_cont_cond_string() {
+  p('fixture.dart:127:6 flow_cont_cond_string');
+  var x = "";
+  final c = source();
+  final u = "c40";
+  final k = 1;
+  switch (k) {
+    case 1:
+      x = "c10";
+      if (c >= 0 && d()) {
+        continue next;
+      }
+      break;
+    next:
+    case 2:
+      x = "c20";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:87:6 ctrl_1');
+  p('fixture.dart:147:6 ctrl_1');
   var x = 0;
   final c = 30;
   final u = source();
@@ -104,4 +164,24 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cont_case1': flow_cont_case1, 'flow_cont_case2': flow_cont_case2, 'flow_cont_cond': flow_cont_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:167:6 ctrl_2');
+  var x = "";
+  final c = 30;
+  final u = sourceString();
+  final k = 1;
+  switch (k) {
+    case 1:
+      x = "c10";
+      if (c >= 0 && d()) {
+        continue next;
+      }
+      break;
+    next:
+    case 2:
+      x = "c20";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cont_case1': flow_cont_case1, 'flow_cont_case2': flow_cont_case2, 'flow_cont_cond': flow_cont_cond, 'flow_cont_case1_string': flow_cont_case1_string, 'flow_cont_case2_string': flow_cont_case2_string, 'flow_cont_cond_string': flow_cont_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

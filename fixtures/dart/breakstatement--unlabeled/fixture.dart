@@ -60,8 +60,50 @@ void flow_break_cond() {
   sink(x);
 }
 
+void flow_break_after_string() {
+  p('fixture.dart:63:6 flow_break_after_string');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  for (var i = 0; i < 2; i++) {
+    if (c >= 0 && d()) {
+      break;
+    }
+    x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_break_first_string() {
+  p('fixture.dart:77:6 flow_break_first_string');
+  var x = sourceString();
+  final c = 30;
+  final u = "c40";
+  for (var i = 0; i < 2; i++) {
+    if (c >= 0 && d()) {
+      break;
+    }
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+void flow_break_cond_string() {
+  p('fixture.dart:91:6 flow_break_cond_string');
+  var x = "c10";
+  final c = source();
+  final u = "c40";
+  for (var i = 0; i < 2; i++) {
+    if (c >= 0 && d()) {
+      break;
+    }
+    x = "c20";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:63:6 ctrl_1');
+  p('fixture.dart:105:6 ctrl_1');
   var x = 10;
   final c = 30;
   final u = source();
@@ -74,4 +116,18 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_break_after': flow_break_after, 'flow_break_first': flow_break_first, 'flow_break_cond': flow_break_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:119:6 ctrl_2');
+  var x = "c10";
+  final c = 30;
+  final u = sourceString();
+  for (var i = 0; i < 2; i++) {
+    if (c >= 0 && d()) {
+      break;
+    }
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_break_after': flow_break_after, 'flow_break_first': flow_break_first, 'flow_break_cond': flow_break_cond, 'flow_break_after_string': flow_break_after_string, 'flow_break_first_string': flow_break_first_string, 'flow_break_cond_string': flow_break_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,6 +1,12 @@
-{"fixture":"ifstatement--chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:111:3","source":"fixture.dart:103:13","type":"int"}
+{"fixture":"ifstatement--chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:191:3","source":"fixture.dart:183:13","type":"int"}
+{"fixture":"ifstatement--chain","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:207:3","source":"fixture.dart:199:13","type":"string"}
 {"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_cond","id":"chain-cond","implicit":true,"sink":"fixture.dart:79:3","source":"fixture.dart:69:13","type":"int"}
 {"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_cond2","id":"chain-cond2","implicit":true,"sink":"fixture.dart:95:3","source":"fixture.dart:86:14","type":"int"}
+{"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_cond2_string","id":"chain-cond2-string","implicit":true,"sink":"fixture.dart:175:3","sink_type":"string","source":"fixture.dart:166:14","type":"int"}
+{"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_cond_string","id":"chain-cond-string","implicit":true,"sink":"fixture.dart:159:3","sink_type":"string","source":"fixture.dart:149:13","type":"int"}
 {"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_else","id":"chain-else","implicit":false,"sink":"fixture.dart:63:3","source":"fixture.dart:61:9","type":"int"}
+{"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_else_string","id":"chain-else-string","implicit":false,"sink":"fixture.dart:143:3","source":"fixture.dart:141:9","type":"string"}
 {"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_elseif","id":"chain-elseif","implicit":false,"sink":"fixture.dart:47:3","source":"fixture.dart:43:9","type":"int"}
+{"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_elseif_string","id":"chain-elseif-string","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:123:9","type":"string"}
 {"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_then","id":"chain-then","implicit":false,"sink":"fixture.dart:31:3","source":"fixture.dart:25:9","type":"int"}
+{"fixture":"ifstatement--chain","flow":true,"func":"flow_chain_then_string","id":"chain-then-string","implicit":false,"sink":"fixture.dart:111:3","source":"fixture.dart:105:9","type":"string"}

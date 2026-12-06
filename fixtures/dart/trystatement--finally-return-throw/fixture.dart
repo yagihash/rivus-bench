@@ -162,8 +162,136 @@ void flow_frt_cond() {
   sink(x);
 }
 
+String gflow_frt_thrown_string(String a, String b, String e, int c) {
+  p('fixture.dart:165:8 gflow_frt_thrown_string');
+  try {
+    if (c >= 0 && d()) {
+      throw a;
+    }
+  } finally {
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return b;
+    }
+  }
+  return e;
+}
+
+void flow_frt_thrown_string() {
+  p('fixture.dart:180:6 flow_frt_thrown_string');
+  var x = "";
+  final a = sourceString();
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = "c50";
+  try {
+    final r = gflow_frt_thrown_string(a, b, e, c);
+    x = r;
+  } catch (t) {
+    x = t as String;
+  }
+  sinkString(x);
+}
+
+String gflow_frt_finally_string(String a, String b, String e, int c) {
+  p('fixture.dart:197:8 gflow_frt_finally_string');
+  try {
+    if (c >= 0 && d()) {
+      throw a;
+    }
+  } finally {
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return b;
+    }
+  }
+  return e;
+}
+
+void flow_frt_finally_string() {
+  p('fixture.dart:212:6 flow_frt_finally_string');
+  var x = "";
+  final a = "c10";
+  final b = sourceString();
+  final e = "c30";
+  final c = 40;
+  final u = "c50";
+  try {
+    final r = gflow_frt_finally_string(a, b, e, c);
+    x = r;
+  } catch (t) {
+    x = t as String;
+  }
+  sinkString(x);
+}
+
+String gflow_frt_end_string(String a, String b, String e, int c) {
+  p('fixture.dart:229:8 gflow_frt_end_string');
+  try {
+    if (c >= 0 && d()) {
+      throw a;
+    }
+  } finally {
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return b;
+    }
+  }
+  return e;
+}
+
+void flow_frt_end_string() {
+  p('fixture.dart:244:6 flow_frt_end_string');
+  var x = "";
+  final a = "c10";
+  final b = "c20";
+  final e = sourceString();
+  final c = 40;
+  final u = "c50";
+  try {
+    final r = gflow_frt_end_string(a, b, e, c);
+    x = r;
+  } catch (t) {
+    x = t as String;
+  }
+  sinkString(x);
+}
+
+String gflow_frt_cond_string(String a, String b, String e, int c) {
+  p('fixture.dart:261:8 gflow_frt_cond_string');
+  try {
+    if (c >= 0 && d()) {
+      throw a;
+    }
+  } finally {
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return b;
+    }
+  }
+  return e;
+}
+
+void flow_frt_cond_string() {
+  p('fixture.dart:276:6 flow_frt_cond_string');
+  var x = "";
+  final a = "c10";
+  final b = "c20";
+  final e = "c30";
+  final c = source();
+  final u = "c50";
+  try {
+    final r = gflow_frt_cond_string(a, b, e, c);
+    x = r;
+  } catch (t) {
+    x = t as String;
+  }
+  sinkString(x);
+}
+
 int gctrl_1(int a, int b, int e, int c) {
-  p('fixture.dart:165:5 gctrl_1');
+  p('fixture.dart:293:5 gctrl_1');
   try {
     if (c >= 0 && d()) {
       throw a;
@@ -178,7 +306,7 @@ int gctrl_1(int a, int b, int e, int c) {
 }
 
 void ctrl_1() {
-  p('fixture.dart:180:6 ctrl_1');
+  p('fixture.dart:308:6 ctrl_1');
   var x = 0;
   final a = 10;
   final b = 20;
@@ -194,4 +322,36 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_frt_thrown': flow_frt_thrown, 'flow_frt_finally': flow_frt_finally, 'flow_frt_end': flow_frt_end, 'flow_frt_cond': flow_frt_cond, 'ctrl_1': ctrl_1};
+String gctrl_2(String a, String b, String e, int c) {
+  p('fixture.dart:325:8 gctrl_2');
+  try {
+    if (c >= 0 && d()) {
+      throw a;
+    }
+  } finally {
+    if (d()) {
+      // ignore: control_flow_in_finally
+      return b;
+    }
+  }
+  return e;
+}
+
+void ctrl_2() {
+  p('fixture.dart:340:6 ctrl_2');
+  var x = "";
+  final a = "c10";
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = sourceString();
+  try {
+    final r = gctrl_2(a, b, e, c);
+    x = r;
+  } catch (t) {
+    x = t as String;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_frt_thrown': flow_frt_thrown, 'flow_frt_finally': flow_frt_finally, 'flow_frt_end': flow_frt_end, 'flow_frt_cond': flow_frt_cond, 'flow_frt_thrown_string': flow_frt_thrown_string, 'flow_frt_finally_string': flow_frt_finally_string, 'flow_frt_end_string': flow_frt_end_string, 'flow_frt_cond_string': flow_frt_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

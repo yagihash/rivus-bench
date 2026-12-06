@@ -1,5 +1,10 @@
-{"fixture":"trystatement--finally-return-throw","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:194:3","source":"fixture.dart:187:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:322:3","source":"fixture.dart:315:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:354:3","source":"fixture.dart:347:13","type":"string"}
 {"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_cond","id":"frt-cond","implicit":true,"sink":"fixture.dart:162:3","source":"fixture.dart:154:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_cond_string","id":"frt-cond-string","implicit":true,"sink":"fixture.dart:290:3","sink_type":"string","source":"fixture.dart:282:13","type":"int"}
 {"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_end","id":"frt-end","implicit":false,"sink":"fixture.dart:130:3","source":"fixture.dart:121:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_end_string","id":"frt-end-string","implicit":false,"sink":"fixture.dart:258:3","source":"fixture.dart:249:13","type":"string"}
 {"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_finally","id":"frt-finally","implicit":false,"sink":"fixture.dart:98:3","source":"fixture.dart:88:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_finally_string","id":"frt-finally-string","implicit":false,"sink":"fixture.dart:226:3","source":"fixture.dart:216:13","type":"string"}
 {"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_thrown","id":"frt-thrown","implicit":false,"sink":"fixture.dart:66:3","source":"fixture.dart:55:13","type":"int"}
+{"fixture":"trystatement--finally-return-throw","flow":true,"func":"flow_frt_thrown_string","id":"frt-thrown-string","implicit":false,"sink":"fixture.dart:194:3","source":"fixture.dart:183:13","type":"string"}

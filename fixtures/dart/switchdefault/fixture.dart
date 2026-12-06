@@ -46,8 +46,38 @@ void flow_default_default() {
   sink(x);
 }
 
+void flow_default_case_string() {
+  p('fixture.dart:49:6 flow_default_case_string');
+  var x = "";
+  final u = "c30";
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      x = sourceString();
+      break;
+    default:
+      x = "c20";
+  }
+  sinkString(x);
+}
+
+void flow_default_default_string() {
+  p('fixture.dart:64:6 flow_default_default_string');
+  var x = "";
+  final u = "c30";
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      x = "c10";
+      break;
+    default:
+      x = sourceString();
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:49:6 ctrl_1');
+  p('fixture.dart:79:6 ctrl_1');
   var x = 0;
   final u = source();
   final k = d() ? 1 : 2;
@@ -61,4 +91,19 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_default_case': flow_default_case, 'flow_default_default': flow_default_default, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:94:6 ctrl_2');
+  var x = "";
+  final u = sourceString();
+  final k = d() ? 1 : 2;
+  switch (k) {
+    case 1:
+      x = "c10";
+      break;
+    default:
+      x = "c20";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_default_case': flow_default_case, 'flow_default_default': flow_default_default, 'flow_default_case_string': flow_default_case_string, 'flow_default_default_string': flow_default_default_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -67,8 +67,56 @@ void flow_continue_do_cond() {
   sink(x);
 }
 
+void flow_continue_do_after_string() {
+  p('fixture.dart:70:6 flow_continue_do_after_string');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  do {
+    n++;
+    if (c >= 0 && d()) {
+      continue;
+    }
+    x = sourceString();
+  } while (n < 2);
+  sinkString(x);
+}
+
+void flow_continue_do_all_string() {
+  p('fixture.dart:86:6 flow_continue_do_all_string');
+  var x = sourceString();
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  do {
+    n++;
+    if (c >= 0 && d()) {
+      continue;
+    }
+    x = "c20";
+  } while (n < 2);
+  sinkString(x);
+}
+
+void flow_continue_do_cond_string() {
+  p('fixture.dart:102:6 flow_continue_do_cond_string');
+  var x = "c10";
+  final c = source();
+  final u = "c40";
+  var n = 0;
+  do {
+    n++;
+    if (c >= 0 && d()) {
+      continue;
+    }
+    x = "c20";
+  } while (n < 2);
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:70:6 ctrl_1');
+  p('fixture.dart:118:6 ctrl_1');
   var x = 10;
   final c = 30;
   final u = source();
@@ -83,4 +131,20 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_continue_do_after': flow_continue_do_after, 'flow_continue_do_all': flow_continue_do_all, 'flow_continue_do_cond': flow_continue_do_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:134:6 ctrl_2');
+  var x = "c10";
+  final c = 30;
+  final u = sourceString();
+  var n = 0;
+  do {
+    n++;
+    if (c >= 0 && d()) {
+      continue;
+    }
+    x = "c20";
+  } while (n < 2);
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_continue_do_after': flow_continue_do_after, 'flow_continue_do_all': flow_continue_do_all, 'flow_continue_do_cond': flow_continue_do_cond, 'flow_continue_do_after_string': flow_continue_do_after_string, 'flow_continue_do_all_string': flow_continue_do_all_string, 'flow_continue_do_cond_string': flow_continue_do_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

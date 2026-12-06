@@ -1,5 +1,10 @@
-{"fixture":"trystatement--finally","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:112:13","type":"int"}
+{"fixture":"trystatement--finally","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:215:3","source":"fixture.dart:200:13","type":"int"}
+{"fixture":"trystatement--finally","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:237:3","source":"fixture.dart:222:13","type":"string"}
 {"fixture":"trystatement--finally","flow":true,"func":"flow_finally_cond","id":"finally-cond","implicit":true,"sink":"fixture.dart:105:3","source":"fixture.dart:89:13","type":"int"}
+{"fixture":"trystatement--finally","flow":true,"func":"flow_finally_cond_string","id":"finally-cond-string","implicit":true,"sink":"fixture.dart:193:3","sink_type":"string","source":"fixture.dart:177:13","type":"int"}
 {"fixture":"trystatement--finally","flow":true,"func":"flow_finally_finally","id":"finally-finally","implicit":false,"sink":"fixture.dart:61:3","source":"fixture.dart:55:13","type":"int"}
+{"fixture":"trystatement--finally","flow":true,"func":"flow_finally_finally_string","id":"finally-finally-string","implicit":false,"sink":"fixture.dart:149:3","source":"fixture.dart:143:13","type":"string"}
 {"fixture":"trystatement--finally","flow":true,"func":"flow_finally_thrown","id":"finally-thrown","implicit":false,"sink":"fixture.dart:83:3","source":"fixture.dart:66:11","type":"int"}
+{"fixture":"trystatement--finally","flow":true,"func":"flow_finally_thrown_string","id":"finally-thrown-string","implicit":false,"sink":"fixture.dart:171:3","source":"fixture.dart:154:11","type":"string"}
 {"fixture":"trystatement--finally","flow":true,"func":"flow_finally_try","id":"finally-try","implicit":false,"sink":"fixture.dart:39:3","source":"fixture.dart:30:11","type":"int"}
+{"fixture":"trystatement--finally","flow":true,"func":"flow_finally_try_string","id":"finally-try-string","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:118:11","type":"string"}

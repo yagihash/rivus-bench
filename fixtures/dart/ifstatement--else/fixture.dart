@@ -52,8 +52,47 @@ void flow_else_cond() {
   sink(x);
 }
 
+void flow_else_then_string() {
+  p('fixture.dart:55:6 flow_else_then_string');
+  String x;
+  final c = 30;
+  final u = "c40";
+  if (c >= 0 && d()) {
+    x = sourceString();
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+void flow_else_else_string() {
+  p('fixture.dart:68:6 flow_else_else_string');
+  String x;
+  final c = 30;
+  final u = "c40";
+  if (c >= 0 && d()) {
+    x = "c10";
+  } else {
+    x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_else_cond_string() {
+  p('fixture.dart:81:6 flow_else_cond_string');
+  String x;
+  final c = source();
+  final u = "c40";
+  if (c >= 0 && d()) {
+    x = "c10";
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:55:6 ctrl_1');
+  p('fixture.dart:94:6 ctrl_1');
   int x;
   final c = 30;
   final u = source();
@@ -65,4 +104,17 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_else_then': flow_else_then, 'flow_else_else': flow_else_else, 'flow_else_cond': flow_else_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:107:6 ctrl_2');
+  String x;
+  final c = 30;
+  final u = sourceString();
+  if (c >= 0 && d()) {
+    x = "c10";
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_else_then': flow_else_then, 'flow_else_else': flow_else_else, 'flow_else_cond': flow_else_cond, 'flow_else_then_string': flow_else_then_string, 'flow_else_else_string': flow_else_else_string, 'flow_else_cond_string': flow_else_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

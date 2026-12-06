@@ -1,5 +1,10 @@
-{"fixture":"forpartswithdeclarations","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:72:3","source":"fixture.dart:67:13","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:120:3","source":"fixture.dart:115:13","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:132:3","source":"fixture.dart:127:13","type":"string"}
 {"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_cond","id":"forparts-cond","implicit":true,"sink":"fixture.dart:60:3","source":"fixture.dart:54:13","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_cond_string","id":"forparts-cond-string","implicit":true,"sink":"fixture.dart:108:3","sink_type":"string","source":"fixture.dart:102:13","type":"int"}
 {"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_first","id":"forparts-first","implicit":false,"sink":"fixture.dart:24:3","source":"fixture.dart:20:16","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_first_string","id":"forparts-first-string","implicit":false,"sink":"fixture.dart:72:3","source":"fixture.dart:68:16","type":"string"}
 {"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_second","id":"forparts-second","implicit":false,"sink":"fixture.dart:36:3","source":"fixture.dart:32:24","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_second_string","id":"forparts-second-string","implicit":false,"sink":"fixture.dart:84:3","source":"fixture.dart:80:27","type":"string"}
 {"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_skip","id":"forparts-skip","implicit":false,"sink":"fixture.dart:48:3","source":"fixture.dart:41:11","type":"int"}
+{"fixture":"forpartswithdeclarations","flow":true,"func":"flow_forparts_skip_string","id":"forparts-skip-string","implicit":false,"sink":"fixture.dart:96:3","source":"fixture.dart:89:11","type":"string"}

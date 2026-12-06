@@ -56,8 +56,50 @@ void flow_caseclause_scrutinee() {
   sink(x);
 }
 
+void flow_caseclause_then_string() {
+  p('fixture.dart:59:6 flow_caseclause_then_string');
+  String x;
+  final s = 30;
+  final u = "c40";
+  final v = d() ? s : 0;
+  if (v case > 0) {
+    x = sourceString();
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+void flow_caseclause_else_string() {
+  p('fixture.dart:73:6 flow_caseclause_else_string');
+  String x;
+  final s = 30;
+  final u = "c40";
+  final v = d() ? s : 0;
+  if (v case > 0) {
+    x = "c10";
+  } else {
+    x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_caseclause_scrutinee_string() {
+  p('fixture.dart:87:6 flow_caseclause_scrutinee_string');
+  String x;
+  final s = source();
+  final u = "c40";
+  final v = d() ? s : 0;
+  if (v case > 0) {
+    x = "c10";
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:59:6 ctrl_1');
+  p('fixture.dart:101:6 ctrl_1');
   int x;
   final s = 30;
   final u = source();
@@ -70,4 +112,18 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_caseclause_then': flow_caseclause_then, 'flow_caseclause_else': flow_caseclause_else, 'flow_caseclause_scrutinee': flow_caseclause_scrutinee, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:115:6 ctrl_2');
+  String x;
+  final s = 30;
+  final u = sourceString();
+  final v = d() ? s : 0;
+  if (v case > 0) {
+    x = "c10";
+  } else {
+    x = "c20";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_caseclause_then': flow_caseclause_then, 'flow_caseclause_else': flow_caseclause_else, 'flow_caseclause_scrutinee': flow_caseclause_scrutinee, 'flow_caseclause_then_string': flow_caseclause_then_string, 'flow_caseclause_else_string': flow_caseclause_else_string, 'flow_caseclause_scrutinee_string': flow_caseclause_scrutinee_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,22 +1,30 @@
 [
   {
-    "row": "SwitchPatternCase#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U",
-    "body": ["var x = 0;", "final s = {S};", "final u = {U};", "final v = d() ? s : (d() ? 2 : 0);", "switch (v) {", "  case 1 || 2:", "    x = {A};", "  case > 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
+    "row": "SwitchPatternCase#basic", "slots": ["A", "B", "C", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
+    "body": ["var x = {ZERO};", "final s = {S};", "final u = {U};", "final v = d() ? s : (d() ? 2 : 0);", "switch (v) {", "  case 1 || 2:", "    x = {A};", "  case > 5:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "patcase-or", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "patcase-rel", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "patcase-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "patcase-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "patcase-scrutinee", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "patcase-or-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "patcase-rel-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "patcase-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "patcase-scrutinee-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "SwitchPatternCase#guard", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = 0;", "final c = {COND};", "final u = {U};", "final v = d() ? 7 : 0;", "switch (v) {", "  case > 1 when c >= 0 && d():", "    x = {A};", "  case > 1:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
+    "row": "SwitchPatternCase#guard", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["var x = {ZERO};", "final c = {COND};", "final u = {U};", "final v = d() ? 7 : 0;", "switch (v) {", "  case > 1 when c >= 0 && d():", "    x = {A};", "  case > 1:", "    x = {B};", "  default:", "    x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "guard-pass", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "guard-fail", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "guard-default", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "guard-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "guard-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "guard-pass-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-fail-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-default-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "guard-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

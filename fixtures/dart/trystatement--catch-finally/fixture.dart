@@ -103,8 +103,88 @@ void flow_cf_cond() {
   sink(x);
 }
 
+void flow_cf_try_string() {
+  p('fixture.dart:106:6 flow_cf_try_string');
+  var x = "";
+  final c = 40;
+  final u = "c50";
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = sourceString();
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}
+
+void flow_cf_catch_string() {
+  p('fixture.dart:126:6 flow_cf_catch_string');
+  var x = "";
+  final c = 40;
+  final u = "c50";
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = "c10";
+  } catch (e) {
+    x = sourceString();
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}
+
+void flow_cf_finally_string() {
+  p('fixture.dart:146:6 flow_cf_finally_string');
+  var x = "";
+  final c = 40;
+  final u = "c50";
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = "c10";
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = sourceString();
+    }
+  }
+  sinkString(x);
+}
+
+void flow_cf_cond_string() {
+  p('fixture.dart:166:6 flow_cf_cond_string');
+  var x = "";
+  final c = source();
+  final u = "c50";
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = "c10";
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:106:6 ctrl_1');
+  p('fixture.dart:186:6 ctrl_1');
   var x = 0;
   final c = 40;
   final u = source();
@@ -123,4 +203,24 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cf_try': flow_cf_try, 'flow_cf_catch': flow_cf_catch, 'flow_cf_finally': flow_cf_finally, 'flow_cf_cond': flow_cf_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:206:6 ctrl_2');
+  var x = "";
+  final c = 40;
+  final u = sourceString();
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = "c10";
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cf_try': flow_cf_try, 'flow_cf_catch': flow_cf_catch, 'flow_cf_finally': flow_cf_finally, 'flow_cf_cond': flow_cf_cond, 'flow_cf_try_string': flow_cf_try_string, 'flow_cf_catch_string': flow_cf_catch_string, 'flow_cf_finally_string': flow_cf_finally_string, 'flow_cf_cond_string': flow_cf_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

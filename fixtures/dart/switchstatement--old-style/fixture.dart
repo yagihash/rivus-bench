@@ -101,8 +101,88 @@ void flow_old_scrutinee() {
   sink(x);
 }
 
+void flow_old_case12_string() {
+  p('fixture.dart:104:6 flow_old_case12_string');
+  var x = "";
+  final s = 40 & 3;
+  final u = "c50";
+  final k = d() ? s : (d() ? 1 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      x = sourceString();
+      break;
+    case 3:
+      x = "c20";
+      break;
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_old_case3_string() {
+  p('fixture.dart:124:6 flow_old_case3_string');
+  var x = "";
+  final s = 40 & 3;
+  final u = "c50";
+  final k = d() ? s : (d() ? 1 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      x = "c10";
+      break;
+    case 3:
+      x = sourceString();
+      break;
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_old_default_string() {
+  p('fixture.dart:144:6 flow_old_default_string');
+  var x = "";
+  final s = 40 & 3;
+  final u = "c50";
+  final k = d() ? s : (d() ? 1 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      x = "c10";
+      break;
+    case 3:
+      x = "c20";
+      break;
+    default:
+      x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_old_scrutinee_string() {
+  p('fixture.dart:164:6 flow_old_scrutinee_string');
+  var x = "";
+  final s = source() & 3;
+  final u = "c50";
+  final k = d() ? s : (d() ? 1 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      x = "c10";
+      break;
+    case 3:
+      x = "c20";
+      break;
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:104:6 ctrl_1');
+  p('fixture.dart:184:6 ctrl_1');
   var x = 0;
   final s = 40 & 3;
   final u = source();
@@ -121,4 +201,24 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_old_case12': flow_old_case12, 'flow_old_case3': flow_old_case3, 'flow_old_default': flow_old_default, 'flow_old_scrutinee': flow_old_scrutinee, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:204:6 ctrl_2');
+  var x = "";
+  final s = 40 & 3;
+  final u = sourceString();
+  final k = d() ? s : (d() ? 1 : 3);
+  switch (k) {
+    case 1:
+    case 2:
+      x = "c10";
+      break;
+    case 3:
+      x = "c20";
+      break;
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_old_case12': flow_old_case12, 'flow_old_case3': flow_old_case3, 'flow_old_default': flow_old_default, 'flow_old_scrutinee': flow_old_scrutinee, 'flow_old_case12_string': flow_old_case12_string, 'flow_old_case3_string': flow_old_case3_string, 'flow_old_default_string': flow_old_default_string, 'flow_old_scrutinee_string': flow_old_scrutinee_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

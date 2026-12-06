@@ -1,3 +1,6 @@
-{"fixture":"functiondeclarationstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:63:13","type":"int"}
+{"fixture":"functiondeclarationstatement","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:95:3","source":"fixture.dart:89:13","type":"int"}
+{"fixture":"functiondeclarationstatement","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:108:3","source":"fixture.dart:102:13","type":"string"}
 {"fixture":"functiondeclarationstatement","flow":true,"func":"flow_localfn_arg","id":"localfn-arg","implicit":false,"sink":"fixture.dart:56:3","source":"fixture.dart:49:13","type":"int"}
+{"fixture":"functiondeclarationstatement","flow":true,"func":"flow_localfn_arg_string","id":"localfn-arg-string","implicit":false,"sink":"fixture.dart:82:3","source":"fixture.dart:75:13","type":"string"}
 {"fixture":"functiondeclarationstatement","flow":true,"func":"flow_localfn_capture","id":"localfn-capture","implicit":false,"sink":"fixture.dart:43:3","source":"fixture.dart:35:13","type":"int"}
+{"fixture":"functiondeclarationstatement","flow":true,"func":"flow_localfn_capture_string","id":"localfn-capture-string","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:61:13","type":"string"}

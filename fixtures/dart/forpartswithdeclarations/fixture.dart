@@ -60,8 +60,56 @@ void flow_forparts_cond() {
   sink(x);
 }
 
+void flow_forparts_first_string() {
+  p('fixture.dart:63:6 flow_forparts_first_string');
+  var x = "c30";
+  final c = 40;
+  final u = "c50";
+  for (var i = sourceString(), j = "c20"; c >= 0 && d(); ) {
+    x = d() ? i : j;
+    break;
+  }
+  sinkString(x);
+}
+
+void flow_forparts_second_string() {
+  p('fixture.dart:75:6 flow_forparts_second_string');
+  var x = "c30";
+  final c = 40;
+  final u = "c50";
+  for (var i = "c10", j = sourceString(); c >= 0 && d(); ) {
+    x = d() ? i : j;
+    break;
+  }
+  sinkString(x);
+}
+
+void flow_forparts_skip_string() {
+  p('fixture.dart:87:6 flow_forparts_skip_string');
+  var x = sourceString();
+  final c = 40;
+  final u = "c50";
+  for (var i = "c10", j = "c20"; c >= 0 && d(); ) {
+    x = d() ? i : j;
+    break;
+  }
+  sinkString(x);
+}
+
+void flow_forparts_cond_string() {
+  p('fixture.dart:99:6 flow_forparts_cond_string');
+  var x = "c30";
+  final c = source();
+  final u = "c50";
+  for (var i = "c10", j = "c20"; c >= 0 && d(); ) {
+    x = d() ? i : j;
+    break;
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:63:6 ctrl_1');
+  p('fixture.dart:111:6 ctrl_1');
   var x = 30;
   final c = 40;
   final u = source();
@@ -72,4 +120,16 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_forparts_first': flow_forparts_first, 'flow_forparts_second': flow_forparts_second, 'flow_forparts_skip': flow_forparts_skip, 'flow_forparts_cond': flow_forparts_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:123:6 ctrl_2');
+  var x = "c30";
+  final c = 40;
+  final u = sourceString();
+  for (var i = "c10", j = "c20"; c >= 0 && d(); ) {
+    x = d() ? i : j;
+    break;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_forparts_first': flow_forparts_first, 'flow_forparts_second': flow_forparts_second, 'flow_forparts_skip': flow_forparts_skip, 'flow_forparts_cond': flow_forparts_cond, 'flow_forparts_first_string': flow_forparts_first_string, 'flow_forparts_second_string': flow_forparts_second_string, 'flow_forparts_skip_string': flow_forparts_skip_string, 'flow_forparts_cond_string': flow_forparts_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
