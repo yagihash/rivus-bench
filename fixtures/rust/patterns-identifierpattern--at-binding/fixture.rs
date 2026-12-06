@@ -36,17 +36,14 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_at_whole() {
     let _a = p("fixture.rs:41:8 flow_at_whole");
-    let c: i64 = if d() {
-        source()
-    } else {
-        -5
-    };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let c: i64 = source();
+    let k: bool = d();
+    let x: i64 = match (c, k) {
+        n @ (_, true) => n.0,
         _ => 10,
     };
     let _u: i64 = 30;
@@ -54,31 +51,61 @@ pub fn flow_at_whole() {
 }
 
 pub fn flow_at_miss() {
-    let _a = p("fixture.rs:56:8 flow_at_miss");
-    let c: i64 = if d() {
-        20
-    } else {
-        -5
-    };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let _a = p("fixture.rs:53:8 flow_at_miss");
+    let c: i64 = 20;
+    let k: bool = d();
+    let x: i64 = match (c, k) {
+        n @ (_, true) => n.0,
         _ => source(),
     };
     let _u: i64 = 30;
     sink(x);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:71:8 ctrl_1");
-    let c: i64 = if d() {
-        20
-    } else {
-        -5
+pub fn flow_at_whole_string() {
+    let _a = p("fixture.rs:65:8 flow_at_whole_string");
+    let c: String = source_string();
+    let k: bool = d();
+    let x: String = match (c, k) {
+        n @ (_, true) => n.0,
+        _ => "c10".to_string(),
     };
-    let x: i64 = match c {
-        n @ 0.. => n,
+    let _u: String = "c30".to_string();
+    sink_string(x);
+}
+
+pub fn flow_at_miss_string() {
+    let _a = p("fixture.rs:77:8 flow_at_miss_string");
+    let c: String = "c20".to_string();
+    let k: bool = d();
+    let x: String = match (c, k) {
+        n @ (_, true) => n.0,
+        _ => source_string(),
+    };
+    let _u: String = "c30".to_string();
+    sink_string(x);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:89:8 ctrl_1");
+    let c: i64 = 20;
+    let k: bool = d();
+    let x: i64 = match (c, k) {
+        n @ (_, true) => n.0,
         _ => 10,
     };
     let _u: i64 = source();
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:101:8 ctrl_2");
+    let c: String = "c20".to_string();
+    let k: bool = d();
+    let x: String = match (c, k) {
+        n @ (_, true) => n.0,
+        _ => "c10".to_string(),
+    };
+    let _u: String = source_string();
+    sink_string(x);
 }

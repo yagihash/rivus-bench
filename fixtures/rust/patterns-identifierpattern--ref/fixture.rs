@@ -36,17 +36,20 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_ref_read() {
     let _a = p("fixture.rs:41:8 flow_ref_read");
+    let a: i64 = source();
     let o: Option<i64> = if d() {
-        Some(source())
+        Some(a)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(ref v) => *v,
+        Some(ref v) => {
+            (*v).clone()
+        }
         None => 20,
     };
     let _u: i64 = 30;
@@ -54,31 +57,91 @@ pub fn flow_ref_read() {
 }
 
 pub fn flow_ref_none() {
-    let _a = p("fixture.rs:56:8 flow_ref_none");
+    let _a = p("fixture.rs:59:8 flow_ref_none");
+    let a: i64 = 10;
     let o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(ref v) => *v,
+        Some(ref v) => {
+            (*v).clone()
+        }
         None => source(),
     };
     let _u: i64 = 30;
     sink(x);
 }
 
+pub fn flow_ref_read_string() {
+    let _a = p("fixture.rs:77:8 flow_ref_read_string");
+    let a: String = source_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(ref v) => {
+            (*v).clone()
+        }
+        None => "c20".to_string(),
+    };
+    let _u: String = "c30".to_string();
+    sink_string(x);
+}
+
+pub fn flow_ref_none_string() {
+    let _a = p("fixture.rs:95:8 flow_ref_none_string");
+    let a: String = "c10".to_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(ref v) => {
+            (*v).clone()
+        }
+        None => source_string(),
+    };
+    let _u: String = "c30".to_string();
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:71:8 ctrl_1");
+    let _a = p("fixture.rs:113:8 ctrl_1");
+    let a: i64 = 10;
     let o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let x: i64 = match o {
-        Some(ref v) => *v,
+        Some(ref v) => {
+            (*v).clone()
+        }
         None => 20,
     };
     let _u: i64 = source();
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:131:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let x: String = match o {
+        Some(ref v) => {
+            (*v).clone()
+        }
+        None => "c20".to_string(),
+    };
+    let _u: String = source_string();
+    sink_string(x);
 }

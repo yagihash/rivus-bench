@@ -36,17 +36,20 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_dbm_ref() {
     let _a = p("fixture.rs:41:8 flow_dbm_ref");
+    let a: i64 = source();
     let mut o: Option<i64> = if d() {
-        Some(source())
+        Some(a)
     } else {
         None
     };
     let r: i64 = match &o {
-        Some(v) => *v,
+        Some(v) => {
+            (*v).clone()
+        }
         None => 0,
     };
     match &mut o {
@@ -60,19 +63,22 @@ pub fn flow_dbm_ref() {
         None => 0,
     };
     let _u: i64 = 30;
-    let z: i64 = r + x;
+    let z: i64 = r + &x;
     sink(z);
 }
 
 pub fn flow_dbm_mut() {
-    let _a = p("fixture.rs:67:8 flow_dbm_mut");
+    let _a = p("fixture.rs:70:8 flow_dbm_mut");
+    let a: i64 = 10;
     let mut o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let r: i64 = match &o {
-        Some(v) => *v,
+        Some(v) => {
+            (*v).clone()
+        }
         None => 0,
     };
     match &mut o {
@@ -86,19 +92,80 @@ pub fn flow_dbm_mut() {
         None => 0,
     };
     let _u: i64 = 30;
-    let z: i64 = r + x;
+    let z: i64 = r + &x;
     sink(z);
 }
 
+pub fn flow_dbm_ref_string() {
+    let _a = p("fixture.rs:99:8 flow_dbm_ref_string");
+    let a: String = source_string();
+    let mut o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let r: String = match &o {
+        Some(v) => {
+            (*v).clone()
+        }
+        None => String::new(),
+    };
+    match &mut o {
+        Some(v) => {
+            *v = "c20".to_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => String::new(),
+    };
+    let _u: String = "c30".to_string();
+    let z: String = r + &x;
+    sink_string(z);
+}
+
+pub fn flow_dbm_mut_string() {
+    let _a = p("fixture.rs:128:8 flow_dbm_mut_string");
+    let a: String = "c10".to_string();
+    let mut o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let r: String = match &o {
+        Some(v) => {
+            (*v).clone()
+        }
+        None => String::new(),
+    };
+    match &mut o {
+        Some(v) => {
+            *v = source_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => String::new(),
+    };
+    let _u: String = "c30".to_string();
+    let z: String = r + &x;
+    sink_string(z);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:93:8 ctrl_1");
+    let _a = p("fixture.rs:157:8 ctrl_1");
+    let a: i64 = 10;
     let mut o: Option<i64> = if d() {
-        Some(10)
+        Some(a)
     } else {
         None
     };
     let r: i64 = match &o {
-        Some(v) => *v,
+        Some(v) => {
+            (*v).clone()
+        }
         None => 0,
     };
     match &mut o {
@@ -112,6 +179,35 @@ pub fn ctrl_1() {
         None => 0,
     };
     let _u: i64 = source();
-    let z: i64 = r + x;
+    let z: i64 = r + &x;
     sink(z);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:186:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let mut o: Option<String> = if d() {
+        Some(a)
+    } else {
+        None
+    };
+    let r: String = match &o {
+        Some(v) => {
+            (*v).clone()
+        }
+        None => String::new(),
+    };
+    match &mut o {
+        Some(v) => {
+            *v = "c20".to_string();
+        }
+        None => {}
+    }
+    let x: String = match o {
+        Some(w) => w,
+        None => String::new(),
+    };
+    let _u: String = source_string();
+    let z: String = r + &x;
+    sink_string(z);
 }
