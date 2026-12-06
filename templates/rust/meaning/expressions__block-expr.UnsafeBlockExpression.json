@@ -1,3 +1,10 @@
 [
-  {"row": "expressions/block-expr.UnsafeBlockExpression", "slots": ["A", "B", "SINK"], "control": "B", "body": ["let x: i64 = {A};", "let w: i64 = {B};", "let ptr = &raw const x;", "let v = unsafe { *ptr };", "{SINK}(v);"], "flows": [{"id": "unsafe-deref", "from": "A", "to": "SINK", "via": "deref", "implicit": false}]}
+  {
+    "row": "expressions/block-expr.UnsafeBlockExpression", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let x: {TYPE} = {A};", "let w: {TYPE} = {B};", "let ptr = &raw const x;", "let v = unsafe { (*ptr).clone() };", "{SINK}(v);"],
+    "flows": [
+      {"id": "unsafe-deref", "from": "A", "to": "SINK", "via": "deref", "implicit": false},
+      {"id": "unsafe-deref-string", "from": "A", "to": "SINK", "via": "deref", "implicit": false, "type": "string"}
+    ]
+  }
 ]
