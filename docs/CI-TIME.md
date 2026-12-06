@@ -405,6 +405,6 @@ The coverage of main (`harness coverage`, the Rust section) says: flow truth for
 `harness take-truth -lang rust -timings <file>` (`-` for stderr) writes, for the first take (not the `-twice` repeat), one JSON line per fixture
 (`build_s`: compile and link; `run_s`: every driver process of the fixture, the decision sequences and the flow variants with all source
 values; `total_s`; `variants`), slowest first, then a summary line (host, rustc, debuginfo and `split-debuginfo` of the fixtures' dev profile,
-whether a `.dSYM` is produced, the linker found from `rustc --print link-args`, the totals and the wall time of the take). The slowest 20 are
+whether a `.dSYM` is expected (`split-debuginfo=packed`) and how many were found (next to the binary or in `deps/`), the linker found from `rustc --print link-args`, the totals and the wall time of the take). The slowest 20 are
 also printed as a table on stderr. The seconds are wall-clock of that fixture's own steps while the other workers run, so their sum is more
 than the take's wall time. `scripts/ci/rust.sh` prints the summary in the group "Rust take-truth timings (summary)". Nothing is committed.
