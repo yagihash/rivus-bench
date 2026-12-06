@@ -966,7 +966,10 @@ func rustFlowMain(path string, fixture []byte) error {
 
 // rustFlows runs the value-flow variants of a built fixture with each source value (§4): the driver explores and
 // prints the sink traces.
-func rustFlows(bin string, sources []int) (FlowObs, FlowStrObs, error) {
+func rustFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, error) {
+	if only != "" {
+		return nil, nil, fmt.Errorf("flow check: the fresh-process mode is not implemented for Rust (no Rust row has fresh_process in its meaning entry)")
+	}
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))

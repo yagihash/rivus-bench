@@ -164,7 +164,10 @@ type Meaning struct {
 	// IntSlots are slots that hold an int even in a string variant: the selector slots of `control`, `compare` and
 	// `index-select` flows (docs/DESIGN.md §4.3). Their constants are ints and a flow from one has type int.
 	IntSlots []string `json:"int_slots,omitempty"`
-	Flows    []Flow   `json:"flows"`
+	// FreshProcess runs every variant of the entry in a process of its own for each source value (docs/DESIGN.md §4.3), for a row whose
+	// value is set when a lazy or package-level initializer runs: it runs once per process, so one process could try one source value only.
+	FreshProcess bool   `json:"fresh_process,omitempty"`
+	Flows        []Flow `json:"flows"`
 }
 
 // FuncName is the name of the variant function of a flow id.

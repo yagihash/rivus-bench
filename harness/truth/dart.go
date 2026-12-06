@@ -360,15 +360,19 @@ var DartLang = Lang{
 
 // dartFlows runs the variants of a fixture with each source value (§4); the driver does the
 // exploring and prints the sink traces.
-func dartFlows(dill string, sources []int) (FlowObs, FlowStrObs, error) {
+func dartFlows(dill string, sources []int, only string) (FlowObs, FlowStrObs, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
 	}
+	arg := strings.Join(ss, ",")
+	if only != "" { // the fresh-process mode: one source value and one variant (§4.3)
+		arg += ":" + only
+	}
 	var stdout, stderr bytes.Buffer
 	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(ss, ","))
+	cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", arg)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
