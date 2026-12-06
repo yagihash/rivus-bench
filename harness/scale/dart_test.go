@@ -101,3 +101,36 @@ func TestDartCheckPasses(t *testing.T) {
 		t.Errorf("another toolchain: %v", err)
 	}
 }
+
+// TestDartDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; the per-file split at N = 12 keeps the interface in the
+// first file and the cross-file rows pointing at the right ones.
+func TestDartDispatchText(t *testing.T) {
+	gen := func(o Options) Program {
+		o.Lang, o.Shape, o.Root = "dart", "dispatch", repoRoot(t)
+		p, err := GenerateChecked(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	p := gen(Options{N: 3, Types: "int"})
+	u := srcText(p, "u0000.dart")
+	for _, s := range []string{"abstract class Op {\n  int apply(int x);\n}", "class A1 implements Op {\n  final int c;\n  A1(this.c);\n  int apply(int x) => x + c;\n}", "void u2() {\n  final Op o = A2(12);\n  sink(2, o.apply(source(2)));\n}"} {
+		if !strings.Contains(u, s) {
+			t.Errorf("u0000.dart lacks %q:\n%s", s, u)
+		}
+	}
+	if r := p.Flows[0]; r.ID != "int-0-0" || r.Source != "u0000.dart:15:19" || r.Sink != "u0000.dart:15:3" || p.Meta.Counts.Types != 4 || p.Meta.Counts.Functions != 3 {
+		t.Errorf("row %+v counts %+v", r, p.Meta.Counts)
+	}
+	p = gen(Options{N: 12, PerFile: 5})
+	u = srcText(p, "u0002.dart")
+	if !strings.Contains(u, "import 'u0000.dart';") || !strings.Contains(u, "class S_A11 implements S_Op {") || strings.Contains(u, "abstract class") {
+		t.Errorf("u0002.dart:\n%s", u)
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-11" && (r.Flow || !strings.HasPrefix(r.Source, "u0000.dart:") || !strings.HasPrefix(r.Sink, "u0002.dart:")) {
+			t.Errorf("control %+v", r)
+		}
+	}
+}
