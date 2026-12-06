@@ -21,17 +21,19 @@ name: auto-merge
 # starts no other workflow, so tagpr would not run on it.
 on:
   pull_request_target:
-    types: [opened, reopened, ready_for_review, edited]
+    types: [opened, reopened, ready_for_review, edited, synchronize]
 
 permissions: {}
 
 jobs:
   auto-merge:
-    # edited: only a change of base, not of the title or body.
+    # edited: only a change of base, not of the title or body. synchronize: only a release pull request of tagpr (tagpr keeps one
+    # open and updates it by a push), so that one that got auto-merge before this exclusion has it turned off on the next push.
     if: >-
       ${{ github.event_name == 'pull_request_target'
       && !github.event.pull_request.draft
-      && (github.event.action != 'edited' || github.event.changes.base.ref.from != '') }}
+      && (github.event.action != 'edited' || github.event.changes.base.ref.from != '')
+      && (github.event.action != 'synchronize' || startsWith(github.event.pull_request.head.ref, 'tagpr-from-')) }}
     concurrency:
       group: auto-merge-${{ github.event.pull_request.number }}
       cancel-in-progress: false
