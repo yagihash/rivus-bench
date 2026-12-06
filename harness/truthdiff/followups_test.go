@@ -106,17 +106,6 @@ func TestBodilessKeyHasLang(t *testing.T) {
 	}
 }
 
-func TestToolchainsLangVersion(t *testing.T) {
-	m := func(v string) Tree {
-		return tree(t, map[string]string{"truth/go/_meta.json": `{"lang_version":"` + v + `","toolchain":"go1.27.4"}`})
-	}
-	a, _ := Toolchains(m("go1.27"))
-	b, _ := Toolchains(m("go1.28"))
-	if a["go"] == b["go"] || !strings.Contains(a["go"], "go1.27.4") {
-		t.Errorf("%v %v", a, b)
-	}
-}
-
 func TestDirTreeMatchesGitTree(t *testing.T) {
 	root := "../.."
 	if out, err := exec.Command("git", "-C", root, "rev-parse", "HEAD").Output(); err != nil || len(out) == 0 {

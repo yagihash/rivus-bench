@@ -23,12 +23,15 @@ func TestMarkdownEmpty(t *testing.T) {
 	}
 }
 
+var tcs = map[string]ToolchainInfo{"go": {"go1.27.4", "go1.27"}, "dart": {"Dart 3.14.1 (stable)", "3.14"}, "rust": {"rustc 1.100.0", "1.100"}}
+
 // v0.4.0 -> v0.5.0 of docs/G12-PLAN.md §3.4: 116 Dart calls rows added.
 func TestMarkdownV040V050(t *testing.T) {
 	r := Report{
 		Old: "v0.4.0", New: "v0.5.0",
-		Kinds:      []string{"flow", "calls", "cfg", "lists", "coverage"},
-		Toolchains: map[string]string{"go": "go1.27.4", "dart": "Dart 3.14.1 (stable)", "rust": "rustc 1.100.0"},
+		Kinds:         []string{"flow", "calls", "cfg", "lists", "coverage"},
+		Toolchains:    map[string]string{"go": "go1.27.4", "dart": "Dart 3.14.1 (stable)", "rust": "rustc 1.100.0"},
+		OldToolchains: tcs, NewToolchains: tcs,
 	}
 	for i := 0; i < 116; i++ {
 		r.Changes = append(r.Changes, Change{Kind: "calls", Class: Added, Lang: "dart", Fixture: fmt.Sprintf("fx%02d", i%48),
@@ -37,7 +40,9 @@ func TestMarkdownV040V050(t *testing.T) {
 	got := md(t, r)
 	const path = "testdata/v0.4.0-v0.5.0.md"
 	if os.Getenv("UPDATE_GOLDEN") != "" {
-		os.WriteFile(path, []byte(got), 0o644)
+		if err := os.WriteFile(path, []byte(got), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
 	want, err := os.ReadFile(path)
 	if err != nil {
@@ -74,5 +79,27 @@ func TestMarkdownUnknownCount(t *testing.T) {
 		if !strings.Contains(got, w) {
 			t.Errorf("missing %q in:\n%s", w, got)
 		}
+	}
+}
+
+func TestMarkdownLayout(t *testing.T) {
+	r := Report{Kinds: []string{"calls"}, OldToolchains: tcs, NewToolchains: tcs, Changes: []Change{
+		{Kind: "calls", Class: Added, Lang: "dart", Fixture: "a", Key: "k1", Reason: "unknown",
+			PRs: []PRRef{{321, "chore: x"}, {300, "feat: y"}}},
+		{Kind: "calls", Class: Added, Lang: "dart", Fixture: "b", Key: "k2", Reason: "unknown"}}}
+	got := md(t, r)
+	for _, w := range []string{"Toolchains: unchanged (go1.27.4, ", "dart: 2 rows in 2 fixtures", "unknown (#321 chore: x; #300 feat: y)"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in:\n%s", w, got)
+		}
+	}
+	if strings.Index(got, "Totals:") > strings.Index(got, "| kind") {
+		t.Errorf("Totals after the table:\n%s", got)
+	}
+	n := tcs["go"]
+	n.LangVersion = "go1.28"
+	r.NewToolchains = map[string]ToolchainInfo{"go": n, "dart": tcs["dart"], "rust": tcs["rust"]}
+	if got := md(t, r); !strings.Contains(got, "Toolchains changed: go go1.27.4 (go1.27) -> go1.27.4 (go1.28)") {
+		t.Errorf("lang_version change:\n%s", got)
 	}
 }
