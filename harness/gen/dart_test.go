@@ -180,6 +180,17 @@ func TestCountDart(t *testing.T) {
 	}
 }
 
+// The runtime package's constraint is written by hand; the language version in package_config.json comes from DartSDK, so they must agree.
+func TestRuntimePubspecMatchesDartSDK(t *testing.T) {
+	g, err := os.ReadFile("../rt/dart/pubspec.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(g), "sdk: "+DartSDK+"\n") {
+		t.Errorf("DartSDK %s differs from harness/rt/dart/pubspec.yaml", DartSDK)
+	}
+}
+
 func TestPubspecMatchesGrammar(t *testing.T) {
 	g, err := os.ReadFile("../../grammar/dart/pubspec.yaml")
 	if err != nil {

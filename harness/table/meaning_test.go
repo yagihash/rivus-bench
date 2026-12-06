@@ -47,6 +47,12 @@ func TestExpandRowsRustOps(t *testing.T) {
 	}
 }
 
+func TestExpandRowsTraitNeedsAnOperatorTrait(t *testing.T) {
+	if _, err := expandRows([]Meaning{{Rows: []string{"B#eq-eq"}, Body: []string{"{TRAIT}"}}}); err == nil {
+		t.Error("want an error for {TRAIT} on an operator with no trait")
+	}
+}
+
 func TestViaVocabulary(t *testing.T) {
 	load := func(via string) error {
 		p := filepath.Join(t.TempDir(), "K.json")

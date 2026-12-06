@@ -702,6 +702,30 @@ func TestResolveRustDeriveCfgAttr(t *testing.T) {
 	}
 }
 
+// A `cfg_attr` whose predicate is false is not the derive, whatever its place above the active one; `all`/`any`/`not` are evaluated,
+// and `Debug` in a `cfg_attr` is read at its site.
+func TestRustDeriveCfgAttrPredicates(t *testing.T) {
+	const src = "struct Part;\n\n#[cfg_attr(false, derive(Clone))]\n#[cfg_attr(all(debug_assertions, not(false)), derive(Default, Clone))]\nstruct W {\n    a: Part,\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"derive"}, []Edge{{Line: 6, Col: 5, Callee: "fixture.rs:1:8 clone"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res[0]; r.Stmt != 4 || r.StmtCol != 63 {
+		t.Errorf("%+v", r)
+	}
+	// only the inactive one: not found
+	const off = "struct Part;\n\n#[cfg_attr(any(false, not(true)), derive(Clone))]\nstruct W {\n    a: Part,\n}\n"
+	if _, err := ResolveRust([]byte(off), []string{"derive"}, []Edge{{Line: 5, Col: 5, Callee: "fixture.rs:1:8 clone"}}); err == nil {
+		t.Error("an inactive cfg_attr was taken as the derive")
+	}
+	// Debug (via std) in a cfg_attr: the site is the `Debug` of the attribute
+	const dbg = "struct Part;\n\n#[cfg_attr(true, derive(Debug))]\nstruct W {\n    a: Part,\n}\n"
+	res, err = ResolveRust([]byte(dbg), []string{"derive"}, []Edge{{Line: 3, Col: 25, Callee: "fixture.rs:1:8 fmt", Via: "std"}})
+	if err != nil || res[0].Kind != "derive" {
+		t.Errorf("%+v %v", res, err)
+	}
+}
+
 // TestResolveRustMacroExpansion: `macro-expansion` claims a call whose site is the start of a macro invocation (any delimiter, with a path); the
 // cause is the site. A site that is a call, or std's call, is not a macro invocation.
 func TestResolveRustMacroExpansion(t *testing.T) {
@@ -866,10 +890,27 @@ func TestResolveRustAllocSiteIsTheCall(t *testing.T) {
 }
 
 func TestRustDropEntry(t *testing.T) {
-	for text, want := range map[string]string{"drop(b);": "std::mem::drop", "std::mem::drop(b);": "std::mem::drop", "core::mem::drop(b);": "core::mem::drop"} {
-		if got := rustDropEntry(text); got != want {
+	for text, want := range map[string]string{"drop(b);": "std::mem::drop", "std::mem::drop(b);": "std::mem::drop", "core::mem::drop(b);": "core::mem::drop", "::core::mem::drop(b);": "core::mem::drop", "::std::mem::drop(b);": "std::mem::drop"} {
+		if got := rustDropEntry("", text); got != want {
 			t.Errorf("%q: %q, want %q", text, got, want)
 		}
+		if got := rustDropEntry("use std::mem;\n", text); got != want {
+			t.Errorf("%q with a std use: %q, want %q", text, got, want)
+		}
+	}
+	for _, use := range []string{"use core::mem;\n", "use ::core::mem;\n", "use core::{mem, ptr};\n", "use core::mem::drop;\n"} {
+		for _, text := range []string{"mem::drop(b);", "drop(b);"} {
+			if got := rustDropEntry("fn f() {}\n"+use, text); got != "core::mem::drop" {
+				t.Errorf("%q with %q: %q", text, use, got)
+			}
+		}
+		if got := rustDropEntry(use, "std::mem::drop(b);"); got != "std::mem::drop" {
+			t.Errorf("std path with %q: %q", use, got)
+		}
+	}
+	// the site `::core::mem::drop(b)` is a drop call
+	if !rustDropCallRe.MatchString("::core::mem::drop(b);") {
+		t.Error("::core::mem::drop is not read as a drop call")
 	}
 	src := "fn f() {\n    core::mem::drop(b);\n}\n"
 	res, err := ResolveRust([]byte(src), []string{"dealloc"}, []Edge{{Line: 2, Col: 5, Callee: "fixture.rs:12:4 dealloc", Via: "std"}})

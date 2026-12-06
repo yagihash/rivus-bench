@@ -19,13 +19,16 @@ type Flow struct {
 
 // ViaValues is the vocabulary of Flow.Via (docs/DESIGN.md §4): the values the Go, Dart and
 // Rust tables use. A new value is added here and in the document.
-var ViaValues = map[string]bool{
+var viaValues = map[string]bool{
 	"asm-in": true, "asm-out": true, "assert": true, "assign": true, "call": true, "call-arg": true, "capture": true, "channel": true,
 	"compare": true, "control": true, "conversion": true, "deref": true, "elem": true,
 	"fallthrough": true, "field": true, "format": true, "future": true, "index-select": true, "join": true,
 	"interpolation": true, "key": true, "macro-arg": true, "operand": true, "receiver": true, "recover": true,
 	"return": true, "std-callback": true, "throw": true, "tostring": true, "variant": true,
 }
+
+// KnownVia reports whether via is in the vocabulary of Flow.Via.
+func KnownVia(via string) bool { return viaValues[via] }
 
 // Meaning is the entry of one row in templates/<lang>/meaning/<Kind>.json (docs/DESIGN.md §4).
 // Rows instead of Row is a class of operator rows (BinaryExpression#plus, ...): the entry is
@@ -92,8 +95,8 @@ func LoadMeaning(path string) ([]Meaning, error) {
 			if funcs[fn] || !slot[f.From] || f.To != "SINK" || f.From == m.Control || f.Via == "" {
 				return nil, fmt.Errorf("%s: %s: bad flow %q (duplicate id, unknown slot, a flow from the control slot, or no via)", path, m.Row, f.ID)
 			}
-			if !ViaValues[f.Via] {
-				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to ViaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
+			if !KnownVia(f.Via) {
+				return nil, fmt.Errorf("%s: %s: flow %q: unknown via %q (add it to viaValues and DESIGN.md §4)", path, m.Row, f.ID, f.Via)
 			}
 			funcs[fn] = true
 		}
@@ -103,7 +106,8 @@ func LoadMeaning(path string) ([]Meaning, error) {
 
 // rustOpTrait is the std::ops trait and its method that overload a Rust operator row: `+` is
 // Add/add, `+=` is AddAssign/add_assign, and `-` / `!` of a NegationExpression row are Neg/neg
-// and Not/not. {TRAIT} and {METHOD} in an entry with rows become these; any other row gets "".
+// and Not/not. {TRAIT} and {METHOD} are for the Rust tables only (Go and Dart have no operator traits): expandRows fills them in
+// only for an entry that uses one of them, and fails where this gives no name.
 func rustOpTrait(id, op string) (trait, method string) {
 	names := map[string][2]string{"+": {"Add", "add"}, "-": {"Sub", "sub"}, "*": {"Mul", "mul"}, "/": {"Div", "div"}, "%": {"Rem", "rem"},
 		"&": {"BitAnd", "bitand"}, "|": {"BitOr", "bitor"}, "^": {"BitXor", "bitxor"}, "<<": {"Shl", "shl"}, ">>": {"Shr", "shr"}}
@@ -137,8 +141,15 @@ func expandRows(ms []Meaning) ([]Meaning, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", id, err)
 			}
-			trait, method := rustOpTrait(id, op)
-			sub := strings.NewReplacer("{OP}", op, "{TRAIT}", trait, "{METHOD}", method)
+			pairs := []string{"{OP}", op}
+			if text := strings.Join(append(append([]string{}, m.Body...), m.Decls...), "\n"); strings.Contains(text, "{TRAIT}") || strings.Contains(text, "{METHOD}") {
+				trait, method := rustOpTrait(id, op)
+				if trait == "" {
+					return nil, fmt.Errorf("%s: {TRAIT} / {METHOD} are for the Rust operator rows: no trait for %q", id, op)
+				}
+				pairs = append(pairs, "{TRAIT}", trait, "{METHOD}", method)
+			}
+			sub := strings.NewReplacer(pairs...)
 			e := m
 			e.Row, e.Rows = id, nil
 			e.Body, e.Decls = nil, nil
