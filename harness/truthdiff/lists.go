@@ -66,7 +66,7 @@ func readLists(t Tree) ([]Row, error) {
 			}
 			seen := map[string]bool{}
 			for _, m := range recs {
-				key := strings.Join([]string{str(m, "fixture"), str(m, "kind"), str(m, "name"), str(m, "type")}, "/")
+				key := strings.Join([]string{lang, str(m, "fixture"), str(m, "kind"), str(m, "name"), str(m, "type")}, "/")
 				if seen[key] {
 					return nil, fmt.Errorf("%s: duplicate bodiless key %s", f.Path, key)
 				}

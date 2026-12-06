@@ -12,7 +12,7 @@ func init() {
 		Name:           "cfg",
 		Read:           readCfg,
 		Pair:           pairCfg,
-		PositionFields: []string{"func"},
+		PositionFields: []string{"func", "choice_sites"},
 		VerdictFields:  []string{"runs"},
 	})
 }
@@ -49,19 +49,23 @@ func readCfg(t Tree) ([]Row, error) {
 				return nil, fmt.Errorf("%s: duplicate cfg key %s", f.Path, key)
 			}
 			seen[key] = true
-			var runs []string
-			rs, _ := m["runs"].([]any)
-			for _, r := range rs {
-				rm, _ := r.(map[string]any)
-				marks, _ := rm["marks"].([]any)
-				var ms []string
-				for _, x := range marks {
-					ms = append(ms, fmt.Sprint(x))
+			m["runs"] = normRuns(m["runs"])
+			if modes, ok := m["modes"].(map[string]any); ok {
+				for name, v := range modes {
+					modes[name] = normRuns(v)
 				}
-				runs = append(runs, strings.Join(ms, ",")+"|"+fmt.Sprint(rm["end"]))
 			}
-			sort.Strings(runs)
-			m["runs"] = runs
+			// choices[].site is a position: it moves with the function.
+			if cs, ok := m["choices"].([]any); ok {
+				var sites []string
+				for _, c := range cs {
+					if cm, ok := c.(map[string]any); ok {
+						sites = append(sites, fmt.Sprint(cm["site"]))
+						delete(cm, "site")
+					}
+				}
+				m["choice_sites"] = sites
+			}
 			delete(m, "fixture")
 			delete(m, "scope")
 			name := fn
@@ -73,6 +77,23 @@ func readCfg(t Tree) ([]Row, error) {
 		}
 	}
 	return rows, nil
+}
+
+// normRuns turns a list of runs into a sorted list of "marks|end" strings; d is ignored.
+func normRuns(v any) []string {
+	var runs []string
+	rs, _ := v.([]any)
+	for _, r := range rs {
+		rm, _ := r.(map[string]any)
+		marks, _ := rm["marks"].([]any)
+		var ms []string
+		for _, x := range marks {
+			ms = append(ms, fmt.Sprint(x))
+		}
+		runs = append(runs, strings.Join(ms, ",")+"|"+fmt.Sprint(rm["end"]))
+	}
+	sort.Strings(runs)
+	return runs
 }
 
 // funcPos returns the (line, col) of "file:line:col name" for numeric sorting.
