@@ -17,8 +17,9 @@ void flow_forexpr_init() {
   p('fixture.dart:16:6 flow_forexpr_init');
   int n;
   var x = 20;
-  final u = 30;
-  for (n = source(); d(); ) {
+  final c = 30;
+  final u = 40;
+  for (n = source(); c >= 0 && d(); ) {
     x = n;
     break;
   }
@@ -26,11 +27,25 @@ void flow_forexpr_init() {
 }
 
 void flow_forexpr_skip() {
-  p('fixture.dart:28:6 flow_forexpr_skip');
+  p('fixture.dart:29:6 flow_forexpr_skip');
   int n;
   var x = source();
-  final u = 30;
-  for (n = 10; d(); ) {
+  final c = 30;
+  final u = 40;
+  for (n = 10; c >= 0 && d(); ) {
+    x = n;
+    break;
+  }
+  sink(x);
+}
+
+void flow_forexpr_cond() {
+  p('fixture.dart:42:6 flow_forexpr_cond');
+  int n;
+  var x = 20;
+  final c = source();
+  final u = 40;
+  for (n = 10; c >= 0 && d(); ) {
     x = n;
     break;
   }
@@ -38,15 +53,16 @@ void flow_forexpr_skip() {
 }
 
 void ctrl_1() {
-  p('fixture.dart:40:6 ctrl_1');
+  p('fixture.dart:55:6 ctrl_1');
   int n;
   var x = 20;
+  final c = 30;
   final u = source();
-  for (n = 10; d(); ) {
+  for (n = 10; c >= 0 && d(); ) {
     x = n;
     break;
   }
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_forexpr_init': flow_forexpr_init, 'flow_forexpr_skip': flow_forexpr_skip, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_forexpr_init': flow_forexpr_init, 'flow_forexpr_skip': flow_forexpr_skip, 'flow_forexpr_cond': flow_forexpr_cond, 'ctrl_1': ctrl_1};

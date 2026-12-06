@@ -16,18 +16,29 @@ void fixture() {
 
 void flow_type_test() {
   p('fixture.dart:17:6 flow_type_test');
-  final u = 20;
-  final Object o = source() >= 0 ? 7 : 'n';
-  final r = o is int;
-  sink(r ? 1 : 0);
+  final u = 30;
+  final Object o1 = source() >= 0 ? 7 : 'n';
+  final Object o2 = [7, 'n'][20 & 1];
+  final r = (o1 is int ? 1 : 0) + (o2 is int ? 2 : 0);
+  sink(r);
+}
+
+void flow_type_test_index() {
+  p('fixture.dart:26:6 flow_type_test_index');
+  final u = 30;
+  final Object o1 = 10 >= 0 ? 7 : 'n';
+  final Object o2 = [7, 'n'][source() & 1];
+  final r = (o1 is int ? 1 : 0) + (o2 is int ? 2 : 0);
+  sink(r);
 }
 
 void ctrl_1() {
-  p('fixture.dart:25:6 ctrl_1');
+  p('fixture.dart:35:6 ctrl_1');
   final u = source();
-  final Object o = 10 >= 0 ? 7 : 'n';
-  final r = o is int;
-  sink(r ? 1 : 0);
+  final Object o1 = 10 >= 0 ? 7 : 'n';
+  final Object o2 = [7, 'n'][20 & 1];
+  final r = (o1 is int ? 1 : 0) + (o2 is int ? 2 : 0);
+  sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_type_test': flow_type_test, 'ctrl_1': ctrl_1};
+final Map<String, dynamic Function()> flowVariants = {'flow_type_test': flow_type_test, 'flow_type_test_index': flow_type_test_index, 'ctrl_1': ctrl_1};
