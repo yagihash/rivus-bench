@@ -1,0 +1,10 @@
+[
+  {
+    "row": "FunctionDeclarationStatement", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["final a = {A};", "final b = {B};", "final u = {U};", "int pick(int v) {", "  @@PROBE pick|pick@@", "  return d() ? v : a;", "}", "final r = pick(b);", "{SINK}(r);"],
+    "flows": [
+      {"id": "localfn-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "localfn-arg", "from": "B", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  }
+]
