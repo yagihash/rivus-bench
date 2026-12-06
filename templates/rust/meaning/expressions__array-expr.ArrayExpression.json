@@ -25,5 +25,12 @@
       {"id": "copy", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
       {"id": "copy-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"}
     ]
+  },
+  {
+    "row": "expressions/array-expr.ArrayExpression#repeat-copy", "slots": ["A", "B", "SINK"], "control": "B",
+    "body": ["let _k = {B};", "let x: i64 = {A};", "let a = [x; 3];", "let r = a[2];", "{SINK}(r);"],
+    "flows": [
+      {"id": "copy", "from": "A", "to": "SINK", "via": "elem", "implicit": false}
+    ]
   }
 ]

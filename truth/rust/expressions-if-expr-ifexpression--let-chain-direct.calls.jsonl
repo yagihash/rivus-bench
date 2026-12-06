@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:10:8 drop","fixture":"expressions-if-expr-ifexpression--let-chain-direct","implicit":true,"kind":"drop","site":"fixture.rs:32:5","stmt":"fixture.rs:32:5"}
+{"callee":"fixture.rs:17:8 get","fixture":"expressions-if-expr-ifexpression--let-chain-direct","implicit":false,"site":"fixture.rs:27:38"}
+{"callee":"fixture.rs:17:8 get","fixture":"expressions-if-expr-ifexpression--let-chain-direct","implicit":false,"site":"fixture.rs:29:42"}

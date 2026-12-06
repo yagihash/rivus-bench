@@ -1,5 +1,5 @@
 use crate::rt::{d, p, t};
-{{if or (eq .Variant "if-let-temporary") (eq .Variant "let-chain")}}
+{{if or (eq .Variant "if-let-temporary") (eq .Variant "let-chain") (eq .Variant "let-chain-direct")}}
 // A type of the fixture with its own `Drop`. The mark in `drop` is the one the value is made with, so the marks of the
 // run give the order of the drops. `get` borrows the value: a value that is made in the expression that calls it is a temporary.
 struct D {
@@ -27,7 +27,7 @@ pub fn fixture() {
     if d() {
         t(2);
     }
-{{- else if eq .Variant "if-let"}}
+{{- else if or (eq .Variant "if-let") (eq .Variant "if-let-direct")}}
     let mut o = None;
     if d() {
         o = Some(1);
@@ -44,7 +44,7 @@ pub fn fixture() {
     } else {
         t(3);
     }
-{{- else if eq .Variant "let-chain"}}
+{{- else if or (eq .Variant "let-chain") (eq .Variant "let-chain-direct")}}
     // Each condition fails once. The temporary of a `let` is dropped before the `else` branch, or at the end of the block.
     if let Some(_a) = (D { id: 11 }).get(d())
         && d()
@@ -54,7 +54,7 @@ pub fn fixture() {
     } else {
         t(3);
     }
-{{- else if eq .Variant "if-let-or-pattern"}}
+{{- else if or (eq .Variant "if-let-or-pattern") (eq .Variant "if-let-or-pattern-direct")}}
     let mut o = Some(1);
     if d() {
         o = Some(2);

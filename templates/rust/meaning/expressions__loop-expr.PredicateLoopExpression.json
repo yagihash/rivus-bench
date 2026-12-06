@@ -114,5 +114,81 @@
       {"id": "or-err-string", "from": "B", "to": "SINK", "via": "variant", "implicit": false, "type": "string"},
       {"id": "or-skip-string", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
     ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let-direct", "slots": ["A", "B", "C", "U", "SINK"], "control": "U",
+    "body": [
+      "let mut o: Option<i64> = if d() || {C} < 0 {",
+      "    None",
+      "} else {",
+      "    Some({A})",
+      "};",
+      "let mut x: i64 = {B};",
+      "let _u: i64 = {U};",
+      "while let Some(v) = o {",
+      "    x = v;",
+      "    o = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "let-payload", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "let-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "let-tag", "from": "C", "to": "SINK", "via": "variant", "implicit": true}
+    ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let-chain-direct", "slots": ["A", "B", "E", "U", "SINK"], "control": "U",
+    "body": [
+      "let mut o1: Option<i64> = if d() {",
+      "    Some({A})",
+      "} else {",
+      "    None",
+      "};",
+      "let o2: Option<i64> = if d() {",
+      "    Some({B})",
+      "} else {",
+      "    None",
+      "};",
+      "let mut x: i64 = {E};",
+      "let _u: i64 = {U};",
+      "while let Some(a) = o1 && let Some(b) = &o2 {",
+      "    x = a + b;",
+      "    o1 = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "chain-first", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "chain-second", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "chain-kept", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}
+    ]
+  },
+  {
+    "row": "expressions/loop-expr.PredicateLoopExpression#while-let-or-pattern-direct", "slots": ["A", "B", "E", "U", "SINK"], "control": "U",
+    "body": [
+      "let r: Result<i64, i64> = if d() {",
+      "    Ok({A})",
+      "} else {",
+      "    Err({B})",
+      "};",
+      "let mut o: Option<Result<i64, i64>> = if d() {",
+      "    Some(r)",
+      "} else {",
+      "    None",
+      "};",
+      "let mut x: i64 = {E};",
+      "let _u: i64 = {U};",
+      "while let Some(Ok(v) | Err(v)) = o {",
+      "    x = v;",
+      "    o = None;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "or-ok", "from": "A", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-err", "from": "B", "to": "SINK", "via": "variant", "implicit": false},
+      {"id": "or-skip", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}
+    ]
   }
 ]
