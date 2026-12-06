@@ -133,7 +133,7 @@ func TestLexicalCategory(t *testing.T) {
 }
 
 // The committed Rust tables: every template or trap row has a meaning entry or a flow_reason (Render fails otherwise), and
-// the Rust section shows the flow column, with the proving entry as the one row that has flow truth.
+// the Rust section shows the flow column, with the proving entry among the rows (it is not the only one) that have flow truth.
 func TestCommittedRustFlowColumn(t *testing.T) {
 	got, err := Render("../..")
 	if err != nil {
