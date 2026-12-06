@@ -53,11 +53,11 @@ impl std::ops::RemAssign for OvA {
 pub fn flow_left() {
     let _a = p("fixture.rs:53:8 flow_left");
     let mut x: i64 = source();
-    let y: i64 = 20;
+    let y: i64 = (20 & 7) + 1;
     let _k = 30;
     x %= y;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let mut w = OvA(d);
     let v = OvA(e);
     w %= v;
@@ -67,11 +67,11 @@ pub fn flow_left() {
 pub fn flow_right() {
     let _a = p("fixture.rs:67:8 flow_right");
     let mut x: i64 = 10;
-    let y: i64 = source();
+    let y: i64 = (source() & 7) + 1;
     let _k = 30;
     x %= y;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let mut w = OvA(d);
     let v = OvA(e);
     w %= v;
@@ -81,11 +81,11 @@ pub fn flow_right() {
 pub fn flow_ovl_left() {
     let _a = p("fixture.rs:81:8 flow_ovl_left");
     let mut x: i64 = 10;
-    let y: i64 = 20;
+    let y: i64 = (20 & 7) + 1;
     let _k = 30;
     x %= y;
     let d: i64 = source();
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let mut w = OvA(d);
     let v = OvA(e);
     w %= v;
@@ -95,11 +95,11 @@ pub fn flow_ovl_left() {
 pub fn flow_ovl_right() {
     let _a = p("fixture.rs:95:8 flow_ovl_right");
     let mut x: i64 = 10;
-    let y: i64 = 20;
+    let y: i64 = (20 & 7) + 1;
     let _k = 30;
     x %= y;
     let d: i64 = 40;
-    let e: i64 = source();
+    let e: i64 = (source() & 7) + 1;
     let mut w = OvA(d);
     let v = OvA(e);
     w %= v;
@@ -109,11 +109,11 @@ pub fn flow_ovl_right() {
 pub fn ctrl_1() {
     let _a = p("fixture.rs:109:8 ctrl_1");
     let mut x: i64 = 10;
-    let y: i64 = 20;
+    let y: i64 = (20 & 7) + 1;
     let _k = source();
     x %= y;
     let d: i64 = 40;
-    let e: i64 = 50;
+    let e: i64 = (50 & 7) + 1;
     let mut w = OvA(d);
     let v = OvA(e);
     w %= v;

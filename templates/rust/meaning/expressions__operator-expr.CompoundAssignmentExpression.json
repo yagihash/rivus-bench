@@ -1,8 +1,19 @@
 [
   {
-    "rows": ["expressions/operator-expr.CompoundAssignmentExpression#plus-eq", "expressions/operator-expr.CompoundAssignmentExpression#minus-eq", "expressions/operator-expr.CompoundAssignmentExpression#star-eq", "expressions/operator-expr.CompoundAssignmentExpression#slash-eq", "expressions/operator-expr.CompoundAssignmentExpression#percent-eq", "expressions/operator-expr.CompoundAssignmentExpression#amp-eq", "expressions/operator-expr.CompoundAssignmentExpression#bar-eq", "expressions/operator-expr.CompoundAssignmentExpression#caret-eq"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "rows": ["expressions/operator-expr.CompoundAssignmentExpression#plus-eq", "expressions/operator-expr.CompoundAssignmentExpression#minus-eq", "expressions/operator-expr.CompoundAssignmentExpression#star-eq", "expressions/operator-expr.CompoundAssignmentExpression#amp-eq", "expressions/operator-expr.CompoundAssignmentExpression#bar-eq", "expressions/operator-expr.CompoundAssignmentExpression#caret-eq"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
     "decls": ["struct OvA(i64);", "", "impl std::ops::{TRAIT} for OvA {", "    fn {METHOD}(&mut self, o: OvA) {", "        @@PROBE {METHOD}|{METHOD}@@", "        self.0 {OP} o.0;", "    }", "}"],
     "body": ["let mut x: i64 = {A};", "let y: i64 = {B};", "let _k = {C};", "x {OP} y;", "let d: i64 = {D};", "let e: i64 = {E};", "let mut w = OvA(d);", "let v = OvA(e);", "w {OP} v;", "sink(x ^ w.0);"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "ovl-left", "from": "D", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "ovl-right", "from": "E", "to": "SINK", "via": "call", "implicit": false}
+    ]
+  },
+  {
+    "rows": ["expressions/operator-expr.CompoundAssignmentExpression#slash-eq", "expressions/operator-expr.CompoundAssignmentExpression#percent-eq"], "slots": ["A", "B", "C", "D", "E", "SINK"], "control": "C",
+    "decls": ["struct OvA(i64);", "", "impl std::ops::{TRAIT} for OvA {", "    fn {METHOD}(&mut self, o: OvA) {", "        @@PROBE {METHOD}|{METHOD}@@", "        self.0 {OP} o.0;", "    }", "}"],
+    "body": ["let mut x: i64 = {A};", "let y: i64 = ({B} & 7) + 1;", "let _k = {C};", "x {OP} y;", "let d: i64 = {D};", "let e: i64 = ({E} & 7) + 1;", "let mut w = OvA(d);", "let v = OvA(e);", "w {OP} v;", "sink(x ^ w.0);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
       {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},

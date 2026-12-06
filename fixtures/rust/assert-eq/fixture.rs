@@ -53,80 +53,117 @@ pub fn flow_eq_left() {
     }
     struct P {
         v: i64,
+        d: i64,
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:58:12 fmt");
+            let _a = p("fixture.rs:59:12 fmt");
+            rec(self.d);
             f.write_str("P")
         }
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:64:12 eq");
+            let _a = p("fixture.rs:66:12 eq");
             rec(self.v + o.v);
             self.v == o.v
         }
     }
-    let x = P { v: source() };
-    let y = P { v: 20 };
-    let z = P { v: 30 };
+    let x = P { v: source(), d: 30 };
+    let y = P { v: 20, d: 0 };
+    let z = P { v: 40, d: 0 };
     assert_eq!(x, y);
 }
 
 pub fn flow_eq_right() {
-    let _a = p("fixture.rs:76:8 flow_eq_right");
+    let _a = p("fixture.rs:78:8 flow_eq_right");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:79:8 rec");
+        let _a = p("fixture.rs:81:8 rec");
         sink(v);
     }
     struct P {
         v: i64,
+        d: i64,
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:87:12 fmt");
+            let _a = p("fixture.rs:90:12 fmt");
+            rec(self.d);
             f.write_str("P")
         }
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:93:12 eq");
+            let _a = p("fixture.rs:97:12 eq");
             rec(self.v + o.v);
             self.v == o.v
         }
     }
-    let x = P { v: 10 };
-    let y = P { v: source() };
-    let z = P { v: 30 };
+    let x = P { v: 10, d: 30 };
+    let y = P { v: source(), d: 0 };
+    let z = P { v: 40, d: 0 };
+    assert_eq!(x, y);
+}
+
+pub fn flow_debug_message() {
+    let _a = p("fixture.rs:109:8 flow_debug_message");
+    use std::fmt;
+    fn rec(v: i64) {
+        let _a = p("fixture.rs:112:8 rec");
+        sink(v);
+    }
+    struct P {
+        v: i64,
+        d: i64,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("fixture.rs:121:12 fmt");
+            rec(self.d);
+            f.write_str("P")
+        }
+    }
+    impl PartialEq for P {
+        fn eq(&self, o: &P) -> bool {
+            let _a = p("fixture.rs:128:12 eq");
+            rec(self.v + o.v);
+            self.v == o.v
+        }
+    }
+    let x = P { v: 10, d: source() };
+    let y = P { v: 20, d: 0 };
+    let z = P { v: 40, d: 0 };
     assert_eq!(x, y);
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:105:8 ctrl_1");
+    let _a = p("fixture.rs:140:8 ctrl_1");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:108:8 rec");
+        let _a = p("fixture.rs:143:8 rec");
         sink(v);
     }
     struct P {
         v: i64,
+        d: i64,
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:116:12 fmt");
+            let _a = p("fixture.rs:152:12 fmt");
+            rec(self.d);
             f.write_str("P")
         }
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:122:12 eq");
+            let _a = p("fixture.rs:159:12 eq");
             rec(self.v + o.v);
             self.v == o.v
         }
     }
-    let x = P { v: 10 };
-    let y = P { v: 20 };
-    let z = P { v: source() };
+    let x = P { v: 10, d: 30 };
+    let y = P { v: 20, d: 0 };
+    let z = P { v: source(), d: 0 };
     assert_eq!(x, y);
 }

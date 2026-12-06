@@ -1,3 +1,4 @@
-{"fixture":"assert-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:110:9","source":"fixture.rs:130:20"}
-{"fixture":"assert-eq","flow":true,"func":"flow_eq_left","id":"eq-left","implicit":false,"sink":"fixture.rs:52:9","source":"fixture.rs:70:20"}
-{"fixture":"assert-eq","flow":true,"func":"flow_eq_right","id":"eq-right","implicit":false,"sink":"fixture.rs:81:9","source":"fixture.rs:100:20"}
+{"fixture":"assert-eq","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:145:9","source":"fixture.rs:167:20"}
+{"fixture":"assert-eq","flow":true,"func":"flow_debug_message","id":"debug-message","implicit":false,"sink":"fixture.rs:114:9","source":"fixture.rs:134:27"}
+{"fixture":"assert-eq","flow":true,"func":"flow_eq_left","id":"eq-left","implicit":false,"sink":"fixture.rs:52:9","source":"fixture.rs:72:20"}
+{"fixture":"assert-eq","flow":true,"func":"flow_eq_right","id":"eq-right","implicit":false,"sink":"fixture.rs:83:9","source":"fixture.rs:104:20"}

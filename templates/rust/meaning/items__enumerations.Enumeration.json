@@ -1,7 +1,7 @@
 [
   {
     "row": "items/enumerations.Enumeration#drop-fields", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "enum FlE {", "    One(FlD),", "    Two(FlD, FlD),", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };", "let y = FlD { v: {B} };", "let e = FlE::Two(x, y);"],
+    "body": ["struct FlD { v: i64 }", "impl Drop for FlD {", "    fn drop(&mut self) { {SINK}(self.v); }", "}", "enum FlE {", "    One(FlD),", "    Two(FlD, FlD),", "}", "let u: i64 = {U};", "let x = FlD { v: {A} };", "let y = FlD { v: {B} };", "let e = if crate::rt::d() {", "    std::mem::forget(y);", "    FlE::One(x)", "} else {", "    FlE::Two(x, y)", "};"],
     "flows": [
       {"id": "payload-first", "from": "A", "to": "SINK", "via": "deref", "implicit": true},
       {"id": "payload-second", "from": "B", "to": "SINK", "via": "deref", "implicit": true}

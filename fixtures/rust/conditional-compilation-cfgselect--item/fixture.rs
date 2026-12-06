@@ -64,7 +64,7 @@ pub fn flow_selected_item() {
         _ => {
             fn fl_pick() -> i64 {
                 let _a = p("fixture.rs:65:16 fl_pick");
-                30
+                0
             }
         }
     }
@@ -89,7 +89,7 @@ pub fn ctrl_1() {
         _ => {
             fn fl_pick() -> i64 {
                 let _a = p("fixture.rs:90:16 fl_pick");
-                30
+                0
             }
         }
     }
