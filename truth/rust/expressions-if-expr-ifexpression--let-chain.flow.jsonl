@@ -1,4 +1,8 @@
-{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:119:5","source":"fixture.rs:115:19","type":"int"}
-{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_first","id":"chain-first","implicit":false,"sink":"fixture.rs:59:5","source":"fixture.rs:45:14","type":"int"}
-{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_kept","id":"chain-kept","implicit":false,"sink":"fixture.rs:99:5","source":"fixture.rs:94:22","type":"int"}
-{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_second","id":"chain-second","implicit":false,"sink":"fixture.rs:79:5","source":"fixture.rs:70:14","type":"int"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:193:5","source":"fixture.rs:189:19","type":"int"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:215:5","source":"fixture.rs:211:22","type":"string"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_first","id":"chain-first","implicit":false,"sink":"fixture.rs:61:5","source":"fixture.rs:44:19","type":"int"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_first_string","id":"chain-first-string","implicit":false,"sink":"fixture.rs:127:5","source":"fixture.rs:110:22","type":"string"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_kept","id":"chain-kept","implicit":false,"sink":"fixture.rs:105:5","source":"fixture.rs:100:22","type":"int"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_kept_string","id":"chain-kept-string","implicit":false,"sink":"fixture.rs:171:5","source":"fixture.rs:166:25","type":"string"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_second","id":"chain-second","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:67:19","type":"int"}
+{"fixture":"expressions-if-expr-ifexpression--let-chain","flow":true,"func":"flow_chain_second_string","id":"chain-second-string","implicit":false,"sink":"fixture.rs:149:5","source":"fixture.rs:133:22","type":"string"}
