@@ -14,7 +14,7 @@ func rustRing(o Options, name string) (Program, error) {
 	shape, _ := ShapeByName(name)
 	scc := name == "scc"
 	lanes := rustLanes(o)
-	files := rustFiles(o.N, o.PerFile)
+	ps := rustParts(o.N, o.PerFile, o.Pkgs)
 	next := func(i int) int { // the unit that unit i calls, or -1
 		if i+1 < o.N {
 			return i + 1
@@ -41,11 +41,11 @@ func rustRing(o Options, name string) (Program, error) {
 		sinkPos[l.Name], sinkFn[l.Name] = map[int]string{}, map[int]string{}
 	}
 	var srcs []Source
-	for f := 0; f < files; f++ {
-		file := rustFile(f)
+	for _, part := range ps {
+		file := part.Name
 		w := &Writer{Indent: "    "}
 		w.Line(rustUses(lanes))
-		for i := f * o.PerFile; i < o.N && i < (f+1)*o.PerFile; i++ {
+		for i := part.Lo; i < part.Hi; i++ {
 			for _, l := range lanes {
 				rec := func(id int, arg string) {
 					p := w.Tok(l.Sink + "(")
@@ -64,7 +64,7 @@ func rustRing(o Options, name string) (Program, error) {
 				j := next(i)
 				callee := ""
 				if j >= 0 {
-					callee = fmt.Sprintf("crate::%s::%s", rustMod(rustUnitFile(j, o.PerFile)), fn(l, j))
+					callee = ps[rustPartOf(ps, j)].Mod + "::" + fn(l, j)
 				}
 				switch {
 				case scc:
@@ -118,7 +118,7 @@ func rustRing(o Options, name string) (Program, error) {
 				srcPos[l.Name][k] = w.Tok(l.Source + "(").At("run.rs")
 				w.Tok(fmt.Sprintf("%d)", k))
 			}
-			entry := fmt.Sprintf("crate::%s::%s(", rustMod(0), fn(l, 0))
+			entry := ps[0].Mod + "::" + fn(l, 0) + "("
 			if scc {
 				sinkPos[l.Name][o.N] = w.Tok(l.Sink + "(").At("run.rs")
 				sinkFn[l.Name][o.N] = "run_" + l.Name
@@ -143,7 +143,7 @@ func rustRing(o Options, name string) (Program, error) {
 		w.Close()
 		w.Line("}")
 	}
-	sup := rustSupport(files)
+	sup := rustSupportParts(ps)
 	srcs = append(srcs, sup...)
 	srcs = append(srcs, Source{"run.rs", w.Bytes()})
 	var rows []Flow

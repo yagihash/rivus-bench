@@ -13,34 +13,34 @@ func init() { RegisterShape("rust", "dispatch", renderRustDispatch) }
 // files `use` it. The string lane's types start with S_.
 func renderRustDispatch(o Options) (Program, error) {
 	lanes := rustLanes(o)
-	files := rustFiles(o.N, o.PerFile)
+	ps := rustParts(o.N, o.PerFile, o.Pkgs)
+	split := o.Pkgs > 1 // the trait is the module api, and every unit file uses it
+	traitMod := ps[0].Mod
+	if split {
+		traitMod = "crate::api"
+	}
 	type pos struct{ src, sink Pos }
 	where := map[string][]pos{}
-	fileOf := func(i int) string { return rustFile(rustUnitFile(i, o.PerFile)) }
+	fileOf := func(i int) string { return ps[rustPartOf(ps, i)].Name }
 	var srcs []Source
 	calls := map[string][]string{}
 	sources := map[string]int{}
-	for f := 0; f < files; f++ {
+	for f, part := range ps {
 		w := &Writer{Indent: "    "}
 		w.Line(rustUses(lanes))
-		if f > 0 {
+		if split || f > 0 {
 			var ts []string
 			for _, l := range lanes {
 				ts = append(ts, strings.ToUpper(l.Prefix)+"Op")
 			}
-			w.Line(fmt.Sprintf("use crate::%s::{%s};", rustMod(0), strings.Join(ts, ", ")))
+			w.Line(fmt.Sprintf("use %s::{%s};", traitMod, strings.Join(ts, ", ")))
 		}
 		for _, l := range lanes {
 			p := strings.ToUpper(l.Prefix)
-			if f == 0 {
-				w.Line("")
-				w.Line(fmt.Sprintf("pub trait %sOp {", p))
-				w.Open()
-				w.Line(fmt.Sprintf("fn apply(&self, x: %s) -> %s;", l.Type, l.Type))
-				w.Close()
-				w.Line("}")
+			if f == 0 && !split {
+				rustTrait(w, p, l)
 			}
-			for i := f * o.PerFile; i < o.N && i < (f+1)*o.PerFile; i++ {
+			for i := part.Lo; i < part.Hi; i++ {
 				c := fmt.Sprint(10 + i)
 				amp := ""
 				if l.Name == "string" {
@@ -67,10 +67,10 @@ func renderRustDispatch(o Options) (Program, error) {
 				w.Close()
 				w.Line("}")
 				where[l.Name] = append(where[l.Name], pos{src, sink})
-				calls[l.Name] = append(calls[l.Name], fmt.Sprintf("crate::%s::%su%d()", rustMod(f), l.Prefix, i))
+				calls[l.Name] = append(calls[l.Name], fmt.Sprintf("%s::%su%d()", part.Mod, l.Prefix, i))
 			}
 		}
-		srcs = append(srcs, Source{rustFile(f), w.Bytes()})
+		srcs = append(srcs, Source{part.Name, w.Bytes()})
 	}
 	var flows []Flow
 	for _, l := range lanes {
@@ -82,9 +82,28 @@ func renderRustDispatch(o Options) (Program, error) {
 			}
 		}
 	}
-	srcs = append(srcs, rustSupport(files)...)
+	if split {
+		w := &Writer{Indent: "    "}
+		for _, l := range lanes {
+			rustTrait(w, strings.ToUpper(l.Prefix), l)
+		}
+		srcs = append(srcs, Source{"api.rs", w.Bytes()})
+		srcs = append(srcs, rustSupportParts(ps, "api")...)
+	} else {
+		srcs = append(srcs, rustSupportParts(ps)...)
+	}
 	srcs = append(srcs, rustRun(calls, sources))
 	n := len(lanes)
 	return Program{Sources: srcs, Flows: flows,
 		Meta: Meta{Counts: Counts{Functions: o.N * n, Types: (o.N + 1) * n, Sources: o.N * n, Sinks: o.N * n}}}, nil
+}
+
+// rustTrait writes the trait of one lane (p is the prefix of its name).
+func rustTrait(w *Writer, p string, l Lane) {
+	w.Line("")
+	w.Line(fmt.Sprintf("pub trait %sOp {", p))
+	w.Open()
+	w.Line(fmt.Sprintf("fn apply(&self, x: %s) -> %s;", l.Type, l.Type))
+	w.Close()
+	w.Line("}")
 }

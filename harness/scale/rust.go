@@ -165,10 +165,19 @@ func rustUses(lanes []Lane) string {
 
 // rustSupport are the files every Rust program has besides the unit files: bench.rs, main.rs (with the mod lines) and Cargo.toml.
 func rustSupport(files int) []Source {
+	var mods []string
+	for f := 0; f < files; f++ {
+		mods = append(mods, rustMod(f))
+	}
+	return rustSupportMods(mods)
+}
+
+// rustSupportMods is rustSupport for the named top-level modules.
+func rustSupportMods(mods []string) []Source {
 	var main strings.Builder
 	main.WriteString("#![allow(dead_code)]\n\nmod bench;\nmod run;\n")
-	for f := 0; f < files; f++ {
-		fmt.Fprintf(&main, "mod %s;\n", rustMod(f))
+	for _, m := range mods {
+		fmt.Fprintf(&main, "mod %s;\n", m)
 	}
 	main.WriteString("\nfn main() {\n    bench::entry();\n}\n")
 	return []Source{{"bench.rs", []byte(rustBench)}, {"main.rs", []byte(main.String())}, {"Cargo.toml", []byte(rustCargo)}}
