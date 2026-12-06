@@ -1,2 +1,4 @@
-{"fixture":"methodinvocation--call-object","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:134:3","source":"fixture.dart:130:13","type":"int"}
+{"fixture":"methodinvocation--call-object","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:205:3","source":"fixture.dart:201:13","type":"int"}
+{"fixture":"methodinvocation--call-object","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:245:3","source":"fixture.dart:241:13","type":"string"}
 {"fixture":"methodinvocation--call-object","flow":true,"func":"flow_call_arg_result","id":"call-arg-result","implicit":false,"sink":"fixture.dart:125:3","source":"fixture.dart:122:13","type":"int"}
+{"fixture":"methodinvocation--call-object","flow":true,"func":"flow_call_arg_result_string","id":"call-arg-result-string","implicit":false,"sink":"fixture.dart:165:3","source":"fixture.dart:162:13","type":"string"}
