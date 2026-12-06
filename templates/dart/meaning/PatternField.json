@@ -1,10 +1,11 @@
 [
   {
     "row": "PatternField", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["class Pair {", "  final int first;", "  final int second;", "  const Pair(this.first, this.second);", "}"],
-    "body": ["final a = {A};", "final b = {B};", "final pr = Pair(a, b);", "final u = {U};", "if (pr case Pair(second: var v)) {", "  {SINK}(v);", "}"],
+    "decls": ["class Pair{V} {", "  final {TYPE} first;", "  final {TYPE} second;", "  const Pair{V}(this.first, this.second);", "}"],
+    "body": ["final a = {A};", "final b = {B};", "final pr = Pair{V}(a, b);", "final u = {U};", "if (pr case Pair{V}(second: var v)) {", "  {SINK}(v);", "}"],
     "flows": [
-      {"id": "patfield-second", "from": "B", "to": "SINK", "via": "field", "implicit": true}
+      {"id": "patfield-second", "from": "B", "to": "SINK", "via": "field", "implicit": true},
+      {"id": "patfield-second-string", "from": "B", "to": "SINK", "via": "field", "implicit": true, "type": "string"}
     ]
   }
 ]
