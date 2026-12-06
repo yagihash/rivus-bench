@@ -441,8 +441,47 @@ type TakeOptions struct {
 	Index bool
 	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
 	Skip bool
+	// Builds, when not nil, keeps the built fixtures of this take for the next take with the same Builds (-twice: the second take runs
+	// the binaries of the first, since only the runs can differ between two takes of the same sources).
+	Builds *Builds
 	// Stats, when not nil, gets the number of fixtures taken and skipped (not asked for with Only, another machine's, unchanged).
 	Stats *TakeStats
+}
+
+// Builds is the directory and the artifacts of the builds of one or more takes of the same sources.
+type Builds struct {
+	dir  string
+	mu   sync.Mutex
+	arts map[string]string
+}
+
+// NewBuilds makes the temporary directory of the builds; Close removes it.
+func NewBuilds() (*Builds, error) {
+	d, err := os.MkdirTemp("", "take-truth-")
+	return &Builds{dir: d, arts: map[string]string{}}, err
+}
+
+// Close removes the builds.
+func (b *Builds) Close() error { return os.RemoveAll(b.dir) }
+
+// build returns the artifact of id kept by an earlier take, else makes it with mk (and keeps it). A nil *Builds always makes it.
+func (b *Builds) build(id string, mk func() (string, error)) (string, error) {
+	if b == nil {
+		return mk()
+	}
+	b.mu.Lock()
+	art, ok := b.arts[id]
+	b.mu.Unlock()
+	if ok {
+		return art, nil
+	}
+	art, err := mk()
+	if err == nil {
+		b.mu.Lock()
+		b.arts[id] = art
+		b.mu.Unlock()
+	}
+	return art, err
 }
 
 // TakeStats says how many fixtures a take built and ran, and how many it left as committed.
@@ -556,11 +595,16 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 			return nil, err
 		}
 	}
-	tmp, err := os.MkdirTemp("", "take-truth-")
-	if err != nil {
-		return nil, err
+	tmp := ""
+	if opt.Builds != nil {
+		tmp = opt.Builds.dir
+	} else {
+		var err error
+		if tmp, err = os.MkdirTemp("", "take-truth-"); err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(tmp)
 	}
-	defer os.RemoveAll(tmp)
 	type out struct{ cfg, calls, flow []byte }
 	outs := make([]out, len(ids))
 	errs := make([]error, len(ids))
@@ -616,7 +660,7 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 				}
 			}
 			t0 := time.Now()
-			art, err := l.Build(root, id, tmp, wrapped)
+			art, err := opt.Builds.build(id, func() (string, error) { return l.Build(root, id, tmp, wrapped) })
 			buildT := time.Since(t0)
 			if err != nil {
 				errs[i] = fmt.Errorf("%s: %w", id, err)
