@@ -1,9 +1,11 @@
 [
   {
     "row": "sort-slice", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "s := []int{100, x}", "sort.Slice(s, func(i, j int) bool {", "\treturn s[i] < s[j]", "})", "r := s[0]", "sink(r)"],
+    "decls": ["func {V}_big() {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(\"zzz\").({TYPE})", "\t}", "\treturn any(100).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := []{TYPE}{{V}_big(), x}", "sort.Slice(s, func(i, j int) bool {", "\treturn s[i] < s[j]", "})", "r := s[0]", "sink(r)"],
     "flows": [
-      {"id": "slice-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "slice-moved", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "slice-moved-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

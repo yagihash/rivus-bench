@@ -1,2 +1,4 @@
-{"fixture":"fmt-error","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:69:2","source":"fixture.go:64:7","type":"int"}
-{"fixture":"fmt-error","flow":true,"func":"flow_fmt_error_method","id":"fmt-error-method","implicit":false,"sink":"fixture.go:59:2","source":"fixture.go:53:7","type":"int"}
+{"fixture":"fmt-error","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:132:2","source":"fixture.go:127:7","type":"int"}
+{"fixture":"fmt-error","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.go:162:2","source":"fixture.go:157:7","type":"string"}
+{"fixture":"fmt-error","flow":true,"func":"flow_fmt_error_method","id":"fmt-error-method","implicit":false,"sink":"fixture.go:72:2","source":"fixture.go:66:7","type":"int"}
+{"fixture":"fmt-error","flow":true,"func":"flow_fmt_error_method_string","id":"fmt-error-method-string","implicit":false,"sink":"fixture.go:102:2","source":"fixture.go:96:7","type":"string"}

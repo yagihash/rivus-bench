@@ -1,10 +1,11 @@
 [
   {
     "row": "errors-is", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowIs struct{ n int }", "", "func (e flowIs) Error() string {", "\treturn \"is\"", "}", "", "func (e flowIs) Is(t error) bool {", "\treturn e.n&1 == 1", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "e := flowIs{n: x}", "target := errors.New(\"target\")", "ok := errors.Is(e, target)", "r := 0", "if ok {", "\tr = 1", "}", "sink(r)"],
+    "decls": ["type {V}_is struct{ n {TYPE} }", "", "func (e {V}_is) Error() string {", "\treturn \"is\"", "}", "", "func (e {V}_is) Is(t error) bool {", "\treturn {V}_odd(e.n)", "}", "", "func {V}_odd(v any) bool {", "\tswitch t := v.(type) {", "\tcase int:", "\t\treturn t&1 == 1", "\tcase string:", "\t\treturn t[len(t)-1]&1 == 1", "\t}", "\treturn false", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "e := {V}_is{n: x}", "target := errors.New(\"target\")", "ok := errors.Is(e, target)", "r := 0", "if ok {", "\tr = 1", "}", "sink(r)"],
     "flows": [
-      {"id": "is-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true}
+      {"id": "is-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true},
+      {"id": "is-method-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": true, "type": "string", "sink_type": "int"}
     ]
   }
 ]

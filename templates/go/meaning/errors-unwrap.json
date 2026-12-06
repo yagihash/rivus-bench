@@ -1,10 +1,11 @@
 [
   {
     "row": "errors-unwrap", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowN struct{ n int }", "", "func (e flowN) Error() string {", "\treturn \"n\"", "}", "", "type flowW struct{ inner error }", "", "func (w flowW) Error() string {", "\treturn \"w\"", "}", "", "func (w flowW) Unwrap() error {", "\treturn w.inner", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "var inner error = flowN{n: x}", "w := flowW{inner: inner}", "got := errors.Unwrap(w)", "r := got.(flowN).n", "sink(r)"],
+    "decls": ["type {V}_n struct{ n {TYPE} }", "", "func (e {V}_n) Error() string {", "\treturn \"n\"", "}", "", "type {V}_w struct{ inner error }", "", "func (w {V}_w) Error() string {", "\treturn \"w\"", "}", "", "func (w {V}_w) Unwrap() error {", "\treturn w.inner", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "var inner error = {V}_n{n: x}", "w := {V}_w{inner: inner}", "got := errors.Unwrap(w)", "r := got.({V}_n).n", "sink(r)"],
     "flows": [
-      {"id": "unwrap-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "unwrap-method", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "unwrap-method-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

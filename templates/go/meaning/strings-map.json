@@ -1,9 +1,11 @@
 [
   {
     "row": "strings-map", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "u := {U}", "_ = u", "c := byte(x & 63)", "s := string([]byte{c})", "m := strings.Map(func(r rune) rune {", "\treturn r + 1", "}, s)", "r := int(m[0])", "sink(r)"],
+    "decls": ["func {V}_str(v {TYPE}) string {", "\tswitch t := any(v).(type) {", "\tcase int:", "\t\tb := []byte{byte(t & 63)}", "\t\treturn string(b)", "\tcase string:", "\t\treturn t", "\t}", "\treturn \"\"", "}", "", "func {V}_out(m string) {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(m).({TYPE})", "\t}", "\tn := int(m[0])", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "s := {V}_str(x)", "m := strings.Map(func(r rune) rune {", "\treturn r + 1", "}, s)", "r := {V}_out(m)", "sink(r)"],
     "flows": [
-      {"id": "map-callback", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false}
+      {"id": "map-callback", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false},
+      {"id": "map-callback-string", "from": "A", "to": "SINK", "via": "std-callback", "implicit": false, "type": "string"}
     ]
   }
 ]

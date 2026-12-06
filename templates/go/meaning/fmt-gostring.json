@@ -1,10 +1,11 @@
 [
   {
     "row": "fmt-gostring", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["type flowGS struct{ n int }", "", "func (t flowGS) GoString() string {", "\tb := make([]byte, t.n&7)", "\treturn string(b)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "t := flowGS{n: x}", "s := fmt.Sprintf(\"%#v\", t)", "r := len(s)", "sink(r)"],
+    "decls": ["type {V}_gs struct{ n {TYPE} }", "", "func (t {V}_gs) GoString() string {", "\ttxt := {V}_text(t.n)", "\treturn \"g\" + txt", "}", "", "func {V}_text(v {TYPE}) string {", "\treturn fmt.Sprint(v)", "}", "", "func {V}_view(s string) {TYPE} {", "\tvar z {TYPE}", "\tif _, ok := any(z).(string); ok {", "\t\treturn any(s).({TYPE})", "\t}", "\tn := len(s)", "\treturn any(n).({TYPE})", "}"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "t := {V}_gs{n: x}", "s := fmt.Sprintf(\"%#v\", t)", "r := {V}_view(s)", "sink(r)"],
     "flows": [
-      {"id": "fmt-gostring-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false}
+      {"id": "fmt-gostring-method", "from": "A", "to": "SINK", "via": "tostring", "implicit": false},
+      {"id": "fmt-gostring-method-string", "from": "A", "to": "SINK", "via": "tostring", "implicit": false, "type": "string"}
     ]
   }
 ]

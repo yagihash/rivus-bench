@@ -1,3 +1,3 @@
 [
-  {"kind": "sort-search", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "sort.Search calls the predicate it is given; the source does not call it", "template": "sortsearch.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
+  {"kind": "sort-search", "variant": "-", "split": "hand", "source": "trap", "state": "template", "reason": "sort.Search calls the predicate it is given; the source does not call it. String variant: none, sort.Search searches an int index range with an int threshold; the flow is the int `k`", "string_reason": "int-only", "template": "sortsearch.tmpl", "implicit_calls": ["std-callback"], "fresh_process": false}
 ]
