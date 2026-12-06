@@ -404,6 +404,14 @@ Same rules as above; these are the decisions for Go that the rules leave open. T
 
   A row has a meaning entry **or** a reason, never both and never neither (`table.CheckFlowReasons`); `harness coverage` fails otherwise.
 
+- **Rows without a string flow (`string_reason`, G10 condition 3).** A row with value-flow truth gets a string variant (`type: string` flows, §4.3) unless the syntax has no meaning for strings. That is said in the row, in the optional field `string_reason` of `templates/<lang>/rows/<Kind>.json`, one value of a small closed set (the table checker rejects any other):
+
+  | `string_reason` | meaning |
+  |---|---|
+  | `int-only` | the syntax has no meaning for strings (arithmetic, bitwise, comparison, numeric literal, `++`/`--`, numeric cast...); the row's `reason` is the one-line text of why |
+
+  `string_reason` needs a non-empty `reason`, as `no-value` and `same-path` do. `check-grammar` (`table.CheckStringReasons`) rejects `string_reason` with an unknown value, on a row without a meaning entry, and on a row that already has a string flow. A row with flow truth that has neither a string flow nor `string_reason` is a **warning** for now (one summary line; the coverage shows it as `string: todo`): it becomes an error under `--no-todo` in the G10 close-out, once the string tasks have filled the rows in (as `flow_same_as` did). `COVERAGE.md` shows for each row with flow truth `string: yes (N flows)`, `string: no: <string_reason>` or `string: todo`; the summary line and `coverage.json` (`flow.string`) count the rows by those three. `string_reason` is not in any generated file.
+
 **Dart rows without flow truth.** `ThrowExpression#uncaught` has no meaning entry: an error nothing catches ends the run, so no later read in the fixture gets the thrown value and the only value path is the one of `ThrowExpression#statement` (which has the entry). Its `flow_reason` in `templates/dart/rows/ThrowExpression.json` is `no-value`, with that text as its `reason`; it is not `same-path` (a `same-path` row would need `flow_same_as`, §4.1).
 
 ### 4.2 Rust: what the tables write
