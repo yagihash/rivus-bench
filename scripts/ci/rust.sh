@@ -54,6 +54,41 @@ git diff --exit-code perf/rust
 group "Check the Rust scale truth by running"
 go run ./harness/cmd/harness check-scale -lang rust
 
+# The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
+group "Scale smoke: build every shape at N = 1000"
+smoke="$RUNNER_TEMP/scale-smoke-rust"
+rm -rf "$smoke"
+mkdir -p "$smoke"
+go build -o "$smoke/harness" ./harness/cmd/harness
+smoke_build() { # smoke_build <name> <gen-scale flags>: generate into $smoke/<name> and build it
+  local name=$1
+  shift
+  "$smoke/harness" gen-scale -lang rust -n 1000 -type int -out "$smoke/$name" "$@" &&
+    (cd "$smoke/$name" && rustc --edition=2024 --crate-type=bin --crate-name=scalebench -C opt-level=0 -C debuginfo=1 -C debug-assertions=on -C overflow-checks=on -C panic=unwind --color=never -o "$smoke/$name.bin" main.rs)
+}
+smoke_pids=()
+smoke_names=()
+for shape in chain scc callsites nest dispatch closure; do
+  smoke_build "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
+  smoke_pids+=($!)
+  smoke_names+=("$shape")
+done
+for shape in chain dispatch; do
+  smoke_build "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
+  smoke_pids+=($!)
+  smoke_names+=("$shape-p100")
+done
+smoke_failed=0
+for i in "${!smoke_pids[@]}"; do
+  if ! wait "${smoke_pids[$i]}"; then
+    echo "::error::scale smoke: ${smoke_names[$i]} does not build at N = 1000"
+    tail -n 40 "$smoke/${smoke_names[$i]}.log"
+    smoke_failed=1
+  fi
+done
+[ "$smoke_failed" = 0 ]
+
 # The truth is committed from macOS and checked here on linux/amd64. One take compared with the committed files (no -twice): the diff is the
 # determinism check, and a second take on the same machine would double the longest step without seeing more (a toolchain change moves the truth
 # only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats). The truth of a row with `arch`
