@@ -102,9 +102,33 @@ func flow_closure_arg() {rt.P("fixture.go:93:6 flow_closure_arg")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:105:6 ctrl_1")
+func flow_closure_capture_string() {rt.P("fixture.go:105:6 flow_closure_capture_string")
+	k := sourceString()
+	f := func(n string) string {rt.P("fixture.go:107:7 func-lit")
+		return n + k
+	}
+	n := "c20"
+	u := "c30"
+	_ = u
+	r := f(n)
+	sinkString(r)
+}
+
+func flow_closure_arg_string() {rt.P("fixture.go:117:6 flow_closure_arg_string")
+	k := "c10"
+	f := func(n string) string {rt.P("fixture.go:119:7 func-lit")
+		return n + k
+	}
+	n := sourceString()
+	u := "c30"
+	_ = u
+	r := f(n)
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:129:6 ctrl_1")
 	k := 10
-	f := func(n int) int {rt.P("fixture.go:107:7 func-lit")
+	f := func(n int) int {rt.P("fixture.go:131:7 func-lit")
 		return n + k
 	}
 	n := 20
@@ -114,8 +138,23 @@ func ctrl_1() {rt.P("fixture.go:105:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:141:6 ctrl_2")
+	k := "c10"
+	f := func(n string) string {rt.P("fixture.go:143:7 func-lit")
+		return n + k
+	}
+	n := "c20"
+	u := sourceString()
+	_ = u
+	r := f(n)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_closure_capture": flow_closure_capture,
 	"flow_closure_arg": flow_closure_arg,
+	"flow_closure_capture_string": flow_closure_capture_string,
+	"flow_closure_arg_string": flow_closure_arg_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

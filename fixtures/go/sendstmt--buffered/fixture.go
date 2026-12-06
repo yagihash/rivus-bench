@@ -30,7 +30,17 @@ func flow_buffered_first() {rt.P("fixture.go:23:6 flow_buffered_first")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:33:6 ctrl_1")
+func flow_buffered_first_string() {rt.P("fixture.go:33:6 flow_buffered_first_string")
+	ch := make(chan string, 2)
+	a := sourceString()
+	b := "c20"
+	ch <- a
+	ch <- b
+	r := <-ch
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
 	ch := make(chan int, 2)
 	a := 10
 	b := source()
@@ -40,7 +50,19 @@ func ctrl_1() {rt.P("fixture.go:33:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:53:6 ctrl_2")
+	ch := make(chan string, 2)
+	a := "c10"
+	b := sourceString()
+	ch <- a
+	ch <- b
+	r := <-ch
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_buffered_first": flow_buffered_first,
+	"flow_buffered_first_string": flow_buffered_first_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

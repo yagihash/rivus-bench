@@ -62,7 +62,37 @@ func flow_map_key() {rt.P("fixture.go:50:6 flow_map_key")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:65:6 ctrl_1")
+func flow_map_value_string() {rt.P("fixture.go:65:6 flow_map_value_string")
+	m := map[string]string{"c20": sourceString()}
+	u := "c30"
+	_ = u
+	rk, rv := "", ""
+	for k, v := range m {
+		rk, rv = k, v
+	}
+	r := rv
+	if rt.D() {
+		r = rk
+	}
+	sinkString(r)
+}
+
+func flow_map_key_string() {rt.P("fixture.go:80:6 flow_map_key_string")
+	m := map[string]string{sourceString(): "c10"}
+	u := "c30"
+	_ = u
+	rk, rv := "", ""
+	for k, v := range m {
+		rk, rv = k, v
+	}
+	r := rv
+	if rt.D() {
+		r = rk
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:95:6 ctrl_1")
 	m := map[int]int{20: 10}
 	u := source()
 	_ = u
@@ -77,8 +107,26 @@ func ctrl_1() {rt.P("fixture.go:65:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:110:6 ctrl_2")
+	m := map[string]string{"c20": "c10"}
+	u := sourceString()
+	_ = u
+	rk, rv := "", ""
+	for k, v := range m {
+		rk, rv = k, v
+	}
+	r := rv
+	if rt.D() {
+		r = rk
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_map_value": flow_map_value,
 	"flow_map_key": flow_map_key,
+	"flow_map_value_string": flow_map_value_string,
+	"flow_map_key_string": flow_map_key_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }
