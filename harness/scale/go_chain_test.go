@@ -105,3 +105,36 @@ func TestGoRingCheckPasses(t *testing.T) {
 		}
 	}
 }
+
+// TestGoPkgs is the layout of -pkgs 3 (PLAN §1.10): the line of chain, the star of dispatch, positions in the split files, and
+// the refusals.
+func TestGoPkgs(t *testing.T) {
+	p := goShape(t, "chain", Options{N: 12, PerFile: 5, Pkgs: 3, Types: "int"})
+	if u := text(p, "p0/u0000.go"); !strings.Contains(u, "\"scalebench/p1\"") || !strings.Contains(u, "func C3(x, y int) {\n\tbench.Sink(3, x)\n\tp1.C4(x, y)\n}\n") {
+		t.Errorf("p0/u0000.go:\n%s", u)
+	}
+	if u := text(p, "p2/u0000.go"); strings.Contains(u, "scalebench/p") || !strings.Contains(u, "bench.Sink(13, z)") {
+		t.Errorf("p2/u0000.go:\n%s", u)
+	}
+	for _, r := range p.Flows {
+		if r.ID == "int-0-5" && (!r.Flow || r.Func != "C5" || r.Sink != "p1/u0000.go:14:2" || r.Source != "run.go:9:8") {
+			t.Errorf("row %+v", r)
+		}
+	}
+	if len(p.Flows) != len(goShape(t, "chain", Options{N: 12, PerFile: 5, Types: "int"}).Flows) {
+		t.Errorf("the rows are those of the unsplit shape")
+	}
+	d := goShape(t, "dispatch", Options{N: 12, PerFile: 5, Pkgs: 3, Types: "int"})
+	if a := text(d, "api/api.go"); !strings.Contains(a, "type Op interface{ Apply(x int) int }") {
+		t.Errorf("api/api.go:\n%s", a)
+	}
+	if u := text(d, "p1/u0000.go"); !strings.Contains(u, "var o api.Op = A4{c: 14}") {
+		t.Errorf("p1/u0000.go:\n%s", u)
+	}
+	if _, err := Generate(Options{Lang: "go", Shape: "scc", N: 12, Pkgs: 2, Root: repoRoot(t)}); err == nil || !strings.Contains(err.Error(), "cycle") {
+		t.Errorf("scc -pkgs: %v", err)
+	}
+	if _, err := Generate(Options{Lang: "go", Shape: "chain", N: 12, Pkgs: 13, Root: repoRoot(t)}); err == nil || !strings.Contains(err.Error(), "above -n") {
+		t.Errorf("pkgs above n: %v", err)
+	}
+}

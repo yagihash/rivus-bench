@@ -3,7 +3,13 @@ package scale
 import "fmt"
 
 func init() {
-	RegisterShape("go", "chain", func(o Options) (Program, error) { return goRing(o, "chain") })
+	RegisterShape("go", "chain", func(o Options) (Program, error) {
+		if o.Pkgs > 1 {
+			return goChainPkgs(o)
+		}
+		return goRing(o, "chain")
+	})
+	RegisterPkgs("go", "chain")
 	RegisterShape("go", "scc", func(o Options) (Program, error) { return goRing(o, "scc") })
 }
 

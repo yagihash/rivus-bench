@@ -3,7 +3,13 @@ package scale
 import "fmt"
 
 func init() {
-	RegisterShape("go", "dispatch", goDispatch)
+	RegisterShape("go", "dispatch", func(o Options) (Program, error) {
+		if o.Pkgs > 1 {
+			return goDispatchPkgs(o)
+		}
+		return goDispatch(o)
+	})
+	RegisterPkgs("go", "dispatch")
 }
 
 // goDispatch renders dispatch (PLAN §1.7): an interface Op with one method, N types that implement it each with an own constant
