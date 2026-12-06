@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.3.1](https://github.com/yagihash/rivus-bench/compare/v0.3.0...v0.3.1) - 2026-12-06
+
+### Other changes
+- ci(tagpr): use a ghmint token instead of GITHUB_TOKEN by @yagihash in https://github.com/yagihash/rivus-bench/pull/398
+
 ## [v0.3.0](https://github.com/yagihash/rivus-bench/compare/v0.2.0...v0.3.0) - 2026-12-06
 
 ### Features
