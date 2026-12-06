@@ -168,7 +168,8 @@ func stateWord(r RowInfo) string {
 }
 
 var pageFuncs = template.FuncMap{
-	"stateWord": stateWord,
+	"stateWord":  stateWord,
+	"stringWord": stringWord,
 	"stateClass": func(r RowInfo) string {
 		if r.State == "n/a" {
 			return "na-" + r.NAKind

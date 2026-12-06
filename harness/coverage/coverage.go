@@ -97,6 +97,27 @@ func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 
 // loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
 // the row ids that have value-flow truth and their number of flows.
+// stringFlows counts the string flows of a meaning entry. A test checks that it agrees with
+// table.HasStringFlow (harness/table is part of the Rust shared hash, so it is not shared).
+func stringFlows(m table.Meaning) int {
+	n := 0
+	for _, f := range m.Flows {
+		if table.FlowType(f) == table.TypeString {
+			n++
+		}
+	}
+	return n
+}
+
+// stringWord is the text of a string state, the same on the site and in COVERAGE.md.
+func stringWord(state string) string {
+	switch state {
+	case "yes", "todo":
+		return state
+	}
+	return "no: " + state
+}
+
 func loadFlow(root, lang string, rows []table.Row) (map[string]flowInfo, error) {
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
 	if err != nil {
@@ -110,13 +131,7 @@ func loadFlow(root, lang string, rows []table.Row) (map[string]flowInfo, error) 
 	}
 	flows := map[string]flowInfo{}
 	for _, m := range ms {
-		fi := flowInfo{Flows: len(m.Flows)}
-		for _, f := range m.Flows {
-			if table.FlowType(f) == table.TypeString {
-				fi.String++
-			}
-		}
-		flows[m.Row] = fi
+		flows[m.Row] = flowInfo{Flows: len(m.Flows), String: stringFlows(m)}
 	}
 	return flows, nil
 }
@@ -264,13 +279,10 @@ func Section(root, lang, title string) (string, error) {
 			fi := flows[r.ID()]
 			str = StringState(r, fi)
 			ft = fmt.Sprintf("yes (1 file, %d flows); string: ", fi.Flows)
-			switch str {
-			case "yes":
+			if str == "yes" {
 				ft += fmt.Sprintf("yes (%d flows)", fi.String)
-			case "todo":
-				ft += "todo"
-			default:
-				ft += "no: " + str
+			} else {
+				ft += stringWord(str)
 			}
 		}
 		flow.add(reason, str)

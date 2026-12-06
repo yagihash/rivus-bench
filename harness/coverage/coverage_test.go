@@ -171,3 +171,25 @@ func TestStringState(t *testing.T) {
 		t.Errorf("line %q, want %q", got, want)
 	}
 }
+
+func TestStringFlowsAgreesWithTable(t *testing.T) {
+	for _, lang := range []string{"go", "dart", "rust"} {
+		ms, err := table.LoadMeaningDir(filepath.Join("..", "..", "templates", lang, "meaning"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range ms {
+			if (stringFlows(m) > 0) != table.HasStringFlow(m) {
+				t.Errorf("%s %s: stringFlows %d, HasStringFlow %v", lang, m.Row, stringFlows(m), table.HasStringFlow(m))
+			}
+		}
+	}
+}
+
+func TestStringWord(t *testing.T) {
+	for in, want := range map[string]string{"yes": "yes", "todo": "todo", "int-only": "no: int-only"} {
+		if got := stringWord(in); got != want {
+			t.Errorf("stringWord(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
