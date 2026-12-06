@@ -37,6 +37,25 @@ type FlowCounts struct {
 	With    int            `json:"with"`
 	Without int            `json:"without"`
 	Reasons map[string]int `json:"reasons"` // a table.FlowReasons value or "n/a"
+	// String counts the rows with flow truth by their string state: "yes" (a string flow), a
+	// table.StringReasons value, or "todo" (neither yet).
+	String map[string]int `json:"string,omitempty"`
+}
+
+// flowInfo is the value-flow truth of a row that has a meaning entry: its number of flows and of
+// string flows.
+type flowInfo struct{ Flows, String int }
+
+// StringState is the string state of a row with flow truth: "yes" when it has a string flow, else
+// its string_reason, else "todo" (DESIGN.md §4.1).
+func StringState(r table.Row, fi flowInfo) string {
+	switch {
+	case fi.String > 0:
+		return "yes"
+	case r.StringReason != "":
+		return r.StringReason
+	}
+	return "todo"
 }
 
 // RowFlowReason is "" for a row that has value-flow truth (a meaning entry), else its reason
@@ -78,7 +97,7 @@ func CheckNoTodo(rows []table.Row, ms []table.Meaning) []string {
 
 // loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
 // the row ids that have value-flow truth and their number of flows.
-func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
+func loadFlow(root, lang string, rows []table.Row) (map[string]flowInfo, error) {
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
 	if err != nil {
 		return nil, err
@@ -86,19 +105,32 @@ func loadFlow(root, lang string, rows []table.Row) (map[string]int, error) {
 	if errs := table.CheckFlowReasons(rows, ms); len(errs) > 0 {
 		return nil, fmt.Errorf("flow truth of %s: %s", lang, strings.Join(errs, "; "))
 	}
-	flows := map[string]int{}
+	if errs, _ := table.CheckStringReasons(rows, ms); len(errs) > 0 {
+		return nil, fmt.Errorf("string flow truth of %s: %s", lang, strings.Join(errs, "; "))
+	}
+	flows := map[string]flowInfo{}
 	for _, m := range ms {
-		flows[m.Row] = len(m.Flows)
+		fi := flowInfo{Flows: len(m.Flows)}
+		for _, f := range m.Flows {
+			if table.FlowType(f) == table.TypeString {
+				fi.String++
+			}
+		}
+		flows[m.Row] = fi
 	}
 	return flows, nil
 }
 
-func (f *FlowCounts) add(reason string) {
+func (f *FlowCounts) add(reason, str string) {
 	if f.Reasons == nil {
 		f.Reasons = map[string]int{}
 	}
 	if reason == "" {
 		f.With++
+		if f.String == nil {
+			f.String = map[string]int{}
+		}
+		f.String[str]++
 		return
 	}
 	f.Without++
@@ -117,7 +149,17 @@ func (f FlowCounts) line() string {
 	if len(parts) > 0 {
 		s += " (" + strings.Join(parts, ", ") + ")"
 	}
-	return s + ".\n\n"
+	s += "."
+	if f.With > 0 {
+		s += fmt.Sprintf(" String: %d yes", f.String["yes"])
+		for _, k := range table.StringReasons {
+			if n := f.String[k]; n > 0 {
+				s += fmt.Sprintf(", %d %s", n, k)
+			}
+		}
+		s += fmt.Sprintf(", %d todo.", f.String["todo"])
+	}
+	return s + "\n\n"
 }
 
 // Section renders the section of one language. Fixtures must already be generated.
@@ -217,11 +259,21 @@ func Section(root, lang, title string) (string, error) {
 			split = "-"
 		}
 		reason := RowFlowReason(r, has)
-		flow.add(reason)
-		ft := "no: " + reason
+		ft, str := "no: "+reason, ""
 		if reason == "" {
-			ft = fmt.Sprintf("yes (1 file, %d flows)", flows[r.ID()])
+			fi := flows[r.ID()]
+			str = StringState(r, fi)
+			ft = fmt.Sprintf("yes (1 file, %d flows); string: ", fi.Flows)
+			switch str {
+			case "yes":
+				ft += fmt.Sprintf("yes (%d flows)", fi.String)
+			case "todo":
+				ft += "todo"
+			default:
+				ft += "no: " + str
+			}
 		}
+		flow.add(reason, str)
 		fmt.Fprintf(&body, "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n",
 			cell(r.Kind), cat, cell(r.Variant), split, r.Source, cell(state), fix, d, t, cell(imp), ft)
 	}
@@ -379,7 +431,11 @@ func BuildSummary(root string) (Summary, error) {
 		}
 		groups := map[string]*Counts{}
 		for _, r := range rows {
-			c.Flow.add(RowFlowReason(r, has))
+			reason, str := RowFlowReason(r, has), ""
+			if reason == "" {
+				str = StringState(r, flows[r.ID()])
+			}
+			c.Flow.add(reason, str)
 			if r.Source == "trap" {
 				c.Trap.add(r.State)
 				continue
@@ -396,7 +452,7 @@ func BuildSummary(root string) (Summary, error) {
 				c.Groups = append(c.Groups, Group{id, *g})
 			}
 		}
-		if c.Rows, err = buildRows(root, l.Lang, rows, has); err != nil {
+		if c.Rows, err = buildRows(root, l.Lang, rows, has, flows); err != nil {
 			return sum, err
 		}
 		sum.Categories = append(sum.Categories, c)
