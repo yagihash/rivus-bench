@@ -31,9 +31,9 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-int mixflow_list_positional(int x, {int q = 5}) {
+int mixflow_list_positional(int x, {int q = -5}) {
   p('fixture.dart:34:5 mixflow_list_positional');
-  return x * 2 + q;
+  return x + q;
 }
 
 void flow_list_positional() {
@@ -45,9 +45,9 @@ void flow_list_positional() {
   sink(r);
 }
 
-int mixflow_list_named(int x, {int q = 5}) {
+int mixflow_list_named(int x, {int q = -5}) {
   p('fixture.dart:48:5 mixflow_list_named');
-  return x * 2 + q;
+  return x + q;
 }
 
 void flow_list_named() {
@@ -59,13 +59,41 @@ void flow_list_named() {
   sink(r);
 }
 
-int mixctrl_1(int x, {int q = 5}) {
-  p('fixture.dart:62:5 mixctrl_1');
-  return x * 2 + q;
+String mixflow_list_positional_string(String x, {String q = "mark"}) {
+  p('fixture.dart:62:8 mixflow_list_positional_string');
+  return x + q;
+}
+
+void flow_list_positional_string() {
+  p('fixture.dart:67:6 flow_list_positional_string');
+  final a = sourceString();
+  final b = "c20";
+  final u = "c30";
+  final r = mixflow_list_positional_string(a, q: b);
+  sinkString(r);
+}
+
+String mixflow_list_named_string(String x, {String q = "mark"}) {
+  p('fixture.dart:76:8 mixflow_list_named_string');
+  return x + q;
+}
+
+void flow_list_named_string() {
+  p('fixture.dart:81:6 flow_list_named_string');
+  final a = "c10";
+  final b = sourceString();
+  final u = "c30";
+  final r = mixflow_list_named_string(a, q: b);
+  sinkString(r);
+}
+
+int mixctrl_1(int x, {int q = -5}) {
+  p('fixture.dart:90:5 mixctrl_1');
+  return x + q;
 }
 
 void ctrl_1() {
-  p('fixture.dart:67:6 ctrl_1');
+  p('fixture.dart:95:6 ctrl_1');
   final a = 10;
   final b = 20;
   final u = source();
@@ -73,4 +101,18 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_list_positional': flow_list_positional, 'flow_list_named': flow_list_named, 'ctrl_1': ctrl_1};
+String mixctrl_2(String x, {String q = "mark"}) {
+  p('fixture.dart:104:8 mixctrl_2');
+  return x + q;
+}
+
+void ctrl_2() {
+  p('fixture.dart:109:6 ctrl_2');
+  final a = "c10";
+  final b = "c20";
+  final u = sourceString();
+  final r = mixctrl_2(a, q: b);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_list_positional': flow_list_positional, 'flow_list_named': flow_list_named, 'flow_list_positional_string': flow_list_positional_string, 'flow_list_named_string': flow_list_named_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

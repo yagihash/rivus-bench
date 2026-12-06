@@ -1,9 +1,11 @@
 [
   {
     "row": "ExtensionDeclaration", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final b = Box();", "final r = b.add(a);", "{SINK}(r);"],
+    "decls": ["class Bx{V} {", "  {TYPE} v = {ZERO};", "}", "", "extension BxExt{V} on Bx{V} {", "  {TYPE} add({TYPE} by) {", "    @@PROBE BxExt{V}.add|add@@", "    return v + by;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final b = Bx{V}();", "final r = b.add(a);", "{SINK}(r);"],
     "flows": [
-      {"id": "extension-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "extension-method-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "extension-method-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   }
 ]

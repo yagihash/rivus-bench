@@ -72,20 +72,88 @@ int m5() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Sbflow_super_call_arg_field {
+  final int a;
+
+  Sbflow_super_call_arg_field(this.a) {
+    p('fixture.dart:78:3 Sbflow_super_call_arg_field');
+  }
+}
+
+class Sdflow_super_call_arg_field extends Sbflow_super_call_arg_field {
+  Sdflow_super_call_arg_field(int v)
+      : super(v);
+}
+
 void flow_super_call_arg_field() {
-  p('fixture.dart:75:6 flow_super_call_arg_field');
+  p('fixture.dart:88:6 flow_super_call_arg_field');
   final a = source();
   final u = 20;
-  final r = Derived(a).a;
+  final r = Sdflow_super_call_arg_field(a).a;
   sink(r);
+}
+
+class Sbflow_super_call_arg_field_string {
+  final String a;
+
+  Sbflow_super_call_arg_field_string(this.a) {
+    p('fixture.dart:99:3 Sbflow_super_call_arg_field_string');
+  }
+}
+
+class Sdflow_super_call_arg_field_string extends Sbflow_super_call_arg_field_string {
+  Sdflow_super_call_arg_field_string(String v)
+      : super(v);
+}
+
+void flow_super_call_arg_field_string() {
+  p('fixture.dart:109:6 flow_super_call_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Sdflow_super_call_arg_field_string(a).a;
+  sinkString(r);
+}
+
+class Sbctrl_1 {
+  final int a;
+
+  Sbctrl_1(this.a) {
+    p('fixture.dart:120:3 Sbctrl_1');
+  }
+}
+
+class Sdctrl_1 extends Sbctrl_1 {
+  Sdctrl_1(int v)
+      : super(v);
 }
 
 void ctrl_1() {
-  p('fixture.dart:83:6 ctrl_1');
+  p('fixture.dart:130:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = Derived(a).a;
+  final r = Sdctrl_1(a).a;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_super_call_arg_field': flow_super_call_arg_field, 'ctrl_1': ctrl_1};
+class Sbctrl_2 {
+  final String a;
+
+  Sbctrl_2(this.a) {
+    p('fixture.dart:141:3 Sbctrl_2');
+  }
+}
+
+class Sdctrl_2 extends Sbctrl_2 {
+  Sdctrl_2(String v)
+      : super(v);
+}
+
+void ctrl_2() {
+  p('fixture.dart:151:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Sdctrl_2(a).a;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_super_call_arg_field': flow_super_call_arg_field, 'flow_super_call_arg_field_string': flow_super_call_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

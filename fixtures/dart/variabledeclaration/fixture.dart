@@ -15,10 +15,22 @@ void flow_declarator_initializer() {
   sink(x);
 }
 
+void flow_declarator_initializer_string() {
+  p('fixture.dart:18:6 flow_declarator_initializer_string');
+  var x = sourceString(), y = "c20";
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:18:6 ctrl_1');
+  p('fixture.dart:24:6 ctrl_1');
   var x = 10, y = source();
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_declarator_initializer': flow_declarator_initializer, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:30:6 ctrl_2');
+  var x = "c10", y = sourceString();
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_declarator_initializer': flow_declarator_initializer, 'flow_declarator_initializer_string': flow_declarator_initializer_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

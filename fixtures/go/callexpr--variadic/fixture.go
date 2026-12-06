@@ -73,65 +73,173 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowSum(xs ...int) int {rt.P("fixture.go:76:6 flowSum")
-	return xs[0] - xs[1]
+func flowSumflow_variadic_first(xs ...int) int {rt.P("fixture.go:76:6 flowSumflow_variadic_first")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
 }
 
-func flow_variadic_first() {rt.P("fixture.go:80:6 flow_variadic_first")
+func flow_variadic_first() {rt.P("fixture.go:83:6 flow_variadic_first")
 	x := source()
 	y := 20
 	s := []int{30, 0}
 	u := 40
 	_ = u
-	r := flowSum(x, y)
+	r := flowSumflow_variadic_first(x, y)
 	if rt.D() {
-		r = flowSum(s...)
+		r = flowSumflow_variadic_first(s...)
 	}
 	sink(r)
 }
 
-func flow_variadic_second() {rt.P("fixture.go:93:6 flow_variadic_second")
+func flowSumflow_variadic_second(xs ...int) int {rt.P("fixture.go:96:6 flowSumflow_variadic_second")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func flow_variadic_second() {rt.P("fixture.go:103:6 flow_variadic_second")
 	x := 10
 	y := source()
 	s := []int{30, 0}
 	u := 40
 	_ = u
-	r := flowSum(x, y)
+	r := flowSumflow_variadic_second(x, y)
 	if rt.D() {
-		r = flowSum(s...)
+		r = flowSumflow_variadic_second(s...)
 	}
 	sink(r)
 }
 
-func flow_variadic_spread() {rt.P("fixture.go:106:6 flow_variadic_spread")
+func flowSumflow_variadic_spread(xs ...int) int {rt.P("fixture.go:116:6 flowSumflow_variadic_spread")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func flow_variadic_spread() {rt.P("fixture.go:123:6 flow_variadic_spread")
 	x := 10
 	y := 20
 	s := []int{source(), 0}
 	u := 40
 	_ = u
-	r := flowSum(x, y)
+	r := flowSumflow_variadic_spread(x, y)
 	if rt.D() {
-		r = flowSum(s...)
+		r = flowSumflow_variadic_spread(s...)
 	}
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:119:6 ctrl_1")
+func flowSumflow_variadic_first_string(xs ...string) string {rt.P("fixture.go:136:6 flowSumflow_variadic_first_string")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func flow_variadic_first_string() {rt.P("fixture.go:143:6 flow_variadic_first_string")
+	x := sourceString()
+	y := "c20"
+	s := []string{"c30", ""}
+	u := "c40"
+	_ = u
+	r := flowSumflow_variadic_first_string(x, y)
+	if rt.D() {
+		r = flowSumflow_variadic_first_string(s...)
+	}
+	sinkString(r)
+}
+
+func flowSumflow_variadic_second_string(xs ...string) string {rt.P("fixture.go:156:6 flowSumflow_variadic_second_string")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func flow_variadic_second_string() {rt.P("fixture.go:163:6 flow_variadic_second_string")
+	x := "c10"
+	y := sourceString()
+	s := []string{"c30", ""}
+	u := "c40"
+	_ = u
+	r := flowSumflow_variadic_second_string(x, y)
+	if rt.D() {
+		r = flowSumflow_variadic_second_string(s...)
+	}
+	sinkString(r)
+}
+
+func flowSumflow_variadic_spread_string(xs ...string) string {rt.P("fixture.go:176:6 flowSumflow_variadic_spread_string")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func flow_variadic_spread_string() {rt.P("fixture.go:183:6 flow_variadic_spread_string")
+	x := "c10"
+	y := "c20"
+	s := []string{sourceString(), ""}
+	u := "c40"
+	_ = u
+	r := flowSumflow_variadic_spread_string(x, y)
+	if rt.D() {
+		r = flowSumflow_variadic_spread_string(s...)
+	}
+	sinkString(r)
+}
+
+func flowSumctrl_1(xs ...int) int {rt.P("fixture.go:196:6 flowSumctrl_1")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func ctrl_1() {rt.P("fixture.go:203:6 ctrl_1")
 	x := 10
 	y := 20
 	s := []int{30, 0}
 	u := source()
 	_ = u
-	r := flowSum(x, y)
+	r := flowSumctrl_1(x, y)
 	if rt.D() {
-		r = flowSum(s...)
+		r = flowSumctrl_1(s...)
 	}
 	sink(r)
+}
+
+func flowSumctrl_2(xs ...string) string {rt.P("fixture.go:216:6 flowSumctrl_2")
+	if rt.D() {
+		return xs[1]
+	}
+	return xs[0]
+}
+
+func ctrl_2() {rt.P("fixture.go:223:6 ctrl_2")
+	x := "c10"
+	y := "c20"
+	s := []string{"c30", ""}
+	u := sourceString()
+	_ = u
+	r := flowSumctrl_2(x, y)
+	if rt.D() {
+		r = flowSumctrl_2(s...)
+	}
+	sinkString(r)
 }
 
 var flowVariants = map[string]func(){
 	"flow_variadic_first": flow_variadic_first,
 	"flow_variadic_second": flow_variadic_second,
 	"flow_variadic_spread": flow_variadic_spread,
+	"flow_variadic_first_string": flow_variadic_first_string,
+	"flow_variadic_second_string": flow_variadic_second_string,
+	"flow_variadic_spread_string": flow_variadic_spread_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -77,8 +77,41 @@ void flow_constpat_decide() {
   sink(r);
 }
 
+void flow_constpat_then_string() {
+  p('fixture.dart:80:6 flow_constpat_then_string');
+  final int o = d() ? 30 & 1 : 1;
+  var r = "c10";
+  final u = "c40";
+  if (o case 0) {
+    r = sourceString();
+  }
+  sinkString(r);
+}
+
+void flow_constpat_skip_string() {
+  p('fixture.dart:91:6 flow_constpat_skip_string');
+  final int o = d() ? 30 & 1 : 1;
+  var r = sourceString();
+  final u = "c40";
+  if (o case 0) {
+    r = "c20";
+  }
+  sinkString(r);
+}
+
+void flow_constpat_decide_string() {
+  p('fixture.dart:102:6 flow_constpat_decide_string');
+  final int o = d() ? source() & 1 : 1;
+  var r = "c10";
+  final u = "c40";
+  if (o case 0) {
+    r = "c20";
+  }
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:80:6 ctrl_1');
+  p('fixture.dart:113:6 ctrl_1');
   final int o = d() ? 30 & 1 : 1;
   var r = 10;
   final u = source();
@@ -88,4 +121,15 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_constpat_then': flow_constpat_then, 'flow_constpat_skip': flow_constpat_skip, 'flow_constpat_decide': flow_constpat_decide, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:124:6 ctrl_2');
+  final int o = d() ? 30 & 1 : 1;
+  var r = "c10";
+  final u = sourceString();
+  if (o case 0) {
+    r = "c20";
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_constpat_then': flow_constpat_then, 'flow_constpat_skip': flow_constpat_skip, 'flow_constpat_decide': flow_constpat_decide, 'flow_constpat_then_string': flow_constpat_then_string, 'flow_constpat_skip_string': flow_constpat_skip_string, 'flow_constpat_decide_string': flow_constpat_decide_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -43,8 +43,26 @@ void flow_record_second() {
   sink(r.$1 * 2 + r.$2);
 }
 
+void flow_record_first_string() {
+  p('fixture.dart:46:6 flow_record_first_string');
+  final u = "c30";
+  final a = sourceString();
+  final b = "c20";
+  final r = (a, b);
+  sinkString(r.$1 * 2 + r.$2);
+}
+
+void flow_record_second_string() {
+  p('fixture.dart:55:6 flow_record_second_string');
+  final u = "c30";
+  final a = "c10";
+  final b = sourceString();
+  final r = (a, b);
+  sinkString(r.$1 * 2 + r.$2);
+}
+
 void ctrl_1() {
-  p('fixture.dart:46:6 ctrl_1');
+  p('fixture.dart:64:6 ctrl_1');
   final u = source();
   final a = 10;
   final b = 20;
@@ -52,4 +70,13 @@ void ctrl_1() {
   sink(r.$1 * 2 + r.$2);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_record_first': flow_record_first, 'flow_record_second': flow_record_second, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:73:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final b = "c20";
+  final r = (a, b);
+  sinkString(r.$1 * 2 + r.$2);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_record_first': flow_record_first, 'flow_record_second': flow_record_second, 'flow_record_first_string': flow_record_first_string, 'flow_record_second_string': flow_record_second_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

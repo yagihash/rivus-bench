@@ -1,11 +1,14 @@
 [
   {
-    "row": "LogicalAndPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
+    "row": "LogicalAndPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final int o = d() ? {S} : -1;", "var r = {A};", "final u = {U};", "if (o case >= 0 && < 100) {", "  r = {B};", "}", "{SINK}(r);"],
     "flows": [
       {"id": "andpat-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "andpat-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "andpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "andpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "andpat-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "andpat-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "andpat-decide-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

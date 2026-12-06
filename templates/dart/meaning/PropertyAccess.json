@@ -1,27 +1,33 @@
 [
   {
     "row": "PropertyAccess#setter", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["final a = {A};", "final u = {U};", "final b = mk();", "b.v = a;", "final r = b.v;", "{SINK}(r);"],
+    "decls": ["class Bx{V} {", "  {TYPE} _v = {ZERO};", "  {TYPE} get v {", "    @@PROBE Bx{V}.v|v@@", "    return _v;", "  }", "  set v({TYPE} x) {", "    @@PROBE Bx{V}.v|v@@", "    _v = x;", "  }", "}"],
+    "body": ["final a = {A};", "final u = {U};", "final b = Bx{V}();", "b.v = a;", "final r = b.v;", "{SINK}(r);"],
     "flows": [
-      {"id": "set-get", "from": "A", "to": "SINK", "via": "call", "implicit": false}
+      {"id": "set-get", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "set-get-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "PropertyAccess#getter", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "decls": ["class Gx {", "  final int _v;", "  Gx(this._v);", "  int get v {", "    @@PROBE Gx.v|v@@", "    return _v;", "  }", "  int get w {", "    @@PROBE Gx.w|w@@", "    return _v + 1;", "  }", "}"],
-    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final x = Gx(a).v;", "final y = Gx(b).w;", "{SINK}(x + y);"],
+    "decls": ["class Gx{V} {", "  final {TYPE} _v;", "  Gx{V}(this._v);", "  {TYPE} get v {", "    @@PROBE Gx{V}.v|v@@", "    return _v;", "  }", "  {TYPE} get w {", "    @@PROBE Gx{V}.w|w@@", "    return _v + _v;", "  }", "}"],
+    "body": ["final u = {U};", "final a = {A};", "final b = {B};", "final x = Gx{V}(a).v;", "final y = Gx{V}(b).w;", "{SINK}(x + y);"],
     "flows": [
       {"id": "getter-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "getter-result", "from": "B", "to": "SINK", "via": "return", "implicit": false}
+      {"id": "getter-result", "from": "B", "to": "SINK", "via": "return", "implicit": false},
+      {"id": "getter-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "getter-result-string", "from": "B", "to": "SINK", "via": "return", "implicit": false, "type": "string"}
     ]
   },
   {
-    "row": "PropertyAccess#null-aware", "slots": ["A", "COND", "U", "SINK"], "control": "U",
-    "decls": ["class Gx {", "  final int _v;", "  Gx(this._v);", "  int get v {", "    @@PROBE Gx.v|v@@", "    return _v;", "  }", "  int get w {", "    @@PROBE Gx.w|w@@", "    return _v + 1;", "  }", "}"],
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Gx(a);", "final Gx? o = c >= 0 && d() ? base : null;", "final r = o?.v;", "{SINK}(r ?? 0);"],
+    "row": "PropertyAccess#null-aware", "slots": ["A", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "decls": ["class Gx{V} {", "  final {TYPE} _v;", "  Gx{V}(this._v);", "  {TYPE} get v {", "    @@PROBE Gx{V}.v|v@@", "    return _v;", "  }", "  {TYPE} get w {", "    @@PROBE Gx{V}.w|w@@", "    return _v + _v;", "  }", "}"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final base = Gx{V}(a);", "final Gx{V}? o = c >= 0 && d() ? base : null;", "final r = o?.v;", "{SINK}(r ?? {ZERO});"],
     "flows": [
       {"id": "null-aware-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
-      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "null-aware-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "null-aware-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"},
+      {"id": "null-aware-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

@@ -35,20 +35,84 @@ int m2() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+class Spflow_superformal_arg_field {
+  final int a;
+
+  Spflow_superformal_arg_field(this.a) {
+    p('fixture.dart:41:3 Spflow_superformal_arg_field');
+  }
+}
+
+class Sqflow_superformal_arg_field extends Spflow_superformal_arg_field {
+  Sqflow_superformal_arg_field(super.a);
+}
+
 void flow_superformal_arg_field() {
-  p('fixture.dart:38:6 flow_superformal_arg_field');
+  p('fixture.dart:50:6 flow_superformal_arg_field');
   final a = source();
   final u = 20;
-  final r = Derived(a).a;
+  final r = Sqflow_superformal_arg_field(a).a;
   sink(r);
+}
+
+class Spflow_superformal_arg_field_string {
+  final String a;
+
+  Spflow_superformal_arg_field_string(this.a) {
+    p('fixture.dart:61:3 Spflow_superformal_arg_field_string');
+  }
+}
+
+class Sqflow_superformal_arg_field_string extends Spflow_superformal_arg_field_string {
+  Sqflow_superformal_arg_field_string(super.a);
+}
+
+void flow_superformal_arg_field_string() {
+  p('fixture.dart:70:6 flow_superformal_arg_field_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = Sqflow_superformal_arg_field_string(a).a;
+  sinkString(r);
+}
+
+class Spctrl_1 {
+  final int a;
+
+  Spctrl_1(this.a) {
+    p('fixture.dart:81:3 Spctrl_1');
+  }
+}
+
+class Sqctrl_1 extends Spctrl_1 {
+  Sqctrl_1(super.a);
 }
 
 void ctrl_1() {
-  p('fixture.dart:46:6 ctrl_1');
+  p('fixture.dart:90:6 ctrl_1');
   final a = 10;
   final u = source();
-  final r = Derived(a).a;
+  final r = Sqctrl_1(a).a;
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field': flow_superformal_arg_field, 'ctrl_1': ctrl_1};
+class Spctrl_2 {
+  final String a;
+
+  Spctrl_2(this.a) {
+    p('fixture.dart:101:3 Spctrl_2');
+  }
+}
+
+class Sqctrl_2 extends Spctrl_2 {
+  Sqctrl_2(super.a);
+}
+
+void ctrl_2() {
+  p('fixture.dart:110:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = Sqctrl_2(a).a;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field': flow_superformal_arg_field, 'flow_superformal_arg_field_string': flow_superformal_arg_field_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -75,8 +75,41 @@ void flow_nullchk_decide() {
   sink(r);
 }
 
+void flow_nullchk_then_string() {
+  p('fixture.dart:78:6 flow_nullchk_then_string');
+  final String? o = (30 >= 0 && d()) ? sourceString() : null;
+  var r = "c10";
+  final u = "c40";
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void flow_nullchk_skip_string() {
+  p('fixture.dart:89:6 flow_nullchk_skip_string');
+  final String? o = (30 >= 0 && d()) ? "c20" : null;
+  var r = sourceString();
+  final u = "c40";
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void flow_nullchk_decide_string() {
+  p('fixture.dart:100:6 flow_nullchk_decide_string');
+  final String? o = (source() >= 0 && d()) ? "c20" : null;
+  var r = "c10";
+  final u = "c40";
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:78:6 ctrl_1');
+  p('fixture.dart:111:6 ctrl_1');
   final int? o = (30 >= 0 && d()) ? 20 : null;
   var r = 10;
   final u = source();
@@ -86,4 +119,15 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_nullchk_then': flow_nullchk_then, 'flow_nullchk_skip': flow_nullchk_skip, 'flow_nullchk_decide': flow_nullchk_decide, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:122:6 ctrl_2');
+  final String? o = (30 >= 0 && d()) ? "c20" : null;
+  var r = "c10";
+  final u = sourceString();
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_nullchk_then': flow_nullchk_then, 'flow_nullchk_skip': flow_nullchk_skip, 'flow_nullchk_decide': flow_nullchk_decide, 'flow_nullchk_then_string': flow_nullchk_then_string, 'flow_nullchk_skip_string': flow_nullchk_skip_string, 'flow_nullchk_decide_string': flow_nullchk_decide_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

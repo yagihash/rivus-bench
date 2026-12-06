@@ -1,16 +1,18 @@
 [
   {
     "row": "SelectStmt#one-ready", "slots": ["A", "B", "SINK"], "control": "B",
-    "body": ["ch := make(chan int, 1)", "other := make(chan int, 1)", "a := {A}", "b := {B}", "_ = b", "ch <- a", "r := 0", "select {", "case v := <-ch:", "\tr = v", "case v := <-other:", "\tr = v + 1", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "other := make(chan {TYPE}, 1)", "a := {A}", "b := {B}", "_ = b", "ch <- a", "r := {ZERO}", "select {", "case v := <-ch:", "\tr = v", "case <-other:", "\tr = {MARK}", "}", "sink(r)"],
     "flows": [
-      {"id": "select-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "select-recv", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "select-recv-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "SelectStmt#default", "slots": ["A", "U", "SINK"], "control": "U",
-    "body": ["ch := make(chan int, 1)", "a := {A}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "r := 0", "select {", "case v := <-ch:", "\tr = v", "default:", "\tr = -5", "}", "sink(r)"],
+    "body": ["ch := make(chan {TYPE}, 1)", "a := {A}", "u := {U}", "_ = u", "if rt.D() {", "\tch <- a", "}", "r := {ZERO}", "select {", "case v := <-ch:", "\tr = v", "default:", "\tr = {MARK}", "}", "sink(r)"],
     "flows": [
-      {"id": "select-default", "from": "A", "to": "SINK", "via": "channel", "implicit": false}
+      {"id": "select-default", "from": "A", "to": "SINK", "via": "channel", "implicit": false},
+      {"id": "select-default-string", "from": "A", "to": "SINK", "via": "channel", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -37,15 +37,31 @@ void flow_class_method_arg() {
   sink(r);
 }
 
+class Heldflow_class_method_arg_string {
+  String give(String v) {
+    p('fixture.dart:41:10 Heldflow_class_method_arg_string.give');
+    return v;
+  }
+}
+
+void flow_class_method_arg_string() {
+  p('fixture.dart:47:6 flow_class_method_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final h = Heldflow_class_method_arg_string();
+  final r = h.give(a);
+  sinkString(r);
+}
+
 class Heldctrl_1 {
   int give(int v) {
-    p('fixture.dart:41:7 Heldctrl_1.give');
+    p('fixture.dart:57:7 Heldctrl_1.give');
     return v;
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:47:6 ctrl_1');
+  p('fixture.dart:63:6 ctrl_1');
   final a = 10;
   final u = source();
   final h = Heldctrl_1();
@@ -53,4 +69,20 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_class_method_arg': flow_class_method_arg, 'ctrl_1': ctrl_1};
+class Heldctrl_2 {
+  String give(String v) {
+    p('fixture.dart:73:10 Heldctrl_2.give');
+    return v;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:79:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final h = Heldctrl_2();
+  final r = h.give(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_class_method_arg': flow_class_method_arg, 'flow_class_method_arg_string': flow_class_method_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

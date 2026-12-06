@@ -1,7 +1,16 @@
 [
   {
-    "rows": ["BinaryExpr#plus", "BinaryExpr#minus", "BinaryExpr#star", "BinaryExpr#percent", "BinaryExpr#amp", "BinaryExpr#bar", "BinaryExpr#caret", "BinaryExpr#amp-caret"],
-    "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "row": "BinaryExpr#plus", "slots": ["A", "B", "U", "SINK"], "control": "U",
+    "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := x + y", "sink(r)"],
+    "flows": [
+      {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "right", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "left-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "right-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "rows": ["BinaryExpr#minus", "BinaryExpr#star", "BinaryExpr#percent", "BinaryExpr#amp", "BinaryExpr#bar", "BinaryExpr#caret", "BinaryExpr#amp-caret"], "slots": ["A", "B", "U", "SINK"], "control": "U",
     "body": ["x := {A}", "y := {B}", "u := {U}", "_ = u", "r := x {OP} y", "sink(r)"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
@@ -41,21 +50,27 @@
     ]
   },
   {
-    "row": "BinaryExpr#amp-amp", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BinaryExpr#amp-amp", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "if c >= 0 && rt.D() {", "\tx = {B}", "}", "sink(x)"],
     "flows": [
       {"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "short-circuit-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   },
   {
-    "row": "BinaryExpr#bar-bar", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BinaryExpr#bar-bar", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["x := {A}", "c := {COND}", "u := {U}", "_ = u", "if c < 0 || rt.D() {", "\tx = {B}", "}", "sink(x)"],
     "flows": [
       {"id": "then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "short-circuit", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "short-circuit-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "type": "int", "sink_type": "string"}
     ]
   }
 ]

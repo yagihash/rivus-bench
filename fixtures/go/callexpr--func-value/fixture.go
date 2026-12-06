@@ -72,12 +72,15 @@ func fixture() {rt.P("fixture.go:58:6 fixture")
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowSub(a, b int) int {rt.P("fixture.go:75:6 flowSub")
-	return a - b
+func flowPickflow_value_first(a, b int) int {rt.P("fixture.go:75:6 flowPickflow_value_first")
+	if rt.D() {
+		return b
+	}
+	return a
 }
 
-func flow_value_first() {rt.P("fixture.go:79:6 flow_value_first")
-	f := flowSub
+func flow_value_first() {rt.P("fixture.go:82:6 flow_value_first")
+	f := flowPickflow_value_first
 	x := source()
 	y := 20
 	u := 30
@@ -86,8 +89,15 @@ func flow_value_first() {rt.P("fixture.go:79:6 flow_value_first")
 	sink(r)
 }
 
-func flow_value_second() {rt.P("fixture.go:89:6 flow_value_second")
-	f := flowSub
+func flowPickflow_value_second(a, b int) int {rt.P("fixture.go:92:6 flowPickflow_value_second")
+	if rt.D() {
+		return b
+	}
+	return a
+}
+
+func flow_value_second() {rt.P("fixture.go:99:6 flow_value_second")
+	f := flowPickflow_value_second
 	x := 10
 	y := source()
 	u := 30
@@ -96,8 +106,49 @@ func flow_value_second() {rt.P("fixture.go:89:6 flow_value_second")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:99:6 ctrl_1")
-	f := flowSub
+func flowPickflow_value_first_string(a, b string) string {rt.P("fixture.go:109:6 flowPickflow_value_first_string")
+	if rt.D() {
+		return b
+	}
+	return a
+}
+
+func flow_value_first_string() {rt.P("fixture.go:116:6 flow_value_first_string")
+	f := flowPickflow_value_first_string
+	x := sourceString()
+	y := "c20"
+	u := "c30"
+	_ = u
+	r := f(x, y)
+	sinkString(r)
+}
+
+func flowPickflow_value_second_string(a, b string) string {rt.P("fixture.go:126:6 flowPickflow_value_second_string")
+	if rt.D() {
+		return b
+	}
+	return a
+}
+
+func flow_value_second_string() {rt.P("fixture.go:133:6 flow_value_second_string")
+	f := flowPickflow_value_second_string
+	x := "c10"
+	y := sourceString()
+	u := "c30"
+	_ = u
+	r := f(x, y)
+	sinkString(r)
+}
+
+func flowPickctrl_1(a, b int) int {rt.P("fixture.go:143:6 flowPickctrl_1")
+	if rt.D() {
+		return b
+	}
+	return a
+}
+
+func ctrl_1() {rt.P("fixture.go:150:6 ctrl_1")
+	f := flowPickctrl_1
 	x := 10
 	y := 20
 	u := source()
@@ -106,8 +157,28 @@ func ctrl_1() {rt.P("fixture.go:99:6 ctrl_1")
 	sink(r)
 }
 
+func flowPickctrl_2(a, b string) string {rt.P("fixture.go:160:6 flowPickctrl_2")
+	if rt.D() {
+		return b
+	}
+	return a
+}
+
+func ctrl_2() {rt.P("fixture.go:167:6 ctrl_2")
+	f := flowPickctrl_2
+	x := "c10"
+	y := "c20"
+	u := sourceString()
+	_ = u
+	r := f(x, y)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_value_first": flow_value_first,
 	"flow_value_second": flow_value_second,
+	"flow_value_first_string": flow_value_first_string,
+	"flow_value_second_string": flow_value_second_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

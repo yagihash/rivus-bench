@@ -1,9 +1,10 @@
 [
   {
     "row": "AwaitExpression", "slots": ["A", "U", "SINK"], "control": "U", "async": true,
-    "body": ["final a = {A};", "final u = {U};", "final r = await Future<int>.value(a);", "{SINK}(r);"],
+    "body": ["final a = {A};", "final u = {U};", "final r = await Future<{TYPE}>.value(a);", "{SINK}(r);"],
     "flows": [
-      {"id": "await-future-value", "from": "A", "to": "SINK", "via": "future", "implicit": false}
+      {"id": "await-future-value", "from": "A", "to": "SINK", "via": "future", "implicit": false},
+      {"id": "await-future-value-string", "from": "A", "to": "SINK", "via": "future", "implicit": false, "type": "string"}
     ]
   }
 ]

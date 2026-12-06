@@ -40,7 +40,21 @@ func flow_chan_recv() {rt.P("fixture.go:29:6 flow_chan_recv")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
+func flow_chan_recv_string() {rt.P("fixture.go:43:6 flow_chan_recv_string")
+	ch := make(chan string, 1)
+	a := sourceString()
+	u := "c20"
+	_ = u
+	ch <- a
+	close(ch)
+	r := ""
+	for v := range ch {
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:57:6 ctrl_1")
 	ch := make(chan int, 1)
 	a := 10
 	u := source()
@@ -54,7 +68,23 @@ func ctrl_1() {rt.P("fixture.go:43:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:71:6 ctrl_2")
+	ch := make(chan string, 1)
+	a := "c10"
+	u := sourceString()
+	_ = u
+	ch <- a
+	close(ch)
+	r := ""
+	for v := range ch {
+		r = v
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_chan_recv": flow_chan_recv,
+	"flow_chan_recv_string": flow_chan_recv_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

@@ -83,7 +83,55 @@ func flow_slice_shared() {rt.P("fixture.go:70:6 flow_slice_shared")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:86:6 ctrl_1")
+func flow_slice_first_string() {rt.P("fixture.go:86:6 flow_slice_first_string")
+	s := []string{sourceString(), "c20"}
+	t := s
+	c := "c30"
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[0]
+	if rt.D() {
+		r = s[1]
+	}
+	sinkString(r)
+}
+
+func flow_slice_second_string() {rt.P("fixture.go:102:6 flow_slice_second_string")
+	s := []string{"c10", sourceString()}
+	t := s
+	c := "c30"
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[0]
+	if rt.D() {
+		r = s[1]
+	}
+	sinkString(r)
+}
+
+func flow_slice_shared_string() {rt.P("fixture.go:118:6 flow_slice_shared_string")
+	s := []string{"c10", "c20"}
+	t := s
+	c := sourceString()
+	u := "c40"
+	_ = u
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[0]
+	if rt.D() {
+		r = s[1]
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:134:6 ctrl_1")
 	s := []int{10, 20}
 	t := s
 	c := 30
@@ -99,9 +147,29 @@ func ctrl_1() {rt.P("fixture.go:86:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:150:6 ctrl_2")
+	s := []string{"c10", "c20"}
+	t := s
+	c := "c30"
+	u := sourceString()
+	_ = u
+	if rt.D() {
+		t[0] = c
+	}
+	r := s[0]
+	if rt.D() {
+		r = s[1]
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_slice_first": flow_slice_first,
 	"flow_slice_second": flow_slice_second,
 	"flow_slice_shared": flow_slice_shared,
+	"flow_slice_first_string": flow_slice_first_string,
+	"flow_slice_second_string": flow_slice_second_string,
+	"flow_slice_shared_string": flow_slice_shared_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

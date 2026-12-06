@@ -26,8 +26,17 @@ void flow_assignvar_swap() {
   sink(a);
 }
 
+void flow_assignvar_swap_string() {
+  p('fixture.dart:29:6 flow_assignvar_swap_string');
+  String a = "c10";
+  String b = sourceString();
+  final u = "c30";
+  [a, b] = [b, a];
+  sinkString(a);
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:38:6 ctrl_1');
   int a = 10;
   int b = 20;
   final u = source();
@@ -35,4 +44,13 @@ void ctrl_1() {
   sink(a);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_assignvar_swap': flow_assignvar_swap, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:47:6 ctrl_2');
+  String a = "c10";
+  String b = "c20";
+  final u = sourceString();
+  [a, b] = [b, a];
+  sinkString(a);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_assignvar_swap': flow_assignvar_swap, 'flow_assignvar_swap_string': flow_assignvar_swap_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -90,7 +90,71 @@ func flow_tagless_cond() {rt.P("fixture.go:77:6 flow_tagless_cond")
 	sink(r)
 }
 
-func ctrl_1() {rt.P("fixture.go:93:6 ctrl_1")
+func flow_tagless_first_string() {rt.P("fixture.go:93:6 flow_tagless_first_string")
+	c := 40
+	u := "c50"
+	_ = u
+	r := ""
+	switch {
+	case c >= 0 && rt.D():
+		r = sourceString()
+	case rt.D():
+		r = "c20"
+	default:
+		r = "c30"
+	}
+	sinkString(r)
+}
+
+func flow_tagless_second_string() {rt.P("fixture.go:109:6 flow_tagless_second_string")
+	c := 40
+	u := "c50"
+	_ = u
+	r := ""
+	switch {
+	case c >= 0 && rt.D():
+		r = "c10"
+	case rt.D():
+		r = sourceString()
+	default:
+		r = "c30"
+	}
+	sinkString(r)
+}
+
+func flow_tagless_default_string() {rt.P("fixture.go:125:6 flow_tagless_default_string")
+	c := 40
+	u := "c50"
+	_ = u
+	r := ""
+	switch {
+	case c >= 0 && rt.D():
+		r = "c10"
+	case rt.D():
+		r = "c20"
+	default:
+		r = sourceString()
+	}
+	sinkString(r)
+}
+
+func flow_tagless_cond_string() {rt.P("fixture.go:141:6 flow_tagless_cond_string")
+	c := source()
+	u := "c50"
+	_ = u
+	r := ""
+	switch {
+	case c >= 0 && rt.D():
+		r = "c10"
+	case rt.D():
+		r = "c20"
+	default:
+		r = "c30"
+	}
+	sinkString(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:157:6 ctrl_1")
 	c := 40
 	u := source()
 	_ = u
@@ -106,10 +170,31 @@ func ctrl_1() {rt.P("fixture.go:93:6 ctrl_1")
 	sink(r)
 }
 
+func ctrl_2() {rt.P("fixture.go:173:6 ctrl_2")
+	c := 40
+	u := sourceString()
+	_ = u
+	r := ""
+	switch {
+	case c >= 0 && rt.D():
+		r = "c10"
+	case rt.D():
+		r = "c20"
+	default:
+		r = "c30"
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_tagless_first": flow_tagless_first,
 	"flow_tagless_second": flow_tagless_second,
 	"flow_tagless_default": flow_tagless_default,
 	"flow_tagless_cond": flow_tagless_cond,
+	"flow_tagless_first_string": flow_tagless_first_string,
+	"flow_tagless_second_string": flow_tagless_second_string,
+	"flow_tagless_default_string": flow_tagless_default_string,
+	"flow_tagless_cond_string": flow_tagless_cond_string,
 	"ctrl_1": ctrl_1,
+	"ctrl_2": ctrl_2,
 }

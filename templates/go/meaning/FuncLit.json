@@ -1,32 +1,37 @@
 [
   {
     "row": "FuncLit#call", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["x := {B}", "set := func(n int) {", "\tx = n", "}", "n := {A}", "u := {U}", "_ = u", "set(n)", "sink(x)"],
+    "body": ["x := {B}", "set := func(n {TYPE}) {", "\tx = n", "}", "n := {A}", "u := {U}", "_ = u", "set(n)", "sink(x)"],
     "flows": [
-      {"id": "call-store", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "call-store", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "call-store-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "FuncLit#immediate", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["x := {A}", "k := {B}", "u := {U}", "_ = u", "r := func(n int) int {", "\treturn n + k", "}(x)", "sink(r)"],
+    "body": ["x := {A}", "k := {B}", "u := {U}", "_ = u", "r := func(n {TYPE}) {TYPE} {", "\treturn n + k", "}(x)", "sink(r)"],
     "flows": [
       {"id": "immediate-arg", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
-      {"id": "immediate-capture", "from": "B", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "immediate-capture", "from": "B", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "immediate-arg-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"},
+      {"id": "immediate-capture-string", "from": "B", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "FuncLit#closure", "slots": ["A", "B", "U", "SINK"], "control": "A",
-    "body": ["x := {A}", "f := func() int {", "\treturn x", "}", "x = {B}", "u := {U}", "_ = u", "r := f()", "sink(r)"],
+    "body": ["x := {A}", "f := func() {TYPE} {", "\treturn x", "}", "x = {B}", "u := {U}", "_ = u", "r := f()", "sink(r)"],
     "flows": [
-      {"id": "capture-by-reference", "from": "B", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "capture-by-reference", "from": "B", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "capture-by-reference-string", "from": "B", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "FuncLit#returned", "slots": ["A", "U", "SINK"], "control": "U",
-    "decls": ["func flowCounter(n int) func() int {", "\treturn func() int {", "\t\tn++", "\t\treturn n", "\t}", "}"],
-    "body": ["a := {A}", "u := {U}", "_ = u", "c := flowCounter(a)", "r := c()", "sink(r)"],
+    "decls": ["func flowCounter_{V}(n {TYPE}) func() {TYPE} {", "\treturn func() {TYPE} {", "\t\tn += {ZERO}", "\t\treturn n", "\t}", "}"],
+    "body": ["a := {A}", "u := {U}", "_ = u", "c := flowCounter_{V}(a)", "r := c()", "sink(r)"],
     "flows": [
-      {"id": "returned-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false}
+      {"id": "returned-capture", "from": "A", "to": "SINK", "via": "capture", "implicit": false},
+      {"id": "returned-capture-string", "from": "A", "to": "SINK", "via": "capture", "implicit": false, "type": "string"}
     ]
   }
 ]

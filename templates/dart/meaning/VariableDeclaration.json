@@ -3,7 +3,8 @@
     "row": "VariableDeclaration", "slots": ["A", "B", "SINK"], "control": "B",
     "body": ["var x = {A}, y = {B};", "{SINK}(x);"],
     "flows": [
-      {"id": "declarator-initializer", "from": "A", "to": "SINK", "via": "assign", "implicit": false}
+      {"id": "declarator-initializer", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "declarator-initializer-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"}
     ]
   }
 ]

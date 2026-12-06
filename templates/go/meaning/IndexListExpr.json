@@ -2,17 +2,19 @@
   {
     "row": "IndexListExpr#func", "slots": ["A", "U", "SINK"], "control": "U",
     "decls": ["func flowApply[A, B any](a A, f func(A) B) B {", "\treturn f(a)", "}"],
-    "body": ["x := {A}", "u := {U}", "_ = u", "f := func(v int) int {", "\treturn v", "}", "r := flowApply[int, int](x, f)", "sink(r)"],
+    "body": ["x := {A}", "u := {U}", "_ = u", "f := func(v {TYPE}) {TYPE} {", "\treturn v", "}", "r := flowApply[{TYPE}, {TYPE}](x, f)", "sink(r)"],
     "flows": [
-      {"id": "generic-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false}
+      {"id": "generic-call", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false},
+      {"id": "generic-call-string", "from": "A", "to": "SINK", "via": "call-arg", "implicit": false, "type": "string"}
     ]
   },
   {
     "row": "IndexListExpr#type", "slots": ["A", "B", "SINK"], "control": "B",
     "decls": ["type flowPair[K, V any] struct {", "\tk K", "\tv V", "}"],
-    "body": ["x := {A}", "y := {B}", "p := flowPair[int, int]{k: y, v: x}", "r := p.v", "sink(r)"],
+    "body": ["x := {A}", "y := {B}", "p := flowPair[{TYPE}, {TYPE}]{k: y, v: x}", "r := p.v", "sink(r)"],
     "flows": [
-      {"id": "generic-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+      {"id": "generic-field", "from": "A", "to": "SINK", "via": "field", "implicit": false},
+      {"id": "generic-field-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
   }
 ]

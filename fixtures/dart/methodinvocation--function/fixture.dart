@@ -19,8 +19,8 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-int idfn(int a) {
-  p('fixture.dart:22:5 idfn');
+int idfnflow_fn_arg_result(int a) {
+  p('fixture.dart:22:5 idfnflow_fn_arg_result');
   return a;
 }
 
@@ -28,16 +28,47 @@ void flow_fn_arg_result() {
   p('fixture.dart:27:6 flow_fn_arg_result');
   final u = 20;
   final a = source();
-  final r = idfn(a);
+  final r = idfnflow_fn_arg_result(a);
   sink(r);
+}
+
+String idfnflow_fn_arg_result_string(String a) {
+  p('fixture.dart:35:8 idfnflow_fn_arg_result_string');
+  return a;
+}
+
+void flow_fn_arg_result_string() {
+  p('fixture.dart:40:6 flow_fn_arg_result_string');
+  final u = "c20";
+  final a = sourceString();
+  final r = idfnflow_fn_arg_result_string(a);
+  sinkString(r);
+}
+
+int idfnctrl_1(int a) {
+  p('fixture.dart:48:5 idfnctrl_1');
+  return a;
 }
 
 void ctrl_1() {
-  p('fixture.dart:35:6 ctrl_1');
+  p('fixture.dart:53:6 ctrl_1');
   final u = source();
   final a = 10;
-  final r = idfn(a);
+  final r = idfnctrl_1(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_fn_arg_result': flow_fn_arg_result, 'ctrl_1': ctrl_1};
+String idfnctrl_2(String a) {
+  p('fixture.dart:61:8 idfnctrl_2');
+  return a;
+}
+
+void ctrl_2() {
+  p('fixture.dart:66:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final r = idfnctrl_2(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_fn_arg_result': flow_fn_arg_result, 'flow_fn_arg_result_string': flow_fn_arg_result_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
