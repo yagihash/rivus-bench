@@ -30,11 +30,11 @@ int kflow_left(int v) {
 void flow_left() {
   p('fixture.dart:30:6 flow_left');
   final u = 30;
-  final p0 = source();
-  final q0 = 20;
-  final p = kflow_left(p0);
-  final q = kflow_left(q0);
-  final r = p != q;
+  final l0 = source();
+  final r0 = 20;
+  final l = kflow_left(l0);
+  final rr = kflow_left(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 
@@ -48,11 +48,11 @@ int kflow_right(int v) {
 void flow_right() {
   p('fixture.dart:48:6 flow_right');
   final u = 30;
-  final p0 = 10;
-  final q0 = source();
-  final p = kflow_right(p0);
-  final q = kflow_right(q0);
-  final r = p != q;
+  final l0 = 10;
+  final r0 = source();
+  final l = kflow_right(l0);
+  final rr = kflow_right(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 
@@ -66,11 +66,11 @@ String kflow_left_string(String v) {
 void flow_left_string() {
   p('fixture.dart:66:6 flow_left_string');
   final u = "c30";
-  final p0 = sourceString();
-  final q0 = "c20";
-  final p = kflow_left_string(p0);
-  final q = kflow_left_string(q0);
-  final r = p != q;
+  final l0 = sourceString();
+  final r0 = "c20";
+  final l = kflow_left_string(l0);
+  final rr = kflow_left_string(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 
@@ -84,11 +84,11 @@ String kflow_right_string(String v) {
 void flow_right_string() {
   p('fixture.dart:84:6 flow_right_string');
   final u = "c30";
-  final p0 = "c10";
-  final q0 = sourceString();
-  final p = kflow_right_string(p0);
-  final q = kflow_right_string(q0);
-  final r = p != q;
+  final l0 = "c10";
+  final r0 = sourceString();
+  final l = kflow_right_string(l0);
+  final rr = kflow_right_string(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 
@@ -102,11 +102,11 @@ int kctrl_1(int v) {
 void ctrl_1() {
   p('fixture.dart:102:6 ctrl_1');
   final u = source();
-  final p0 = 10;
-  final q0 = 20;
-  final p = kctrl_1(p0);
-  final q = kctrl_1(q0);
-  final r = p != q;
+  final l0 = 10;
+  final r0 = 20;
+  final l = kctrl_1(l0);
+  final rr = kctrl_1(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 
@@ -120,11 +120,11 @@ String kctrl_2(String v) {
 void ctrl_2() {
   p('fixture.dart:120:6 ctrl_2');
   final u = sourceString();
-  final p0 = "c10";
-  final q0 = "c20";
-  final p = kctrl_2(p0);
-  final q = kctrl_2(q0);
-  final r = p != q;
+  final l0 = "c10";
+  final r0 = "c20";
+  final l = kctrl_2(l0);
+  final rr = kctrl_2(r0);
+  final r = l != rr;
   sink(r ? 1 : 0);
 }
 

@@ -49,7 +49,7 @@
     "rows": ["BinaryExpression#eq-eq", "BinaryExpression#bang-eq"],
     "slots": ["A", "B", "U", "SINK"], "control": "U",
     "decls": ["{TYPE} k{V}({TYPE} v) {", "  @@PROBE k{V}|k{V}@@", "  final Object o = v;", "  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;", "  return r as {TYPE};", "}"],
-    "body": ["final u = {U};", "final p0 = {A};", "final q0 = {B};", "final p = k{V}(p0);", "final q = k{V}(q0);", "final r = p {OP} q;", "{SINK}(r ? 1 : 0);"],
+    "body": ["final u = {U};", "final l0 = {A};", "final r0 = {B};", "final l = k{V}(l0);", "final rr = k{V}(r0);", "final r = l {OP} rr;", "{SINK}(r ? 1 : 0);"],
     "flows": [
       {"id": "left", "from": "A", "to": "SINK", "via": "compare", "implicit": true},
       {"id": "right", "from": "B", "to": "SINK", "via": "compare", "implicit": true},
