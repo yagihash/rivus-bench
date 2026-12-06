@@ -1,6 +1,24 @@
 [
-  {"row": "expressions/loop-expr.IteratorLoopExpression#for", "slots": ["A", "B", "E", "U", "SINK"], "control": "U", "body": ["let arr: [i64; 2] = [{A}, {B}];", "let mut x: i64 = {E};", "let _u: i64 = {U};", "for v in arr {", "    x += v;", "}", "{SINK}(x);"], "flows": [
-    {"id": "for-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-    {"id": "for-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
-    {"id": "for-init", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false}]}
+  {
+    "row": "expressions/loop-expr.IteratorLoopExpression#for", "slots": ["A", "B", "E", "U", "SINK"], "control": "U",
+    "body": [
+      "let a: {TYPE} = {A};",
+      "let b: {TYPE} = {B};",
+      "let arr: [{TYPE}; 2] = [a, b];",
+      "let mut x: {TYPE} = {E};",
+      "let _u: {TYPE} = {U};",
+      "for v in arr {",
+      "    x += &v;",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "for-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "for-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "for-init", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "for-first-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "for-second-string", "from": "B", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "for-init-string", "from": "E", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
+    ]
+  }
 ]

@@ -1,4 +1,8 @@
-{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:77:19","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:134:5","source":"fixture.rs:128:19","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:151:5","source":"fixture.rs:145:22","type":"string"}
 {"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_body","id":"while-body","implicit":false,"sink":"fixture.rs:32:5","source":"fixture.rs:29:13","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_body_string","id":"while-body-string","implicit":false,"sink":"fixture.rs:83:5","source":"fixture.rs:80:13","type":"string"}
 {"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_cond","id":"while-cond","implicit":true,"sink":"fixture.rs:66:5","source":"fixture.rs:54:28","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_cond_string","id":"while-cond-string","implicit":true,"sink":"fixture.rs:117:5","sink_type":"string","source":"fixture.rs:105:28","type":"int"}
 {"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_skip","id":"while-skip","implicit":false,"sink":"fixture.rs:49:5","source":"fixture.rs:42:22","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while","flow":true,"func":"flow_while_skip_string","id":"while-skip-string","implicit":false,"sink":"fixture.rs:100:5","source":"fixture.rs:93:25","type":"string"}

@@ -1,6 +1,25 @@
 [
-  {"row": "expressions/loop-expr.LabelBlockExpression", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "body": ["let k: bool = d() || {C} < 0;", "let mut x: i64 = {B};", "let _u: i64 = {U};", "'b: {", "    if k {", "        break 'b;", "    }", "    x = {A};", "}", "{SINK}(x);"], "flows": [
-    {"id": "block-end", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-    {"id": "block-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-    {"id": "block-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true}]}
+  {
+    "row": "expressions/loop-expr.LabelBlockExpression", "slots": ["A", "B", "C", "U", "SINK"], "control": "U", "int_slots": ["C"],
+    "body": [
+      "let k: bool = d() || {C} < 0;",
+      "let mut x: {TYPE} = {B};",
+      "let _u: {TYPE} = {U};",
+      "'b: {",
+      "    if k {",
+      "        break 'b;",
+      "    }",
+      "    x = {A};",
+      "}",
+      "{SINK}(x);"
+    ],
+    "flows": [
+      {"id": "block-end", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
+      {"id": "block-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "block-cond", "from": "C", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "block-end-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "block-skip-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "block-cond-string", "from": "C", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
+    ]
+  }
 ]

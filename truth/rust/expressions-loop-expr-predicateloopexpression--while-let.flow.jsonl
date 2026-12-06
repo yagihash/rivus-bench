@@ -1,4 +1,8 @@
-{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:82:5","source":"fixture.rs:77:19","type":"int"}
-{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_payload","id":"let-payload","implicit":false,"sink":"fixture.rs:34:5","source":"fixture.rs:26:14","type":"int"}
-{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_skip","id":"let-skip","implicit":false,"sink":"fixture.rs:50:5","source":"fixture.rs:44:22","type":"int"}
-{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_tag","id":"let-tag","implicit":true,"sink":"fixture.rs:66:5","source":"fixture.rs:55:40","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:137:5","source":"fixture.rs:132:19","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:154:5","source":"fixture.rs:149:22","type":"string"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_payload","id":"let-payload","implicit":false,"sink":"fixture.rs:35:5","source":"fixture.rs:23:18","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_payload_string","id":"let-payload-string","implicit":false,"sink":"fixture.rs:86:5","source":"fixture.rs:74:21","type":"string"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_skip","id":"let-skip","implicit":false,"sink":"fixture.rs:52:5","source":"fixture.rs:46:22","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_skip_string","id":"let-skip-string","implicit":false,"sink":"fixture.rs:103:5","source":"fixture.rs:97:25","type":"string"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_tag","id":"let-tag","implicit":true,"sink":"fixture.rs:69:5","source":"fixture.rs:58:40","type":"int"}
+{"fixture":"expressions-loop-expr-predicateloopexpression--while-let","flow":true,"func":"flow_let_tag_string","id":"let-tag-string","implicit":true,"sink":"fixture.rs:120:5","sink_type":"string","source":"fixture.rs:109:43","type":"int"}

@@ -19,7 +19,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_loop_body() {
     let _a = p("fixture.rs:24:8 flow_loop_body");
@@ -81,8 +81,68 @@ pub fn flow_loop_exit() {
     sink(x);
 }
 
+pub fn flow_loop_body_string() {
+    let _a = p("fixture.rs:84:8 flow_loop_body_string");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        1
+    };
+    let mut x: String = "c20".to_string();
+    let _u: String = "c40".to_string();
+    let mut i: i64 = 0;
+    loop {
+        if i >= n {
+            break;
+        }
+        x = source_string();
+        i += 1;
+    }
+    sink_string(x);
+}
+
+pub fn flow_loop_skip_string() {
+    let _a = p("fixture.rs:104:8 flow_loop_skip_string");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        1
+    };
+    let mut x: String = source_string();
+    let _u: String = "c40".to_string();
+    let mut i: i64 = 0;
+    loop {
+        if i >= n {
+            break;
+        }
+        x = "c10".to_string();
+        i += 1;
+    }
+    sink_string(x);
+}
+
+pub fn flow_loop_exit_string() {
+    let _a = p("fixture.rs:124:8 flow_loop_exit_string");
+    let n: i64 = if d() || source() < 0 {
+        0
+    } else {
+        1
+    };
+    let mut x: String = "c20".to_string();
+    let _u: String = "c40".to_string();
+    let mut i: i64 = 0;
+    loop {
+        if i >= n {
+            break;
+        }
+        x = "c10".to_string();
+        i += 1;
+    }
+    sink_string(x);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:84:8 ctrl_1");
+    let _a = p("fixture.rs:144:8 ctrl_1");
     let n: i64 = if d() || 30 < 0 {
         0
     } else {
@@ -99,4 +159,24 @@ pub fn ctrl_1() {
         i += 1;
     }
     sink(x);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:164:8 ctrl_2");
+    let n: i64 = if d() || 30 < 0 {
+        0
+    } else {
+        1
+    };
+    let mut x: String = "c20".to_string();
+    let _u: String = source_string();
+    let mut i: i64 = 0;
+    loop {
+        if i >= n {
+            break;
+        }
+        x = "c10".to_string();
+        i += 1;
+    }
+    sink_string(x);
 }
