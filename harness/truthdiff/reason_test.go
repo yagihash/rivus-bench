@@ -120,3 +120,40 @@ func TestPrecedence(t *testing.T) {
 		t.Errorf("other PR: %s", got.Reason)
 	}
 }
+
+func TestOverrideMatchesAllFields(t *testing.T) {
+	c := Change{Kind: "flow", Lang: "go", Fixture: "f", Key: "go/f/y", PR: 7}
+	for _, tc := range []struct {
+		o    Override
+		want bool
+	}{
+		{Override{PR: 7}, true},
+		{Override{PR: 7, Lang: "dart"}, false},
+		{Override{PR: 7, Kind: "calls"}, false},
+		{Override{PR: 7, Fixture: "g"}, false},
+		{Override{PR: 7, ID: "z"}, false},
+		{Override{PR: 7, Lang: "go", ID: "y"}, true},
+		{Override{PR: 8, Lang: "go"}, false},
+	} {
+		if got := tc.o.matches(c); got != tc.want {
+			t.Errorf("%+v: %v", tc.o, got)
+		}
+	}
+}
+
+func TestAllPRsKept(t *testing.T) {
+	g := fakeGit{log: map[string][]Commit{"truth/go/f.flow.jsonl": {mergeCommit("m", 7, "chore: x"), mergeCommit("n", 5, "docs: y"), {"s", "feat: z", ""}}}}
+	got := classify(t, onFixture, Context{Git: g})
+	want := []PRRef{{7, "chore: x"}, {5, "docs: y"}, {0, "feat: z"}}
+	if len(got.PRs) != 3 || got.PRs[0] != want[0] || got.PRs[1] != want[1] || got.PRs[2] != want[2] {
+		t.Errorf("PRs %+v", got.PRs)
+	}
+}
+
+func TestWorktreePairSkipsGit(t *testing.T) {
+	g := fakeGit{log: map[string][]Commit{"truth/go/f.flow.jsonl": {mergeCommit("m", 7, "fix: x")}}}
+	got := classify(t, onFixture, Context{Git: g, OldRef: "WORKTREE", NewRef: "WORKTREE"})
+	if got.PR != 0 || got.Reason != Unknown {
+		t.Errorf("%+v", got)
+	}
+}

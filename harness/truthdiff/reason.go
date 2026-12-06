@@ -111,11 +111,13 @@ func Classify(changes []Change, ctx Context) error {
 			}
 		}
 	}
+	// Two work trees have no commits to ask: the PR rule is off.
+	useGit := ctx.Git != nil && !(ctx.OldRef == "WORKTREE" && ctx.NewRef == "WORKTREE")
 	prs := map[string]prInfo{}
 	for i := range changes {
 		c := &changes[i]
 		reason := structure(*c, oldFix, changed)
-		if ctx.Git != nil {
+		if useGit {
 			p := c.path()
 			info, ok := prs[p]
 			if !ok {
@@ -125,6 +127,7 @@ func Classify(changes []Change, ctx Context) error {
 				prs[p] = info
 			}
 			c.PR = info.pr
+			c.PRs = info.prs
 			if reason == "" {
 				reason = info.class
 			}
@@ -152,8 +155,8 @@ func (c Change) path() string {
 
 func (o Override) matches(c Change) bool {
 	switch {
-	case o.PR != 0:
-		return o.PR == c.PR
+	case o.PR != 0 && o.PR != c.PR:
+		return false
 	case o.Kind != "" && o.Kind != c.Kind, o.Lang != "" && o.Lang != c.Lang, o.Fixture != "" && o.Fixture != c.Fixture:
 		return false
 	case o.ID != "":
@@ -203,6 +206,7 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 type prInfo struct {
 	pr    int
 	class string
+	prs   []PRRef
 }
 
 // lookupPR is rule 2: the newest commit of old..new that touched path.
@@ -214,8 +218,12 @@ func lookupPR(ctx Context, path string) (prInfo, error) {
 	if err != nil || len(log) == 0 {
 		return prInfo{}, err
 	}
-	c := log[0]
 	var info prInfo
+	for _, c := range log {
+		n, title := prOf(c)
+		info.prs = append(info.prs, PRRef{n, title})
+	}
+	c := log[0]
 	title, msgs := c.Subject, []string{c.Body}
 	if m := mergeRe.FindStringSubmatch(c.Subject); m != nil {
 		info.pr, _ = strconv.Atoi(m[1])
@@ -241,6 +249,15 @@ func lookupPR(ctx Context, path string) (prInfo, error) {
 	return info, nil
 }
 
+// prOf is the PR number (0 for a squash commit) and the title of a commit.
+func prOf(c Commit) (int, string) {
+	if m := mergeRe.FindStringSubmatch(c.Subject); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n, strings.TrimSpace(strings.SplitN(c.Body, "\n", 2)[0])
+	}
+	return 0, c.Subject
+}
+
 // ExecGitLog runs git in Dir.
 type ExecGitLog struct{ Dir string }
 
@@ -257,6 +274,12 @@ func (g ExecGitLog) run(args ...string) (string, error) {
 }
 
 func (g ExecGitLog) Log(old, new, path string) ([]Commit, error) {
+	if old == "WORKTREE" {
+		old = "HEAD"
+	}
+	if new == "WORKTREE" {
+		new = "HEAD"
+	}
 	out, err := g.run("log", "--first-parent", "-z", "--format=%H%x00%s%x00%b", old+".."+new, "--", path)
 	if err != nil {
 		return nil, err

@@ -79,19 +79,48 @@ func readLists(t Tree) ([]Row, error) {
 	return rows, nil
 }
 
-// Toolchains returns the toolchain of each language of a tree (truth/<lang>/_meta.json).
-func Toolchains(t Tree) (map[string]string, error) {
+// ToolchainInfo is what _meta.json says about the toolchain of a language.
+type ToolchainInfo struct{ Toolchain, LangVersion string }
+
+// ToolchainInfos returns the toolchain of each language of a tree (truth/<lang>/_meta.json).
+func ToolchainInfos(t Tree) (map[string]ToolchainInfo, error) {
 	rows, err := readLists(t)
 	if err != nil {
 		return nil, err
 	}
-	out := map[string]string{}
+	out := map[string]ToolchainInfo{}
 	for _, r := range rows {
 		if r.Kind == "meta" {
-			out[r.Lang], _ = r.Fields["toolchain"].(string)
+			var i ToolchainInfo
+			i.Toolchain, _ = r.Fields["toolchain"].(string)
+			i.LangVersion, _ = r.Fields["lang_version"].(string)
+			out[r.Lang] = i
 		}
 	}
 	return out, nil
+}
+
+// Toolchains returns the toolchain string of each language of a tree.
+func Toolchains(t Tree) (map[string]string, error) {
+	infos, err := ToolchainInfos(t)
+	out := map[string]string{}
+	for l, i := range infos {
+		out[l] = i.Toolchain
+	}
+	return out, err
+}
+
+// FingerprintReader is a ToolchainReader whose value changes when the
+// toolchain or the lang_version of a language changes.
+type FingerprintReader struct{}
+
+func (FingerprintReader) Toolchains(t Tree) (map[string]string, error) {
+	infos, err := ToolchainInfos(t)
+	out := map[string]string{}
+	for l, i := range infos {
+		out[l] = i.Toolchain + "|" + i.LangVersion
+	}
+	return out, err
 }
 
 func readPerf(t Tree) ([]Row, error) {
