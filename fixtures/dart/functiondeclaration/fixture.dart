@@ -35,10 +35,22 @@ void flow_fn_arg_return() {
   sink(r);
 }
 
+void flow_fn_arg_return_string() {
+  p('fixture.dart:38:6 flow_fn_arg_return_string');
+  String pass(String v) {
+    p('fixture.dart:40:10 pass');
+    return v;
+  }
+  final a = sourceString();
+  final u = "c20";
+  final r = pass(a);
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:38:6 ctrl_1');
+  p('fixture.dart:50:6 ctrl_1');
   int pass(int v) {
-    p('fixture.dart:40:7 pass');
+    p('fixture.dart:52:7 pass');
     return v;
   }
   final a = 10;
@@ -47,4 +59,16 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_fn_arg_return': flow_fn_arg_return, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:62:6 ctrl_2');
+  String pass(String v) {
+    p('fixture.dart:64:10 pass');
+    return v;
+  }
+  final a = "c10";
+  final u = sourceString();
+  final r = pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_fn_arg_return': flow_fn_arg_return, 'flow_fn_arg_return_string': flow_fn_arg_return_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -63,16 +63,54 @@ void flow_operator_operand_arg() {
   sink(r);
 }
 
+class Opflow_operator_receiver_field_string {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:68:19 Opflow_operator_receiver_field_string.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field_string() {
+  p('fixture.dart:74:6 flow_operator_receiver_field_string');
+  final a = sourceString();
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opflow_operator_operand_arg_string {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:87:19 Opflow_operator_operand_arg_string.+');
+    return n + o;
+  }
+}
+
+void flow_operator_operand_arg_string() {
+  p('fixture.dart:93:6 flow_operator_operand_arg_string');
+  final a = "c10";
+  final b = sourceString();
+  final u = "c30";
+  final o = Opflow_operator_operand_arg_string();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
 class Opctrl_1 {
   int n = 0;
   int operator +(int o) {
-    p('fixture.dart:68:16 Opctrl_1.+');
+    p('fixture.dart:106:16 Opctrl_1.+');
     return n + o;
   }
 }
 
 void ctrl_1() {
-  p('fixture.dart:74:6 ctrl_1');
+  p('fixture.dart:112:6 ctrl_1');
   final a = 10;
   final b = 20;
   final u = source();
@@ -82,4 +120,23 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_operator_receiver_field': flow_operator_receiver_field, 'flow_operator_operand_arg': flow_operator_operand_arg, 'ctrl_1': ctrl_1};
+class Opctrl_2 {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:125:19 Opctrl_2.+');
+    return n + o;
+  }
+}
+
+void ctrl_2() {
+  p('fixture.dart:131:6 ctrl_2');
+  final a = "c10";
+  final b = "c20";
+  final u = sourceString();
+  final o = Opctrl_2();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_operator_receiver_field': flow_operator_receiver_field, 'flow_operator_operand_arg': flow_operator_operand_arg, 'flow_operator_receiver_field_string': flow_operator_receiver_field_string, 'flow_operator_operand_arg_string': flow_operator_operand_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

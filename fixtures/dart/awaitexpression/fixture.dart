@@ -45,12 +45,28 @@ Future<void> flow_await_future_value() async {
   sink(r);
 }
 
+Future<void> flow_await_future_value_string() async {
+  p('fixture.dart:48:14 flow_await_future_value_string');
+  final a = sourceString();
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
 Future<void> ctrl_1() async {
-  p('fixture.dart:48:14 ctrl_1');
+  p('fixture.dart:56:14 ctrl_1');
   final a = 10;
   final u = source();
   final r = await Future<int>.value(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value': flow_await_future_value, 'ctrl_1': ctrl_1};
+Future<void> ctrl_2() async {
+  p('fixture.dart:64:14 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value': flow_await_future_value, 'flow_await_future_value_string': flow_await_future_value_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

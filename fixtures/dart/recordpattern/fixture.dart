@@ -26,12 +26,28 @@ void flow_recpat_named() {
   sink(b);
 }
 
+void flow_recpat_named_string() {
+  p('fixture.dart:29:6 flow_recpat_named_string');
+  final r = ("c10", x: sourceString());
+  final u = "c30";
+  var (_, x: b) = r;
+  sinkString(b);
+}
+
 void ctrl_1() {
-  p('fixture.dart:29:6 ctrl_1');
+  p('fixture.dart:37:6 ctrl_1');
   final r = (10, x: 20);
   final u = source();
   var (_, x: b) = r;
   sink(b);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_recpat_named': flow_recpat_named, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:45:6 ctrl_2');
+  final r = ("c10", x: "c20");
+  final u = sourceString();
+  var (_, x: b) = r;
+  sinkString(b);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_recpat_named': flow_recpat_named, 'flow_recpat_named_string': flow_recpat_named_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

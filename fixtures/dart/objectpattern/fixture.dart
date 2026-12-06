@@ -35,8 +35,17 @@ void flow_objpat_getter() {
   }
 }
 
+void flow_objpat_getter_string() {
+  p('fixture.dart:38:6 flow_objpat_getter_string');
+  final l = ["c10", sourceString()];
+  final u = "c30";
+  if (l case List(last: var v)) {
+    sinkString(v);
+  }
+}
+
 void ctrl_1() {
-  p('fixture.dart:38:6 ctrl_1');
+  p('fixture.dart:47:6 ctrl_1');
   final l = [10, 20];
   final u = source();
   if (l case List(last: var v)) {
@@ -44,4 +53,13 @@ void ctrl_1() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter': flow_objpat_getter, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:56:6 ctrl_2');
+  final l = ["c10", "c20"];
+  final u = sourceString();
+  if (l case List(last: var v)) {
+    sinkString(v);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter': flow_objpat_getter, 'flow_objpat_getter_string': flow_objpat_getter_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -1,11 +1,14 @@
 [
   {
-    "row": "LogicalOrPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U",
+    "row": "LogicalOrPattern", "slots": ["A", "B", "S", "U", "SINK"], "control": "U", "int_slots": ["S"],
     "body": ["final int o = d() ? {S} : 5;", "var r = {A};", "final u = {U};", "if (o case < 0 || 30) {", "  r = {B};", "}", "{SINK}(r);"],
     "flows": [
       {"id": "orpat-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "orpat-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "orpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "orpat-decide", "from": "S", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "orpat-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "orpat-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "orpat-decide-string", "from": "S", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

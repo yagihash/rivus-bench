@@ -31,10 +31,21 @@ void flow_top_level_write_read() {
   sink(r);
 }
 
+String topflow_top_level_write_read_string = "";
+
+void flow_top_level_write_read_string() {
+  p('fixture.dart:36:6 flow_top_level_write_read_string');
+  final a = sourceString();
+  final u = "c20";
+  topflow_top_level_write_read_string = a;
+  final r = topflow_top_level_write_read_string;
+  sinkString(r);
+}
+
 int topctrl_1 = 0;
 
 void ctrl_1() {
-  p('fixture.dart:36:6 ctrl_1');
+  p('fixture.dart:47:6 ctrl_1');
   final a = 10;
   final u = source();
   topctrl_1 = a;
@@ -42,4 +53,15 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_top_level_write_read': flow_top_level_write_read, 'ctrl_1': ctrl_1};
+String topctrl_2 = "";
+
+void ctrl_2() {
+  p('fixture.dart:58:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  topctrl_2 = a;
+  final r = topctrl_2;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_top_level_write_read': flow_top_level_write_read, 'flow_top_level_write_read_string': flow_top_level_write_read_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

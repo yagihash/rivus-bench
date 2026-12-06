@@ -4,7 +4,9 @@
     "body": ["final u = {U};", "var x = {A}, y = x + {B};", "{SINK}(y);"],
     "flows": [
       {"id": "list-earlier-declarator", "from": "A", "to": "SINK", "via": "operand", "implicit": false},
-      {"id": "list-later-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false}
+      {"id": "list-later-operand", "from": "B", "to": "SINK", "via": "operand", "implicit": false},
+      {"id": "list-earlier-declarator-string", "from": "A", "to": "SINK", "via": "operand", "implicit": false, "type": "string"},
+      {"id": "list-later-operand-string", "from": "B", "to": "SINK", "via": "operand", "implicit": false, "type": "string"}
     ]
   }
 ]

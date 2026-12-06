@@ -73,22 +73,76 @@ void fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
+mixin Wmflow_mixin_super_arg {
+  int pass(int v) {
+    p('fixture.dart:77:7 Wmflow_mixin_super_arg.pass');
+    return v;
+  }
+}
+
+class Whflow_mixin_super_arg with Wmflow_mixin_super_arg {}
+
 void flow_mixin_super_arg() {
-  p('fixture.dart:76:6 flow_mixin_super_arg');
+  p('fixture.dart:85:6 flow_mixin_super_arg');
   final a = source();
   final u = 20;
-  final o = AB();
-  final r = o.pass(a);
+  final h = Whflow_mixin_super_arg();
+  final r = h.pass(a);
   sink(r);
 }
+
+mixin Wmflow_mixin_super_arg_string {
+  String pass(String v) {
+    p('fixture.dart:95:10 Wmflow_mixin_super_arg_string.pass');
+    return v;
+  }
+}
+
+class Whflow_mixin_super_arg_string with Wmflow_mixin_super_arg_string {}
+
+void flow_mixin_super_arg_string() {
+  p('fixture.dart:103:6 flow_mixin_super_arg_string');
+  final a = sourceString();
+  final u = "c20";
+  final h = Whflow_mixin_super_arg_string();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+mixin Wmctrl_1 {
+  int pass(int v) {
+    p('fixture.dart:113:7 Wmctrl_1.pass');
+    return v;
+  }
+}
+
+class Whctrl_1 with Wmctrl_1 {}
 
 void ctrl_1() {
-  p('fixture.dart:85:6 ctrl_1');
+  p('fixture.dart:121:6 ctrl_1');
   final a = 10;
   final u = source();
-  final o = AB();
-  final r = o.pass(a);
+  final h = Whctrl_1();
+  final r = h.pass(a);
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_super_arg': flow_mixin_super_arg, 'ctrl_1': ctrl_1};
+mixin Wmctrl_2 {
+  String pass(String v) {
+    p('fixture.dart:131:10 Wmctrl_2.pass');
+    return v;
+  }
+}
+
+class Whctrl_2 with Wmctrl_2 {}
+
+void ctrl_2() {
+  p('fixture.dart:139:6 ctrl_2');
+  final a = "c10";
+  final u = sourceString();
+  final h = Whctrl_2();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_super_arg': flow_mixin_super_arg, 'flow_mixin_super_arg_string': flow_mixin_super_arg_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

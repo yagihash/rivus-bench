@@ -1,2 +1,4 @@
-{"fixture":"mixinonclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:91:3","source":"fixture.dart:88:13","type":"int"}
-{"fixture":"mixinonclause","flow":true,"func":"flow_mixin_on_super_arg","id":"mixin-on-super-arg","implicit":false,"sink":"fixture.dart:82:3","source":"fixture.dart:78:13","type":"int"}
+{"fixture":"mixinonclause","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:148:3","source":"fixture.dart:145:13","type":"int"}
+{"fixture":"mixinonclause","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:173:3","source":"fixture.dart:170:13","type":"string"}
+{"fixture":"mixinonclause","flow":true,"func":"flow_mixin_on_super_arg","id":"mixin-on-super-arg","implicit":false,"sink":"fixture.dart:98:3","source":"fixture.dart:94:13","type":"int"}
+{"fixture":"mixinonclause","flow":true,"func":"flow_mixin_on_super_arg_string","id":"mixin-on-super-arg-string","implicit":false,"sink":"fixture.dart:123:3","source":"fixture.dart:119:13","type":"string"}
