@@ -1,11 +1,14 @@
 [
   {
-    "row": "WhileStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "WhileStatement", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "var n = 0;", "while (n < 2 && c >= 0 && d()) {", "  x = {B};", "  n++;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "while-body", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "while-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "while-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "while-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "while-body-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "while-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "while-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

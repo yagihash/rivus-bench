@@ -51,8 +51,44 @@ void flow_ifcase_cond() {
   sink(x);
 }
 
+void flow_ifcase_bound_string() {
+  p('fixture.dart:54:6 flow_ifcase_bound_string');
+  final a = sourceString();
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void flow_ifcase_skip_string() {
+  p('fixture.dart:66:6 flow_ifcase_skip_string');
+  final a = "c10";
+  var x = sourceString();
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void flow_ifcase_cond_string() {
+  p('fixture.dart:78:6 flow_ifcase_cond_string');
+  final a = "c10";
+  var x = "c20";
+  final c = source();
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:54:6 ctrl_1');
+  p('fixture.dart:90:6 ctrl_1');
   final a = 10;
   var x = 20;
   final c = 30;
@@ -63,4 +99,16 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_ifcase_bound': flow_ifcase_bound, 'flow_ifcase_skip': flow_ifcase_skip, 'flow_ifcase_cond': flow_ifcase_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:102:6 ctrl_2');
+  final a = "c10";
+  var x = "c20";
+  final c = 30;
+  final u = sourceString();
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_ifcase_bound': flow_ifcase_bound, 'flow_ifcase_skip': flow_ifcase_skip, 'flow_ifcase_cond': flow_ifcase_cond, 'flow_ifcase_bound_string': flow_ifcase_bound_string, 'flow_ifcase_skip_string': flow_ifcase_skip_string, 'flow_ifcase_cond_string': flow_ifcase_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

@@ -92,8 +92,80 @@ void flow_break_outer_cond() {
   sink(x);
 }
 
+void flow_break_inner_string() {
+  p('fixture.dart:95:6 flow_break_inner_string');
+  var x = "c10";
+  final c = 40;
+  final u = "c50";
+  outer:
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 2; j++) {
+      if (c >= 0 && d()) {
+        break outer;
+      }
+      x = sourceString();
+    }
+    x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_break_outer_tail_string() {
+  p('fixture.dart:113:6 flow_break_outer_tail_string');
+  var x = "c10";
+  final c = 40;
+  final u = "c50";
+  outer:
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 2; j++) {
+      if (c >= 0 && d()) {
+        break outer;
+      }
+      x = "c20";
+    }
+    x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_break_outer_first_string() {
+  p('fixture.dart:131:6 flow_break_outer_first_string');
+  var x = sourceString();
+  final c = 40;
+  final u = "c50";
+  outer:
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 2; j++) {
+      if (c >= 0 && d()) {
+        break outer;
+      }
+      x = "c20";
+    }
+    x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_break_outer_cond_string() {
+  p('fixture.dart:149:6 flow_break_outer_cond_string');
+  var x = "c10";
+  final c = source();
+  final u = "c50";
+  outer:
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 2; j++) {
+      if (c >= 0 && d()) {
+        break outer;
+      }
+      x = "c20";
+    }
+    x = "c30";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:95:6 ctrl_1');
+  p('fixture.dart:167:6 ctrl_1');
   var x = 10;
   final c = 40;
   final u = source();
@@ -110,4 +182,22 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_break_inner': flow_break_inner, 'flow_break_outer_tail': flow_break_outer_tail, 'flow_break_outer_first': flow_break_outer_first, 'flow_break_outer_cond': flow_break_outer_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:185:6 ctrl_2');
+  var x = "c10";
+  final c = 40;
+  final u = sourceString();
+  outer:
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 2; j++) {
+      if (c >= 0 && d()) {
+        break outer;
+      }
+      x = "c20";
+    }
+    x = "c30";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_break_inner': flow_break_inner, 'flow_break_outer_tail': flow_break_outer_tail, 'flow_break_outer_first': flow_break_outer_first, 'flow_break_outer_cond': flow_break_outer_cond, 'flow_break_inner_string': flow_break_inner_string, 'flow_break_outer_tail_string': flow_break_outer_tail_string, 'flow_break_outer_first_string': flow_break_outer_first_string, 'flow_break_outer_cond_string': flow_break_outer_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

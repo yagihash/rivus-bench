@@ -1,21 +1,28 @@
 [
   {
-    "row": "BreakStatement#unlabeled", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "BreakStatement#unlabeled", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "for (var i = 0; i < 2; i++) {", "  if (c >= 0 && d()) {", "    break;", "  }", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "break-after", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "break-first", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "break-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "break-after-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "break-first-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "break-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "BreakStatement#labeled", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "row": "BreakStatement#labeled", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "outer:", "for (var i = 0; i < 2; i++) {", "  for (var j = 0; j < 2; j++) {", "    if (c >= 0 && d()) {", "      break outer;", "    }", "    x = {B};", "  }", "  x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "break-inner", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "break-outer-tail", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "break-outer-first", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "break-outer-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "break-outer-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "break-inner-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "break-outer-tail-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "break-outer-first-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "break-outer-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

@@ -1,12 +1,16 @@
 [
   {
-    "row": "CatchClause", "slots": ["A", "B", "T", "COND", "U", "SINK"], "control": "U",
-    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "  if (d()) {", "    throw 'a';", "  }", "} on String catch (e) {", "  x = {B};", "} on int catch (e) {", "  x = e;", "}", "{SINK}(x);"],
+    "row": "CatchClause", "slots": ["A", "B", "T", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "try {", "  if (c >= 0 && d()) {", "    throw {T};", "  }", "  if (d()) {", "    throw true;", "  }", "} on bool catch (e) {", "  x = {B};", "} on {TYPE} catch (e) {", "  x = e;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "catch-int", "from": "T", "to": "SINK", "via": "throw", "implicit": false},
       {"id": "catch-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "catch-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "catch-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "catch-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "catch-int-string", "from": "T", "to": "SINK", "via": "throw", "implicit": false, "type": "string"},
+      {"id": "catch-string-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "catch-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "catch-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

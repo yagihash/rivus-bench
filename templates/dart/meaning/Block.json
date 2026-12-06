@@ -3,7 +3,8 @@
     "row": "Block", "slots": ["A", "B", "SINK"], "control": "B",
     "body": ["var x = {A};", "{", "  final x = {B};", "  final y = x;", "}", "{SINK}(x);"],
     "flows": [
-      {"id": "block-outer", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false}
+      {"id": "block-outer", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "block-outer-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"}
     ]
   }
 ]

@@ -1,5 +1,10 @@
-{"fixture":"switchpatterncase--guard","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:103:3","source":"fixture.dart:93:13","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:171:3","source":"fixture.dart:161:13","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:188:3","source":"fixture.dart:178:13","type":"string"}
 {"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_cond","id":"guard-cond","implicit":true,"sink":"fixture.dart:86:3","source":"fixture.dart:75:13","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_cond_string","id":"guard-cond-string","implicit":true,"sink":"fixture.dart:154:3","sink_type":"string","source":"fixture.dart:143:13","type":"int"}
 {"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_default","id":"guard-default","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:67:11","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_default_string","id":"guard-default-string","implicit":false,"sink":"fixture.dart:137:3","source":"fixture.dart:135:11","type":"string"}
 {"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_fail","id":"guard-fail","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:48:11","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_fail_string","id":"guard-fail-string","implicit":false,"sink":"fixture.dart:120:3","source":"fixture.dart:116:11","type":"string"}
 {"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_pass","id":"guard-pass","implicit":false,"sink":"fixture.dart:35:3","source":"fixture.dart:29:11","type":"int"}
+{"fixture":"switchpatterncase--guard","flow":true,"func":"flow_guard_pass_string","id":"guard-pass-string","implicit":false,"sink":"fixture.dart:103:3","source":"fixture.dart:97:11","type":"string"}

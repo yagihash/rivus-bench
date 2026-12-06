@@ -1,9 +1,10 @@
 [
   {
     "row": "CatchClauseParameter", "slots": ["T", "B", "U", "SINK"], "control": "B",
-    "body": ["final u = {U};", "var x = {B};", "try {", "  throw {T};", "} catch (e, s) {", "  x = (e as int) + (s.toString().isEmpty ? 1 : 0);", "}", "{SINK}(x);"],
+    "body": ["final u = {U};", "var x = {B};", "try {", "  throw {T};", "} catch (e, s) {", "  x = (s.toString().isEmpty ? {MARK} : e) as {TYPE};", "}", "{SINK}(x);"],
     "flows": [
-      {"id": "catch-param-value", "from": "T", "to": "SINK", "via": "throw", "implicit": false}
+      {"id": "catch-param-value", "from": "T", "to": "SINK", "via": "throw", "implicit": false},
+      {"id": "catch-param-value-string", "from": "T", "to": "SINK", "via": "throw", "implicit": false, "type": "string"}
     ]
   }
 ]

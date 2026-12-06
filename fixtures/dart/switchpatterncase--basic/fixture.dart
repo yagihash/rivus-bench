@@ -85,8 +85,76 @@ void flow_patcase_scrutinee() {
   sink(x);
 }
 
+void flow_patcase_or_string() {
+  p('fixture.dart:88:6 flow_patcase_or_string');
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = sourceString();
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_patcase_rel_string() {
+  p('fixture.dart:105:6 flow_patcase_rel_string');
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = sourceString();
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_patcase_default_string() {
+  p('fixture.dart:122:6 flow_patcase_default_string');
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = sourceString();
+  }
+  sinkString(x);
+}
+
+void flow_patcase_scrutinee_string() {
+  p('fixture.dart:139:6 flow_patcase_scrutinee_string');
+  var x = "";
+  final s = source();
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:88:6 ctrl_1');
+  p('fixture.dart:156:6 ctrl_1');
   var x = 0;
   final s = 40;
   final u = source();
@@ -102,4 +170,21 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patcase_or': flow_patcase_or, 'flow_patcase_rel': flow_patcase_rel, 'flow_patcase_default': flow_patcase_default, 'flow_patcase_scrutinee': flow_patcase_scrutinee, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:173:6 ctrl_2');
+  var x = "";
+  final s = 40;
+  final u = sourceString();
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patcase_or': flow_patcase_or, 'flow_patcase_rel': flow_patcase_rel, 'flow_patcase_default': flow_patcase_default, 'flow_patcase_scrutinee': flow_patcase_scrutinee, 'flow_patcase_or_string': flow_patcase_or_string, 'flow_patcase_rel_string': flow_patcase_rel_string, 'flow_patcase_default_string': flow_patcase_default_string, 'flow_patcase_scrutinee_string': flow_patcase_scrutinee_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

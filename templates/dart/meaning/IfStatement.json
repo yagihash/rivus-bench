@@ -1,40 +1,54 @@
 [
   {
-    "row": "IfStatement#if", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "IfStatement#if", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "if-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "if-skip", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "if-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "if-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "if-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "if-skip-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "if-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "IfStatement#else", "slots": ["B", "C", "COND", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final c = {COND};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "} else {", "  x = {C};", "}", "{SINK}(x);"],
+    "row": "IfStatement#else", "slots": ["B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["{TYPE} x;", "final c = {COND};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "} else {", "  x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "else-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "else-else", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "else-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "else-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "else-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "else-else-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "else-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "IfStatement#chain", "slots": ["B", "C", "E", "COND", "COND2", "U", "SINK"], "control": "U",
-    "body": ["int x;", "final c = {COND};", "final c2 = {COND2};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "} else if (c2 >= 0 && d()) {", "  x = {C};", "} else {", "  x = {E};", "}", "{SINK}(x);"],
+    "row": "IfStatement#chain", "slots": ["B", "C", "E", "COND", "COND2", "U", "SINK"], "control": "U", "int_slots": ["COND", "COND2"],
+    "body": ["{TYPE} x;", "final c = {COND};", "final c2 = {COND2};", "final u = {U};", "if (c >= 0 && d()) {", "  x = {B};", "} else if (c2 >= 0 && d()) {", "  x = {C};", "} else {", "  x = {E};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "chain-then", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "chain-elseif", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "chain-else", "from": "E", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "chain-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
-      {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "chain-cond2", "from": "COND2", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "chain-then-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "chain-elseif-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "chain-else-string", "from": "E", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "chain-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"},
+      {"id": "chain-cond2-string", "from": "COND2", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "IfStatement#case", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "IfStatement#case", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["final a = {A};", "var x = {B};", "final c = {COND};", "final u = {U};", "if (a case final n when c >= 0 && d()) {", "  x = n;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "ifcase-bound", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "ifcase-skip", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "ifcase-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "ifcase-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "ifcase-bound-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "ifcase-skip-string", "from": "B", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "ifcase-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

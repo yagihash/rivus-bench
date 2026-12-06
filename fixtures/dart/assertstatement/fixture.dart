@@ -56,8 +56,47 @@ void flow_assert_cond() {
   sink(x);
 }
 
+void flow_assert_message_string() {
+  p('fixture.dart:59:6 flow_assert_message_string');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  try {
+    assert(c >= 0 && d(), sourceString());
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
+void flow_assert_pass_string() {
+  p('fixture.dart:72:6 flow_assert_pass_string');
+  var x = sourceString();
+  final c = 30;
+  final u = "c40";
+  try {
+    assert(c >= 0 && d(), "c20");
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
+void flow_assert_cond_string() {
+  p('fixture.dart:85:6 flow_assert_cond_string');
+  var x = "c10";
+  final c = source();
+  final u = "c40";
+  try {
+    assert(c >= 0 && d(), "c20");
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:59:6 ctrl_1');
+  p('fixture.dart:98:6 ctrl_1');
   var x = 10;
   final c = 30;
   final u = source();
@@ -69,4 +108,17 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_assert_message': flow_assert_message, 'flow_assert_pass': flow_assert_pass, 'flow_assert_cond': flow_assert_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:111:6 ctrl_2');
+  var x = "c10";
+  final c = 30;
+  final u = sourceString();
+  try {
+    assert(c >= 0 && d(), "c20");
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_assert_message': flow_assert_message, 'flow_assert_pass': flow_assert_pass, 'flow_assert_cond': flow_assert_cond, 'flow_assert_message_string': flow_assert_message_string, 'flow_assert_pass_string': flow_assert_pass_string, 'flow_assert_cond_string': flow_assert_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

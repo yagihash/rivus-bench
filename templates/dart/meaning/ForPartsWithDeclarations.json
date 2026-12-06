@@ -1,12 +1,16 @@
 [
   {
-    "row": "ForPartsWithDeclarations", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "row": "ForPartsWithDeclarations", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {C};", "final c = {COND};", "final u = {U};", "for (var i = {A}, j = {B}; c >= 0 && d(); ) {", "  x = d() ? i : j;", "  break;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "forparts-first", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "forparts-second", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "forparts-skip", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "forparts-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "forparts-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "forparts-first-string", "from": "A", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "forparts-second-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "forparts-skip-string", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "forparts-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

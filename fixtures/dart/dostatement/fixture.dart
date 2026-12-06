@@ -52,8 +52,47 @@ void flow_do_cond() {
   sink(x);
 }
 
+void flow_do_first_string() {
+  p('fixture.dart:55:6 flow_do_first_string');
+  var x = "";
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  do {
+    x = n == 0 ? sourceString() : "c20";
+    n++;
+  } while (n < 2 && c >= 0 && d());
+  sinkString(x);
+}
+
+void flow_do_repeat_string() {
+  p('fixture.dart:68:6 flow_do_repeat_string');
+  var x = "";
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  do {
+    x = n == 0 ? "c10" : sourceString();
+    n++;
+  } while (n < 2 && c >= 0 && d());
+  sinkString(x);
+}
+
+void flow_do_cond_string() {
+  p('fixture.dart:81:6 flow_do_cond_string');
+  var x = "";
+  final c = source();
+  final u = "c40";
+  var n = 0;
+  do {
+    x = n == 0 ? "c10" : "c20";
+    n++;
+  } while (n < 2 && c >= 0 && d());
+  sinkString(x);
+}
+
 void ctrl_1() {
-  p('fixture.dart:55:6 ctrl_1');
+  p('fixture.dart:94:6 ctrl_1');
   var x = 0;
   final c = 30;
   final u = source();
@@ -65,4 +104,17 @@ void ctrl_1() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_do_first': flow_do_first, 'flow_do_repeat': flow_do_repeat, 'flow_do_cond': flow_do_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:107:6 ctrl_2');
+  var x = "";
+  final c = 30;
+  final u = sourceString();
+  var n = 0;
+  do {
+    x = n == 0 ? "c10" : "c20";
+    n++;
+  } while (n < 2 && c >= 0 && d());
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_do_first': flow_do_first, 'flow_do_repeat': flow_do_repeat, 'flow_do_cond': flow_do_cond, 'flow_do_first_string': flow_do_first_string, 'flow_do_repeat_string': flow_do_repeat_string, 'flow_do_cond_string': flow_do_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

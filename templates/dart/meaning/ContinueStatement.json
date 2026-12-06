@@ -1,30 +1,40 @@
 [
   {
-    "row": "ContinueStatement#unlabeled", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "ContinueStatement#unlabeled", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "for (var i = 0; i < 2; i++) {", "  if (c >= 0 && d()) {", "    continue;", "  }", "  x = {B};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "continue-after", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "continue-all", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "continue-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "continue-after-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "continue-all-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "continue-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ContinueStatement#labeled", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U",
+    "row": "ContinueStatement#labeled", "slots": ["A", "B", "C", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "outer:", "for (var i = 0; i < 2; i++) {", "  for (var j = 0; j < 2; j++) {", "    if (c >= 0 && d()) {", "      continue outer;", "    }", "    x = {B};", "  }", "  x = {C};", "}", "{SINK}(x);"],
     "flows": [
       {"id": "continue-inner", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "continue-outer-tail", "from": "C", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "continue-outer-all", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "continue-outer-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "continue-outer-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "continue-inner-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "continue-outer-tail-string", "from": "C", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "continue-outer-all-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "continue-outer-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   },
   {
-    "row": "ContinueStatement#do-while", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "row": "ContinueStatement#do-while", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
     "body": ["var x = {A};", "final c = {COND};", "final u = {U};", "var n = 0;", "do {", "  n++;", "  if (c >= 0 && d()) {", "    continue;", "  }", "  x = {B};", "} while (n < 2);", "{SINK}(x);"],
     "flows": [
       {"id": "continue-do-after", "from": "B", "to": "SINK", "via": "assign", "implicit": false},
       {"id": "continue-do-all", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false},
-      {"id": "continue-do-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "continue-do-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "continue-do-after-string", "from": "B", "to": "SINK", "via": "assign", "implicit": false, "type": "string"},
+      {"id": "continue-do-all-string", "from": "A", "to": "SINK", "via": "fallthrough", "implicit": false, "type": "string"},
+      {"id": "continue-do-cond-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]
