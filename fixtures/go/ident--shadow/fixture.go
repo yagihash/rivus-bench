@@ -20,3 +20,28 @@ func shadow() int {rt.P("fixture.go:19:6 shadow")
 	rt.T(5)
 	return 3
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+func flow_outer() {rt.P("fixture.go:26:6 flow_outer")
+	x := source()
+	if rt.D() {
+		x := 20
+		_ = x
+	}
+	sink(x)
+}
+
+func ctrl_1() {rt.P("fixture.go:35:6 ctrl_1")
+	x := 10
+	if rt.D() {
+		x := source()
+		_ = x
+	}
+	sink(x)
+}
+
+var flowVariants = map[string]func(){
+	"flow_outer": flow_outer,
+	"ctrl_1": ctrl_1,
+}

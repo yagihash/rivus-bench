@@ -65,7 +65,7 @@ func main() {
 		ss, err := rt.ParseSources(*flows)
 		var o map[string][][][]int
 		if err == nil {
-			o, err = rt.RunFlows(nil, ss)
+			o, err = rt.RunFlows(flowVariants, ss)
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)

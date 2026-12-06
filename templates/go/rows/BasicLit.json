@@ -1,8 +1,8 @@
 [
-  {"kind": "BasicLit", "variant": "int", "split": "hand", "source": "grammar", "state": "template", "reason": "a literal differs in its token kind (int, float, imaginary, rune, string, raw string) and so in how its value is read", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "BasicLit", "variant": "float", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "BasicLit", "variant": "imag", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "BasicLit", "variant": "char", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "BasicLit", "variant": "string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "BasicLit", "variant": "raw-string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "BasicLit", "variant": "int", "split": "hand", "source": "grammar", "state": "template", "reason": "a literal differs in its token kind (int, float, imaginary, rune, string, raw string) and so in how its value is read", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "float", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "imag", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "char", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "BasicLit", "variant": "raw-string", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "basiclit.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

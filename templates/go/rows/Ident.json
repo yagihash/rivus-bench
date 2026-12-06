@@ -1,6 +1,6 @@
 [
-  {"kind": "Ident", "variant": "shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "an identifier means what the innermost declaration says: a shadowed variable, a blank, an iota constant, or a builtin shadowed by a local function (which changes the callee)", "flow_reason": "todo", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "Ident", "variant": "blank", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "Ident", "variant": "iota", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "Ident", "variant": "builtin-shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "Ident", "variant": "shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "an identifier means what the innermost declaration says: a shadowed variable, a blank, an iota constant, or a builtin shadowed by a local function (which changes the callee)", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "Ident", "variant": "blank", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "Ident", "variant": "iota", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "no-value", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "Ident", "variant": "builtin-shadow", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "same-path", "template": "ident.tmpl", "implicit_calls": [], "fresh_process": false}
 ]
