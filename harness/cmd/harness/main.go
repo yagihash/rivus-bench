@@ -129,6 +129,16 @@ func run(args []string, stdout, stderr *os.File) int {
 			fmt.Fprintln(stderr, "take-truth: -only has no pattern")
 			return 2
 		}
+		if *twice {
+			// both takes run the same builds: only the runs can differ between two takes of the same sources
+			b, err := truth.NewBuilds()
+			if err != nil {
+				fmt.Fprintln(stderr, "take-truth "+*lang+":", err)
+				return 1
+			}
+			defer b.Close()
+			opt.Builds = b
+		}
 		take := func(root string) (map[string][]byte, error) {
 			o := opt
 			o.Timings, o.Stats = nil, nil
