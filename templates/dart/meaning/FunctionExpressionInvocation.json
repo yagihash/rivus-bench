@@ -1,10 +1,12 @@
 [
   {
-    "row": "FunctionExpressionInvocation", "slots": ["A", "COND", "U", "SINK"], "control": "U",
-    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final f1 = (int x) {", "  @@PROBE func-lit|(int x)@@", "  return x + 1;", "};", "final f2 = (int x) {", "  @@PROBE func-lit|(int x)@@", "  return x + 2;", "};", "final g = c >= 0 && d() ? f1 : f2;", "final r = (g)(a);", "{SINK}(r);"],
+    "row": "FunctionExpressionInvocation", "slots": ["A", "COND", "U", "SINK"], "control": "U", "int_slots": ["COND"],
+    "body": ["final c = {COND};", "final u = {U};", "final a = {A};", "final f1 = ({TYPE} x) {", "  @@PROBE func-lit|({TYPE} x)@@", "  return x + {MARK};", "};", "final f2 = ({TYPE} x) {", "  @@PROBE func-lit|({TYPE} x)@@", "  return x;", "};", "final g = c >= 0 && d() ? f1 : f2;", "final r = (g)(a);", "{SINK}(r);"],
     "flows": [
       {"id": "invoke-arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
-      {"id": "callee-choice", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
+      {"id": "callee-choice", "from": "COND", "to": "SINK", "via": "control", "implicit": true},
+      {"id": "invoke-arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"},
+      {"id": "callee-choice-string", "from": "COND", "to": "SINK", "via": "control", "implicit": true, "sink_type": "string"}
     ]
   }
 ]
