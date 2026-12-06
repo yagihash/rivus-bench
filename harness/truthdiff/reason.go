@@ -39,8 +39,8 @@ type GitLog interface {
 	PRCommits(merge string) ([]string, error)
 }
 
-// Toolchains reads the toolchain string of each language (`_meta.json`).
-type Toolchains interface {
+// ToolchainReader reads the toolchain string of each language (`_meta.json`).
+type ToolchainReader interface {
 	Toolchains(Tree) (map[string]string, error)
 }
 
@@ -76,8 +76,8 @@ func LoadReasons(path string) ([]Override, error) {
 type Context struct {
 	Old, New       Tree
 	OldRef, NewRef string
-	Toolchains     Toolchains // nil: the toolchain rule is off
-	Git            GitLog     // nil: the PR rule is off
+	Toolchains     ToolchainReader // nil: the toolchain rule is off
+	Git            GitLog          // nil: the PR rule is off
 	Overrides      []Override
 }
 

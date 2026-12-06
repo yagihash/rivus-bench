@@ -15,6 +15,9 @@ type Report struct {
 	Old, New string
 	Kinds    []string // the kinds compared; the registry's when empty
 	Changes  []Change
+
+	Toolchains map[string]string // language -> toolchain version, for the headers
+	NewFields  []NewField        // new fields of a format (Markdown only)
 }
 
 type kindSummary struct {
@@ -72,7 +75,10 @@ func WriteJSON(w io.Writer, r Report) error {
 	if len(kinds) == 0 {
 		kinds = Kinds()
 	}
-	rep := jsonReport{Schema: SchemaVersion, Old: r.Old, New: r.New, Toolchains: map[string]string{}, Summary: []kindSummary{}, Changes: []group{}}
+	rep := jsonReport{Schema: SchemaVersion, Old: r.Old, New: r.New, Toolchains: r.Toolchains, Summary: []kindSummary{}, Changes: []group{}}
+	if rep.Toolchains == nil {
+		rep.Toolchains = map[string]string{}
+	}
 	for _, k := range kinds {
 		rep.Summary = append(rep.Summary, kindSummary{Kind: k})
 	}
