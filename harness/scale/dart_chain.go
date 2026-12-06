@@ -16,7 +16,7 @@ func dartRing(o Options, name string) (Program, error) {
 	shape, _ := ShapeByName(name)
 	scc := name == "scc"
 	lanes := dartLanes(o)
-	files := dartSplit(o.N, o.PerFile)
+	fs := dartLayout(o.N, o.PerFile, o.Pkgs)
 	next := func(i int) int { // the unit that unit i calls, or -1
 		if i+1 < o.N {
 			return i + 1
@@ -37,13 +37,12 @@ func dartRing(o Options, name string) (Program, error) {
 		sinkPos[l.Name], sinkFn[l.Name] = map[int]string{}, map[int]string{}
 	}
 	var srcs []Source
-	for f := 0; f < files; f++ {
-		file := dartUnitFile(f)
-		lo, hi := f*o.PerFile, min(o.N, (f+1)*o.PerFile)
+	for f, df := range fs {
+		file, lo, hi := df.Path, df.Lo, df.Hi
 		deps := map[int]bool{}
 		for i := lo; i < hi; i++ {
-			if j := next(i); j >= 0 && j/o.PerFile != f {
-				deps[j/o.PerFile] = true
+			if j := next(i); j >= 0 && dartFileOf(fs, j) != f {
+				deps[dartFileOf(fs, j)] = true
 			}
 		}
 		var order []int
@@ -52,9 +51,9 @@ func dartRing(o Options, name string) (Program, error) {
 		}
 		sort.Ints(order)
 		w := &Writer{Indent: "  "}
-		w.Line("import 'bench.dart';")
+		w.Line(dartImportLine(file, "bench.dart"))
 		for _, d := range order {
-			w.Line(fmt.Sprintf("import '%s';", dartUnitFile(d)))
+			w.Line(dartImportLine(file, fs[d].Path))
 		}
 		for i := lo; i < hi; i++ {
 			for _, l := range lanes {
@@ -94,8 +93,8 @@ func dartRing(o Options, name string) (Program, error) {
 	srcPos := map[string]map[int]string{}
 	w := &Writer{Indent: "  "}
 	w.Line("import 'bench.dart';")
-	for f := 0; f < files; f++ {
-		w.Line(fmt.Sprintf("import '%s';", dartUnitFile(f)))
+	for _, df := range fs {
+		w.Line(fmt.Sprintf("import '%s';", df.Path))
 	}
 	w.Line("")
 	has := map[string]bool{}

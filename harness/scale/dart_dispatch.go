@@ -12,28 +12,42 @@ func init() { RegisterShape("dart", "dispatch", dartDispatch) }
 // through `apply` of implementation i only; the control of sink i is source (i+1) mod N. The string lane's names start with S_.
 func dartDispatch(o Options) (Program, error) {
 	lanes := dartLanes(o)
-	files := dartSplit(o.N, o.PerFile)
+	fs := dartLayout(o.N, o.PerFile, o.Pkgs)
+	api := dartUnitFile(0) // the file of the interface: the first unit file, or api/api.dart when split into packages
+	if o.Pkgs > 1 {
+		api = "api/api.dart"
+	}
 	type at struct{ src, sink string }
 	pos := map[string][]at{}
 	var srcs []Source
-	for f := 0; f < files; f++ {
+	iface := func(w *Writer, l Lane) {
+		w.Line("")
+		w.Line(fmt.Sprintf("abstract class %sOp {", strings.ToUpper(l.Prefix)))
+		w.Open()
+		w.Line(fmt.Sprintf("%s apply(%s x);", l.Type, l.Type))
+		w.Close()
+		w.Line("}")
+	}
+	if o.Pkgs > 1 {
 		w := &Writer{Indent: "  "}
-		w.Line("import 'bench.dart';")
-		if f > 0 {
-			w.Line(fmt.Sprintf("import '%s';", dartUnitFile(0)))
+		for _, l := range lanes {
+			iface(w, l)
 		}
-		file := dartUnitFile(f)
+		srcs = append(srcs, Source{api, w.Bytes()})
+	}
+	for _, df := range fs {
+		w := &Writer{Indent: "  "}
+		file := df.Path
+		w.Line(dartImportLine(file, "bench.dart"))
+		if file != api {
+			w.Line(dartImportLine(file, api))
+		}
 		for _, l := range lanes {
 			p := strings.ToUpper(l.Prefix)
-			if f == 0 {
-				w.Line("")
-				w.Line(fmt.Sprintf("abstract class %sOp {", p))
-				w.Open()
-				w.Line(fmt.Sprintf("%s apply(%s x);", l.Type, l.Type))
-				w.Close()
-				w.Line("}")
+			if file == api {
+				iface(w, l)
 			}
-			for i := f * o.PerFile; i < o.N && i < (f+1)*o.PerFile; i++ {
+			for i := df.Lo; i < df.Hi; i++ {
 				c := fmt.Sprint(10 + i)
 				if l.Name == "string" {
 					c = "'" + c + "'"
@@ -62,7 +76,13 @@ func dartDispatch(o Options) (Program, error) {
 		}
 		srcs = append(srcs, Source{file, w.Bytes()})
 	}
-	srcs = append(srcs, Source{"bench.dart", []byte(dartBench)}, dartRun(files, lanes, o.N))
+	srcs = append(srcs, Source{"bench.dart", []byte(dartBench)}, dartRunPaths(dartPaths(fs), lanes, o.N, func(l Lane) []string {
+		var c []string
+		for i := 0; i < o.N; i++ {
+			c = append(c, fmt.Sprintf("%su%d();", l.Prefix, i))
+		}
+		return c
+	}))
 	var rows []Flow
 	for _, l := range lanes {
 		for i := 0; i < o.N; i++ {

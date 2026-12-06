@@ -114,9 +114,18 @@ func dartRun(files int, lanes []Lane, n int) Source {
 
 // dartRunEntries is run.dart with the lines of each lane's entry function chosen by the shape; n is the number of source ids.
 func dartRunEntries(files int, lanes []Lane, n int, entry func(Lane) []string) Source {
-	w := &Writer{Indent: "  "}
+	var ps []string
 	for f := 0; f < files; f++ {
-		w.Line(fmt.Sprintf("import '%s';", dartUnitFile(f)))
+		ps = append(ps, dartUnitFile(f))
+	}
+	return dartRunPaths(ps, lanes, n, entry)
+}
+
+// dartRunPaths is dartRunEntries over the named unit files (the files of a split program live in directories).
+func dartRunPaths(paths []string, lanes []Lane, n int, entry func(Lane) []string) Source {
+	w := &Writer{Indent: "  "}
+	for _, p := range paths {
+		w.Line(fmt.Sprintf("import '%s';", p))
 	}
 	w.Line("")
 	has := map[string]bool{}
