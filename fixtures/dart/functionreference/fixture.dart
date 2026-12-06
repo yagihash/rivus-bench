@@ -61,8 +61,17 @@ void flow_ref_call() {
   sink(r);
 }
 
+void flow_ref_call_string() {
+  p('fixture.dart:64:6 flow_ref_call_string');
+  final u = "c20";
+  final a = sourceString();
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}
+
 void ctrl_1() {
-  p('fixture.dart:64:6 ctrl_1');
+  p('fixture.dart:73:6 ctrl_1');
   final u = source();
   final a = 10;
   final f = sameg<int>;
@@ -70,4 +79,13 @@ void ctrl_1() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_ref_call': flow_ref_call, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:82:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_ref_call': flow_ref_call, 'flow_ref_call_string': flow_ref_call_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

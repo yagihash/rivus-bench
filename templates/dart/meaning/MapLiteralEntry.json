@@ -1,10 +1,12 @@
 [
   {
-    "row": "MapLiteralEntry", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final m = {0: a, 1: 1};", "{SINK}(m[k & 1] ?? -5);"],
+    "row": "MapLiteralEntry", "slots": ["A", "B", "U", "SINK"], "control": "U", "int_slots": ["B"],
+    "body": ["final u = {U};", "final a = {A};", "final k = {B};", "final m = {0: a, 1: {ZERO}};", "{SINK}(m[k & 1] ?? {MARK});"],
     "flows": [
       {"id": "entry-value", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "entry-lookup", "from": "B", "to": "SINK", "via": "index-select", "implicit": true}
+      {"id": "entry-lookup", "from": "B", "to": "SINK", "via": "index-select", "implicit": true},
+      {"id": "entry-value-string", "from": "A", "to": "SINK", "via": "elem", "implicit": false, "type": "string"},
+      {"id": "entry-lookup-string", "from": "B", "to": "SINK", "via": "index-select", "implicit": true, "sink_type": "string"}
     ]
   }
 ]

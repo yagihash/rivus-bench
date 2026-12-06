@@ -75,12 +75,44 @@ void flow_ifel_cond() {
   sink(l.last);
 }
 
+void flow_ifel_then_string() {
+  p('fixture.dart:78:6 flow_ifel_then_string');
+  final c = 30;
+  final u = "c40";
+  final l = ["c10", if (c >= 0 && d()) sourceString()];
+  sinkString(l.last);
+}
+
+void flow_ifel_skip_string() {
+  p('fixture.dart:86:6 flow_ifel_skip_string');
+  final c = 30;
+  final u = "c40";
+  final l = [sourceString(), if (c >= 0 && d()) "c20"];
+  sinkString(l.last);
+}
+
+void flow_ifel_cond_string() {
+  p('fixture.dart:94:6 flow_ifel_cond_string');
+  final c = source();
+  final u = "c40";
+  final l = ["c10", if (c >= 0 && d()) "c20"];
+  sinkString(l.last);
+}
+
 void ctrl_1() {
-  p('fixture.dart:78:6 ctrl_1');
+  p('fixture.dart:102:6 ctrl_1');
   final c = 30;
   final u = source();
   final l = [10, if (c >= 0 && d()) 20];
   sink(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_ifel_then': flow_ifel_then, 'flow_ifel_skip': flow_ifel_skip, 'flow_ifel_cond': flow_ifel_cond, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:110:6 ctrl_2');
+  final c = 30;
+  final u = sourceString();
+  final l = ["c10", if (c >= 0 && d()) "c20"];
+  sinkString(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_ifel_then': flow_ifel_then, 'flow_ifel_skip': flow_ifel_skip, 'flow_ifel_cond': flow_ifel_cond, 'flow_ifel_then_string': flow_ifel_then_string, 'flow_ifel_skip_string': flow_ifel_skip_string, 'flow_ifel_cond_string': flow_ifel_cond_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};

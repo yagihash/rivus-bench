@@ -47,7 +47,7 @@ void flow_entry_value() {
   final u = 30;
   final a = source();
   final k = 20;
-  final m = {0: a, 1: 1};
+  final m = {0: a, 1: 0};
   sink(m[k & 1] ?? -5);
 }
 
@@ -56,17 +56,44 @@ void flow_entry_lookup() {
   final u = 30;
   final a = 10;
   final k = source();
-  final m = {0: a, 1: 1};
+  final m = {0: a, 1: 0};
   sink(m[k & 1] ?? -5);
+}
+
+void flow_entry_value_string() {
+  p('fixture.dart:63:6 flow_entry_value_string');
+  final u = "c30";
+  final a = sourceString();
+  final k = 20;
+  final m = {0: a, 1: ""};
+  sinkString(m[k & 1] ?? "mark");
+}
+
+void flow_entry_lookup_string() {
+  p('fixture.dart:72:6 flow_entry_lookup_string');
+  final u = "c30";
+  final a = "c10";
+  final k = source();
+  final m = {0: a, 1: ""};
+  sinkString(m[k & 1] ?? "mark");
 }
 
 void ctrl_1() {
-  p('fixture.dart:63:6 ctrl_1');
+  p('fixture.dart:81:6 ctrl_1');
   final u = source();
   final a = 10;
   final k = 20;
-  final m = {0: a, 1: 1};
+  final m = {0: a, 1: 0};
   sink(m[k & 1] ?? -5);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_entry_value': flow_entry_value, 'flow_entry_lookup': flow_entry_lookup, 'ctrl_1': ctrl_1};
+void ctrl_2() {
+  p('fixture.dart:90:6 ctrl_2');
+  final u = sourceString();
+  final a = "c10";
+  final k = 20;
+  final m = {0: a, 1: ""};
+  sinkString(m[k & 1] ?? "mark");
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_entry_value': flow_entry_value, 'flow_entry_lookup': flow_entry_lookup, 'flow_entry_value_string': flow_entry_value_string, 'flow_entry_lookup_string': flow_entry_lookup_string, 'ctrl_1': ctrl_1, 'ctrl_2': ctrl_2};
