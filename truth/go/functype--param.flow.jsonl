@@ -1,0 +1,2 @@
+{"fixture":"functype--param","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:64:2","source":"fixture.go:58:7"}
+{"fixture":"functype--param","flow":true,"func":"flow_param_call","id":"param-call","implicit":false,"sink":"fixture.go:53:2","source":"fixture.go:46:7"}

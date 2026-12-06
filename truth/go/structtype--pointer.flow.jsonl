@@ -1,0 +1,3 @@
+{"fixture":"structtype--pointer","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.go:78:2","source":"fixture.go:72:7"}
+{"fixture":"structtype--pointer","flow":true,"func":"flow_pointer_keep","id":"pointer-keep","implicit":false,"sink":"fixture.go:52:2","source":"fixture.go:43:19"}
+{"fixture":"structtype--pointer","flow":true,"func":"flow_pointer_shared","id":"pointer-shared","implicit":false,"sink":"fixture.go:65:2","source":"fixture.go:58:7"}

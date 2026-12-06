@@ -1,5 +1,5 @@
 [
-  {"kind": "InterfaceType", "variant": "dynamic", "split": "hand", "source": "grammar", "state": "template", "reason": "a call through an interface reaches the method of the dynamic type, which one call site can change", "flow_reason": "todo", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "InterfaceType", "variant": "embedded", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false},
-  {"kind": "InterfaceType", "variant": "assert", "split": "hand", "source": "grammar", "state": "template", "reason": "", "flow_reason": "todo", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false}
+  {"kind": "InterfaceType", "variant": "dynamic", "split": "hand", "source": "grammar", "state": "template", "reason": "a call through an interface reaches the method of the dynamic type, which one call site can change", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "InterfaceType", "variant": "embedded", "split": "hand", "source": "grammar", "state": "template", "reason": "an embedded interface only adds methods, so the call takes the dynamic dispatch path of InterfaceType#dynamic", "flow_reason": "same-path", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "InterfaceType", "variant": "assert", "split": "hand", "source": "grammar", "state": "template", "reason": "the value takes the path of TypeAssertExpr#interface", "flow_reason": "same-path", "template": "interfacetype.tmpl", "implicit_calls": [], "fresh_process": false}
 ]

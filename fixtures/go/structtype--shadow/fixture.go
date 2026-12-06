@@ -37,3 +37,51 @@ func fixture() {rt.P("fixture.go:28:6 fixture")
 	_ = a
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowIn struct{ v int }
+
+type flowOut struct {
+	flowIn
+	v int
+}
+
+func flow_shadow_inner() {rt.P("fixture.go:50:6 flow_shadow_inner")
+	o := flowOut{flowIn: flowIn{v: source()}, v: 20}
+	u := 30
+	_ = u
+	r := o.v
+	if rt.D() {
+		r = o.flowIn.v
+	}
+	sink(r)
+}
+
+func flow_shadow_outer() {rt.P("fixture.go:61:6 flow_shadow_outer")
+	o := flowOut{flowIn: flowIn{v: 10}, v: source()}
+	u := 30
+	_ = u
+	r := o.v
+	if rt.D() {
+		r = o.flowIn.v
+	}
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:72:6 ctrl_1")
+	o := flowOut{flowIn: flowIn{v: 10}, v: 20}
+	u := source()
+	_ = u
+	r := o.v
+	if rt.D() {
+		r = o.flowIn.v
+	}
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_shadow_inner": flow_shadow_inner,
+	"flow_shadow_outer": flow_shadow_outer,
+	"ctrl_1": ctrl_1,
+}

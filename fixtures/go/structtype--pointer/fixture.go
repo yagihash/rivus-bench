@@ -32,3 +32,54 @@ func fixture() {rt.P("fixture.go:23:6 fixture")
 	_ = s
 	rt.T(9)
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+type flowIn struct{ v int }
+
+type flowOut struct{ *flowIn }
+
+func flow_pointer_keep() {rt.P("fixture.go:42:6 flow_pointer_keep")
+	in := &flowIn{v: source()}
+	o := flowOut{flowIn: in}
+	c := 20
+	u := 30
+	_ = u
+	if rt.D() {
+		in.v = c
+	}
+	r := o.v
+	sink(r)
+}
+
+func flow_pointer_shared() {rt.P("fixture.go:55:6 flow_pointer_shared")
+	in := &flowIn{v: 10}
+	o := flowOut{flowIn: in}
+	c := source()
+	u := 30
+	_ = u
+	if rt.D() {
+		in.v = c
+	}
+	r := o.v
+	sink(r)
+}
+
+func ctrl_1() {rt.P("fixture.go:68:6 ctrl_1")
+	in := &flowIn{v: 10}
+	o := flowOut{flowIn: in}
+	c := 20
+	u := source()
+	_ = u
+	if rt.D() {
+		in.v = c
+	}
+	r := o.v
+	sink(r)
+}
+
+var flowVariants = map[string]func(){
+	"flow_pointer_keep": flow_pointer_keep,
+	"flow_pointer_shared": flow_pointer_shared,
+	"ctrl_1": ctrl_1,
+}
