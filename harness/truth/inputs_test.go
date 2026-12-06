@@ -96,9 +96,17 @@ func TestRustInputs(t *testing.T) {
 	put("fixtures/rust/a/fixture.rs", "fn a() {}")
 	put("fixtures/rust/a/main.rs", "m")
 	put("fixtures/rust/b/fixture.rs", "fn b() {}")
+	sharedHash := func() string {
+		t.Helper()
+		sh, _, err := RustInputs(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return sh
+	}
 	hash := func(id string, row table.Row, m *table.Meaning) string {
 		t.Helper()
-		f, err := RustInputs(root)
+		_, f, err := RustInputs(root)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -134,7 +142,7 @@ func TestRustInputs(t *testing.T) {
 	differs("a fixture file", hash("a", row, nil))
 	put("fixtures/rust/a/main.rs", "m")
 	same("a restored file", hash("a", row, nil))
-	f, err := RustInputs(root)
+	_, f, err := RustInputs(root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,16 +157,31 @@ func TestRustInputs(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+	// The shared inputs move the shared hash and no fixture hash.
+	sh := sharedHash()
+	moves := func(why string) {
+		t.Helper()
+		same(why, hash("a", row, nil))
+		if sharedHash() == sh {
+			t.Errorf("%s did not change the shared hash", why)
+		}
+		sh = sharedHash()
+	}
 	put("harness/rt/rust/src/rt.rs", "y")
-	differs("rt.rs", hash("a", row, nil))
-	put("harness/rt/rust/src/rt.rs", "x")
+	moves("rt.rs")
 	put("harness/truth/rust.go", "y")
-	differs("a harness file", hash("a", row, nil))
-	put("harness/truth/rust.go", "x")
+	moves("a harness file")
 	put("harness/truth/golang.go", "y") // not on the list
 	same("a Go-only file", hash("a", row, nil))
+	if sharedHash() != sh {
+		t.Error("a Go-only file changed the shared hash")
+	}
 	t.Setenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS", "false")
-	differs("the overflow-checks flag", hash("a", row, nil))
+	moves("the overflow-checks flag")
+	put("fixtures/rust/a/main.rs", "m2")
+	if sharedHash() != sh {
+		t.Error("a fixture file changed the shared hash")
+	}
 }
 
 // TestTakeRustSkipUnchanged: the first take records the hashes; the next one with Skip takes nothing; changing one fixture's file takes
@@ -195,7 +218,7 @@ pub fn fixture() {
 	if s := take(TakeOptions{}); s.Taken != 2 {
 		t.Fatalf("first take: %+v", s)
 	}
-	idx, err := ReadInputs(root, "rust")
+	_, idx, err := ReadInputs(root, "rust")
 	if err != nil || len(idx) != 2 || idx["k--one"] == "" || idx["k--one"] == idx["k--two"] {
 		t.Fatalf("index %v %v", idx, err)
 	}
@@ -210,7 +233,7 @@ pub fn fixture() {
 	if s := take(TakeOptions{Skip: true}); s.Taken != 1 {
 		t.Errorf("one fixture changed: %+v", s)
 	}
-	after, _ := ReadInputs(root, "rust")
+	_, after, _ := ReadInputs(root, "rust")
 	if after["k--one"] != idx["k--one"] || after["k--two"] == idx["k--two"] {
 		t.Errorf("index after the edit: %v, before %v", after, idx)
 	}
@@ -226,8 +249,32 @@ pub fn fixture() {
 	if s := take(TakeOptions{Only: []string{"k--one"}}); s.Taken != 1 {
 		t.Errorf("only: %+v", s)
 	}
-	if again, _ := ReadInputs(root, "rust"); again["k--two"] != after["k--two"] {
+	if _, again, _ := ReadInputs(root, "rust"); again["k--two"] != after["k--two"] {
 		t.Errorf("Only changed the recorded hash of a fixture it did not take: %v", again)
+	}
+	// A change of a shared input takes every fixture and leaves the fixture hashes as they are.
+	before, _, _ := ReadInputs(root, "rust")
+	_, hashes, _ := ReadInputs(root, "rust")
+	if err := os.WriteFile(filepath.Join(root, rustTakeGo[0]), []byte("y"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if s := take(TakeOptions{Skip: true}); s.Taken != 2 {
+		t.Errorf("shared input changed: %+v", s)
+	}
+	nowShared, now, _ := ReadInputs(root, "rust")
+	if nowShared == before || now["k--one"] != hashes["k--one"] { // (k--two was restored above, so only k--one has the same inputs as before)
+		t.Errorf("shared %q -> %q, fixtures %v -> %v", before, nowShared, hashes, now)
+	}
+	// An index of schema 1 reads as empty: everything is stale.
+	old := `{"fixtures":{"k--one":"00"},"schema":1}`
+	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if sh, idx, err := ReadInputs(root, "rust"); err != nil || sh != "" || len(idx) != 0 {
+		t.Errorf("schema 1: %q %v %v", sh, idx, err)
+	}
+	if s := take(TakeOptions{Skip: true}); s.Taken != 2 {
+		t.Errorf("schema 1 index: %+v", s)
 	}
 }
 
@@ -264,10 +311,10 @@ pub fn fixture() {
 	if err := os.WriteFile(fx, append(b, "// edit\n"...), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	idx, _ := ReadInputs(root, "rust")
+	shared, idx, _ := ReadInputs(root, "rust")
 	delete(idx, "k--two")
 	idx["gone"] = "00"
-	js, _ := inputsJSON(idx)
+	js, _ := inputsJSON(shared, idx)
 	if err := os.WriteFile(filepath.Join(root, "truth", "rust", InputsFile), js, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -275,6 +322,17 @@ pub fn fixture() {
 	if err != nil || len(msgs) != 3 {
 		t.Fatalf("msgs %q %v", msgs, err)
 	}
+	// A moved shared hash makes every fixture stale.
+	if err := os.WriteFile(filepath.Join(root, rustTakeGo[0]), []byte("y"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if msgs, err = VerifyInputs(root, RustLang); err != nil || len(msgs) != 3 || !strings.Contains(msgs[1], "shared inputs") {
+		t.Errorf("shared changed: %q %v", msgs, err)
+	}
+	if err := os.WriteFile(filepath.Join(root, rustTakeGo[0]), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	msgs, _ = VerifyInputs(root, RustLang)
 	for i, w := range []string{"gone: entry", "k--one: its inputs changed", "k--two: no entry"} {
 		if !strings.HasPrefix(msgs[i], w) {
 			t.Errorf("msg %d = %q, want prefix %q", i, msgs[i], w)

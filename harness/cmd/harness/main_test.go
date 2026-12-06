@@ -101,4 +101,21 @@ func TestVerifyInputsExit(t *testing.T) {
 	if code != 1 || !strings.Contains(msg, "its inputs changed") || !strings.Contains(msg, "1 problem(s)") {
 		t.Errorf("mismatch: code %d, %q", code, msg)
 	}
+	// A changed shared hash makes every fixture of this machine stale.
+	root = verifyRoot(t, func(s string) string {
+		i := strings.Index(s, `"shared": "`)
+		if i < 0 {
+			t.Fatal("no shared entry in _inputs.json")
+		}
+		i += len(`"shared": "`)
+		c := byte('0')
+		if s[i] == '0' {
+			c = '1'
+		}
+		return s[:i] + string(c) + s[i+1:]
+	})
+	code, msg = runArgs(t, "take-truth", "-lang", "rust", "-verify-inputs", "-root", root)
+	if code != 1 || !strings.Contains(msg, "shared inputs") {
+		t.Errorf("shared mismatch: code %d, %q", code, msg)
+	}
 }

@@ -156,7 +156,7 @@ type Lang struct {
 	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
 	Flows func(artifact string, sources []int) (FlowObs, error)
 	// Inputs, if not nil, returns the function that hashes what decides the truth of a fixture (inputs.go); meaning is the row's meaning table, if any.
-	Inputs func(root string) (func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
+	Inputs func(root string) (string, func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
 }
 
 // Langs are the languages whose truth can be taken, by name.
@@ -437,6 +437,8 @@ type TakeOptions struct {
 	// Only, when not empty, takes only the fixtures whose directory name matches one of these globs (path.Match). The truth files of
 	// the other fixtures are copied into the result as committed, so the result is still the whole directory.
 	Only []string
+	// ArchOnly takes only the rows with an `arch` (the truth of one machine: on that machine it is taken, elsewhere it is left as committed).
+	ArchOnly bool
 	// Index records the input hash of every fixture in truth/<lang>/_inputs.json (the result has that file); needs Lang.Inputs.
 	Index bool
 	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
@@ -573,16 +575,20 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	}
 	var hasher func(id string, row table.Row, m *table.Meaning) (string, error)
 	var old map[string]string
+	var shared string
+	sharedChanged := false // the shared hash moved: every fixture is changed, except that a row of another machine keeps its recorded hash
 	if opt.Index {
 		if l.Inputs == nil {
 			return nil, fmt.Errorf("the input hash is for -lang rust only")
 		}
-		if hasher, err = l.Inputs(root); err != nil {
+		if shared, hasher, err = l.Inputs(root); err != nil {
 			return nil, err
 		}
-		if old, err = ReadInputs(root, l.Name); err != nil {
+		var oldShared string
+		if oldShared, old, err = ReadInputs(root, l.Name); err != nil {
 			return nil, err
 		}
+		sharedChanged = oldShared != shared
 	}
 	hashes := make([]string, len(ids))
 	why := make([]byte, len(ids)) // why a fixture is kept: 'u' not asked for, 'a' another machine's, 's' unchanged
@@ -593,6 +599,13 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	if len(opt.Only) > 0 {
 		if sel, err = selectIDs(ids, opt.Only); err != nil {
 			return nil, err
+		}
+	}
+	if opt.ArchOnly {
+		for i, id := range ids {
+			if byID[id].Arch == "" {
+				sel[i] = false
+			}
 		}
 	}
 	tmp := ""
@@ -636,7 +649,7 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 					errs[i] = fmt.Errorf("%s: input hash: %w", id, errs[i])
 					return
 				}
-				if opt.Skip && old[id] == hashes[i] && row.OnHost() && truthExists(root, l.Name, id, has) {
+				if opt.Skip && !sharedChanged && old[id] == hashes[i] && row.OnHost() && truthExists(root, l.Name, id, has) {
 					kept[i], why[i] = true, 's'
 					return
 				}
@@ -745,13 +758,13 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 			switch {
 			case !kept[i] || why[i] == 's':
 				idx[id] = hashes[i]
-			case old[id] != "":
-				idx[id] = old[id]
+			case old[id] != "" && (!sharedChanged || why[i] == 'a'):
+				idx[id] = old[id] // (not when the shared hash moved: its truth is stale, so it has no entry)
 			case why[i] == 'a':
 				idx[id] = hashes[i]
 			}
 		}
-		if files[InputsFile], err = inputsJSON(idx); err != nil {
+		if files[InputsFile], err = inputsJSON(shared, idx); err != nil {
 			return nil, err
 		}
 	}

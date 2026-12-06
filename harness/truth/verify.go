@@ -19,11 +19,11 @@ func VerifyInputs(root string, l Lang) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	hasher, err := l.Inputs(root)
+	shared, hasher, err := l.Inputs(root)
 	if err != nil {
 		return nil, err
 	}
-	idx, err := ReadInputs(root, l.Name)
+	oldShared, idx, err := ReadInputs(root, l.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -48,6 +48,8 @@ func VerifyInputs(root string, l Lang) ([]string, error) {
 			return nil, fmt.Errorf("%s: input hash: %w", id, err)
 		}
 		switch rec, ok := idx[id]; {
+		case oldShared != shared:
+			msgs = append(msgs, id+": the shared inputs (the harness, the runtime, rustc) changed since the hash in "+InputsFile+" was recorded (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
 		case !ok:
 			msgs = append(msgs, id+": no entry in "+InputsFile+" (take its truth: take-truth -lang "+l.Name+" -only "+id+")")
 		case rec != h:

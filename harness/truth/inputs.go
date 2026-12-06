@@ -48,11 +48,13 @@ var rustTakeGoNotUsed = []string{
 // rustRuntimeDirs are the files of the Rust runtime that every fixture is built with (the driver, rt.rs): the Cargo.toml and src/ of the crate.
 var rustRuntimeDirs = []string{"harness/rt/rust/Cargo.toml", "harness/rt/rust/src"}
 
-// RustInputs returns the function that hashes the inputs of one Rust fixture, for the tree at root. What it reads once: the Go files
+// RustInputs returns the shared hash and the function that hashes the inputs of one Rust fixture, for the tree at root. The shared hash
+// covers what every fixture has in common and is recorded once (under "shared" in the index); a fixture's hash covers only its own
+// inputs, so a harness change moves the shared hash and no fixture hash. What the shared hash reads: the Go files
 // above, the runtime, `rustc -vV` (the toolchain, without its `host:` line: the truth is the same on the machines that take it),
-// the build flags that do not depend on the fixture (CARGO_PROFILE_DEV_OVERFLOW_CHECKS). What it reads per fixture: every file of
+// the build flags that do not depend on the fixture (CARGO_PROFILE_DEV_OVERFLOW_CHECKS). What a fixture's hash reads: every file of
 // fixtures/rust/<id>, the row (as JSON), the meaning table of the row if it has one, and the RUSTFLAGS of the fixture.
-func RustInputs(root string) (func(id string, row table.Row, m *table.Meaning) (string, error), error) {
+func RustInputs(root string) (string, func(id string, row table.Row, m *table.Meaning) (string, error), error) {
 	part := func(h hash.Hash, name string, b []byte) {
 		var n [8]byte
 		binary.BigEndian.PutUint64(n[:], uint64(len(name)))
@@ -73,14 +75,14 @@ func RustInputs(root string) (func(id string, row table.Row, m *table.Meaning) (
 			return err
 		})
 		if err != nil {
-			return nil, err
+			return "", nil, err
 		}
 	}
 	sort.Strings(files)
 	for _, f := range files {
 		b, err := os.ReadFile(filepath.Join(root, f))
 		if err != nil {
-			return nil, err
+			return "", nil, err
 		}
 		part(h, f, b)
 	}
@@ -88,7 +90,7 @@ func RustInputs(root string) (func(id string, row table.Row, m *table.Meaning) (
 	cmd.Dir = root // the toolchain the builds use (rustBuild)
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("rustc -vV: %w", err)
+		return "", nil, fmt.Errorf("rustc -vV: %w", err)
 	}
 	var vv []string
 	for _, l := range strings.Split(string(out), "\n") {
@@ -98,10 +100,9 @@ func RustInputs(root string) (func(id string, row table.Row, m *table.Meaning) (
 	}
 	part(h, "rustc", []byte(strings.Join(vv, "\n")))
 	part(h, "CARGO_PROFILE_DEV_OVERFLOW_CHECKS", []byte(os.Getenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS")))
-	common := h.Sum(nil)
-	return func(id string, row table.Row, m *table.Meaning) (string, error) {
+	shared := hex.EncodeToString(h.Sum(nil))
+	return shared, func(id string, row table.Row, m *table.Meaning) (string, error) {
 		h := sha256.New() // one per call: the take hashes its fixtures in parallel
-		part(h, "common", common)
 		part(h, "id", []byte(id))
 		src := filepath.Join(root, "fixtures", "rust", id)
 		var names []string
@@ -140,31 +141,36 @@ func RustInputs(root string) (func(id string, row table.Row, m *table.Meaning) (
 	}, nil
 }
 
-// ReadInputs reads truth/<lang>/_inputs.json: fixture -> hash. A missing file is an empty index.
-func ReadInputs(root, lang string) (map[string]string, error) {
+// inputsSchema is the version of the index. Schema 1 had one hash per fixture that included the shared inputs; it is read as "everything stale".
+const inputsSchema = 2
+
+// ReadInputs reads truth/<lang>/_inputs.json: the shared hash and fixture -> hash. A missing file is an empty index, and so is one of
+// schema 1 (its fixture hashes include the shared inputs): everything is stale.
+func ReadInputs(root, lang string) (string, map[string]string, error) {
 	b, err := os.ReadFile(filepath.Join(root, "truth", lang, InputsFile))
 	if os.IsNotExist(err) {
-		return map[string]string{}, nil
+		return "", map[string]string{}, nil
 	}
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	var v struct {
 		Schema   int               `json:"schema"`
+		Shared   string            `json:"shared"`
 		Fixtures map[string]string `json:"fixtures"`
 	}
 	if err := json.Unmarshal(b, &v); err != nil {
-		return nil, fmt.Errorf("%s: %w", InputsFile, err)
+		return "", nil, fmt.Errorf("%s: %w", InputsFile, err)
 	}
-	if v.Fixtures == nil {
-		v.Fixtures = map[string]string{}
+	if v.Schema != inputsSchema || v.Fixtures == nil {
+		return "", map[string]string{}, nil
 	}
-	return v.Fixtures, nil
+	return v.Shared, v.Fixtures, nil
 }
 
 // inputsJSON is the content of the index: the keys are sorted by encoding/json, one fixture per line.
-func inputsJSON(idx map[string]string) ([]byte, error) {
-	b, err := json.MarshalIndent(map[string]any{"schema": 1, "fixtures": idx}, "", " ")
+func inputsJSON(shared string, idx map[string]string) ([]byte, error) {
+	b, err := json.MarshalIndent(map[string]any{"schema": inputsSchema, "shared": shared, "fixtures": idx}, "", " ")
 	return append(b, '\n'), err
 }
 

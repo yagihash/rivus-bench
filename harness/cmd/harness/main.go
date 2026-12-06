@@ -4,7 +4,7 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-verify-inputs] [-timings file|-]
+//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
 import (
@@ -40,6 +40,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	timings := fs.String("timings", "", "take-truth -lang rust: write the build and run seconds per fixture (JSON lines, then a summary line) to this file, \"-\" for stderr, and print the slowest 20 as a table on stderr")
 	only := fs.String("only", "", "take-truth: take only the fixtures whose directory name matches one of these globs (comma-separated); the other fixtures' truth files are left as they are")
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/_inputs.json and whose truth files exist")
+	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json disagrees with the files; builds nothing")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
@@ -119,7 +120,11 @@ func run(args []string, stdout, stderr *os.File) int {
 			}
 			return 0
 		}
-		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip}
+		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip, ArchOnly: *archOnly}
+		if *archOnly && *lang != "rust" {
+			fmt.Fprintln(stderr, "take-truth: -arch-only is for -lang rust only")
+			return 2
+		}
 		if *skip && *lang != "rust" {
 			fmt.Fprintln(stderr, "take-truth: -skip-unchanged is for -lang rust only")
 			return 2
