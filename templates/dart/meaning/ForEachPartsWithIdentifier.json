@@ -1,10 +1,11 @@
 [
   {
-    "row": "ForEachPartsWithIdentifier", "slots": ["A", "B", "U", "SINK"], "control": "U",
-    "body": ["final u = {U};", "var e = 0;", "for (e in [{A}, {B}]) {", "  if (d()) {", "    break;", "  }", "}", "{SINK}(e);"],
+    "row": "ForEachPartsWithIdentifier", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U",
+    "body": ["final c = {COND};", "final u = {U};", "var e = 0;", "for (e in [{A}, {B}]) {", "  if (c >= 0 && d()) {", "    break;", "  }", "}", "{SINK}(e);"],
     "flows": [
       {"id": "foreachid-first", "from": "A", "to": "SINK", "via": "elem", "implicit": false},
-      {"id": "foreachid-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false}
+      {"id": "foreachid-second", "from": "B", "to": "SINK", "via": "elem", "implicit": false},
+      {"id": "foreachid-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
     ]
   }
 ]

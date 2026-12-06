@@ -1,10 +1,11 @@
 [
   {
-    "row": "ForPartsWithExpression", "slots": ["A", "C", "U", "SINK"], "control": "U",
-    "body": ["int n;", "var x = {C};", "final u = {U};", "for (n = {A}; d(); ) {", "  x = n;", "  break;", "}", "{SINK}(x);"],
+    "row": "ForPartsWithExpression", "slots": ["A", "C", "COND", "U", "SINK"], "control": "U",
+    "body": ["int n;", "var x = {C};", "final c = {COND};", "final u = {U};", "for (n = {A}; c >= 0 && d(); ) {", "  x = n;", "  break;", "}", "{SINK}(x);"],
     "flows": [
       {"id": "forexpr-init", "from": "A", "to": "SINK", "via": "assign", "implicit": false},
-      {"id": "forexpr-skip", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false}
+      {"id": "forexpr-skip", "from": "C", "to": "SINK", "via": "fallthrough", "implicit": false},
+      {"id": "forexpr-cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}
     ]
   }
 ]
