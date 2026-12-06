@@ -33,7 +33,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_stmt_store() {
     let _a = p("fixture.rs:38:8 flow_stmt_store");
@@ -47,8 +47,20 @@ pub fn flow_stmt_store() {
     sink(out);
 }
 
+pub fn flow_stmt_store_string() {
+    let _a = p("fixture.rs:50:8 flow_stmt_store_string");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let out;
+    store!(out, x, y);
+    sink_string(out);
+}
+
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:50:8 ctrl_1");
+    let _a = p("fixture.rs:62:8 ctrl_1");
     macro_rules! store {
         ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
     }
@@ -57,4 +69,16 @@ pub fn ctrl_1() {
     let out;
     store!(out, x, y);
     sink(out);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:74:8 ctrl_2");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let out;
+    store!(out, x, y);
+    sink_string(out);
 }

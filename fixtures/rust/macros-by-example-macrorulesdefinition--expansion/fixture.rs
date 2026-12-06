@@ -39,12 +39,16 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_expansion_arg() {
     let _a = p("fixture.rs:44:8 flow_expansion_arg");
     macro_rules! twice {
-        ($e:expr) => { { let a = $e; let b = $e; a + b } };
+        ($e:expr) => { {
+            let a = $e.clone();
+            let b = $e.clone();
+            a + &b
+        } };
     }
     macro_rules! first {
         ($a:expr, $b:expr) => { $a };
@@ -56,10 +60,33 @@ pub fn flow_expansion_arg() {
     sink(q);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:59:8 ctrl_1");
+pub fn flow_expansion_arg_string() {
+    let _a = p("fixture.rs:63:8 flow_expansion_arg_string");
     macro_rules! twice {
-        ($e:expr) => { { let a = $e; let b = $e; a + b } };
+        ($e:expr) => { {
+            let a = $e.clone();
+            let b = $e.clone();
+            a + &b
+        } };
+    }
+    macro_rules! first {
+        ($a:expr, $b:expr) => { $a };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let r = twice!(x);
+    let q = first!(r, y);
+    sink_string(q);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:82:8 ctrl_1");
+    macro_rules! twice {
+        ($e:expr) => { {
+            let a = $e.clone();
+            let b = $e.clone();
+            a + &b
+        } };
     }
     macro_rules! first {
         ($a:expr, $b:expr) => { $a };
@@ -69,4 +96,23 @@ pub fn ctrl_1() {
     let r = twice!(x);
     let q = first!(r, y);
     sink(q);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:101:8 ctrl_2");
+    macro_rules! twice {
+        ($e:expr) => { {
+            let a = $e.clone();
+            let b = $e.clone();
+            a + &b
+        } };
+    }
+    macro_rules! first {
+        ($a:expr, $b:expr) => { $a };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let r = twice!(x);
+    let q = first!(r, y);
+    sink_string(q);
 }

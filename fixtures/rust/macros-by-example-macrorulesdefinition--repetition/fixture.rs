@@ -54,12 +54,12 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn flow_repeat_first() {
     let _a = p("fixture.rs:59:8 flow_repeat_first");
     macro_rules! tail {
-        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+        ($first:expr $(, $rest:expr)+) => { 0 $( + &$rest )+ };
     }
     let x: i64 = 10;
     let y: i64 = source();
@@ -71,7 +71,7 @@ pub fn flow_repeat_first() {
 pub fn flow_repeat_second() {
     let _a = p("fixture.rs:71:8 flow_repeat_second");
     macro_rules! tail {
-        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+        ($first:expr $(, $rest:expr)+) => { 0 $( + &$rest )+ };
     }
     let x: i64 = 10;
     let y: i64 = 20;
@@ -80,14 +80,50 @@ pub fn flow_repeat_second() {
     sink(r);
 }
 
-pub fn ctrl_1() {
-    let _a = p("fixture.rs:83:8 ctrl_1");
+pub fn flow_repeat_first_string() {
+    let _a = p("fixture.rs:83:8 flow_repeat_first_string");
     macro_rules! tail {
-        ($first:expr $(, $rest:expr)+) => { 0 $( + $rest )+ };
+        ($first:expr $(, $rest:expr)+) => { String::new() $( + &$rest )+ };
+    }
+    let x: String = "c10".to_string();
+    let y: String = source_string();
+    let z: String = "c30".to_string();
+    let r = tail!(x, y, z);
+    sink_string(r);
+}
+
+pub fn flow_repeat_second_string() {
+    let _a = p("fixture.rs:95:8 flow_repeat_second_string");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { String::new() $( + &$rest )+ };
+    }
+    let x: String = "c10".to_string();
+    let y: String = "c20".to_string();
+    let z: String = source_string();
+    let r = tail!(x, y, z);
+    sink_string(r);
+}
+
+pub fn ctrl_1() {
+    let _a = p("fixture.rs:107:8 ctrl_1");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { 0 $( + &$rest )+ };
     }
     let x: i64 = source();
     let y: i64 = 20;
     let z: i64 = 30;
     let r = tail!(x, y, z);
     sink(r);
+}
+
+pub fn ctrl_2() {
+    let _a = p("fixture.rs:119:8 ctrl_2");
+    macro_rules! tail {
+        ($first:expr $(, $rest:expr)+) => { String::new() $( + &$rest )+ };
+    }
+    let x: String = source_string();
+    let y: String = "c20".to_string();
+    let z: String = "c30".to_string();
+    let r = tail!(x, y, z);
+    sink_string(r);
 }
