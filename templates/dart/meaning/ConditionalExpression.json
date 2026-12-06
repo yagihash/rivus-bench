@@ -1,0 +1,3 @@
+[
+  {"row": "ConditionalExpression", "slots": ["A", "B", "COND", "U", "SINK"], "control": "U", "body": ["final c = {COND};", "final u = {U};", "final x = (c >= 0 && d()) ? {A} : {B};", "{SINK}(x);"], "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false}, {"id": "else", "from": "B", "to": "SINK", "via": "assign", "implicit": false}, {"id": "cond", "from": "COND", "to": "SINK", "via": "control", "implicit": true}]}
+]

@@ -1,0 +1,2 @@
+{"fixture":"dotshorthandinvocation","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:77:3","source":"fixture.dart:75:13"}
+{"fixture":"dotshorthandinvocation","flow":true,"func":"flow_static_call","id":"static-call","implicit":false,"sink":"fixture.dart:69:3","source":"fixture.dart:66:13"}

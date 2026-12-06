@@ -1,0 +1,3 @@
+[
+  {"row": "IsExpression", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final u = {U};", "final Object o = {A} >= 0 ? 7 : 'n';", "final r = o is int;", "{SINK}(r ? 1 : 0);"], "flows": [{"id": "type-test", "from": "A", "to": "SINK", "via": "control", "implicit": true}]}
+]

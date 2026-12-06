@@ -1,0 +1,3 @@
+{"fixture":"throwexpression--expression","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:55:3","source":"fixture.dart:47:13"}
+{"fixture":"throwexpression--expression","flow":true,"func":"flow_left_operand","id":"left-operand","implicit":false,"sink":"fixture.dart:42:3","source":"fixture.dart:35:24"}
+{"fixture":"throwexpression--expression","flow":true,"func":"flow_thrown_param","id":"thrown-param","implicit":false,"sink":"fixture.dart:29:3","source":"fixture.dart:25:21"}

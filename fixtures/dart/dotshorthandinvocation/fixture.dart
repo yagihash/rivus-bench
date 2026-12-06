@@ -48,3 +48,33 @@ void fixture() {
   }
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Dsh {
+  final int n;
+  Dsh(this.n);
+  static Dsh make(int n) {
+    p('fixture.dart:57:14 Dsh.make');
+    final r = Dsh(n);
+    return r;
+  }
+}
+
+void flow_static_call() {
+  p('fixture.dart:64:6 flow_static_call');
+  final a = source();
+  final u = 20;
+  final Dsh b = .make(a);
+  sink(b.n);
+}
+
+void ctrl_1() {
+  p('fixture.dart:72:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  final Dsh b = .make(a);
+  sink(b.n);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_static_call': flow_static_call, 'ctrl_1': ctrl_1};

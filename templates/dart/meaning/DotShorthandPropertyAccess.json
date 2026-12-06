@@ -1,0 +1,10 @@
+[
+  {
+    "row": "DotShorthandPropertyAccess", "slots": ["A", "U", "SINK"], "control": "U",
+    "decls": ["class Dsh {", "  final int n;", "  Dsh(this.n);", "  static Dsh last = Dsh(0);", "}"],
+    "body": ["final a = {A};", "final u = {U};", "Dsh.last = Dsh(a);", "final Dsh b = .last;", "{SINK}(b.n);"],
+    "flows": [
+      {"id": "static-field", "from": "A", "to": "SINK", "via": "field", "implicit": false}
+    ]
+  }
+]

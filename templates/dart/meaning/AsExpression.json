@@ -1,0 +1,3 @@
+[
+  {"row": "AsExpression", "slots": ["A", "U", "SINK"], "control": "U", "body": ["final u = {U};", "final Object o = {A};", "final x = o as int;", "{SINK}(x);"], "flows": [{"id": "cast", "from": "A", "to": "SINK", "via": "operand", "implicit": false}]}
+]

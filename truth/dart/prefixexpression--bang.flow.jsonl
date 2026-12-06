@@ -1,0 +1,2 @@
+{"fixture":"prefixexpression--bang","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:31:3","source":"fixture.dart:29:13"}
+{"fixture":"prefixexpression--bang","flow":true,"func":"flow_not","id":"not","implicit":true,"sink":"fixture.dart:24:3","source":"fixture.dart:23:15"}

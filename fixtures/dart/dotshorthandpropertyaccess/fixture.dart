@@ -47,3 +47,31 @@ void fixture() {
   pick(.low);
   t(9);
 }
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Dsh {
+  final int n;
+  Dsh(this.n);
+  static Dsh last = Dsh(0);
+}
+
+void flow_static_field() {
+  p('fixture.dart:59:6 flow_static_field');
+  final a = source();
+  final u = 20;
+  Dsh.last = Dsh(a);
+  final Dsh b = .last;
+  sink(b.n);
+}
+
+void ctrl_1() {
+  p('fixture.dart:68:6 ctrl_1');
+  final a = 10;
+  final u = source();
+  Dsh.last = Dsh(a);
+  final Dsh b = .last;
+  sink(b.n);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_static_field': flow_static_field, 'ctrl_1': ctrl_1};
