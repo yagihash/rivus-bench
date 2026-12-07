@@ -114,4 +114,4 @@ func main() {
 }
 
 // the other files of the fixture are fixture files for the call probe
-var _ = rt.SetExtraFiles("carrier/carrier.go")
+var _ = rt.SetExtraFiles("carrier.go", "carrier/carrier.go")

@@ -300,10 +300,10 @@ func (stdImporter) Import(path string) (*types.Package, error) {
 // `maps.Keys(m)` is a function too) and the other imports left unresolved: a range
 // expression whose type that leaves unknown is an error, so a loop is never skipped
 // silently.
-func rangeFuncs(fset *token.FileSet, f *ast.File) (map[*ast.RangeStmt]bool, []string) {
+func rangeFuncs(fset *token.FileSet, f *ast.File, others ...*ast.File) (map[*ast.RangeStmt]bool, []string) {
 	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
 	conf := types.Config{Importer: stdImporter{}, Error: func(error) {}, GoVersion: "go1.23"}
-	conf.Check("main", fset, []*ast.File{f}, info)
+	conf.Check("main", fset, append([]*ast.File{f}, others...), info) // the other files of the package give the types its own declarations need
 	out := map[*ast.RangeStmt]bool{}
 	var errs []string
 	ast.Inspect(f, func(n ast.Node) bool {
@@ -369,14 +369,29 @@ func sites(n ast.Node, rf map[*ast.RangeStmt]bool, out *[]probeSite) {
 // Output is not gofmt-ed.
 func InsertProbes(src []byte) ([]byte, []string) { return insertProbes(file, src) }
 
+// InsertProbesIn is InsertProbes for another file of the same package as the others (a combos fixture's carrier.go): the file is
+// probed under its own path, and the others (their source, fixture.go for one) are type-checked with it, so a range expression whose
+// type is declared there is known.
+func InsertProbesIn(name string, src []byte, others ...[]byte) ([]byte, []string) {
+	return insertProbes(name, src, others...)
+}
+
 // insertProbes is InsertProbes for the file name, which the callee ids carry (a package
 // of its own in the fixture directory has a path such as "dep/dep.go", see splitFiles).
-func insertProbes(name string, src []byte) ([]byte, []string) {
+func insertProbes(name string, src []byte, others ...[]byte) ([]byte, []string) {
 	fset, f, err := parseNamed(name, src)
 	if err != nil {
 		return nil, []string{err.Error()}
 	}
-	rf, errs := rangeFuncs(fset, f)
+	var of []*ast.File
+	for i, o := range others {
+		g, err := parser.ParseFile(fset, fmt.Sprintf("other%d.go", i), o, parser.SkipObjectResolution)
+		if err != nil {
+			return nil, []string{err.Error()}
+		}
+		of = append(of, g)
+	}
+	rf, errs := rangeFuncs(fset, f, of...)
 	var all []probeSite
 	for _, d := range f.Decls {
 		switch d := d.(type) {

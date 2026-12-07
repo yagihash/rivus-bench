@@ -408,7 +408,12 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 	// the other files are probed as fixture.go is, with their own path in the callee ids; the sink of a package of its own is
 	// declared after the probing (it is the runtime's, not a function of the fixture, so it is no callee)
 	for _, f := range extraNames {
-		pr, perrs := gen.InsertProbes([]byte(extraText[f]))
+		// a file of package main is type-checked with fixture.go: the types its body reads may be declared there
+		var others [][]byte
+		if filepath.Dir(f) == "." {
+			others = [][]byte{full}
+		}
+		pr, perrs := gen.InsertProbesIn("fixture.go", []byte(extraText[f]), others...)
 		if len(perrs) > 0 {
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(perrs, "\n"))
 		}
