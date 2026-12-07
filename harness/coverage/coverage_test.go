@@ -243,3 +243,13 @@ func TestOutsideTruthDeps(t *testing.T) {
 		}
 	}
 }
+
+func TestCountRowsUntagged(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "x.flow.jsonl")
+	if err := os.WriteFile(p, []byte("{\"ctx\":\"call\"}\n{\"id\":\"a\"}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := countRows(p, "call"); err == nil {
+		t.Fatal("a truth row without ctx was counted")
+	}
+}
