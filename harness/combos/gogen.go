@@ -71,11 +71,9 @@ func GenerateFixtures(root, lang string) error {
 	if err != nil {
 		return err
 	}
-	na := map[string]string{}
-	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "na.json")); err == nil {
-		if err := json.Unmarshal(data, &na); err != nil {
-			return err
-		}
+	na, err := readReasons(root, lang, "na")
+	if err != nil {
+		return err
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {

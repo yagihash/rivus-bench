@@ -36,19 +36,15 @@ func GenerateRustFixtures(root string) error {
 	if err != nil {
 		return err
 	}
-	na := map[string]string{}
-	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "na.json")); err == nil {
-		if err := json.Unmarshal(data, &na); err != nil {
-			return err
-		}
+	na, err := readReasons(root, lang, "na")
+	if err != nil {
+		return err
 	}
 	// templates/rust/combos/todo.json: {"<fixture>": reason}, the fixtures the generator cannot build today, and {"<fixture>@<ctx>": reason}, the
 	// cells the harness cannot take today. They get no fixture (cell) and no n/a cell, so they are `todo` in the coverage.
-	todo := map[string]string{}
-	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "todo.json")); err == nil {
-		if err := json.Unmarshal(data, &todo); err != nil {
-			return err
-		}
+	todo, err := readReasons(root, lang, "todo")
+	if err != nil {
+		return err
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
@@ -483,7 +479,10 @@ path = "src/lib.rs"
 rivus-bench-rt = { path = "../../../../harness/rt/rust" }
 `
 
-// rustCargoToml is the Cargo.toml of a fixture of fixtures/rust with no crate of its own (harness/gen cargoToml, which is not exported).
+// rustCargoToml is the Cargo.toml of a fixture of fixtures/rust with no crate of its own. It copies harness/gen's cargoToml and is not shared
+// with it on purpose: harness/gen/rust.go is in the Rust shared input hash (harness/truth rustTakeGo), so an edit there (exporting the
+// function) moves the hash and forces a full retake of truth/rust. The two differ in one thing: with `ext`, this one also writes the
+// `rivus-bench-rt` path dependency after `ext` (cargoToml writes the crates only). Keep the rest in step with cargoToml.
 func rustCargoToml(id string, ext bool) []byte {
 	deps := ""
 	if ext {
