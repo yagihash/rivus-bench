@@ -13,6 +13,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"io"
 	"os"
 	"os/exec"
@@ -33,6 +34,9 @@ func main() {
 func run(args []string, stdout, stderr *os.File) int {
 	if len(args) > 0 && args[0] == "truth-diff" {
 		return runTruthDiff(args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "gen-combos" {
+		return runGenCombos(args[1:], stderr)
 	}
 	if len(args) > 0 && (args[0] == "gen-scale" || args[0] == "check-scale") {
 		return runScale(args[0], args[1:], stdout, stderr)
@@ -293,6 +297,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			fmt.Fprintf(stderr, "check-grammar %s: warning: %d rows have flow truth but neither a string flow nor string_reason (e.g. %s)\n", *lang, len(srWarns), srWarns[0])
 		}
 		errs = append(errs, truth.CheckFlowFiles(*root, *lang)...)
+		errs = append(errs, combos.Check(*root, *lang)...)
 		if *lang == "dart" {
 			errs = append(errs, checkProbeShadow(ms)...)
 		}
