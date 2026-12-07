@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/coverage"
 )
@@ -59,11 +60,13 @@ func RowsOf(t Tree) ([]Row, error) {
 				seen[id] = true
 				f := map[string]any{}
 				for k, val := range x {
-					if k != "id" {
+					// truth (the list of truth files) is not compared: G12-PLAN 1.1.
+					if k != "id" && k != "truth" {
 						f[k] = val
 					}
 				}
-				rows = append(rows, Row{Kind: "coverage", Key: id, Fields: f})
+				fx, _ := x["fixture"].(string)
+				rows = append(rows, Row{Kind: "coverage", Lang: rowLang(id), Fixture: fx, Key: id, Fields: f})
 				return nil
 			}
 			for _, e := range x {
@@ -78,6 +81,16 @@ func RowsOf(t Tree) ([]Row, error) {
 		return nil, err
 	}
 	return rows, nil
+}
+
+// rowLang is the language of a row id, which is "<lang>-<fixture id>".
+func rowLang(id string) string {
+	for _, l := range coverage.Langs {
+		if strings.HasPrefix(id, l.Lang+"-") {
+			return l.Lang
+		}
+	}
+	return ""
 }
 
 func readCoverage(t Tree) ([]Row, error) { return RowsOf(t) }
