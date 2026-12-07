@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -337,5 +338,49 @@ func TestTakeCombosIgnoresBaseImplicitCalls(t *testing.T) {
 	}
 	if _, err := takeCombos(t, root); err != nil {
 		t.Errorf("the base row's implicit_calls reached the combo take: %v", err)
+	}
+}
+
+// comboWithDefer is comboRoot whose ctxCtrl also defers a fixture function in place of its `_ = src`: an observed implicit call.
+func comboWithDefer(t *testing.T, kinds string) string {
+	t.Helper()
+	root := comboRoot(t, nil)
+	p := filepath.Join(root, "combos", "go", "fixtures", "ifstmt", "fixture.go")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := strings.Replace(string(b), "\t_ = src\n}", "\tdefer deferred()\n}", 1)
+	s += fmt.Sprintf("\nfunc deferred() {rt.P(\"fixture.go:%d:6 deferred\")}\n", strings.Count(s, "\n")+2)
+	if s == string(b) {
+		t.Fatal("no ctxCtrl to edit")
+	}
+	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p = filepath.Join(root, "templates", "go", "rows", "IfStmt.json")
+	if b, err = os.ReadFile(p); err != nil {
+		t.Fatal(err)
+	}
+	s = strings.Replace(string(b), `"implicit_calls": []`, `"implicit_calls": `+kinds, 1)
+	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// An observed implicit call of a combo body resolves with the base row's listed kinds; a listed kind nobody observed does not fail it.
+func TestTakeCombosAcceptsObservedImplicitCalls(t *testing.T) {
+	root := comboWithDefer(t, `["defer", "go"]`)
+	files, err := takeCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(files["ifstmt.calls.jsonl"]), `"kind":"defer"`) {
+		t.Errorf("the deferred call is not in the calls:\n%s", files["ifstmt.calls.jsonl"])
+	}
+	// without the kind listed, the same implicit call is rejected
+	if _, err := takeCombos(t, comboWithDefer(t, `[]`)); err == nil || !strings.Contains(err.Error(), "no construct of a listed implicit_calls kind") {
+		t.Errorf("want the unlisted implicit call rejected, got %v", err)
 	}
 }
