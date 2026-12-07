@@ -12,9 +12,9 @@ end='<!-- /truth-diff -->'
 prev=$(git describe --tags --abbrev=0 "$tag^")
 # GitHub refuses a release body over 125000 characters. The block is trimmed (harness -max-bytes: the per-row lists go,
 # the largest group first; the header, the summary table and each group's counts stay) to fit MAXBODY less the tagpr text.
-# The full report goes to the release as the assets truth-diff-<prev>-<tag>.md and .json, which --publish uploads.
+# The release is immutable once published: no assets can be added. The trimmed groups say how to get the full report instead.
+# The body edit is the only write, and it comes last, after the block is known to fit.
 maxbody=${MAXBODY:-120000}
-name=truth-diff-$prev-$tag
 publish=false; [ "${2:-}" = --publish ] && publish=true
 kept=
 if $publish; then
@@ -24,12 +24,10 @@ if $publish; then
 fi
 budget=$((maxbody - ${#kept} - 200)) # the markers and the newlines are about 60 characters
 [ "$budget" -gt 0 ] || { echo "release-notes: the release body is already over $maxbody characters" >&2; exit 1; }
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-notes.XXXXXX")
-trap 'rm -rf "$tmp"' EXIT
 # shellcheck disable=SC2206
 h=(${HARNESS:-go run ./harness/cmd/harness})
 td=("${h[@]}" truth-diff -old "$prev" -new "$tag")
-report=$("${td[@]}" -format md -reasons release/reasons.json -max-bytes "$budget" -trim-note "release asset \`$name.md\` (or run \`harness truth-diff -old $prev -new $tag -format md\`)")
+report=$("${td[@]}" -format md -reasons release/reasons.json -max-bytes "$budget" -trim-note "run \`harness truth-diff -old $prev -new $tag -format md\` (see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version))")
 if ! $publish; then
   printf '%s\n' "$report"
   exit 0
@@ -38,7 +36,4 @@ if [ $((${#kept} + ${#report} + 100)) -gt "$maxbody" ]; then
   echo "release-notes: the block is still over the limit after trimming (${#report} characters)" >&2
   exit 1
 fi
-"${td[@]}" -format md -reasons release/reasons.json -o "$tmp/$name.md"
-"${td[@]}" -format json -reasons release/reasons.json -o "$tmp/$name.json"
-gh release upload "$tag" "$tmp/$name.md" "$tmp/$name.json" --clobber
 printf '%s\n\n%s\n%s\n%s\n' "$kept" "$begin" "$report" "$end" | gh release edit "$tag" --notes-file -
