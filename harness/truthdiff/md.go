@@ -85,10 +85,15 @@ func WriteMarkdown(w io.Writer, r Report) error {
 	for _, nf := range r.NewFields {
 		fmt.Fprintf(&b, "New field `%s` on %d %s rows, value `%s` (not counted as changes)\n", nf.Field, nf.Rows, nf.Kind, nf.Value)
 	}
-	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason |\n|---|--:|--:|--:|--:|--:|---|\n")
+	b.WriteString("\nRows added only: a baseline can be extended. Rows removed or verdicts changed: the baseline needs a look. Moved rows only need their positions re-keyed.\n")
+	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason | digest of new |\n|---|--:|--:|--:|--:|--:|---|---|\n")
 	for _, k := range kinds {
 		c := cells[k]
-		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s |\n", k, c[0], c[1], c[2], c[3], c[4], c[5])
+		d := r.Digests[k]
+		if len(d) > 12 {
+			d = d[:12]
+		}
+		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s |\n", k, c[0], c[1], c[2], c[3], c[4], c[5], d)
 	}
 
 	for _, k := range kinds {

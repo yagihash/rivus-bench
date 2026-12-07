@@ -28,6 +28,7 @@ go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesC
 
 group "Test scripts/release-notes.sh"
 ./scripts/ci/release-notes_test.sh
+./scripts/ci/release-version_test.sh
 
 # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
 group "Test the Go runtime with -race"
@@ -50,6 +51,10 @@ if [ -z "$tag" ]; then
 else
   go run ./harness/cmd/harness truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
 fi
+
+# The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed (docs/G12-PLAN.md §4). Other PRs pass.
+group "Check the version of the release PR"
+./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
 
 group "Check the fixtures"
 go run ./harness/cmd/harness generate -lang go

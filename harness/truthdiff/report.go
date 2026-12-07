@@ -20,7 +20,8 @@ type Report struct {
 	Toolchains map[string]string // language -> toolchain version, for the headers
 	// OldToolchains and NewToolchains (Markdown): "Toolchains: unchanged" when equal.
 	OldToolchains, NewToolchains map[string]ToolchainInfo
-	NewFields                    []NewField // new fields of a format (Markdown only)
+	NewFields                    []NewField        // new fields of a format (Markdown only)
+	Digests                      map[string]string // kind -> digest of the new ref (Markdown only)
 }
 
 type kindSummary struct {
