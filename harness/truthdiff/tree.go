@@ -41,7 +41,21 @@ func match(path string, prefixes []string) bool {
 	return false
 }
 
-// DirTree reads the files on disk below root (the ref WORKTREE).
+// mayMatch reports whether a file below the directory dir (with its slash)
+// can match the prefixes.
+func mayMatch(dir string, prefixes []string) bool {
+	if len(prefixes) == 0 {
+		return true
+	}
+	for _, p := range prefixes {
+		if strings.HasPrefix(dir, p) || strings.HasPrefix(p, dir) {
+			return true
+		}
+	}
+	return false
+}
+
+// DirTree reads the files on disk below root (the ref WORKTREE; `truth` and `perf` only).
 type DirTree struct{ Root string }
 
 func (t DirTree) Files(prefixes ...string) ([]File, error) {
@@ -50,17 +64,25 @@ func (t DirTree) Files(prefixes ...string) ([]File, error) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() {
-			if d.Name() == ".git" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
 		rel, err := filepath.Rel(t.Root, p)
 		if err != nil {
 			return err
 		}
 		rel = filepath.ToSlash(rel)
+		if d.IsDir() {
+			if rel == "." {
+				return nil
+			}
+			// Only truth and perf, as GitTree; and no directory that no prefix can match.
+			top, _, _ := strings.Cut(rel, "/")
+			if top != "truth" && top != "perf" || !mayMatch(rel+"/", prefixes) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if top, _, _ := strings.Cut(rel, "/"); top != "truth" && top != "perf" {
+			return nil
+		}
 		if !match(rel, prefixes) {
 			return nil
 		}
@@ -95,7 +117,7 @@ func (t GitTree) git(stdin io.Reader, args ...string) ([]byte, error) {
 }
 
 func (t GitTree) Files(prefixes ...string) ([]File, error) {
-	list, err := t.git(nil, "ls-tree", "-r", "-z", t.Ref, "--", "truth", "perf")
+	list, err := t.git(nil, "ls-tree", "-r", "-z", "--full-tree", t.Ref, "--", "truth", "perf")
 	if err != nil {
 		return nil, err
 	}

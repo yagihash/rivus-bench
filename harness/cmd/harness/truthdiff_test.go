@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -24,13 +25,36 @@ func TestTruthDiffRefusals(t *testing.T) {
 		{"no old", []string{"-new", "WORKTREE"}, 2, "-old and -new"},
 		{"unknown ref", []string{"-old", "no-such-ref-xyz", "-new", "WORKTREE", "-root", root}, 2, "unknown ref"},
 		{"unknown kind", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-kinds", "nope"}, 2, "unknown kind"},
+		{"duplicate kind", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-kinds", "flow,flow"}, 2, "twice"},
+		{"unknown lang", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-lang", "ruby"}, 2, "unknown language"},
 		{"bad format", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "xml"}, 2, "-format"},
-		{"md", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "md"}, 1, "not implemented yet"},
 		{"digest", []string{"-digest", "-new", "WORKTREE"}, 1, "not implemented yet"},
 	} {
 		code, _, stderr := runTD(c.args...)
 		if code != c.code || !strings.Contains(stderr, c.want) {
 			t.Errorf("%s: exit %d (want %d), stderr %q (want %q)", c.name, code, c.code, stderr, c.want)
 		}
+	}
+}
+
+func TestTruthDiffMarkdownEmpty(t *testing.T) {
+	code, out, stderr := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-format", "md", "-root", filepath.Join("..", "..", ".."))
+	if code != 0 || out != "no truth change\n" {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+}
+
+// Two work trees need no git: a directory that is not a repository works.
+func TestTruthDiffWorktreeOutsideGit(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "truth", "go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "truth", "go", "_meta.json"), []byte(`{"lang":"go","toolchain":"go1","lang_version":"go1","schema":1}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, stderr := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-root", dir, "-lang", "go", "-kinds", "flow")
+	if code != 0 || !strings.Contains(out, `"lang": [`) || !strings.Contains(out, `"go"`) {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
 }

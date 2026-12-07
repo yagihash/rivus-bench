@@ -1,0 +1,304 @@
+package truthdiff
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// Reason classes (docs/G12-PLAN.md section 3.3).
+const (
+	NewSyntax       = "new-syntax"
+	NewVariant      = "new-variant"
+	NewProgram      = "new-program"
+	TemplateFix     = "template-fix"
+	MethodChange    = "method-change"
+	ToolchainUpdate = "toolchain-update"
+	Positions       = "positions"
+	Unknown         = "unknown"
+)
+
+var classes = map[string]bool{NewSyntax: true, NewVariant: true, NewProgram: true, TemplateFix: true,
+	MethodChange: true, ToolchainUpdate: true, Positions: true, Unknown: true}
+
+// Commit is one commit as `git log` gives it.
+type Commit struct {
+	SHA, Subject, Body string
+}
+
+// GitLog is the git the reason rules need.
+type GitLog interface {
+	// Log returns the first-parent commits of old..new that touch path, newest first.
+	Log(old, new, path string) ([]Commit, error)
+	// PRCommits returns the full messages of the commits of the pull request merged by merge.
+	PRCommits(merge string) ([]string, error)
+}
+
+// ToolchainReader reads the toolchain string of each language (`_meta.json`).
+type ToolchainReader interface {
+	Toolchains(Tree) (map[string]string, error)
+}
+
+// Override is one entry of release/reasons.json: a PR, or a row.
+type Override struct {
+	PR      int    `json:"pr,omitempty"`
+	Kind    string `json:"kind,omitempty"`
+	Lang    string `json:"lang,omitempty"`
+	Fixture string `json:"fixture,omitempty"`
+	ID      string `json:"id,omitempty"`
+	Class   string `json:"class"`
+}
+
+// LoadReasons reads release/reasons.json.
+func LoadReasons(path string) ([]Override, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var o []Override
+	if err := json.Unmarshal(data, &o); err != nil {
+		return nil, fmt.Errorf("%s: %v", path, err)
+	}
+	for _, e := range o {
+		if !classes[e.Class] || (e.PR == 0 && e.Kind == "" && e.Lang == "" && e.Fixture == "" && e.ID == "") {
+			return nil, fmt.Errorf("%s: bad entry %+v", path, e)
+		}
+	}
+	return o, nil
+}
+
+// Context is what Classify reads besides the changes.
+type Context struct {
+	Old, New       Tree
+	OldRef, NewRef string
+	Toolchains     ToolchainReader // nil: the toolchain rule is off
+	Git            GitLog          // nil: the PR rule is off
+	Overrides      []Override
+}
+
+var (
+	mergeRe  = regexp.MustCompile(`^Merge pull request #(\d+) `)
+	prefixRe = regexp.MustCompile(`^(\w+)(\([^)]*\))?!?:`)
+	trailer  = regexp.MustCompile(`(?m)^Truth-Reason:\s*(\S+)\s*$`)
+)
+
+// Classify sets Reason and PR of every change. The first rule that applies wins:
+// structure, the PR, then release/reasons.json overrides everything.
+// A change nothing applies to is Unknown; that is not an error.
+func Classify(changes []Change, ctx Context) error {
+	oldFix, err := fixturesOf(ctx.Old)
+	if err != nil {
+		return err
+	}
+	changed := map[string]bool{}
+	if ctx.Toolchains != nil {
+		o, err := ctx.Toolchains.Toolchains(ctx.Old)
+		if err != nil {
+			return err
+		}
+		n, err := ctx.Toolchains.Toolchains(ctx.New)
+		if err != nil {
+			return err
+		}
+		for l, v := range n {
+			if ov, ok := o[l]; ok && ov != v {
+				changed[l] = true
+			}
+		}
+	}
+	// Two work trees have no commits to ask: the PR rule is off.
+	useGit := ctx.Git != nil && !(ctx.OldRef == "WORKTREE" && ctx.NewRef == "WORKTREE")
+	prs := map[string]prInfo{}
+	for i := range changes {
+		c := &changes[i]
+		reason := structure(*c, oldFix, changed)
+		if useGit {
+			p := c.path()
+			info, ok := prs[p]
+			if !ok {
+				if info, err = lookupPR(ctx, p); err != nil {
+					return err
+				}
+				prs[p] = info
+			}
+			c.PR = info.pr
+			c.PRs = info.prs
+			if reason == "" {
+				reason = info.class
+			}
+		}
+		if reason == "" {
+			reason = Unknown
+		}
+		for _, o := range ctx.Overrides {
+			if o.matches(*c) {
+				reason = o.Class
+			}
+		}
+		c.Reason = reason
+	}
+	return nil
+}
+
+// path is the truth file a change comes from ("" when unknown).
+func (c Change) path() string {
+	if c.Lang == "" || c.Fixture == "" {
+		return ""
+	}
+	return "truth/" + c.Lang + "/" + c.Fixture + "." + c.Kind + ".jsonl"
+}
+
+func (o Override) matches(c Change) bool {
+	switch {
+	case o.PR != 0 && o.PR != c.PR:
+		return false
+	case o.Kind != "" && o.Kind != c.Kind, o.Lang != "" && o.Lang != c.Lang, o.Fixture != "" && o.Fixture != c.Fixture:
+		return false
+	case o.ID != "":
+		return c.Key == o.ID || strings.HasSuffix(c.Key, "/"+o.ID)
+	}
+	return true
+}
+
+// fixturesOf lists "lang/fixture" of the truth files of a tree.
+func fixturesOf(t Tree) (map[string]bool, error) {
+	files, err := t.Files("truth/")
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]bool{}
+	for _, f := range files {
+		p := strings.Split(f.Path, "/")
+		if len(p) == 3 && strings.HasSuffix(p[2], ".jsonl") {
+			name := p[2][:strings.Index(p[2], ".")]
+			m[p[1]+"/"+name] = true
+		}
+	}
+	return m, nil
+}
+
+// structure is rule 1; "" when no structural class applies.
+func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
+	_, hadDerived := c.Old["derived"]
+	_, hasDerived := c.New["derived"]
+	switch {
+	case c.Class == Moved:
+		return Positions
+	case c.Class == Added && strings.HasPrefix(c.Kind, "perf"):
+		return NewProgram
+	case c.Class == Added && !oldFix[c.Lang+"/"+c.Fixture]:
+		return NewSyntax
+	case c.Class == Added && c.Kind == "flow":
+		return NewVariant
+	case hasDerived && !hadDerived:
+		return MethodChange
+	case (c.Class == Verdict || c.Class == Fields) && toolchainChanged[c.Lang]:
+		return ToolchainUpdate
+	}
+	return ""
+}
+
+type prInfo struct {
+	pr    int
+	class string
+	prs   []PRRef
+}
+
+// lookupPR is rule 2: the newest commit of old..new that touched path.
+func lookupPR(ctx Context, path string) (prInfo, error) {
+	if path == "" {
+		return prInfo{}, nil
+	}
+	log, err := ctx.Git.Log(ctx.OldRef, ctx.NewRef, path)
+	if err != nil || len(log) == 0 {
+		return prInfo{}, err
+	}
+	var info prInfo
+	for _, c := range log {
+		n, title := prOf(c)
+		info.prs = append(info.prs, PRRef{n, title})
+	}
+	c := log[0]
+	title, msgs := c.Subject, []string{c.Body}
+	if m := mergeRe.FindStringSubmatch(c.Subject); m != nil {
+		info.pr, _ = strconv.Atoi(m[1])
+		title = strings.TrimSpace(strings.SplitN(c.Body, "\n", 2)[0])
+		if msgs, err = ctx.Git.PRCommits(c.SHA); err != nil {
+			return info, err
+		}
+	}
+	for _, msg := range msgs {
+		if m := trailer.FindStringSubmatch(msg); m != nil && classes[m[1]] {
+			info.class = m[1]
+			return info, nil
+		}
+	}
+	if m := prefixRe.FindStringSubmatch(title); m != nil {
+		switch m[1] {
+		case "fix":
+			info.class = TemplateFix
+		case "feat":
+			info.class = MethodChange
+		}
+	}
+	return info, nil
+}
+
+// prOf is the PR number (0 for a squash commit) and the title of a commit.
+func prOf(c Commit) (int, string) {
+	if m := mergeRe.FindStringSubmatch(c.Subject); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n, strings.TrimSpace(strings.SplitN(c.Body, "\n", 2)[0])
+	}
+	return 0, c.Subject
+}
+
+// ExecGitLog runs git in Dir.
+type ExecGitLog struct{ Dir string }
+
+func (g ExecGitLog) run(args ...string) (string, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = g.Dir
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("git %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
+	}
+	return string(out), nil
+}
+
+func (g ExecGitLog) Log(old, new, path string) ([]Commit, error) {
+	if old == "WORKTREE" {
+		old = "HEAD"
+	}
+	if new == "WORKTREE" {
+		new = "HEAD"
+	}
+	out, err := g.run("log", "--first-parent", "-z", "--format=%H%x00%s%x00%b", old+".."+new, "--", path)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(out) == "" {
+		return nil, nil
+	}
+	f := strings.Split(strings.TrimRight(out, "\x00\n"), "\x00")
+	var cs []Commit
+	for i := 0; i+2 < len(f); i += 3 {
+		cs = append(cs, Commit{strings.TrimSpace(f[i]), f[i+1], f[i+2]})
+	}
+	return cs, nil
+}
+
+func (g ExecGitLog) PRCommits(merge string) ([]string, error) {
+	out, err := g.run("log", "-z", "--format=%B", merge+"^1.."+merge+"^2")
+	if err != nil {
+		return nil, err
+	}
+	return strings.Split(out, "\x00"), nil
+}

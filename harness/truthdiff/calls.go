@@ -9,9 +9,10 @@ import (
 
 func init() {
 	Register(Kind{
-		Name: "calls",
-		Read: readCalls,
-		Pair: pairCalls,
+		Name:           "calls",
+		Read:           readCalls,
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
 	})
 }
 
@@ -100,6 +101,9 @@ func readCalls(t Tree) ([]Row, error) {
 			shape := fmt.Sprintf("%s/%s/%s/%v/%v/%v/%v/%v/%v", lang, fixture, name, m["implicit"],
 				m["kind"], m["via"], m["via_entry"], m["via_syntax"], hasStmt)
 			fields := map[string]any{"site": site, "callee": callee}
+			if hasStmt {
+				fields["stmt"] = stmt
+			}
 			for _, n := range callFields {
 				if v, ok := m[n]; ok {
 					fields[n] = v
@@ -195,8 +199,12 @@ func pairCalls(_ Kind, old, new []Row) []Change {
 					c.Class = Moved
 				}
 				c.Key = ns[i].Key
-				for _, f := range []string{"site", "callee"} {
-					c.Old[f], c.New[f] = os[i].Fields[f], ns[i].Fields[f]
+				// A pair that moved and also changed a field is class fields; the
+				// position fields that differ are in Old and New next to the others.
+				for _, f := range []string{"site", "callee", "stmt"} {
+					if ov, nv := os[i].Fields[f], ns[i].Fields[f]; !sameJSON(ov, nv) {
+						c.Old[f], c.New[f] = ov, nv
+					}
 				}
 				c.Lang, c.Fixture = ns[i].Lang, ns[i].Fixture
 				out = append(out, c)

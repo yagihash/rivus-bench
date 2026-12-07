@@ -1,6 +1,8 @@
 package truthdiff
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -50,7 +52,14 @@ type Change struct {
 	New       map[string]any `json:"new,omitempty"`
 	Reason    string         `json:"reason,omitempty"`
 	PR        int            `json:"pr,omitempty"`
+	PRs       []PRRef        `json:"prs,omitempty"` // every PR that touched the file, newest first
 	Ambiguous bool           `json:"ambiguous,omitempty"`
+}
+
+// PRRef is a pull request (number 0: a squash commit with no number) and its title.
+type PRRef struct {
+	Number int    `json:"number,omitempty"`
+	Title  string `json:"title"`
 }
 
 // Kind is one kind of truth.
@@ -125,8 +134,9 @@ func Compare(k Kind, o, n Row) (Change, bool) {
 		names[f] = true
 	}
 	for f := range names {
-		ov, nv := o.Fields[f], n.Fields[f]
-		if fmt.Sprint(ov) == fmt.Sprint(nv) {
+		ov, ok1 := o.Fields[f]
+		nv, ok2 := n.Fields[f]
+		if ok1 == ok2 && sameJSON(ov, nv) {
 			continue
 		}
 		c.Old[f], c.New[f] = ov, nv
@@ -150,6 +160,17 @@ func Compare(k Kind, o, n Row) (Change, bool) {
 		return c, false
 	}
 	return c, true
+}
+
+// sameJSON compares two values by their JSON encodings, so 1 and "1", or
+// null and a number, differ.
+func sameJSON(a, b any) bool {
+	x, err1 := json.Marshal(a)
+	y, err2 := json.Marshal(b)
+	if err1 != nil || err2 != nil {
+		return fmt.Sprintf("%#v", a) == fmt.Sprintf("%#v", b)
+	}
+	return bytes.Equal(x, y)
 }
 
 func set(s []string) map[string]bool {

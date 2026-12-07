@@ -127,7 +127,7 @@ func TestNoTruthImport(t *testing.T) {
 	}
 }
 
-func classes(cs []Change) map[string]int {
+func classCounts(cs []Change) map[string]int {
 	m := map[string]int{}
 	for _, c := range cs {
 		m[c.Class]++
@@ -150,12 +150,12 @@ func TestBodilessList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := classes(cs); got[Added] != 1 || got[Moved] != 1 || got[Removed] != 0 || len(cs) != 2 {
+	if got := classCounts(cs); got[Added] != 1 || got[Moved] != 1 || got[Removed] != 0 || len(cs) != 2 {
 		t.Errorf("got %+v", cs)
 	}
 	// an old tree without the file: every row is added
 	cs, _ = Diff(tree(t, map[string]string{"truth/dart/x.flow.jsonl": ""}), mk(b), []string{"lists"})
-	if got := classes(cs); got[Added] != 3 || len(cs) != 3 {
+	if got := classCounts(cs); got[Added] != 3 || len(cs) != 3 {
 		t.Errorf("absent file: got %+v", cs)
 	}
 }
@@ -197,7 +197,7 @@ func TestPerfPrograms(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := classes(cs); got[Added] != 1 || got[Removed] != 1 || got[Moved] != 1 || got[Fields] != 1 || len(cs) != 4 {
+	if got := classCounts(cs); got[Added] != 1 || got[Removed] != 1 || got[Moved] != 1 || got[Fields] != 1 || len(cs) != 4 {
 		t.Fatalf("got %+v", cs)
 	}
 	for _, c := range cs {
@@ -224,7 +224,7 @@ func TestRealBodilessV031ToV040(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := classes(cs); got[Removed] != 0 || got[Added] != 2 || got[Moved] == 0 {
+	if got := classCounts(cs); got[Removed] != 0 || got[Added] != 2 || got[Moved] == 0 {
 		t.Errorf("got %v", got)
 	}
 }

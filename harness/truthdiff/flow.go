@@ -56,6 +56,9 @@ func readFlow(t Tree) ([]Row, error) {
 		for _, m := range recs {
 			fixture, _ := m["fixture"].(string)
 			id, _ := m["id"].(string)
+			if id == "" {
+				return nil, fmt.Errorf("%s: flow row without id", f.Path)
+			}
 			if fixture == "" {
 				fixture = strings.TrimSuffix(path.Base(f.Path), ".flow.jsonl")
 			}
