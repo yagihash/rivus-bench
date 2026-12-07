@@ -35,6 +35,9 @@ func Digests(t Tree, names []string) (map[string]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
+		if k.Optional && len(rows) == 0 {
+			continue // as before G13: no digest of a kind with no rows
+		}
 		pos := set(k.PositionFields)
 		lines := make([]string, 0, len(rows))
 		for _, r := range rows {

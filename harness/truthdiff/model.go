@@ -39,6 +39,7 @@ type Row struct {
 	Shape   string // position-free identity (kinds that pair by shape)
 	Rank    int
 	Fields  map[string]any // values; numbers are json.Number
+	Ctx     string         // the context of a combo row
 }
 
 // Change is one difference between two trees.
@@ -55,6 +56,7 @@ type Change struct {
 	PRs       []PRRef        `json:"prs,omitempty"` // every PR that touched the file, newest first
 	Ambiguous bool           `json:"ambiguous,omitempty"`
 	Shape     string         `json:"-"` // the shape of an ambiguous group (calls, cfg)
+	Ctx       string         `json:"-"` // the context of a combo row
 }
 
 // PRRef is a pull request (number 0: a squash commit with no number) and its title.
@@ -70,6 +72,7 @@ type Kind struct {
 	Pair           func(k Kind, old, new []Row) []Change
 	PositionFields []string // a difference only here is "moved"
 	VerdictFields  []string // a difference here is "verdict"
+	Optional       bool     // left out of the summary and the digests while it has no rows and no changes
 }
 
 var kinds = map[string]Kind{}
@@ -96,6 +99,8 @@ func SummaryKind(c Change) string {
 	}
 	return c.Kind
 }
+
+func registered(name string) (Kind, bool) { k, ok := kinds[name]; return k, ok }
 
 // Kinds returns the registered kind names, sorted.
 func Kinds() []string {
@@ -222,6 +227,7 @@ func DiffW(old, new Tree, names []string) ([]Change, []Warning, error) {
 		names = Kinds()
 	}
 	var out []Change
+	ctxs := map[string]string{}
 	for _, name := range names {
 		k, ok := kinds[name]
 		if !ok {
@@ -238,8 +244,14 @@ func DiffW(old, new Tree, names []string) ([]Change, []Warning, error) {
 		if warned[name] {
 			continue // one side has no rows: a pairing would list every row
 		}
+		for _, r := range append(append([]Row(nil), o...), n...) {
+			if r.Ctx != "" {
+				ctxs[r.Kind+"\x00"+r.Key] = r.Ctx
+			}
+		}
 		out = append(out, k.Pair(k, o, n)...)
 	}
+	fillCtx(out, ctxs)
 	sort.SliceStable(out, func(i, j int) bool {
 		a, b := out[i], out[j]
 		if a.Kind != b.Kind {

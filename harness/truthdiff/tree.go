@@ -55,6 +55,9 @@ func mayMatch(dir string, prefixes []string) bool {
 	return false
 }
 
+// treeTop are the top-level directories a tree reads.
+var treeTop = map[string]bool{"truth": true, "perf": true, "combos": true}
+
 // DirTree reads the files on disk below root (the ref WORKTREE; `truth` and `perf` only).
 type DirTree struct{ Root string }
 
@@ -75,12 +78,12 @@ func (t DirTree) Files(prefixes ...string) ([]File, error) {
 			}
 			// Only truth and perf, as GitTree; and no directory that no prefix can match.
 			top, _, _ := strings.Cut(rel, "/")
-			if top != "truth" && top != "perf" || !mayMatch(rel+"/", prefixes) {
+			if !treeTop[top] || !mayMatch(rel+"/", prefixes) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if top, _, _ := strings.Cut(rel, "/"); top != "truth" && top != "perf" {
+		if top, _, _ := strings.Cut(rel, "/"); !treeTop[top] {
 			return nil
 		}
 		if !match(rel, prefixes) {
@@ -117,7 +120,7 @@ func (t GitTree) git(stdin io.Reader, args ...string) ([]byte, error) {
 }
 
 func (t GitTree) Files(prefixes ...string) ([]File, error) {
-	list, err := t.git(nil, "ls-tree", "-r", "-z", "--full-tree", t.Ref, "--", "truth", "perf")
+	list, err := t.git(nil, "ls-tree", "-r", "-z", "--full-tree", t.Ref, "--", "truth", "perf", "combos")
 	if err != nil {
 		return nil, err
 	}

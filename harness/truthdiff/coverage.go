@@ -34,6 +34,11 @@ func RowsOf(t Tree) ([]Row, error) {
 	if err != nil {
 		return nil, &WarnError{fmt.Errorf("coverage: %v", err)}
 	}
+	return rowsOfJSON(data)
+}
+
+// rowsOfJSON flattens a coverage.json into rows keyed by id.
+func rowsOfJSON(data []byte) ([]Row, error) {
 	var doc any
 	if err := json.Unmarshal(data, &doc); err != nil {
 		return nil, err
@@ -66,7 +71,17 @@ func RowsOf(t Tree) ([]Row, error) {
 					}
 				}
 				fx, _ := x["fixture"].(string)
-				rows = append(rows, Row{Kind: "coverage", Lang: rowLang(id), Fixture: fx, Key: id, Fields: f})
+				ctx, isCombo := comboCoverage(id)
+				if isCombo { // a G13 cell: only these fields are compared
+					g := map[string]any{}
+					for _, n := range comboFields {
+						if v, ok := f[n]; ok {
+							g[n] = v
+						}
+					}
+					f = g
+				}
+				rows = append(rows, Row{Kind: "coverage", Lang: rowLang(id), Fixture: fx, Key: id, Fields: f, Ctx: ctx})
 				return nil
 			}
 			for _, e := range x {

@@ -1,57 +1,29 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 
-	"github.com/yagihash/rivus-bench/harness/truth"
+	"github.com/yagihash/rivus-bench/harness/combos"
 )
 
-// runCombos is take-truth and check-grammar with -set combos: the fixtures of combos/<lang>/fixtures (docs/G13-PLAN.md §2.3).
-func runCombos(cmd, lang, root, only string, twice bool, stdout, stderr *os.File) int {
-	base, ok := truth.Langs[lang]
-	if !ok {
-		fmt.Fprintln(stderr, cmd+": -set combos: only -lang go is supported so far")
+// runGenCombos is `harness gen-combos -lang L [-root dir]`: it writes combos/<lang>/reps.json (docs/G13-PLAN.md §1.2).
+// No context template exists yet, so it writes nothing else.
+func runGenCombos(args []string, stderr *os.File) int {
+	fs := flag.NewFlagSet("gen-combos", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	lang := fs.String("lang", "", "language")
+	root := fs.String("root", ".", "repository root")
+	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	l, err := truth.ComboLang(base)
-	if err != nil {
-		fmt.Fprintln(stderr, cmd+":", err)
+	if *lang != "go" && *lang != "dart" && *lang != "rust" {
+		fmt.Fprintln(stderr, "gen-combos: -lang go, dart or rust is required")
 		return 2
 	}
-	if cmd == "check-grammar" {
-		if errs := truth.CheckComboFiles(root, lang); len(errs) > 0 {
-			for _, e := range errs {
-				fmt.Fprintln(stderr, e)
-			}
-			fmt.Fprintf(stderr, "check-grammar %s -set combos: %d problem(s)\n", lang, len(errs))
-			return 1
-		}
-		fmt.Fprintf(stdout, "check-grammar %s -set combos: ok\n", lang)
-		return 0
-	}
-	opt := truth.TakeOptions{Only: truth.SplitOnly(only)}
-	if twice {
-		b, err := truth.NewBuilds()
-		if err != nil {
-			fmt.Fprintln(stderr, "take-truth:", err)
-			return 1
-		}
-		defer b.Close()
-		opt.Builds = b
-	}
-	files, err := truth.TakeCombos(root, l, opt)
-	if err == nil && twice {
-		var again map[string][]byte
-		if again, err = truth.TakeCombos(root, l, opt); err == nil {
-			err = truth.Same(files, again)
-		}
-	}
-	if err == nil {
-		err = truth.WriteCombos(root, lang, files)
-	}
-	if err != nil {
-		fmt.Fprintln(stderr, "take-truth "+lang+" -set combos:", err)
+	if err := combos.Write(*root, *lang); err != nil {
+		fmt.Fprintln(stderr, "gen-combos:", err)
 		return 1
 	}
 	return 0

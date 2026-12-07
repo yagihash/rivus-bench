@@ -1,0 +1,97 @@
+package truthdiff
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// The combo kinds (docs/G13-PLAN.md §4.2): the rows of combos/<lang>/truth/.
+// They are optional: a tree with no combos has no rows, and its summary,
+// digests and JSON are those of a tree before G13.
+func init() {
+	Register(Kind{
+		Name:           "combo-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4) },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-calls", "combos/", 4) },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
+}
+
+// splitHops moves the positions of the hops of a combo flow row out of the
+// field "hops" into "hop_sites", so that a change of only them is "moved" and a
+// change of an edge or a callee is not.
+func splitHops(m map[string]any) {
+	hops, ok := m["hops"].([]any)
+	if !ok {
+		return
+	}
+	var edges, sites []any
+	for _, h := range hops {
+		e, ok := h.(map[string]any)
+		if !ok {
+			edges = append(edges, h)
+			continue
+		}
+		c := map[string]any{}
+		for k, v := range e {
+			if k == "site" {
+				sites = append(sites, v)
+			} else {
+				c[k] = v
+			}
+		}
+		edges = append(edges, c)
+	}
+	m["hops"], m["hop_sites"] = edges, sites
+}
+
+// comboCoverage reports whether a coverage row id is a G13 cell: <lang>-<fixture>@<ctx>.
+func comboCoverage(id string) (ctx string, ok bool) {
+	_, ctx, ok = strings.Cut(id, "@")
+	return ctx, ok
+}
+
+// comboFields are the compared fields of a coverage cell of combos.
+var comboFields = []string{"state", "reason", "reps", "flow_rows", "calls_rows"}
+
+// fillCtx sets the context of the changes of combo rows (the pairing does not carry it).
+func fillCtx(cs []Change, ctxs map[string]string) {
+	for i := range cs {
+		if ctx, ok := ctxs[cs[i].Kind+"\x00"+cs[i].Key]; ok {
+			cs[i].Ctx = ctx
+		} else if ctx, ok := comboCoverage(cs[i].Key); ok && cs[i].Kind == "coverage" {
+			cs[i].Ctx = ctx
+		}
+	}
+}
+
+// ctxSummary is "closure: 357 rows" per context, one line each, for the rows
+// of a group that have a context; "" when none has.
+func ctxSummary(rows []Change) string {
+	n := map[string]int{}
+	var names []string
+	for _, c := range rows {
+		if c.Ctx == "" {
+			continue
+		}
+		if n[c.Ctx] == 0 {
+			names = append(names, c.Ctx)
+		}
+		n[c.Ctx]++
+	}
+	sort.Strings(names)
+	var b strings.Builder
+	for _, name := range names {
+		fmt.Fprintf(&b, "%s: %d rows\n", name, n[name])
+	}
+	return b.String()
+}

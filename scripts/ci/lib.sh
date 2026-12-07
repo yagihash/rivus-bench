@@ -56,3 +56,26 @@ fetch_tags() {
   done
   return "$missing"
 }
+
+# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job; docs/G13-PLAN.md §6.3). The generated combos
+# files are compared with the commit, then the truth of the combos set is taken and compared. With no `combos/<lang>/fixtures` tree
+# (no combination is committed yet) only reps.json is checked, so the mode passes trivially.
+combos_mode() {
+  local lang=$1
+  group "Check the combos files ($lang)"
+  go run ./harness/cmd/harness gen-combos -lang "$lang"
+  check_clean "combos/$lang"
+  if [ ! -d "combos/$lang/fixtures" ]; then
+    echo "no combos/$lang/fixtures: nothing more to check"
+    return 0
+  fi
+  if [ "$lang" = dart ]; then
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
+  group "Check the combos truth ($lang)"
+  go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false
+  check_clean "combos/$lang"
+  group "Check the combos grammar ($lang)"
+  go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos
+}

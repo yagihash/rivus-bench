@@ -36,8 +36,11 @@ func decodeLines(data []byte) ([]map[string]any, error) {
 }
 
 // readFlow reads truth/<lang>/<fixture>.flow.jsonl; the key is (lang, fixture, id).
-func readFlow(t Tree) ([]Row, error) {
-	files, err := t.Files("truth/")
+func readFlow(t Tree) ([]Row, error) { return readFlowAt(t, "flow", "truth/", 3) }
+
+// readFlowAt reads <prefix><lang>/[truth/]<fixture>.flow.jsonl: depth is the number of path parts.
+func readFlowAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
+	files, err := t.Files(prefix)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +48,7 @@ func readFlow(t Tree) ([]Row, error) {
 	seen := map[string]bool{}
 	for _, f := range files {
 		parts := strings.Split(f.Path, "/")
-		if len(parts) != 3 || !strings.HasSuffix(parts[2], ".flow.jsonl") {
+		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".flow.jsonl") {
 			continue
 		}
 		lang := parts[1]
@@ -73,7 +76,12 @@ func readFlow(t Tree) ([]Row, error) {
 			}
 			delete(m, "fixture")
 			delete(m, "id")
-			rows = append(rows, Row{Kind: "flow", Lang: lang, Fixture: fixture, Key: key, Fields: m})
+			ctx, _ := m["ctx"].(string)
+			if kind != "flow" {
+				delete(m, "combo") // derived from lang, fixture and ctx: it is in the key
+				splitHops(m)
+			}
+			rows = append(rows, Row{Kind: kind, Lang: lang, Fixture: fixture, Key: key, Fields: m, Ctx: ctx})
 		}
 	}
 	return rows, nil

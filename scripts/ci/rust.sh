@@ -4,6 +4,12 @@
 # in the `rust-docs` component of that toolchain, and the job fails when that differs from what is committed.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+
+# `rust.sh combos` is the `combos-rust` job (docs/G13-PLAN.md §6.3); no argument is the `rust` job.
+if [ "${1:-}" = combos ]; then
+  combos_mode rust
+  exit 0
+fi
 . "$(dirname "$0")/rust-mode.sh"
 
 group "Test the mode of the Rust truth check"
