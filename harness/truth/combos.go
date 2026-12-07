@@ -282,9 +282,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	}
 	var res []Resolved
 	if l.ResolveFiles != nil {
-		res, err = l.ResolveFiles(srcs, l.File, row.ImplicitCalls, union)
+		res, err = l.ResolveFiles(srcs, l.File, row.ComboKinds(), union)
 	} else {
-		res, err = l.Resolve(src, row.ImplicitCalls, union)
+		res, err = l.Resolve(src, row.ComboKinds(), union)
 	}
 	// a combos fixture has no fixture() part, so a listed kind may go unobserved; the other checks stay
 	if ne := (*NotObservedError)(nil); errors.As(err, &ne) {

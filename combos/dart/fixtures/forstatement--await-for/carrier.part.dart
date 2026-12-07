@@ -1,0 +1,49 @@
+part of 'fixture.dart';
+
+Future<void> ctxFileE(int ctxSrc) async {
+  p('carrier.part.dart:3:14 ctxFileE');
+  final a = ctxSrc;
+  final b = 20;
+  final c = 30;
+  final u = 40;
+  var x = 0;
+  await for (final e in genflow_awaitfor_first__file(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+Future<void> ctxFileI(int ctxSrc) async {
+  p('carrier.part.dart:19:14 ctxFileI');
+  final a = 10;
+  final b = 20;
+  final c = ctxSrc;
+  final u = 40;
+  var x = 0;
+  await for (final e in genflow_awaitfor_cond__file(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}
+
+Future<void> ctxFileC(int ctxSrc) async {
+  p('carrier.part.dart:35:14 ctxFileC');
+  final a = 10;
+  final b = 20;
+  final c = 30;
+  final u = ctxSrc;
+  var x = 0;
+  await for (final e in genctrl_1__file(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sink(x);
+}

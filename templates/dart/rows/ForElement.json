@@ -1,5 +1,5 @@
 [
-  {"kind": "ForElement", "variant": "await-for", "split": "hand", "source": "grammar", "state": "template", "reason": "await for takes each element of a stream in turn, suspending between them", "template": "async.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "ForElement", "variant": "await-for", "split": "hand", "source": "grammar", "state": "template", "reason": "await for takes each element of a stream in turn, suspending between them", "template": "async.tmpl", "implicit_calls": [], "flow_implicit_calls": ["await-for"], "fresh_process": false},
   {"kind": "ForElement", "variant": "for-3", "split": "hand", "source": "grammar", "state": "template", "reason": "for-parts", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "ForElement", "variant": "for-in", "split": "hand", "source": "grammar", "state": "template", "reason": "", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false},
   {"kind": "ForElement", "variant": "for-pattern", "split": "hand", "source": "grammar", "state": "template", "reason": "a record pattern declares the variables of the loop", "template": "collection.tmpl", "implicit_calls": [], "fresh_process": false}

@@ -313,3 +313,14 @@ func TestLoadReferenceRHS(t *testing.T) {
 		t.Error("no error for a Reference without productions")
 	}
 }
+
+// ComboKinds is the row's implicit_calls then its flow_implicit_calls, each kind once.
+func TestComboKinds(t *testing.T) {
+	r := Row{ImplicitCalls: []string{"getter", "setter"}, FlowImplicitCalls: []string{"setter", "await-for"}}
+	if got := strings.Join(r.ComboKinds(), ","); got != "getter,setter,await-for" {
+		t.Errorf("ComboKinds = %s", got)
+	}
+	if got := r.ImplicitCalls; len(got) != 2 {
+		t.Errorf("ComboKinds changed ImplicitCalls: %v", got)
+	}
+}

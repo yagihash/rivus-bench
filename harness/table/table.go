@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -27,7 +28,11 @@ type Row struct {
 	Structural    bool     `json:"structural,omitempty"`
 	Template      string   `json:"template"`
 	ImplicitCalls []string `json:"implicit_calls"`
-	FreshProcess  bool     `json:"fresh_process"`
+	// FlowImplicitCalls are the kinds that only the value-flow bodies of the row make (the combos take, G13): the combos take
+	// resolves with ImplicitCalls plus these, and a kind that no run observes is allowed. The template part (the base take) never
+	// reads them, so a kind that fixture() does not make cannot be put in ImplicitCalls.
+	FlowImplicitCalls []string `json:"flow_implicit_calls,omitempty"`
+	FreshProcess      bool     `json:"fresh_process"`
 	// Arch is set on a row whose template is in a #[cfg(target_arch = "<Arch>")] block (Rust inline
 	// assembly, DESIGN.md §2.6): its truth is taken only on that machine, in CI, and the take on
 	// another machine leaves the committed truth of the row as it is. Empty is every machine.
@@ -60,6 +65,17 @@ type Row struct {
 	// the call stays listed.
 	FixtureImplicit map[string][]string `json:"fixture_implicit,omitempty"`
 	Grep            string              `json:"grep,omitempty"`
+}
+
+// ComboKinds returns the kinds a combos fixture of the row resolves its implicit calls with: ImplicitCalls, then FlowImplicitCalls.
+func (r Row) ComboKinds() []string {
+	out := append([]string{}, r.ImplicitCalls...)
+	for _, k := range r.FlowImplicitCalls {
+		if !slices.Contains(out, k) { // a kind twice would make two kinds claim one call
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // Generated reports whether the row has a fixture: a template row, or a nondeterministic one
