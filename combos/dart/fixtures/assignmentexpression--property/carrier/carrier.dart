@@ -1,0 +1,83 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+class Fxflow_field_store__pkg {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxflow_field_store__pkg? next;
+  int get v {
+    p('carrier/carrier.dart:8:11 Fxflow_field_store__pkg.v');
+    return _v;
+  }
+  set v(int x) {
+    p('carrier/carrier.dart:12:7 Fxflow_field_store__pkg.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('carrier/carrier.dart:16:8 Fxflow_field_store__pkg.put');
+    h = a;
+  }
+  int m(int a) {
+    p('carrier/carrier.dart:20:7 Fxflow_field_store__pkg.m');
+    return a;
+  }
+  int addf(int a) {
+    p('carrier/carrier.dart:24:7 Fxflow_field_store__pkg.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('carrier/carrier.dart:28:7 Fxflow_field_store__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgE(int ctxSrc) {
+  p('carrier/carrier.dart:34:6 ctxPkgE');
+  final u = 20;
+  final a = ctxSrc;
+  final o = Fxflow_field_store__pkg();
+  o.f = a;
+  final r = o.f;
+  sink(r);
+}
+
+class Fxctrl_1__pkg {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxctrl_1__pkg? next;
+  int get v {
+    p('carrier/carrier.dart:49:11 Fxctrl_1__pkg.v');
+    return _v;
+  }
+  set v(int x) {
+    p('carrier/carrier.dart:53:7 Fxctrl_1__pkg.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('carrier/carrier.dart:57:8 Fxctrl_1__pkg.put');
+    h = a;
+  }
+  int m(int a) {
+    p('carrier/carrier.dart:61:7 Fxctrl_1__pkg.m');
+    return a;
+  }
+  int addf(int a) {
+    p('carrier/carrier.dart:65:7 Fxctrl_1__pkg.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('carrier/carrier.dart:69:7 Fxctrl_1__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgC(int ctxSrc) {
+  p('carrier/carrier.dart:75:6 ctxPkgC');
+  final u = ctxSrc;
+  final a = 10;
+  final o = Fxctrl_1__pkg();
+  o.f = a;
+  final r = o.f;
+  sink(r);
+}
