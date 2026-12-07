@@ -45,11 +45,12 @@ func WriteMarkdown(w io.Writer, r Report) error {
 	unknown := 0
 	var extra []string
 	for _, c := range r.Changes {
-		if !known[c.Kind] {
-			known[c.Kind] = true
-			extra = append(extra, c.Kind)
+		sk := SummaryKind(c)
+		if !known[sk] {
+			known[sk] = true
+			extra = append(extra, sk)
 		}
-		byKind[c.Kind] = append(byKind[c.Kind], c)
+		byKind[sk] = append(byKind[sk], c)
 		if c.Reason == "unknown" {
 			unknown++
 		}
@@ -97,8 +98,19 @@ func WriteMarkdown(w io.Writer, r Report) error {
 	}
 
 	for _, k := range kinds {
-		for _, g := range mdGroups(byKind[k]) {
-			writeMDGroup(&b, k, g)
+		own := map[string][]Change{} // the detail sections keep the rows' own kind
+		var names []string
+		for _, c := range byKind[k] {
+			if own[c.Kind] == nil {
+				names = append(names, c.Kind)
+			}
+			own[c.Kind] = append(own[c.Kind], c)
+		}
+		sort.Strings(names)
+		for _, n := range names {
+			for _, g := range mdGroups(own[n]) {
+				writeMDGroup(&b, n, g)
+			}
 		}
 	}
 	_, err := io.WriteString(w, b.String())
