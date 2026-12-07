@@ -1140,3 +1140,69 @@ func TestRustStringFlowCheckFails(t *testing.T) {
 		t.Errorf("want the leaking control reported, got %v", err)
 	}
 }
+
+// A comparison or a deref inside parentheses (`(x == y) as i64`, `(*w).clone()`) is claimed like the bare one, with the operator as stmt.
+func TestResolveRustParenthesisedOperand(t *testing.T) {
+	const src = "fn f() {\n    let s = (x == y) as i64;\n    let t = (*w).clone();\n}\n"
+	for _, c := range []struct {
+		e         Edge
+		kind      string
+		col       int
+		forbidden string
+	}{
+		{Edge{Line: 2, Col: 13, Callee: "fixture.rs:9:8 eq"}, "op-comparison", 16, "deref"},
+		{Edge{Line: 2, Col: 14, Callee: "fixture.rs:9:8 eq"}, "op-comparison", 16, "deref"},
+		{Edge{Line: 3, Col: 13, Callee: "fixture.rs:9:8 deref"}, "op-deref", 14, "eq"},
+		{Edge{Line: 3, Col: 14, Callee: "fixture.rs:9:8 deref"}, "op-deref", 14, "eq"},
+	} {
+		res, err := ResolveRust([]byte(src), []string{c.kind}, []Edge{c.e})
+		if err != nil || res[0].Kind != c.kind || res[0].Stmt != c.e.Line || res[0].StmtCol != c.col {
+			t.Errorf("%+v: %+v %v", c.e, res, err)
+		}
+		if _, err := ResolveRust([]byte(src), []string{c.kind}, []Edge{{Line: c.e.Line, Col: c.e.Col, Callee: "fixture.rs:9:8 " + c.forbidden}}); err == nil {
+			t.Errorf("%+v: the wrong method was claimed", c.e)
+		}
+	}
+}
+
+// A pointer that is bound with a type to the result of an `if` of two functions is called through: explicit.
+func TestResolveRustFnPointerIf(t *testing.T) {
+	const src = "fn f(a: i64) -> i64 {\n    let f: fn(i64) -> i64 = if d() { fl_inc } else { fl_dec };\n    f(a)\n}\n"
+	for _, name := range []string{"fl_inc", "fl_dec"} {
+		if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 " + name}}); err != nil || res[0].Implicit {
+			t.Errorf("%s: %+v %v", name, res, err)
+		}
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 other"}}); err == nil {
+		t.Error("a function that the pointer never holds was read as explicit")
+	}
+}
+
+// A struct and its fields on one line: the derive above the line is the cause.
+func TestResolveRustDeriveOneLine(t *testing.T) {
+	const src = "#[derive(PartialEq)]\nstruct FlP<T> { v: T, k: FlIgn<T> }\n"
+	res, err := ResolveRust([]byte(src), []string{"derive"}, []Edge{{Line: 2, Col: 23, Callee: "fixture.rs:9:8 eq"}})
+	if err != nil || res[0].Stmt != 1 || res[0].StmtCol != 10 {
+		t.Errorf("%+v %v", res, err)
+	}
+}
+
+// `_ = value;` drops the value at its `;`: the drop kind claims it.
+func TestResolveRustUnderscoreDrop(t *testing.T) {
+	const src = "fn f() {\n    _ = Gd { id: 1 };\n}\n"
+	res, err := ResolveRust([]byte(src), []string{"drop"}, []Edge{{Line: 2, Col: 21, Callee: "fixture.rs:9:8 drop"}})
+	if err != nil || res[0].Kind != "drop" {
+		t.Errorf("%+v %v", res, err)
+	}
+}
+
+// std::panic::catch_unwind(f) runs f from std: a std-callback with the entry as std documents it.
+func TestResolveRustCatchUnwind(t *testing.T) {
+	const src = "fn f() {\n    let _ = std::panic::catch_unwind(risky);\n}\n"
+	for _, col := range []int{13, 25} {
+		res, err := ResolveRust([]byte(src), []string{"std-callback"}, []Edge{{Line: 2, Col: col, Callee: "fixture.rs:9:4 risky", Via: "std"}})
+		if err != nil || res[0].Kind != "std-callback" || res[0].ViaEntry != "std::panic::catch_unwind" {
+			t.Errorf("col %d: %+v %v", col, res, err)
+		}
+	}
+}

@@ -149,8 +149,8 @@ type rustOpKind struct {
 	callee map[string]string
 }
 
-// rustOperand is the left operand of an operator expression in a template: a variable or a field of one.
-const rustOperand = `^\w+(?:\.\w+)*\s*`
+// rustOperand is the left operand of an operator expression in a template: a variable or a field of one, which may sit in parentheses (`(x == y) as i64`).
+const rustOperand = `^\(*\w+(?:\.\w+)*\s*`
 
 var rustOpKinds = map[string]rustOpKind{
 	"op-binary": {"binary-operator", regexp.MustCompile(rustOperand + `(<<|>>|[-+*/%&|^])\s*[\w(]`),
@@ -159,7 +159,7 @@ var rustOpKinds = map[string]rustOpKind{
 		map[string]string{"+=": "add_assign", "-=": "sub_assign", "*=": "mul_assign", "/=": "div_assign", "%=": "rem_assign", "&=": "bitand_assign", "|=": "bitor_assign", "^=": "bitxor_assign", "<<=": "shl_assign", ">>=": "shr_assign"}},
 	"op-unary": {"unary-operator", regexp.MustCompile(`^([-!])\w`), map[string]string{"-": "neg", "!": "not"}},
 	// `*w` calls deref, or deref_mut when it is assigned to (the source does not tell them apart, the callee does)
-	"op-deref": {"deref-operator", regexp.MustCompile(`^(\*)\w`), map[string]string{"*": "deref|deref_mut"}},
+	"op-deref": {"deref-operator", regexp.MustCompile(`^\(*(\*)\w`), map[string]string{"*": "deref|deref_mut"}},
 	// `b[i]` calls index, or index_mut when it is assigned to; the site the backtrace gives is the `[` (checked on the toolchain), which is the cause
 	"op-index": {"index-operator", regexp.MustCompile(`^(\[)\s*[\w(]`), map[string]string{"[": "index|index_mut"}},
 	// `w.f` and `w.m()` where w is a fixture type that derefs to the type with the field or method: the deref call is made at the start of the expression, the cause is the `.`
@@ -277,7 +277,7 @@ func rustSplitTop(s string) []string {
 // vocabulary, is not the derive.
 func rustDeriveStmt(lines []string, line int, tr string) (int, int, bool) {
 	re := regexp.MustCompile(`\b` + tr + `\b`)
-	i := line - 2
+	i := line - 1 // the item may be on the line of the field (`struct S { v: T }`)
 	for ; i >= 0 && !rustItemRe.MatchString(lines[i]); i-- {
 	}
 	for i--; i >= 0 && strings.HasPrefix(strings.TrimSpace(lines[i]), "#["); i-- {
@@ -328,7 +328,7 @@ var rustAwaitRe = regexp.MustCompile(`^await\b`)
 
 // rustStdCallbackRe matches the call of a std function at a site: the method name the backtrace gives as the column, from the
 // start of the name.
-var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
+var rustStdCallbackRe = regexp.MustCompile(`^(?:\w+::)*(\w+)\s*(?:::<[^()]*>)?\s*\(`)
 
 // rustStdEntries is the std function that the source calls where std runs a fixture function (kind `std-callback`), by the name written
 // at the site, which is the call that runs the function, not an adapter that only builds a lazy iterator (`map`, `filter` and
@@ -339,7 +339,7 @@ var rustStdCallbackRe = regexp.MustCompile(`^(\w+)\s*(?:::<[^()]*>)?\s*\(`)
 // does not tell the type, so a template that calls the other one gets the wrong entry, and has to use the listed type.
 var rustStdEntries = map[string]string{
 	"collect": "Iterator::collect", "count": "Iterator::count", "fold": "Iterator::fold", "for_each": "Iterator::for_each", "sum": "Iterator::sum",
-	"sort_by": "slice::sort_by", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
+	"sort_by": "slice::sort_by", "catch_unwind": "std::panic::catch_unwind", "map": "Option::map", "unwrap_or_else": "Option::unwrap_or_else",
 }
 
 func rustStdEntry(text string) (string, bool) {
@@ -543,7 +543,7 @@ func rustFnPointerCall(before []string, text, name string) bool {
 	if m == nil {
 		return false
 	}
-	bind := regexp.MustCompile(`(?:\blet\s+(?:mut\s+)?|^\s*)` + m[1] + `\b[^=;]*=\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;`)
+	bind := regexp.MustCompile(`(?:\blet\s+(?:mut\s+)?|^\s*)` + m[1] + `\b[^=;]*=\s*(?:if\b[^;]*?\{\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*\}|(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;)`)
 	for _, l := range before {
 		if bind.MatchString(l) {
 			return true
