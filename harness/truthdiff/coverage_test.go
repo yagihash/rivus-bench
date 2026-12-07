@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// copyTree copies harness/coverage/testdata into a new tree.
+// covTree copies harness/coverage/testdata into a new tree.
 func covTree(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
@@ -62,8 +62,8 @@ func TestCoverageStateChange(t *testing.T) {
 
 func TestCoverageAddedRemoved(t *testing.T) {
 	o, n := covTree(t), covTree(t)
-	// Remove one go fixture row's template row file by deleting a rows file entry:
-	// the simplest edit is dropping the whole go table in the new tree.
+	// Drop the whole go table from the new tree: every go row is then removed
+	// (old to new) or added (new to old).
 	if err := os.RemoveAll(filepath.Join(n, "templates", "go")); err != nil {
 		t.Fatal(err)
 	}
@@ -86,6 +86,53 @@ func TestCoverageAddedRemoved(t *testing.T) {
 	}
 	if add != rem {
 		t.Fatalf("added %d, removed %d", add, rem)
+	}
+}
+
+func TestCoverageLangFilter(t *testing.T) {
+	o, n := covTree(t), covTree(t)
+	if err := os.RemoveAll(filepath.Join(n, "templates", "go")); err != nil {
+		t.Fatal(err)
+	}
+	cs, _ := covDiff(t, o, n)
+	if len(cs) == 0 {
+		t.Fatal("no changes")
+	}
+	for _, c := range cs {
+		if c.Lang != "go" {
+			t.Fatalf("lang %q: %+v", c.Lang, c)
+		}
+	}
+	if got := FilterLang(cs, "go"); len(got) != len(cs) {
+		t.Fatalf("-lang go kept %d of %d", len(got), len(cs))
+	}
+	if got := FilterLang(cs, "dart"); len(got) != 0 {
+		t.Fatalf("-lang dart kept %+v", got)
+	}
+}
+
+func TestCoverageTruthNotCompared(t *testing.T) {
+	o, n := covTree(t), covTree(t)
+	rows, _ := RowsOf(DirTree{n})
+	var fx string
+	for _, r := range rows {
+		if r.Lang == "go" && r.Fixture != "" {
+			fx = r.Fixture
+			break
+		}
+	}
+	if fx == "" {
+		t.Skip("no go row with a fixture in testdata")
+	}
+	dir := filepath.Join(n, "truth", "go")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, fx+".cfg.json"), []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if cs, ws := covDiff(t, o, n); len(cs) != 0 || len(ws) != 0 {
+		t.Fatalf("got %+v %+v", cs, ws)
 	}
 }
 
