@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:14:8 ctx_call_e","combo":"rust-inline-assembly-dualdirspecexpression@call","ctx":"call","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:35:5"}
+{"callee":"fixture.rs:166:8 ctx_store_e","combo":"rust-inline-assembly-dualdirspecexpression@ref","ctx":"ref","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:175:5"}
+{"callee":"fixture.rs:193:8 ctx_call_c","combo":"rust-inline-assembly-dualdirspecexpression@call","ctx":"call","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:214:5"}
+{"callee":"fixture.rs:223:8 ctx_gen_c","combo":"rust-inline-assembly-dualdirspecexpression@generic","ctx":"generic","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:220:5"}
+{"callee":"fixture.rs:245:18 closure","combo":"rust-inline-assembly-dualdirspecexpression@closure","ctx":"closure","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:262:5"}
+{"callee":"fixture.rs:272:8 CtxImplC::run","combo":"rust-inline-assembly-dualdirspecexpression@iface","ctx":"iface","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:295:11"}
+{"callee":"fixture.rs:345:8 ctx_store_c","combo":"rust-inline-assembly-dualdirspecexpression@ref","ctx":"ref","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:354:5"}
+{"callee":"fixture.rs:44:8 ctx_gen_e","combo":"rust-inline-assembly-dualdirspecexpression@generic","ctx":"generic","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:41:5"}
+{"callee":"fixture.rs:66:18 closure","combo":"rust-inline-assembly-dualdirspecexpression@closure","ctx":"closure","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:83:5"}
+{"callee":"fixture.rs:93:8 CtxImplE::run","combo":"rust-inline-assembly-dualdirspecexpression@iface","ctx":"iface","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:116:11"}
