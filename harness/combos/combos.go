@@ -6,6 +6,7 @@ package combos
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -129,18 +130,30 @@ func Read(root, lang string) (map[string]Rep, error) {
 	return m, nil
 }
 
-// Merge keeps every recorded entry as it is and applies the rule only to the rows without one (§1.2, 4).
-func Merge(recorded, computed map[string]Rep) map[string]Rep {
+// Merge keeps every recorded entry as it is and applies the rule only to the rows without one (§1.2, 4). An entry whose row
+// exists but has no positive int flow any more is an error (the same one as Check's); an entry whose row is gone is dropped.
+func Merge(root, lang string, recorded, computed map[string]Rep) (map[string]Rep, error) {
 	out := map[string]Rep{}
 	for id, r := range computed {
 		out[id] = r
 	}
+	var errs []string
 	for id, r := range recorded {
-		if _, ok := computed[id]; ok { // an entry is removed only with its row
+		if _, ok := computed[id]; ok {
 			out[id] = r
-		}
+		} else if _, err := readTruth(filepath.Join(root, "truth", lang, id+".flow.jsonl")); err == nil {
+			errs = append(errs, noFlowMsg(lang, id))
+		} // else: an entry is removed only with its row
 	}
-	return out
+	if len(errs) > 0 {
+		sort.Strings(errs)
+		return nil, errors.New(strings.Join(errs, "\n"))
+	}
+	return out, nil
+}
+
+func noFlowMsg(lang, id string) string {
+	return fmt.Sprintf("%s: entry %s: the row has no positive int flow any more", Path("", lang), id)
 }
 
 // Marshal writes reps.json deterministically (keys sorted, one entry per line).
@@ -178,7 +191,11 @@ func Write(root, lang string) error {
 	if err := os.MkdirAll(filepath.Dir(Path(root, lang)), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(Path(root, lang), Marshal(Merge(rec, computed)), 0o644)
+	merged, err := Merge(root, lang, rec, computed)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(Path(root, lang), Marshal(merged), 0o644)
 }
 
 // Check enforces §1.2: every row with a positive int flow has an entry, every entry's ids exist in the base truth with the
@@ -205,7 +222,7 @@ func Check(root, lang string) []string {
 			continue
 		}
 		if _, ok := computed[id]; !ok {
-			errs = append(errs, fmt.Sprintf("%s: entry %s: the row has no positive int flow any more", Path("", lang), id))
+			errs = append(errs, noFlowMsg(lang, id))
 		}
 		for _, p := range []struct {
 			name, fid string
