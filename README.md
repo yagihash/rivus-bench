@@ -20,6 +20,32 @@ Dart calls to constructors without a body cannot be observed (no probe fits in t
 | macros | – | – | [![rust-macros](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-macros.json)](https://yagihash.github.io/rivus-bench/) |
 | traps | [![go-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fgo-traps.json)](https://yagihash.github.io/rivus-bench/) | [![dart-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Fdart-traps.json)](https://yagihash.github.io/rivus-bench/) | [![rust-traps](https://img.shields.io/endpoint?url=https%3A%2F%2Fyagihash.github.io%2Frivus-bench%2Fbadges%2Frust-traps.json)](https://yagihash.github.io/rivus-bench/) |
 
+## Using a version
+
+The unit of use is a tag, for example `v0.5.0`:
+
+```
+git clone --branch v0.5.0 --depth 1 https://github.com/yagihash/rivus-bench
+# or the archive: https://github.com/yagihash/rivus-bench/archive/refs/tags/v0.5.0.tar.gz
+# or a submodule:
+git submodule add https://github.com/yagihash/rivus-bench bench && git -C bench checkout v0.5.0
+```
+
+A commit between tags (a fix that is not released yet) is pinned by its SHA: `git -C bench checkout <40-hex-sha>`, or `https://github.com/yagihash/rivus-bench/archive/<sha>.tar.gz`. A tag and a SHA do not move (releases are not re-tagged); a branch does, so do not pin `main`.
+
+What to read: `truth/<lang>/` (the rows), `perf/` (the scale programs) and `truth/<lang>/_meta.json` (the toolchain the truth was taken with).
+
+To see what changed between two pins, read the release body of the newer tag, or run it for any two refs (needs Go and git, no network):
+
+```
+go run ./harness/cmd/harness truth-diff -old v0.4.0 -new v0.5.0 -format md
+go run ./harness/cmd/harness truth-diff -old v0.4.0 -new v0.5.0 -format json   # for a script
+```
+
+The report lists rows `added`, `removed`, `moved` (the same row at other positions), with a changed `verdict`, or with other `fields` changed, each with the reason. Rows are matched by their keys, which do not change unless the row's meaning does (DESIGN.md §3 "Row keys"). For a ratchet baseline this means: `moved` is the same row, so the baseline only re-keys positions and no row is lost; `added` rows are new to the baseline; `removed` (not `ambiguous`) appears only for a key listed in `release/key-changes.json`; for calls and cfg rows whose count changed in a shape, the report lists the old rows as `removed` and the new as `added`, all marked `ambiguous`, and only the surplus of removed over added is a lost row (what `-check-keys` checks); a `verdict` change is a corrected truth, and your score on that row may change with it. How the report is made: DESIGN.md §5a.
+
+**Version numbers.** Semver from tagpr. A tag that changes the truth is at least minor; any other tag is a patch, and CI fails a release PR that is a patch while the truth changed since the latest tag. The release body has, for each kind of truth (calls, cfg, coverage, flow, lists, perf), a digest of its position-free rows and the counts of rows added, removed and changed (changed is split into moved, verdict and fields). How to read it: if rows were only added, extend your baseline; if rows were removed or a verdict changed, the baseline needs a look. The same table is printed by `truth-diff -format md`, and `truth-diff -digest -new <ref>` prints the digests of one ref.
+
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
