@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/combos"
 )
 
 // Badge is a shields.io endpoint JSON (https://shields.io/badges/endpoint-badge).
@@ -153,7 +155,8 @@ func newLangView(c Category) LangView {
 
 // Page is the data of index.html.
 type Page struct {
-	Langs []LangView
+	Langs    []LangView
+	Contexts []string // the context filter's options: combos.Contexts, in the order of the plan
 }
 
 func stateWord(r RowInfo) string {
@@ -177,7 +180,7 @@ var pageFuncs = template.FuncMap{
 		}
 		return out
 	},
-	"comboName": func(r ComboRow) string { return r.name() },
+	"comboName":  func(r ComboRow) string { return r.name() },
 	"stateWord":  stateWord,
 	"stringWord": stringWord,
 	"stateClass": func(r RowInfo) string {
@@ -208,6 +211,9 @@ func HTML(sum Summary) ([]byte, error) {
 		return nil, err
 	}
 	var p Page
+	for _, c := range combos.Contexts("go") {
+		p.Contexts = append(p.Contexts, c.Name)
+	}
 	for _, c := range sum.Categories {
 		lv := newLangView(c)
 		if cl := sum.Combos[c.ID]; cl != nil && len(cl.Rows) > 0 {

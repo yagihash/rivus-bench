@@ -62,8 +62,8 @@ func naReasons(root, lang string) (map[string]string, error) {
 	return m, nil
 }
 
-// countRows counts the rows of a truth file for ctx by their "ctx" field; when no line has one (the format of
-// G13-TRUTH is not there), it counts every line of the file. A missing file is 0.
+// countRows counts the rows of a truth file for ctx by their "ctx" field. A line without one is an error: every
+// combos truth row has a ctx. A missing file is 0.
 func countRows(path, ctx string) (int, error) {
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
@@ -71,25 +71,23 @@ func countRows(path, ctx string) (int, error) {
 	} else if err != nil {
 		return 0, err
 	}
-	n, all, tagged := 0, 0, false
+	n := 0
 	for _, l := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
 		if len(l) == 0 {
 			continue
 		}
-		all++
 		var r struct {
 			Ctx string `json:"ctx"`
 		}
 		if err := json.Unmarshal(l, &r); err != nil {
 			return 0, fmt.Errorf("%s: %w", path, err)
 		}
-		tagged = tagged || r.Ctx != ""
+		if r.Ctx == "" {
+			return 0, fmt.Errorf("%s: a truth row has no ctx field: %s", path, l)
+		}
 		if r.Ctx == ctx {
 			n++
 		}
-	}
-	if !tagged {
-		return all, nil
 	}
 	return n, nil
 }
@@ -135,7 +133,7 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 		}
 		kind, variant := names[id][0], names[id][1]
 		if kind == "" {
-			kind, variant = id, "-"
+			return nil, fmt.Errorf("combos/%s/reps.json: fixture %q has no row with that fixture in templates/%s/rows", lang, id, lang)
 		}
 		c.BaseRows++
 		c.Reps += nr

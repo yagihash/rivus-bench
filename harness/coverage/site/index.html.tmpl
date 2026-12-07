@@ -73,7 +73,7 @@
 <section id="contexts">
 <h2>Contexts (G13)</h2>
 <form id="c-filters" class="filters" hidden onsubmit="return false">
-<label>Context <select id="c-ctx"><option value="">All</option><option>call</option><option>generic</option><option>file</option><option>pkg</option><option>closure</option><option>iface</option><option>field</option><option>elem</option><option>ref</option></select></label>
+<label>Context <select id="c-ctx"><option value="">All</option>{{range .Contexts}}<option>{{.}}</option>{{end}}</select></label>
 </form>
 {{- range $l := .Langs}}{{with .Combos}}
 <h3 id="combos-{{$l.ID}}">{{$l.Title}}</h3>
