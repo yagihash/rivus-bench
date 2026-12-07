@@ -7,7 +7,7 @@ set -euo pipefail
 
 # `dart.sh combos` is the `combos-dart` job (docs/G13-PLAN.md §6.3); no argument is the `dart` job.
 if [ "${1:-}" = combos ]; then
-  combos_mode dart
+  COMBOS_BATCH=20 combos_mode dart
   exit 0
 fi
 

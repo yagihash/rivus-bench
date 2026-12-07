@@ -1,0 +1,198 @@
+{
+ "variants": [
+  {
+   "func": "flow_extension_on_sub_method_arg__call",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "call",
+   "sink": "fixture.dart:29:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:35:3",
+     "callee": "fixture.dart:23:6 ctxCallE"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__generic",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "generic",
+   "sink": "fixture.dart:64:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:54:3",
+     "callee": "fixture.dart:57:6 ctxGenE"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:59:22"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__closure",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "closure",
+   "sink": "fixture.dart:89:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:83:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:91:8",
+     "callee": "fixture.dart:83:17 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__iface",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "iface",
+   "sink": "fixture.dart:118:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:126:8",
+     "callee": "fixture.dart:112:8 CtxImplE.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:126:8",
+     "callee": "fixture.dart:112:8 CtxImplE.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__field",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "field",
+   "sink": "fixture.dart:156:3",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:150:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:151:18"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__elem",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "elem",
+   "sink": "fixture.dart:181:3",
+   "hops": [
+    {
+     "edge": "elem-store",
+     "site": "fixture.dart:175:22"
+    },
+    {
+     "edge": "elem-load",
+     "site": "fixture.dart:176:18"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__call",
+   "base": "ctrl-1",
+   "ctx": "call",
+   "sink": "fixture.dart:203:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:209:3",
+     "callee": "fixture.dart:197:6 ctxCallC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__generic",
+   "base": "ctrl-1",
+   "ctx": "generic",
+   "sink": "fixture.dart:238:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:228:3",
+     "callee": "fixture.dart:231:6 ctxGenC"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:233:22"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure",
+   "base": "ctrl-1",
+   "ctx": "closure",
+   "sink": "fixture.dart:263:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:257:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:265:8",
+     "callee": "fixture.dart:257:17 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface",
+   "base": "ctrl-1",
+   "ctx": "iface",
+   "sink": "fixture.dart:292:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:300:8",
+     "callee": "fixture.dart:286:8 CtxImplC.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:300:8",
+     "callee": "fixture.dart:286:8 CtxImplC.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__field",
+   "base": "ctrl-1",
+   "ctx": "field",
+   "sink": "fixture.dart:330:3",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:324:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:325:18"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__elem",
+   "base": "ctrl-1",
+   "ctx": "elem",
+   "sink": "fixture.dart:355:3",
+   "hops": [
+    {
+     "edge": "elem-store",
+     "site": "fixture.dart:349:22"
+    },
+    {
+     "edge": "elem-load",
+     "site": "fixture.dart:350:18"
+    }
+   ]
+  }
+ ]
+}

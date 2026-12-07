@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-trystatement--catch@call","ctx":"call","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:29:3"}
+{"callee":"fixture.dart:148:6 ctxCallI","combo":"dart-trystatement--catch@call","ctx":"call","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:167:3"}
+{"callee":"fixture.dart:176:6 ctxGenI","combo":"dart-trystatement--catch@generic","ctx":"generic","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:173:3"}
+{"callee":"fixture.dart:196:17 func-lit","combo":"dart-trystatement--catch@closure","ctx":"closure","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:211:8"}
+{"callee":"fixture.dart:219:8 CtxImplI.run","combo":"dart-trystatement--catch@iface","ctx":"iface","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:240:8"}
+{"callee":"fixture.dart:286:6 ctxCallC","combo":"dart-trystatement--catch@call","ctx":"call","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:305:3"}
+{"callee":"fixture.dart:314:6 ctxGenC","combo":"dart-trystatement--catch@generic","ctx":"generic","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:311:3"}
+{"callee":"fixture.dart:334:17 func-lit","combo":"dart-trystatement--catch@closure","ctx":"closure","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:349:8"}
+{"callee":"fixture.dart:357:8 CtxImplC.run","combo":"dart-trystatement--catch@iface","ctx":"iface","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:378:8"}
+{"callee":"fixture.dart:38:6 ctxGenE","combo":"dart-trystatement--catch@generic","ctx":"generic","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:35:3"}
+{"callee":"fixture.dart:58:17 func-lit","combo":"dart-trystatement--catch@closure","ctx":"closure","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:73:8"}
+{"callee":"fixture.dart:81:8 CtxImplE.run","combo":"dart-trystatement--catch@iface","ctx":"iface","fixture":"trystatement--catch","implicit":false,"site":"fixture.dart:102:8"}

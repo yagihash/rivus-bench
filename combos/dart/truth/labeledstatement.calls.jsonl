@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-labeledstatement@call","ctx":"call","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:28:3"}
+{"callee":"fixture.dart:142:6 ctxCallI","combo":"dart-labeledstatement@call","ctx":"call","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:160:3"}
+{"callee":"fixture.dart:169:6 ctxGenI","combo":"dart-labeledstatement@generic","ctx":"generic","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:166:3"}
+{"callee":"fixture.dart:188:17 func-lit","combo":"dart-labeledstatement@closure","ctx":"closure","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:202:8"}
+{"callee":"fixture.dart:210:8 CtxImplI.run","combo":"dart-labeledstatement@iface","ctx":"iface","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:230:8"}
+{"callee":"fixture.dart:274:6 ctxCallC","combo":"dart-labeledstatement@call","ctx":"call","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:292:3"}
+{"callee":"fixture.dart:301:6 ctxGenC","combo":"dart-labeledstatement@generic","ctx":"generic","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:298:3"}
+{"callee":"fixture.dart:320:17 func-lit","combo":"dart-labeledstatement@closure","ctx":"closure","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:334:8"}
+{"callee":"fixture.dart:342:8 CtxImplC.run","combo":"dart-labeledstatement@iface","ctx":"iface","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:362:8"}
+{"callee":"fixture.dart:37:6 ctxGenE","combo":"dart-labeledstatement@generic","ctx":"generic","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:34:3"}
+{"callee":"fixture.dart:56:17 func-lit","combo":"dart-labeledstatement@closure","ctx":"closure","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:70:8"}
+{"callee":"fixture.dart:78:8 CtxImplE.run","combo":"dart-labeledstatement@iface","ctx":"iface","fixture":"labeledstatement","implicit":false,"site":"fixture.dart:98:8"}
