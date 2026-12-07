@@ -1,0 +1,8 @@
+func <<def:c=ctxCall{K}>>ctxCall{K}({PARAM} {TYPE}) {
+	{BODY}
+}
+
+func {FUNC}() {
+	ctxS := source()
+	<<hop:arg-param=c>>ctxCall{K}(ctxS)
+}

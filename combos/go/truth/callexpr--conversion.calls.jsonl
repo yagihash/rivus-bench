@@ -1,0 +1,10 @@
+{"callee":"fixture.go:115:6 ctxStoreE","combo":"go-callexpr--conversion@ref","ctx":"ref","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:122:2"}
+{"callee":"fixture.go:134:6 ctxCallC","combo":"go-callexpr--conversion@call","ctx":"call","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:145:2"}
+{"callee":"fixture.go:155:6 ctxGenC","combo":"go-callexpr--conversion@generic","ctx":"generic","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:152:2"}
+{"callee":"fixture.go:15:6 ctxCallE","combo":"go-callexpr--conversion@call","ctx":"call","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:26:2"}
+{"callee":"fixture.go:169:11 func-lit","combo":"go-callexpr--conversion@closure","ctx":"closure","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:177:2"}
+{"callee":"fixture.go:186:17 ctxImplC.Run","combo":"go-callexpr--conversion@iface","ctx":"iface","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:198:2"}
+{"callee":"fixture.go:234:6 ctxStoreC","combo":"go-callexpr--conversion@ref","ctx":"ref","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:241:2"}
+{"callee":"fixture.go:36:6 ctxGenE","combo":"go-callexpr--conversion@generic","ctx":"generic","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:33:2"}
+{"callee":"fixture.go:50:11 func-lit","combo":"go-callexpr--conversion@closure","ctx":"closure","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:58:2"}
+{"callee":"fixture.go:67:17 ctxImplE.Run","combo":"go-callexpr--conversion@iface","ctx":"iface","fixture":"callexpr--conversion","implicit":false,"site":"fixture.go:79:2"}

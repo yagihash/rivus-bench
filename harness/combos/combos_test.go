@@ -148,3 +148,33 @@ func TestTemplate(t *testing.T) {
 		t.Error("Assigns")
 	}
 }
+
+func TestPlace(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "templates", "go", "combos")
+	must(t, os.MkdirAll(dir, 0o755))
+	tmpl := "func <<def:c=ctx{K}>>ctx{K}(p {TYPE}) {\n\t{BODY}\n}\n\nfunc {FUNC}() {\n\t<<hop:arg-param=c>>ctx{K}(s)\n}\n"
+	must(t, os.WriteFile(filepath.Join(dir, "call.tmpl"), []byte(tmpl), 0o644))
+	tm, err := LoadTemplate(root, "go", "call")
+	must(t, err)
+	p, err := tm.Place(map[string]string{"TYPE": "int", "K": "E", "FUNC": "f"}, []string{"a", "sink(a)"}, "")
+	must(t, err)
+	if want := "func ctxE(p int) {\n\ta\n\tsink(a)\n}\n\nfunc f() {\n\tctxE(s)\n}\n"; strings.Join(p.Lines, "\n") != want {
+		t.Errorf("lines %q", strings.Join(p.Lines, "\n"))
+	}
+	d := p.CalleeAt["c"]
+	if d.Line != 1 || d.Col != 6 || d.Callee != "ctxE" || p.BodyLine != 1 {
+		t.Errorf("callee %+v body %d", d, p.BodyLine)
+	}
+	// the hop is on line 7 of the result: the body added one line
+	if len(p.Hops) != 1 || p.Hops[0].Line != 7 || p.Hops[0].Col != 2 || p.Hops[0].Callee != "c" {
+		t.Errorf("hops %+v", p.Hops)
+	}
+}
+
+func TestStdImports(t *testing.T) {
+	got := stdImports("func f() {\n\t_ = fmt.Sprint(1)\n\t_ = sort.Ints\n\tx := struct{ time int }{}\n\t_ = x.time\n}\n")
+	if len(got) != 2 || got[0] != "fmt" || got[1] != "sort" {
+		t.Errorf("%v", got)
+	}
+}

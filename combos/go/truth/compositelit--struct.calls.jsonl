@@ -1,0 +1,10 @@
+{"callee":"fixture.go:127:6 ctxStoreE","combo":"go-compositelit--struct@ref","ctx":"ref","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:134:2"}
+{"callee":"fixture.go:148:6 ctxCallC","combo":"go-compositelit--struct@call","ctx":"call","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:161:2"}
+{"callee":"fixture.go:15:6 ctxCallE","combo":"go-compositelit--struct@call","ctx":"call","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:28:2"}
+{"callee":"fixture.go:171:6 ctxGenC","combo":"go-compositelit--struct@generic","ctx":"generic","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:168:2"}
+{"callee":"fixture.go:187:11 func-lit","combo":"go-compositelit--struct@closure","ctx":"closure","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:197:2"}
+{"callee":"fixture.go:206:17 ctxImplC.Run","combo":"go-compositelit--struct@iface","ctx":"iface","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:220:2"}
+{"callee":"fixture.go:260:6 ctxStoreC","combo":"go-compositelit--struct@ref","ctx":"ref","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:267:2"}
+{"callee":"fixture.go:38:6 ctxGenE","combo":"go-compositelit--struct@generic","ctx":"generic","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:35:2"}
+{"callee":"fixture.go:54:11 func-lit","combo":"go-compositelit--struct@closure","ctx":"closure","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:64:2"}
+{"callee":"fixture.go:73:17 ctxImplE.Run","combo":"go-compositelit--struct@iface","ctx":"iface","fixture":"compositelit--struct","implicit":false,"site":"fixture.go:87:2"}

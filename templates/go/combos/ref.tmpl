@@ -1,0 +1,11 @@
+func <<def:c=ctxStore{K}>>ctxStore{K}(ctxP *{TYPE}, ctxV {TYPE}) {
+	*ctxP = ctxV
+}
+
+func {FUNC}() {
+	ctxS := source()
+	var ctxSlot {TYPE}
+	<<hop:ref-store=c>>ctxStore{K}(&ctxSlot, ctxS)
+	{PARAM} := <<hop:ref-load>>ctxSlot
+	{BODY}
+}
