@@ -54,6 +54,7 @@ type Change struct {
 	PR        int            `json:"pr,omitempty"`
 	PRs       []PRRef        `json:"prs,omitempty"` // every PR that touched the file, newest first
 	Ambiguous bool           `json:"ambiguous,omitempty"`
+	Shape     string         `json:"-"` // the shape of an ambiguous group (calls, cfg)
 }
 
 // PRRef is a pull request (number 0: a squash commit with no number) and its title.

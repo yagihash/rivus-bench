@@ -1,0 +1,4 @@
+[
+  {"kind": "cfg", "lang": "dart", "fixture": "catchclauseparameter", "pr": 386, "reason": "the row was split into --stack-trace and --value"},
+  {"kind": "coverage", "lang": "dart", "fixture": "catchclauseparameter", "pr": 386, "reason": "the row was split into --stack-trace and --value"}
+]

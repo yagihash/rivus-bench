@@ -29,9 +29,9 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	out := fs.String("o", "", "write to this file instead of stdout")
 	kinds := fs.String("kinds", "", "comma-separated kinds ("+strings.Join(truthdiff.Kinds(), ", ")+"); all when empty")
 	langs := fs.String("lang", "", "comma-separated languages; all when empty")
-	checkKeys := fs.Bool("check-keys", false, "not implemented yet")
+	checkKeys := fs.Bool("check-keys", false, "print the keys of -old that -new lost and release/key-changes.json does not allow; exit 1 if there are any")
 	digest := fs.Bool("digest", false, "not implemented yet")
-	allow := fs.String("allow", "", "-check-keys: not implemented yet")
+	allow := fs.String("allow", "", "-check-keys: the allow list (release/key-changes.json)")
 	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -41,9 +41,11 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	switch {
-	case *checkKeys || *digest || *allow != "":
-		fmt.Fprintln(stderr, "truth-diff: -check-keys, -allow and -digest: not implemented yet")
+	case *digest:
+		fmt.Fprintln(stderr, "truth-diff: -digest: not implemented yet")
 		return 1
+	case *allow != "" && !*checkKeys:
+		return usage("-allow needs -check-keys")
 	case *format != "json" && *format != "md":
 		return usage("-format must be json or md")
 	case *oldRef == "" || *newRef == "":
@@ -98,6 +100,24 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	}
 	for _, w := range warns {
 		fmt.Fprintf(stderr, "truth-diff: warning: %s: %s\n", w.Kind, w.Msg)
+	}
+	if *checkKeys {
+		var list []truthdiff.KeyChange
+		if *allow != "" {
+			if list, err = truthdiff.LoadKeyChanges(*allow); err != nil {
+				fmt.Fprintln(stderr, "truth-diff:", err)
+				return 1
+			}
+		}
+		lost := truthdiff.RemovedKeys(truthdiff.FilterLang(changes, langList...), list)
+		for _, c := range lost {
+			fmt.Fprintf(stdout, "removed %s %s\n", c.Kind, c.Key)
+		}
+		if len(lost) > 0 {
+			fmt.Fprintf(stderr, "truth-diff: %d key(s) of %s are gone from %s and not in the allow list (release/key-changes.json)\n", len(lost), *oldRef, *newRef)
+			return 1
+		}
+		return 0
 	}
 	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: *oldRef, NewRef: *newRef, Toolchains: truthdiff.FingerprintReader{}, Git: truthdiff.ExecGitLog{Dir: *root}}
 	if *reasons != "" {

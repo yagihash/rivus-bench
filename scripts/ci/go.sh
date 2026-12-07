@@ -42,6 +42,15 @@ git add -N grammar/go/
 git diff --exit-code grammar/go/
 go run ./harness/cmd/harness check-grammar -lang go --no-todo
 
+# The ID rule (docs/G12-PLAN.md §2): a row key of the latest tag must still be there, or be listed in release/key-changes.json.
+group "Check the row keys"
+tag=$(latest_tag)
+if [ -z "$tag" ]; then
+  echo "no v* tag on origin (a fork?): skipped"
+else
+  go run ./harness/cmd/harness truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
+fi
+
 group "Check the fixtures"
 go run ./harness/cmd/harness generate -lang go
 git add -N fixtures/
