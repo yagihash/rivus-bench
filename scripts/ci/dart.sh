@@ -5,6 +5,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
+# `dart.sh combos` is the `combos-dart` job (docs/G13-PLAN.md §6.3); no argument is the `dart` job.
+if [ "${1:-}" = combos ]; then
+  combos_mode dart
+  exit 0
+fi
+
 group "dart pub get"
 (cd grammar/dart && dart pub get)
 
