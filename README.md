@@ -68,6 +68,8 @@ The combos come one language at a time, each language with its own minor tag, so
 
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 
+Following new stable Go, Dart and Rust releases (the `latest-stable` workflow, the pins, new kinds): [docs/LATEST-STABLE.md](docs/LATEST-STABLE.md).
+
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
 
 **CI.** The commands CI runs are in `scripts/ci/` (`go.sh`, `dart.sh`, `rust.sh`); run one locally with the toolchain installed (it needs `RUNNER_TEMP` set). `.github/workflows/ci.yml` only has triggers, permissions, toolchain setup and actions, so changing what CI checks means changing `scripts/ci/`, not the workflow.
