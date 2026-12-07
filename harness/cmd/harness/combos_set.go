@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 	"os"
 
 	"github.com/yagihash/rivus-bench/harness/table"
@@ -31,6 +32,7 @@ func runCombos(cmd, lang, root, only string, twice bool, stdout, stderr *os.File
 		fmt.Fprintf(stdout, "check-grammar %s -set combos: ok\n", lang)
 		return 0
 	}
+	toolver.Warn(stderr, lang, toolver.MetaPath(root, "combos", lang))
 	opt := truth.TakeOptions{Only: truth.SplitOnly(only), Stats: &truth.TakeStats{}}
 	if twice {
 		b, err := truth.NewBuilds()

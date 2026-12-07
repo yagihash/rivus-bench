@@ -29,6 +29,8 @@ The semantics of several rows depend on the *language version*, not only on the 
 
 Rule: the language version is the one of the pinned toolchain (go 1.27 on go1.27.4, Dart `^3.14`, edition 2024), so that every kind the lister prints from that toolchain can be written in a fixture. A toolchain bump changes the language version in the same pull request; the truth diff shows what changed.
 
+**The committed truth is taken with CI's toolchain; a local mismatch warns.** `_meta.json` of `truth/<lang>/` and `combos/<lang>/` (and `meta.json` of a `perf/` program) records the toolchain that took it. CI's version comes from `go.mod` (the `toolchain` line), the `sdk:` pin in `ci.yml` (renovate bumps it) and `rust-toolchain.toml`. `take-truth` and `check-scale` compare the local toolchain with the recorded one and print one warning line to stderr on a difference (the exit status is unchanged); the truth taken then may differ from CI's, and CI's is authoritative.
+
 ## 1. Syntax kinds
 
 Principle: every language gets one small *lister* that prints the kinds the toolchain knows, one per line, sorted, into `grammar/<lang>/kinds.txt` (committed). The *table* (`templates/<lang>/rows/<Kind>.json`, one file per kind, see §5) has a row for each kind or for each split of a kind. A test fails if a listed kind has no row, or a row names a kind that is no longer listed. Only `<Kind>.json` regular files (a kind is a letter, then letters, digits, `_ . -` and spaces) of the rows and meaning directories are read (anything else there is ignored); a misnamed rows file shows as a listed kind without rows, a misnamed meaning file as a row with neither a meaning entry nor a `flow_reason`.

@@ -174,9 +174,6 @@ func checkGo(dir string, m Meta) error {
 		return err
 	}
 	defer os.RemoveAll(tmp)
-	if err := checkToolchain(m); err != nil {
-		return err
-	}
 	bin := filepath.Join(tmp, "bin")
 	build := exec.Command("go", "build", "-o", bin, "./")
 	build.Dir = dir
@@ -199,16 +196,4 @@ func checkGo(dir string, m Meta) error {
 		return err
 	}
 	return CheckPasses(dir, ps)
-}
-
-// checkToolchain fails when the toolchain that runs is not the one the truth records (PLAN §3).
-func checkToolchain(m Meta) error {
-	out, err := exec.Command("go", "env", "GOVERSION").Output()
-	if err != nil {
-		return fmt.Errorf("go env GOVERSION: %v", err)
-	}
-	if got := strings.TrimSpace(string(out)); got != m.Toolchain {
-		return fmt.Errorf("meta.json says toolchain %s, go %s is running", m.Toolchain, got)
-	}
-	return nil
 }
