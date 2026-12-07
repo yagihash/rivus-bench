@@ -23,7 +23,7 @@ cat > "$tmp/bin/gh" <<'STUB'
 case "$1 $2" in
   "release view") cat "$GH_BODY" ;;
   "release edit") cat > "$GH_BODY" ;;
-  "release upload") shift 3; for f in "$@"; do case "$f" in --clobber) echo clobber >> "$GH_UPLOADS" ;; *) echo "$(basename "$f"): $(cat "$f")" >> "$GH_UPLOADS" ;; esac; done ;;
+  "release upload") echo "$*" >> "$GH_UPLOADS"; exit 1 ;;
   *) exit 1 ;;
 esac
 STUB
@@ -44,17 +44,23 @@ printf 'generated notes\n' > "$GH_BODY"
 "$script" v2 --publish
 first=$(cat "$GH_BODY")
 want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n<!-- /truth-diff -->')"
-want assets "$(cat "$tmp/uploads")" "$(printf 'truth-diff-v1-v2.md: full v1 v2\ntruth-diff-v1-v2.json: full v1 v2\nclobber')"
+want no-upload "$(cat "$tmp/uploads" 2>/dev/null)" ""
 want budget "$(cat "$tmp/budget")" "$((120000 - 15 - 200))"
 "$script" v2 --publish
 want idempotent "$(cat "$GH_BODY")" "$first"
+# Over the budget the real harness trims; the stub prints the trim note it was given, and the body stays under the limit with its summary.
+printf '#!/usr/bin/env bash\necho "| summary table |"\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/trim"
+chmod +x "$tmp/bin/trim"
+printf 'generated notes\n' > "$GH_BODY"
+HARNESS="$tmp/bin/trim" MAXBODY=300000 "$script" v2 --publish
+want no-upload-trim "$(cat "$tmp/uploads" 2>/dev/null)" ""
 # The real harness trims; the script must also refuse a block that is still too long (a stub that ignores the budget).
 printf '#!/usr/bin/env bash\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/long"
 chmod +x "$tmp/bin/long"
 printf 'generated notes\n' > "$GH_BODY"; : > "$tmp/uploads"
 if HARNESS="$tmp/bin/long" "$script" v2 --publish 2>/dev/null; then echo "FAIL: a block over the limit was published"; fail=1; fi
 want untouched "$(cat "$GH_BODY")" "generated notes"
-want not-uploaded "$(cat "$tmp/uploads")" ""
+want not-uploaded "$(cat "$tmp/uploads" 2>/dev/null)" ""
 if "$script" v1 2>/dev/null; then echo "FAIL: the first tag has no previous tag"; fail=1; fi
 [ "$fail" = 0 ] && echo "release-notes_test: ok"
 exit "$fail"

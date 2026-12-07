@@ -119,7 +119,7 @@ func TestMarkdownBudget(t *testing.T) {
 	}
 	b.Reset()
 	max := len(full) - 500
-	if err := WriteMarkdownBudget(&b, r, max, "asset a.md"); err != nil {
+	if err := WriteMarkdownBudget(&b, r, max, "run x"); err != nil {
 		t.Fatal(err)
 	}
 	got := b.String()
@@ -127,7 +127,7 @@ func TestMarkdownBudget(t *testing.T) {
 		t.Errorf("%d bytes over the budget %d", len(got), max)
 	}
 	// The largest group (flow) is trimmed, the small one keeps its rows.
-	for _, w := range []string{"400 rows left out", "Full report: asset a.md", "go: 400 rows in 400 fixtures", "| flow | 400 |", "ckey-0"} {
+	for _, w := range []string{"400 rows left out", "Full report: run x", "go: 400 rows in 400 fixtures", "| flow | 400 |", "ckey-0"} {
 		if !strings.Contains(got, w) {
 			t.Errorf("missing %q in:\n%s", w, got)
 		}
