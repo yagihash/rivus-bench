@@ -10,9 +10,11 @@ tag=$1
 begin='<!-- truth-diff -->'
 end='<!-- /truth-diff -->'
 prev=$(git describe --tags --abbrev=0 "$tag^")
-# GitHub refuses a release body over 125000 characters. The block is trimmed (harness -max-bytes: the per-row lists go,
-# the largest group first; the header, the summary table and each group's counts stay) to fit MAXBODY less the tagpr text.
-# The release is immutable once published: no assets can be added. The trimmed groups say how to get the full report instead.
+# The body has the summary only: the header, the summary table and each group's heading and per-language counts. The per-row lists are
+# in the release assets (scripts/release-assets.sh, uploaded by tagpr.yml while the release is a draft; the release is immutable once
+# published, so no asset can be added later). -max-bytes 1 makes the harness drop every per-row list. A release made before the assets
+# existed has none: its groups say to run the harness. The body must still fit what GitHub accepts (125000 characters; MAXBODY less
+# the tagpr text), which is a guard: a summary that long fails.
 # The body edit is the only write, and it comes last, after the block is known to fit.
 maxbody=${MAXBODY:-120000}
 publish=false; [ "${2:-}" = --publish ] && publish=true
@@ -22,12 +24,16 @@ if $publish; then
   # Drop an earlier block (the markers and what is between them); the tagpr text stays.
   kept=$(printf '%s\n' "$body" | awk -v b="$begin" -v e="$end" '$0 == b { skip = 1 } !skip { print } $0 == e { skip = 0 }')
 fi
-budget=$((maxbody - ${#kept} - 200)) # the markers and the newlines are about 60 characters
-[ "$budget" -gt 0 ] || { echo "release-notes: the release body is already over $maxbody characters" >&2; exit 1; }
+[ $((maxbody - ${#kept} - 200)) -gt 0 ] || { echo "release-notes: the release body is already over $maxbody characters" >&2; exit 1; }
+base="truth-diff-$prev-$tag"
+where="the release asset \`$base.md\` (\`$base.json\` is the same for a script; a release without assets: run \`harness truth-diff -old $prev -new $tag -format md\`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version))"
 # shellcheck disable=SC2206
 h=(${HARNESS:-go run ./harness/cmd/harness})
 td=("${h[@]}" truth-diff -old "$prev" -new "$tag")
-report=$("${td[@]}" -format md -reasons release/reasons.json -max-bytes "$budget" -trim-note "run \`harness truth-diff -old $prev -new $tag -format md\` (see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version))")
+report=$("${td[@]}" -format md -reasons release/reasons.json -max-bytes 1 -trim-note "$where")
+report="$report
+
+Every row: the release assets \`$base.md\` and \`$base.json\` (checksums in \`${base}_checksums.txt\`). Releases without assets: \`harness truth-diff -old $prev -new $tag\`."
 if ! $publish; then
   printf '%s\n' "$report"
   exit 0

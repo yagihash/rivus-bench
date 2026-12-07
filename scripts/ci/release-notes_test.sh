@@ -43,9 +43,9 @@ want reasons "$(git status --porcelain)" ""
 printf 'generated notes\n' > "$GH_BODY"
 "$script" v2 --publish
 first=$(cat "$GH_BODY")
-want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n<!-- /truth-diff -->')"
+want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n\nEvery row: the release assets `truth-diff-v1-v2.md` and `truth-diff-v1-v2.json` (checksums in `truth-diff-v1-v2_checksums.txt`). Releases without assets: `harness truth-diff -old v1 -new v2`.\n<!-- /truth-diff -->')"
 want no-upload "$(cat "$tmp/uploads" 2>/dev/null)" ""
-want budget "$(cat "$tmp/budget")" "$((120000 - 15 - 200))"
+want per-row-lists-dropped "$(cat "$tmp/budget")" "1"
 "$script" v2 --publish
 want idempotent "$(cat "$GH_BODY")" "$first"
 # Over the budget the real harness trims; the stub prints the trim note it was given, and the body stays under the limit with its summary.
