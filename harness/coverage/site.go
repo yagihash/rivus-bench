@@ -83,6 +83,7 @@ type LangView struct {
 	TrapDone  int       // trap rows with truth, of TrapOf (the rows that are not n/a)
 	TrapOf    int
 	Flow      FlowCounts
+	Combos    *ComboLang // the matrix of the Contexts (G13) panel; nil when the language has none
 }
 
 // CatView is the run of cells of one category.
@@ -168,6 +169,15 @@ func stateWord(r RowInfo) string {
 }
 
 var pageFuncs = template.FuncMap{
+	"comboLine": func(c ComboCounts) string { return c.line() },
+	"comboRows": func(cl *ComboLang) [][]ComboRow {
+		var out [][]ComboRow
+		for i := 0; i < len(cl.Rows); i += len(cl.Contexts) {
+			out = append(out, cl.Rows[i:i+len(cl.Contexts)])
+		}
+		return out
+	},
+	"comboName": func(r ComboRow) string { return r.name() },
 	"stateWord":  stateWord,
 	"stringWord": stringWord,
 	"stateClass": func(r RowInfo) string {
@@ -199,7 +209,11 @@ func HTML(sum Summary) ([]byte, error) {
 	}
 	var p Page
 	for _, c := range sum.Categories {
-		p.Langs = append(p.Langs, newLangView(c))
+		lv := newLangView(c)
+		if cl := sum.Combos[c.ID]; cl != nil && len(cl.Rows) > 0 {
+			lv.Combos = cl
+		}
+		p.Langs = append(p.Langs, lv)
 	}
 	var b bytes.Buffer
 	if err := t.Execute(&b, p); err != nil {

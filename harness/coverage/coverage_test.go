@@ -3,6 +3,7 @@ package coverage
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -190,6 +191,52 @@ func TestStringWord(t *testing.T) {
 	for in, want := range map[string]string{"yes": "yes", "todo": "todo", "int-only": "no: int-only"} {
 		if got := stringWord(in); got != want {
 			t.Errorf("stringWord(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestCombosCells(t *testing.T) {
+	sum, err := BuildSummary("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := sum.Combos["go"]
+	if cl == nil || sum.Combos["rust"] == nil || len(sum.Combos["rust"].Rows) != 0 {
+		t.Fatalf("combos = %+v", sum.Combos)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range cl.Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-ifstmt--if@call"]; r.State != "template" || r.FlowRows != 2 || r.CallsRows != 1 || r.Reps != 3 {
+		t.Errorf("call cell = %+v", r)
+	}
+	if r := got["go-ifstmt--if@closure"]; r.State != "template" || r.FlowRows != 1 || r.CallsRows != 0 {
+		t.Errorf("closure cell = %+v", r)
+	}
+	if r := got["go-basiclit@call"]; r.State != "todo" || r.Reps != 2 {
+		t.Errorf("todo cell = %+v", r)
+	}
+	if r := got["go-basiclit@pkg"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
+		t.Errorf("n/a cell = %+v", r)
+	}
+	if c := cl.Counts; c.BaseRows != 2 || c.Cells != 18 || c.Template != 9 || c.NA != 1 || c.Todo != 8 || c.Reps != 5 || c.FlowRows != 3 || c.CallsRows != 1 {
+		t.Errorf("counts = %+v", c)
+	}
+	if page, err := HTML(sum); err != nil || !strings.Contains(string(page), `id="go-ifstmt--if@call"`) {
+		t.Errorf("site has no combos cell: %v", err)
+	}
+}
+
+// harness/truth is the input of the Rust shared hash: it must not reach the coverage or the combos code.
+func TestOutsideTruthDeps(t *testing.T) {
+	out, err := exec.Command("go", "list", "-deps", "github.com/yagihash/rivus-bench/harness/truth").Output()
+	if err != nil {
+		t.Skipf("go list: %v", err)
+	}
+	for _, p := range strings.Fields(string(out)) {
+		if strings.HasSuffix(p, "/harness/coverage") || strings.HasSuffix(p, "/harness/combos") {
+			t.Errorf("harness/truth depends on %s", p)
 		}
 	}
 }

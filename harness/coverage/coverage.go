@@ -334,6 +334,10 @@ func Section(root, lang, title string) (string, error) {
 
 // Render returns the whole COVERAGE.md.
 func Render(root string) ([]byte, error) {
+	sum, err := BuildSummary(root)
+	if err != nil {
+		return nil, err
+	}
 	out := header
 	for _, l := range Langs {
 		if _, err := os.Stat(filepath.Join(root, "templates", l.Lang, "rows")); err != nil {
@@ -345,7 +349,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out), nil
+	return []byte(out + combosSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -423,12 +427,13 @@ func (c *Counts) addRow(lang string, r table.Row) {
 
 // Summary is the content of coverage.json.
 type Summary struct {
-	Categories []Category `json:"categories"`
+	Categories []Category            `json:"categories"`
+	Combos     map[string]*ComboLang `json:"combos"`
 }
 
 // BuildSummary counts the rows of every language that has a table, in the order of Langs.
 func BuildSummary(root string) (Summary, error) {
-	sum := Summary{Categories: []Category{}}
+	sum := Summary{Categories: []Category{}, Combos: map[string]*ComboLang{}}
 	for _, l := range Langs {
 		path := filepath.Join(root, "templates", l.Lang, "rows")
 		if _, err := os.Stat(path); err != nil {
@@ -474,6 +479,15 @@ func BuildSummary(root string) (Summary, error) {
 			return sum, err
 		}
 		sum.Categories = append(sum.Categories, c)
+		names := map[string][2]string{}
+		for _, r := range c.Rows {
+			if r.Fixture != "" {
+				names[r.Fixture] = [2]string{r.Kind, r.Variant}
+			}
+		}
+		if sum.Combos[l.Lang], err = buildCombos(root, l.Lang, names); err != nil {
+			return sum, err
+		}
 	}
 	return sum, nil
 }

@@ -48,3 +48,16 @@ Flow truth: 0 rows with, 6 without (n/a 1, todo 5).
 | inline-assembly.RegOperand | macros | - | - | grammar | template (x86_64 only) | fixtures/rust/inline-assembly-regoperand | 1 | 2 | 0 | no: todo |
 | patterns.TuplePattern | patterns | - | - | grammar | todo |  |  |  | 0 | no: todo |
 | tokens.INTEGER_LITERAL | lexical | - | - | grammar | n/a: lexical production (a token, literal form or character class): no control flow or calls of its own; the expression that contains it is a row of its own |  |  |  | 0 | no: n/a |
+
+## Contexts (G13)
+
+Each base row of combos/<lang>/reps.json in each context. A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.
+
+### Go
+
+2 base rows, 18 cells: 9 template, 1 n/a, 8 todo; 5 reps, 3 flow rows, 1 calls rows.
+
+| Row | call | generic | file | pkg | closure | iface | field | elem | ref |
+|---|---|---|---|---|---|---|---|---|---|
+| `BasicLit` | todo | todo | todo | n/a: the fixture has no second package | todo | todo | todo | todo | todo |
+| `IfStmt if` | template | template | template | template | template | template | template | template | template |

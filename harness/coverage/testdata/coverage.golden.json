@@ -263,5 +263,272 @@
         }
       ]
     }
-  ]
+  ],
+  "combos": {
+    "go": {
+      "contexts": [
+        "call",
+        "generic",
+        "file",
+        "pkg",
+        "closure",
+        "iface",
+        "field",
+        "elem",
+        "ref"
+      ],
+      "rows": [
+        {
+          "id": "go-basiclit@call",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "call",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@generic",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "generic",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@file",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "file",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@pkg",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "pkg",
+          "state": "n/a",
+          "reason": "the fixture has no second package",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@closure",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "closure",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@iface",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "iface",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@field",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "field",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@elem",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "elem",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@ref",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "ref",
+          "state": "todo",
+          "reason": "",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@call",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "call",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 2,
+          "calls_rows": 1
+        },
+        {
+          "id": "go-ifstmt--if@generic",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "generic",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@file",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "file",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@pkg",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "pkg",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@closure",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "closure",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 1,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@iface",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "iface",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@field",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "field",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@elem",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "elem",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@ref",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "ref",
+          "state": "template",
+          "reason": "",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
+        }
+      ],
+      "counts": {
+        "template": 9,
+        "na": 1,
+        "todo": 8,
+        "cells": 18,
+        "base_rows": 2,
+        "reps": 5,
+        "flow_rows": 3,
+        "calls_rows": 1
+      }
+    },
+    "rust": {
+      "contexts": [
+        "call",
+        "generic",
+        "file",
+        "pkg",
+        "closure",
+        "iface",
+        "field",
+        "elem",
+        "ref"
+      ],
+      "rows": [],
+      "counts": {
+        "template": 0,
+        "na": 0,
+        "todo": 0,
+        "cells": 0,
+        "base_rows": 0,
+        "reps": 0,
+        "flow_rows": 0,
+        "calls_rows": 0
+      }
+    }
+  }
 }
