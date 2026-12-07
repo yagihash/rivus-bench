@@ -125,6 +125,14 @@ func isRT(c *ast.CallExpr) bool {
 	return ok && x.Name == "rt"
 }
 
+// NotObservedError is the failure of a Resolve whose listed implicit_calls kinds were not all observed. The resolved edges come back with
+// it, for a combos take, which has no fixture() part and so accepts it.
+type NotObservedError struct{ Kinds []string }
+
+func (e *NotObservedError) Error() string {
+	return fmt.Sprintf("implicit_calls %v listed but not observed", e.Kinds)
+}
+
 // Resolve restores the column of every edge from the fixture source and classifies it.
 //
 // An edge is explicit when the immediate caller is the fixture (no via) and its line
@@ -296,7 +304,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 	}
 	if sort.Strings(missing); len(missing) > 0 {
-		return nil, fmt.Errorf("implicit_calls %v listed but not observed", missing)
+		return out, &NotObservedError{Kinds: missing}
 	}
 	return out, nil
 }
