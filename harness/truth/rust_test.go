@@ -634,7 +634,7 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 func TestRustClosureCallNonASCII(t *testing.T) {
 	src := "let é = 1; let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:29 closure\");\n};\nf(1);\n"
 	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure"}
-	if !rustClosureCall(strings.Split(src, "\n")[:3], "f(1);", e) {
+	if !rustClosureCall(map[string][]string{"fixture.rs": strings.Split(src, "\n")}, "fixture.rs", "", "f(1);", e) {
 		t.Error("a closure bound after a multi-byte character was not tied to its variable")
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/yagihash/rivus-bench/harness/table"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
@@ -30,7 +31,7 @@ func runCombos(cmd, lang, root, only string, twice bool, stdout, stderr *os.File
 		fmt.Fprintf(stdout, "check-grammar %s -set combos: ok\n", lang)
 		return 0
 	}
-	opt := truth.TakeOptions{Only: truth.SplitOnly(only)}
+	opt := truth.TakeOptions{Only: truth.SplitOnly(only), Stats: &truth.TakeStats{}}
 	if twice {
 		b, err := truth.NewBuilds()
 		if err != nil {
@@ -53,6 +54,9 @@ func runCombos(cmd, lang, root, only string, twice bool, stdout, stderr *os.File
 	if err != nil {
 		fmt.Fprintln(stderr, "take-truth "+lang+" -set combos:", err)
 		return 1
+	}
+	if lang == "rust" {
+		fmt.Fprintf(stderr, "take-truth rust -set combos: took %d fixtures, left %d as committed (the `arch` rows of other machines than %s are taken on CI)\n", opt.Stats.Taken, opt.Stats.Left, table.HostArch())
 	}
 	return 0
 }

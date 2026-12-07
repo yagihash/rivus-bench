@@ -103,15 +103,22 @@ func TakeCombos(root string, l Lang, opt TakeOptions) (map[string][]byte, error)
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if !sel[i] {
+			// not asked for (-only), or the truth of another machine (the base row's `arch`: CI takes it, the files stay as committed)
+			if !sel[i] || !byID[id].OnHost() {
 				mu.Lock()
 				defer mu.Unlock()
 				errs[i] = keepCommittedIn(ComboDir(root, l.Name), id, files)
+				if opt.Stats != nil {
+					opt.Stats.Left++
+				}
 				return
 			}
 			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds)
 			mu.Lock()
 			defer mu.Unlock()
+			if opt.Stats != nil {
+				opt.Stats.Taken++
+			}
 			files[id+".flow.jsonl"], files[id+".calls.jsonl"], errs[i] = flow, calls, err
 		}()
 	}
