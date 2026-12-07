@@ -26,14 +26,15 @@ if $publish; then
 fi
 [ $((maxbody - ${#kept} - 200)) -gt 0 ] || { echo "release-notes: the release body is already over $maxbody characters" >&2; exit 1; }
 base="truth-diff-$prev-$tag"
-where="the release asset \`$base.md\` (\`$base.json\` is the same for a script; a release without assets: run \`harness truth-diff -old $prev -new $tag -format md\`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version))"
+# The long text about where the full report is goes once, in the closing line; each trimmed group gets the short note.
+where='the closing "Every row" line'
 # shellcheck disable=SC2206
 h=(${HARNESS:-go run ./harness/cmd/harness})
 td=("${h[@]}" truth-diff -old "$prev" -new "$tag")
 report=$("${td[@]}" -format md -reasons release/reasons.json -max-bytes 1 -trim-note "$where")
 report="$report
 
-Every row: the release assets \`$base.md\` and \`$base.json\` (checksums in \`${base}_checksums.txt\`). Releases without assets: \`harness truth-diff -old $prev -new $tag\`."
+Every row: the release asset \`$base.md\` (\`$base.json\` is the same for a script; checksums in \`${base}_checksums.txt\`). A release without assets: run \`harness truth-diff -old $prev -new $tag -format md\`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version)."
 if ! $publish; then
   printf '%s\n' "$report"
   exit 0

@@ -43,12 +43,12 @@ want reasons "$(git status --porcelain)" ""
 printf 'generated notes\n' > "$GH_BODY"
 "$script" v2 --publish
 first=$(cat "$GH_BODY")
-want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n\nEvery row: the release assets `truth-diff-v1-v2.md` and `truth-diff-v1-v2.json` (checksums in `truth-diff-v1-v2_checksums.txt`). Releases without assets: `harness truth-diff -old v1 -new v2`.\n<!-- /truth-diff -->')"
+want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n\nEvery row: the release asset `truth-diff-v1-v2.md` (`truth-diff-v1-v2.json` is the same for a script; checksums in `truth-diff-v1-v2_checksums.txt`). A release without assets: run `harness truth-diff -old v1 -new v2 -format md`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version).\n<!-- /truth-diff -->')"
 want no-upload "$(cat "$tmp/uploads" 2>/dev/null)" ""
 want per-row-lists-dropped "$(cat "$tmp/budget")" "1"
 "$script" v2 --publish
 want idempotent "$(cat "$GH_BODY")" "$first"
-# Over the budget the real harness trims; the stub prints the trim note it was given, and the body stays under the limit with its summary.
+# A long report (about 200000 characters) under a large MAXBODY: the stub ignores -max-bytes and -trim-note, and the script publishes it as is.
 printf '#!/usr/bin/env bash\necho "| summary table |"\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/trim"
 chmod +x "$tmp/bin/trim"
 printf 'generated notes\n' > "$GH_BODY"
