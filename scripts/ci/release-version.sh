@@ -11,10 +11,10 @@ ref=$(jq -r '.pull_request.head.ref // ""' "$event")
 case "$ref" in tagpr-from-*) ;; *) echo "not a release PR: skipped"; exit 0 ;; esac
 [ -n "$tag" ] || { echo "no v* tag: skipped"; exit 0; }
 title=$(jq -r '.pull_request.title // ""' "$event")
-re='v?([0-9]+)\.([0-9]+)\.([0-9]+)'
+re='(^|[[:space:]])Release for v?([0-9]+)\.([0-9]+)\.([0-9]+)[[:space:]]*$'
 oldre="^v?([0-9]+)\.([0-9]+)\.([0-9]+)$"
-if [[ ! $title =~ $re ]]; then echo "::error::cannot read a version from the release PR title: $title" >&2; exit 1; fi
-new=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}")
+if [[ ! $title =~ $re ]]; then echo "::error::the release PR title does not match 'Release for vX.Y.Z': $title" >&2; exit 1; fi
+new=("${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
 if [[ ! $tag =~ $oldre ]]; then echo "::error::the latest tag is not vX.Y.Z: $tag" >&2; exit 1; fi
 if [ "${new[0]}.${new[1]}" != "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" ]; then
   echo "release $title is a minor or major over $tag: ok"

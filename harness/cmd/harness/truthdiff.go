@@ -46,6 +46,17 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	switch {
+	case *digest && (*oldRef != "" || *checkKeys || *allow != ""):
+		var bad []string
+		for _, f := range []struct {
+			name string
+			set  bool
+		}{{"-old", *oldRef != ""}, {"-check-keys", *checkKeys}, {"-allow", *allow != ""}} {
+			if f.set {
+				bad = append(bad, f.name)
+			}
+		}
+		return usage("-digest cannot be combined with " + strings.Join(bad, ", "))
 	case *allow != "" && !*checkKeys:
 		return usage("-allow needs -check-keys")
 	case *format != "json" && *format != "md":

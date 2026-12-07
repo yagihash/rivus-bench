@@ -28,6 +28,9 @@ func TestTruthDiffRefusals(t *testing.T) {
 		{"duplicate kind", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-kinds", "flow,flow"}, 2, "twice"},
 		{"unknown lang", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-lang", "ruby"}, 2, "unknown language"},
 		{"bad format", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "xml"}, 2, "-format"},
+		{"digest with old", []string{"-digest", "-new", "WORKTREE", "-old", "WORKTREE"}, 2, "-digest cannot be combined with -old"},
+		{"digest with check-keys", []string{"-digest", "-new", "WORKTREE", "-check-keys"}, 2, "-digest cannot be combined with -check-keys"},
+		{"digest with allow", []string{"-digest", "-new", "WORKTREE", "-allow", "x.json"}, 2, "-digest cannot be combined with -allow"},
 		{"digest without new", []string{"-digest"}, 2, "-digest needs -new"},
 	} {
 		code, _, stderr := runTD(c.args...)
