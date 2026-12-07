@@ -1067,3 +1067,109 @@ The run ids of the two successful dispatches are not tied to a tag here (the run
 6. **Open, for G13: the v0.3.0 body is 119,320 characters, close to GitHub's 125,000 limit, even after trimming.** The release body budget is about 120,000 together with tagpr's text, and G13 is expected to add many truth rows. **Who checks: the operator, at the first G13 release.** Check that the body still fits **and is readable**: the summary table and the reasons must not be lost to trimming. If they do not fit, shrink the per-group lines (`harness/truthdiff`, the trimming of #459).
 
 No question is open for the user.
+
+### G13 check (on main at d95e21da; combos of the three languages are in; v0.6.0 and v0.7.0 are the G13 releases published so far)
+
+Goal G13 is the syntax of each row written inside contexts (functions, closures, methods, files, packages). goals.md is not in the repository; the conditions are read as the task text of G13-CHECK lists them (0 to 4) and as [G13-PLAN.md](G13-PLAN.md) §8 words them. Every number was taken on `d95e21da` with the harness built from it (`go build -o $TMPDIR/harness ./harness/cmd/harness`; Rust with `/opt/homebrew/opt/rustup/bin` on PATH and `CARGO_HOME` under `$TMPDIR`, Dart from the repository's `bin`). **Nothing was changed to make a condition hold**: this section only reads, and what is wrong is a follow-up item at the end. The G13 tags: v0.5.2 is the last tag before G13 (its commit is `1eb8fb45`, the base of the plan); v0.6.0 is the first G13 tag (Go and Dart, with the file and pkg contexts); v0.7.0 is a Dart/Go/Rust-resolver fix release; the Rust combos are in the open release PR #494 (v0.8.0), not yet a tag.
+
+**0. The plan and the representative rule. Holds; the row count is 192 under the plan, all of it n/a cells.**
+- `docs/G13-PLAN.md` was merged in #465 and revised in #490; its tasks have merged (CORE #467, TD #468, CI-JOBS #469, COV #471, TRUTH-GO #470, TRUTH-DART #472, TRUTH-RUST #474, GO-1/2 #473/#480, DART-1/2 #477/#479, RUST-1/2 #493/#498, DOC #481, and the fixes of the plan #475 #476 #478 #482 #484 to #489 #492 #495 #496 #497 #499 to #502). No G13 pull request is open but the release PR #494.
+- **The table of §1.2, recomputed from the committed `combos/<lang>/reps.json`** (a throwaway script, not committed) and the committed `truth/<lang>/*.flow.jsonl`:
+
+| | Go | Dart | Rust | all | plan |
+|---|---:|---:|---:|---:|---|
+| entries of `reps.json` (= base rows with a positive `int` flow) | 166 | 214 | 237 | 617 | 617 |
+| with an `E` | 153 | 201 | 213 | 567 | 567 |
+| with an `I` | 38 | 75 | 53 | 166 | 166 |
+| `E` + `I` | 191 | 276 | 266 | 733 | 733 |
+| with a `C` (`ctrl-1`) | 166 | 214 | 237 | 617 | 617 |
+| contexts | 9 | 8 + `ref` n/a | 9 | | 9 / 8 / 9 |
+| flow rows by the rule (`(E+I+C) × contexts`) | 3,213 | 3,920 | 4,527 | 11,660 | 11,660 |
+| **flow rows committed** | **3,177** | **3,872** | **4,419** | **11,468** | |
+| difference (rows of n/a cells) | 36 | 48 | 108 | 192 | |
+| fixtures committed (`combos/<lang>/fixtures`) | 164 | 212 | 232 | 608 | 617 |
+
+- **The difference is exactly the n/a rows, no more.** The plan expected no n/a ("The plan expects none, and G13-CHECK counts them", §2.2). There are 79 n/a cells besides Dart's `ref`: 9 base rows that no context can wrap (Go 2 rows × 9 contexts = 18 cells, Dart 2 × 8 = 16, Rust 5 × 9 = 45). The rows those cells would have had (the reps of the row, `E`, `I` and `C`, in each n/a context) are Go 36, Dart 48 and Rust 108, in total 192; 11,468 + 192 = 11,660, and 617 − 9 = 608 fixtures. The fixtures: Go `valuespec--package-call`, `valuespec--package-order`; Dart `fielddeclaration`, `toplevelvariabledeclaration`; Rust `conditional-compilation-cfgattrattribute--cfg`, `conditional-compilation-cfgattribute--item`, `conditional-compilation-cfgselect--item`, `expressions-return-expr-returnexpression--return`, `expressions-return-expr-returnexpression--return-value`. Their reasons are in condition 1.
+- `check-grammar` passes for each language and for the combos set: `harness check-grammar -lang go|dart|rust` (232 / 309 / 565 rows), `-lang <l> -set combos` (ok), and `-lang <l> --no-todo` (ok; the `--no-todo` form also fails on a `todo` context cell since #499).
+
+**1. Every context of every language has fixtures and truth. Holds.**
+- The matrix is `coverage.json`'s `combos` (`harness coverage -o $TMPDIR/cov`), read per context (rows are the base rows of `reps.json`):
+
+| ctx | Go template / n/a / todo | Dart | Rust |
+|---|---|---|---|
+| `call`, `generic`, `file`, `pkg`, `closure`, `iface`, `field`, `elem` (each) | 164 / 2 / 0 | 212 / 2 / 0 | 232 / 5 / 0 |
+| `ref` | 164 / 2 / 0 | **0 / 214 / 0** | 232 / 5 / 0 |
+| **all cells** | 1,476 / 18 / 0 of 1,494 | 1,696 / 230 / 0 of 1,926 | 2,088 / 45 / 0 of 2,133 |
+
+  (The `counts` of `coverage.json` say the same: Go 1,476 template, 18 n/a; Dart 1,696 template, 230 n/a; Rust 2,088 template, 45 n/a; **todo 0 in all three**.) The cells of the Dart table are 214 × 9 = 1,926 including `ref`.
+- **Every `n/a` has a reason**, in `templates/<lang>/combos/na.json`, and each one is a reason the language causes (the user's rule of 2026-12-07; none is a harness limit):
+  - Dart `ref` (214 cells): "Dart has no pointer or reference argument: a callee cannot write into a caller's variable; an object field is the `field` context".
+  - Go `valuespec--package-*` (18): the source is read by a package-level variable initializer, which runs once at process start, outside any function body.
+  - Dart `fielddeclaration`, `toplevelvariabledeclaration` (16): the source is read by a static field or top-level variable initializer, which is lazy (runs once, at the first read) and is outside a function body (the reason was reworded in #486 from the harness's `fresh_process` limit to what the language causes).
+  - Rust (45): the source is read inside a nested `fn` item of the body, and a Rust fn item cannot capture a local or a parameter (E0434).
+- **The check by running passes for every row.** CI's `combos-<lang>` jobs run `gen-combos`, diff, `take-truth -set combos` (which runs the flow check and the hop check of every variant) and diff again; they are green on main (condition 3). Here, `take-truth -set combos -twice=false -only ...` of a sample (Go `ifstmt--*,arraytype`, Dart `ifstatement--*`, 3 Rust fixtures) took the rows again and left `git status` clean, i.e. the retaken truth equals the committed one byte for byte. The 8 Rust x86_64 asm fixtures are taken on CI only (`arch`), as for the base rows.
+
+**2. The coverage table. Holds.** `COVERAGE.md` is not committed (it is built by `pages.yml` after each merge, DESIGN.md §5); `harness coverage -o $TMPDIR/cov` builds it, and it has `## Contexts (G13)` after the row tables, with `### Go` (166 base rows, 1,494 cells: 1,476 template, 18 n/a, 0 todo; 357 reps, 3,177 flow rows, 4,469 calls rows), `### Dart` (214 rows, 1,926 cells: 1,696 / 230 / 0; 490 reps, 3,872 flow, 4,544 calls) and `### Rust` (237 rows, 2,133 cells: 2,088 / 45 / 0; 503 reps, 4,419 flow, 7,514 calls); one row per base row, one column per context.
+
+**3. CI time. Holds, 4 min 23 s against the budget of about 6 min.** The latest completed push to main when this was written is run 47892746684 (push of `49bc81d2`, the merge of #502, 18:37:05 to 18:41:28Z; the run of `d95e21da` was still queued; #499 and #500 changed no truth). Job times from `gh run view --json jobs` (the step logs cannot be read from the sandbox, so a step's time is not known). The two runs before it, 47888216081 (the merge of #498) 3 min 13 s and 47889969735 (#501) 4 min 22 s, are the same shape.
+
+| job | run 47892746684 | plan (§6.2 / §6.3, estimate) |
+|---|---:|---:|
+| `changes` | 15 s | 18 s |
+| `go` | 2 min 24 s | unchanged, 2 min 47 s |
+| `dart` | 3 min 56 s (the longest) | unchanged, 3 min 16 s |
+| `rust` | 2 min 30 s | unchanged, 1 min 52 s |
+| `combos-go` | 1 min 15 s | about 1 min 40 s |
+| `combos-dart` | 1 min 24 s | 3 min 40 s |
+| `combos-rust` | 2 min 14 s | 2 min 10 s to 3 min |
+| **whole run** | **4 min 23 s** | about 4 min 5 s with the split (about 6 min 50 s without) |
+
+The whole run is 18 s above the plan's estimate and well inside the budget; the existing `dart` job decides it (its 3 min 56 s is 40 s above the 3 min 16 s of the plan's table; G13 changed none of its steps, so this is the runner spread, and the time of the runs before it was 2 min 43 s and 3 min 53 s). The combos jobs are all shorter than the Dart job. The estimate of `take-truth` for Dart (174 s) was too high: `combos-dart` is 1 min 24 s in all (a batch size is set by `COMBOS_BATCH=20` in `scripts/ci/dart.sh`). Local sample times (this Mac, not CI): Go `ifstmt--*,arraytype` 6.2 s, Dart `ifstatement--*` 0.7 s, 3 Rust fixtures 2.3 s.
+
+**4. Keys and releases. Holds; the third release is not tagged yet.**
+- **Flow rows have `ctx`, `combo` and `hops`**: a script over all 11,468 rows of `combos/*/truth/*.flow.jsonl` counts **0** rows missing any of the three. All 16,527 calls rows (Go 4,469, Dart 4,544, Rust 7,514) have `ctx` and `combo` (0 without).
+- **Calls rows are taken by running and no row is hand-written.** The calls files are written by `take-truth -set combos` from the flow runs (§5b); there is no other writer. The CI `combos-<lang>` jobs retake every fixture and fail on any difference from the commit (`check_clean combos/<lang>`), and the sample take of condition 1 left no diff. The real calls rows count is **16,527**, against the plan's lower bound 8,960 (6.2); the files are 4.38 MB (flow) and 3.38 MB (calls), 7.8 MB in all, against the plan's about 5.8 MB.
+- **Implicit calls are present.** Implicit calls rows of the combos: Go 504 (`defer` 126, `go` 90, `std-callback` 198, `tostring` 72, `range-func` 18), Dart 704 (`getter` 272, `setter` 168, `await-for` 72, `sync-star-iterate` 64, `operator` 64, `call` 32, `tostring` 16, `super-ctor` 16), Rust 1,881 (`drop` 585, `op-*` 594, `fmt` 180, `std-callback` 153, `derive` 90, thread and await kinds 144, others). The representatives with an implicit flow `I` are 38, 75 and 53 (166); the positive combo rows that are `implicit: true` are **324 (Go), 584 (Dart), 459 (Rust)**, against the base rows' positive `int` implicit flows **72, 145, 87**: the rule keeps the implicit kind of every row that has one, in each applicable context.
+- **"G13 only adds"**: `harness truth-diff -old v0.5.2 -new WORKTREE -format md` gives `Totals: +33548 rows, -0, moved 0, verdict changed 0, fields changed 0`, `Unknown reasons: 0 rows`. By kind, the six old kinds `calls`, `cfg`, `coverage` (base rows), `flow`, `lists` and `perf` have 0 added, removed, moved, verdict and fields, and their digests equal those of v0.5.2's tree; only `combo-calls` (+16,527), `combo-flow` (+11,468) and `coverage` (+5,553, the `@` rows of the cells, all `new-program`) have rows. Per hop, v0.5.2 → v0.6.0 is `+20,263`, 0 moved, 0 verdict, 0 fields.
+- **`-check-keys` passes**: `truth-diff -old v0.5.2 -new WORKTREE -check-keys -allow release/key-changes.json` exits 0, and so do `-old v0.6.0` and `-old v0.7.0` (the keys of the G13 tags are still there; `release/key-changes.json` has no G13 entry), and without `-allow` it exits 0 too against v0.5.2.
+- **A `combo` string finds its rows**: `grep -rh 'go-arraytype@closure' combos/go/truth` gives 2 flow rows (`flow_array_copy__closure`, `ctrl_1__closure`, with their `capture` and `closure-call` hops) and 2 calls rows (the two closure calls), and the same id is the coverage row of the cell.
+- **The releases and their bodies** (`gh release view <tag> --json body`):
+
+| tag | what it holds | body | block |
+|---|---|---:|---|
+| v0.6.0 (2026-12-07 15:37Z, minor) | the plan, CORE, TD, CI-JOBS, COV, DOC, Go and Dart combos and the Rust take | 7,844 characters | `+20263 rows, -0`; the table by kind; per group a heading and per-language counts; the per-row lists are left out with a line that says so |
+| v0.7.0 (2026-12-07 16:35Z, minor) | Dart `flow_implicit_calls` and fixes, the Rust resolver, the coverage contexts | 8,159 characters | `+1352 rows, moved 35, verdict 176, fields 25` (inside the new G13 kinds; see follow-up 4); `Unknown reasons: 16 rows` |
+| v0.8.0 | the Rust combos | **not tagged**: the release PR #494 is open | the block would be **4,220 characters** (`truth-diff -old v0.7.0 -new WORKTREE -max-bytes 1`), the whole body about 7,000 |
+
+  Both published bodies have one `<!-- truth-diff -->` block with the summary table and the reasons column; nothing is cut, and they are far below the 20,000 of the test (§7.2 of the plan) and the 120,000 of the script. The plan's cut was "one minor per language"; the real cut is **Go and Dart together (v0.6.0), then fixes (v0.7.0), then Rust (v0.8.0)**.
+- **Labels used** on the pull requests merged since 2026-12-07: `feature` 10, `bugfix` 8, `minor` 10, `documentation` 1, `tagpr` 4, `tagpr:minor` 2. **No `major`** anywhere (`gh pr list --state all --label major` is empty); the release PRs are `tagpr:minor`.
+
+**G12 follow-up (item 6): is the first G13 release body a readable size?** The first G13 body (v0.6.0) is 7,844 characters, the second 8,159: far from the 119,320 of v0.3.0 and the 125,000 limit, and the summary table and the reasons are in them. That is what this check can read; **the operator's own check (reading the published body, and running `scripts/release-notes.sh <tag>` locally before merging a release PR) is not recorded anywhere I can read, so its result is still open.** v0.8.0 is the next time it can be done (the block is 4.2k characters).
+
+**The plan's open points, as decided** (G13-PLAN §9):
+1. **Rust `pkg`, the `ext` sink and probe: decided, the runtime is a library crate** (G13-TRUTH-RUST #474). `harness/rt/rust` is the crate `rivus-bench-rt`; a fixture with `ext/` lists it as a path dependency of the fixture and of `ext`, so there is one `thread_local!` state; `file` is a `#[path]` module (§5b). No question was needed.
+2. **File wrapping: Go** `file` is a second file of the same package (`carrier.go`; a package-level variable initializer is `n/a`, above), **Dart** `part 'carrier.part.dart'` and a second library for `pkg`, **Rust** `#[path = "carrier.rs"] mod`. The existing mechanism worked as sketched; a Go type-check of `carrier.go` with `fixture.go` (#480) and a real probe file name (#496) were the corrections.
+3. **The real counts and times**: flow rows **11,468** (plan 11,660, the 192 are n/a rows), calls rows **16,527** (lower bound 8,960), 608 fixtures, 7.8 MB of truth; CI **4 min 23 s** (plan 4 min 5 s), with `combos-go` 1 min 15 s, `combos-dart` 1 min 24 s and `combos-rust` 2 min 14 s; release bodies 7,844 and 8,159 characters.
+
+**The follow-ups of the plan's §10 (none built; each needs the user's decision to queue), with what main does today:**
+- **The return direction**: not built (the body computes the sink inside); the `return-result` edge name is free.
+- **G13-STR (strings)**: not built; the combos are `int` only; `{TYPE_CAP}` is not needed until it comes.
+- **Nesting** (a field inside a closure and so on, 9 × 9 pairs, about 8 times the 11,468 rows): not built; the measured numbers above are what the decision is made on: the 11,468 rows take 1 min 15 s to 2 min 14 s of CI per language, so a nested set at 8 times the rows would not fit one job per language without a further split.
+- **The mixin form** of `iface` in Dart: not built; `iface` is an abstract class with one implementing class.
+- **`dyn` against `T: Trait`**: Rust `iface` is `&dyn Trait` only (the dispatch is through the trait object); a static-dispatch form is not in the set (`generic` is `T: Into<i32>`, not a trait that the body calls).
+- **Go across two modules**: `pkg` is a package of the same module, imported by path; another module (with its own `go.mod`) is not built.
+- **Dart path dependency**: `pkg` is a second library in a subdirectory of the same package, imported by a relative path; a `path:` dependency on another package is not built.
+- **Rust workspace**: `ext/` is a path dependency crate of the fixture, not a Cargo workspace member.
+- Also kept from the plan: a `kill` control per context, the cfg truth of the body inside a callee.
+
+**The `check-scale` toolchain-mismatch hint: no longer held on main.** G13-PLAN §10 says it is held by the user. Main has it: #487 `feat(harness): warn when the local toolchain differs from _meta.json` (DESIGN.md §0.1: `take-truth` and `check-scale` print one warning line on a mismatch; the exit status is unchanged). It was merged in the G13 window (it is in v0.7.0). Recorded as a fact; whether it was meant to be held is for the user.
+
+**Follow-up items (not fixed here).**
+1. **`combos/go/` and `combos/rust/` have no `_meta.json`** (only `combos/dart/` has one). "Record the toolchain version with the truth" is a rule of the repository, and DESIGN.md §5b says the file is written for every language; `truth-diff` prints `Toolchains: unchanged` from the base `truth/<lang>/_meta.json` only.
+2. **§5b of this file is out of date**: it says "`combos/rust` has only `reps.json` so far" and "`combos/go` has no `_meta.json` yet"; Rust has fixtures and truth on main (232 fixtures, 4,419 flow rows).
+3. **n/a cells the plan did not expect**: 79 cells (Go 18, Dart 16, Rust 45) plus Dart's `ref`. Their reasons are the language's, as checked above; the plan's "no mechanical rule" for them is a single sentence per language in `na.json`. Whether any of them could get a different row of the same syntax (a variant that has a body) is a question for a later task, not here.
+4. **v0.7.0's diff against v0.6.0 has `moved 35, verdict 176, fields 25` and `Unknown reasons: 16 rows`; v0.7.0 → worktree has verdict 2,133 and `unknown` 45**: all inside the G13 kinds (combos rows and their `@` coverage rows changing state from `todo` to `template` as the languages' cells were filled). The old kinds are 0 in every hop. A user who adopts v0.6.0 as a baseline sees these as changes of the new kinds. The reasons of `coverage` rows of a changed cell state are `unknown`: `release/reasons.json` or the lookup (`harness/truthdiff/reason.go`) could name them; it was not done here.
+5. **The release cut differs from the plan** (one minor per language): see condition 4. No harm found; recorded.
+6. **The release of the Rust combos (v0.8.0)** is the first body that can show the last G13 numbers; the operator's check of the release body (G12 follow-up above) should be done on it.
+
+No question is open for the user.
