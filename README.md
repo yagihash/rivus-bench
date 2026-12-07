@@ -44,7 +44,7 @@ go run ./harness/cmd/harness truth-diff -old v0.4.0 -new v0.5.0 -format json   #
 
 The report lists rows `added`, `removed`, `moved` (the same row at other positions), with a changed `verdict`, or with other `fields` changed, each with the reason. Rows are matched by their keys, which do not change unless the row's meaning does (DESIGN.md §3 "Row keys"). For a ratchet baseline this means: `moved` is the same row, so the baseline only re-keys positions and no row is lost; `added` rows are new to the baseline; `removed` appears only for a key listed in `release/key-changes.json`; a `verdict` change is a corrected truth, and your score on that row may change with it. How the report is made: DESIGN.md §5a.
 
-**Version numbers.** The rule today (pending the owner's decision, [docs/G12-PLAN.md](docs/G12-PLAN.md) §4 and §8): a tag that changes the truth is a minor version, any other tag is a patch (semver, set by tagpr). The number does not say which rows changed; read the report.
+**Version numbers.** Semver from tagpr. A tag that changes the truth is at least minor; any other tag is a patch, and CI fails a release PR that is a patch while the truth changed since the latest tag. The release body has, for each kind of truth (calls, cfg, coverage, flow, lists, perf), a digest of its position-free rows and the counts of rows added, removed and changed (changed is split into moved, verdict and fields). How to read it: if rows were only added, extend your baseline; if rows were removed or a verdict changed, the baseline needs a look. The same table is printed by `truth-diff -format md`, and `truth-diff -digest -new <ref>` prints the digests of one ref.
 
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 

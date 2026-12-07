@@ -377,7 +377,7 @@ What counts as "the meaning changed": a flow row whose variant now tests another
 
 - `harness truth-diff -check-keys -old <latest tag> -new WORKTREE -allow release/key-changes.json` runs in the `go` job (`scripts/ci/go.sh`, step "Check the row keys"; the tag comes from `latest_tag` in `scripts/ci/lib.sh`, and the step is skipped when origin has no `v*` tag, as in a fork). It lists the keys of the tag that the tree lost, after pairing (a moved row is not lost), and exits 1 for each that no entry covers. It is the latest tag, not main, because a key added and removed between two releases was never in a release and no user has it.
 - `release/key-changes.json` is the allow list: a JSON array, hand-written and reviewed like a template. An entry is `{"kind", "lang", "fixture", "pr", "reason"}`, plus `"id"` for a single flow or perf row (without `id` it covers the whole fixture; for `coverage`, `lang` and `fixture` give the id `<lang>-<fixture>`). Entries are kept for ever: they are the log of key changes, and deleting one would fail `-check-keys` for an old tag. The one entry today is Dart `catchclauseparameter` (PR #386), which was split into `--stack-trace` and `--value` (the entry is made for `cfg` and for `coverage`).
-- A pull request that adds an entry says in its body why the meaning changed. A removed key that is not a meaning change is a bug in the pull request: fix it, do not add an entry. (The repository rule for this is `.claude/rules/truth-keys.md`, a task of G12 that is not on main at the time of writing; the allow list and the check are.)
+- A pull request that adds an entry says in its body why the meaning changed. A removed key that is not a meaning change is a bug in the pull request: fix it, do not add an entry. (The repository rule `.claude/rules/truth-keys.md`, G12-KEYS's rule for developers and reviewers, is not on main at the time of writing; the allow list and the check are.)
 
 ## 4. The meaning tables (value flow)
 
@@ -573,9 +573,10 @@ harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file]
                    [-kinds flow,calls,cfg,lists,perf,coverage] [-lang go,dart,rust]
                    [-reasons release/reasons.json]
 harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes.json]
+harness truth-diff -digest -new <ref> [-format json|md]
 ```
 
-`<ref>` is a tag, a SHA, a branch, or `WORKTREE` for the files on disk. The default format is JSON (a `schema` number, the toolchains of both refs, a summary per kind, and the changes grouped by kind, language, fixture, class and reason, with sorted keys, so two runs give the same bytes); `-format md` is the report for people. The exit status is 0 whatever the changes (the command reports; it does not judge), 2 for a usage error, 1 for a read error or, with `-check-keys`, for a lost key. `-digest` is accepted by the flag set and is not implemented.
+`<ref>` is a tag, a SHA, a branch, or `WORKTREE` for the files on disk. The default format is JSON (a `schema` number, the toolchains of both refs, a summary per kind, and the changes grouped by kind, language, fixture, class and reason, with sorted keys, so two runs give the same bytes); `-format md` is the report for people. The exit status is 0 whatever the changes (the command reports; it does not judge), 2 for a usage error, 1 for a read error or, with `-check-keys`, for a lost key. `-digest` needs only `-new` and prints the digest of each kind (below); its default format is `md`.
 
 **Change classes.** For each row of the key table above, in `-new` against `-old`:
 
@@ -594,9 +595,13 @@ harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes
 3. **`unknown`**, when neither applies. It is not an error; the report counts the `unknown` rows at the top.
 4. **`release/reasons.json`** overrides all of the above, to fix a wrong or `unknown` reason after the fact: `[{"pr": 407, "class": "method-change"}, {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"}]` (an entry has a `pr` or fields of the row, and a `class`). The file is `[]` today.
 
+**Digests.** The digest of a kind is the SHA-256 of its rows, sorted, each as its position-free identity (the shape for calls and cfg rows, else the key) and every field but the position fields. It does not change when rows only move, and it is computed, not committed, so parallel pull requests do not conflict. If two versions have the same digest for a kind, nothing of that kind changed except positions.
+
 A pull request whose title does not say why the truth changed (a `chore:` or `docs:` title that changes rows) adds a `Truth-Reason: <class>` trailer to a commit. Labels are not read: they are not in git.
 
-**The release body.** `scripts/release-notes.sh <tag>` prints the Markdown report of the tag against the tag before it (`git describe --tags --abbrev=0 <tag>^`), with `release/reasons.json`. With `--publish` it puts the report into the body of the GitHub release of `<tag>` between `<!-- truth-diff -->` and `<!-- /truth-diff -->`, replacing an earlier block, so a rerun does not grow the body. `.github/workflows/release-notes.yml` runs it when a release is published.
+**The release body.** `scripts/release-notes.sh <tag>` prints the Markdown report of the tag against the tag before it (`git describe --tags --abbrev=0 <tag>^`), with `release/reasons.json`. With `--publish` it puts the report into the body of the GitHub release of `<tag>` between `<!-- truth-diff -->` and `<!-- /truth-diff -->`, replacing an earlier block, so a rerun does not grow the body. `.github/workflows/release-notes.yml` runs it when a release is published. The report has, for each kind of truth (calls, cfg, coverage, flow, lists, perf), a row with the counts of rows `added`, `removed`, and `changed` split into `moved`, `verdict` and `fields`, the reason, and the first 12 hex digits of the digest of the new version; above the table is how to read it: rows added only, a baseline can be extended; rows removed or a verdict changed, the baseline needs a look; moved rows only need their positions re-keyed.
+
+**The version rule** (G12 condition 3; the user's decision of 2026-12-07, option B of G12-PLAN §4). Versions are semver from tagpr. A tag that changes the truth is at least minor; any other tag is a patch. CI enforces it on the release PR: in the `go` job, `scripts/ci/release-version.sh <event.json> <latest tag>` (step "Check the version of the release PR") applies to a pull request whose head ref starts with `tagpr-from-`; it reads the version from the title (`Release for vX.Y.Z`) and fails when it is a patch over the latest tag while `truth-diff -old <latest tag> -new WORKTREE` has any change (the fix is the `minor` label on a pull request of the release). Every other pull request passes. The digests and counts in the release body tell a user which kind of truth a release touched, so the number need not.
 
 ## 6. CI
 
