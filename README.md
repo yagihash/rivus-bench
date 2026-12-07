@@ -60,7 +60,7 @@ The report lists rows `added`, `removed`, `moved` (the same row at other positio
 To find every row of one construct in one context, grep the `combo` string; it matches the flow rows and the calls rows:
 
 ```
-grep -h '"combo":"go-ifstmt--basic@closure"' combos/go/truth/*.jsonl    # flow and calls rows of one construct in one context
+grep -h '"combo":"go-arraytype@closure"' combos/go/truth/*.jsonl    # flow and calls rows of one construct in one context
 grep -l '@closure"' combos/go/truth/*.jsonl                             # every construct that has a closure combo
 ```
 
