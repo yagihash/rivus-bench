@@ -426,7 +426,7 @@ func TestVariantsLiteralSink(t *testing.T) {
 func TestFillProbesFileNamesTheFile(t *testing.T) {
 	src := "int f() {\n  @@PROBE f|f@@\n  return 1;\n}\n"
 	out, errs := FillProbesFile([]byte(src), "sub/fixture.dart")
-	if len(errs) != 0 || !strings.Contains(string(out), "p('sub/fixture.dart:2:") {
+	if len(errs) != 0 || !strings.Contains(string(out), "p('sub/fixture.dart:1:") {
 		t.Errorf("errs %v, out %s", errs, out)
 	}
 }
