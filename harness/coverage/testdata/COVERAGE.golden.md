@@ -55,9 +55,9 @@ Each base row of combos/<lang>/reps.json in each context. A cell is `template` (
 
 ### Go
 
-2 base rows, 18 cells: 9 template, 1 n/a, 8 todo; 5 reps, 3 flow rows, 1 calls rows.
+2 base rows, 18 cells: 8 template, 2 n/a, 8 todo; 5 reps, 3 flow rows, 1 calls rows.
 
 | Row | call | generic | file | pkg | closure | iface | field | elem | ref |
 |---|---|---|---|---|---|---|---|---|---|
 | `BasicLit` | todo | todo | todo | n/a: the fixture has no second package | todo | todo | todo | todo | todo |
-| `IfStmt if` | template | template | template | template | template | template | template | template | template |
+| `IfStmt if` | template | template | template | n/a: the fixture has no second package | template | template | template | template | template |

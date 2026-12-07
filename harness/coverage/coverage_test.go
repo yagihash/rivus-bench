@@ -217,10 +217,13 @@ func TestCombosCells(t *testing.T) {
 	if r := got["go-basiclit@call"]; r.State != "todo" || r.Reps != 2 {
 		t.Errorf("todo cell = %+v", r)
 	}
+	if r := got["go-ifstmt--if@pkg"]; r.State != "n/a" || r.FlowRows != 0 {
+		t.Errorf("n/a cell of a fixture with truth = %+v", r)
+	}
 	if r := got["go-basiclit@pkg"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
 		t.Errorf("n/a cell = %+v", r)
 	}
-	if c := cl.Counts; c.BaseRows != 2 || c.Cells != 18 || c.Template != 9 || c.NA != 1 || c.Todo != 8 || c.Reps != 5 || c.FlowRows != 3 || c.CallsRows != 1 {
+	if c := cl.Counts; c.BaseRows != 2 || c.Cells != 18 || c.Template != 8 || c.NA != 2 || c.Todo != 8 || c.Reps != 5 || c.FlowRows != 3 || c.CallsRows != 1 {
 		t.Errorf("counts = %+v", c)
 	}
 	if page, err := HTML(sum); err != nil || !strings.Contains(string(page), `id="go-ifstmt--if@call"`) {

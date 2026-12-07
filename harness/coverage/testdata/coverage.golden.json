@@ -428,8 +428,8 @@
           "variant": "if",
           "fixture": "ifstmt--if",
           "ctx": "pkg",
-          "state": "template",
-          "reason": "",
+          "state": "n/a",
+          "reason": "the fixture has no second package",
           "reps": 3,
           "flow_rows": 0,
           "calls_rows": 0
@@ -496,8 +496,8 @@
         }
       ],
       "counts": {
-        "template": 9,
-        "na": 1,
+        "template": 8,
+        "na": 2,
         "todo": 8,
         "cells": 18,
         "base_rows": 2,

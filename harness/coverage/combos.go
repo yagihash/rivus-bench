@@ -150,6 +150,9 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 				reason, isNA = ctx.NA, true
 			}
 			switch {
+			case isNA:
+				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+				c.NA++
 			case exists(filepath.Join(base, "fixtures", id)) && exists(flowPath):
 				cr.State = "template"
 				if cr.FlowRows, err = countRows(flowPath, ctx.Name); err != nil {
@@ -159,9 +162,6 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 					return nil, err
 				}
 				c.Template++
-			case isNA:
-				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
-				c.NA++
 			default:
 				cr.State = "todo"
 				c.Todo++
