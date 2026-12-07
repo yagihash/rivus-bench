@@ -84,10 +84,6 @@ func TestDartCheckPasses(t *testing.T) {
 	if _, err := exec.LookPath("dart"); err != nil {
 		t.Skip("dart not on PATH")
 	}
-	m := dartGen(t, Options{N: 3}).Meta
-	saved := dartToolchain
-	defer func() { dartToolchain = saved }()
-	dartToolchain = func() (string, error) { return m.Toolchain, nil }
 	dir := t.TempDir()
 	p := dartGen(t, Options{N: 3})
 	if err := WriteDir(dir, p); err != nil {
@@ -95,10 +91,6 @@ func TestDartCheckPasses(t *testing.T) {
 	}
 	if err := CheckDir(dir); err != nil {
 		t.Fatal(err)
-	}
-	dartToolchain = func() (string, error) { return "0.0.0 (stable)", nil }
-	if err := CheckDir(dir); err == nil || !strings.Contains(err.Error(), "toolchain") {
-		t.Errorf("another toolchain: %v", err)
 	}
 }
 

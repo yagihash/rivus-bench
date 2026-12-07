@@ -89,15 +89,11 @@ func TestDartRingCheckPasses(t *testing.T) {
 		t.Skip("dart not on PATH")
 	}
 	for _, shape := range []string{"chain", "scc"} {
-		m := dartShape(t, shape, Options{N: 3}).Meta
-		saved := dartToolchain
-		dartToolchain = func() (string, error) { return m.Toolchain, nil }
 		dir := t.TempDir()
 		if err := WriteDir(dir, dartShape(t, shape, Options{N: 5, PerFile: 2})); err != nil {
 			t.Fatal(err)
 		}
 		err := CheckDir(dir)
-		dartToolchain = saved
 		if err != nil {
 			t.Errorf("%s: %v", shape, err)
 		}

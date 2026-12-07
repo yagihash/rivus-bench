@@ -5,7 +5,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -154,33 +153,11 @@ func dartRunPaths(paths []string, lanes []Lane, n int, entry func(Lane) []string
 	return Source{"run.dart", w.Bytes()}
 }
 
-var dartVerRe = regexp.MustCompile(`Dart SDK version: (\d+\.\d+\.\d+\S*) \((\w+)\)`)
-
-// dartToolchain is `dart --version` as truth/dart/_meta.json writes it, a variable so a test can replace it.
-var dartToolchain = func() (string, error) {
-	out, err := exec.Command("dart", "--version").CombinedOutput()
-	if err != nil {
-		return "", fmt.Errorf("dart --version: %w", err)
-	}
-	m := dartVerRe.FindSubmatch(out)
-	if m == nil {
-		return "", fmt.Errorf("cannot read the version from %q", out)
-	}
-	return string(m[1]) + " (" + string(m[2]) + ")", nil
-}
-
-// checkDart builds the program with dart compile kernel and runs it (PLAN §2.4, §4.3). The toolchain of meta.json must be the
-// one that runs.
+// checkDart builds the program with dart compile kernel and runs it (PLAN §2.4, §4.3). A toolchain other than meta.json's is warned about
+// by the command (harness/toolver), not stopped here.
 func checkDart(dir string, m Meta) error {
 	if _, err := exec.LookPath("dart"); err != nil {
 		return fmt.Errorf("dart is not on PATH")
-	}
-	tc, err := dartToolchain()
-	if err != nil {
-		return err
-	}
-	if tc != m.Toolchain {
-		return fmt.Errorf("meta.json has toolchain %q, dart is %q", m.Toolchain, tc)
 	}
 	tmp, err := os.MkdirTemp("", "scale-dart-")
 	if err != nil {

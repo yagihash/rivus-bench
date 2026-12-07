@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 	"io"
 	"path"
 	"path/filepath"
@@ -44,6 +45,9 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 				fmt.Fprintln(stderr, "check-scale: -dir takes no -lang or -only")
 				return 2
 			}
+			if m, err := scale.ReadMeta(*dir); err == nil {
+				toolver.Warn(stderr, m.Lang, filepath.Join(*dir, "meta.json"))
+			}
 			if err := scale.CheckDir(*dir); err != nil {
 				return fail(err)
 			}
@@ -56,6 +60,7 @@ func runScale(cmd string, args []string, stdout, stderr io.Writer) int {
 		if !scale.Registered(*lang) {
 			return fail(fmt.Errorf("lang %s: not implemented yet", *lang))
 		}
+		toolver.Warn(stderr, *lang, toolver.MetaPath(*root, "perf", *lang))
 		pats := strings.Split(*only, ",")
 		bad := 0
 		for _, t := range scale.Committed(*root) {

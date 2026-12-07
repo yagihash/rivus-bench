@@ -67,15 +67,11 @@ func TestDartPkgsCheckPasses(t *testing.T) {
 		t.Skip("dart not on PATH")
 	}
 	for _, shape := range []string{"chain", "dispatch"} {
-		m := dartShape(t, shape, Options{N: 3}).Meta
-		saved := dartToolchain
-		dartToolchain = func() (string, error) { return m.Toolchain, nil }
 		dir := t.TempDir()
 		err := WriteDir(dir, dartShape(t, shape, Options{N: 7, PerFile: 2, Pkgs: 3}))
 		if err == nil {
 			err = CheckDir(dir)
 		}
-		dartToolchain = saved
 		if err != nil {
 			t.Errorf("%s: %v", shape, err)
 		}

@@ -14,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/yagihash/rivus-bench/harness/combos"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 	"io"
 	"os"
 	"os/exec"
@@ -150,6 +151,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			}
 			return 0
 		}
+		toolver.Warn(stderr, *lang, toolver.MetaPath(*root, "", *lang))
 		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip, ArchOnly: *archOnly}
 		if *archOnly && *lang != "rust" {
 			fmt.Fprintln(stderr, "take-truth: -arch-only is for -lang rust only")

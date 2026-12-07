@@ -70,4 +70,6 @@ Scale generators (programs of a chosen size N with value-flow truth): [docs/SCAL
 
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
 
+**Toolchain.** The committed truth is taken with CI's toolchain (`go.mod`, the `sdk:` pin in `ci.yml`, `rust-toolchain.toml`). `take-truth` and `check-scale` print a warning to stderr when your local Go, Dart or Rust differs from the one in `_meta.json`: what you take then may differ from CI's, and CI's is authoritative.
+
 **CI.** The commands CI runs are in `scripts/ci/` (`go.sh`, `dart.sh`, `rust.sh`); run one locally with the toolchain installed (it needs `RUNNER_TEMP` set). `.github/workflows/ci.yml` only has triggers, permissions, toolchain setup and actions, so changing what CI checks means changing `scripts/ci/`, not the workflow.
