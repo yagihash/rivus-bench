@@ -60,9 +60,10 @@ var dartConstructs = map[string]dartConstruct{
 		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !e.Setter && !explicitCall("", text, e.Callee, "", "")
 	},
 	// a setter call (the callee is declared `set`): the name at the site, assigned (`v = 1`,
-	// `x.v += 1`), or the operator of a compound assignment (`v += 1` on a variable)
+	// `x.v += 1`), or the operator of a compound assignment (`v += 1` on a variable). A probe may name the setter `s=`: the `=` is
+	// not part of the name written at the site.
 	"setter": func(text string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "" && e.Setter && (wordAt(text, calleeName(e.Callee)) && assignRe.MatchString(text) || compoundRe.MatchString(text))
+		return e.Stmt == 0 && e.Via == "" && e.Setter && (wordAt(text, strings.TrimSuffix(calleeName(e.Callee), "=")) && assignRe.MatchString(text) || compoundRe.MatchString(text))
 	},
 	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`); a
 	// constant pattern's == is reported at the constant (`case const Num(5)`), which is not the token

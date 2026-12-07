@@ -664,3 +664,12 @@ func TestDartDerivedCallsMatchCommitted(t *testing.T) {
 		t.Error("no derived row in the committed truth")
 	}
 }
+
+// A probe may name a setter `s=`; the setter kind claims the assignment at `s`, not at a word `s=`.
+func TestResolveDartSetterProbeName(t *testing.T) {
+	src := "class B {\n  set s(int x) {}\n}\nvoid f(B o) {\n  o.s = 2;\n}\n"
+	res, err := ResolveDart([]byte(src), []string{"setter"}, []Edge{{Line: 5, Col: 5, Callee: "fixture.dart:2:7 B.s="}})
+	if err != nil || res[0].Kind != "setter" {
+		t.Errorf("%+v %v", res, err)
+	}
+}
