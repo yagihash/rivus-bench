@@ -1064,7 +1064,20 @@ The run ids of the two successful dispatches are not tied to a tag here (the run
 3. **v0.1.0 has no coverage rows.** `harness coverage` of the current harness cannot read the v0.1.0 tree ("flow_reason no-value without a reason text" for 12 Rust rows); `truth-diff` prints it as a warning and compares the other kinds, as designed (§1.5 of the plan: not surveyed for that hop).
 4. **The plan's perf figure is a different count.** §3.4 says "perf flow 1488 added"; the tool counts the 42 programs (`rows: null -> n` in each). Both are right; the report does not print the 1488.
 5. **Fixed: v0.3.0 has its truth-diff block** (run 47755744585; the failed 47749955595 and 47751990664 are history, see condition 4). No body was found wrong: v0.4.0, v0.5.0 and v0.5.1 equal the local script, and none has a doubled block. No release has `truth-diff-*` assets.
-6. **Open, for G13: the v0.3.0 body is 119,320 characters, close to GitHub's 125,000 limit, even after trimming.** The release body budget is about 120,000 together with tagpr's text, and G13 is expected to add many truth rows. **Who checks: the operator, at the first G13 release.** Check that the body still fits **and is readable**: the summary table and the reasons must not be lost to trimming. If they do not fit, shrink the per-group lines (`harness/truthdiff`, the trimming of #459).
+6. **Done for the first G13 releases (2026-12-08, result below): the v0.3.0 body is 119,320 characters, close to GitHub's 125,000 limit, even after trimming.** The release body budget is about 120,000 together with tagpr's text, and G13 is expected to add many truth rows. **Who checks: the operator, at the first G13 release.** Check that the body still fits **and is readable**: the summary table and the reasons must not be lost to trimming. If they do not fit, shrink the per-group lines (`harness/truthdiff`, the trimming of #459).
+
+   **Result (2026-12-08; lengths from `gh release view <tag> --json body --jq '.body|length'`, assets from `--json assets`).** The bodies of the G13 releases are readable and far under GitHub's limit of 125,000 characters:
+
+   | Release | Body | Rows |
+   |---|---|---|
+   | v0.6.0 | 7,844 characters | +20,263 |
+   | v0.7.0 | 8,159 characters | +1,352 |
+   | v0.8.0 | 6,260 characters | +11,933 |
+
+   - The body holds only the summary (totals, the table per kind, counts per group). The per-row lists are in the attested assets `truth-diff-<prev>-<tag>.md` and `.json` with `truth-diff-<prev>-<tag>_checksums.txt` (#463, #464); all three releases have them.
+   - Each release was checked with `gh release verify`, `gh release verify-asset` and `gh attestation verify` (signer workflow `tagpr.yml`).
+   - The user read the v0.8.0 body and confirmed it is readable (2026-12-08).
+   - **Still open:** rows with an `unknown` reason appear in the body (16 in v0.7.0, 45 in v0.8.0), all combos coverage cells. #505 (`fix(truthdiff): name the reason of combos coverage cell rows`) names them; it had not merged when this was written.
 
 No question is open for the user.
 
