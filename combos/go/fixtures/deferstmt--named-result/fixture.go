@@ -2,22 +2,23 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/fixtures/deferstmt--named-result/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flow_defer_result__call_named(a int) (r int) {rt.P("fixture.go:13:6 flow_defer_result__call_named")
-	defer func() {rt.P("fixture.go:14:8 func-lit")
+func flow_defer_result__call_named(a int) (r int) {rt.P("fixture.go:14:6 flow_defer_result__call_named")
+	defer func() {rt.P("fixture.go:15:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctxCallE(ctxSrc int) {rt.P("fixture.go:20:6 ctxCallE")
+func ctxCallE(ctxSrc int) {rt.P("fixture.go:21:6 ctxCallE")
 	a := ctxSrc
 	u := 20
 	_ = u
@@ -25,24 +26,24 @@ func ctxCallE(ctxSrc int) {rt.P("fixture.go:20:6 ctxCallE")
 	sink(r)
 }
 
-func flow_defer_result__call() {rt.P("fixture.go:28:6 flow_defer_result__call")
+func flow_defer_result__call() {rt.P("fixture.go:29:6 flow_defer_result__call")
 	ctxS := source()
 	ctxCallE(ctxS)
 }
 
-func flow_defer_result__generic_named(a int) (r int) {rt.P("fixture.go:33:6 flow_defer_result__generic_named")
-	defer func() {rt.P("fixture.go:34:8 func-lit")
+func flow_defer_result__generic_named(a int) (r int) {rt.P("fixture.go:34:6 flow_defer_result__generic_named")
+	defer func() {rt.P("fixture.go:35:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func flow_defer_result__generic() {rt.P("fixture.go:40:6 flow_defer_result__generic")
+func flow_defer_result__generic() {rt.P("fixture.go:41:6 flow_defer_result__generic")
 	ctxS := source()
 	ctxGenE(ctxS)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:45:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:46:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	a := ctxSrc
 	u := 20
@@ -51,16 +52,33 @@ func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:45:6 ctxGenE")
 	sink(r)
 }
 
-func flow_defer_result__closure_named(a int) (r int) {rt.P("fixture.go:54:6 flow_defer_result__closure_named")
-	defer func() {rt.P("fixture.go:55:8 func-lit")
+func flow_defer_result__file_named(a int) (r int) {rt.P("fixture.go:55:6 flow_defer_result__file_named")
+	defer func() {rt.P("fixture.go:56:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func flow_defer_result__closure() {rt.P("fixture.go:61:6 flow_defer_result__closure")
+func flow_defer_result__file() {rt.P("fixture.go:62:6 flow_defer_result__file")
+	ctxS := source()
+	ctxFileE(ctxS)
+}
+
+func flow_defer_result__pkg() {rt.P("fixture.go:67:6 flow_defer_result__pkg")
+	ctxS := source()
+	carrier.CtxPkgE(ctxS)
+}
+
+func flow_defer_result__closure_named(a int) (r int) {rt.P("fixture.go:72:6 flow_defer_result__closure_named")
+	defer func() {rt.P("fixture.go:73:8 func-lit")
+		r += a
+	}()
+	return 0
+}
+
+func flow_defer_result__closure() {rt.P("fixture.go:79:6 flow_defer_result__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:63:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:81:11 func-lit")
 		a := ctxSrc
 		u := 20
 		_ = u
@@ -70,8 +88,8 @@ func flow_defer_result__closure() {rt.P("fixture.go:61:6 flow_defer_result__clos
 	ctxCl()
 }
 
-func flow_defer_result__iface_named(a int) (r int) {rt.P("fixture.go:73:6 flow_defer_result__iface_named")
-	defer func() {rt.P("fixture.go:74:8 func-lit")
+func flow_defer_result__iface_named(a int) (r int) {rt.P("fixture.go:91:6 flow_defer_result__iface_named")
+	defer func() {rt.P("fixture.go:92:8 func-lit")
 		r += a
 	}()
 	return 0
@@ -81,7 +99,7 @@ type ctxRunnerE interface{ Run(src int) }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:84:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:102:17 ctxImplE.Run")
 	a := ctxSrc
 	u := 20
 	_ = u
@@ -89,14 +107,14 @@ func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:84:17 ctxImplE.Run")
 	sink(r)
 }
 
-func flow_defer_result__iface() {rt.P("fixture.go:92:6 flow_defer_result__iface")
+func flow_defer_result__iface() {rt.P("fixture.go:110:6 flow_defer_result__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxR.Run(ctxS)
 }
 
-func flow_defer_result__field_named(a int) (r int) {rt.P("fixture.go:98:6 flow_defer_result__field_named")
-	defer func() {rt.P("fixture.go:99:8 func-lit")
+func flow_defer_result__field_named(a int) (r int) {rt.P("fixture.go:116:6 flow_defer_result__field_named")
+	defer func() {rt.P("fixture.go:117:8 func-lit")
 		r += a
 	}()
 	return 0
@@ -104,7 +122,7 @@ func flow_defer_result__field_named(a int) (r int) {rt.P("fixture.go:98:6 flow_d
 
 type ctxBoxE struct{ f int }
 
-func flow_defer_result__field() {rt.P("fixture.go:107:6 flow_defer_result__field")
+func flow_defer_result__field() {rt.P("fixture.go:125:6 flow_defer_result__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.f = ctxS
@@ -116,14 +134,14 @@ func flow_defer_result__field() {rt.P("fixture.go:107:6 flow_defer_result__field
 	sink(r)
 }
 
-func flow_defer_result__elem_named(a int) (r int) {rt.P("fixture.go:119:6 flow_defer_result__elem_named")
-	defer func() {rt.P("fixture.go:120:8 func-lit")
+func flow_defer_result__elem_named(a int) (r int) {rt.P("fixture.go:137:6 flow_defer_result__elem_named")
+	defer func() {rt.P("fixture.go:138:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func flow_defer_result__elem() {rt.P("fixture.go:126:6 flow_defer_result__elem")
+func flow_defer_result__elem() {rt.P("fixture.go:144:6 flow_defer_result__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -134,18 +152,18 @@ func flow_defer_result__elem() {rt.P("fixture.go:126:6 flow_defer_result__elem")
 	sink(r)
 }
 
-func flow_defer_result__ref_named(a int) (r int) {rt.P("fixture.go:137:6 flow_defer_result__ref_named")
-	defer func() {rt.P("fixture.go:138:8 func-lit")
+func flow_defer_result__ref_named(a int) (r int) {rt.P("fixture.go:155:6 flow_defer_result__ref_named")
+	defer func() {rt.P("fixture.go:156:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:144:6 ctxStoreE")
+func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:162:6 ctxStoreE")
 	*ctxP = ctxV
 }
 
-func flow_defer_result__ref() {rt.P("fixture.go:148:6 flow_defer_result__ref")
+func flow_defer_result__ref() {rt.P("fixture.go:166:6 flow_defer_result__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreE(&ctxSlot, ctxS)
@@ -157,14 +175,14 @@ func flow_defer_result__ref() {rt.P("fixture.go:148:6 flow_defer_result__ref")
 	sink(r)
 }
 
-func ctrl_1__call_named(a int) (r int) {rt.P("fixture.go:160:6 ctrl_1__call_named")
-	defer func() {rt.P("fixture.go:161:8 func-lit")
+func ctrl_1__call_named(a int) (r int) {rt.P("fixture.go:178:6 ctrl_1__call_named")
+	defer func() {rt.P("fixture.go:179:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctxCallC(ctxSrc int) {rt.P("fixture.go:167:6 ctxCallC")
+func ctxCallC(ctxSrc int) {rt.P("fixture.go:185:6 ctxCallC")
 	a := 10
 	u := ctxSrc
 	_ = u
@@ -172,24 +190,24 @@ func ctxCallC(ctxSrc int) {rt.P("fixture.go:167:6 ctxCallC")
 	sink(r)
 }
 
-func ctrl_1__call() {rt.P("fixture.go:175:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:193:6 ctrl_1__call")
 	ctxS := source()
 	ctxCallC(ctxS)
 }
 
-func ctrl_1__generic_named(a int) (r int) {rt.P("fixture.go:180:6 ctrl_1__generic_named")
-	defer func() {rt.P("fixture.go:181:8 func-lit")
+func ctrl_1__generic_named(a int) (r int) {rt.P("fixture.go:198:6 ctrl_1__generic_named")
+	defer func() {rt.P("fixture.go:199:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:187:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:205:6 ctrl_1__generic")
 	ctxS := source()
 	ctxGenC(ctxS)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:192:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:210:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	a := 10
 	u := ctxSrc
@@ -198,16 +216,33 @@ func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:192:6 ctxGenC")
 	sink(r)
 }
 
-func ctrl_1__closure_named(a int) (r int) {rt.P("fixture.go:201:6 ctrl_1__closure_named")
-	defer func() {rt.P("fixture.go:202:8 func-lit")
+func ctrl_1__file_named(a int) (r int) {rt.P("fixture.go:219:6 ctrl_1__file_named")
+	defer func() {rt.P("fixture.go:220:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:208:6 ctrl_1__closure")
+func ctrl_1__file() {rt.P("fixture.go:226:6 ctrl_1__file")
+	ctxS := source()
+	ctxFileC(ctxS)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:231:6 ctrl_1__pkg")
+	ctxS := source()
+	carrier.CtxPkgC(ctxS)
+}
+
+func ctrl_1__closure_named(a int) (r int) {rt.P("fixture.go:236:6 ctrl_1__closure_named")
+	defer func() {rt.P("fixture.go:237:8 func-lit")
+		r += a
+	}()
+	return 0
+}
+
+func ctrl_1__closure() {rt.P("fixture.go:243:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:210:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:245:11 func-lit")
 		a := 10
 		u := ctxSrc
 		_ = u
@@ -217,8 +252,8 @@ func ctrl_1__closure() {rt.P("fixture.go:208:6 ctrl_1__closure")
 	ctxCl()
 }
 
-func ctrl_1__iface_named(a int) (r int) {rt.P("fixture.go:220:6 ctrl_1__iface_named")
-	defer func() {rt.P("fixture.go:221:8 func-lit")
+func ctrl_1__iface_named(a int) (r int) {rt.P("fixture.go:255:6 ctrl_1__iface_named")
+	defer func() {rt.P("fixture.go:256:8 func-lit")
 		r += a
 	}()
 	return 0
@@ -228,7 +263,7 @@ type ctxRunnerC interface{ Run(src int) }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:231:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:266:17 ctxImplC.Run")
 	a := 10
 	u := ctxSrc
 	_ = u
@@ -236,14 +271,14 @@ func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:231:17 ctxImplC.Run")
 	sink(r)
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:239:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:274:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxR.Run(ctxS)
 }
 
-func ctrl_1__field_named(a int) (r int) {rt.P("fixture.go:245:6 ctrl_1__field_named")
-	defer func() {rt.P("fixture.go:246:8 func-lit")
+func ctrl_1__field_named(a int) (r int) {rt.P("fixture.go:280:6 ctrl_1__field_named")
+	defer func() {rt.P("fixture.go:281:8 func-lit")
 		r += a
 	}()
 	return 0
@@ -251,7 +286,7 @@ func ctrl_1__field_named(a int) (r int) {rt.P("fixture.go:245:6 ctrl_1__field_na
 
 type ctxBoxC struct{ f int }
 
-func ctrl_1__field() {rt.P("fixture.go:254:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:289:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.f = ctxS
@@ -263,14 +298,14 @@ func ctrl_1__field() {rt.P("fixture.go:254:6 ctrl_1__field")
 	sink(r)
 }
 
-func ctrl_1__elem_named(a int) (r int) {rt.P("fixture.go:266:6 ctrl_1__elem_named")
-	defer func() {rt.P("fixture.go:267:8 func-lit")
+func ctrl_1__elem_named(a int) (r int) {rt.P("fixture.go:301:6 ctrl_1__elem_named")
+	defer func() {rt.P("fixture.go:302:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:273:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:308:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -281,18 +316,18 @@ func ctrl_1__elem() {rt.P("fixture.go:273:6 ctrl_1__elem")
 	sink(r)
 }
 
-func ctrl_1__ref_named(a int) (r int) {rt.P("fixture.go:284:6 ctrl_1__ref_named")
-	defer func() {rt.P("fixture.go:285:8 func-lit")
+func ctrl_1__ref_named(a int) (r int) {rt.P("fixture.go:319:6 ctrl_1__ref_named")
+	defer func() {rt.P("fixture.go:320:8 func-lit")
 		r += a
 	}()
 	return 0
 }
 
-func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:291:6 ctxStoreC")
+func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:326:6 ctxStoreC")
 	*ctxP = ctxV
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:295:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:330:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreC(&ctxSlot, ctxS)
@@ -307,6 +342,8 @@ func ctrl_1__ref() {rt.P("fixture.go:295:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_defer_result__call": flow_defer_result__call,
 	"flow_defer_result__generic": flow_defer_result__generic,
+	"flow_defer_result__file": flow_defer_result__file,
+	"flow_defer_result__pkg": flow_defer_result__pkg,
 	"flow_defer_result__closure": flow_defer_result__closure,
 	"flow_defer_result__iface": flow_defer_result__iface,
 	"flow_defer_result__field": flow_defer_result__field,
@@ -314,6 +351,8 @@ var flowVariants = map[string]func(){
 	"flow_defer_result__ref": flow_defer_result__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,

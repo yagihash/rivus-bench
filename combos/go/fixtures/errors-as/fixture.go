@@ -4,9 +4,10 @@ import (
 	"errors"
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/fixtures/errors-as/carrier"
 )
 
-func fixture() {rt.P("fixture.go:9:6 fixture")
+func fixture() {rt.P("fixture.go:10:6 fixture")
 	rt.T(1)
 }
 
@@ -14,21 +15,21 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 
 type flow_as_chain__call_n struct{ n int }
 
-func (e flow_as_chain__call_n) Error() string {rt.P("fixture.go:17:32 flow_as_chain__call_n.Error")
+func (e flow_as_chain__call_n) Error() string {rt.P("fixture.go:18:32 flow_as_chain__call_n.Error")
 	return "n"
 }
 
 type flow_as_chain__call_w struct{ inner error }
 
-func (w flow_as_chain__call_w) Error() string {rt.P("fixture.go:23:32 flow_as_chain__call_w.Error")
+func (w flow_as_chain__call_w) Error() string {rt.P("fixture.go:24:32 flow_as_chain__call_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__call_w) Unwrap() error {rt.P("fixture.go:27:32 flow_as_chain__call_w.Unwrap")
+func (w flow_as_chain__call_w) Unwrap() error {rt.P("fixture.go:28:32 flow_as_chain__call_w.Unwrap")
 	return w.inner
 }
 
-func ctxCallE(ctxSrc int) {rt.P("fixture.go:31:6 ctxCallE")
+func ctxCallE(ctxSrc int) {rt.P("fixture.go:32:6 ctxCallE")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -41,33 +42,33 @@ func ctxCallE(ctxSrc int) {rt.P("fixture.go:31:6 ctxCallE")
 	sink(r)
 }
 
-func flow_as_chain__call() {rt.P("fixture.go:44:6 flow_as_chain__call")
+func flow_as_chain__call() {rt.P("fixture.go:45:6 flow_as_chain__call")
 	ctxS := source()
 	ctxCallE(ctxS)
 }
 
 type flow_as_chain__generic_n struct{ n int }
 
-func (e flow_as_chain__generic_n) Error() string {rt.P("fixture.go:51:35 flow_as_chain__generic_n.Error")
+func (e flow_as_chain__generic_n) Error() string {rt.P("fixture.go:52:35 flow_as_chain__generic_n.Error")
 	return "n"
 }
 
 type flow_as_chain__generic_w struct{ inner error }
 
-func (w flow_as_chain__generic_w) Error() string {rt.P("fixture.go:57:35 flow_as_chain__generic_w.Error")
+func (w flow_as_chain__generic_w) Error() string {rt.P("fixture.go:58:35 flow_as_chain__generic_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__generic_w) Unwrap() error {rt.P("fixture.go:61:35 flow_as_chain__generic_w.Unwrap")
+func (w flow_as_chain__generic_w) Unwrap() error {rt.P("fixture.go:62:35 flow_as_chain__generic_w.Unwrap")
 	return w.inner
 }
 
-func flow_as_chain__generic() {rt.P("fixture.go:65:6 flow_as_chain__generic")
+func flow_as_chain__generic() {rt.P("fixture.go:66:6 flow_as_chain__generic")
 	ctxS := source()
 	ctxGenE(ctxS)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:70:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:71:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	x := ctxSrc
 	u := 20
@@ -81,25 +82,51 @@ func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:70:6 ctxGenE")
 	sink(r)
 }
 
+type flow_as_chain__file_n struct{ n int }
+
+func (e flow_as_chain__file_n) Error() string {rt.P("fixture.go:87:32 flow_as_chain__file_n.Error")
+	return "n"
+}
+
+type flow_as_chain__file_w struct{ inner error }
+
+func (w flow_as_chain__file_w) Error() string {rt.P("fixture.go:93:32 flow_as_chain__file_w.Error")
+	return "w"
+}
+
+func (w flow_as_chain__file_w) Unwrap() error {rt.P("fixture.go:97:32 flow_as_chain__file_w.Unwrap")
+	return w.inner
+}
+
+func flow_as_chain__file() {rt.P("fixture.go:101:6 flow_as_chain__file")
+	ctxS := source()
+	ctxFileE(ctxS)
+}
+
+func flow_as_chain__pkg() {rt.P("fixture.go:106:6 flow_as_chain__pkg")
+	ctxS := source()
+	carrier.CtxPkgE(ctxS)
+}
+
 type flow_as_chain__closure_n struct{ n int }
 
-func (e flow_as_chain__closure_n) Error() string {rt.P("fixture.go:86:35 flow_as_chain__closure_n.Error")
+func (e flow_as_chain__closure_n) Error() string {rt.P("fixture.go:113:35 flow_as_chain__closure_n.Error")
 	return "n"
 }
 
 type flow_as_chain__closure_w struct{ inner error }
 
-func (w flow_as_chain__closure_w) Error() string {rt.P("fixture.go:92:35 flow_as_chain__closure_w.Error")
+func (w flow_as_chain__closure_w) Error() string {rt.P("fixture.go:119:35 flow_as_chain__closure_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__closure_w) Unwrap() error {rt.P("fixture.go:96:35 flow_as_chain__closure_w.Unwrap")
+func (w flow_as_chain__closure_w) Unwrap() error {rt.P("fixture.go:123:35 flow_as_chain__closure_w.Unwrap")
 	return w.inner
 }
 
-func flow_as_chain__closure() {rt.P("fixture.go:100:6 flow_as_chain__closure")
+func flow_as_chain__closure() {rt.P("fixture.go:127:6 flow_as_chain__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:102:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:129:11 func-lit")
 		x := ctxSrc
 		u := 20
 		_ = u
@@ -116,17 +143,17 @@ func flow_as_chain__closure() {rt.P("fixture.go:100:6 flow_as_chain__closure")
 
 type flow_as_chain__iface_n struct{ n int }
 
-func (e flow_as_chain__iface_n) Error() string {rt.P("fixture.go:119:33 flow_as_chain__iface_n.Error")
+func (e flow_as_chain__iface_n) Error() string {rt.P("fixture.go:146:33 flow_as_chain__iface_n.Error")
 	return "n"
 }
 
 type flow_as_chain__iface_w struct{ inner error }
 
-func (w flow_as_chain__iface_w) Error() string {rt.P("fixture.go:125:33 flow_as_chain__iface_w.Error")
+func (w flow_as_chain__iface_w) Error() string {rt.P("fixture.go:152:33 flow_as_chain__iface_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__iface_w) Unwrap() error {rt.P("fixture.go:129:33 flow_as_chain__iface_w.Unwrap")
+func (w flow_as_chain__iface_w) Unwrap() error {rt.P("fixture.go:156:33 flow_as_chain__iface_w.Unwrap")
 	return w.inner
 }
 
@@ -134,7 +161,7 @@ type ctxRunnerE interface{ Run(src int) }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:137:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:164:17 ctxImplE.Run")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -147,7 +174,7 @@ func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:137:17 ctxImplE.Run")
 	sink(r)
 }
 
-func flow_as_chain__iface() {rt.P("fixture.go:150:6 flow_as_chain__iface")
+func flow_as_chain__iface() {rt.P("fixture.go:177:6 flow_as_chain__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxR.Run(ctxS)
@@ -155,23 +182,23 @@ func flow_as_chain__iface() {rt.P("fixture.go:150:6 flow_as_chain__iface")
 
 type flow_as_chain__field_n struct{ n int }
 
-func (e flow_as_chain__field_n) Error() string {rt.P("fixture.go:158:33 flow_as_chain__field_n.Error")
+func (e flow_as_chain__field_n) Error() string {rt.P("fixture.go:185:33 flow_as_chain__field_n.Error")
 	return "n"
 }
 
 type flow_as_chain__field_w struct{ inner error }
 
-func (w flow_as_chain__field_w) Error() string {rt.P("fixture.go:164:33 flow_as_chain__field_w.Error")
+func (w flow_as_chain__field_w) Error() string {rt.P("fixture.go:191:33 flow_as_chain__field_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__field_w) Unwrap() error {rt.P("fixture.go:168:33 flow_as_chain__field_w.Unwrap")
+func (w flow_as_chain__field_w) Unwrap() error {rt.P("fixture.go:195:33 flow_as_chain__field_w.Unwrap")
 	return w.inner
 }
 
 type ctxBoxE struct{ f int }
 
-func flow_as_chain__field() {rt.P("fixture.go:174:6 flow_as_chain__field")
+func flow_as_chain__field() {rt.P("fixture.go:201:6 flow_as_chain__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.f = ctxS
@@ -190,21 +217,21 @@ func flow_as_chain__field() {rt.P("fixture.go:174:6 flow_as_chain__field")
 
 type flow_as_chain__elem_n struct{ n int }
 
-func (e flow_as_chain__elem_n) Error() string {rt.P("fixture.go:193:32 flow_as_chain__elem_n.Error")
+func (e flow_as_chain__elem_n) Error() string {rt.P("fixture.go:220:32 flow_as_chain__elem_n.Error")
 	return "n"
 }
 
 type flow_as_chain__elem_w struct{ inner error }
 
-func (w flow_as_chain__elem_w) Error() string {rt.P("fixture.go:199:32 flow_as_chain__elem_w.Error")
+func (w flow_as_chain__elem_w) Error() string {rt.P("fixture.go:226:32 flow_as_chain__elem_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__elem_w) Unwrap() error {rt.P("fixture.go:203:32 flow_as_chain__elem_w.Unwrap")
+func (w flow_as_chain__elem_w) Unwrap() error {rt.P("fixture.go:230:32 flow_as_chain__elem_w.Unwrap")
 	return w.inner
 }
 
-func flow_as_chain__elem() {rt.P("fixture.go:207:6 flow_as_chain__elem")
+func flow_as_chain__elem() {rt.P("fixture.go:234:6 flow_as_chain__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -222,25 +249,25 @@ func flow_as_chain__elem() {rt.P("fixture.go:207:6 flow_as_chain__elem")
 
 type flow_as_chain__ref_n struct{ n int }
 
-func (e flow_as_chain__ref_n) Error() string {rt.P("fixture.go:225:31 flow_as_chain__ref_n.Error")
+func (e flow_as_chain__ref_n) Error() string {rt.P("fixture.go:252:31 flow_as_chain__ref_n.Error")
 	return "n"
 }
 
 type flow_as_chain__ref_w struct{ inner error }
 
-func (w flow_as_chain__ref_w) Error() string {rt.P("fixture.go:231:31 flow_as_chain__ref_w.Error")
+func (w flow_as_chain__ref_w) Error() string {rt.P("fixture.go:258:31 flow_as_chain__ref_w.Error")
 	return "w"
 }
 
-func (w flow_as_chain__ref_w) Unwrap() error {rt.P("fixture.go:235:31 flow_as_chain__ref_w.Unwrap")
+func (w flow_as_chain__ref_w) Unwrap() error {rt.P("fixture.go:262:31 flow_as_chain__ref_w.Unwrap")
 	return w.inner
 }
 
-func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:239:6 ctxStoreE")
+func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:266:6 ctxStoreE")
 	*ctxP = ctxV
 }
 
-func flow_as_chain__ref() {rt.P("fixture.go:243:6 flow_as_chain__ref")
+func flow_as_chain__ref() {rt.P("fixture.go:270:6 flow_as_chain__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreE(&ctxSlot, ctxS)
@@ -259,21 +286,21 @@ func flow_as_chain__ref() {rt.P("fixture.go:243:6 flow_as_chain__ref")
 
 type ctrl_1__call_n struct{ n int }
 
-func (e ctrl_1__call_n) Error() string {rt.P("fixture.go:262:25 ctrl_1__call_n.Error")
+func (e ctrl_1__call_n) Error() string {rt.P("fixture.go:289:25 ctrl_1__call_n.Error")
 	return "n"
 }
 
 type ctrl_1__call_w struct{ inner error }
 
-func (w ctrl_1__call_w) Error() string {rt.P("fixture.go:268:25 ctrl_1__call_w.Error")
+func (w ctrl_1__call_w) Error() string {rt.P("fixture.go:295:25 ctrl_1__call_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__call_w) Unwrap() error {rt.P("fixture.go:272:25 ctrl_1__call_w.Unwrap")
+func (w ctrl_1__call_w) Unwrap() error {rt.P("fixture.go:299:25 ctrl_1__call_w.Unwrap")
 	return w.inner
 }
 
-func ctxCallC(ctxSrc int) {rt.P("fixture.go:276:6 ctxCallC")
+func ctxCallC(ctxSrc int) {rt.P("fixture.go:303:6 ctxCallC")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -286,33 +313,33 @@ func ctxCallC(ctxSrc int) {rt.P("fixture.go:276:6 ctxCallC")
 	sink(r)
 }
 
-func ctrl_1__call() {rt.P("fixture.go:289:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:316:6 ctrl_1__call")
 	ctxS := source()
 	ctxCallC(ctxS)
 }
 
 type ctrl_1__generic_n struct{ n int }
 
-func (e ctrl_1__generic_n) Error() string {rt.P("fixture.go:296:28 ctrl_1__generic_n.Error")
+func (e ctrl_1__generic_n) Error() string {rt.P("fixture.go:323:28 ctrl_1__generic_n.Error")
 	return "n"
 }
 
 type ctrl_1__generic_w struct{ inner error }
 
-func (w ctrl_1__generic_w) Error() string {rt.P("fixture.go:302:28 ctrl_1__generic_w.Error")
+func (w ctrl_1__generic_w) Error() string {rt.P("fixture.go:329:28 ctrl_1__generic_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__generic_w) Unwrap() error {rt.P("fixture.go:306:28 ctrl_1__generic_w.Unwrap")
+func (w ctrl_1__generic_w) Unwrap() error {rt.P("fixture.go:333:28 ctrl_1__generic_w.Unwrap")
 	return w.inner
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:310:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:337:6 ctrl_1__generic")
 	ctxS := source()
 	ctxGenC(ctxS)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:315:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:342:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	x := 10
 	u := ctxSrc
@@ -326,25 +353,51 @@ func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:315:6 ctxGenC")
 	sink(r)
 }
 
+type ctrl_1__file_n struct{ n int }
+
+func (e ctrl_1__file_n) Error() string {rt.P("fixture.go:358:25 ctrl_1__file_n.Error")
+	return "n"
+}
+
+type ctrl_1__file_w struct{ inner error }
+
+func (w ctrl_1__file_w) Error() string {rt.P("fixture.go:364:25 ctrl_1__file_w.Error")
+	return "w"
+}
+
+func (w ctrl_1__file_w) Unwrap() error {rt.P("fixture.go:368:25 ctrl_1__file_w.Unwrap")
+	return w.inner
+}
+
+func ctrl_1__file() {rt.P("fixture.go:372:6 ctrl_1__file")
+	ctxS := source()
+	ctxFileC(ctxS)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:377:6 ctrl_1__pkg")
+	ctxS := source()
+	carrier.CtxPkgC(ctxS)
+}
+
 type ctrl_1__closure_n struct{ n int }
 
-func (e ctrl_1__closure_n) Error() string {rt.P("fixture.go:331:28 ctrl_1__closure_n.Error")
+func (e ctrl_1__closure_n) Error() string {rt.P("fixture.go:384:28 ctrl_1__closure_n.Error")
 	return "n"
 }
 
 type ctrl_1__closure_w struct{ inner error }
 
-func (w ctrl_1__closure_w) Error() string {rt.P("fixture.go:337:28 ctrl_1__closure_w.Error")
+func (w ctrl_1__closure_w) Error() string {rt.P("fixture.go:390:28 ctrl_1__closure_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__closure_w) Unwrap() error {rt.P("fixture.go:341:28 ctrl_1__closure_w.Unwrap")
+func (w ctrl_1__closure_w) Unwrap() error {rt.P("fixture.go:394:28 ctrl_1__closure_w.Unwrap")
 	return w.inner
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:345:6 ctrl_1__closure")
+func ctrl_1__closure() {rt.P("fixture.go:398:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:347:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:400:11 func-lit")
 		x := 10
 		u := ctxSrc
 		_ = u
@@ -361,17 +414,17 @@ func ctrl_1__closure() {rt.P("fixture.go:345:6 ctrl_1__closure")
 
 type ctrl_1__iface_n struct{ n int }
 
-func (e ctrl_1__iface_n) Error() string {rt.P("fixture.go:364:26 ctrl_1__iface_n.Error")
+func (e ctrl_1__iface_n) Error() string {rt.P("fixture.go:417:26 ctrl_1__iface_n.Error")
 	return "n"
 }
 
 type ctrl_1__iface_w struct{ inner error }
 
-func (w ctrl_1__iface_w) Error() string {rt.P("fixture.go:370:26 ctrl_1__iface_w.Error")
+func (w ctrl_1__iface_w) Error() string {rt.P("fixture.go:423:26 ctrl_1__iface_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__iface_w) Unwrap() error {rt.P("fixture.go:374:26 ctrl_1__iface_w.Unwrap")
+func (w ctrl_1__iface_w) Unwrap() error {rt.P("fixture.go:427:26 ctrl_1__iface_w.Unwrap")
 	return w.inner
 }
 
@@ -379,7 +432,7 @@ type ctxRunnerC interface{ Run(src int) }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:382:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:435:17 ctxImplC.Run")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -392,7 +445,7 @@ func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:382:17 ctxImplC.Run")
 	sink(r)
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:395:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:448:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxR.Run(ctxS)
@@ -400,23 +453,23 @@ func ctrl_1__iface() {rt.P("fixture.go:395:6 ctrl_1__iface")
 
 type ctrl_1__field_n struct{ n int }
 
-func (e ctrl_1__field_n) Error() string {rt.P("fixture.go:403:26 ctrl_1__field_n.Error")
+func (e ctrl_1__field_n) Error() string {rt.P("fixture.go:456:26 ctrl_1__field_n.Error")
 	return "n"
 }
 
 type ctrl_1__field_w struct{ inner error }
 
-func (w ctrl_1__field_w) Error() string {rt.P("fixture.go:409:26 ctrl_1__field_w.Error")
+func (w ctrl_1__field_w) Error() string {rt.P("fixture.go:462:26 ctrl_1__field_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__field_w) Unwrap() error {rt.P("fixture.go:413:26 ctrl_1__field_w.Unwrap")
+func (w ctrl_1__field_w) Unwrap() error {rt.P("fixture.go:466:26 ctrl_1__field_w.Unwrap")
 	return w.inner
 }
 
 type ctxBoxC struct{ f int }
 
-func ctrl_1__field() {rt.P("fixture.go:419:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:472:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.f = ctxS
@@ -435,21 +488,21 @@ func ctrl_1__field() {rt.P("fixture.go:419:6 ctrl_1__field")
 
 type ctrl_1__elem_n struct{ n int }
 
-func (e ctrl_1__elem_n) Error() string {rt.P("fixture.go:438:25 ctrl_1__elem_n.Error")
+func (e ctrl_1__elem_n) Error() string {rt.P("fixture.go:491:25 ctrl_1__elem_n.Error")
 	return "n"
 }
 
 type ctrl_1__elem_w struct{ inner error }
 
-func (w ctrl_1__elem_w) Error() string {rt.P("fixture.go:444:25 ctrl_1__elem_w.Error")
+func (w ctrl_1__elem_w) Error() string {rt.P("fixture.go:497:25 ctrl_1__elem_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__elem_w) Unwrap() error {rt.P("fixture.go:448:25 ctrl_1__elem_w.Unwrap")
+func (w ctrl_1__elem_w) Unwrap() error {rt.P("fixture.go:501:25 ctrl_1__elem_w.Unwrap")
 	return w.inner
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:452:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:505:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -467,25 +520,25 @@ func ctrl_1__elem() {rt.P("fixture.go:452:6 ctrl_1__elem")
 
 type ctrl_1__ref_n struct{ n int }
 
-func (e ctrl_1__ref_n) Error() string {rt.P("fixture.go:470:24 ctrl_1__ref_n.Error")
+func (e ctrl_1__ref_n) Error() string {rt.P("fixture.go:523:24 ctrl_1__ref_n.Error")
 	return "n"
 }
 
 type ctrl_1__ref_w struct{ inner error }
 
-func (w ctrl_1__ref_w) Error() string {rt.P("fixture.go:476:24 ctrl_1__ref_w.Error")
+func (w ctrl_1__ref_w) Error() string {rt.P("fixture.go:529:24 ctrl_1__ref_w.Error")
 	return "w"
 }
 
-func (w ctrl_1__ref_w) Unwrap() error {rt.P("fixture.go:480:24 ctrl_1__ref_w.Unwrap")
+func (w ctrl_1__ref_w) Unwrap() error {rt.P("fixture.go:533:24 ctrl_1__ref_w.Unwrap")
 	return w.inner
 }
 
-func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:484:6 ctxStoreC")
+func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:537:6 ctxStoreC")
 	*ctxP = ctxV
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:488:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:541:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreC(&ctxSlot, ctxS)
@@ -505,6 +558,8 @@ func ctrl_1__ref() {rt.P("fixture.go:488:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_as_chain__call": flow_as_chain__call,
 	"flow_as_chain__generic": flow_as_chain__generic,
+	"flow_as_chain__file": flow_as_chain__file,
+	"flow_as_chain__pkg": flow_as_chain__pkg,
 	"flow_as_chain__closure": flow_as_chain__closure,
 	"flow_as_chain__iface": flow_as_chain__iface,
 	"flow_as_chain__field": flow_as_chain__field,
@@ -512,6 +567,8 @@ var flowVariants = map[string]func(){
 	"flow_as_chain__ref": flow_as_chain__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,

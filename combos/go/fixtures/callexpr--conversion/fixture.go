@@ -2,9 +2,10 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/fixtures/callexpr--conversion/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
@@ -12,7 +13,7 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 
 type flowTflow_convert__call int
 
-func ctxCallE(ctxSrc int) {rt.P("fixture.go:15:6 ctxCallE")
+func ctxCallE(ctxSrc int) {rt.P("fixture.go:16:6 ctxCallE")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -21,19 +22,19 @@ func ctxCallE(ctxSrc int) {rt.P("fixture.go:15:6 ctxCallE")
 	sink(y)
 }
 
-func flow_convert__call() {rt.P("fixture.go:24:6 flow_convert__call")
+func flow_convert__call() {rt.P("fixture.go:25:6 flow_convert__call")
 	ctxS := source()
 	ctxCallE(ctxS)
 }
 
 type flowTflow_convert__generic int
 
-func flow_convert__generic() {rt.P("fixture.go:31:6 flow_convert__generic")
+func flow_convert__generic() {rt.P("fixture.go:32:6 flow_convert__generic")
 	ctxS := source()
 	ctxGenE(ctxS)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:36:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:37:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	x := ctxSrc
 	u := 20
@@ -43,11 +44,23 @@ func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:36:6 ctxGenE")
 	sink(y)
 }
 
+type flowTflow_convert__file int
+
+func flow_convert__file() {rt.P("fixture.go:49:6 flow_convert__file")
+	ctxS := source()
+	ctxFileE(ctxS)
+}
+
+func flow_convert__pkg() {rt.P("fixture.go:54:6 flow_convert__pkg")
+	ctxS := source()
+	carrier.CtxPkgE(ctxS)
+}
+
 type flowTflow_convert__closure int
 
-func flow_convert__closure() {rt.P("fixture.go:48:6 flow_convert__closure")
+func flow_convert__closure() {rt.P("fixture.go:61:6 flow_convert__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:50:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:63:11 func-lit")
 		x := ctxSrc
 		u := 20
 		_ = u
@@ -64,7 +77,7 @@ type ctxRunnerE interface{ Run(src int) }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:67:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:80:17 ctxImplE.Run")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -73,7 +86,7 @@ func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:67:17 ctxImplE.Run")
 	sink(y)
 }
 
-func flow_convert__iface() {rt.P("fixture.go:76:6 flow_convert__iface")
+func flow_convert__iface() {rt.P("fixture.go:89:6 flow_convert__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxR.Run(ctxS)
@@ -83,7 +96,7 @@ type flowTflow_convert__field int
 
 type ctxBoxE struct{ f int }
 
-func flow_convert__field() {rt.P("fixture.go:86:6 flow_convert__field")
+func flow_convert__field() {rt.P("fixture.go:99:6 flow_convert__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.f = ctxS
@@ -98,7 +111,7 @@ func flow_convert__field() {rt.P("fixture.go:86:6 flow_convert__field")
 
 type flowTflow_convert__elem int
 
-func flow_convert__elem() {rt.P("fixture.go:101:6 flow_convert__elem")
+func flow_convert__elem() {rt.P("fixture.go:114:6 flow_convert__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -112,11 +125,11 @@ func flow_convert__elem() {rt.P("fixture.go:101:6 flow_convert__elem")
 
 type flowTflow_convert__ref int
 
-func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:115:6 ctxStoreE")
+func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:128:6 ctxStoreE")
 	*ctxP = ctxV
 }
 
-func flow_convert__ref() {rt.P("fixture.go:119:6 flow_convert__ref")
+func flow_convert__ref() {rt.P("fixture.go:132:6 flow_convert__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreE(&ctxSlot, ctxS)
@@ -131,7 +144,7 @@ func flow_convert__ref() {rt.P("fixture.go:119:6 flow_convert__ref")
 
 type flowTctrl_1__call int
 
-func ctxCallC(ctxSrc int) {rt.P("fixture.go:134:6 ctxCallC")
+func ctxCallC(ctxSrc int) {rt.P("fixture.go:147:6 ctxCallC")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -140,19 +153,19 @@ func ctxCallC(ctxSrc int) {rt.P("fixture.go:134:6 ctxCallC")
 	sink(y)
 }
 
-func ctrl_1__call() {rt.P("fixture.go:143:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:156:6 ctrl_1__call")
 	ctxS := source()
 	ctxCallC(ctxS)
 }
 
 type flowTctrl_1__generic int
 
-func ctrl_1__generic() {rt.P("fixture.go:150:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:163:6 ctrl_1__generic")
 	ctxS := source()
 	ctxGenC(ctxS)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:155:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:168:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	x := 10
 	u := ctxSrc
@@ -162,11 +175,23 @@ func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:155:6 ctxGenC")
 	sink(y)
 }
 
+type flowTctrl_1__file int
+
+func ctrl_1__file() {rt.P("fixture.go:180:6 ctrl_1__file")
+	ctxS := source()
+	ctxFileC(ctxS)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:185:6 ctrl_1__pkg")
+	ctxS := source()
+	carrier.CtxPkgC(ctxS)
+}
+
 type flowTctrl_1__closure int
 
-func ctrl_1__closure() {rt.P("fixture.go:167:6 ctrl_1__closure")
+func ctrl_1__closure() {rt.P("fixture.go:192:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:169:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:194:11 func-lit")
 		x := 10
 		u := ctxSrc
 		_ = u
@@ -183,7 +208,7 @@ type ctxRunnerC interface{ Run(src int) }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:186:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:211:17 ctxImplC.Run")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -192,7 +217,7 @@ func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:186:17 ctxImplC.Run")
 	sink(y)
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:195:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:220:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxR.Run(ctxS)
@@ -202,7 +227,7 @@ type flowTctrl_1__field int
 
 type ctxBoxC struct{ f int }
 
-func ctrl_1__field() {rt.P("fixture.go:205:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:230:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.f = ctxS
@@ -217,7 +242,7 @@ func ctrl_1__field() {rt.P("fixture.go:205:6 ctrl_1__field")
 
 type flowTctrl_1__elem int
 
-func ctrl_1__elem() {rt.P("fixture.go:220:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:245:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -231,11 +256,11 @@ func ctrl_1__elem() {rt.P("fixture.go:220:6 ctrl_1__elem")
 
 type flowTctrl_1__ref int
 
-func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:234:6 ctxStoreC")
+func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:259:6 ctxStoreC")
 	*ctxP = ctxV
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:238:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:263:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreC(&ctxSlot, ctxS)
@@ -251,6 +276,8 @@ func ctrl_1__ref() {rt.P("fixture.go:238:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_convert__call": flow_convert__call,
 	"flow_convert__generic": flow_convert__generic,
+	"flow_convert__file": flow_convert__file,
+	"flow_convert__pkg": flow_convert__pkg,
 	"flow_convert__closure": flow_convert__closure,
 	"flow_convert__iface": flow_convert__iface,
 	"flow_convert__field": flow_convert__field,
@@ -258,6 +285,8 @@ var flowVariants = map[string]func(){
 	"flow_convert__ref": flow_convert__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,
