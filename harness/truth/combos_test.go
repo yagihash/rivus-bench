@@ -208,3 +208,113 @@ func TestTakeDartCombosHopCheck(t *testing.T) {
 		t.Errorf("want the hop reported, got %v", err)
 	}
 }
+
+const rustComboEntry = `[{"row": "K#one", "slots": ["A", "B", "U", "SINK"], "control": "U",
+  "body": ["let u = {U};", "let mut x = {B};", "let a = {A};", "if d() {", "    x = a;", "}", "{SINK}(x);", "let _k = &u;"],
+  "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}]`
+
+// rustComboRoot is a Rust take root with the hand-made combo fixture of testdata/combos_rust/k--one (a module file carrier.rs and the
+// crate ext/, which share the runtime crate) as combos/rust/fixtures/k--one; its main.rs is the one generate wrote for the base fixture.
+// edit changes the text of a file of it (name -> text), if not nil.
+func rustComboRoot(t *testing.T, edit func(name, text string) string) string {
+	t.Helper()
+	root := rustTakeRootMeaning(t, rustStringTmpl, rustComboEntry)
+	src := "testdata/combos_rust/k--one"
+	put := func(rel string, b []byte) {
+		if edit != nil {
+			b = []byte(edit(rel, string(b)))
+		}
+		dst := filepath.Join(root, "combos", "rust", "fixtures", "k--one", rel)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		rel, _ := filepath.Rel(src, p)
+		put(filepath.ToSlash(rel), b)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(root, "fixtures", "rust", "k--one", "main.rs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	put("main.rs", b)
+	return root
+}
+
+func takeRustCombos(t *testing.T, root string) (map[string][]byte, error) {
+	t.Helper()
+	l, err := ComboLang(RustLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return TakeCombos(root, l, TakeOptions{Only: []string{"k--one"}})
+}
+
+// A Rust combo fixture with a module file and the crate ext/ (both calling the one runtime) takes twice with the same result; the
+// callees and the sites of the other files carry their paths.
+func TestTakeRustCombos(t *testing.T) {
+	root := rustComboRoot(t, nil)
+	files, err := takeRustCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := takeRustCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Same(files, again); err != nil {
+		t.Error(err)
+	}
+	flow, calls := string(files["k--one.flow.jsonl"]), string(files["k--one.calls.jsonl"])
+	for _, w := range []string{
+		`"combo":"rust-k--one@pkg"`, `"ctx":"file"`, `"id":"then--file"`, `"id":"ctrl-1--pkg"`, `"flow":false`,
+		`"sink":"ext/src/lib.rs:10:5"`, `"sink":"carrier.rs:10:5"`, `"edge":"arg-param"`,
+	} {
+		if !strings.Contains(flow, w) {
+			t.Errorf("flow lines lack %s:\n%s", w, flow)
+		}
+	}
+	for _, w := range []string{
+		`"callee":"carrier.rs:3:8 ctx_file","combo":"rust-k--one@file"`, `"callee":"ext/src/lib.rs:3:8 ctx_pkg"`,
+		`"site":"fixture.rs:14:5"`, `"site":"fixture.rs:26:5"`,
+	} {
+		if !strings.Contains(calls, w) {
+			t.Errorf("calls lines lack %s:\n%s", w, calls)
+		}
+	}
+	if strings.Contains(calls, "flow_then") {
+		t.Errorf("a variant, called by the runtime, is in the calls:\n%s", calls)
+	}
+	if err := WriteCombos(root, "rust", files); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckComboFiles(root, "rust"); len(errs) > 0 {
+		t.Errorf("check of the written files: %v", errs)
+	}
+}
+
+// A hop to a function the runs never called fails the take, for a function of the module file and of the crate alike.
+func TestTakeRustCombosHopCheck(t *testing.T) {
+	for _, c := range []struct{ from, to, hop string }{
+		{"ext/src/lib.rs:3:8 ctx_pkg\"", "ext/src/lib.rs:3:8 ctx_gone\"", "(fixture.rs:26:5, ext/src/lib.rs:3:8 ctx_gone)"},
+		{"carrier.rs:3:8 ctx_file\"", "carrier.rs:3:8 ctx_gone\"", "(fixture.rs:14:5, carrier.rs:3:8 ctx_gone)"},
+	} {
+		root := rustComboRoot(t, func(name, text string) string {
+			return strings.Replace(text, map[bool]string{true: c.from}[name == "combo.json"], map[bool]string{true: c.to}[name == "combo.json"], 1)
+		})
+		if _, err := takeRustCombos(t, root); err == nil || !strings.Contains(err.Error(), "the arg-param hop "+c.hop+" is not a call the runs saw") {
+			t.Errorf("want the hop %s reported, got %v", c.hop, err)
+		}
+	}
+}

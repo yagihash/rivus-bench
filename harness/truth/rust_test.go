@@ -854,13 +854,13 @@ func TestRustFlowMain(t *testing.T) {
 	if err := os.WriteFile(path, []byte(main), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := rustFlowMain(path, []byte("pub fn fixture() {\n}\n")); err != nil {
+	if err := rustFlowMain(path, []byte("pub fn fixture() {\n}\n"), nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(path); string(b) != main {
 		t.Fatalf("changed without variants: %s", b)
 	}
-	if err := rustFlowMain(path, []byte("pub fn flow_a() {\n}\n\npub fn ctrl_1() {\n}\n\npub fn ctrl_2() {\n}\n")); err != nil {
+	if err := rustFlowMain(path, []byte("pub fn flow_a() {\n}\n\npub fn ctrl_1() {\n}\n\npub fn ctrl_2() {\n}\n"), nil, false); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(path)

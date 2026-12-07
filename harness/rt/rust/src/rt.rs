@@ -188,6 +188,17 @@ fn json_str(s: &str) -> String {
     o
 }
 
+impl Call {
+    pub fn json(&self) -> String {
+        let via = if self.via_std { ",\"via\":\"std\"" } else { "" };
+        let entry = if self.via_entry.is_empty() { String::new() } else { format!(",\"via_entry\":{}", json_str(&self.via_entry)) };
+        format!(
+            "{{\"callee\":{},\"file\":{},\"line\":{},\"col\":{}{via}{entry}}}",
+            json_str(&self.callee), json_str(&self.file), self.line, self.col
+        )
+    }
+}
+
 impl Run {
     pub fn json(&self) -> String {
         let nums = |v: &[String]| format!("[{}]", v.join(","));
@@ -202,18 +213,7 @@ impl Run {
                 format!("{{\"callee\":{},\"entry\":{},\"end\":{}{nested}}}", json_str(&a.callee), a.entry, json_str(&a.end))
             })
             .collect();
-        let calls: Vec<String> = self
-            .calls
-            .iter()
-            .map(|c| {
-                let via = if c.via_std { ",\"via\":\"std\"" } else { "" };
-                let entry = if c.via_entry.is_empty() { String::new() } else { format!(",\"via_entry\":{}", json_str(&c.via_entry)) };
-                format!(
-                    "{{\"callee\":{},\"file\":{},\"line\":{},\"col\":{}{via}{entry}}}",
-                    json_str(&c.callee), json_str(&c.file), c.line, c.col
-                )
-            })
-            .collect();
+        let calls: Vec<String> = self.calls.iter().map(Call::json).collect();
         let nondet = if self.nondeterministic { ",\"nondeterministic\":true" } else { "" };
         // like the Go and Dart run JSON: only if something was recorded
         let string_sinks = if self.string_sinks.is_empty() {
@@ -422,6 +422,12 @@ pub fn sink_string(v: impl AsRef<str>) {
 /// string variants (§4.3) are the same per variant, source value and run, under `"strings"`, for the variants
 /// that recorded one: `{"flows":{..},"strings":{"flow_x":[[["src6"],..],..]}}`.
 pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64]) -> Result<String, String> {
+    run_flows_calls(fixture, variants, sources, false)
+}
+
+/// `run_flows`; with `calls` the result also has `"calls":{"flow_x":[..]}`: the calls the probes saw in each variant's runs, over all its
+/// source values, deduplicated in the order first seen (the combos set, docs/G13-PLAN.md §3.1).
+pub fn run_flows_calls(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64], calls: bool) -> Result<String, String> {
     // SOURCE goes back to -1 on every way out, an error included.
     struct Reset;
     impl Drop for Reset {
@@ -432,12 +438,17 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
     let _reset = Reset;
     let mut vs: Vec<&(&str, &dyn Fn())> = variants.iter().collect();
     vs.sort_by_key(|v| v.0);
-    let (mut out, mut strs) = (vec![], vec![]);
+    let (mut out, mut strs, mut logs) = (vec![], vec![], vec![]);
     for (name, f) in vs.iter().map(|v| (v.0, v.1)) {
-        let (mut per, mut sper, mut any_str) = (vec![], vec![], false);
+        let (mut per, mut sper, mut any_str, mut log) = (vec![], vec![], false, Vec::<Call>::new());
         for &v in sources {
             SOURCE.store(v, Ordering::SeqCst);
             let runs = explore(fixture, f).map_err(|e| format!("{name} (source {v}): {e}"))?;
+            for c in runs.iter().flat_map(|r| &r.calls) {
+                if !log.contains(c) {
+                    log.push(c.clone());
+                }
+            }
             let traces: Vec<String> = runs
                 .iter()
                 .map(|r| format!("[{}]", r.sinks.iter().map(i64::to_string).collect::<Vec<_>>().join(",")))
@@ -451,21 +462,33 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
             any_str |= runs.iter().any(|r| !r.string_sinks.is_empty());
         }
         out.push(format!("\"{name}\":[{}]", per.join(",")));
+        logs.push(format!("\"{name}\":[{}]", log.iter().map(Call::json).collect::<Vec<_>>().join(",")));
         if any_str {
             strs.push(format!("\"{name}\":[{}]", sper.join(",")));
         }
     }
-    if strs.is_empty() {
-        return Ok(format!("{{\"flows\":{{{}}}}}", out.join(",")));
+    let mut doc = format!("{{\"flows\":{{{}}}", out.join(","));
+    if !strs.is_empty() {
+        doc += &format!(",\"strings\":{{{}}}", strs.join(","));
     }
-    Ok(format!("{{\"flows\":{{{}}},\"strings\":{{{}}}}}", out.join(","), strs.join(",")))
+    if calls {
+        doc += &format!(",\"calls\":{{{}}}", logs.join(","));
+    }
+    Ok(doc + "}")
 }
 
 /// The driver of a fixture with value-flow variants: `--flows <values>` runs them (the
 /// check of §4), anything else is `driver`.
 pub fn driver_flows(args: &[String], fixture: &str, entry: &dyn Fn(), variants: &[(&str, &dyn Fn())]) -> Result<String, String> {
+    driver_flows_in(args, fixture, &[], entry, variants)
+}
+
+/// `driver_flows` for a fixture of several files (the combos set): `files` are the other files of the fixture, as paths below its
+/// directory. `--flow-calls` also prints the call log of each variant.
+pub fn driver_flows_in(args: &[String], fixture: &str, files: &[&str], entry: &dyn Fn(), variants: &[(&str, &dyn Fn())]) -> Result<String, String> {
+    *lock(&EXTRA_FILES) = files.iter().map(|f| f.to_string()).collect();
     match args.iter().position(|a| a == "--flows") {
-        Some(i) => run_flows(fixture, variants, &parse_sources(args.get(i + 1).map_or("", |s| s))?),
+        Some(i) => run_flows_calls(fixture, variants, &parse_sources(args.get(i + 1).map_or("", |s| s))?, args.iter().any(|a| a == "--flow-calls")),
         None => driver(args, fixture, entry),
     }
 }
@@ -486,10 +509,23 @@ pub struct Frame {
 }
 
 impl Frame {
-    fn in_file(&self, name: &str) -> bool {
-        self.line > 0 && self.file.rsplit('/').next() == Some(name)
+    /// The path of the fixture file the frame is in: `name` (matched by its last path segment, as ever), or one of the extra files of a
+    /// combo fixture (`carrier.rs`, `ext/src/lib.rs`), matched as a path below the fixture's directory. None for any other frame.
+    fn fixture_file(&self, name: &str) -> Option<String> {
+        if self.line == 0 {
+            return None;
+        }
+        if self.file.rsplit('/').next() == Some(name) {
+            return Some(name.to_string());
+        }
+        let file = self.file.strip_prefix("./").unwrap_or(&self.file);
+        lock(&EXTRA_FILES).iter().find(|x| file == x.as_str() || file.ends_with(&format!("/{x}"))).cloned()
     }
 }
+
+/// The other files of a combo fixture (docs/G13-PLAN.md §2.2), as paths below the fixture's directory: set by `driver_flows_in`, once
+/// per process. The library crate `ext/` calls the same runtime (one crate, so one thread-local state), and its frames are fixture frames.
+static EXTRA_FILES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 fn parse_pos(s: &str) -> Option<(String, u32, u32)> {
     let (rest, last) = s.rsplit_once(':')?;
@@ -564,7 +600,7 @@ fn is_alloc_shim(sym: &str) -> bool {
 /// Anything else is an error: this never guesses.
 pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, callee: &str) -> Result<Call, String> {
     let at = frames.iter().position(|f| f.symbol == probe).ok_or_else(|| format!("rt: no frame {probe} in the backtrace of p({callee})"))?;
-    let me = frames.get(at + 1).filter(|f| f.in_file(fixture));
+    let me = frames.get(at + 1).filter(|f| f.fixture_file(fixture).is_some());
     if me.is_none() {
         let what = frames.get(at + 1).map_or("nothing".to_string(), |f| format!("{} at {}:{}", f.symbol, f.file, f.line));
         return Err(format!("rt: p({callee}) was not called from a function of {fixture} with a known position, but from {what}"));
@@ -576,11 +612,11 @@ pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, cal
             call.via_std = true;
             continue;
         }
-        if f.file.rsplit('/').next() == Some(fixture) {
+        if f.file.rsplit('/').next() == Some(fixture) || f.fixture_file(fixture).is_some() {
             if f.line == 0 {
                 return Err(format!("rt: the frame {} of {fixture} above p({callee}) has no line", f.symbol));
             }
-            (call.file, call.line, call.col) = (fixture.to_string(), f.line, f.col);
+            (call.file, call.line, call.col) = (f.fixture_file(fixture).unwrap_or_else(|| fixture.to_string()), f.line, f.col);
             return Ok(call);
         }
         if f.symbol.starts_with(driver) {
