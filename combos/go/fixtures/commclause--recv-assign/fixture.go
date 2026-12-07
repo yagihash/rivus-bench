@@ -2,15 +2,16 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/fixtures/commclause--recv-assign/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func ctxCallE(ctxSrc int) {rt.P("fixture.go:13:6 ctxCallE")
+func ctxCallE(ctxSrc int) {rt.P("fixture.go:14:6 ctxCallE")
 	ch := make(chan int, 1)
 	a := ctxSrc
 	v := 20
@@ -21,17 +22,17 @@ func ctxCallE(ctxSrc int) {rt.P("fixture.go:13:6 ctxCallE")
 	sink(v)
 }
 
-func flow_recv_assign__call() {rt.P("fixture.go:24:6 flow_recv_assign__call")
+func flow_recv_assign__call() {rt.P("fixture.go:25:6 flow_recv_assign__call")
 	ctxS := source()
 	ctxCallE(ctxS)
 }
 
-func flow_recv_assign__generic() {rt.P("fixture.go:29:6 flow_recv_assign__generic")
+func flow_recv_assign__generic() {rt.P("fixture.go:30:6 flow_recv_assign__generic")
 	ctxS := source()
 	ctxGenE(ctxS)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:34:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:35:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	ch := make(chan int, 1)
 	a := ctxSrc
@@ -43,9 +44,19 @@ func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:34:6 ctxGenE")
 	sink(v)
 }
 
-func flow_recv_assign__closure() {rt.P("fixture.go:46:6 flow_recv_assign__closure")
+func flow_recv_assign__file() {rt.P("fixture.go:47:6 flow_recv_assign__file")
+	ctxS := source()
+	ctxFileE(ctxS)
+}
+
+func flow_recv_assign__pkg() {rt.P("fixture.go:52:6 flow_recv_assign__pkg")
+	ctxS := source()
+	carrier.CtxPkgE(ctxS)
+}
+
+func flow_recv_assign__closure() {rt.P("fixture.go:57:6 flow_recv_assign__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:48:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:59:11 func-lit")
 		ch := make(chan int, 1)
 		a := ctxSrc
 		v := 20
@@ -62,7 +73,7 @@ type ctxRunnerE interface{ Run(src int) }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:65:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:76:17 ctxImplE.Run")
 	ch := make(chan int, 1)
 	a := ctxSrc
 	v := 20
@@ -73,7 +84,7 @@ func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:65:17 ctxImplE.Run")
 	sink(v)
 }
 
-func flow_recv_assign__iface() {rt.P("fixture.go:76:6 flow_recv_assign__iface")
+func flow_recv_assign__iface() {rt.P("fixture.go:87:6 flow_recv_assign__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxR.Run(ctxS)
@@ -81,7 +92,7 @@ func flow_recv_assign__iface() {rt.P("fixture.go:76:6 flow_recv_assign__iface")
 
 type ctxBoxE struct{ f int }
 
-func flow_recv_assign__field() {rt.P("fixture.go:84:6 flow_recv_assign__field")
+func flow_recv_assign__field() {rt.P("fixture.go:95:6 flow_recv_assign__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.f = ctxS
@@ -96,7 +107,7 @@ func flow_recv_assign__field() {rt.P("fixture.go:84:6 flow_recv_assign__field")
 	sink(v)
 }
 
-func flow_recv_assign__elem() {rt.P("fixture.go:99:6 flow_recv_assign__elem")
+func flow_recv_assign__elem() {rt.P("fixture.go:110:6 flow_recv_assign__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -110,11 +121,11 @@ func flow_recv_assign__elem() {rt.P("fixture.go:99:6 flow_recv_assign__elem")
 	sink(v)
 }
 
-func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:113:6 ctxStoreE")
+func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:124:6 ctxStoreE")
 	*ctxP = ctxV
 }
 
-func flow_recv_assign__ref() {rt.P("fixture.go:117:6 flow_recv_assign__ref")
+func flow_recv_assign__ref() {rt.P("fixture.go:128:6 flow_recv_assign__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreE(&ctxSlot, ctxS)
@@ -129,7 +140,7 @@ func flow_recv_assign__ref() {rt.P("fixture.go:117:6 flow_recv_assign__ref")
 	sink(v)
 }
 
-func ctxCallC(ctxSrc int) {rt.P("fixture.go:132:6 ctxCallC")
+func ctxCallC(ctxSrc int) {rt.P("fixture.go:143:6 ctxCallC")
 	ch := make(chan int, 1)
 	a := 10
 	v := ctxSrc
@@ -140,17 +151,17 @@ func ctxCallC(ctxSrc int) {rt.P("fixture.go:132:6 ctxCallC")
 	sink(v)
 }
 
-func ctrl_1__call() {rt.P("fixture.go:143:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:154:6 ctrl_1__call")
 	ctxS := source()
 	ctxCallC(ctxS)
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:148:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:159:6 ctrl_1__generic")
 	ctxS := source()
 	ctxGenC(ctxS)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:153:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:164:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	ch := make(chan int, 1)
 	a := 10
@@ -162,9 +173,19 @@ func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:153:6 ctxGenC")
 	sink(v)
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:165:6 ctrl_1__closure")
+func ctrl_1__file() {rt.P("fixture.go:176:6 ctrl_1__file")
+	ctxS := source()
+	ctxFileC(ctxS)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:181:6 ctrl_1__pkg")
+	ctxS := source()
+	carrier.CtxPkgC(ctxS)
+}
+
+func ctrl_1__closure() {rt.P("fixture.go:186:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:167:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:188:11 func-lit")
 		ch := make(chan int, 1)
 		a := 10
 		v := ctxSrc
@@ -181,7 +202,7 @@ type ctxRunnerC interface{ Run(src int) }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:184:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:205:17 ctxImplC.Run")
 	ch := make(chan int, 1)
 	a := 10
 	v := ctxSrc
@@ -192,7 +213,7 @@ func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:184:17 ctxImplC.Run")
 	sink(v)
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:195:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:216:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxR.Run(ctxS)
@@ -200,7 +221,7 @@ func ctrl_1__iface() {rt.P("fixture.go:195:6 ctrl_1__iface")
 
 type ctxBoxC struct{ f int }
 
-func ctrl_1__field() {rt.P("fixture.go:203:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:224:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.f = ctxS
@@ -215,7 +236,7 @@ func ctrl_1__field() {rt.P("fixture.go:203:6 ctrl_1__field")
 	sink(v)
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:218:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:239:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -229,11 +250,11 @@ func ctrl_1__elem() {rt.P("fixture.go:218:6 ctrl_1__elem")
 	sink(v)
 }
 
-func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:232:6 ctxStoreC")
+func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:253:6 ctxStoreC")
 	*ctxP = ctxV
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:236:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:257:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreC(&ctxSlot, ctxS)
@@ -251,6 +272,8 @@ func ctrl_1__ref() {rt.P("fixture.go:236:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_recv_assign__call": flow_recv_assign__call,
 	"flow_recv_assign__generic": flow_recv_assign__generic,
+	"flow_recv_assign__file": flow_recv_assign__file,
+	"flow_recv_assign__pkg": flow_recv_assign__pkg,
 	"flow_recv_assign__closure": flow_recv_assign__closure,
 	"flow_recv_assign__iface": flow_recv_assign__iface,
 	"flow_recv_assign__field": flow_recv_assign__field,
@@ -258,6 +281,8 @@ var flowVariants = map[string]func(){
 	"flow_recv_assign__ref": flow_recv_assign__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,

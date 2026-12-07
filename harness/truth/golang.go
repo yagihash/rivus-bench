@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -32,7 +33,74 @@ var GoLang = Lang{
 	Meta:    goMeta,
 	Flows:   goFlows,
 	// FlowCalls is for the combos set (combos.go)
-	FlowCalls: goFlowCalls,
+	FlowCalls:    goFlowCalls,
+	Extras:       goExtras,
+	BuildExtra:   goBuildExtra,
+	ResolveFiles: ResolveGoFiles,
+}
+
+// goExtras lists the .go files of a combo fixture's directory besides fixture.go and the driver main.go (the file carrier.go of the
+// package, the package carrier/carrier.go), as paths below it.
+func goExtras(dir string) ([]string, error) {
+	out, err := extraFiles(dir)
+	for i := range out {
+		out[i] = filepath.ToSlash(out[i])
+	}
+	return out, err
+}
+
+// goBuildExtra builds a fixture of the combos set; goBuildIn wraps its other files itself (the extra map is for the other languages).
+func goBuildExtra(root, id, tmp string, wrapped []byte, _ map[string][]byte) (string, error) {
+	return goBuildIn(filepath.Join("combos", "go", "fixtures"), root, id, tmp, wrapped)
+}
+
+// ResolveGoFiles is Resolve for a combo fixture of several files: the edges of each file are resolved against that file's source, and
+// come back in the order given. srcs are the sources by path, main is the fixture's own file.
+func ResolveGoFiles(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error) {
+	out := make([]Resolved, len(edges))
+	byFile := map[string][]int{}
+	for i, e := range edges {
+		f := e.File
+		if f == "" {
+			f = main
+		}
+		byFile[f] = append(byFile[f], i)
+	}
+	for _, f := range sortedKeys(byFile) {
+		src, ok := srcs[f]
+		if !ok {
+			return nil, fmt.Errorf("no source of %s", f)
+		}
+		var es []Edge
+		for _, i := range byFile[f] {
+			es = append(es, edges[i])
+		}
+		rs, err := Resolve(src, kinds, es)
+		if ne := (*NotObservedError)(nil); errors.As(err, &ne) {
+			err = nil // a kind another file uses is observed there
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
+		}
+		for j, i := range byFile[f] {
+			out[i] = rs[j]
+		}
+	}
+	// the kinds that no file observed
+	used := map[string]bool{}
+	for _, r := range out {
+		used[r.Kind] = true
+	}
+	var missing []string
+	for _, k := range kinds {
+		if !used[k] {
+			missing = append(missing, k)
+		}
+	}
+	if len(missing) > 0 {
+		return out, &NotObservedError{Kinds: missing}
+	}
+	return out, nil
 }
 
 // goFlows runs the value-flow variants of a built fixture with each source value (§4); the

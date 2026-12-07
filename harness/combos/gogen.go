@@ -120,7 +120,7 @@ func GenerateFixtures(root, lang string) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := fixtureFiles(id, m, reps[id], use, tmpls, driver)
+		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -134,6 +134,9 @@ func GenerateFixtures(root, lang string) error {
 			return err
 		}
 		for name, data := range files {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+				return err
+			}
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 				return err
 			}
@@ -172,7 +175,7 @@ func bodyFill(m table.Meaning, l, name, from, param string) string {
 
 type repVariant struct{ role, base, from string }
 
-func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -193,8 +196,16 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 			return nil, fmt.Errorf("representative %s is not an int flow with an int sink", r.id)
 		}
 	}
-	var lines []string
-	emit := func(s string) { lines = append(lines, strings.Split(s, "\n")...) }
+	// the text of each file: "" is fixture.go, the others are the files of a context that has its own (carrier.go, carrier/carrier.go)
+	fl := map[string][]string{}
+	emitTo := func(f, s string) { fl[f] = append(fl[f], strings.Split(s, "\n")...) }
+	emit := func(s string) { emitTo("", s) }
+	trim := func(f string) {
+		for len(fl[f]) > 0 && fl[f][len(fl[f])-1] == "" {
+			fl[f] = fl[f][:len(fl[f])-1]
+		}
+	}
+	pkgDecls := false // the declarations of the row are written into carrier/carrier.go (once)
 	var shared []string
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
 		for _, l := range m.Decls {
@@ -205,7 +216,10 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 	// built first with line numbers relative to it and shifted by the header's length.
 	var variants []comboVariant
 	var names []string
-	type pos struct{ line, col int }
+	type pos struct {
+		file      string // "" is fixture.go
+		line, col int
+	}
 	type pendingVariant struct {
 		v        comboVariant
 		sink     pos
@@ -247,26 +261,57 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 			if err != nil {
 				return nil, err
 			}
-			if perVariant := len(m.Decls) > 0 && table.PerVariantDecls(m); perVariant {
+			// the template's `//file: <path>` lines cut it into the files its parts go to
+			fileOf, local, blocks := []string{}, []int{}, map[string][]string{}
+			cur := ""
+			for _, l := range p.Lines {
+				if f, ok := strings.CutPrefix(l, "//file: "); ok {
+					cur = f
+					fileOf, local = append(fileOf, cur), append(local, -1) // the marker line is in no file; the indexes stay those of p.Lines
+					continue
+				}
+				fileOf, local = append(fileOf, cur), append(local, len(blocks[cur]))
+				blocks[cur] = append(blocks[cur], l)
+			}
+			// the declarations of the row are in the file of the body: carrier/carrier.go has its own copy for a package of its own
+			inPkg := blocks["carrier/carrier.go"] != nil
+			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
 					ds = append(ds, bodyFill(m, l, fn, rv.from, ParamName))
 				}
-				emit(strings.Join(ds, "\n"))
-				emit("")
+				if inPkg {
+					emitTo("carrier/carrier.go", strings.Join(ds, "\n"))
+					emitTo("carrier/carrier.go", "")
+				} else {
+					emit(strings.Join(ds, "\n"))
+					emit("")
+				}
+			} else if inPkg && len(shared) > 0 && !pkgDecls {
+				pkgDecls = true
+				emitTo("carrier/carrier.go", strings.Join(shared, "\n"))
+				emitTo("carrier/carrier.go", "")
 			}
-			base := len(lines) // the lines of this block start at index base
-			lines = append(lines, p.Lines...)
-			for len(lines) > 0 && lines[len(lines)-1] == "" {
-				lines = lines[:len(lines)-1]
+			base := map[string]int{} // the lines of this block start at index base[file] of the file
+			for f, b := range blocks {
+				base[f] = len(fl[f])
+				fl[f] = append(fl[f], b...)
 			}
-			emit("")
+			// a position of the placed text (1-based line in p.Lines) in the file it lands in
+			at := func(line, col int) pos {
+				return pos{fileOf[line-1], base[fileOf[line-1]] + local[line-1] + 1, col}
+			}
+			for f := range blocks {
+				trim(f)
+				emitTo(f, "")
+			}
 			sl := p.BodyLine + sinkIdx
-			col := strings.Index(lines[base+sl], "sink(") + 1
-			pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{base + sl + 1, col}}
+			sf := fileOf[sl]
+			col := strings.Index(fl[sf][base[sf]+local[sl]], "sink(") + 1
+			pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{sf, base[sf] + local[sl] + 1, col}}
 			for _, h := range p.Hops {
 				pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
-				pv.hops = append(pv.hops, pos{base + h.Line, h.Col})
+				pv.hops = append(pv.hops, at(h.Line, h.Col))
 				callee := ""
 				if h.Callee != "" {
 					d, ok := p.CalleeAt[h.Callee]
@@ -274,7 +319,7 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 						return nil, fmt.Errorf("%s: hop %s names the undefined callee %q", c, h.Name, h.Callee)
 					}
 					callee = d.Callee
-					pv.calleePs = append(pv.calleePs, pos{base + d.Line, d.Col})
+					pv.calleePs = append(pv.calleePs, at(d.Line, d.Col))
 				} else {
 					pv.calleePs = append(pv.calleePs, pos{})
 				}
@@ -284,7 +329,33 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 			names = append(names, fn)
 		}
 	}
-	text := strings.Join(lines, "\n")
+	const rtImport = "\trt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n"
+	// the files other than fixture.go: the head (package clause and imports) of each, and the position of its text
+	heads := map[string]int{}
+	extraText := map[string]string{}
+	var extraNames []string
+	for f := range fl {
+		if f != "" {
+			extraNames = append(extraNames, f)
+		}
+	}
+	sort.Strings(extraNames)
+	pkgImport := ""
+	for _, f := range extraNames {
+		t := strings.TrimRight(strings.Join(fl[f], "\n"), "\n") + "\n"
+		pkg := "main"
+		if d := filepath.Dir(f); d != "." {
+			pkg = filepath.Base(d)
+			pkgImport = "\t" + pkg + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+lang+"/fixtures/"+id+"/"+d) + "\n"
+		}
+		hd := "package " + pkg + "\n\nimport (\n"
+		for _, i := range stdImports(t) {
+			hd += "\t" + strconv.Quote(i) + "\n"
+		}
+		hd += rtImport + ")\n\n"
+		heads[f], extraText[f] = strings.Count(hd, "\n"), hd+t
+	}
+	text := strings.Join(fl[""], "\n")
 	text = strings.TrimRight(text, "\n") + "\n"
 	imports := stdImports(text)
 	var h strings.Builder
@@ -295,9 +366,15 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 	if len(imports) > 0 {
 		h.WriteString("\n")
 	}
-	h.WriteString("\trt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n)\n\nfunc fixture() {\n\trt.T(1)\n}\n\n" + gen.FlowMarker + "\n\n")
-	head := strings.Count(h.String(), "\n")
-	site := func(p pos) string { return "fixture.go:" + strconv.Itoa(head+p.line) + ":" + strconv.Itoa(p.col) }
+	h.WriteString(rtImport + pkgImport + ")\n\nfunc fixture() {\n\trt.T(1)\n}\n\n" + gen.FlowMarker + "\n\n")
+	heads[""] = strings.Count(h.String(), "\n")
+	site := func(p pos) string {
+		f := p.file
+		if f == "" {
+			f = "fixture.go"
+		}
+		return f + ":" + strconv.Itoa(heads[p.file]+p.line) + ":" + strconv.Itoa(p.col)
+	}
 	for _, pv := range pend {
 		v := pv.v
 		v.Sink = site(pv.sink)
@@ -327,7 +404,34 @@ func fixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[
 	if err != nil {
 		return nil, err
 	}
-	return map[string][]byte{"fixture.go": probed, "main.go": driver, "combo.json": append(rec, '\n')}, nil
+	out := map[string][]byte{"fixture.go": probed, "main.go": driver, "combo.json": append(rec, '\n')}
+	// the other files are probed as fixture.go is, with their own path in the callee ids; the sink of a package of its own is
+	// declared after the probing (it is the runtime's, not a function of the fixture, so it is no callee)
+	for _, f := range extraNames {
+		// a file of package main is type-checked with fixture.go: the types its body reads may be declared there
+		var others [][]byte
+		if filepath.Dir(f) == "." {
+			others = [][]byte{full}
+		}
+		pr, perrs := gen.InsertProbesIn("fixture.go", []byte(extraText[f]), others...)
+		if len(perrs) > 0 {
+			return nil, fmt.Errorf("%s: %s", f, strings.Join(perrs, "\n"))
+		}
+		pr = bytes.ReplaceAll(pr, []byte(`rt.P("fixture.go:`), []byte(`rt.P("`+f+":"))
+		pr = bytes.ReplaceAll(pr, []byte(`rt.PB("fixture.go:`), []byte(`rt.PB("`+f+":"))
+		if filepath.Dir(f) != "." {
+			pr = append(pr, []byte("\nfunc sink(v int) { rt.Sink(v) }\n")...)
+		}
+		out[f] = pr
+	}
+	if len(extraNames) > 0 {
+		var q []string
+		for _, f := range extraNames {
+			q = append(q, strconv.Quote(f))
+		}
+		out["main.go"] = append(append([]byte{}, driver...), []byte("\n// the other files of the fixture are fixture files for the call probe\nvar _ = rt.SetExtraFiles("+strings.Join(q, ", ")+")\n")...)
+	}
+	return out, nil
 }
 
 // stdImports lists the standard packages the text uses by a qualified name that nothing in the file declares.

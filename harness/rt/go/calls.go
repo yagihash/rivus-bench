@@ -46,6 +46,27 @@ var (
 // SetFixtureFile sets the base name of the fixture file (default "fixture.go").
 func SetFixtureFile(name string) { fixtureFile = name }
 
+// extraFiles are the other files of a combos fixture (docs/G13-PLAN.md §2.2: `carrier.go`, `carrier/carrier.go`), by path below the
+// fixture's directory. A frame in one of them is a fixture frame like one in fixture.go, and its site is that file.
+var extraFiles []string
+
+// SetExtraFiles registers the other files of the fixture; the driver of a combos fixture calls it (as a package variable initializer).
+func SetExtraFiles(names ...string) bool { extraFiles = names; return true }
+
+// fixtureName is the name of the fixture file the frame's file is ("fixture.go" or one of the extra files, the longest match), or "".
+func fixtureName(file string) string {
+	if path.Base(file) == fixtureFile {
+		return fixtureFile
+	}
+	best := ""
+	for _, n := range extraFiles {
+		if len(n) > len(best) && strings.HasSuffix(file, "/"+n) {
+			best = n
+		}
+	}
+	return best
+}
+
 // P is the call probe: the generated fixture calls it as the first statement
 // of every function it defines, with the callee id "<file>:<line>:<col> Name".
 //
@@ -248,7 +269,7 @@ func bareIterator(fn string) bool {
 	encl := rangeSuffixRe.ReplaceAllString(fn, "")
 	for {
 		f, more := frames.Next()
-		if path.Base(f.File) == fixtureFile {
+		if fixtureName(f.File) != "" {
 			return f.Function == encl
 		}
 		if !more {
@@ -287,8 +308,8 @@ func enter(callee string) (int, string) {
 	for {
 		f, more := frames.Next()
 		atInit = atInit || (first && f.Function == "main.init")
-		if path.Base(f.File) == fixtureFile {
-			c.File, c.Line = fixtureFile, f.Line
+		if fn := fixtureName(f.File); fn != "" {
+			c.File, c.Line = fn, f.Line
 			if between && !driven {
 				c.Via = "std"
 			}
@@ -307,7 +328,7 @@ func enter(callee string) (int, string) {
 	}
 	c.Init = !started && (c.File == "" || atInit)
 	if c.File == "" && pendingGo != 0 { // a goroutine's first frame: the go statement is the site
-		c.File, c.Line, pendingGo, inGo = fixtureFile, pendingGo, 0, true
+		c.File, c.Line, pendingGo, inGo = pendingGoFile, pendingGo, 0, true
 		live++
 	}
 	if callSet == nil {
@@ -342,8 +363,10 @@ var mu sync.Mutex
 // Both are guarded by mu; exited is signalled when live goes down.
 var (
 	pendingGo int
-	live      int
-	exited    = sync.NewCond(&mu)
+	// pendingGoFile is the fixture file of that go statement
+	pendingGoFile = fixtureFile
+	live          int
+	exited        = sync.NewCond(&mu)
 )
 
 // goroutineTimeout is how long WaitGoroutines waits for the goroutines to exit.
@@ -360,7 +383,10 @@ func G(line int) {
 	if pendingGo != 0 {
 		fail(errNoGoroutine(pendingGo))
 	}
-	pendingGo = line
+	pendingGo, pendingGoFile = line, fixtureFile
+	if _, file, _, ok := runtime.Caller(1); ok && fixtureName(file) != "" {
+		pendingGoFile = fixtureName(file)
+	}
 }
 
 // B marks a `select {}`. take-truth writes "rt.B(); " (harness/wrap, on its copy) in front of
