@@ -88,10 +88,11 @@ class _Frame {
   _Frame(this.name, this.file, this.line, this.col);
   /// The path of the fixture file the frame is in (fixture.dart, or one of the extra files), else null.
   String? get rel {
-    if (file.split('/').last == _fixtureFile) return _fixtureFile;
+    // the extra files first: sub/fixture.dart is its own file, not fixture.dart
     for (final f in _extraFiles) {
       if (file.endsWith('/$f')) return f;
     }
+    if (file.endsWith('/$_fixtureFile')) return _fixtureFile;
     return null;
   }
 

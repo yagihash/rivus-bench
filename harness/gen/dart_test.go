@@ -422,3 +422,11 @@ func TestVariantsLiteralSink(t *testing.T) {
 		t.Errorf("a literal sink( of a string variant is the string sink: %q", vs[0])
 	}
 }
+
+func TestFillProbesFileNamesTheFile(t *testing.T) {
+	src := "int f() {\n  @@PROBE f|f@@\n  return 1;\n}\n"
+	out, errs := FillProbesFile([]byte(src), "sub/fixture.dart")
+	if len(errs) != 0 || !strings.Contains(string(out), "p('sub/fixture.dart:2:") {
+		t.Errorf("errs %v, out %s", errs, out)
+	}
+}

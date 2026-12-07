@@ -207,16 +207,26 @@ func dartFill(m table.Meaning, l, name, from string) string {
 	return strings.ReplaceAll(l, "{V}", name)
 }
 
-var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+\(.*\))\) \{$`)
+var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+)\((.*)\)\) \{$`)
 
 // dartHoistForIn binds the iterable of a `for (final x in f(a)) {` line to a typed local first. The static resolver reads a site that
-// starts with `f(` as the call of an SDK function (std-callback), not as the iterable of a for-in loop (sync-star-iterate).
-func dartHoistForIn(l string) []string {
+// starts with `f(` as the call of an SDK function (std-callback), not as the iterable of a for-in loop (sync-star-iterate). The local's
+// element type is the one the meaning declares for f (`Iterable<T> f(` in decls, the entry's lines with {TYPE} filled); a line whose
+// callee has no such declaration stays as it is. n is the number of for-in lines hoisted before in this body: it makes the name fresh.
+func dartHoistForIn(l, decls string, n int) []string {
 	m := dartForInCallRe.FindStringSubmatch(l)
 	if m == nil {
 		return []string{l}
 	}
-	return []string{m[1] + "final Iterable<int> ctxIt = " + m[4] + ";", m[1] + "for (" + m[2] + " " + m[3] + " in ctxIt) {"}
+	d := regexp.MustCompile(`Iterable<([\w<>?, ]+)> ` + regexp.QuoteMeta(m[4]) + `\(`).FindStringSubmatch(decls)
+	if d == nil {
+		return []string{l}
+	}
+	name := "ctxIt"
+	if n > 0 {
+		name += strconv.Itoa(n + 1)
+	}
+	return []string{m[1] + "final Iterable<" + d[1] + "> " + name + " = " + m[4] + "(" + m[5] + ");", m[1] + "for (" + m[2] + " " + m[3] + " in " + name + ") {"}
 }
 
 var dartSinkRe = regexp.MustCompile(`\bsink\(`)
@@ -329,7 +339,13 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 				fn = table.CtrlName
 			}
 			fn += "__" + c
+			var declLines []string
+			for _, l := range append(append([]string{}, m.Decls...), m.Body...) {
+				declLines = append(declLines, dartFill(m, l, fn, rv.from))
+			}
+			declText := strings.Join(declLines, "\n")
 			var body []string
+			hoisted := 0
 			sinkIdx := -1
 			for _, l := range m.Body {
 				l = dartFill(m, l, fn, rv.from)
@@ -339,7 +355,9 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 					}
 					sinkIdx = len(body)
 				}
-				body = append(body, dartHoistForIn(l)...)
+				h := dartHoistForIn(l, declText, hoisted)
+				hoisted += len(h) - 1
+				body = append(body, h...)
 			}
 			if sinkIdx < 0 {
 				return nil, fmt.Errorf("%s: no sink call in the body", fn)
@@ -379,7 +397,12 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 				return k
 			}
 			// the lines each piece starts at in its file, when it is appended below
-			lib := !dartPart(secName[len(secName)-1]) && len(secName) > 1
+			// per-variant decls go to the last piece when every piece is a library (a library cannot see fixture.dart's); with a part
+			// file among the pieces they stay in fixture.dart, which the part sees
+			lib := len(secName) > 1
+			for _, n := range secName[1:] {
+				lib = lib && !dartPart(n)
+			}
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
@@ -513,10 +536,9 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	out := map[string][]byte{"fixture.dart": probed, "main.dart": driver}
 	for _, f := range exNames {
 		src := dartHeader(f) + strings.TrimRight(strings.Join(exLines[f], "\n"), "\n") + "\n"
-		pr, errs := gen.FillProbes([]byte(src))
+		pr, errs := gen.FillProbesFile([]byte(src), f)
 		problems = append(append(problems, errs...), gen.Wrapped(pr)...)
-		// FillProbes names every file fixture.dart in the positions it writes; this file's own path is its callee id
-		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.dart:", f+":"))
+		out[f] = pr
 	}
 	if len(problems) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(problems, "\n"))
