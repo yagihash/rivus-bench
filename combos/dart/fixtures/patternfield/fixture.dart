@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -14,7 +17,7 @@ class Pairflow_patfield_second__call {
 }
 
 void ctxCallI(int ctxSrc) {
-  p('fixture.dart:16:6 ctxCallI');
+  p('fixture.dart:19:6 ctxCallI');
   final a = 10;
   final b = ctxSrc;
   final pr = Pairflow_patfield_second__call(a, b);
@@ -25,7 +28,7 @@ void ctxCallI(int ctxSrc) {
 }
 
 void flow_patfield_second__call() {
-  p('fixture.dart:27:6 flow_patfield_second__call');
+  p('fixture.dart:30:6 flow_patfield_second__call');
   final ctxS = source();
   ctxCallI(ctxS);
 }
@@ -37,13 +40,13 @@ class Pairflow_patfield_second__generic {
 }
 
 void flow_patfield_second__generic() {
-  p('fixture.dart:39:6 flow_patfield_second__generic');
+  p('fixture.dart:42:6 flow_patfield_second__generic');
   final ctxS = source();
   ctxGenI(ctxS);
 }
 
 void ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:45:6 ctxGenI');
+  p('fixture.dart:48:6 ctxGenI');
   final int ctxSrc = ctxP;
   final a = 10;
   final b = ctxSrc;
@@ -54,6 +57,24 @@ void ctxGenI<T extends int>(T ctxP) {
   }
 }
 
+class Pairflow_patfield_second__file {
+  final int first;
+  final int second;
+  const Pairflow_patfield_second__file(this.first, this.second);
+}
+
+void flow_patfield_second__file() {
+  p('fixture.dart:66:6 flow_patfield_second__file');
+  final ctxS = source();
+  ctxFileI(ctxS);
+}
+
+void flow_patfield_second__pkg() {
+  p('fixture.dart:72:6 flow_patfield_second__pkg');
+  final ctxS = source();
+  carrier.ctxPkgI(ctxS);
+}
+
 class Pairflow_patfield_second__closure {
   final int first;
   final int second;
@@ -61,10 +82,10 @@ class Pairflow_patfield_second__closure {
 }
 
 void flow_patfield_second__closure() {
-  p('fixture.dart:63:6 flow_patfield_second__closure');
+  p('fixture.dart:84:6 flow_patfield_second__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:66:17 func-lit');
+    p('fixture.dart:87:17 func-lit');
     final a = 10;
     final b = ctxSrc;
     final pr = Pairflow_patfield_second__closure(a, b);
@@ -88,7 +109,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   void run(int ctxSrc) {
-    p('fixture.dart:90:8 CtxImplI.run');
+    p('fixture.dart:111:8 CtxImplI.run');
     final a = 10;
     final b = ctxSrc;
     final pr = Pairflow_patfield_second__iface(a, b);
@@ -100,7 +121,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_patfield_second__iface() {
-  p('fixture.dart:102:6 flow_patfield_second__iface');
+  p('fixture.dart:123:6 flow_patfield_second__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   ctxR.run(ctxS);
@@ -117,7 +138,7 @@ class CtxBoxI {
 }
 
 void flow_patfield_second__field() {
-  p('fixture.dart:119:6 flow_patfield_second__field');
+  p('fixture.dart:140:6 flow_patfield_second__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.f = ctxS;
@@ -138,7 +159,7 @@ class Pairflow_patfield_second__elem {
 }
 
 void flow_patfield_second__elem() {
-  p('fixture.dart:140:6 flow_patfield_second__elem');
+  p('fixture.dart:161:6 flow_patfield_second__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
@@ -158,7 +179,7 @@ class Pairctrl_1__call {
 }
 
 void ctxCallC(int ctxSrc) {
-  p('fixture.dart:160:6 ctxCallC');
+  p('fixture.dart:181:6 ctxCallC');
   final a = 10;
   final b = 20;
   final pr = Pairctrl_1__call(a, b);
@@ -169,7 +190,7 @@ void ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:171:6 ctrl_1__call');
+  p('fixture.dart:192:6 ctrl_1__call');
   final ctxS = source();
   ctxCallC(ctxS);
 }
@@ -181,13 +202,13 @@ class Pairctrl_1__generic {
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:183:6 ctrl_1__generic');
+  p('fixture.dart:204:6 ctrl_1__generic');
   final ctxS = source();
   ctxGenC(ctxS);
 }
 
 void ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:189:6 ctxGenC');
+  p('fixture.dart:210:6 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final b = 20;
@@ -198,6 +219,24 @@ void ctxGenC<T extends int>(T ctxP) {
   }
 }
 
+class Pairctrl_1__file {
+  final int first;
+  final int second;
+  const Pairctrl_1__file(this.first, this.second);
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:228:6 ctrl_1__file');
+  final ctxS = source();
+  ctxFileC(ctxS);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:234:6 ctrl_1__pkg');
+  final ctxS = source();
+  carrier.ctxPkgC(ctxS);
+}
+
 class Pairctrl_1__closure {
   final int first;
   final int second;
@@ -205,10 +244,10 @@ class Pairctrl_1__closure {
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:207:6 ctrl_1__closure');
+  p('fixture.dart:246:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:210:17 func-lit');
+    p('fixture.dart:249:17 func-lit');
     final a = 10;
     final b = 20;
     final pr = Pairctrl_1__closure(a, b);
@@ -232,7 +271,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   void run(int ctxSrc) {
-    p('fixture.dart:234:8 CtxImplC.run');
+    p('fixture.dart:273:8 CtxImplC.run');
     final a = 10;
     final b = 20;
     final pr = Pairctrl_1__iface(a, b);
@@ -244,7 +283,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:246:6 ctrl_1__iface');
+  p('fixture.dart:285:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   ctxR.run(ctxS);
@@ -261,7 +300,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:263:6 ctrl_1__field');
+  p('fixture.dart:302:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.f = ctxS;
@@ -282,7 +321,7 @@ class Pairctrl_1__elem {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:284:6 ctrl_1__elem');
+  p('fixture.dart:323:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
@@ -295,4 +334,4 @@ void ctrl_1__elem() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__file': flow_patfield_second__file, 'flow_patfield_second__pkg': flow_patfield_second__pkg, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
