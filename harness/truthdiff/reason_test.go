@@ -157,3 +157,26 @@ func TestWorktreePairSkipsGit(t *testing.T) {
 		t.Errorf("%+v", got)
 	}
 }
+
+// pathGit answers for any of the pathspecs it knows (fakeGit looks at the first one only).
+type pathGit struct{ fakeGit }
+
+func (g pathGit) Log(_, _ string, p ...string) ([]Commit, error) {
+	for _, s := range p {
+		if l := g.log[s]; l != nil {
+			return l, nil
+		}
+	}
+	return nil, nil
+}
+
+// A combos coverage cell that is n/a or todo has no truth file: its state is in the cell tables.
+func TestComboCellRowWithoutTruth(t *testing.T) {
+	cell := Change{Kind: "coverage", Lang: "dart", Fixture: "f", Ctx: "ref", Key: "dart-f@ref", Class: Verdict}
+	for _, p := range []string{"templates/dart/combos/na.json", "templates/dart/combos/todo.json", "combos/dart/fixtures/f"} {
+		g := pathGit{fakeGit{log: map[string][]Commit{p: {mergeCommit("m", 7, "fix(dart): x")}}}}
+		if got := classify(t, cell, Context{Git: g}); got.Reason != TemplateFix || got.PR != 7 {
+			t.Errorf("%s: %s #%d, want %s #7", p, got.Reason, got.PR, TemplateFix)
+		}
+	}
+}

@@ -161,7 +161,9 @@ func (c Change) paths() []string {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
 	if c.Kind == "coverage" && c.Ctx != "" {
-		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*"}
+		// An n/a or todo cell has no truth file: its state is in the cell tables, and its fixture is a directory.
+		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*", "combos/" + c.Lang + "/fixtures/" + c.Fixture,
+			"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/todo.json"}
 	}
 	switch c.Kind {
 	case "bodiless":
