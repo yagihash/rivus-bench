@@ -1,0 +1,7 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    let ctx_e = [<<hop:elem-store>>ctx_s];
+    let {PARAM} = <<hop:elem-load>>ctx_e[0];
+    {BODY}
+}

@@ -1,0 +1,12 @@
+struct CtxBox{K} {
+    f: {TYPE},
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    let mut ctx_b = CtxBox{K} { f: 0 };
+    <<hop:field-store>>ctx_b.f = ctx_s;
+    let {PARAM} = <<hop:field-load>>ctx_b.f;
+    {BODY}
+}
