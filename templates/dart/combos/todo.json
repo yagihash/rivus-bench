@@ -1,3 +1,1 @@
-{
- "yieldstatement--yield-star": "take-truth cannot resolve the flow body inside a function of a context: the static type of the receiver of .outer: no declaration of in before the call (write the receiver as a typed local)"
-}
+{}

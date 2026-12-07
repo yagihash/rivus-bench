@@ -207,6 +207,18 @@ func dartFill(m table.Meaning, l, name, from string) string {
 	return strings.ReplaceAll(l, "{V}", name)
 }
 
+var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+\(.*\))\) \{$`)
+
+// dartHoistForIn binds the iterable of a `for (final x in f(a)) {` line to a typed local first. The static resolver reads a site that
+// starts with `f(` as the call of an SDK function (std-callback), not as the iterable of a for-in loop (sync-star-iterate).
+func dartHoistForIn(l string) []string {
+	m := dartForInCallRe.FindStringSubmatch(l)
+	if m == nil {
+		return []string{l}
+	}
+	return []string{m[1] + "final Iterable<int> ctxIt = " + m[4] + ";", m[1] + "for (" + m[2] + " " + m[3] + " in ctxIt) {"}
+}
+
 var dartSinkRe = regexp.MustCompile(`\bsink\(`)
 
 // dartPos is a position in one file of the fixture: file "" is fixture.dart; line and column are 1-based in the lines of that file as
@@ -327,7 +339,7 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 					}
 					sinkIdx = len(body)
 				}
-				body = append(body, l)
+				body = append(body, dartHoistForIn(l)...)
 			}
 			if sinkIdx < 0 {
 				return nil, fmt.Errorf("%s: no sink call in the body", fn)
