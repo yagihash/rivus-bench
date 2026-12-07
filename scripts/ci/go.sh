@@ -41,8 +41,9 @@ if [ "$tags_ok" = 1 ] && grep -q -- '--- SKIP' "$RUNNER_TEMP/real-tags.log"; the
   exit 1
 fi
 
-group "Test scripts/release-notes.sh"
+group "Test scripts/release-notes.sh and scripts/release-assets.sh"
 ./scripts/ci/release-notes_test.sh
+./scripts/ci/release-assets_test.sh
 ./scripts/ci/release-version_test.sh
 
 # The locking of harness/rt/go (mu, exited) stays checked by the race detector.
