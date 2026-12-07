@@ -76,14 +76,15 @@ combos_mode() {
   group "Check the combos truth ($lang)"
   if [ -n "${COMBOS_BATCH:-}" ]; then
     # The take starts one build per fixture at once; for Dart that is too many processes for a runner (it is killed). Take in batches.
-    local ids
+    local ids failed=0
     ids=$(ls "combos/$lang/fixtures")
     while [ -n "$ids" ]; do
       local batch
       batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
       ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
-      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false -only "$batch"
+      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false -only "$batch" || failed=1 # every batch runs, so that one run shows all the failures
     done
+    [ "$failed" = 0 ]
   else
     go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false
   fi

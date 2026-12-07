@@ -53,7 +53,7 @@ func TestDartFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n != 3*177 {
-		t.Errorf("%d files, want %d (fixture.dart, main.dart, combo.json of 177 fixtures)", n, 3*177)
+	if n != 3*175 {
+		t.Errorf("%d files, want %d (fixture.dart, main.dart, combo.json of 175 fixtures)", n, 3*175)
 	}
 }
