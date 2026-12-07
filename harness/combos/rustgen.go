@@ -258,7 +258,11 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			names = append(names, n)
 		}
 	}
-	head := "use crate::rt::{p, t};\n\npub fn fixture() {\n    @@PROBE fixture|fixture@@\n    t(1);\n}\n\n" + gen.FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n"
+	asm := ""
+	if strings.Contains(text, "asm!(") { // as the template part of the base row: the macro is for x86_64 only
+		asm = "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
+	}
+	head := "use crate::rt::{p, t};\n" + asm + "\npub fn fixture() {\n    @@PROBE fixture|fixture@@\n    t(1);\n}\n\n" + gen.FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n"
 	n := strings.Count(head, "\n")
 	site := func(p pos) string { return "fixture.rs:" + strconv.Itoa(n+p.line) + ":" + strconv.Itoa(p.col) }
 	var variants []comboVariant

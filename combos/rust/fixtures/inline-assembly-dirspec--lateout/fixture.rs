@@ -1,7 +1,9 @@
 use crate::rt::{p, t};
+#[cfg(target_arch = "x86_64")]
+use std::arch::asm;
 
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:5:8 fixture");
     t(1);
 }
 
@@ -10,7 +12,7 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:14:8 ctx_call_e");
     #[cfg(target_arch = "x86_64")]
     {
         let a: u64 = ctx_src as u64;
@@ -29,19 +31,19 @@ pub fn ctx_call_e(ctx_src: i64) {
 }
 
 pub fn flow_asm_lateout_call() {
-    let _a = p("fixture.rs:31:8 flow_asm_lateout_call");
+    let _a = p("fixture.rs:33:8 flow_asm_lateout_call");
     let ctx_s = source();
     ctx_call_e(ctx_s);
 }
 
 pub fn flow_asm_lateout_generic() {
-    let _a = p("fixture.rs:37:8 flow_asm_lateout_generic");
+    let _a = p("fixture.rs:39:8 flow_asm_lateout_generic");
     let ctx_s = source();
     ctx_gen_e(ctx_s);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:43:8 ctx_gen_e");
+    let _a = p("fixture.rs:45:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     #[cfg(target_arch = "x86_64")]
     {
@@ -61,10 +63,10 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
 }
 
 pub fn flow_asm_lateout_closure() {
-    let _a = p("fixture.rs:63:8 flow_asm_lateout_closure");
+    let _a = p("fixture.rs:65:8 flow_asm_lateout_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:66:18 closure");
+        let _a = p("fixture.rs:68:18 closure");
         #[cfg(target_arch = "x86_64")]
         {
             let a: u64 = ctx_src as u64;
@@ -92,7 +94,7 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:94:8 CtxImplE::run");
+        let _a = p("fixture.rs:96:8 CtxImplE::run");
         #[cfg(target_arch = "x86_64")]
         {
             let a: u64 = ctx_src as u64;
@@ -112,7 +114,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_asm_lateout_iface() {
-    let _a = p("fixture.rs:114:8 flow_asm_lateout_iface");
+    let _a = p("fixture.rs:116:8 flow_asm_lateout_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     ctx_r.run(ctx_s);
@@ -123,7 +125,7 @@ struct CtxBoxE {
 }
 
 pub fn flow_asm_lateout_field() {
-    let _a = p("fixture.rs:125:8 flow_asm_lateout_field");
+    let _a = p("fixture.rs:127:8 flow_asm_lateout_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.f = ctx_s;
@@ -146,7 +148,7 @@ pub fn flow_asm_lateout_field() {
 }
 
 pub fn flow_asm_lateout_elem() {
-    let _a = p("fixture.rs:148:8 flow_asm_lateout_elem");
+    let _a = p("fixture.rs:150:8 flow_asm_lateout_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -168,12 +170,12 @@ pub fn flow_asm_lateout_elem() {
 }
 
 pub fn ctx_store_e(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:170:8 ctx_store_e");
+    let _a = p("fixture.rs:172:8 ctx_store_e");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_asm_lateout_ref() {
-    let _a = p("fixture.rs:175:8 flow_asm_lateout_ref");
+    let _a = p("fixture.rs:177:8 flow_asm_lateout_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_e(&mut ctx_slot, ctx_s);
@@ -196,7 +198,7 @@ pub fn flow_asm_lateout_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:198:8 ctx_call_c");
+    let _a = p("fixture.rs:200:8 ctx_call_c");
     #[cfg(target_arch = "x86_64")]
     {
         let a: u64 = 10 as u64;
@@ -215,19 +217,19 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:217:8 ctrl_1_call");
+    let _a = p("fixture.rs:219:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:223:8 ctrl_1_generic");
+    let _a = p("fixture.rs:225:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:229:8 ctx_gen_c");
+    let _a = p("fixture.rs:231:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     #[cfg(target_arch = "x86_64")]
     {
@@ -247,10 +249,10 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
 }
 
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:249:8 ctrl_1_closure");
+    let _a = p("fixture.rs:251:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:252:18 closure");
+        let _a = p("fixture.rs:254:18 closure");
         #[cfg(target_arch = "x86_64")]
         {
             let a: u64 = 10 as u64;
@@ -278,7 +280,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:280:8 CtxImplC::run");
+        let _a = p("fixture.rs:282:8 CtxImplC::run");
         #[cfg(target_arch = "x86_64")]
         {
             let a: u64 = 10 as u64;
@@ -298,7 +300,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:300:8 ctrl_1_iface");
+    let _a = p("fixture.rs:302:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -309,7 +311,7 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:311:8 ctrl_1_field");
+    let _a = p("fixture.rs:313:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
@@ -332,7 +334,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:334:8 ctrl_1_elem");
+    let _a = p("fixture.rs:336:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -354,12 +356,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:356:8 ctx_store_c");
+    let _a = p("fixture.rs:358:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:361:8 ctrl_1_ref");
+    let _a = p("fixture.rs:363:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);
