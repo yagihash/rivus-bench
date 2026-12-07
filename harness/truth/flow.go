@@ -60,6 +60,49 @@ func at(file string, lines []string, from, to int, fn string) (string, error) {
 	return pos, nil
 }
 
+// flowRow is the flow row of the variant function fn: the positions of its source() and sink() found in the variant's span of the
+// source lines. fresh is the row's fresh_process (the span then includes the variant's own declarations). sinkAt, if not empty, is
+// the position of the sink that the generator recorded, for a sink outside the variant (the combos set); it must be a call of the sink.
+func flowRow(id, file string, lines []string, fresh bool, fn, fid, typ, sinkTyp, sinkAt string, flow, implicit bool) (map[string]any, error) {
+	srcFn, sinkFn := "source", "sink"
+	str := func(f string) string { // the string form of the runtime function: Go and Dart sinkString, Rust sink_string
+		if strings.HasSuffix(file, ".rs") {
+			return f + "_string"
+		}
+		return f + "String"
+	}
+	if typ == table.TypeString {
+		srcFn = str("source")
+	}
+	if sinkTyp == table.TypeString {
+		sinkFn = str("sink")
+	}
+	from, to, err := variantSpan(lines, fn, fresh)
+	if err != nil {
+		return nil, err
+	}
+	so, err := at(file, lines, from, to, srcFn)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", fn, err)
+	}
+	si := sinkAt
+	if sinkAt == "" {
+		if si, err = at(file, lines, from, to, sinkFn); err != nil {
+			return nil, fmt.Errorf("%s: %w", fn, err)
+		}
+	} else {
+		var l, c int
+		if _, err := fmt.Sscanf(strings.TrimPrefix(sinkAt, file+":"), "%d:%d", &l, &c); err != nil || !strings.HasPrefix(sinkAt, file+":") || l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1]) || !strings.HasPrefix(lines[l-1][c-1:], sinkFn+"(") {
+			return nil, fmt.Errorf("%s: the recorded sink %s is not a call of %s", fn, sinkAt, sinkFn)
+		}
+	}
+	row := map[string]any{"fixture": id, "flow": flow, "func": fn, "id": fid, "implicit": implicit, "sink": si, "source": so, "type": typ}
+	if sinkTyp != typ {
+		row["sink_type"] = sinkTyp // only where the sink's type differs (§3)
+	}
+	return row, nil
+}
+
 // FlowLines renders truth/<lang>/<id>.flow.jsonl (§3): from the table's flows, and the
 // positions of source() and sink() found in the fixture's variant functions. Nothing else
 // comes from the fixture or the table.
@@ -67,34 +110,9 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 	lines := strings.Split(src, "\n")
 	var out []string
 	add := func(fn, fid, typ, sinkTyp string, flow, implicit bool) error {
-		srcFn, sinkFn := "source", "sink"
-		str := func(f string) string { // the string form of the runtime function: Go and Dart sinkString, Rust sink_string
-			if strings.HasSuffix(file, ".rs") {
-				return f + "_string"
-			}
-			return f + "String"
-		}
-		if typ == table.TypeString {
-			srcFn = str("source")
-		}
-		if sinkTyp == table.TypeString {
-			sinkFn = str("sink")
-		}
-		from, to, err := variantSpan(lines, fn, m.FreshProcess)
+		row, err := flowRow(id, file, lines, m.FreshProcess, fn, fid, typ, sinkTyp, "", flow, implicit)
 		if err != nil {
 			return err
-		}
-		so, err := at(file, lines, from, to, srcFn)
-		if err != nil {
-			return fmt.Errorf("%s: %w", fn, err)
-		}
-		si, err := at(file, lines, from, to, sinkFn)
-		if err != nil {
-			return fmt.Errorf("%s: %w", fn, err)
-		}
-		row := map[string]any{"fixture": id, "flow": flow, "func": fn, "id": fid, "implicit": implicit, "sink": si, "source": so, "type": typ}
-		if sinkTyp != typ {
-			row["sink_type"] = sinkTyp // only where the sink's type differs (§3)
 		}
 		b, err := Canon(row)
 		out = append(out, string(b))
@@ -150,7 +168,12 @@ func CheckFlowRows(name string, data []byte) error {
 
 // CheckFlowFiles runs CheckFlowRows on every truth/<lang>/*.flow.jsonl under root.
 func CheckFlowFiles(root, lang string) []string {
-	files, gerr := filepath.Glob(filepath.Join(root, "truth", lang, "*.flow.jsonl"))
+	return CheckFlowDir(root, filepath.Join("truth", lang))
+}
+
+// CheckFlowDir is CheckFlowFiles for the *.flow.jsonl files of the directory dir (relative to root).
+func CheckFlowDir(root, dir string) []string {
+	files, gerr := filepath.Glob(filepath.Join(root, dir, "*.flow.jsonl"))
 	var errs []string
 	if gerr != nil {
 		errs = append(errs, gerr.Error())
@@ -158,7 +181,7 @@ func CheckFlowFiles(root, lang string) []string {
 	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err == nil {
-			err = CheckFlowRows(filepath.Join("truth", lang, filepath.Base(f)), data)
+			err = CheckFlowRows(filepath.Join(dir, filepath.Base(f)), data)
 		}
 		if err != nil {
 			errs = append(errs, err.Error())

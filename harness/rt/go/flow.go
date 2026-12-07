@@ -1,6 +1,7 @@
 package rt
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"sort"
@@ -17,6 +18,11 @@ var (
 	stringSinks []string
 	stringFlows map[string][][][]string
 )
+
+// FlowCallsEnv names a file that RunFlows writes the call log of the variants to, as JSON: per variant, the calls the probes saw in
+// all its runs for all source values, without repeats, in the order first seen (the combos set, docs/G13-PLAN.md §3.1). With the
+// variable unset nothing is written, so the driver's output and a fixture's text are the same as before.
+const FlowCallsEnv = "RIVUS_BENCH_FLOW_CALLS"
 
 // flowOnly is the one variant that a fresh-process run (-flows=SRC:VARIANT, §4.3) runs; "" runs them all.
 var flowOnly string
@@ -92,10 +98,12 @@ func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, 
 	sort.Strings(names)
 	out := map[string][][][]int{}
 	stringFlows = map[string][][][]string{}
+	callLog := map[string][]Call{}
 	for _, n := range names {
 		var per [][][]int
 		var sper [][][]string
 		rec := false
+		seen := map[Call]bool{}
 		for _, v := range sources {
 			sourceValue = v
 			runs, err := Explore(variants[n])
@@ -104,6 +112,12 @@ func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, 
 			}
 			traces, straces := [][]int{}, [][]string{}
 			for _, r := range runs {
+				for _, c := range r.Calls {
+					if !seen[c] {
+						seen[c] = true
+						callLog[n] = append(callLog[n], c)
+					}
+				}
 				traces = append(traces, r.Sinks)
 				straces = append(straces, append([]string{}, r.StringSinks...))
 				rec = rec || len(r.StringSinks) > 0
@@ -117,5 +131,14 @@ func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, 
 		}
 	}
 	sourceValue = -1
+	if path := os.Getenv(FlowCallsEnv); path != "" {
+		b, err := json.Marshal(callLog)
+		if err == nil {
+			err = os.WriteFile(path, b, 0o644)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("rt: writing the call log: %w", err)
+		}
+	}
 	return out, nil
 }

@@ -78,28 +78,8 @@ func CheckFlows(id string, m table.Meaning, obs FlowObs) error {
 func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) error {
 	var errs []string
 	check := func(fn string, flow bool, typ string) {
-		per, ok := obs[fn]
-		if !ok || len(per) != len(FlowSources) {
-			errs = append(errs, fmt.Sprintf("%s: %s was not run with %d source values", id, fn, len(FlowSources)))
-			return
-		}
-		var called, changed bool
-		if typ == table.TypeString {
-			sp := strs[fn]
-			if sp == nil { // no run recorded a string: the sink was never called
-				sp = make([][][]string, len(FlowSources))
-			}
-			called, changed = sinkCalled(sp), ChangesString(sp)
-		} else {
-			called, changed = sinkCalled(per), Changes(per)
-		}
-		switch {
-		case !flow && !called:
-			errs = append(errs, fmt.Sprintf("%s: %s is a control but its sink is never called, so it tests nothing", id, fn))
-		case flow && !changed:
-			errs = append(errs, fmt.Sprintf("%s: %s is a flow but the sink's value never changes with the source's (fix the template's constants so that it is observable)", id, fn))
-		case !flow && changed:
-			errs = append(errs, fmt.Sprintf("%s: %s is a control but the sink's value changes with the source's", id, fn))
+		if msg := checkFlow(id, fn, flow, typ, obs, strs); msg != "" {
+			errs = append(errs, msg)
 		}
 	}
 	for _, f := range m.Flows {
@@ -112,6 +92,33 @@ func CheckFlowsTyped(id string, m table.Meaning, obs FlowObs, strs FlowStrObs) e
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
 	return nil
+}
+
+// checkFlow is the check of one variant fn (a flow or a control; typ is its sink type): "" when the run agrees, else the message.
+func checkFlow(id, fn string, flow bool, typ string, obs FlowObs, strs FlowStrObs) string {
+	per, ok := obs[fn]
+	if !ok || len(per) != len(FlowSources) {
+		return fmt.Sprintf("%s: %s was not run with %d source values", id, fn, len(FlowSources))
+	}
+	var called, changed bool
+	if typ == table.TypeString {
+		sp := strs[fn]
+		if sp == nil { // no run recorded a string: the sink was never called
+			sp = make([][][]string, len(FlowSources))
+		}
+		called, changed = sinkCalled(sp), ChangesString(sp)
+	} else {
+		called, changed = sinkCalled(per), Changes(per)
+	}
+	switch {
+	case !flow && !called:
+		return fmt.Sprintf("%s: %s is a control but its sink is never called, so it tests nothing", id, fn)
+	case flow && !changed:
+		return fmt.Sprintf("%s: %s is a flow but the sink's value never changes with the source's (fix the template's constants so that it is observable)", id, fn)
+	case !flow && changed:
+		return fmt.Sprintf("%s: %s is a control but the sink's value changes with the source's", id, fn)
+	}
+	return ""
 }
 
 // FreshFlows runs the variants of a fixture for the check (§4). A row whose meaning entry has fresh_process (§4.3) gets a process for
