@@ -62,8 +62,9 @@ func at(file string, lines []string, from, to int, fn string) (string, error) {
 
 // flowRow is the flow row of the variant function fn: the positions of its source() and sink() found in the variant's span of the
 // source lines. fresh is the row's fresh_process (the span then includes the variant's own declarations). sinkAt, if not empty, is
-// the position of the sink that the generator recorded, for a sink outside the variant (the combos set); it must be a call of the sink.
-func flowRow(id, file string, lines []string, fresh bool, fn, fid, typ, sinkTyp, sinkAt string, flow, implicit bool) (map[string]any, error) {
+// the position of the sink that the generator recorded, for a sink outside the variant (the combos set); it must be a call of the sink,
+// in file or in one of others (the lines of the other files of the fixture, by path).
+func flowRow(id, file string, lines []string, others map[string][]string, fresh bool, fn, fid, typ, sinkTyp, sinkAt string, flow, implicit bool) (map[string]any, error) {
 	srcFn, sinkFn := "source", "sink"
 	str := func(f string) string { // the string form of the runtime function: Go and Dart sinkString, Rust sink_string
 		if strings.HasSuffix(file, ".rs") {
@@ -92,7 +93,13 @@ func flowRow(id, file string, lines []string, fresh bool, fn, fid, typ, sinkTyp,
 		}
 	} else {
 		var l, c int
-		if _, err := fmt.Sscanf(strings.TrimPrefix(sinkAt, file+":"), "%d:%d", &l, &c); err != nil || !strings.HasPrefix(sinkAt, file+":") || l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1]) || !strings.HasPrefix(lines[l-1][c-1:], sinkFn+"(") {
+		in, sl := file, lines
+		for f, ls := range others {
+			if strings.HasPrefix(sinkAt, f+":") {
+				in, sl = f, ls
+			}
+		}
+		if _, err := fmt.Sscanf(strings.TrimPrefix(sinkAt, in+":"), "%d:%d", &l, &c); err != nil || !strings.HasPrefix(sinkAt, in+":") || l < 1 || l > len(sl) || c < 1 || c > len(sl[l-1]) || !strings.HasPrefix(sl[l-1][c-1:], sinkFn+"(") {
 			return nil, fmt.Errorf("%s: the recorded sink %s is not a call of %s", fn, sinkAt, sinkFn)
 		}
 	}
@@ -110,7 +117,7 @@ func FlowLines(id, file, src string, m table.Meaning) ([]byte, error) {
 	lines := strings.Split(src, "\n")
 	var out []string
 	add := func(fn, fid, typ, sinkTyp string, flow, implicit bool) error {
-		row, err := flowRow(id, file, lines, m.FreshProcess, fn, fid, typ, sinkTyp, "", flow, implicit)
+		row, err := flowRow(id, file, lines, nil, m.FreshProcess, fn, fid, typ, sinkTyp, "", flow, implicit)
 		if err != nil {
 			return err
 		}

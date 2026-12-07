@@ -158,6 +158,13 @@ type Lang struct {
 	Flows func(artifact string, sources []int, only string) (FlowObs, FlowStrObs, error)
 	// FlowCalls, if not nil, is Flows for all variants that also returns the calls the probes saw in each variant's runs (the combos set).
 	FlowCalls func(artifact string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error)
+	// ResolveFiles is Resolve for a combo fixture of several files: srcs are the sources by path, main is l.File. Without it a fixture
+	// has one file.
+	ResolveFiles func(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error)
+	// Extras lists the files of a combo fixture's directory that are wrapped and built with l.File (besides the driver), and BuildExtra
+	// is Build for such a fixture (extra: the wrapped files by path). Both nil: a fixture has the one file (Go builds its package).
+	Extras     func(dir string) ([]string, error)
+	BuildExtra func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error)
 	// Inputs, if not nil, returns the function that hashes what decides the truth of a fixture (inputs.go); meaning is the row's meaning table, if any.
 	Inputs func(root string) (string, func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
 }
@@ -390,6 +397,10 @@ var internalRe = regexp.MustCompile(`(^|\.)_|^runtime\.|/internal/|\.\(\*`)
 func callLines(id, file string, res []Resolved, extra func(i int) map[string]any) ([]byte, error) {
 	var lines []string
 	for i, r := range res {
+		file := file
+		if r.File != "" {
+			file = r.File
+		}
 		m := map[string]any{"callee": r.Callee, "fixture": id, "implicit": r.Implicit, "site": fmt.Sprintf("%s:%d:%d", file, r.Line, r.Col)}
 		if r.Kind != "" {
 			m["kind"] = r.Kind

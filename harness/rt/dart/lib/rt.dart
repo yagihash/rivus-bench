@@ -43,6 +43,9 @@ class _Run {
 int _runIds = 0;
 final Set<String> _late = {};
 String _fixtureFile = 'fixture.dart';
+// The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory
+// (docs/G13-PLAN.md §2.2): a frame in one of them is a fixture frame, and a call site there carries that path as its file.
+List<String> _extraFiles = const [];
 
 /// The run the caller belongs to; null (and a recorded problem) if that run has
 /// ended. Outside any run it is an error.
@@ -83,7 +86,16 @@ class _Frame {
   final String name, file;
   final int line, col;
   _Frame(this.name, this.file, this.line, this.col);
-  bool get inFixture => file.split('/').last == _fixtureFile;
+  /// The path of the fixture file the frame is in (fixture.dart, or one of the extra files), else null.
+  String? get rel {
+    if (file.split('/').last == _fixtureFile) return _fixtureFile;
+    for (final f in _extraFiles) {
+      if (file.endsWith('/$f')) return f;
+    }
+    return null;
+  }
+
+  bool get inFixture => rel != null;
 }
 
 List<_Frame> _parse(String trace) {
@@ -158,7 +170,7 @@ int p(String callee) {
     // reader. A local `late` has no accessor of its own: the frame after the initializer
     // is the reading function, again without a position, so the read is unknown and the
     // site stays line 0 (the harness rejects it, §2.3).
-    c['file'] = _fixtureFile;
+    c['file'] = all[2].rel!;
     c['stmt'] = all[2].line;
     if (!all[2].name.contains('#')) {
       for (var i = 4; i < all.length; i++) {
@@ -173,16 +185,16 @@ int p(String callee) {
     // A constructor called by another constructor that has no position of its own: the implicit `super()` (a written
     // constructor without `super(...)`, or the default constructor). The stack only names the subclass constructor, so
     // the harness restores its position from the source (§2.3 `super-ctor`).
-    c['file'] = _fixtureFile;
+    c['file'] = all[2].rel!;
     c['ctor'] = normalize(all[2].name);
   } else if (fr.length > 2 && fr[2].inFixture) {
-    c['file'] = _fixtureFile;
+    c['file'] = fr[2].rel!;
     c['line'] = fr[2].line;
     c['col'] = fr[2].col;
   } else {
     for (var i = 3; i < fr.length; i++) {
       if (fr[i].inFixture) {
-        c['file'] = _fixtureFile;
+        c['file'] = fr[i].rel!;
         c['line'] = fr[i].line;
         c['col'] = fr[i].col;
         c['via'] = 'std';
@@ -303,8 +315,9 @@ Future<List<Map<String, Object>>> explore(FutureOr<void> Function() f) async {
 
 /// The driver: explores, or runs one sequence given as `--seq 1,0,1`.
 Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
-    {String fixtureFile = 'fixture.dart', Map<String, FutureOr<void> Function()>? flows}) async {
+    {String fixtureFile = 'fixture.dart', List<String> extraFiles = const [], Map<String, FutureOr<void> Function()>? flows}) async {
   _fixtureFile = fixtureFile;
+  _extraFiles = extraFiles;
   try {
     final fi = args.indexOf('--flows');
     if (fi >= 0) {
@@ -315,8 +328,10 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
       if (spec.length == 2) {
         variants = {for (final e in variants.entries) if (e.key == spec[1]) e.key: e.value};
       }
-      final out = await runFlows(variants, parseSources(spec[0]), strings);
-      stdout.writeln(jsonEncode({'flows': out, if (strings.isNotEmpty) 'strings': strings}));
+      // "--flow-calls" also prints the calls the probes saw in each variant's runs (the combos set, docs/G13-PLAN.md §3.1).
+      final calls = args.contains('--flow-calls') ? <String, Object>{} : null;
+      final out = await runFlows(variants, parseSources(spec[0]), strings, calls);
+      stdout.writeln(jsonEncode({'flows': out, if (strings.isNotEmpty) 'strings': strings, if (calls != null) 'calls': calls}));
       return;
     }
     var mode = 'explore';
@@ -344,20 +359,28 @@ List<int> parseSources(String s) => s.split(',').map(int.parse).toList();
 /// the values the sink received per run). Whether they differ is decided by the harness.
 /// The traces of the string sinks (§4.3) of the variants that recorded any go into [strings], in the same shape.
 Future<Map<String, Object>> runFlows(Map<String, FutureOr<void> Function()> variants, List<int> sources,
-    [Map<String, Object>? strings]) async {
+    [Map<String, Object>? strings, Map<String, Object>? calls]) async {
   final out = <String, Object>{};
   for (final name in variants.keys.toList()..sort()) {
     final per = <Object>[];
     final sper = <Object>[];
     var rec = false;
+    final seen = <String>{};
+    final log = <Object>[];
     for (final v in sources) {
       _sourceValue = v;
       final runs = await explore(variants[name]!);
+      for (final r in runs) {
+        for (final c in r['calls'] as List<Map<String, Object>>) {
+          if (seen.add(jsonEncode(c))) log.add(c);
+        }
+      }
       per.add([for (final r in runs) r['sinks']!]);
       sper.add([for (final r in runs) r['stringSinks'] ?? <String>[]]);
       rec = rec || runs.any((r) => r['stringSinks'] != null);
     }
     out[name] = per;
+    if (calls != null) calls[name] = log;
     if (rec && strings != null) strings[name] = sper;
   }
   return out;
