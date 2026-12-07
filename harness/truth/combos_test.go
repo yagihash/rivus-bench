@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 // comboRoot is goFlowRoot with the hand-made combo fixture of testdata/combos/ifstmt as combos/go/fixtures/ifstmt. Its main.go is the
@@ -382,5 +384,48 @@ func TestTakeCombosAcceptsObservedImplicitCalls(t *testing.T) {
 	// without the kind listed, the same implicit call is rejected
 	if _, err := takeCombos(t, comboWithDefer(t, `[]`)); err == nil || !strings.Contains(err.Error(), "no construct of a listed implicit_calls kind") {
 		t.Errorf("want the unlisted implicit call rejected, got %v", err)
+	}
+}
+
+// A combos fixture whose base row has an `arch` of another machine is not taken: its committed files stay and CI takes it; one of this
+// machine is taken as any other.
+func TestTakeRustCombosArch(t *testing.T) {
+	other := "x86_64"
+	if table.HostArch() == other {
+		other = "aarch64"
+	}
+	for _, c := range []struct {
+		arch  string
+		taken bool
+	}{{other, false}, {table.HostArch(), true}} {
+		root := rustComboRoot(t, nil)
+		rows := filepath.Join(root, "templates", "rust", "rows", "K.json")
+		b, err := os.ReadFile(rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		edited := strings.Replace(string(b), `"template":"k.tmpl"`, `"template":"k.tmpl","arch":"`+c.arch+`"`, 2)
+		if err := os.WriteFile(rows, []byte(edited), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		dir := ComboDir(root, "rust")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "k--one.flow.jsonl"), []byte("committed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		l, err := ComboLang(RustLang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var st TakeStats
+		files, err := TakeCombos(root, l, TakeOptions{Only: []string{"k--one"}, Stats: &st})
+		if err != nil {
+			t.Fatalf("arch %s: %v", c.arch, err)
+		}
+		if got := string(files["k--one.flow.jsonl"]) != "committed\n"; got != c.taken || (st.Taken == 1) != c.taken || (st.Left == 1) == c.taken {
+			t.Errorf("arch %s: taken %v, stats %+v", c.arch, got, st)
+		}
 	}
 }

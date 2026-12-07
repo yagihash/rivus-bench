@@ -1,0 +1,12 @@
+{"callee":"carrier.part.dart:14:6 ctxFileC","combo":"dart-declaredidentifier@file","ctx":"file","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:171:3"}
+{"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-declaredidentifier@file","ctx":"file","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:51:3"}
+{"callee":"carrier/carrier.dart:14:6 ctxPkgC","combo":"dart-declaredidentifier@pkg","ctx":"pkg","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:177:11"}
+{"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-declaredidentifier@pkg","ctx":"pkg","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:57:11"}
+{"callee":"fixture.dart:133:6 ctxCallC","combo":"dart-declaredidentifier@call","ctx":"call","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:147:3"}
+{"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-declaredidentifier@call","ctx":"call","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:27:3"}
+{"callee":"fixture.dart:156:6 ctxGenC","combo":"dart-declaredidentifier@generic","ctx":"generic","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:153:3"}
+{"callee":"fixture.dart:183:17 func-lit","combo":"dart-declaredidentifier@closure","ctx":"closure","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:193:8"}
+{"callee":"fixture.dart:201:8 CtxImplC.run","combo":"dart-declaredidentifier@iface","ctx":"iface","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:217:8"}
+{"callee":"fixture.dart:36:6 ctxGenE","combo":"dart-declaredidentifier@generic","ctx":"generic","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:33:3"}
+{"callee":"fixture.dart:63:17 func-lit","combo":"dart-declaredidentifier@closure","ctx":"closure","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:73:8"}
+{"callee":"fixture.dart:81:8 CtxImplE.run","combo":"dart-declaredidentifier@iface","ctx":"iface","fixture":"declaredidentifier","implicit":false,"site":"fixture.dart:97:8"}

@@ -1,0 +1,12 @@
+{"callee":"carrier.part.dart:10:6 ctxFileC","combo":"dart-binaryexpression--gt-gt-gt@file","ctx":"file","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:139:3"}
+{"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-binaryexpression--gt-gt-gt@file","ctx":"file","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:43:3"}
+{"callee":"carrier/carrier.dart:10:6 ctxPkgC","combo":"dart-binaryexpression--gt-gt-gt@pkg","ctx":"pkg","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:145:11"}
+{"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-binaryexpression--gt-gt-gt@pkg","ctx":"pkg","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:49:11"}
+{"callee":"fixture.dart:109:6 ctxCallC","combo":"dart-binaryexpression--gt-gt-gt@call","ctx":"call","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:119:3"}
+{"callee":"fixture.dart:128:6 ctxGenC","combo":"dart-binaryexpression--gt-gt-gt@generic","ctx":"generic","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:125:3"}
+{"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-binaryexpression--gt-gt-gt@call","ctx":"call","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:23:3"}
+{"callee":"fixture.dart:151:17 func-lit","combo":"dart-binaryexpression--gt-gt-gt@closure","ctx":"closure","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:157:8"}
+{"callee":"fixture.dart:165:8 CtxImplC.run","combo":"dart-binaryexpression--gt-gt-gt@iface","ctx":"iface","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:177:8"}
+{"callee":"fixture.dart:32:6 ctxGenE","combo":"dart-binaryexpression--gt-gt-gt@generic","ctx":"generic","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:29:3"}
+{"callee":"fixture.dart:55:17 func-lit","combo":"dart-binaryexpression--gt-gt-gt@closure","ctx":"closure","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:61:8"}
+{"callee":"fixture.dart:69:8 CtxImplE.run","combo":"dart-binaryexpression--gt-gt-gt@iface","ctx":"iface","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:81:8"}

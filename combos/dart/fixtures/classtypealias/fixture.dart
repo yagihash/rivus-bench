@@ -1,0 +1,425 @@
+import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
+
+void fixture() {
+  p('fixture.dart:6:6 fixture');
+  t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Bsflow_alias_mixin_super_arg__call {
+  int pass(int v) {
+    p('fixture.dart:14:7 Bsflow_alias_mixin_super_arg__call.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__call on Bsflow_alias_mixin_super_arg__call {
+  int pass(int v) {
+    p('fixture.dart:20:7 Mxflow_alias_mixin_super_arg__call.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__call = Bsflow_alias_mixin_super_arg__call with Mxflow_alias_mixin_super_arg__call;
+
+void ctxCallE(int ctxSrc) {
+  p('fixture.dart:27:6 ctxCallE');
+  final a = ctxSrc;
+  final u = 20;
+  final h = ABflow_alias_mixin_super_arg__call();
+  final r = h.pass(a);
+  sink(r);
+}
+
+void flow_alias_mixin_super_arg__call() {
+  p('fixture.dart:36:6 flow_alias_mixin_super_arg__call');
+  final ctxS = source();
+  ctxCallE(ctxS);
+}
+
+class Bsflow_alias_mixin_super_arg__generic {
+  int pass(int v) {
+    p('fixture.dart:43:7 Bsflow_alias_mixin_super_arg__generic.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__generic on Bsflow_alias_mixin_super_arg__generic {
+  int pass(int v) {
+    p('fixture.dart:49:7 Mxflow_alias_mixin_super_arg__generic.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__generic = Bsflow_alias_mixin_super_arg__generic with Mxflow_alias_mixin_super_arg__generic;
+
+void flow_alias_mixin_super_arg__generic() {
+  p('fixture.dart:56:6 flow_alias_mixin_super_arg__generic');
+  final ctxS = source();
+  ctxGenE(ctxS);
+}
+
+void ctxGenE<T extends int>(T ctxP) {
+  p('fixture.dart:62:6 ctxGenE');
+  final int ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = 20;
+  final h = ABflow_alias_mixin_super_arg__generic();
+  final r = h.pass(a);
+  sink(r);
+}
+
+class Bsflow_alias_mixin_super_arg__file {
+  int pass(int v) {
+    p('fixture.dart:73:7 Bsflow_alias_mixin_super_arg__file.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__file on Bsflow_alias_mixin_super_arg__file {
+  int pass(int v) {
+    p('fixture.dart:79:7 Mxflow_alias_mixin_super_arg__file.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__file = Bsflow_alias_mixin_super_arg__file with Mxflow_alias_mixin_super_arg__file;
+
+void flow_alias_mixin_super_arg__file() {
+  p('fixture.dart:86:6 flow_alias_mixin_super_arg__file');
+  final ctxS = source();
+  ctxFileE(ctxS);
+}
+
+void flow_alias_mixin_super_arg__pkg() {
+  p('fixture.dart:92:6 flow_alias_mixin_super_arg__pkg');
+  final ctxS = source();
+  carrier.ctxPkgE(ctxS);
+}
+
+class Bsflow_alias_mixin_super_arg__closure {
+  int pass(int v) {
+    p('fixture.dart:99:7 Bsflow_alias_mixin_super_arg__closure.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__closure on Bsflow_alias_mixin_super_arg__closure {
+  int pass(int v) {
+    p('fixture.dart:105:7 Mxflow_alias_mixin_super_arg__closure.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__closure = Bsflow_alias_mixin_super_arg__closure with Mxflow_alias_mixin_super_arg__closure;
+
+void flow_alias_mixin_super_arg__closure() {
+  p('fixture.dart:112:6 flow_alias_mixin_super_arg__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:115:17 func-lit');
+    final a = ctxSrc;
+    final u = 20;
+    final h = ABflow_alias_mixin_super_arg__closure();
+    final r = h.pass(a);
+    sink(r);
+  };
+  ctxCl();
+}
+
+class Bsflow_alias_mixin_super_arg__iface {
+  int pass(int v) {
+    p('fixture.dart:127:7 Bsflow_alias_mixin_super_arg__iface.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__iface on Bsflow_alias_mixin_super_arg__iface {
+  int pass(int v) {
+    p('fixture.dart:133:7 Mxflow_alias_mixin_super_arg__iface.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__iface = Bsflow_alias_mixin_super_arg__iface with Mxflow_alias_mixin_super_arg__iface;
+
+abstract class CtxRunnerE {
+  void run(int src);
+}
+
+class CtxImplE implements CtxRunnerE {
+  void run(int ctxSrc) {
+    p('fixture.dart:145:8 CtxImplE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final h = ABflow_alias_mixin_super_arg__iface();
+    final r = h.pass(a);
+    sink(r);
+  }
+}
+
+void flow_alias_mixin_super_arg__iface() {
+  p('fixture.dart:155:6 flow_alias_mixin_super_arg__iface');
+  final ctxS = source();
+  final CtxRunnerE ctxR = CtxImplE();
+  ctxR.run(ctxS);
+}
+
+class Bsflow_alias_mixin_super_arg__field {
+  int pass(int v) {
+    p('fixture.dart:163:7 Bsflow_alias_mixin_super_arg__field.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__field on Bsflow_alias_mixin_super_arg__field {
+  int pass(int v) {
+    p('fixture.dart:169:7 Mxflow_alias_mixin_super_arg__field.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__field = Bsflow_alias_mixin_super_arg__field with Mxflow_alias_mixin_super_arg__field;
+
+class CtxBoxE {
+  int f = 0;
+}
+
+void flow_alias_mixin_super_arg__field() {
+  p('fixture.dart:180:6 flow_alias_mixin_super_arg__field');
+  final ctxS = source();
+  final ctxB = CtxBoxE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = 20;
+  final h = ABflow_alias_mixin_super_arg__field();
+  final r = h.pass(a);
+  sink(r);
+}
+
+class Bsflow_alias_mixin_super_arg__elem {
+  int pass(int v) {
+    p('fixture.dart:194:7 Bsflow_alias_mixin_super_arg__elem.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg__elem on Bsflow_alias_mixin_super_arg__elem {
+  int pass(int v) {
+    p('fixture.dart:200:7 Mxflow_alias_mixin_super_arg__elem.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg__elem = Bsflow_alias_mixin_super_arg__elem with Mxflow_alias_mixin_super_arg__elem;
+
+void flow_alias_mixin_super_arg__elem() {
+  p('fixture.dart:207:6 flow_alias_mixin_super_arg__elem');
+  final ctxS = source();
+  final ctxE = <int>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = 20;
+  final h = ABflow_alias_mixin_super_arg__elem();
+  final r = h.pass(a);
+  sink(r);
+}
+
+class Bsctrl_1__call {
+  int pass(int v) {
+    p('fixture.dart:220:7 Bsctrl_1__call.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__call on Bsctrl_1__call {
+  int pass(int v) {
+    p('fixture.dart:226:7 Mxctrl_1__call.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__call = Bsctrl_1__call with Mxctrl_1__call;
+
+void ctxCallC(int ctxSrc) {
+  p('fixture.dart:233:6 ctxCallC');
+  final a = 10;
+  final u = ctxSrc;
+  final h = ABctrl_1__call();
+  final r = h.pass(a);
+  sink(r);
+}
+
+void ctrl_1__call() {
+  p('fixture.dart:242:6 ctrl_1__call');
+  final ctxS = source();
+  ctxCallC(ctxS);
+}
+
+class Bsctrl_1__generic {
+  int pass(int v) {
+    p('fixture.dart:249:7 Bsctrl_1__generic.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__generic on Bsctrl_1__generic {
+  int pass(int v) {
+    p('fixture.dart:255:7 Mxctrl_1__generic.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__generic = Bsctrl_1__generic with Mxctrl_1__generic;
+
+void ctrl_1__generic() {
+  p('fixture.dart:262:6 ctrl_1__generic');
+  final ctxS = source();
+  ctxGenC(ctxS);
+}
+
+void ctxGenC<T extends int>(T ctxP) {
+  p('fixture.dart:268:6 ctxGenC');
+  final int ctxSrc = ctxP;
+  final a = 10;
+  final u = ctxSrc;
+  final h = ABctrl_1__generic();
+  final r = h.pass(a);
+  sink(r);
+}
+
+class Bsctrl_1__file {
+  int pass(int v) {
+    p('fixture.dart:279:7 Bsctrl_1__file.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__file on Bsctrl_1__file {
+  int pass(int v) {
+    p('fixture.dart:285:7 Mxctrl_1__file.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__file = Bsctrl_1__file with Mxctrl_1__file;
+
+void ctrl_1__file() {
+  p('fixture.dart:292:6 ctrl_1__file');
+  final ctxS = source();
+  ctxFileC(ctxS);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:298:6 ctrl_1__pkg');
+  final ctxS = source();
+  carrier.ctxPkgC(ctxS);
+}
+
+class Bsctrl_1__closure {
+  int pass(int v) {
+    p('fixture.dart:305:7 Bsctrl_1__closure.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__closure on Bsctrl_1__closure {
+  int pass(int v) {
+    p('fixture.dart:311:7 Mxctrl_1__closure.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__closure = Bsctrl_1__closure with Mxctrl_1__closure;
+
+void ctrl_1__closure() {
+  p('fixture.dart:318:6 ctrl_1__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:321:17 func-lit');
+    final a = 10;
+    final u = ctxSrc;
+    final h = ABctrl_1__closure();
+    final r = h.pass(a);
+    sink(r);
+  };
+  ctxCl();
+}
+
+class Bsctrl_1__iface {
+  int pass(int v) {
+    p('fixture.dart:333:7 Bsctrl_1__iface.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__iface on Bsctrl_1__iface {
+  int pass(int v) {
+    p('fixture.dart:339:7 Mxctrl_1__iface.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__iface = Bsctrl_1__iface with Mxctrl_1__iface;
+
+abstract class CtxRunnerC {
+  void run(int src);
+}
+
+class CtxImplC implements CtxRunnerC {
+  void run(int ctxSrc) {
+    p('fixture.dart:351:8 CtxImplC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final h = ABctrl_1__iface();
+    final r = h.pass(a);
+    sink(r);
+  }
+}
+
+void ctrl_1__iface() {
+  p('fixture.dart:361:6 ctrl_1__iface');
+  final ctxS = source();
+  final CtxRunnerC ctxR = CtxImplC();
+  ctxR.run(ctxS);
+}
+
+class Bsctrl_1__field {
+  int pass(int v) {
+    p('fixture.dart:369:7 Bsctrl_1__field.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__field on Bsctrl_1__field {
+  int pass(int v) {
+    p('fixture.dart:375:7 Mxctrl_1__field.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__field = Bsctrl_1__field with Mxctrl_1__field;
+
+class CtxBoxC {
+  int f = 0;
+}
+
+void ctrl_1__field() {
+  p('fixture.dart:386:6 ctrl_1__field');
+  final ctxS = source();
+  final ctxB = CtxBoxC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = 10;
+  final u = ctxSrc;
+  final h = ABctrl_1__field();
+  final r = h.pass(a);
+  sink(r);
+}
+
+class Bsctrl_1__elem {
+  int pass(int v) {
+    p('fixture.dart:400:7 Bsctrl_1__elem.pass');
+    return v;
+  }
+}
+mixin Mxctrl_1__elem on Bsctrl_1__elem {
+  int pass(int v) {
+    p('fixture.dart:406:7 Mxctrl_1__elem.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_1__elem = Bsctrl_1__elem with Mxctrl_1__elem;
+
+void ctrl_1__elem() {
+  p('fixture.dart:413:6 ctrl_1__elem');
+  final ctxS = source();
+  final ctxE = <int>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = 10;
+  final u = ctxSrc;
+  final h = ABctrl_1__elem();
+  final r = h.pass(a);
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_alias_mixin_super_arg__call': flow_alias_mixin_super_arg__call, 'flow_alias_mixin_super_arg__generic': flow_alias_mixin_super_arg__generic, 'flow_alias_mixin_super_arg__file': flow_alias_mixin_super_arg__file, 'flow_alias_mixin_super_arg__pkg': flow_alias_mixin_super_arg__pkg, 'flow_alias_mixin_super_arg__closure': flow_alias_mixin_super_arg__closure, 'flow_alias_mixin_super_arg__iface': flow_alias_mixin_super_arg__iface, 'flow_alias_mixin_super_arg__field': flow_alias_mixin_super_arg__field, 'flow_alias_mixin_super_arg__elem': flow_alias_mixin_super_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

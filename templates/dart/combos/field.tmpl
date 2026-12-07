@@ -1,0 +1,12 @@
+class CtxBox{K} {
+  {TYPE} f = 0;
+}
+
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = source();
+  final ctxB = CtxBox{K}();
+  <<hop:field-store>>ctxB.f = ctxS;
+  final {PARAM} = <<hop:field-load>>ctxB.f;
+  {BODY}
+}

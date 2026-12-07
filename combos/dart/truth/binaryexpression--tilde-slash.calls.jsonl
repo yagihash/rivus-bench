@@ -1,0 +1,12 @@
+{"callee":"carrier.part.dart:11:6 ctxFileC","combo":"dart-binaryexpression--tilde-slash@file","ctx":"file","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:147:3"}
+{"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-binaryexpression--tilde-slash@file","ctx":"file","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:45:3"}
+{"callee":"carrier/carrier.dart:11:6 ctxPkgC","combo":"dart-binaryexpression--tilde-slash@pkg","ctx":"pkg","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:153:11"}
+{"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-binaryexpression--tilde-slash@pkg","ctx":"pkg","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:51:11"}
+{"callee":"fixture.dart:115:6 ctxCallC","combo":"dart-binaryexpression--tilde-slash@call","ctx":"call","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:126:3"}
+{"callee":"fixture.dart:135:6 ctxGenC","combo":"dart-binaryexpression--tilde-slash@generic","ctx":"generic","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:132:3"}
+{"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-binaryexpression--tilde-slash@call","ctx":"call","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:24:3"}
+{"callee":"fixture.dart:159:17 func-lit","combo":"dart-binaryexpression--tilde-slash@closure","ctx":"closure","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:166:8"}
+{"callee":"fixture.dart:174:8 CtxImplC.run","combo":"dart-binaryexpression--tilde-slash@iface","ctx":"iface","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:187:8"}
+{"callee":"fixture.dart:33:6 ctxGenE","combo":"dart-binaryexpression--tilde-slash@generic","ctx":"generic","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:30:3"}
+{"callee":"fixture.dart:57:17 func-lit","combo":"dart-binaryexpression--tilde-slash@closure","ctx":"closure","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:64:8"}
+{"callee":"fixture.dart:72:8 CtxImplE.run","combo":"dart-binaryexpression--tilde-slash@iface","ctx":"iface","fixture":"binaryexpression--tilde-slash","implicit":false,"site":"fixture.dart:85:8"}

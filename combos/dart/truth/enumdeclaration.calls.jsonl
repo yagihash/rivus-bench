@@ -1,0 +1,12 @@
+{"callee":"carrier.part.dart:11:6 ctxFileC","combo":"dart-enumdeclaration@file","ctx":"file","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:167:3"}
+{"callee":"carrier.part.dart:3:6 ctxFileI","combo":"dart-enumdeclaration@file","ctx":"file","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:51:3"}
+{"callee":"carrier/carrier.dart:15:6 ctxPkgC","combo":"dart-enumdeclaration@pkg","ctx":"pkg","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:173:11"}
+{"callee":"carrier/carrier.dart:5:6 ctxPkgI","combo":"dart-enumdeclaration@pkg","ctx":"pkg","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:57:11"}
+{"callee":"fixture.dart:131:6 ctxCallC","combo":"dart-enumdeclaration@call","ctx":"call","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:142:3"}
+{"callee":"fixture.dart:153:6 ctxGenC","combo":"dart-enumdeclaration@generic","ctx":"generic","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:150:3"}
+{"callee":"fixture.dart:15:6 ctxCallI","combo":"dart-enumdeclaration@call","ctx":"call","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:26:3"}
+{"callee":"fixture.dart:181:17 func-lit","combo":"dart-enumdeclaration@closure","ctx":"closure","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:188:8"}
+{"callee":"fixture.dart:198:8 CtxImplC.run","combo":"dart-enumdeclaration@iface","ctx":"iface","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:211:8"}
+{"callee":"fixture.dart:37:6 ctxGenI","combo":"dart-enumdeclaration@generic","ctx":"generic","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:34:3"}
+{"callee":"fixture.dart:65:17 func-lit","combo":"dart-enumdeclaration@closure","ctx":"closure","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:72:8"}
+{"callee":"fixture.dart:82:8 CtxImplI.run","combo":"dart-enumdeclaration@iface","ctx":"iface","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:95:8"}

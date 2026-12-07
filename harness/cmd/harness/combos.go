@@ -4,12 +4,14 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
+	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
 // runGenCombos is `harness gen-combos -lang L [-root dir]`: it writes combos/<lang>/reps.json (docs/G13-PLAN.md §1.2).
-// With context templates (Go so far) it also writes combos/<lang>/fixtures.
+// With context templates (Go, Dart) it also writes combos/<lang>/fixtures.
 func runGenCombos(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-combos", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -30,5 +32,32 @@ func runGenCombos(args []string, stderr *os.File) int {
 		fmt.Fprintln(stderr, "gen-combos:", err)
 		return 1
 	}
+	if *lang == "dart" {
+		if err := combos.GenerateDartFixtures(*root); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+		if err := writeComboMeta(*root); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+	}
 	return 0
+}
+
+// writeComboMeta writes combos/dart/_meta.json: the record of truth/dart/_meta.json (the toolchain the base truth was taken with, read
+// from the file, so that gen-combos needs no Dart) and the contexts (docs/G13-PLAN.md §2.3).
+func writeComboMeta(root string) error {
+	meta, err := os.ReadFile(filepath.Join(root, "truth", "dart", "_meta.json"))
+	if err != nil {
+		return err
+	}
+	m, err := combos.DartMeta(root, meta)
+	if err != nil {
+		return err
+	}
+	if meta, err = truth.Canon(m); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(root, "combos", "dart", "_meta.json"), meta, 0o644)
 }

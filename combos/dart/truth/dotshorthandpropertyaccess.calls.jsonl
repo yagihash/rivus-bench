@@ -1,0 +1,12 @@
+{"callee":"carrier.part.dart:12:6 ctxFileC","combo":"dart-dotshorthandpropertyaccess@file","ctx":"file","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:215:3"}
+{"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-dotshorthandpropertyaccess@file","ctx":"file","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:65:3"}
+{"callee":"carrier/carrier.dart:24:6 ctxPkgC","combo":"dart-dotshorthandpropertyaccess@pkg","ctx":"pkg","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:221:11"}
+{"callee":"carrier/carrier.dart:9:6 ctxPkgE","combo":"dart-dotshorthandpropertyaccess@pkg","ctx":"pkg","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:71:11"}
+{"callee":"fixture.dart:105:8 CtxImplE.run","combo":"dart-dotshorthandpropertyaccess@iface","ctx":"iface","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:119:8"}
+{"callee":"fixture.dart:169:6 ctxCallC","combo":"dart-dotshorthandpropertyaccess@call","ctx":"call","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:181:3"}
+{"callee":"fixture.dart:196:6 ctxGenC","combo":"dart-dotshorthandpropertyaccess@generic","ctx":"generic","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:193:3"}
+{"callee":"fixture.dart:19:6 ctxCallE","combo":"dart-dotshorthandpropertyaccess@call","ctx":"call","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:31:3"}
+{"callee":"fixture.dart:233:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure","ctx":"closure","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:241:8"}
+{"callee":"fixture.dart:255:8 CtxImplC.run","combo":"dart-dotshorthandpropertyaccess@iface","ctx":"iface","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:269:8"}
+{"callee":"fixture.dart:46:6 ctxGenE","combo":"dart-dotshorthandpropertyaccess@generic","ctx":"generic","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:43:3"}
+{"callee":"fixture.dart:83:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure","ctx":"closure","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:91:8"}
