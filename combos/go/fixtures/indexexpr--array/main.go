@@ -112,3 +112,6 @@ func main() {
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))
 }
+
+// the other files of the fixture are fixture files for the call probe
+var _ = rt.SetExtraFiles("carrier.go", "carrier/carrier.go")
