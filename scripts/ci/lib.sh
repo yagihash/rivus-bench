@@ -42,3 +42,17 @@ latest_tag() {
   git fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag" >&2
   echo "$tag"
 }
+
+# `fetch_tags <tag>...`: fetches the given tags of origin (depth 1: the tests of harness/truthdiff read only their trees). Prints the ones
+# that origin does not have (a fork) on stderr and returns 1 when any is missing.
+fetch_tags() {
+  local tag missing=0
+  for tag in "$@"; do
+    if git fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag" 2>/dev/null; then
+      continue
+    fi
+    echo "tag $tag is not on origin" >&2
+    missing=1
+  done
+  return "$missing"
+}

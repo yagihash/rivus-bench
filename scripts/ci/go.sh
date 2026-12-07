@@ -12,6 +12,11 @@ go vet ./...
 # grammar/rust use the preinstalled `stable` toolchain or skip.
 # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
 # "Check the truth" below (a take and its equality with the committed files via git diff).
+# The real-tag tests of harness/truthdiff (the numbers between v0.2.0 ... v0.5.0) skip when a tag is absent; the checkout has no tags, so
+# they are fetched here (depth 1: only their trees are read; the PR-reason git log degrades to unknown). A fork without tags skips them.
+group "Fetch the release tags of the truthdiff tests"
+fetch_tags v0.2.0 v0.3.0 v0.3.1 v0.4.0 v0.5.0 || echo "tags missing (a fork?): the real-tag tests skip"
+
 group "Test"
 # go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
 all=$(go list ./harness/...)
