@@ -212,3 +212,30 @@ func combosSection(sum Summary) string {
 	}
 	return b.String()
 }
+
+// CheckCombosNoTodo is the combos part of check-grammar --no-todo: it reads the cells the same way the Contexts
+// section and coverage.json do (BuildSummary), and returns one problem for each cell of lang that is todo or n/a
+// without a reason.
+func CheckCombosNoTodo(root, lang string) []string {
+	sum, err := BuildSummary(root)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	return checkComboCells(sum.Combos[lang])
+}
+
+func checkComboCells(cl *ComboLang) []string {
+	var errs []string
+	if cl == nil {
+		return nil
+	}
+	for _, r := range cl.Rows {
+		switch reason := strings.TrimSpace(r.Reason); {
+		case r.State == "todo":
+			errs = append(errs, fmt.Sprintf("combos cell %s: state todo", r.ID))
+		case r.State == "n/a" && (reason == "" || strings.EqualFold(reason, "hard")):
+			errs = append(errs, fmt.Sprintf("combos cell %s: n/a without a real reason (%q)", r.ID, r.Reason))
+		}
+	}
+	return errs
+}
