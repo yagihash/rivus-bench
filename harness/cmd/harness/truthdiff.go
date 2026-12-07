@@ -15,7 +15,7 @@ import (
 
 // runTruthDiff is truth-diff (docs/G12-PLAN.md §3.1).
 //
-//	harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file] [-kinds k,..] [-lang l,..]
+//	harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file] [-kinds k,..] [-lang l,..] [-max-bytes n -trim-note text]
 //
 // A ref is a git ref or WORKTREE. Exit 0 whatever the changes, 2 on a usage
 // error, 1 on an I/O or parse error.
@@ -32,6 +32,8 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	checkKeys := fs.Bool("check-keys", false, "print the keys of -old that -new lost and release/key-changes.json does not allow; exit 1 if there are any")
 	digest := fs.Bool("digest", false, "print the digest of each kind of truth of -new (-old is not needed); -format json or md")
 	allow := fs.String("allow", "", "-check-keys: the allow list (release/key-changes.json)")
+	maxBytes := fs.Int("max-bytes", 0, "-format md: drop the per-row lists, largest group first, until the report fits this many bytes (0: no limit)")
+	where := fs.String("trim-note", "", "-format md with -max-bytes: where the full report is, said in each trimmed group")
 	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -184,7 +186,9 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "truth-diff:", err)
 			return 1
 		}
-		write = truthdiff.WriteMarkdown
+		write = func(w io.Writer, r truthdiff.Report) error {
+			return truthdiff.WriteMarkdownBudget(w, r, *maxBytes, *where)
+		}
 	}
 	if err := write(&buf, rep); err != nil {
 		fmt.Fprintln(stderr, "truth-diff:", err)

@@ -7,17 +7,28 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/release-notes.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin" "$tmp/repo"
 # The stub harness prints the refs it was given; the stub gh keeps the body in a file.
-printf '#!/usr/bin/env bash\necho "diff $3 $5"\n' > "$tmp/bin/harness"
+# With -max-bytes it prints the short block, as the real one trims; with -format json -o it writes the file; otherwise a long report.
+cat > "$tmp/bin/harness" <<'STUB'
+#!/usr/bin/env bash
+args=" $* "
+case "$args" in
+  *" -o "*) out=${args##* -o }; out=${out%% *}; echo "full $3 $5" > "$out"; exit 0 ;;
+  *" -max-bytes "*) m=${args##* -max-bytes }; m=${m%% *}; echo "$m" > "$GH_BUDGET"; echo "diff $3 $5"; echo "| summary table |"; exit 0 ;;
+esac
+echo "diff $3 $5"; echo "| summary table |"
+for i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row row row row"; done
+STUB
 cat > "$tmp/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$1 $2" in
   "release view") cat "$GH_BODY" ;;
   "release edit") cat > "$GH_BODY" ;;
+  "release upload") shift 3; for f in "$@"; do case "$f" in --clobber) echo clobber >> "$GH_UPLOADS" ;; *) echo "$(basename "$f"): $(cat "$f")" >> "$GH_UPLOADS" ;; esac; done ;;
   *) exit 1 ;;
 esac
 STUB
 chmod +x "$tmp/bin/harness" "$tmp/bin/gh"
-export PATH="$tmp/bin:$PATH" HARNESS="$tmp/bin/harness" GH_BODY="$tmp/body"
+export PATH="$tmp/bin:$PATH" HARNESS="$tmp/bin/harness" GH_BODY="$tmp/body" GH_UPLOADS="$tmp/uploads" GH_BUDGET="$tmp/budget"
 cd "$tmp/repo"
 git init -q
 git config user.email t@t; git config user.name t; git config commit.gpgsign false
@@ -27,14 +38,23 @@ fail=0
 want() { # <what> <got> <want>
   if [ "$2" != "$3" ]; then printf 'FAIL: %s\n got:  %s\n want: %s\n' "$1" "$2" "$3"; fail=1; fi
 }
-want print "$(cd sub && "$script" v2)" "diff v1 v2"
+want print "$(cd sub && "$script" v2 | head -1)" "diff v1 v2"
 want reasons "$(git status --porcelain)" ""
 printf 'generated notes\n' > "$GH_BODY"
 "$script" v2 --publish
 first=$(cat "$GH_BODY")
-want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n<!-- /truth-diff -->')"
+want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n<!-- /truth-diff -->')"
+want assets "$(cat "$tmp/uploads")" "$(printf 'truth-diff-v1-v2.md: full v1 v2\ntruth-diff-v1-v2.json: full v1 v2\nclobber')"
+want budget "$(cat "$tmp/budget")" "$((120000 - 15 - 200))"
 "$script" v2 --publish
 want idempotent "$(cat "$GH_BODY")" "$first"
+# The real harness trims; the script must also refuse a block that is still too long (a stub that ignores the budget).
+printf '#!/usr/bin/env bash\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/long"
+chmod +x "$tmp/bin/long"
+printf 'generated notes\n' > "$GH_BODY"; : > "$tmp/uploads"
+if HARNESS="$tmp/bin/long" "$script" v2 --publish 2>/dev/null; then echo "FAIL: a block over the limit was published"; fail=1; fi
+want untouched "$(cat "$GH_BODY")" "generated notes"
+want not-uploaded "$(cat "$tmp/uploads")" ""
 if "$script" v1 2>/dev/null; then echo "FAIL: the first tag has no previous tag"; fail=1; fi
 [ "$fail" = 0 ] && echo "release-notes_test: ok"
 exit "$fail"

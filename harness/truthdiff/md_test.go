@@ -103,3 +103,41 @@ func TestMarkdownLayout(t *testing.T) {
 		t.Errorf("lang_version change:\n%s", got)
 	}
 }
+
+func TestMarkdownBudget(t *testing.T) {
+	r := Report{Old: "v1", New: "v2", Kinds: []string{"flow", "calls"}}
+	for i := 0; i < 400; i++ {
+		r.Changes = append(r.Changes, Change{Kind: "flow", Class: Added, Lang: "go", Fixture: fmt.Sprintf("f%d", i), Key: fmt.Sprintf("fkey-%d", i), Reason: "new-syntax", PR: 1})
+	}
+	for i := 0; i < 30; i++ {
+		r.Changes = append(r.Changes, Change{Kind: "calls", Class: Added, Lang: "dart", Fixture: fmt.Sprintf("f%d", i), Key: fmt.Sprintf("ckey-%d", i), Reason: "method-change", PR: 2})
+	}
+	full := md(t, r)
+	var b bytes.Buffer
+	if err := WriteMarkdownBudget(&b, r, 0, "x"); err != nil || b.String() != full {
+		t.Errorf("no budget must equal WriteMarkdown (err %v)", err)
+	}
+	b.Reset()
+	max := len(full) - 500
+	if err := WriteMarkdownBudget(&b, r, max, "asset a.md"); err != nil {
+		t.Fatal(err)
+	}
+	got := b.String()
+	if len(got) > max {
+		t.Errorf("%d bytes over the budget %d", len(got), max)
+	}
+	// The largest group (flow) is trimmed, the small one keeps its rows.
+	for _, w := range []string{"400 rows left out", "Full report: asset a.md", "go: 400 rows in 400 fixtures", "| flow | 400 |", "ckey-0"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in:\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, "fkey-5") || strings.Count(got, "left out") != 1 {
+		t.Errorf("only the largest group is trimmed:\n%s", got)
+	}
+	b.Reset()
+	WriteMarkdownBudget(&b, r, 1, "")
+	if !strings.Contains(b.String(), "harness truth-diff -old v1 -new v2") || strings.Count(b.String(), "left out") != 2 {
+		t.Errorf("default note / all trimmed:\n%s", b.String())
+	}
+}
