@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:12:8 ctx_call_i","combo":"rust-macros-macroinvocation--pattern@call","ctx":"call","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:29:5"}
+{"callee":"fixture.rs:140:8 ctx_store_i","combo":"rust-macros-macroinvocation--pattern@ref","ctx":"ref","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:149:5"}
+{"callee":"fixture.rs:163:8 ctx_call_c","combo":"rust-macros-macroinvocation--pattern@call","ctx":"call","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:180:5"}
+{"callee":"fixture.rs:189:8 ctx_gen_c","combo":"rust-macros-macroinvocation--pattern@generic","ctx":"generic","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:186:5"}
+{"callee":"fixture.rs:207:18 closure","combo":"rust-macros-macroinvocation--pattern@closure","ctx":"closure","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:220:5"}
+{"callee":"fixture.rs:230:8 CtxImplC::run","combo":"rust-macros-macroinvocation--pattern@iface","ctx":"iface","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:249:11"}
+{"callee":"fixture.rs:291:8 ctx_store_c","combo":"rust-macros-macroinvocation--pattern@ref","ctx":"ref","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:300:5"}
+{"callee":"fixture.rs:38:8 ctx_gen_i","combo":"rust-macros-macroinvocation--pattern@generic","ctx":"generic","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:35:5"}
+{"callee":"fixture.rs:56:18 closure","combo":"rust-macros-macroinvocation--pattern@closure","ctx":"closure","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:69:5"}
+{"callee":"fixture.rs:79:8 CtxImplI::run","combo":"rust-macros-macroinvocation--pattern@iface","ctx":"iface","fixture":"macros-macroinvocation--pattern","implicit":false,"site":"fixture.rs:98:11"}

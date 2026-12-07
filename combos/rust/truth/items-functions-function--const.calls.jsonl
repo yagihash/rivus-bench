@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:118:8 ctx_store_e","combo":"rust-items-functions-function--const@ref","ctx":"ref","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:127:5"}
+{"callee":"fixture.rs:137:8 ctx_call_c","combo":"rust-items-functions-function--const@call","ctx":"call","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:148:5"}
+{"callee":"fixture.rs:14:8 ctx_call_e","combo":"rust-items-functions-function--const@call","ctx":"call","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:25:5"}
+{"callee":"fixture.rs:159:8 ctx_gen_c","combo":"rust-items-functions-function--const@generic","ctx":"generic","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:156:5"}
+{"callee":"fixture.rs:173:18 closure","combo":"rust-items-functions-function--const@closure","ctx":"closure","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:180:5"}
+{"callee":"fixture.rs:192:8 CtxImplC::run","combo":"rust-items-functions-function--const@iface","ctx":"iface","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:205:11"}
+{"callee":"fixture.rs:241:8 ctx_store_c","combo":"rust-items-functions-function--const@ref","ctx":"ref","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:250:5"}
+{"callee":"fixture.rs:36:8 ctx_gen_e","combo":"rust-items-functions-function--const@generic","ctx":"generic","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:33:5"}
+{"callee":"fixture.rs:50:18 closure","combo":"rust-items-functions-function--const@closure","ctx":"closure","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:57:5"}
+{"callee":"fixture.rs:69:8 CtxImplE::run","combo":"rust-items-functions-function--const@iface","ctx":"iface","fixture":"items-functions-function--const","implicit":false,"site":"fixture.rs:82:11"}

@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:128:8 ctx_store_e","combo":"rust-patterns-identifierpattern--at-binding@ref","ctx":"ref","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:137:5"}
+{"callee":"fixture.rs:12:8 ctx_call_e","combo":"rust-patterns-identifierpattern--at-binding@call","ctx":"call","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:27:5"}
+{"callee":"fixture.rs:149:8 ctx_call_c","combo":"rust-patterns-identifierpattern--at-binding@call","ctx":"call","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:164:5"}
+{"callee":"fixture.rs:173:8 ctx_gen_c","combo":"rust-patterns-identifierpattern--at-binding@generic","ctx":"generic","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:170:5"}
+{"callee":"fixture.rs:189:18 closure","combo":"rust-patterns-identifierpattern--at-binding@closure","ctx":"closure","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:200:5"}
+{"callee":"fixture.rs:210:8 CtxImplC::run","combo":"rust-patterns-identifierpattern--at-binding@iface","ctx":"iface","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:227:11"}
+{"callee":"fixture.rs:265:8 ctx_store_c","combo":"rust-patterns-identifierpattern--at-binding@ref","ctx":"ref","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:274:5"}
+{"callee":"fixture.rs:36:8 ctx_gen_e","combo":"rust-patterns-identifierpattern--at-binding@generic","ctx":"generic","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:33:5"}
+{"callee":"fixture.rs:52:18 closure","combo":"rust-patterns-identifierpattern--at-binding@closure","ctx":"closure","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:63:5"}
+{"callee":"fixture.rs:73:8 CtxImplE::run","combo":"rust-patterns-identifierpattern--at-binding@iface","ctx":"iface","fixture":"patterns-identifierpattern--at-binding","implicit":false,"site":"fixture.rs:90:11"}
