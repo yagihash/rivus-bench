@@ -33,3 +33,29 @@ func TestResolveRustFilesContexts(t *testing.T) {
 		}
 	}
 }
+
+// A thread entry in another file of a combo fixture (`carrier.rs`, the crate `ext`) is claimed by its kind in the file the site names.
+func TestResolveRustThreadSitesInOtherFiles(t *testing.T) {
+	srcs := map[string][]byte{
+		"fixture.rs":     []byte("fn v() {}\n"),
+		"carrier.rs":     []byte("pub fn c() {\n    let h = std::thread::spawn(|| 1);\n    std::thread::scope(|s| {\n        s.spawn(|| 2);\n    });\n}\n"),
+		"ext/src/lib.rs": []byte("pub fn e() {\n    let h = std::thread::spawn(|| 1);\n}\n"),
+	}
+	for _, c := range []struct {
+		e    Edge
+		kind string
+	}{
+		{Edge{File: "carrier.rs", Line: 2, Col: 13, Callee: "carrier.rs:2:37 closure", Via: "std"}, "thread-spawn"},
+		{Edge{File: "carrier.rs", Line: 4, Col: 11, Callee: "carrier.rs:4:21 closure", Via: "std"}, "thread-scope"},
+		{Edge{File: "ext/src/lib.rs", Line: 2, Col: 13, Callee: "ext/src/lib.rs:2:37 closure", Via: "std"}, "thread-spawn"},
+	} {
+		res, err := ResolveRustFiles(srcs, "fixture.rs", []string{c.kind}, []Edge{c.e})
+		if err != nil {
+			t.Errorf("%s: %v", c.e.File, err)
+			continue
+		}
+		if r := res[0]; !r.Implicit || r.Kind != c.kind {
+			t.Errorf("%s: %+v", c.e.File, r)
+		}
+	}
+}
