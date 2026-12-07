@@ -225,6 +225,10 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			}
 			body = append(append([]string{}, shared...), body...)
 			sinkIdx += len(shared)
+			bodyAsync := rustAsyncUse(strings.Join(body, "\n"))
+			for i := range body {
+				body[i] = rustAsyncRename(fn, body[i])
+			}
 			p, err := tmpls[c].Place(map[string]string{"TYPE": "i64", "PARAM": RustParam, "K": rv.role, "k": rv.k, "FUNC": fn}, body, "")
 			if err != nil {
 				return nil, err
@@ -242,10 +246,15 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 				piece = piece[:len(piece)-1]
 			}
 			block := strings.Join(append(append([]string{}, main...), piece...), "\n")
+			declAsync := [2]bool{}
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
 					ds = append(ds, rustFill(m, l, fn, rv.from, RustParam))
+				}
+				declAsync = rustAsyncUse(strings.Join(ds, "\n"))
+				for i := range ds {
+					ds[i] = rustAsyncRename(fn, ds[i])
 				}
 				if sep >= 0 { // the other file cannot see the fixture's items
 					exLines[exName] = append(exLines[exName], append(strings.Split(strings.Join(ds, "\n"), "\n"), "")...)
@@ -253,6 +262,13 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 					emit(strings.Join(ds, "\n"))
 					emit("")
 				}
+			}
+			// the helpers go to the file that has the variant's code (the body, or the declarations of it)
+			hs := rustAsyncHelpers(fn, [2]bool{bodyAsync[0] || declAsync[0], bodyAsync[1] || declAsync[1]})
+			if sep >= 0 {
+				exLines[exName] = append(exLines[exName], hs...)
+			} else if len(hs) > 0 {
+				emit(strings.Join(hs, "\n"))
 			}
 			for _, pr := range gen.CheckRust([]byte(block)) {
 				return nil, fmt.Errorf("%s: %s", fn, pr)
@@ -373,6 +389,57 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.rs:", f+":"))
 	}
 	return out, nil
+}
+
+var asyncRe = regexp.MustCompile(`\b(block_on|Yield)\b`)
+
+// rustAsyncUse tells whether the text uses the async helpers of the template part of the base rows: block_on and Yield.
+func rustAsyncUse(text string) [2]bool {
+	return [2]bool{regexp.MustCompile(`\bblock_on\b`).MatchString(text), regexp.MustCompile(`\bYield\b`).MatchString(text)}
+}
+
+// rustAsyncRename gives the helpers a name of the variant's own (`<fn>_block_on`, `<fn>_Yield`): a helper called from two contexts would
+// have two contexts, and take-truth checks that a call has one.
+func rustAsyncRename(fn, l string) string { return asyncRe.ReplaceAllString(l, fn+"_$1") }
+
+// rustAsyncHelpers is the executor and the future of the template part (templates/rust/async.tmpl) that a variant's code uses, as items of
+// the file: a hand-written executor on the one thread (the waker does nothing), and a future that is pending on the first poll. They take no
+// part in the order of anything: no thread, no wake-up.
+func rustAsyncHelpers(fn string, use [2]bool) []string {
+	var ls []string
+	if use[0] {
+		ls = append(ls,
+			"fn "+fn+"_block_on<F: std::future::Future>(fut: F) -> F::Output {",
+			"    @@PROBE "+fn+"_block_on|"+fn+"_block_on@@",
+			"    let mut pinned = Box::pin(fut);",
+			"    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());",
+			"    loop {",
+			"        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {",
+			"            return v;",
+			"        }",
+			"    }",
+			"}", "")
+	}
+	if use[1] {
+		y := fn + "_Yield"
+		ls = append(ls,
+			"#[allow(non_camel_case_types)]",
+			"struct "+y+" {",
+			"    ready: bool,",
+			"}", "",
+			"impl std::future::Future for "+y+" {",
+			"    type Output = i32;",
+			"    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {",
+			"        @@PROBE "+y+"_poll|poll@@",
+			"        if self.ready {",
+			"            return std::task::Poll::Ready(7);",
+			"        }",
+			"        self.ready = true;",
+			"        std::task::Poll::Pending",
+			"    }",
+			"}", "")
+	}
+	return ls
 }
 
 // rustFileSep starts the piece of another file in a context template (`<<file:ext/src/lib.rs>>`); the text before it is fixture.rs's.
