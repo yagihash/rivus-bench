@@ -1,0 +1,409 @@
+import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
+
+void fixture() {
+  p('fixture.dart:6:6 fixture');
+  t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Stflow_setter_arg_field__call {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:15:7 Stflow_setter_arg_field__call.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:19:11 Stflow_setter_arg_field__call.s');
+    return _s;
+  }
+}
+
+void ctxCallE(int ctxSrc) {
+  p('fixture.dart:25:6 ctxCallE');
+  final a = ctxSrc;
+  final u = 20;
+  final o = Stflow_setter_arg_field__call();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+void flow_setter_arg_field__call() {
+  p('fixture.dart:35:6 flow_setter_arg_field__call');
+  final ctxS = source();
+  ctxCallE(ctxS);
+}
+
+class Stflow_setter_arg_field__generic {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:43:7 Stflow_setter_arg_field__generic.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:47:11 Stflow_setter_arg_field__generic.s');
+    return _s;
+  }
+}
+
+void flow_setter_arg_field__generic() {
+  p('fixture.dart:53:6 flow_setter_arg_field__generic');
+  final ctxS = source();
+  ctxGenE(ctxS);
+}
+
+void ctxGenE<T extends int>(T ctxP) {
+  p('fixture.dart:59:6 ctxGenE');
+  final int ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = 20;
+  final o = Stflow_setter_arg_field__generic();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+class Stflow_setter_arg_field__file {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:72:7 Stflow_setter_arg_field__file.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:76:11 Stflow_setter_arg_field__file.s');
+    return _s;
+  }
+}
+
+void flow_setter_arg_field__file() {
+  p('fixture.dart:82:6 flow_setter_arg_field__file');
+  final ctxS = source();
+  ctxFileE(ctxS);
+}
+
+void flow_setter_arg_field__pkg() {
+  p('fixture.dart:88:6 flow_setter_arg_field__pkg');
+  final ctxS = source();
+  carrier.ctxPkgE(ctxS);
+}
+
+class Stflow_setter_arg_field__closure {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:96:7 Stflow_setter_arg_field__closure.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:100:11 Stflow_setter_arg_field__closure.s');
+    return _s;
+  }
+}
+
+void flow_setter_arg_field__closure() {
+  p('fixture.dart:106:6 flow_setter_arg_field__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:109:17 func-lit');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Stflow_setter_arg_field__closure();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  };
+  ctxCl();
+}
+
+class Stflow_setter_arg_field__iface {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:123:7 Stflow_setter_arg_field__iface.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:127:11 Stflow_setter_arg_field__iface.s');
+    return _s;
+  }
+}
+
+abstract class CtxRunnerE {
+  void run(int src);
+}
+
+class CtxImplE implements CtxRunnerE {
+  void run(int ctxSrc) {
+    p('fixture.dart:138:8 CtxImplE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Stflow_setter_arg_field__iface();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  }
+}
+
+void flow_setter_arg_field__iface() {
+  p('fixture.dart:149:6 flow_setter_arg_field__iface');
+  final ctxS = source();
+  final CtxRunnerE ctxR = CtxImplE();
+  ctxR.run(ctxS);
+}
+
+class Stflow_setter_arg_field__field {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:158:7 Stflow_setter_arg_field__field.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:162:11 Stflow_setter_arg_field__field.s');
+    return _s;
+  }
+}
+
+class CtxBoxE {
+  int f = 0;
+}
+
+void flow_setter_arg_field__field() {
+  p('fixture.dart:172:6 flow_setter_arg_field__field');
+  final ctxS = source();
+  final ctxB = CtxBoxE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = 20;
+  final o = Stflow_setter_arg_field__field();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+class Stflow_setter_arg_field__elem {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:188:7 Stflow_setter_arg_field__elem.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:192:11 Stflow_setter_arg_field__elem.s');
+    return _s;
+  }
+}
+
+void flow_setter_arg_field__elem() {
+  p('fixture.dart:198:6 flow_setter_arg_field__elem');
+  final ctxS = source();
+  final ctxE = <int>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = 20;
+  final o = Stflow_setter_arg_field__elem();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+class Stctrl_1__call {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:213:7 Stctrl_1__call.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:217:11 Stctrl_1__call.s');
+    return _s;
+  }
+}
+
+void ctxCallC(int ctxSrc) {
+  p('fixture.dart:223:6 ctxCallC');
+  final a = 10;
+  final u = ctxSrc;
+  final o = Stctrl_1__call();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+void ctrl_1__call() {
+  p('fixture.dart:233:6 ctrl_1__call');
+  final ctxS = source();
+  ctxCallC(ctxS);
+}
+
+class Stctrl_1__generic {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:241:7 Stctrl_1__generic.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:245:11 Stctrl_1__generic.s');
+    return _s;
+  }
+}
+
+void ctrl_1__generic() {
+  p('fixture.dart:251:6 ctrl_1__generic');
+  final ctxS = source();
+  ctxGenC(ctxS);
+}
+
+void ctxGenC<T extends int>(T ctxP) {
+  p('fixture.dart:257:6 ctxGenC');
+  final int ctxSrc = ctxP;
+  final a = 10;
+  final u = ctxSrc;
+  final o = Stctrl_1__generic();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+class Stctrl_1__file {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:270:7 Stctrl_1__file.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:274:11 Stctrl_1__file.s');
+    return _s;
+  }
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:280:6 ctrl_1__file');
+  final ctxS = source();
+  ctxFileC(ctxS);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:286:6 ctrl_1__pkg');
+  final ctxS = source();
+  carrier.ctxPkgC(ctxS);
+}
+
+class Stctrl_1__closure {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:294:7 Stctrl_1__closure.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:298:11 Stctrl_1__closure.s');
+    return _s;
+  }
+}
+
+void ctrl_1__closure() {
+  p('fixture.dart:304:6 ctrl_1__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:307:17 func-lit');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Stctrl_1__closure();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  };
+  ctxCl();
+}
+
+class Stctrl_1__iface {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:321:7 Stctrl_1__iface.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:325:11 Stctrl_1__iface.s');
+    return _s;
+  }
+}
+
+abstract class CtxRunnerC {
+  void run(int src);
+}
+
+class CtxImplC implements CtxRunnerC {
+  void run(int ctxSrc) {
+    p('fixture.dart:336:8 CtxImplC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Stctrl_1__iface();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  }
+}
+
+void ctrl_1__iface() {
+  p('fixture.dart:347:6 ctrl_1__iface');
+  final ctxS = source();
+  final CtxRunnerC ctxR = CtxImplC();
+  ctxR.run(ctxS);
+}
+
+class Stctrl_1__field {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:356:7 Stctrl_1__field.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:360:11 Stctrl_1__field.s');
+    return _s;
+  }
+}
+
+class CtxBoxC {
+  int f = 0;
+}
+
+void ctrl_1__field() {
+  p('fixture.dart:370:6 ctrl_1__field');
+  final ctxS = source();
+  final ctxB = CtxBoxC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = 10;
+  final u = ctxSrc;
+  final o = Stctrl_1__field();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+class Stctrl_1__elem {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:386:7 Stctrl_1__elem.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:390:11 Stctrl_1__elem.s');
+    return _s;
+  }
+}
+
+void ctrl_1__elem() {
+  p('fixture.dart:396:6 ctrl_1__elem');
+  final ctxS = source();
+  final ctxE = <int>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = 10;
+  final u = ctxSrc;
+  final o = Stctrl_1__elem();
+  o.s = a;
+  final r = o.s;
+  sink(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_setter_arg_field__call': flow_setter_arg_field__call, 'flow_setter_arg_field__generic': flow_setter_arg_field__generic, 'flow_setter_arg_field__file': flow_setter_arg_field__file, 'flow_setter_arg_field__pkg': flow_setter_arg_field__pkg, 'flow_setter_arg_field__closure': flow_setter_arg_field__closure, 'flow_setter_arg_field__iface': flow_setter_arg_field__iface, 'flow_setter_arg_field__field': flow_setter_arg_field__field, 'flow_setter_arg_field__elem': flow_setter_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
