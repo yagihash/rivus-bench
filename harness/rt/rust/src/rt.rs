@@ -67,6 +67,8 @@ struct State {
 /// Where a child was spawned, and the std entry the wrapper stands for.
 #[derive(Clone, Copy)]
 struct Spawn {
+    /// The file of the site as rustc names it (`Location::file`); `fixture_file` maps it to the fixture's own path.
+    file: &'static str,
     line: u32,
     col: u32,
     entry: &'static str,
@@ -700,7 +702,8 @@ pub fn p(callee: &str) -> Act {
             Ok(mut c) => {
                 // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site.
                 if let (true, Some(sp)) = (c.file.is_empty(), s.child.or(s.scope_site)) {
-                    (c.file, c.line, c.col, c.via_std, c.via_entry) = (s.fixture.clone(), sp.line, sp.col, true, sp.entry.to_string());
+                    let file = spawn_file(sp.file, &s.fixture);
+                    (c.file, c.line, c.col, c.via_std, c.via_entry) = (file, sp.line, sp.col, true, sp.entry.to_string());
                 }
                 if !s.calls.contains(&c) {
                     s.calls.push(c);
@@ -798,8 +801,15 @@ fn start(entry: &'static str) -> (String, Spawn) {
     with_state("spawn", |s| {
         s.nondet |= s.live > 0;
         s.live += 1;
-        (s.fixture.clone(), Spawn { line: loc.line(), col: loc.column(), entry })
+        (s.fixture.clone(), Spawn { file: loc.file(), line: loc.line(), col: loc.column(), entry })
     })
+}
+
+/// The fixture-relative path of a spawn site's file (`Location::file`): the fixture itself, or one of the extra files of a combo
+/// fixture (`carrier.rs`, `ext/src/lib.rs`), as for a frame. Any other path is kept as rustc gave it, so the take refuses it.
+fn spawn_file(file: &str, fixture: &str) -> String {
+    let f = Frame { symbol: String::new(), file: file.to_string(), line: 1, col: 0 };
+    f.fixture_file(fixture).unwrap_or_else(|| file.to_string())
 }
 
 /// The body of a child thread: runs `f` with a state of its own and keeps its log even if `f` panics.
@@ -913,7 +923,7 @@ where
     // A panic of the body: std joins the children and rethrows it. The children's logs are merged before it goes on.
     let out = panic::catch_unwind(AssertUnwindSafe(|| {
         std::thread::scope(|inner| {
-            let site = Spawn { line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
+            let site = Spawn { file: loc.file(), line: loc.line(), col: loc.column(), entry: "std::thread::scope" };
             let outer = with_state("scope", |s| s.scope_site.replace(site));
             let body = panic::catch_unwind(AssertUnwindSafe(|| f(Scope { inner, slots: slots.clone() })));
             with_state("scope", |s| s.scope_site = outer);
