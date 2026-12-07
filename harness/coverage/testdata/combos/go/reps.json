@@ -1,0 +1,4 @@
+{
+  "basiclit": {"E":"x","C":"ctrl-1"},
+  "ifstmt--if": {"E":"x","I":"y","C":"ctrl-1"}
+}

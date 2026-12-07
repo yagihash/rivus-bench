@@ -70,6 +70,26 @@
 </table>
 </div>
 </section>
+<section id="contexts">
+<h2>Contexts (G13)</h2>
+<form id="c-filters" class="filters" hidden onsubmit="return false">
+<label>Context <select id="c-ctx"><option value="">All</option><option>call</option><option>generic</option><option>file</option><option>pkg</option><option>closure</option><option>iface</option><option>field</option><option>elem</option><option>ref</option></select></label>
+</form>
+{{- range $l := .Langs}}{{with .Combos}}
+<h3 id="combos-{{$l.ID}}">{{$l.Title}}</h3>
+<p>{{comboLine .Counts}}</p>
+<div class="scroll" tabindex="0" role="region" aria-label="{{$l.Title}} contexts">
+<table class="combos">
+<thead><tr><th scope="col">Row</th>{{range .Contexts}}<th scope="col" data-ctx="{{.}}">{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{- range comboRows .}}
+<tr><th scope="row"><code>{{comboName (index . 0)}}</code></th>{{range .}}<td id="{{.ID}}" data-ctx="{{.Ctx}}" class="state c-{{if eq .State "n/a"}}na{{else}}{{.State}}{{end}}">{{.State}}{{if .Reason}}<span class="reason">{{.Reason}}</span>{{end}}</td>{{end}}</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}{{end}}
+</section>
 <section id="downloads">
 <h2>Downloads</h2>
 <p><a href="coverage.json">coverage.json</a>, <a href="COVERAGE.md">COVERAGE.md</a>, and the badge endpoints under <code>badges/</code>.</p>
@@ -102,6 +122,16 @@
   window.addEventListener("hashchange", reveal);
   apply();
   reveal();
+
+  var cform = document.getElementById("c-filters"), cctx = document.getElementById("c-ctx");
+  if (cform && cctx) {
+    cform.hidden = false;
+    cctx.addEventListener("change", function () {
+      document.querySelectorAll("table.combos [data-ctx]").forEach(function (e) {
+        e.hidden = !!cctx.value && e.dataset.ctx !== cctx.value;
+      });
+    });
+  }
 
   // Grid cells: a tooltip on hover and focus, and arrow keys inside one grid.
   var tip = document.getElementById("tip");

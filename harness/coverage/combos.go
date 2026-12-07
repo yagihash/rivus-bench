@@ -1,0 +1,216 @@
+package coverage
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/combos"
+)
+
+// ComboRow is one cell of the matrix of docs/G13-PLAN.md §4.1: a base row in one context.
+type ComboRow struct {
+	ID        string `json:"id"` // <lang>-<fixture>@<ctx>
+	Kind      string `json:"kind"`
+	Variant   string `json:"variant"`
+	Fixture   string `json:"fixture"`
+	Ctx       string `json:"ctx"`
+	State     string `json:"state"` // template | n/a | todo
+	Reason    string `json:"reason"`
+	Reps      int    `json:"reps"`
+	FlowRows  int    `json:"flow_rows"`
+	CallsRows int    `json:"calls_rows"`
+}
+
+// ComboCounts is the summary of one language: the cells per state and the counts of §1.
+type ComboCounts struct {
+	Template  int `json:"template"`
+	NA        int `json:"na"`
+	Todo      int `json:"todo"`
+	Cells     int `json:"cells"`
+	BaseRows  int `json:"base_rows"`
+	Reps      int `json:"reps"`
+	FlowRows  int `json:"flow_rows"`
+	CallsRows int `json:"calls_rows"`
+}
+
+// ComboLang is the "combos" entry of one language in coverage.json.
+type ComboLang struct {
+	Contexts []string    `json:"contexts"`
+	Rows     []ComboRow  `json:"rows"`
+	Counts   ComboCounts `json:"counts"`
+}
+
+// naReasons reads templates/<lang>/combos/na.json: {"<ctx>": "reason"} for a whole context, or
+// {"<fixture>@<ctx>": "reason"} for one cell. A missing file is empty.
+func naReasons(root, lang string) (map[string]string, error) {
+	p := filepath.Join(root, "templates", lang, "combos", "na.json")
+	data, err := os.ReadFile(p)
+	if os.IsNotExist(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	m := map[string]string{}
+	if err := json.Unmarshal(data, &m); err != nil {
+		return nil, fmt.Errorf("%s: %w", p, err)
+	}
+	return m, nil
+}
+
+// countRows counts the rows of a truth file for ctx by their "ctx" field; when no line has one (the format of
+// G13-TRUTH is not there), it counts every line of the file. A missing file is 0.
+func countRows(path, ctx string) (int, error) {
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return 0, nil
+	} else if err != nil {
+		return 0, err
+	}
+	n, all, tagged := 0, 0, false
+	for _, l := range bytes.Split(bytes.TrimSpace(data), []byte("\n")) {
+		if len(l) == 0 {
+			continue
+		}
+		all++
+		var r struct {
+			Ctx string `json:"ctx"`
+		}
+		if err := json.Unmarshal(l, &r); err != nil {
+			return 0, fmt.Errorf("%s: %w", path, err)
+		}
+		tagged = tagged || r.Ctx != ""
+		if r.Ctx == ctx {
+			n++
+		}
+	}
+	if !tagged {
+		return all, nil
+	}
+	return n, nil
+}
+
+func exists(path string) bool { _, err := os.Stat(path); return err == nil }
+
+// buildCombos computes the matrix of one language from combos/<lang>/reps.json and the committed tree.
+// names maps a fixture id to the kind and variant of its row.
+func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	reps, err := combos.Read(root, lang)
+	if err != nil {
+		return nil, err
+	}
+	na, err := naReasons(root, lang)
+	if err != nil {
+		return nil, err
+	}
+	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
+	ctxs := combos.Contexts(lang)
+	for _, c := range ctxs {
+		out.Contexts = append(out.Contexts, c.Name)
+	}
+	ids := make([]string, 0, len(reps))
+	for id := range reps {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool {
+		a, b := names[ids[i]], names[ids[j]]
+		if a != b {
+			return a[0] < b[0] || a[0] == b[0] && a[1] < b[1]
+		}
+		return ids[i] < ids[j]
+	})
+	base := filepath.Join(root, "combos", lang)
+	c := &out.Counts
+	for _, id := range ids {
+		r := reps[id]
+		nr := 0
+		for _, s := range []string{r.E, r.I, r.C} {
+			if s != "" {
+				nr++
+			}
+		}
+		kind, variant := names[id][0], names[id][1]
+		if kind == "" {
+			kind, variant = id, "-"
+		}
+		c.BaseRows++
+		c.Reps += nr
+		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
+		for _, ctx := range ctxs {
+			cr := ComboRow{ID: lang + "-" + id + "@" + ctx.Name, Kind: kind, Variant: variant, Fixture: id, Ctx: ctx.Name, Reps: nr}
+			reason, isNA := na[id+"@"+ctx.Name]
+			if !isNA {
+				reason, isNA = na[ctx.Name]
+			}
+			if !isNA && ctx.NA != "" {
+				reason, isNA = ctx.NA, true
+			}
+			switch {
+			case isNA:
+				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+				c.NA++
+			case exists(filepath.Join(base, "fixtures", id)) && exists(flowPath):
+				cr.State = "template"
+				if cr.FlowRows, err = countRows(flowPath, ctx.Name); err != nil {
+					return nil, err
+				}
+				if cr.CallsRows, err = countRows(filepath.Join(base, "truth", id+".calls.jsonl"), ctx.Name); err != nil {
+					return nil, err
+				}
+				c.Template++
+			default:
+				cr.State = "todo"
+				c.Todo++
+			}
+			c.FlowRows += cr.FlowRows
+			c.CallsRows += cr.CallsRows
+			c.Cells++
+			out.Rows = append(out.Rows, cr)
+		}
+	}
+	return out, nil
+}
+
+func (r ComboRow) name() string {
+	if r.Variant == "-" || r.Variant == "" {
+		return r.Kind
+	}
+	return r.Kind + " " + r.Variant
+}
+
+func (c ComboCounts) line() string {
+	return fmt.Sprintf("%d base rows, %d cells: %d template, %d n/a, %d todo; %d reps, %d flow rows, %d calls rows.",
+		c.BaseRows, c.Cells, c.Template, c.NA, c.Todo, c.Reps, c.FlowRows, c.CallsRows)
+}
+
+// combosSection renders the "Contexts (G13)" section; it is empty when no language has a combos tree.
+func combosSection(sum Summary) string {
+	var b strings.Builder
+	for _, l := range Langs {
+		cl := sum.Combos[l.Lang]
+		if cl == nil || len(cl.Rows) == 0 {
+			continue
+		}
+		if b.Len() == 0 {
+			b.WriteString("\n## Contexts (G13)\n\nEach base row of combos/<lang>/reps.json in each context. A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.\n")
+		}
+		fmt.Fprintf(&b, "\n### %s\n\n%s\n\n| Row | %s |\n|---|%s\n", l.Title, cl.Counts.line(), strings.Join(cl.Contexts, " | "), strings.Repeat("---|", len(cl.Contexts)))
+		for i := 0; i < len(cl.Rows); i += len(cl.Contexts) {
+			row := cl.Rows[i : i+len(cl.Contexts)]
+			fmt.Fprintf(&b, "| `%s` |", cell(row[0].name()))
+			for _, r := range row {
+				s := r.State
+				if s == "n/a" {
+					s += ": " + r.Reason
+				}
+				b.WriteString(" " + cell(s) + " |")
+			}
+			b.WriteString("\n")
+		}
+	}
+	return b.String()
+}

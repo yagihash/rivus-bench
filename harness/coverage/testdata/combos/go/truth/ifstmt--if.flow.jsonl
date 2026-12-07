@@ -1,0 +1,3 @@
+{"id":"x--call","combo":"go-ifstmt--if@call","ctx":"call"}
+{"id":"y--call","combo":"go-ifstmt--if@call","ctx":"call"}
+{"id":"x--closure","combo":"go-ifstmt--if@closure","ctx":"closure"}
