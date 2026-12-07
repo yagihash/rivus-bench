@@ -20,6 +20,8 @@ want() { # <what> <report> <ref> <title> <expected status>
 }
 want "patch with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v0.5.1" 1
 want "minor with changes passes" "$changed" tagpr-from-v0.5.0 "Release for v0.6.0" 0
+want "minor with no changes fails" "$same" tagpr-from-v0.5.0 "Release for v0.6.0" 1
+want "patch with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v0.5.2" 1
 want "major fails" "$same" tagpr-from-v0.5.0 "Release for v1.0.0" 1
 want "major with changes fails" "$changed" tagpr-from-v0.5.0 "Release for v1.0.0" 1
 want "patch with no changes passes" "$same" tagpr-from-v0.5.0 "Release for v0.5.1" 0
