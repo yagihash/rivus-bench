@@ -1,0 +1,43 @@
+package carrier
+
+import (
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+func CtxPkgE(ctxSrc int) {rt.P("carrier/carrier.go:7:6 CtxPkgE")
+	n := 30 & 3
+	r := 20
+	a := ctxSrc
+	u := 40
+	_ = u
+	for i := 0; i < n && rt.D(); i++ {
+		r = a
+	}
+	sink(r)
+}
+
+func CtxPkgI(ctxSrc int) {rt.P("carrier/carrier.go:19:6 CtxPkgI")
+	n := ctxSrc & 3
+	r := 20
+	a := 10
+	u := 40
+	_ = u
+	for i := 0; i < n && rt.D(); i++ {
+		r = a
+	}
+	sink(r)
+}
+
+func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:31:6 CtxPkgC")
+	n := 30 & 3
+	r := 20
+	a := 10
+	u := ctxSrc
+	_ = u
+	for i := 0; i < n && rt.D(); i++ {
+		r = a
+	}
+	sink(r)
+}
+
+func sink(v int) { rt.Sink(v) }
