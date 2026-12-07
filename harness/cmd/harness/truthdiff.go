@@ -113,7 +113,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "removed %s %s\n", c.Kind, c.Key)
 		}
 		if len(lost) > 0 {
-			fmt.Fprintf(stderr, "truth-diff: %d key(s) of %s are gone from %s and not in the allow list (.claude/rules/truth-keys.md)\n", len(lost), *oldRef, *newRef)
+			fmt.Fprintf(stderr, "truth-diff: %d key(s) of %s are gone from %s and not in the allow list (release/key-changes.json)\n", len(lost), *oldRef, *newRef)
 			return 1
 		}
 		return 0
