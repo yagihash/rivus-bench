@@ -584,7 +584,7 @@ harness truth-diff -digest -new <ref> [-format json|md]
 |---|---|
 | `added` | the key is in new and not in old |
 | `removed` | the key is in old and not in new, after pairing |
-| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, the position in a callee or function id, `line`, `col`). For calls and cfg rows, which have no `id`, rows are paired by shape and rank when old and new have the same number of rows of the shape; when the numbers differ no pairing is made and the surplus is `added` or `removed`, marked `ambiguous` |
+| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, the position in a callee or function id, `line`, `col`). For calls and cfg rows, which have no `id`, rows are paired by shape and rank when old and new have the same number of rows of the shape; when the numbers differ no pairing is made: every unpaired old row of the shape is reported `removed` and every unpaired new row `added`, all marked `ambiguous` (the report lists more than the change; `-check-keys` counts only the surplus of removed over added as lost rows) |
 | `verdict` | a flow row's `flow`, `implicit`, `type` or `sink_type`; a cfg line's `runs`; a coverage row's `state`, `flow` or `string` |
 | `fields` | any other compared field differs |
 
