@@ -2,7 +2,7 @@
 
 Status: a plan, docs only. No template, fixture, truth, harness, CI or DESIGN.md change. It decides what G13 builds, shows the counts and the time it would take, records the user's answers to the questions of the first version (section 9) and splits the work into tasks (section 8). The operator shows it to the user; no G13 task is queued until the user approves it.
 
-**Revised on 2026-12-07 after the user's review of the first version (the answers are in section 9).** What changed: (1) the syntax of the row now sits **inside** the context (the body is the body of the called function, of the closure or of the method), no longer behind a pass-through carrier (2.1, 2.2, 3.2); (2) a ninth context `ref` (Go pointer argument, Rust `&mut` argument; `n/a` in Dart) is added; (3) the ids of the rows carry `<lang>-<fixture>@<ctx>` in a field (4.2). Numbers that changed because of that are marked **(changed)**; the row count, the release cut and the CI split were expected not to change, and the table below says exactly what moved.
+**Revised on 2026-12-07 after the user's review of the first version (the answers are in section 9).** What changed: (1) the syntax of the row now sits **inside** the context (the body is the body of the called function, of the closure or of the method), no longer behind a pass-through carrier (2.1, 2.2, 3.2); (2) a ninth context `ref` (Go pointer argument, Rust `&mut` argument; `n/a` in Dart) is added; (3) the ids of the rows carry `<lang>-<fixture>@<ctx>` in a field (4.2). Numbers that changed because of that are marked **(changed)**; the release cut and the CI split were expected not to change, but the row count did (the `ref` context adds rows), and the table below says exactly what moved.
 
 | | first version | this version |
 |---|---|---|
@@ -60,11 +60,13 @@ The products with the contexts that apply (9 for Go and Rust, 8 for Dart: its `r
 | (c) every positive `int` flow × contexts | 2,772 | 3,696 | 4,473 | 10,941 |
 | (c') every positive flow, `int` and `string` × contexts | 4,797 | 5,928 | 7,443 | 18,168 |
 
+(c) with its controls = (c) + one control `ctrl-1` per row with a positive `int` flow (166, 214 and 237 rows) × contexts: 1,494 + 1,712 + 2,133 = 5,339 control variants, so 10,941 + 5,339 = **16,280** (Go 4,266, Dart 5,408, Rust 6,606).
+
 (a) is not a candidate: a row without flow truth (`n/a`, `no-value`, `same-path`: 66, 94 and 328 rows) has no source to put into a context. (c') doubles (c) with a type axis that is not the question of G13 (`int` only, the user's answer 3).
 
 ### 1.2 The decision: one representative per kind of path, by a rule
 
-**Why not (c).** The point of a context is *what surrounds the syntax*: the same row body run in a function of another package, in a closure, in a method. The other flows of a base row (the second operand, the `else` branch, the receiver) are already in the base truth, and they all start with the source in some slot. Carrying every one of them through 9 contexts repeats the surroundings for no new information. Two paths do differ for a context: an explicit flow and an implicit one (control dependence: the source decides a branch that is now inside a callee or a closure, which a tool treats differently from a value moved by assignment). Both are kept. (c) with its controls is 16,280 variants, 40% more than the chosen set (11,660), for the same surroundings.
+**Why not (c).** The point of a context is *what surrounds the syntax*: the same row body run in a function of another package, in a closure, in a method. The other flows of a base row (the second operand, the `else` branch, the receiver) are already in the base truth, and they all start with the source in some slot. Carrying every one of them through 9 contexts repeats the surroundings for no new information. Two paths do differ for a context: an explicit flow and an implicit one (control dependence: the source decides a branch that is now inside a callee or a closure, which a tool treats differently from a value moved by assignment). Both are kept. (c) with its controls is 16,280 variants (1.1), 40% more than the chosen set (11,660), for the same surroundings.
 
 **The rule** (code in `harness/combos`, task G13-CORE; it reads only the committed meaning tables and truth):
 
