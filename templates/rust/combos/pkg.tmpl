@@ -1,0 +1,10 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    <<hop:arg-param=c>>ext::ctx_pkg_{k}(ctx_s);
+}
+<<file:ext/src/lib.rs>>
+pub fn <<def:c=ctx_pkg_{k}>>ctx_pkg_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_pkg_{k}|ctx_pkg_{k}@@
+    {BODY}
+}

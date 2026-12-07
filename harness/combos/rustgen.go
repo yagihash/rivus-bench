@@ -42,8 +42,8 @@ func GenerateRustFixtures(root string) error {
 			return err
 		}
 	}
-	// templates/rust/combos/todo.json: {"<fixture>": reason}, the fixtures the generator cannot build today. They get no fixture and no
-	// n/a cell, so they are `todo` in the coverage.
+	// templates/rust/combos/todo.json: {"<fixture>": reason}, the fixtures the generator cannot build today, and {"<fixture>@<ctx>": reason}, the
+	// cells the harness cannot take today. They get no fixture (cell) and no n/a cell, so they are `todo` in the coverage.
 	todo := map[string]string{}
 	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "todo.json")); err == nil {
 		if err := json.Unmarshal(data, &todo); err != nil {
@@ -91,7 +91,7 @@ func GenerateRustFixtures(root string) error {
 		}
 		var use []string
 		for _, c := range ctxs {
-			if na[id+"@"+c] == "" {
+			if na[id+"@"+c] == "" && todo[id+"@"+c] == "" {
 				use = append(use, c)
 			}
 		}
@@ -112,6 +112,9 @@ func GenerateRustFixtures(root string) error {
 			return err
 		}
 		for name, data := range files {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+				return err
+			}
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 				return err
 			}
@@ -182,7 +185,11 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			shared = append(shared, strings.Split(rustFill(m, l, "", "", RustParam), "\n")...)
 		}
 	}
-	type pos struct{ line, col int }
+	type pos struct {
+		file      string // "" for fixture.rs
+		line, col int
+	}
+	exLines := map[string][]string{} // the other files of the fixture (carrier.rs, ext/src/lib.rs): the lines of their pieces
 	type pending struct {
 		v       comboVariant
 		sink    pos
@@ -222,14 +229,30 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			if err != nil {
 				return nil, err
 			}
-			block := strings.Join(p.Lines, "\n")
+			// a template that writes another file has a line `<<file:NAME>>`: the lines after it are that file's piece
+			sep, exName, main, piece := -1, "", p.Lines, []string(nil)
+			for i, l := range p.Lines {
+				if strings.HasPrefix(l, rustFileSep) {
+					sep, exName = i, strings.TrimSuffix(strings.TrimPrefix(l, rustFileSep), ">>")
+					main, piece = p.Lines[:i], p.Lines[i+1:]
+					break
+				}
+			}
+			for len(piece) > 0 && piece[len(piece)-1] == "" {
+				piece = piece[:len(piece)-1]
+			}
+			block := strings.Join(append(append([]string{}, main...), piece...), "\n")
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
 					ds = append(ds, rustFill(m, l, fn, rv.from, RustParam))
 				}
-				emit(strings.Join(ds, "\n"))
-				emit("")
+				if sep >= 0 { // the other file cannot see the fixture's items
+					exLines[exName] = append(exLines[exName], append(strings.Split(strings.Join(ds, "\n"), "\n"), "")...)
+				} else {
+					emit(strings.Join(ds, "\n"))
+					emit("")
+				}
 			}
 			for _, pr := range gen.CheckRust([]byte(block)) {
 				return nil, fmt.Errorf("%s: %s", fn, pr)
@@ -237,24 +260,38 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			if d, _, _ := gen.CountRust([]byte(block)); d > gen.MaxDVariant {
 				return nil, fmt.Errorf("%s: %d d() sites (limit %d per variant)", fn, d, gen.MaxDVariant)
 			}
-			base := len(lines)
-			lines = append(lines, p.Lines...)
+			base, exBase := len(lines), len(exLines[exName])
+			lines = append(lines, main...)
 			for len(lines) > 0 && lines[len(lines)-1] == "" {
 				lines = lines[:len(lines)-1]
 			}
 			emit("")
+			if sep >= 0 {
+				exLines[exName] = append(append(exLines[exName], piece...), "")
+			}
+			at := func(i int) pos { // the position of the 0-based line i of p.Lines
+				if sep >= 0 && i > sep {
+					return pos{exName, exBase + i - sep, 0}
+				}
+				return pos{"", base + i + 1, 0}
+			}
 			sl := p.BodyLine + sinkIdx
-			pv := pending{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{base + sl + 1, strings.Index(lines[base+sl], "sink(") + 1}}
+			sp := at(sl)
+			sp.col = strings.Index(p.Lines[sl], "sink(") + 1
+			pv := pending{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: sp}
 			for _, h := range p.Hops {
 				pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
-				pv.hops = append(pv.hops, pos{base + h.Line, h.Col})
+				hp := at(h.Line - 1)
+				hp.col = h.Col
+				pv.hops = append(pv.hops, hp)
 				callee, cp := "", pos{}
 				if h.Callee != "" {
 					d, ok := p.CalleeAt[h.Callee]
 					if !ok {
 						return nil, fmt.Errorf("%s: hop %s names the undefined callee %q", c, h.Name, h.Callee)
 					}
-					callee, cp = d.Callee, pos{base + d.Line, d.Col}
+					callee, cp = d.Callee, at(d.Line-1)
+					cp.col = d.Col
 				}
 				pv.callees = append(pv.callees, callee)
 				pv.calleeP = append(pv.calleeP, cp)
@@ -273,9 +310,34 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 	if strings.Contains(text, "asm!(") { // as the template part of the base row: the macro is for x86_64 only
 		asm = "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
 	}
-	head := "use crate::rt::{p, t};\n" + asm + "\npub fn fixture() {\n    @@PROBE fixture|fixture@@\n    t(1);\n}\n\n" + gen.FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n"
+	var exNames []string
+	for n := range exLines {
+		exNames = append(exNames, n)
+	}
+	sort.Strings(exNames)
+	mods, crate := "", false
+	for _, n := range exNames {
+		if mod, ok := rustModuleOf[n]; ok {
+			mods += "\n#[path = \"" + n + "\"]\nmod " + mod + ";\n"
+		} else {
+			crate = true
+		}
+	}
+	head := "use crate::rt::{p, t};\n" + asm + mods + "\npub fn fixture() {\n    @@PROBE fixture|fixture@@\n    t(1);\n}\n\n" + gen.FlowMarker + "\n\nuse crate::rt::{" + strings.Join(names, ", ") + "};\n\n"
 	n := strings.Count(head, "\n")
-	site := func(p pos) string { return "fixture.rs:" + strconv.Itoa(n+p.line) + ":" + strconv.Itoa(p.col) }
+	skips := map[string]int{"": n}
+	exHeads := map[string]string{}
+	for _, f := range exNames {
+		exHeads[f] = rustExHeader(f, strings.Join(exLines[f], "\n"))
+		skips[f] = strings.Count(exHeads[f], "\n")
+	}
+	site := func(p pos) string {
+		f := p.file
+		if f == "" {
+			f = "fixture.rs"
+		}
+		return f + ":" + strconv.Itoa(skips[p.file]+p.line) + ":" + strconv.Itoa(p.col)
+	}
 	var variants []comboVariant
 	for _, pv := range pend {
 		v := pv.v
@@ -298,11 +360,68 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 	if err != nil {
 		return nil, err
 	}
-	return map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": rustCargoToml(id), "combo.json": append(rec, '\n')}, nil
+	out := map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": rustCargoToml(id, crate), "combo.json": append(rec, '\n')}
+	if crate {
+		out["ext/Cargo.toml"] = []byte(rustExtCargoToml)
+	}
+	for _, f := range exNames {
+		pr, errs := gen.FillProbesRust([]byte(exHeads[f] + strings.TrimRight(strings.Join(exLines[f], "\n"), "\n") + "\n"))
+		if errs = append(errs, gen.WrappedRust(pr)...); len(errs) > 0 {
+			return nil, fmt.Errorf("%s: %s", f, strings.Join(errs, "\n"))
+		}
+		// FillProbesRust names every file fixture.rs in the positions it writes; this file's own path is its callee id
+		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.rs:", f+":"))
+	}
+	return out, nil
 }
 
+// rustFileSep starts the piece of another file in a context template (`<<file:ext/src/lib.rs>>`); the text before it is fixture.rs's.
+const rustFileSep = "<<file:"
+
+// rustModuleOf names the module of fixture.rs that a file is (`#[path = "carrier.rs"] mod carrier_file;`); any other file is in the crate `ext`.
+var rustModuleOf = map[string]string{"carrier.rs": "carrier_file"}
+
+// rustExHeader is the imports of another file: the runtime as its own crate for ext (the one library crate of the fixture shares its state), as
+// the crate's module for a file of the crate.
+func rustExHeader(name, text string) string {
+	names := []string{"p"}
+	for _, n := range []string{"d", "sink"} {
+		if rustUseRe[n].MatchString(text) {
+			names = append(names, n)
+		}
+	}
+	rt, h := "crate::rt", ""
+	if _, ok := rustModuleOf[name]; !ok { // a crate of its own: the allow of the driver's `mod fixture` does not reach it
+		rt, h = "rivus_bench_rt::rt", "#![allow(dead_code, unused_imports, unused_variables)]\n\npub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate\n"
+	}
+	h += "use " + rt + "::{" + strings.Join(names, ", ") + "};\n"
+	if strings.Contains(text, "asm!(") {
+		h += "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
+	}
+	return h + "\n"
+}
+
+// rustExtCargoToml is the Cargo.toml of the crate `ext` of a fixture: it depends on the runtime crate by path (the take builds the fixture in
+// fixtures/rust/<id>, so the path is the one of harness/truth's testdata).
+const rustExtCargoToml = `[package]
+name = "ext"
+version = "0.0.0"
+edition = "` + gen.RustEdition + `"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+rivus-bench-rt = { path = "../../../../harness/rt/rust" }
+`
+
 // rustCargoToml is the Cargo.toml of a fixture of fixtures/rust with no crate of its own (harness/gen cargoToml, which is not exported).
-func rustCargoToml(id string) []byte {
+func rustCargoToml(id string, ext bool) []byte {
+	deps := ""
+	if ext {
+		deps = "\n[dependencies]\next = { path = \"ext\" }\nrivus-bench-rt = { path = \"../../../harness/rt/rust\" }\n"
+	}
 	return []byte(`# Code generated by harness generate; DO NOT EDIT.
 [package]
 name = "` + id + `"
@@ -313,7 +432,7 @@ publish = false
 [[bin]]
 name = "` + id + `"
 path = "main.rs"
-
+` + deps + `
 [profile.dev]
 opt-level = 0
 debug = 1
