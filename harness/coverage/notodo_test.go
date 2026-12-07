@@ -1,6 +1,7 @@
 package coverage
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -43,5 +44,36 @@ func TestCheckNoTodoStringFlow(t *testing.T) {
 	}
 	if got := CheckNoTodo(row("int-only"), []table.Meaning{intOnly}); len(got) != 0 {
 		t.Errorf("string_reason: %v", got)
+	}
+}
+
+func TestCheckComboCells(t *testing.T) {
+	cl := &ComboLang{Rows: []ComboRow{
+		{ID: "go-a@call", State: "template"},
+		{ID: "go-a@pkg", State: "n/a", Reason: "no second package"},
+		{ID: "go-b@call", State: "todo"},
+		{ID: "go-b@pkg", State: "n/a"},
+		{ID: "go-c@pkg", State: "n/a", Reason: "Hard"},
+	}}
+	got := strings.Join(checkComboCells(cl), "\n")
+	for _, w := range []string{"go-b@call: state todo", "go-b@pkg: n/a without", "go-c@pkg: n/a without"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in:\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, "go-a@") {
+		t.Errorf("clean cells reported:\n%s", got)
+	}
+	if checkComboCells(nil) != nil {
+		t.Error("nil language")
+	}
+}
+
+// the real tree on main has no todo cell and no n/a without a reason, in any language.
+func TestCommittedCombosNoTodo(t *testing.T) {
+	for _, l := range []string{"go", "dart", "rust"} {
+		if got := CheckCombosNoTodo(filepath.Join("..", ".."), l); len(got) != 0 {
+			t.Errorf("%s: %v", l, got)
+		}
 	}
 }
