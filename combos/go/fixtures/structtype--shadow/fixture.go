@@ -2,9 +2,10 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/fixtures/structtype--shadow/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
@@ -17,7 +18,7 @@ type flow_shadow_inner__call_out struct {
 	v int
 }
 
-func ctxCallE(ctxSrc int) {rt.P("fixture.go:20:6 ctxCallE")
+func ctxCallE(ctxSrc int) {rt.P("fixture.go:21:6 ctxCallE")
 	o := flow_shadow_inner__call_out{flow_shadow_inner__call_in: flow_shadow_inner__call_in{v: ctxSrc}, v: 20}
 	u := 30
 	_ = u
@@ -28,7 +29,7 @@ func ctxCallE(ctxSrc int) {rt.P("fixture.go:20:6 ctxCallE")
 	sink(r)
 }
 
-func flow_shadow_inner__call() {rt.P("fixture.go:31:6 flow_shadow_inner__call")
+func flow_shadow_inner__call() {rt.P("fixture.go:32:6 flow_shadow_inner__call")
 	ctxS := source()
 	ctxCallE(ctxS)
 }
@@ -40,12 +41,12 @@ type flow_shadow_inner__generic_out struct {
 	v int
 }
 
-func flow_shadow_inner__generic() {rt.P("fixture.go:43:6 flow_shadow_inner__generic")
+func flow_shadow_inner__generic() {rt.P("fixture.go:44:6 flow_shadow_inner__generic")
 	ctxS := source()
 	ctxGenE(ctxS)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:48:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:49:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	o := flow_shadow_inner__generic_out{flow_shadow_inner__generic_in: flow_shadow_inner__generic_in{v: ctxSrc}, v: 20}
 	u := 30
@@ -57,6 +58,23 @@ func ctxGenE[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:48:6 ctxGenE")
 	sink(r)
 }
 
+type flow_shadow_inner__file_in struct{ v int }
+
+type flow_shadow_inner__file_out struct {
+	flow_shadow_inner__file_in
+	v int
+}
+
+func flow_shadow_inner__file() {rt.P("fixture.go:68:6 flow_shadow_inner__file")
+	ctxS := source()
+	ctxFileE(ctxS)
+}
+
+func flow_shadow_inner__pkg() {rt.P("fixture.go:73:6 flow_shadow_inner__pkg")
+	ctxS := source()
+	carrier.CtxPkgE(ctxS)
+}
+
 type flow_shadow_inner__closure_in struct{ v int }
 
 type flow_shadow_inner__closure_out struct {
@@ -64,9 +82,9 @@ type flow_shadow_inner__closure_out struct {
 	v int
 }
 
-func flow_shadow_inner__closure() {rt.P("fixture.go:67:6 flow_shadow_inner__closure")
+func flow_shadow_inner__closure() {rt.P("fixture.go:85:6 flow_shadow_inner__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:69:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:87:11 func-lit")
 		o := flow_shadow_inner__closure_out{flow_shadow_inner__closure_in: flow_shadow_inner__closure_in{v: ctxSrc}, v: 20}
 		u := 30
 		_ = u
@@ -90,7 +108,7 @@ type ctxRunnerE interface{ Run(src int) }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:93:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:111:17 ctxImplE.Run")
 	o := flow_shadow_inner__iface_out{flow_shadow_inner__iface_in: flow_shadow_inner__iface_in{v: ctxSrc}, v: 20}
 	u := 30
 	_ = u
@@ -101,7 +119,7 @@ func (ctxImplE) Run(ctxSrc int) {rt.P("fixture.go:93:17 ctxImplE.Run")
 	sink(r)
 }
 
-func flow_shadow_inner__iface() {rt.P("fixture.go:104:6 flow_shadow_inner__iface")
+func flow_shadow_inner__iface() {rt.P("fixture.go:122:6 flow_shadow_inner__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxR.Run(ctxS)
@@ -116,7 +134,7 @@ type flow_shadow_inner__field_out struct {
 
 type ctxBoxE struct{ f int }
 
-func flow_shadow_inner__field() {rt.P("fixture.go:119:6 flow_shadow_inner__field")
+func flow_shadow_inner__field() {rt.P("fixture.go:137:6 flow_shadow_inner__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.f = ctxS
@@ -138,7 +156,7 @@ type flow_shadow_inner__elem_out struct {
 	v int
 }
 
-func flow_shadow_inner__elem() {rt.P("fixture.go:141:6 flow_shadow_inner__elem")
+func flow_shadow_inner__elem() {rt.P("fixture.go:159:6 flow_shadow_inner__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -159,11 +177,11 @@ type flow_shadow_inner__ref_out struct {
 	v int
 }
 
-func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:162:6 ctxStoreE")
+func ctxStoreE(ctxP *int, ctxV int) {rt.P("fixture.go:180:6 ctxStoreE")
 	*ctxP = ctxV
 }
 
-func flow_shadow_inner__ref() {rt.P("fixture.go:166:6 flow_shadow_inner__ref")
+func flow_shadow_inner__ref() {rt.P("fixture.go:184:6 flow_shadow_inner__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreE(&ctxSlot, ctxS)
@@ -185,7 +203,7 @@ type ctrl_1__call_out struct {
 	v int
 }
 
-func ctxCallC(ctxSrc int) {rt.P("fixture.go:188:6 ctxCallC")
+func ctxCallC(ctxSrc int) {rt.P("fixture.go:206:6 ctxCallC")
 	o := ctrl_1__call_out{ctrl_1__call_in: ctrl_1__call_in{v: 10}, v: 20}
 	u := ctxSrc
 	_ = u
@@ -196,7 +214,7 @@ func ctxCallC(ctxSrc int) {rt.P("fixture.go:188:6 ctxCallC")
 	sink(r)
 }
 
-func ctrl_1__call() {rt.P("fixture.go:199:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:217:6 ctrl_1__call")
 	ctxS := source()
 	ctxCallC(ctxS)
 }
@@ -208,12 +226,12 @@ type ctrl_1__generic_out struct {
 	v int
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:211:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:229:6 ctrl_1__generic")
 	ctxS := source()
 	ctxGenC(ctxS)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:216:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:234:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	o := ctrl_1__generic_out{ctrl_1__generic_in: ctrl_1__generic_in{v: 10}, v: 20}
 	u := ctxSrc
@@ -225,6 +243,23 @@ func ctxGenC[ctxT ~int](ctxP ctxT) {rt.P("fixture.go:216:6 ctxGenC")
 	sink(r)
 }
 
+type ctrl_1__file_in struct{ v int }
+
+type ctrl_1__file_out struct {
+	ctrl_1__file_in
+	v int
+}
+
+func ctrl_1__file() {rt.P("fixture.go:253:6 ctrl_1__file")
+	ctxS := source()
+	ctxFileC(ctxS)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:258:6 ctrl_1__pkg")
+	ctxS := source()
+	carrier.CtxPkgC(ctxS)
+}
+
 type ctrl_1__closure_in struct{ v int }
 
 type ctrl_1__closure_out struct {
@@ -232,9 +267,9 @@ type ctrl_1__closure_out struct {
 	v int
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:235:6 ctrl_1__closure")
+func ctrl_1__closure() {rt.P("fixture.go:270:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() {rt.P("fixture.go:237:11 func-lit")
+	ctxCl := func() {rt.P("fixture.go:272:11 func-lit")
 		o := ctrl_1__closure_out{ctrl_1__closure_in: ctrl_1__closure_in{v: 10}, v: 20}
 		u := ctxSrc
 		_ = u
@@ -258,7 +293,7 @@ type ctxRunnerC interface{ Run(src int) }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:261:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:296:17 ctxImplC.Run")
 	o := ctrl_1__iface_out{ctrl_1__iface_in: ctrl_1__iface_in{v: 10}, v: 20}
 	u := ctxSrc
 	_ = u
@@ -269,7 +304,7 @@ func (ctxImplC) Run(ctxSrc int) {rt.P("fixture.go:261:17 ctxImplC.Run")
 	sink(r)
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:272:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:307:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxR.Run(ctxS)
@@ -284,7 +319,7 @@ type ctrl_1__field_out struct {
 
 type ctxBoxC struct{ f int }
 
-func ctrl_1__field() {rt.P("fixture.go:287:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:322:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.f = ctxS
@@ -306,7 +341,7 @@ type ctrl_1__elem_out struct {
 	v int
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:309:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:344:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := []int{ctxS}
 	ctxSrc := ctxE[0]
@@ -327,11 +362,11 @@ type ctrl_1__ref_out struct {
 	v int
 }
 
-func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:330:6 ctxStoreC")
+func ctxStoreC(ctxP *int, ctxV int) {rt.P("fixture.go:365:6 ctxStoreC")
 	*ctxP = ctxV
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:334:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:369:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxStoreC(&ctxSlot, ctxS)
@@ -349,6 +384,8 @@ func ctrl_1__ref() {rt.P("fixture.go:334:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_shadow_inner__call": flow_shadow_inner__call,
 	"flow_shadow_inner__generic": flow_shadow_inner__generic,
+	"flow_shadow_inner__file": flow_shadow_inner__file,
+	"flow_shadow_inner__pkg": flow_shadow_inner__pkg,
 	"flow_shadow_inner__closure": flow_shadow_inner__closure,
 	"flow_shadow_inner__iface": flow_shadow_inner__iface,
 	"flow_shadow_inner__field": flow_shadow_inner__field,
@@ -356,6 +393,8 @@ var flowVariants = map[string]func(){
 	"flow_shadow_inner__ref": flow_shadow_inner__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,
