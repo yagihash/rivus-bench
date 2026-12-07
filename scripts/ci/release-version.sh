@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The release-PR version check (docs/G12-PLAN.md §4, option B): on the PR of tagpr (head ref `tagpr-from-*`, title `Release for vX.Y.Z`),
-# a patch version while the truth changed since the latest tag fails, and so does a new major version. Every other PR passes.
+# a patch while the truth changed since the latest tag fails, so does a minor while it did not, and so does a new major version. Every other PR passes.
 #   scripts/ci/release-version.sh <event.json> <latest-tag>
 # HARNESS overrides the command that runs the harness (the test uses it).
 set -euo pipefail
@@ -20,15 +20,17 @@ if [ "${new[0]}" != "${BASH_REMATCH[1]}" ]; then
   echo "::error::$title raises the major version over $tag: the major version is not raised for now (the project stays at v0.x)." >&2
   exit 1
 fi
-if [ "${new[0]}.${new[1]}" != "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" ]; then
-  echo "release $title is a minor over $tag: ok"
-  exit 0
-fi
 # shellcheck disable=SC2086
 report=$(${HARNESS:-go run ./harness/cmd/harness} truth-diff -old "$tag" -new WORKTREE -format json)
-if [ "$(jq '.changes | length' <<<"$report")" = 0 ]; then
-  echo "release $title is a patch over $tag and the truth did not change: ok"
-  exit 0
+changed=0
+[ "$(jq '.changes | length' <<<"$report")" = 0 ] || changed=1
+if [ "${new[0]}.${new[1]}" = "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" ]; then kind="patch"; else kind="minor"; fi
+if [ "$kind" = patch ] && [ "$changed" = 1 ]; then
+  echo "::error::$title is a patch over $tag, but the truth changed: a tag that changes the truth is minor (docs/G12-PLAN.md §4). Add the minor label to a PR of the release." >&2
+  exit 1
 fi
-echo "::error::$title is a patch over $tag, but the truth changed: a tag that changes the truth is minor (docs/G12-PLAN.md §4). Add the minor label to a PR of the release." >&2
-exit 1
+if [ "$kind" = minor ] && [ "$changed" = 0 ]; then
+  echo "::error::$title is a minor over $tag, but the truth did not change: minor is not raised unless the truth changes. Remove the tagpr:minor label from the release PR, or the minor label from the merged PRs, so that it becomes a patch." >&2
+  exit 1
+fi
+echo "release $title is a $kind over $tag and the truth $([ "$changed" = 1 ] && echo changed || echo did not change): ok"
