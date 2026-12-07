@@ -412,7 +412,10 @@ path = "src/lib.rs"
 rivus-bench-rt = { path = "../../../../harness/rt/rust" }
 `
 
-// rustCargoToml is the Cargo.toml of a fixture of fixtures/rust with no crate of its own (harness/gen cargoToml, which is not exported).
+// rustCargoToml is the Cargo.toml of a fixture of fixtures/rust with no crate of its own. It copies harness/gen's cargoToml and is not shared
+// with it on purpose: harness/gen/rust.go is in the Rust shared input hash (harness/truth rustTakeGo), so an edit there (exporting the
+// function) moves the hash and forces a full retake of truth/rust. The two differ in one thing: with `ext`, this one also writes the
+// `rivus-bench-rt` path dependency after `ext` (cargoToml writes the crates only). Keep the rest in step with cargoToml.
 func rustCargoToml(id string, ext bool) []byte {
 	deps := ""
 	if ext {
