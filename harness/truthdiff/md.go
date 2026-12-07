@@ -70,6 +70,14 @@ func WriteMarkdownBudget(w io.Writer, r Report, maxBytes int, where string) erro
 	}
 	sort.Strings(extra)
 	kinds = append(kinds, extra...)
+	shown := kinds[:0:0]
+	for _, k := range kinds {
+		if kd, ok := registered(k); ok && kd.Optional && len(byKind[k]) == 0 && r.Digests[k] == "" {
+			continue // a kind with no rows and no changes: no row in the summary
+		}
+		shown = append(shown, k)
+	}
+	kinds = shown
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Truth changes: %s -> %s\n", r.Old, r.New)
@@ -244,6 +252,7 @@ func writeMDGroup(b *strings.Builder, kind string, g *mdGroup, where string) {
 	}
 	b.WriteString("\n\n")
 	b.WriteString(langSummary(g.rows))
+	b.WriteString(ctxSummary(g.rows))
 	if where != "" {
 		fmt.Fprintf(b, "\n%d rows left out to keep the release body short. Full report: %s\n", len(g.rows), where)
 		return
