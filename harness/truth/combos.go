@@ -1,0 +1,296 @@
+package truth
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+// The combos set (docs/G13-PLAN.md §2.3, §3): the fixtures of combos/<lang>/fixtures/<id>/ are taken like fixtures, except that the
+// calls truth is the union of the calls the probes saw in the flow runs of every variant, and a flow row has the fields ctx, combo
+// and hops. Go only so far.
+
+// ComboFile is the generator's record of a combo fixture (in its directory): the variants it wrote, and the position of every marker
+// of their hops. The take reads positions from it and types none.
+const ComboFile = "combo.json"
+
+// Hop is one edge between the source and the sink of a combo variant (plan §3.2); Callee is on a call edge only.
+type Hop struct {
+	Edge   string `json:"edge"`
+	Site   string `json:"site"`
+	Callee string `json:"callee,omitempty"`
+}
+
+// ComboVariant is one variant function of a combo fixture: Base is the id of the base row's flow or control it is a copy of.
+type ComboVariant struct {
+	Func string `json:"func"`
+	Base string `json:"base"`
+	Ctx  string `json:"ctx"`
+	Sink string `json:"sink"` // the position of the sink call in the body (the body is not in the variant: plan §2.1)
+	Hops []Hop  `json:"hops"`
+}
+
+// hopsWithCall are the hops that are a call: their (site, callee) must be a line of the calls truth.
+var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true}
+
+// ComboLang is the language l for the fixtures of combos/<lang>/fixtures.
+func ComboLang(l Lang) (Lang, error) {
+	if l.Name != "go" || l.FlowCalls == nil {
+		return l, fmt.Errorf("the combos set is for -lang go only so far")
+	}
+	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
+		return goBuildIn(filepath.Join("combos", l.Name, "fixtures"), root, id, tmp, wrapped)
+	}
+	return l, nil
+}
+
+// ComboDir is combos/<lang>/truth, where the truth of the set is.
+func ComboDir(root, lang string) string { return filepath.Join(root, "combos", lang, "truth") }
+
+// TakeCombos takes the truth of every fixture of combos/<l.Name>/fixtures (only the ones opt.Only selects; the other ones' files are
+// kept as committed): <id>.flow.jsonl and <id>.calls.jsonl. l is the result of ComboLang. The meaning table and the row of <id> are
+// those of the base fixture.
+func TakeCombos(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	byID, meaning, _, err := loadFixtures(root, l)
+	if err != nil {
+		return nil, err
+	}
+	ents, err := os.ReadDir(filepath.Join(root, "combos", l.Name, "fixtures"))
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, e := range ents {
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+			ids = append(ids, e.Name())
+		}
+	}
+	sel := make([]bool, len(ids))
+	for i := range sel {
+		sel[i] = true
+	}
+	if len(opt.Only) > 0 {
+		if sel, err = selectIDs(ids, opt.Only); err != nil {
+			return nil, err
+		}
+	}
+	tmp := ""
+	if opt.Builds != nil {
+		tmp = opt.Builds.dir
+	} else {
+		if tmp, err = os.MkdirTemp("", "take-combos-"); err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(tmp)
+	}
+	files := map[string][]byte{}
+	errs := make([]error, len(ids))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for i, id := range ids {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if !sel[i] {
+				mu.Lock()
+				defer mu.Unlock()
+				errs[i] = keepCommittedIn(ComboDir(root, l.Name), id, files)
+				return
+			}
+			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds)
+			mu.Lock()
+			defer mu.Unlock()
+			files[id+".flow.jsonl"], files[id+".calls.jsonl"], errs[i] = flow, calls, err
+		}()
+	}
+	wg.Wait()
+	var msgs []string
+	for _, e := range errs {
+		if e != nil {
+			msgs = append(msgs, e.Error())
+		}
+	}
+	if len(msgs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
+	}
+	return files, nil
+}
+
+// WriteCombos writes the files of TakeCombos to combos/<lang>/truth and removes the ones of a fixture that is gone.
+func WriteCombos(root, lang string, files map[string][]byte) error {
+	return writeDir(ComboDir(root, lang), files)
+}
+
+func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds) (flow, calls []byte, err error) {
+	fail := func(format string, a ...any) ([]byte, []byte, error) {
+		return nil, nil, fmt.Errorf("combo %s: %s", id, fmt.Sprintf(format, a...))
+	}
+	if m.Row == "" {
+		return fail("no meaning table for the base fixture")
+	}
+	if m.FreshProcess {
+		return fail("a fresh_process row is not in the combos set yet")
+	}
+	dir := filepath.Join(root, "combos", l.Name, "fixtures", id)
+	src, err := os.ReadFile(filepath.Join(dir, l.File))
+	if err != nil {
+		return nil, nil, err
+	}
+	var rec struct {
+		Variants []ComboVariant `json:"variants"`
+	}
+	b, err := os.ReadFile(filepath.Join(dir, ComboFile))
+	if err == nil {
+		err = json.Unmarshal(b, &rec)
+	}
+	if err != nil {
+		return nil, nil, fmt.Errorf("combo %s: %s: %w", id, ComboFile, err)
+	}
+	wrapped, _, err := l.Wrap(src)
+	if err != nil {
+		return fail("wrap: %v", err)
+	}
+	art, err := builds.build(id, func() (string, error) { return l.Build(root, id, tmp, wrapped) })
+	if err != nil {
+		return fail("%v", err)
+	}
+	obs, strs, log, err := l.FlowCalls(art, FlowSources)
+	if err != nil {
+		return fail("%v", err)
+	}
+	// the base row's flows and controls, by id: whether it is a flow, and its types and implicitness
+	type base struct {
+		flow, implicit bool
+		typ, sink      string
+	}
+	bases := map[string]base{}
+	for _, f := range m.Flows {
+		bases[f.ID] = base{true, f.Implicit, table.FlowType(f), table.SinkType(f)}
+	}
+	for _, c := range table.Controls(m) {
+		bases[c.ID] = base{false, false, table.ControlSource(m, c), c.Sink}
+	}
+	lines := strings.Split(string(src), "\n")
+	var rows []string
+	var union []Edge
+	ctxOf := map[Edge]string{}
+	have := map[string]bool{}
+	for _, v := range rec.Variants {
+		bs, ok := bases[v.Base]
+		if !ok || v.Ctx == "" || have[v.Func] {
+			return fail("variant %s: base %q is not a flow or control of the base row, or it has no ctx, or it is twice in %s", v.Func, v.Base, ComboFile)
+		}
+		have[v.Func] = true
+		if msg := checkFlow(id, v.Func, bs.flow, bs.sink, obs, strs); msg != "" {
+			return fail("%s", msg)
+		}
+		row, err := flowRow(id, l.File, lines, false, v.Func, v.Base+"--"+v.Ctx, bs.typ, bs.sink, v.Sink, bs.flow, bs.implicit)
+		if err != nil {
+			return fail("%v", err)
+		}
+		row["ctx"], row["combo"] = v.Ctx, comboID(l.Name, id, v.Ctx)
+		if row["hops"] = v.Hops; v.Hops == nil {
+			row["hops"] = []Hop{}
+		}
+		line, err := Canon(row)
+		if err != nil {
+			return fail("%v", err)
+		}
+		rows = append(rows, string(line))
+		for _, c := range log[v.Func] {
+			if c.File != "" && c.File != l.File {
+				return fail("%s calls from %s: only %s is read for the sites so far", v.Func, c.File, l.File)
+			}
+		}
+		es, _ := edgesOf([]rt.Run{{Calls: log[v.Func]}})
+		for _, e := range es {
+			if c, ok := ctxOf[e]; ok && c != v.Ctx {
+				return fail("the call at line %d to %s is made in the contexts %s and %s", e.Line, e.Callee, c, v.Ctx)
+			} else if !ok {
+				ctxOf[e] = v.Ctx
+				union = append(union, e)
+			}
+		}
+	}
+	for fn := range obs {
+		if !have[fn] {
+			return fail("the driver ran %s, which %s does not list", fn, ComboFile)
+		}
+	}
+	res, err := l.Resolve(src, row.ImplicitCalls, union)
+	if err != nil {
+		return fail("%v", err)
+	}
+	calls, err = callLines(id, l.File, res, func(i int) map[string]any {
+		return map[string]any{"ctx": ctxOf[union[i]], "combo": comboID(l.Name, id, ctxOf[union[i]])}
+	})
+	if err != nil {
+		return fail("%v", err)
+	}
+	if err := checkHops(id, rec.Variants, calls); err != nil {
+		return nil, nil, err
+	}
+	sort.Strings(rows)
+	return []byte(strings.Join(rows, "")), calls, nil
+}
+
+// comboID is the combo field of a row: <lang>-<fixture>@<ctx>.
+func comboID(lang, id, ctx string) string { return lang + "-" + id + "@" + ctx }
+
+// checkHops is the hop check (plan §3.2): the (site, callee) of every hop that is a call is a line of the calls truth.
+func checkHops(id string, vs []ComboVariant, calls []byte) error {
+	seen := map[[2]string]bool{}
+	for _, l := range strings.Split(strings.TrimSuffix(string(calls), "\n"), "\n") {
+		var c struct{ Site, Callee string }
+		if err := json.Unmarshal([]byte(l), &c); err != nil {
+			return err
+		}
+		seen[[2]string{c.Site, c.Callee}] = true
+	}
+	var errs []string
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if hopsWithCall[h.Edge] && !seen[[2]string{h.Site, h.Callee}] {
+				errs = append(errs, fmt.Sprintf("combo %s: %s: the %s hop (%s, %s) is not a call the runs saw", id, v.Func, h.Edge, h.Site, h.Callee))
+			}
+		}
+	}
+	if len(errs) > 0 {
+		return fmt.Errorf("%s", strings.Join(errs, "\n"))
+	}
+	return nil
+}
+
+// CheckComboFiles checks the truth files of combos/<lang>/truth (check-grammar -set combos): the flow rows are well formed, and every
+// flow row has ctx, combo and hops, and every calls row ctx and combo, with the combo string of its fixture and ctx.
+func CheckComboFiles(root, lang string) []string {
+	dir := ComboDir(root, lang)
+	errs := CheckFlowDir(root, filepath.Join("combos", lang, "truth"))
+	for _, kind := range []string{"flow", "calls"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*."+kind+".jsonl"))
+		for _, f := range files {
+			data, err := os.ReadFile(f)
+			if err != nil {
+				errs = append(errs, err.Error())
+				continue
+			}
+			for i, l := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
+				var row map[string]any
+				if l == "" || json.Unmarshal([]byte(l), &row) != nil {
+					continue // CheckFlowDir reports a flow line that is not JSON
+				}
+				if want := comboID(lang, fmt.Sprint(row["fixture"]), fmt.Sprint(row["ctx"])); row["combo"] != want || row["ctx"] == nil || (kind == "flow" && row["hops"] == nil) {
+					errs = append(errs, fmt.Sprintf("%s:%d: a %s row needs `ctx`, `combo` (%s)%s", filepath.Base(f), i+1, kind, want, map[bool]string{true: " and `hops`"}[kind == "flow"]))
+				}
+			}
+		}
+	}
+	return errs
+}

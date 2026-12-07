@@ -156,6 +156,8 @@ type Lang struct {
 	// Flows, if not nil, runs the value-flow variants of an artifact with the given source values (§4).
 	// only, if not empty, names the one variant to run: the fresh-process mode of a row with FreshProcess (FreshFlows) runs it with one source value.
 	Flows func(artifact string, sources []int, only string) (FlowObs, FlowStrObs, error)
+	// FlowCalls, if not nil, is Flows for all variants that also returns the calls the probes saw in each variant's runs (the combos set).
+	FlowCalls func(artifact string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error)
 	// Inputs, if not nil, returns the function that hashes what decides the truth of a fixture (inputs.go); meaning is the row's meaning table, if any.
 	Inputs func(root string) (string, func(id string, row table.Row, meaning *table.Meaning) (string, error), error)
 }
@@ -782,8 +784,13 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 // keepCommitted copies the committed truth files of a fixture that this machine does not run (a row with `arch`, or a fixture that `-only`
 // does not select) into files, so that the take neither deletes nor changes them. A fixture whose truth is not committed yet has none: CI on its machine takes it.
 func keepCommitted(root, lang, id string, files map[string][]byte) error {
+	return keepCommittedIn(filepath.Join(root, "truth", lang), id, files)
+}
+
+// keepCommittedIn is keepCommitted for the truth directory dir.
+func keepCommittedIn(dir, id string, files map[string][]byte) error {
 	for _, ext := range []string{".cfg.jsonl", ".calls.jsonl", ".flow.jsonl"} {
-		b, err := os.ReadFile(filepath.Join(root, "truth", lang, id+ext))
+		b, err := os.ReadFile(filepath.Join(dir, id+ext))
 		if os.IsNotExist(err) {
 			continue
 		}
@@ -798,7 +805,11 @@ func keepCommitted(root, lang, id string, files map[string][]byte) error {
 // WriteLang writes the files to truth/<lang> and removes the cfg/calls/flow files of
 // fixtures that no longer exist.
 func WriteLang(root, lang string, files map[string][]byte) error {
-	dir := filepath.Join(root, "truth", lang)
+	return writeDir(filepath.Join(root, "truth", lang), files)
+}
+
+// writeDir is WriteLang for the truth directory dir.
+func writeDir(dir string, files map[string][]byte) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}

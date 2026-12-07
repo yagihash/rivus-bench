@@ -31,11 +31,40 @@ var GoLang = Lang{
 	Select:  goSelect,
 	Meta:    goMeta,
 	Flows:   goFlows,
+	// FlowCalls is for the combos set (combos.go)
+	FlowCalls: goFlowCalls,
 }
 
 // goFlows runs the value-flow variants of a built fixture with each source value (§4); the
 // driver does the exploring and prints the sink traces.
 func goFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, error) {
+	return goFlowsEnv(bin, sources, only, nil)
+}
+
+// goFlowCalls is goFlows that also returns the call log of each variant (rt.FlowCallsEnv), over all its runs and source values.
+func goFlowCalls(bin string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+	f, err := os.CreateTemp("", "flow-calls-")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	f.Close()
+	defer os.Remove(f.Name())
+	obs, strs, err := goFlowsEnv(bin, sources, "", []string{rt.FlowCallsEnv + "=" + f.Name()})
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	b, err := os.ReadFile(f.Name())
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	var log map[string][]rt.Call
+	if err := json.Unmarshal(b, &log); err != nil {
+		return nil, nil, nil, fmt.Errorf("flow check call log: %w", err)
+	}
+	return obs, strs, log, nil
+}
+
+func goFlowsEnv(bin string, sources []int, only string, env []string) (FlowObs, FlowStrObs, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -48,6 +77,9 @@ func goFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, error
 	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, "-flows="+arg)
+	if env != nil {
+		cmd.Env = append(os.Environ(), env...)
+	}
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
@@ -65,6 +97,11 @@ func goFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, error
 // goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay),
 // which stands in the temporary directory.
 func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	return goBuildIn(filepath.Join("fixtures", "go"), root, id, tmp, wrapped)
+}
+
+// goBuildIn is goBuild for the fixture in the directory dir0/<id> of the module (fixtures/go, or combos/go/fixtures).
+func goBuildIn(dir0, root, id, tmp string, wrapped []byte) (string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return "", err
@@ -77,14 +114,14 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.WriteFile(copyPath, wrapped, 0o644); err != nil {
 		return "", err
 	}
-	replace := map[string]string{filepath.Join(abs, "fixtures", "go", id, "fixture.go"): copyPath}
+	replace := map[string]string{filepath.Join(abs, dir0, id, "fixture.go"): copyPath}
 	// the packages of its own (ImportSpec) are wrapped as well: their init functions are probed
-	extras, err := extraFiles(filepath.Join(root, "fixtures", "go", id))
+	extras, err := extraFiles(filepath.Join(root, dir0, id))
 	if err != nil {
 		return "", err
 	}
 	for _, rel := range extras {
-		src, err := os.ReadFile(filepath.Join(root, "fixtures", "go", id, rel))
+		src, err := os.ReadFile(filepath.Join(root, dir0, id, rel))
 		if err != nil {
 			return "", err
 		}
@@ -99,7 +136,7 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		if err := os.WriteFile(to, w, 0o644); err != nil {
 			return "", err
 		}
-		replace[filepath.Join(abs, "fixtures", "go", id, rel)] = to
+		replace[filepath.Join(abs, dir0, id, rel)] = to
 	}
 	overlay, err := json.Marshal(map[string]map[string]string{"Replace": replace})
 	if err != nil {
@@ -110,7 +147,7 @@ func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	bin := filepath.Join(tmp, id)
-	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./fixtures/go/"+id)
+	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./"+filepath.ToSlash(dir0)+"/"+id)
 	cmd.Dir = root
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, b)

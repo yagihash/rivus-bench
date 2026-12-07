@@ -55,11 +55,19 @@ func run(args []string, stdout, stderr *os.File) int {
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/<id>.inputs (the shared one: _inputs.json) and whose truth files exist")
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
+	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations of docs/G13-PLAN.md) instead of fixtures/<lang> and truth/<lang>")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
+	}
+	if *set != "" {
+		if *set != "combos" || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
+			fmt.Fprintln(stderr, args[0]+": -set combos is for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
+			return 2
+		}
+		return runCombos(args[0], *lang, *root, *only, *twice, stdout, stderr)
 	}
 	if *noTodo && args[0] != "check-grammar" {
 		fmt.Fprintln(stderr, args[0]+": -no-todo is for check-grammar only")
