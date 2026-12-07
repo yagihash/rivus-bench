@@ -5,11 +5,11 @@
 # A rerun replaces the block, so the body does not grow. HARNESS overrides the command that runs the harness (the test uses it).
 set -euo pipefail
 [ "$#" -ge 1 ] && [ "$#" -le 2 ] && { [ "$#" = 1 ] || [ "$2" = --publish ]; } || { echo "usage: $0 <tag> [--publish]" >&2; exit 2; }
+cd "$(git rev-parse --show-toplevel)"
 tag=$1
 begin='<!-- truth-diff -->'
 end='<!-- /truth-diff -->'
 prev=$(git describe --tags --abbrev=0 "$tag^")
-[ -f release/reasons.json ] || { mkdir -p release; echo '[]' > release/reasons.json; }
 # shellcheck disable=SC2086
 report=$(${HARNESS:-go run ./harness/cmd/harness} truth-diff -old "$prev" -new "$tag" -format md -reasons release/reasons.json)
 if [ "${2:-}" != --publish ]; then

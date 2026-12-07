@@ -1,6 +1,7 @@
 package truthdiff
 
 import (
+	"bytes"
 	"os/exec"
 	"strings"
 	"testing"
@@ -129,5 +130,30 @@ func TestDirTreeMatchesGitTree(t *testing.T) {
 		if !strings.HasPrefix(f.Path, "truth/go/") {
 			t.Fatalf("outside prefix: %s", f.Path)
 		}
+	}
+}
+
+func TestToolchainLineOneSided(t *testing.T) {
+	r := Report{Kinds: []string{"calls"}, OldToolchains: map[string]ToolchainInfo{}, NewToolchains: map[string]ToolchainInfo{"rust": {"rustc 1.100.0", "1.100"}},
+		Changes: []Change{{Kind: "calls", Class: Added, Lang: "rust", Fixture: "f", Key: "k"}}}
+	var b strings.Builder
+	if err := WriteMarkdown(&b, r); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), "rust (none) -> rustc 1.100.0 (1.100)") {
+		t.Errorf("one-sided toolchain:\n%s", b.String())
+	}
+}
+
+func TestJSONGroupPRs(t *testing.T) {
+	r := Report{Kinds: []string{"calls"}, Changes: []Change{
+		{Kind: "calls", Class: Fields, Lang: "go", Fixture: "f", Key: "a", Reason: ToolchainUpdate, PRs: []PRRef{{7, "feat: x"}}},
+		{Kind: "calls", Class: Fields, Lang: "go", Fixture: "f", Key: "b", Reason: ToolchainUpdate, PRs: []PRRef{{7, "feat: x"}}}}}
+	var b bytes.Buffer
+	if err := WriteJSON(&b, r); err != nil {
+		t.Fatal(err)
+	}
+	if got := b.String(); strings.Count(got, `"number": 7`) != 1 || !strings.Contains(got, `"prs"`) {
+		t.Errorf("prs in group:\n%s", got)
 	}
 }

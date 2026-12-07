@@ -40,6 +40,7 @@ type group struct {
 	Reason    string                      `json:"reason,omitempty"`
 	PR        int                         `json:"pr,omitempty"`
 	Ambiguous bool                        `json:"ambiguous,omitempty"`
+	PRs       []PRRef                     `json:"prs,omitempty"` // every PR that touched the files of the group
 	Count     int                         `json:"count"`
 	Keys      []string                    `json:"keys"`
 	Fields    map[string]map[string][]any `json:"fields,omitempty"` // key -> field -> [old, new]
@@ -102,6 +103,15 @@ func WriteJSON(w io.Writer, r Report) error {
 			order = append(order, k)
 		}
 		g.Count++
+		for _, p := range c.PRs {
+			dup := false
+			for _, q := range g.PRs {
+				dup = dup || q == p
+			}
+			if !dup {
+				g.PRs = append(g.PRs, p)
+			}
+		}
 		g.Keys = append(g.Keys, c.Key)
 		if len(c.Old) > 0 || len(c.New) > 0 {
 			if g.Fields == nil {

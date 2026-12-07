@@ -21,14 +21,14 @@ export PATH="$tmp/bin:$PATH" HARNESS="$tmp/bin/harness" GH_BODY="$tmp/body"
 cd "$tmp/repo"
 git init -q
 git config user.email t@t; git config user.name t; git config commit.gpgsign false
-git commit -q --allow-empty -m one; git tag v1
+mkdir release sub; echo "[]" > release/reasons.json; git add release; git commit -q -m one; git tag v1
 git commit -q --allow-empty -m two; git tag v2
 fail=0
 want() { # <what> <got> <want>
   if [ "$2" != "$3" ]; then printf 'FAIL: %s\n got:  %s\n want: %s\n' "$1" "$2" "$3"; fail=1; fi
 }
-want print "$("$script" v2)" "diff v1 v2"
-want reasons "$(cat release/reasons.json)" "[]"
+want print "$(cd sub && "$script" v2)" "diff v1 v2"
+want reasons "$(git status --porcelain)" ""
 printf 'generated notes\n' > "$GH_BODY"
 "$script" v2 --publish
 first=$(cat "$GH_BODY")
