@@ -1178,6 +1178,19 @@ func TestResolveRustFnPointerIf(t *testing.T) {
 	}
 }
 
+// The same binding written over several lines, as the meaning table of types/function-pointer has it.
+func TestResolveRustFnPointerIfMultiLine(t *testing.T) {
+	const src = "fn f(a: i64) -> i64 {\n    let f: fn(i64) -> i64 = if crate::rt::d() {\n        fl_inc\n    } else {\n        fl_dec\n    };\n    let r = f(a);\n}\n"
+	for _, name := range []string{"fl_inc", "fl_dec"} {
+		if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:9:4 " + name}}); err != nil || res[0].Implicit {
+			t.Errorf("%s: %+v %v", name, res, err)
+		}
+	}
+	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:9:4 other"}}); err == nil {
+		t.Error("a function that the pointer never holds was read as explicit")
+	}
+}
+
 // A struct and its fields on one line: the derive above the line is the cause.
 func TestResolveRustDeriveOneLine(t *testing.T) {
 	const src = "#[derive(PartialEq)]\nstruct FlP<T> { v: T, k: FlIgn<T> }\n"
