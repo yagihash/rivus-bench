@@ -10,23 +10,25 @@ void ctxPkgE(int ctxSrc) {
   final a = ctxSrc;
   final u = 20;
   var r = 0;
-  for (final x in giveflow_sync_star_yield__pkg(a)) {
+  final Iterable<int> ctxIt = giveflow_sync_star_yield__pkg(a);
+  for (final x in ctxIt) {
     r = x;
   }
   sink(r);
 }
 
 Iterable<int> givectrl_1__pkg(int v) sync* {
-  p('carrier/carrier.dart:19:15 givectrl_1__pkg');
+  p('carrier/carrier.dart:20:15 givectrl_1__pkg');
   yield v;
 }
 
 void ctxPkgC(int ctxSrc) {
-  p('carrier/carrier.dart:24:6 ctxPkgC');
+  p('carrier/carrier.dart:25:6 ctxPkgC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
-  for (final x in givectrl_1__pkg(a)) {
+  final Iterable<int> ctxIt = givectrl_1__pkg(a);
+  for (final x in ctxIt) {
     r = x;
   }
   sink(r);
