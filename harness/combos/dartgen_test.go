@@ -53,7 +53,21 @@ func TestDartFixturesAreCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n != 3*     163 {
-		t.Errorf("%d files, want %d (fixture.dart, main.dart, combo.json of      163 fixtures)", n, 3*     163)
+	if n == 0 {
+		t.Error("no fixture generated")
+	}
+	// and nothing is committed that the generator no longer writes
+	err = filepath.WalkDir(filepath.Join(abs, "combos", "dart", "fixtures"), func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(abs, p)
+		if _, err := os.Stat(filepath.Join(root, rel)); err != nil {
+			t.Errorf("%s is committed but not generated", rel)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

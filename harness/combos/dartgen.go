@@ -49,6 +49,19 @@ func dartNA(root string) (map[string]string, error) {
 	return na, json.Unmarshal(data, &na)
 }
 
+// dartTodo reads templates/dart/combos/todo.json: {"<fixture>": reason}, the fixtures that take-truth cannot take today. They get no
+// fixture and no n/a cell, so they are `todo` in the coverage.
+func dartTodo(root string) (map[string]string, error) {
+	todo := map[string]string{}
+	data, err := os.ReadFile(filepath.Join(root, "templates", "dart", "combos", "todo.json"))
+	if os.IsNotExist(err) {
+		return todo, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return todo, json.Unmarshal(data, &todo)
+}
+
 // DartContexts lists the contexts of Dart that have a template and are not n/a as a whole, in the order of Contexts.
 func DartContexts(root string, na map[string]string) []string {
 	var out []string
@@ -78,6 +91,10 @@ func DartMeta(root string, meta []byte) (map[string]any, error) {
 // skipped; a fixture whose cells are all n/a has no fixture.
 func GenerateDartFixtures(root string) error {
 	na, err := dartNA(root)
+	if err != nil {
+		return err
+	}
+	todo, err := dartTodo(root)
 	if err != nil {
 		return err
 	}
@@ -124,6 +141,9 @@ func GenerateDartFixtures(root string) error {
 		if !ok {
 			errs = append(errs, id+": no meaning table")
 			continue
+		}
+		if todo[id] != "" {
+			continue // not taken yet: no fixture, and no n/a cell, so the coverage shows it as todo
 		}
 		var use []string
 		for _, c := range ctxs {
