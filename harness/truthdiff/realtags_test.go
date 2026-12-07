@@ -2,6 +2,7 @@ package truthdiff
 
 import (
 	"os/exec"
+	"strings"
 	"testing"
 )
 
@@ -9,6 +10,9 @@ import (
 // tags (a shallow one) skips the test.
 func TestRealTagsReasons(t *testing.T) {
 	root := "../.."
+	if out, _ := exec.Command("git", "-C", root, "rev-parse", "--is-shallow-repository").Output(); strings.TrimSpace(string(out)) != "false" {
+		t.Skip("shallow checkout: the merge commits of the tags have no parents")
+	}
 	for _, ref := range []string{"v0.2.0", "v0.3.0", "v0.3.1", "v0.4.0"} {
 		if err := exec.Command("git", "-C", root, "rev-parse", "--verify", "--quiet", ref+"^{commit}").Run(); err != nil {
 			t.Skipf("no tag %s", ref)
