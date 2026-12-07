@@ -13,8 +13,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"github.com/yagihash/rivus-bench/harness/combos"
-	"github.com/yagihash/rivus-bench/harness/toolver"
 	"io"
 	"os"
 	"os/exec"
@@ -22,9 +20,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/coverage"
 	"github.com/yagihash/rivus-bench/harness/gen"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/toolver"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 

@@ -78,15 +78,15 @@ func LoadTemplate(root, lang, ctx string) (*Template, error) {
 
 // Render fills the template: {TYPE}, {PARAM} and {BODY}, the body's lines indented as the {BODY} line is. When the body
 // assigns to the parameter, a copy `<param> := <PARAM>` is NOT added here: Assigns tells the caller, who declares the
-// copy in the language's syntax (copy is that declaration line, put before the body).
-func (t *Template) Render(typ, param string, body []string, copy string) string {
+// copy in the language's syntax (decl is that declaration line, put before the body).
+func (t *Template) Render(typ, param string, body []string, decl string) string {
 	text := strings.NewReplacer("{TYPE}", typ, "{PARAM}", param).Replace(t.Text)
 	var lines []string
 	for _, l := range strings.Split(text, "\n") {
 		if i := strings.Index(l, "{BODY}"); i >= 0 {
 			indent := l[:i]
-			if copy != "" {
-				lines = append(lines, indent+copy)
+			if decl != "" {
+				lines = append(lines, indent+decl)
 			}
 			for _, b := range body {
 				lines = append(lines, indent+b)
@@ -119,8 +119,8 @@ type Placed struct {
 }
 
 // Place fills the template: the placeholders in vars ({TYPE}, {PARAM}, {K}, {FUNC}), the body at {BODY} (indented as that line is,
-// with copy first when it is not empty), and records where each marker is in the result.
-func (t *Template) Place(vars map[string]string, body []string, copy string) (*Placed, error) {
+// with decl first when it is not empty), and records where each marker is in the result.
+func (t *Template) Place(vars map[string]string, body []string, decl string) (*Placed, error) {
 	pairs := []string{}
 	for k, v := range vars {
 		pairs = append(pairs, "{"+k+"}", v)
@@ -149,8 +149,8 @@ func (t *Template) Place(vars map[string]string, body []string, copy string) (*P
 			p.BodyLine = len(p.Lines)
 			indent := rep.Replace(l[:j])
 			var add []string
-			if copy != "" {
-				add = append(add, indent+copy)
+			if decl != "" {
+				add = append(add, indent+decl)
 			}
 			for _, b := range body {
 				add = append(add, indent+b)

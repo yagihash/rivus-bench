@@ -50,7 +50,7 @@ func TestContexts(t *testing.T) {
 	}
 }
 
-// copyTree makes a small root with one row's meaning and truth.
+// miniRoot makes a small root with one row's meaning and truth.
 func miniRoot(t *testing.T, flows, truth string) string {
 	root := t.TempDir()
 	dir := filepath.Join(root, "templates", "go", "meaning")
@@ -213,5 +213,20 @@ func TestExtraProbePath(t *testing.T) {
 	got, perrs := gen.InsertProbesIn("dep/dep.go", []byte("package dep\n\nfunc F() {\n}\n"))
 	if len(perrs) > 0 || !strings.Contains(string(got), `rt.P("dep/dep.go:`) || strings.Contains(string(got), `"fixture.go:`) {
 		t.Errorf("%s %v", got, perrs)
+	}
+}
+
+func TestMergeFailsLikeCheck(t *testing.T) {
+	root := miniRoot(t, fl("a"), row("a", "int", true)+row("ctrl-1", "int", false))
+	must(t, Write(root, "go"))
+	// the row stays but loses its positive int flow
+	must(t, os.WriteFile(filepath.Join(root, "truth", "go", "ifstmt--basic.flow.jsonl"), []byte(row("a", "int", false)+row("ctrl-1", "int", false)), 0o644))
+	err := Write(root, "go")
+	if err == nil {
+		t.Fatal("Write must fail for an entry whose row has no positive int flow")
+	}
+	errs := Check(root, "go")
+	if !strings.Contains(strings.Join(errs, "\n"), err.Error()) {
+		t.Errorf("Merge %q is not one of Check's %q", err, errs)
 	}
 }
