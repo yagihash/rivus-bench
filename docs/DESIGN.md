@@ -353,6 +353,32 @@ Every language has `asserts` (`null`, or `"enabled"` for Dart, §2.4), `flow_sou
 
 Properties required by goal 4: keys sorted in every object and example above; lines sorted; no timestamps; positions only from the fixture; no absolute paths; maps printed with sorted keys.
 
+### Row keys (G12)
+
+A user who pins a version and keeps a baseline (a ratchet) needs to know which rows of the new version are the rows of the old one. Every kind of truth therefore has a key. The plan, the survey on the tags v0.1.0 to v0.5.0 and the reasons for each choice are in [G12-PLAN.md](G12-PLAN.md) §1 and §2.
+
+| kind | row | key | position in the key? | compared fields (all but the key) |
+|---|---|---|---|---|
+| flow | one `(source, sink)` per variant function | `lang`, `fixture`, `id` | no (`source` and `sink` are fields) | `flow`, `implicit`, `type` (absent = `int`), `sink_type`, `func`, `source`, `sink` |
+| calls | one `(site, callee, implicit, stmt)` | the **shape** `(lang, fixture, callee name, implicit, kind, via, via_entry, via_syntax)` (the callee id without its position, whether `stmt` is present) and the **rank** among equal shapes by position; the exact key `(lang, fixture, site, callee, implicit, stmt)` is the identity at one ref | the exact key yes, the shape no | `kind`, `via`, `via_entry`, `via_syntax`, `order`, `modes`, `derived` |
+| cfg | one line per run (`scope: run`) and one per called function (`scope: func`) | the function name `(lang, fixture, scope, name)` and the rank among equal names; the exact key has `func` (`<pos> <name>`) | the exact key yes, the name no | `runs` (the set of `(marks, end)`), `activations`, `choices`, `modes`, `order` |
+| bodiless list | one constructor declaration of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no (`line` and `col` are fields) | `line`, `col` |
+| `_meta.json` | one per language | `lang` | no | every key (`toolchain`, `lang_version`, ...) |
+| perf | one `(source, sink)` of a generated program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`); a program is `(lang, shape, size)` | no | as flow; `counts`, `toolchain`, ... for the program |
+| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>` (`RowInfo.ID`) | no | `state`, `reason`, `flow`, `string`, ... |
+
+The coverage table is not committed (§5); `truth-diff` builds it with the harness of the checkout on the tree of each ref. `truth/rust/_inputs.json`, `*.inputs`, `grammar/`, `fixtures/` and the `d` and `choices` debugging fields are not compared: a change in them shows in the rows or does not matter. A field that is new in the format, with the value the old format implies (the flow `type` of G10, absent = `int`), is counted once per kind, not once per row.
+
+**Row keys are stable.** Every row of the truth has a key (the table above; for calls and cfg rows the position-free shape and the rank among equal shapes). **A row's key does not change unless its meaning changes.** Its positions, the text of its fixture, its verdict (when the verdict was wrong) and the other fields may change; its `id` (flow, perf), its fixture id and its callee names do not. When a template or meaning table changes what a row *tests*, the row gets a new key and the old one is removed, and the removal is listed in `release/key-changes.json` with the reason. `harness truth-diff -check-keys` fails when a key that the latest tag has is absent from the tree and not in that list.
+
+What counts as "the meaning changed": a flow row whose variant now tests another syntax or another path (not a fix of a verdict), a calls row whose callee is another function, a fixture row that is split or merged. A verdict that was wrong (`adjacentstrings` `joined`, `implicit: false → true`, #328) is **not** a meaning change: the key stays and the report says "verdict changed" with the reason `template-fix`. A row that only moved (its line changed because a template got a line above it) keeps its key too; it is reported as `moved`.
+
+**How it is enforced.**
+
+- `harness truth-diff -check-keys -old <latest tag> -new WORKTREE -allow release/key-changes.json` runs in the `go` job (`scripts/ci/go.sh`, step "Check the row keys"; the tag comes from `latest_tag` in `scripts/ci/lib.sh`, and the step is skipped when origin has no `v*` tag, as in a fork). It lists the keys of the tag that the tree lost, after pairing (a moved row is not lost), and exits 1 for each that no entry covers. It is the latest tag, not main, because a key added and removed between two releases was never in a release and no user has it.
+- `release/key-changes.json` is the allow list: a JSON array, hand-written and reviewed like a template. An entry is `{"kind", "lang", "fixture", "pr", "reason"}`, plus `"id"` for a single flow or perf row (without `id` it covers the whole fixture; for `coverage`, `lang` and `fixture` give the id `<lang>-<fixture>`). Entries are kept for ever: they are the log of key changes, and deleting one would fail `-check-keys` for an old tag. The one entry today is Dart `catchclauseparameter` (PR #386), which was split into `--stack-trace` and `--value` (the entry is made for `cfg` and for `coverage`).
+- A pull request that adds an entry says in its body why the meaning changed. A removed key that is not a meaning change is a bug in the pull request: fix it, do not add an entry. (The repository rule for this is `.claude/rules/truth-keys.md`, a task of G12 that is not on main at the time of writing; the allow list and the check are.)
+
 ## 4. The meaning tables (value flow)
 
 One file per syntax kind, `templates/<lang>/meaning/<Kind>.json`. **Shape** (a sketch of the idea; the JSON of the three languages is described below): the row's template has named *slots* where `source()`/`sink()`/plain values are placed; the table says which slot flows to which, under which condition.
@@ -523,8 +549,10 @@ fixtures/<lang>/       generated (committed): one directory per fixture, <fixtur
 truth/<lang>/          taken by running (committed)
 harness/               generator, runner (DFS driver sources are generated from harness/rt), coverage-table writer.
                        The one entry point is `harness/cmd/harness` (§6): `check-grammar`, `check-experiments`, `generate`,
-                       `take-truth` and `coverage`; scripts/ci/<lang>.sh run them
+                       `take-truth`, `coverage` and `truth-diff` (harness/truthdiff, §5a); scripts/ci/<lang>.sh run them
 COVERAGE.md            generated, git-ignored, published after merge (not committed)
+release/               key-changes.json (the allow list of the ID rule, §3 "Row keys") and reasons.json (reason overrides),
+                       written by hand and reviewed; harness/truthdiff and `truth-diff` use them (§5a)
 perf/<lang>/<shape>/   generated scale programs (committed at n3, n12 and n12-p3 only) with flow.jsonl and meta.json (§7.1)
 docs/DESIGN.md         this
 docs/SCALE.md          how to use the scale generators
@@ -535,6 +563,40 @@ docs/SCALE.md          how to use the scale generators
 `COVERAGE.md` per row: kind, variant, `split` (`machine`/`hand`), `source` (`grammar`/`trap`), state (`template` / `nondeterministic` / `todo` / `n/a: <reason>`, or `n/a: structural: <reason>` for a structural row), fixture path, the count of `d()`/marks/implicit calls, and whether the row has value-flow truth (`yes (1 file, N flows)`, or `no: <reason>` with a reason of §4.1; the section's summary line counts rows with and without by reason, and `coverage.json` has the same counts per language under `flow`). `nondeterministic` is a template whose run-scope order the language does not decide (§2.1); it is counted apart from `template` and from `n/a` in the section's summary line, the category table and `coverage.json` (`counts.nondeterministic`), and the badges say it. `todo` was allowed until the last stage and is 0 in all three languages now (G9; CI check `harness check-grammar -lang <lang> --no-todo`, now on for Go, Dart and Rust in `scripts/ci/*.sh`: it fails, listing every row by kind and variant, on a row with state `todo` or with flow truth `no: todo`, by the same logic as `harness coverage`). `n/a` without a reason fails the check (the `n/a` count of the summary is only the rows a person judged; lexical and structural rows are counted apart, §1.3), and so does a reason that is only "hard" / "complex" / "difficult" (a small denylist of words in the checker; the reviewer does the rest).
 
 **Rows behind a language experiment.** An `n/a` whose syntax exists only behind an experiment flag (Dart `--enable-experiment=<flag>`) has a reason in the fixed form `experimental <flag>: <reason>`, `<flag>` being lowercase words joined by `-` (for example `experimental anonymous-methods: ...`); the table checker rejects any other reason that starts with `experimental`. `harness check-experiments -lang dart` (CI's `dart` job) takes every such flag and compiles `harness/experiments/dart/<flag>.dart` with `dart compile kernel`: it has to compile with `--enable-experiment=<flag>` (the sample is valid) and has to fail without it. If it compiles without the flag the check fails with "experiment <flag> is now part of the language: write templates for these rows".
+
+## 5a. Truth changes between versions (G12)
+
+What changed in the truth between two versions is computed from git, not written by hand: `harness truth-diff` (package `harness/truthdiff`, Go standard library, `git`, and `harness/coverage` for the coverage rows; no network). The plan is [G12-PLAN.md](G12-PLAN.md).
+
+```
+harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file]
+                   [-kinds flow,calls,cfg,lists,perf,coverage] [-lang go,dart,rust]
+                   [-reasons release/reasons.json]
+harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes.json]
+```
+
+`<ref>` is a tag, a SHA, a branch, or `WORKTREE` for the files on disk. The default format is JSON (a `schema` number, the toolchains of both refs, a summary per kind, and the changes grouped by kind, language, fixture, class and reason, with sorted keys, so two runs give the same bytes); `-format md` is the report for people. The exit status is 0 whatever the changes (the command reports; it does not judge), 2 for a usage error, 1 for a read error or, with `-check-keys`, for a lost key. `-digest` is accepted by the flag set and is not implemented.
+
+**Change classes.** For each row of the key table above, in `-new` against `-old`:
+
+| class | meaning |
+|---|---|
+| `added` | the key is in new and not in old |
+| `removed` | the key is in old and not in new, after pairing |
+| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, the position in a callee or function id, `line`, `col`). For calls and cfg rows, which have no `id`, rows are paired by shape and rank when old and new have the same number of rows of the shape; when the numbers differ no pairing is made and the surplus is `added` or `removed`, marked `ambiguous` |
+| `verdict` | a flow row's `flow`, `implicit`, `type` or `sink_type`; a cfg line's `runs`; a coverage row's `state`, `flow` or `string` |
+| `fields` | any other compared field differs |
+
+**Reason classes.** Each change has the reason for it: `new-syntax`, `new-variant`, `new-program`, `template-fix`, `method-change`, `toolchain-update`, `positions`, or `unknown`. The first of rules 1 to 3 that applies wins, and rule 4 overrides them:
+
+1. **Structure** (no pull request needed): `moved` ⇒ `positions`; an added row of a fixture or coverage row that is not in old ⇒ `new-syntax`; an added perf row or program ⇒ `new-program`; an added flow row in a fixture that was in old ⇒ `new-variant`; a calls row that gains `derived` ⇒ `method-change`; a `verdict` or `fields` change in a language whose `_meta.json` `toolchain` or `lang_version` changed ⇒ `toolchain-update`.
+2. **The pull request that last touched the file** (`git log --first-parent old..new -- <truth file>`; GitHub's merge commit has the PR title in its body). A `Truth-Reason: <class>` trailer on any commit of the PR wins; else the title's prefix: `fix` ⇒ `template-fix`, `feat` ⇒ `method-change`. The PR number is printed with the group. Two work trees (`WORKTREE` on both sides) have no commits, so this rule is off.
+3. **`unknown`**, when neither applies. It is not an error; the report counts the `unknown` rows at the top.
+4. **`release/reasons.json`** overrides all of the above, to fix a wrong or `unknown` reason after the fact: `[{"pr": 407, "class": "method-change"}, {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"}]` (an entry has a `pr` or fields of the row, and a `class`). The file is `[]` today.
+
+A pull request whose title does not say why the truth changed (a `chore:` or `docs:` title that changes rows) adds a `Truth-Reason: <class>` trailer to a commit. Labels are not read: they are not in git.
+
+**The release body.** `scripts/release-notes.sh <tag>` prints the Markdown report of the tag against the tag before it (`git describe --tags --abbrev=0 <tag>^`), with `release/reasons.json`. With `--publish` it puts the report into the body of the GitHub release of `<tag>` between `<!-- truth-diff -->` and `<!-- /truth-diff -->`, replacing an earlier block, so a rerun does not grow the body. `.github/workflows/release-notes.yml` runs it when a release is published.
 
 ## 6. CI
 
