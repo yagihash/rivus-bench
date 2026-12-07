@@ -1,0 +1,15 @@
+{"callee":"fixture.rs:122:8 ctx_store_e","combo":"rust-expressions-if-expr-ifexpression--if@ref","ctx":"ref","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:131:5"}
+{"callee":"fixture.rs:12:8 ctx_call_e","combo":"rust-expressions-if-expr-ifexpression--if@call","ctx":"call","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:26:5"}
+{"callee":"fixture.rs:142:8 ctx_call_i","combo":"rust-expressions-if-expr-ifexpression--if@call","ctx":"call","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:156:5"}
+{"callee":"fixture.rs:165:8 ctx_gen_i","combo":"rust-expressions-if-expr-ifexpression--if@generic","ctx":"generic","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:162:5"}
+{"callee":"fixture.rs:180:18 closure","combo":"rust-expressions-if-expr-ifexpression--if@closure","ctx":"closure","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:190:5"}
+{"callee":"fixture.rs:200:8 CtxImplI::run","combo":"rust-expressions-if-expr-ifexpression--if@iface","ctx":"iface","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:216:11"}
+{"callee":"fixture.rs:252:8 ctx_store_i","combo":"rust-expressions-if-expr-ifexpression--if@ref","ctx":"ref","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:261:5"}
+{"callee":"fixture.rs:272:8 ctx_call_c","combo":"rust-expressions-if-expr-ifexpression--if@call","ctx":"call","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:286:5"}
+{"callee":"fixture.rs:295:8 ctx_gen_c","combo":"rust-expressions-if-expr-ifexpression--if@generic","ctx":"generic","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:292:5"}
+{"callee":"fixture.rs:310:18 closure","combo":"rust-expressions-if-expr-ifexpression--if@closure","ctx":"closure","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:320:5"}
+{"callee":"fixture.rs:330:8 CtxImplC::run","combo":"rust-expressions-if-expr-ifexpression--if@iface","ctx":"iface","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:346:11"}
+{"callee":"fixture.rs:35:8 ctx_gen_e","combo":"rust-expressions-if-expr-ifexpression--if@generic","ctx":"generic","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:32:5"}
+{"callee":"fixture.rs:382:8 ctx_store_c","combo":"rust-expressions-if-expr-ifexpression--if@ref","ctx":"ref","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:391:5"}
+{"callee":"fixture.rs:50:18 closure","combo":"rust-expressions-if-expr-ifexpression--if@closure","ctx":"closure","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:60:5"}
+{"callee":"fixture.rs:70:8 CtxImplE::run","combo":"rust-expressions-if-expr-ifexpression--if@iface","ctx":"iface","fixture":"expressions-if-expr-ifexpression--if","implicit":false,"site":"fixture.rs:86:11"}

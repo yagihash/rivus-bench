@@ -1,0 +1,19 @@
+trait CtxRunner{K} {
+    fn run(&self, {PARAM}: {TYPE});
+}
+
+struct CtxImpl{K};
+
+impl CtxRunner{K} for CtxImpl{K} {
+    fn <<def:c=CtxImpl{K}::run>>run(&self, {PARAM}: {TYPE}) {
+        @@PROBE CtxImpl{K}::run|run@@
+        {BODY}
+    }
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    let ctx_r: &dyn CtxRunner{K} = &CtxImpl{K};
+    ctx_r.<<hop:arg-param=c>><<hop:dispatch=c>>run(ctx_s);
+}

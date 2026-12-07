@@ -60,6 +60,9 @@ func TemplateContexts(root, lang string) []string {
 // GenerateFixtures writes combos/<lang>/fixtures from the representatives of reps.json and the context templates. Only Go has them
 // so far; a language with no template writes nothing. The cells of templates/<lang>/combos/na.json (`<fixture>@<ctx>`) are skipped.
 func GenerateFixtures(root, lang string) error {
+	if lang == "rust" {
+		return GenerateRustFixtures(root)
+	}
 	ctxs := TemplateContexts(root, lang)
 	if lang != "go" || len(ctxs) == 0 {
 		return nil

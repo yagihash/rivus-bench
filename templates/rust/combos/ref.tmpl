@@ -1,0 +1,13 @@
+pub fn <<def:c=ctx_store_{k}>>ctx_store_{k}(ctx_p: &mut {TYPE}, ctx_v: {TYPE}) {
+    @@PROBE ctx_store_{k}|ctx_store_{k}@@
+    *ctx_p = ctx_v;
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    let mut ctx_slot: {TYPE} = 0;
+    <<hop:ref-store=c>>ctx_store_{k}(&mut ctx_slot, ctx_s);
+    let {PARAM} = <<hop:ref-load>>ctx_slot;
+    {BODY}
+}

@@ -1,0 +1,10 @@
+{"callee":"fixture.rs:14:8 ctx_call_e","combo":"rust-inline-assembly-dualdirspec--inout@call","ctx":"call","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:34:5"}
+{"callee":"fixture.rs:160:8 ctx_store_e","combo":"rust-inline-assembly-dualdirspec--inout@ref","ctx":"ref","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:169:5"}
+{"callee":"fixture.rs:186:8 ctx_call_c","combo":"rust-inline-assembly-dualdirspec--inout@call","ctx":"call","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:206:5"}
+{"callee":"fixture.rs:215:8 ctx_gen_c","combo":"rust-inline-assembly-dualdirspec--inout@generic","ctx":"generic","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:212:5"}
+{"callee":"fixture.rs:236:18 closure","combo":"rust-inline-assembly-dualdirspec--inout@closure","ctx":"closure","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:252:5"}
+{"callee":"fixture.rs:262:8 CtxImplC::run","combo":"rust-inline-assembly-dualdirspec--inout@iface","ctx":"iface","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:284:11"}
+{"callee":"fixture.rs:332:8 ctx_store_c","combo":"rust-inline-assembly-dualdirspec--inout@ref","ctx":"ref","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:341:5"}
+{"callee":"fixture.rs:43:8 ctx_gen_e","combo":"rust-inline-assembly-dualdirspec--inout@generic","ctx":"generic","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:40:5"}
+{"callee":"fixture.rs:64:18 closure","combo":"rust-inline-assembly-dualdirspec--inout@closure","ctx":"closure","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:80:5"}
+{"callee":"fixture.rs:90:8 CtxImplE::run","combo":"rust-inline-assembly-dualdirspec--inout@iface","ctx":"iface","fixture":"inline-assembly-dualdirspec--inout","implicit":false,"site":"fixture.rs:112:11"}
