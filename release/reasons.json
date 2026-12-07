@@ -1,1 +1,4 @@
-[]
+[
+  {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"},
+  {"lang": "dart", "fixture": "catchclauseparameter", "class": "new-variant"}
+]

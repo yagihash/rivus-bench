@@ -33,8 +33,9 @@ type Commit struct {
 
 // GitLog is the git the reason rules need.
 type GitLog interface {
-	// Log returns the first-parent commits of old..new that touch path, newest first.
-	Log(old, new, path string) ([]Commit, error)
+	// Log returns the first-parent commits of old..new that touch any of the paths
+	// (git pathspecs, globs allowed), newest first.
+	Log(old, new string, paths ...string) ([]Commit, error)
 	// PRCommits returns the full messages of the commits of the pull request merged by merge.
 	PRCommits(merge string) ([]string, error)
 }
@@ -118,10 +119,11 @@ func Classify(changes []Change, ctx Context) error {
 		c := &changes[i]
 		reason := structure(*c, oldFix, changed)
 		if useGit {
-			p := c.path()
+			ps := c.paths()
+			p := strings.Join(ps, "\x00")
 			info, ok := prs[p]
 			if !ok {
-				if info, err = lookupPR(ctx, p); err != nil {
+				if info, err = lookupPR(ctx, ps); err != nil {
 					return err
 				}
 				prs[p] = info
@@ -145,12 +147,29 @@ func Classify(changes []Change, ctx Context) error {
 	return nil
 }
 
-// path is the truth file a change comes from ("" when unknown).
-func (c Change) path() string {
+// paths are the files a change comes from, as git pathspecs (nil when unknown):
+//   - a truth row: its truth file;
+//   - a bodiless row: the Dart list of bodiless constructors;
+//   - a coverage row: it is built from the table files of its syntax kind (templates/<lang>/rows,
+//     meaning and the template) and from the truth it lists, so any of those, and the fixture
+//     directory (but not the input hash of a Rust fixture, which follows the harness).
+func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
-		return ""
+		return nil
 	}
-	return "truth/" + c.Lang + "/" + c.Fixture + "." + c.Kind + ".jsonl"
+	switch c.Kind {
+	case "bodiless":
+		return []string{"truth/" + c.Lang + "/_bodiless_ctors.json"}
+	case "coverage":
+		// The fixture id is the lower-cased syntax kind, plus "--<variant>".
+		kind, _, _ := strings.Cut(c.Fixture, "--")
+		t := ":(icase)templates/" + c.Lang + "/"
+		return []string{"truth/" + c.Lang + "/" + c.Fixture + ".*", "fixtures/" + c.Lang + "/" + c.Fixture,
+			t + "rows/" + kind + ".json", t + "meaning/" + kind + ".json", t + kind + ".tmpl",
+			// The input hash of a Rust fixture changes whenever the harness does: it is not a change of the row.
+			":(exclude)truth/" + c.Lang + "/" + c.Fixture + ".inputs"}
+	}
+	return []string{"truth/" + c.Lang + "/" + c.Fixture + "." + c.Kind + ".jsonl"}
 }
 
 func (o Override) matches(c Change) bool {
@@ -210,11 +229,11 @@ type prInfo struct {
 }
 
 // lookupPR is rule 2: the newest commit of old..new that touched path.
-func lookupPR(ctx Context, path string) (prInfo, error) {
-	if path == "" {
+func lookupPR(ctx Context, paths []string) (prInfo, error) {
+	if len(paths) == 0 {
 		return prInfo{}, nil
 	}
-	log, err := ctx.Git.Log(ctx.OldRef, ctx.NewRef, path)
+	log, err := ctx.Git.Log(ctx.OldRef, ctx.NewRef, paths...)
 	if err != nil || len(log) == 0 {
 		return prInfo{}, err
 	}
@@ -273,14 +292,15 @@ func (g ExecGitLog) run(args ...string) (string, error) {
 	return string(out), nil
 }
 
-func (g ExecGitLog) Log(old, new, path string) ([]Commit, error) {
+func (g ExecGitLog) Log(old, new string, paths ...string) ([]Commit, error) {
 	if old == "WORKTREE" {
 		old = "HEAD"
 	}
 	if new == "WORKTREE" {
 		new = "HEAD"
 	}
-	out, err := g.run("log", "--first-parent", "-z", "--format=%H%x00%s%x00%b", old+".."+new, "--", path)
+	args := append([]string{"log", "--first-parent", "-z", "--format=%H%x00%s%x00%b", old + ".." + new, "--"}, paths...)
+	out, err := g.run(args...)
 	if err != nil {
 		return nil, err
 	}
