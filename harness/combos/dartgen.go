@@ -168,6 +168,9 @@ func GenerateDartFixtures(root string) error {
 			return err
 		}
 		for name, data := range files {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+				return err
+			}
 			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 				return err
 			}
@@ -206,11 +209,42 @@ func dartFill(m table.Meaning, l, name, from string) string {
 
 var dartSinkRe = regexp.MustCompile(`\bsink\(`)
 
+// dartPos is a position in one file of the fixture: file "" is fixture.dart; line and column are 1-based in the lines of that file as
+// the generator collects them (before the header the file gets).
+type dartPos struct {
+	file      string
+	line, col int
+}
+
 type dartPending struct {
 	v       dartVariant
-	sink    [2]int
-	hops    [][2]int
-	callees [][2]int
+	sink    dartPos
+	hops    []dartPos
+	callees []dartPos
+}
+
+const dartFileSep = "<<file:"
+
+// dartTemplateFiles lists the other files a context's template writes: a line `<<file:NAME>>` starts the text of the file NAME (a path
+// below the fixture's directory) and the text before the first one is fixture.dart's.
+func dartTemplateFiles(t *Template) []string {
+	var out []string
+	for _, l := range strings.Split(t.Text, "\n") {
+		if strings.HasPrefix(l, dartFileSep) {
+			out = append(out, strings.TrimSuffix(strings.TrimPrefix(l, dartFileSep), ">>"))
+		}
+	}
+	return out
+}
+
+// dartPart tells whether a file is a part of fixture.dart's library; the other files are libraries of their own.
+func dartPart(name string) bool { return strings.HasSuffix(name, ".part.dart") }
+
+func dartHeader(name string) string {
+	if dartPart(name) {
+		return "part of 'fixture.dart';\n\n"
+	}
+	return "import 'package:rivus_bench_rt/rt.dart';\n\n"
 }
 
 func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
@@ -238,20 +272,44 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	}
 	var lines []string
 	emit := func(s string) { lines = append(lines, strings.Split(s, "\n")...) }
+	shared := ""
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
 		var ds []string
 		for _, l := range m.Decls {
 			ds = append(ds, dartFill(m, l, "", ""))
 		}
-		emit(strings.Join(ds, "\n"))
+		shared = strings.Join(ds, "\n")
+		emit(shared)
 		emit("")
 	}
+	// the other files of the fixture, by name: their lines (a library also has the declarations the body needs, as it cannot see
+	// fixture.dart's)
+	exLines := map[string][]string{}
+	var exNames []string
+	exFor := func(name string) {
+		if _, ok := exLines[name]; ok {
+			return
+		}
+		exNames = append(exNames, name)
+		var l []string
+		if !dartPart(name) && shared != "" {
+			l = append(strings.Split(shared, "\n"), "")
+		}
+		exLines[name] = l
+	}
+	for _, c := range ctxs {
+		for _, f := range dartTemplateFiles(tmpls[c]) {
+			exFor(f)
+		}
+	}
+	sort.Strings(exNames)
 	ret, async, await := "void", "", ""
 	if m.Async {
 		ret, async, await = "Future<void>", " async", "await "
 	}
 	var pend []dartPending
-	var names, blocks []string
+	var names []string
+	var pieces [][]string // per variant, the text of each piece of its template, for the checks
 	for _, rv := range reps {
 		for _, c := range ctxs {
 			fn := table.FuncName(rv.base)
@@ -282,30 +340,84 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 			if err != nil {
 				return nil, err
 			}
-			start := len(lines)
+			// the template's pieces: fixture.dart's, then one per `<<file:NAME>>` line
+			pf := dartTemplateFiles(tmpls[c])
+			var secStart []int // the index in p.Lines of the first line of each piece
+			secName := []string{""}
+			secStart = append(secStart, 0)
+			for i, l := range p.Lines {
+				if strings.HasPrefix(l, dartFileSep) {
+					secName = append(secName, pf[len(secName)-1])
+					secStart = append(secStart, i+1)
+				}
+			}
+			secEnd := func(k int) int {
+				if k+1 < len(secStart) {
+					return secStart[k+1] - 1
+				}
+				return len(p.Lines)
+			}
+			sec := func(idx int) int { // the piece of the line at the 0-based index idx
+				k := 0
+				for j := range secStart {
+					if idx >= secStart[j] {
+						k = j
+					}
+				}
+				return k
+			}
+			// the lines each piece starts at in its file, when it is appended below
+			lib := !dartPart(secName[len(secName)-1]) && len(secName) > 1
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
 					ds = append(ds, dartFill(m, l, fn, rv.from))
 				}
-				emit(strings.Join(ds, "\n"))
-				emit("")
+				d := strings.Join(ds, "\n")
+				if lib {
+					exLines[secName[len(secName)-1]] = append(exLines[secName[len(secName)-1]], append(strings.Split(d, "\n"), "")...)
+				} else {
+					emit(d)
+					emit("")
+				}
 			}
-			base := len(lines) // the lines of this block start at index base
-			lines = append(lines, p.Lines...)
-			for len(lines) > 0 && lines[len(lines)-1] == "" {
-				lines = lines[:len(lines)-1]
+			start := len(lines)
+			offs := make([]int, len(secName)) // lines of the piece's file before the piece
+			for k := range secName {
+				seg := p.Lines[secStart[k]:secEnd(k)]
+				for k > 0 && len(seg) > 0 && seg[len(seg)-1] == "" {
+					seg = seg[:len(seg)-1]
+				}
+				if k == 0 {
+					offs[k] = len(lines)
+					lines = append(lines, seg...)
+					for len(lines) > 0 && lines[len(lines)-1] == "" {
+						lines = lines[:len(lines)-1]
+					}
+					pieces = append(pieces, []string{strings.Join(lines[start:], "\n")})
+					continue
+				}
+				offs[k] = len(exLines[secName[k]])
+				exLines[secName[k]] = append(exLines[secName[k]], seg...)
+				pieces[len(pieces)-1] = append(pieces[len(pieces)-1], strings.Join(seg, "\n"))
+				exLines[secName[k]] = append(exLines[secName[k]], "")
 			}
-			blocks = append(blocks, strings.Join(lines[start:], "\n"))
 			emit("")
-			sl := base + p.BodyLine + sinkIdx
-			loc := dartSinkRe.FindStringIndex(lines[sl])
-			pv := dartPending{v: dartVariant{Func: fn, Base: rv.base, Ctx: c}, sink: [2]int{sl + 1, loc[0] + 1}}
+			pos := func(idx int) dartPos { // the position of the 0-based line idx of p.Lines
+				k := sec(idx)
+				return dartPos{secName[k], offs[k] + idx - secStart[k] + 1, 0}
+			}
+			si := p.BodyLine + sinkIdx
+			sp := pos(si)
+			sp.col = dartSinkRe.FindStringIndex(p.Lines[si])[0] + 1
+			pv := dartPending{v: dartVariant{Func: fn, Base: rv.base, Ctx: c}, sink: sp}
 			for _, h := range p.Hops {
 				pv.v.Hops = append(pv.v.Hops, dartHop{Edge: h.Name})
-				pv.hops = append(pv.hops, [2]int{base + h.Line, h.Col})
+				hp := pos(h.Line - 1)
+				hp.col = h.Col
+				pv.hops = append(pv.hops, hp)
 				if h.Callee == "" {
-					pv.callees = append(pv.callees, [2]int{})
+					pv.callees = append(pv.callees, dartPos{})
 					continue
 				}
 				d, ok := p.CalleeAt[h.Callee]
@@ -313,15 +425,38 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 					return nil, fmt.Errorf("%s: hop %s names the undefined callee %q", c, h.Name, h.Callee)
 				}
 				pv.v.Hops[len(pv.v.Hops)-1].Callee = d.Callee
-				pv.callees = append(pv.callees, [2]int{base + d.Line, d.Col})
+				dp := pos(d.Line - 1)
+				dp.col = d.Col
+				pv.callees = append(pv.callees, dp)
 			}
 			pend = append(pend, pv)
 			names = append(names, fn)
 		}
 	}
-	head := "import 'package:rivus_bench_rt/rt.dart';\n\nvoid fixture() {\n  @@PROBE fixture|fixture@@\n  t(1);\n}\n\n" + gen.FlowMarker + "\n\n"
+	var imports, parts string
+	for _, f := range exNames {
+		if dartPart(f) {
+			parts += "part '" + f + "';\n"
+		} else {
+			imports += "import '" + f + "' as carrier;\n"
+		}
+	}
+	if parts != "" {
+		parts = "\n" + parts
+	}
+	head := "import 'package:rivus_bench_rt/rt.dart';\n" + imports + parts + "\nvoid fixture() {\n  @@PROBE fixture|fixture@@\n  t(1);\n}\n\n" + gen.FlowMarker + "\n\n"
 	skip := strings.Count(head, "\n")
-	site := func(p [2]int) string { return "fixture.dart:" + strconv.Itoa(skip+p[0]) + ":" + strconv.Itoa(p[1]) }
+	skips := map[string]int{"": skip}
+	for _, f := range exNames {
+		skips[f] = strings.Count(dartHeader(f), "\n")
+	}
+	site := func(p dartPos) string {
+		n := p.file
+		if n == "" {
+			n = "fixture.dart"
+		}
+		return n + ":" + strconv.Itoa(skips[p.file]+p.line) + ":" + strconv.Itoa(p.col)
+	}
 	var variants []dartVariant
 	for _, pv := range pend {
 		v := pv.v
@@ -340,16 +475,37 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	}
 	full := head + strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n\nfinal Map<String, dynamic Function()> flowVariants = {" + strings.Join(mp, ", ") + "};\n"
 	problems := gen.CheckDart([]byte(head))
-	for i, b := range blocks {
-		for _, p := range gen.CheckDart([]byte(b)) {
-			problems = append(problems, names[i]+": "+p)
+	for i, ps := range pieces {
+		d := 0
+		for _, b := range ps {
+			for _, p := range gen.CheckDart([]byte(b)) {
+				problems = append(problems, names[i]+": "+p)
+			}
+			n, _, _ := gen.CountDart([]byte(b))
+			d += n
 		}
-		if d, _, _ := gen.CountDart([]byte(b)); d > gen.MaxDVariant {
+		if d > gen.MaxDVariant {
 			problems = append(problems, fmt.Sprintf("%s: %d d() sites (limit %d per variant)", names[i], d, gen.MaxDVariant))
 		}
 	}
 	probed, perrs := gen.FillProbes([]byte(full))
 	problems = append(append(problems, perrs...), gen.Wrapped(probed)...)
+	// the runtime counts a frame of these files as a fixture frame, so a call made in one of them has its site there
+	var quoted []string
+	for _, f := range exNames {
+		quoted = append(quoted, "'"+f+"'")
+	}
+	if len(quoted) > 0 {
+		driver = []byte(strings.Replace(string(driver), "flows: flowVariants", "flows: flowVariants, extraFiles: ["+strings.Join(quoted, ", ")+"]", 1))
+	}
+	out := map[string][]byte{"fixture.dart": probed, "main.dart": driver}
+	for _, f := range exNames {
+		src := dartHeader(f) + strings.TrimRight(strings.Join(exLines[f], "\n"), "\n") + "\n"
+		pr, errs := gen.FillProbes([]byte(src))
+		problems = append(append(problems, errs...), gen.Wrapped(pr)...)
+		// FillProbes names every file fixture.dart in the positions it writes; this file's own path is its callee id
+		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.dart:", f+":"))
+	}
 	if len(problems) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(problems, "\n"))
 	}
@@ -357,5 +513,6 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	if err != nil {
 		return nil, err
 	}
-	return map[string][]byte{"fixture.dart": probed, "main.dart": driver, "combo.json": append(rec, '\n')}, nil
+	out["combo.json"] = append(rec, '\n')
+	return out, nil
 }

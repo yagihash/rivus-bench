@@ -1,14 +1,17 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 void ctxCallI(int ctxSrc) {
-  p('fixture.dart:10:6 ctxCallI');
+  p('fixture.dart:13:6 ctxCallI');
   final l = [10, ctxSrc];
   final u = 30;
   if (l case List(last: var v)) {
@@ -17,19 +20,19 @@ void ctxCallI(int ctxSrc) {
 }
 
 void flow_objpat_getter__call() {
-  p('fixture.dart:19:6 flow_objpat_getter__call');
+  p('fixture.dart:22:6 flow_objpat_getter__call');
   final ctxS = source();
   ctxCallI(ctxS);
 }
 
 void flow_objpat_getter__generic() {
-  p('fixture.dart:25:6 flow_objpat_getter__generic');
+  p('fixture.dart:28:6 flow_objpat_getter__generic');
   final ctxS = source();
   ctxGenI(ctxS);
 }
 
 void ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:31:6 ctxGenI');
+  p('fixture.dart:34:6 ctxGenI');
   final int ctxSrc = ctxP;
   final l = [10, ctxSrc];
   final u = 30;
@@ -38,11 +41,23 @@ void ctxGenI<T extends int>(T ctxP) {
   }
 }
 
+void flow_objpat_getter__file() {
+  p('fixture.dart:44:6 flow_objpat_getter__file');
+  final ctxS = source();
+  ctxFileI(ctxS);
+}
+
+void flow_objpat_getter__pkg() {
+  p('fixture.dart:50:6 flow_objpat_getter__pkg');
+  final ctxS = source();
+  carrier.ctxPkgI(ctxS);
+}
+
 void flow_objpat_getter__closure() {
-  p('fixture.dart:41:6 flow_objpat_getter__closure');
+  p('fixture.dart:56:6 flow_objpat_getter__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:44:17 func-lit');
+    p('fixture.dart:59:17 func-lit');
     final l = [10, ctxSrc];
     final u = 30;
     if (l case List(last: var v)) {
@@ -58,7 +73,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   void run(int ctxSrc) {
-    p('fixture.dart:60:8 CtxImplI.run');
+    p('fixture.dart:75:8 CtxImplI.run');
     final l = [10, ctxSrc];
     final u = 30;
     if (l case List(last: var v)) {
@@ -68,7 +83,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_objpat_getter__iface() {
-  p('fixture.dart:70:6 flow_objpat_getter__iface');
+  p('fixture.dart:85:6 flow_objpat_getter__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   ctxR.run(ctxS);
@@ -79,7 +94,7 @@ class CtxBoxI {
 }
 
 void flow_objpat_getter__field() {
-  p('fixture.dart:81:6 flow_objpat_getter__field');
+  p('fixture.dart:96:6 flow_objpat_getter__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.f = ctxS;
@@ -92,7 +107,7 @@ void flow_objpat_getter__field() {
 }
 
 void flow_objpat_getter__elem() {
-  p('fixture.dart:94:6 flow_objpat_getter__elem');
+  p('fixture.dart:109:6 flow_objpat_getter__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
@@ -104,7 +119,7 @@ void flow_objpat_getter__elem() {
 }
 
 void ctxCallC(int ctxSrc) {
-  p('fixture.dart:106:6 ctxCallC');
+  p('fixture.dart:121:6 ctxCallC');
   final l = [10, 20];
   final u = ctxSrc;
   if (l case List(last: var v)) {
@@ -113,19 +128,19 @@ void ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:115:6 ctrl_1__call');
+  p('fixture.dart:130:6 ctrl_1__call');
   final ctxS = source();
   ctxCallC(ctxS);
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:121:6 ctrl_1__generic');
+  p('fixture.dart:136:6 ctrl_1__generic');
   final ctxS = source();
   ctxGenC(ctxS);
 }
 
 void ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:127:6 ctxGenC');
+  p('fixture.dart:142:6 ctxGenC');
   final int ctxSrc = ctxP;
   final l = [10, 20];
   final u = ctxSrc;
@@ -134,11 +149,23 @@ void ctxGenC<T extends int>(T ctxP) {
   }
 }
 
+void ctrl_1__file() {
+  p('fixture.dart:152:6 ctrl_1__file');
+  final ctxS = source();
+  ctxFileC(ctxS);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:158:6 ctrl_1__pkg');
+  final ctxS = source();
+  carrier.ctxPkgC(ctxS);
+}
+
 void ctrl_1__closure() {
-  p('fixture.dart:137:6 ctrl_1__closure');
+  p('fixture.dart:164:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:140:17 func-lit');
+    p('fixture.dart:167:17 func-lit');
     final l = [10, 20];
     final u = ctxSrc;
     if (l case List(last: var v)) {
@@ -154,7 +181,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   void run(int ctxSrc) {
-    p('fixture.dart:156:8 CtxImplC.run');
+    p('fixture.dart:183:8 CtxImplC.run');
     final l = [10, 20];
     final u = ctxSrc;
     if (l case List(last: var v)) {
@@ -164,7 +191,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:166:6 ctrl_1__iface');
+  p('fixture.dart:193:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   ctxR.run(ctxS);
@@ -175,7 +202,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:177:6 ctrl_1__field');
+  p('fixture.dart:204:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.f = ctxS;
@@ -188,7 +215,7 @@ void ctrl_1__field() {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:190:6 ctrl_1__elem');
+  p('fixture.dart:217:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = <int>[ctxS];
   final ctxSrc = ctxE[0];
@@ -199,4 +226,4 @@ void ctrl_1__elem() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter__call': flow_objpat_getter__call, 'flow_objpat_getter__generic': flow_objpat_getter__generic, 'flow_objpat_getter__closure': flow_objpat_getter__closure, 'flow_objpat_getter__iface': flow_objpat_getter__iface, 'flow_objpat_getter__field': flow_objpat_getter__field, 'flow_objpat_getter__elem': flow_objpat_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter__call': flow_objpat_getter__call, 'flow_objpat_getter__generic': flow_objpat_getter__generic, 'flow_objpat_getter__file': flow_objpat_getter__file, 'flow_objpat_getter__pkg': flow_objpat_getter__pkg, 'flow_objpat_getter__closure': flow_objpat_getter__closure, 'flow_objpat_getter__iface': flow_objpat_getter__iface, 'flow_objpat_getter__field': flow_objpat_getter__field, 'flow_objpat_getter__elem': flow_objpat_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

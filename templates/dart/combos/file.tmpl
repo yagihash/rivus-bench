@@ -1,0 +1,10 @@
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = source();
+  {AWAIT}<<hop:arg-param=c>>ctxFile{K}(ctxS);
+}
+<<file:carrier.part.dart>>
+{RET} <<def:c=ctxFile{K}>>ctxFile{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxFile{K}|ctxFile{K}@@
+  {BODY}
+}
