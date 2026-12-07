@@ -1,0 +1,96 @@
+#![allow(dead_code, unused_imports, unused_variables)]
+
+pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
+use rivus_bench_rt::rt::{p, sink};
+
+pub fn ctx_pkg_e(ctx_src: i64) {
+    let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("ext/src/lib.rs:10:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("ext/src/lib.rs:16:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("ext/src/lib.rs:29:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("ext/src/lib.rs:36:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+        let _a = p("ext/src/lib.rs:41:8 fl_mix");
+        let _n = N;
+        x.fl_n()
+    }
+    let dog = FlDog { v: ctx_src };
+    let u: i64 = 20;
+    let r = fl_mix::<FlDog<i64>, 2>(&dog);
+    sink(r);
+}
+
+pub fn ctx_pkg_c(ctx_src: i64) {
+    let _a = p("ext/src/lib.rs:52:8 ctx_pkg_c");
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("ext/src/lib.rs:56:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("ext/src/lib.rs:62:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("ext/src/lib.rs:75:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("ext/src/lib.rs:82:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+        let _a = p("ext/src/lib.rs:87:8 fl_mix");
+        let _n = N;
+        x.fl_n()
+    }
+    let dog = FlDog { v: 10 };
+    let u: i64 = ctx_src;
+    let r = fl_mix::<FlDog<i64>, 2>(&dog);
+    sink(r);
+}

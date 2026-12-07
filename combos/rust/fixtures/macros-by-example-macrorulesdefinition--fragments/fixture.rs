@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,7 +13,7 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     macro_rules! blk {
         ($b:block) => { $b };
     }
@@ -29,19 +32,19 @@ pub fn ctx_call_e(ctx_src: i64) {
 }
 
 pub fn flow_block_fragment_call() {
-    let _a = p("fixture.rs:31:8 flow_block_fragment_call");
+    let _a = p("fixture.rs:34:8 flow_block_fragment_call");
     let ctx_s = source();
     ctx_call_e(ctx_s);
 }
 
 pub fn flow_block_fragment_generic() {
-    let _a = p("fixture.rs:37:8 flow_block_fragment_generic");
+    let _a = p("fixture.rs:40:8 flow_block_fragment_generic");
     let ctx_s = source();
     ctx_gen_e(ctx_s);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:43:8 ctx_gen_e");
+    let _a = p("fixture.rs:46:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     macro_rules! blk {
         ($b:block) => { $b };
@@ -60,11 +63,23 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(r + &m);
 }
 
+pub fn flow_block_fragment_file() {
+    let _a = p("fixture.rs:66:8 flow_block_fragment_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_e(ctx_s);
+}
+
+pub fn flow_block_fragment_pkg() {
+    let _a = p("fixture.rs:72:8 flow_block_fragment_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_e(ctx_s);
+}
+
 pub fn flow_block_fragment_closure() {
-    let _a = p("fixture.rs:63:8 flow_block_fragment_closure");
+    let _a = p("fixture.rs:78:8 flow_block_fragment_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:66:18 closure");
+        let _a = p("fixture.rs:81:18 closure");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -92,7 +107,7 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:94:8 CtxImplE::run");
+        let _a = p("fixture.rs:109:8 CtxImplE::run");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -112,7 +127,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_block_fragment_iface() {
-    let _a = p("fixture.rs:114:8 flow_block_fragment_iface");
+    let _a = p("fixture.rs:129:8 flow_block_fragment_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     ctx_r.run(ctx_s);
@@ -123,7 +138,7 @@ struct CtxBoxE {
 }
 
 pub fn flow_block_fragment_field() {
-    let _a = p("fixture.rs:125:8 flow_block_fragment_field");
+    let _a = p("fixture.rs:140:8 flow_block_fragment_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.f = ctx_s;
@@ -146,7 +161,7 @@ pub fn flow_block_fragment_field() {
 }
 
 pub fn flow_block_fragment_elem() {
-    let _a = p("fixture.rs:148:8 flow_block_fragment_elem");
+    let _a = p("fixture.rs:163:8 flow_block_fragment_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -168,12 +183,12 @@ pub fn flow_block_fragment_elem() {
 }
 
 pub fn ctx_store_e(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:170:8 ctx_store_e");
+    let _a = p("fixture.rs:185:8 ctx_store_e");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_block_fragment_ref() {
-    let _a = p("fixture.rs:175:8 flow_block_fragment_ref");
+    let _a = p("fixture.rs:190:8 flow_block_fragment_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_e(&mut ctx_slot, ctx_s);
@@ -196,7 +211,7 @@ pub fn flow_block_fragment_ref() {
 }
 
 pub fn ctx_call_i(ctx_src: i64) {
-    let _a = p("fixture.rs:198:8 ctx_call_i");
+    let _a = p("fixture.rs:213:8 ctx_call_i");
     macro_rules! blk {
         ($b:block) => { $b };
     }
@@ -215,19 +230,19 @@ pub fn ctx_call_i(ctx_src: i64) {
 }
 
 pub fn flow_pat_fragment_call() {
-    let _a = p("fixture.rs:217:8 flow_pat_fragment_call");
+    let _a = p("fixture.rs:232:8 flow_pat_fragment_call");
     let ctx_s = source();
     ctx_call_i(ctx_s);
 }
 
 pub fn flow_pat_fragment_generic() {
-    let _a = p("fixture.rs:223:8 flow_pat_fragment_generic");
+    let _a = p("fixture.rs:238:8 flow_pat_fragment_generic");
     let ctx_s = source();
     ctx_gen_i(ctx_s);
 }
 
 pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:229:8 ctx_gen_i");
+    let _a = p("fixture.rs:244:8 ctx_gen_i");
     let ctx_src: i64 = ctx_p.into();
     macro_rules! blk {
         ($b:block) => { $b };
@@ -246,11 +261,23 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(r + &m);
 }
 
+pub fn flow_pat_fragment_file() {
+    let _a = p("fixture.rs:264:8 flow_pat_fragment_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_i(ctx_s);
+}
+
+pub fn flow_pat_fragment_pkg() {
+    let _a = p("fixture.rs:270:8 flow_pat_fragment_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_i(ctx_s);
+}
+
 pub fn flow_pat_fragment_closure() {
-    let _a = p("fixture.rs:249:8 flow_pat_fragment_closure");
+    let _a = p("fixture.rs:276:8 flow_pat_fragment_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:252:18 closure");
+        let _a = p("fixture.rs:279:18 closure");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -278,7 +305,7 @@ struct CtxImplI;
 
 impl CtxRunnerI for CtxImplI {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:280:8 CtxImplI::run");
+        let _a = p("fixture.rs:307:8 CtxImplI::run");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -298,7 +325,7 @@ impl CtxRunnerI for CtxImplI {
 }
 
 pub fn flow_pat_fragment_iface() {
-    let _a = p("fixture.rs:300:8 flow_pat_fragment_iface");
+    let _a = p("fixture.rs:327:8 flow_pat_fragment_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerI = &CtxImplI;
     ctx_r.run(ctx_s);
@@ -309,7 +336,7 @@ struct CtxBoxI {
 }
 
 pub fn flow_pat_fragment_field() {
-    let _a = p("fixture.rs:311:8 flow_pat_fragment_field");
+    let _a = p("fixture.rs:338:8 flow_pat_fragment_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxI { f: 0 };
     ctx_b.f = ctx_s;
@@ -332,7 +359,7 @@ pub fn flow_pat_fragment_field() {
 }
 
 pub fn flow_pat_fragment_elem() {
-    let _a = p("fixture.rs:334:8 flow_pat_fragment_elem");
+    let _a = p("fixture.rs:361:8 flow_pat_fragment_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -354,12 +381,12 @@ pub fn flow_pat_fragment_elem() {
 }
 
 pub fn ctx_store_i(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:356:8 ctx_store_i");
+    let _a = p("fixture.rs:383:8 ctx_store_i");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_pat_fragment_ref() {
-    let _a = p("fixture.rs:361:8 flow_pat_fragment_ref");
+    let _a = p("fixture.rs:388:8 flow_pat_fragment_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_i(&mut ctx_slot, ctx_s);
@@ -382,7 +409,7 @@ pub fn flow_pat_fragment_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:384:8 ctx_call_c");
+    let _a = p("fixture.rs:411:8 ctx_call_c");
     macro_rules! blk {
         ($b:block) => { $b };
     }
@@ -401,19 +428,19 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:403:8 ctrl_1_call");
+    let _a = p("fixture.rs:430:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:409:8 ctrl_1_generic");
+    let _a = p("fixture.rs:436:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:415:8 ctx_gen_c");
+    let _a = p("fixture.rs:442:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     macro_rules! blk {
         ($b:block) => { $b };
@@ -432,11 +459,23 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(r + &m);
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:462:8 ctrl_1_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_c(ctx_s);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:468:8 ctrl_1_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_c(ctx_s);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:435:8 ctrl_1_closure");
+    let _a = p("fixture.rs:474:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:438:18 closure");
+        let _a = p("fixture.rs:477:18 closure");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -464,7 +503,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:466:8 CtxImplC::run");
+        let _a = p("fixture.rs:505:8 CtxImplC::run");
         macro_rules! blk {
             ($b:block) => { $b };
         }
@@ -484,7 +523,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:486:8 ctrl_1_iface");
+    let _a = p("fixture.rs:525:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -495,7 +534,7 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:497:8 ctrl_1_field");
+    let _a = p("fixture.rs:536:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
@@ -518,7 +557,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:520:8 ctrl_1_elem");
+    let _a = p("fixture.rs:559:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -540,12 +579,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:542:8 ctx_store_c");
+    let _a = p("fixture.rs:581:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:547:8 ctrl_1_ref");
+    let _a = p("fixture.rs:586:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);

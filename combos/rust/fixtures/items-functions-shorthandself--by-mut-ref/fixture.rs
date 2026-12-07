@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,17 +13,17 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:16:12 acc");
+            let _a = p("fixture.rs:19:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:22:12 acc");
+            let _a = p("fixture.rs:25:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -29,7 +32,7 @@ pub fn ctx_call_e(ctx_src: i64) {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:31:12 FlCell::fl_add");
+            let _a = p("fixture.rs:34:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -42,30 +45,30 @@ pub fn ctx_call_e(ctx_src: i64) {
 }
 
 pub fn flow_field_call() {
-    let _a = p("fixture.rs:44:8 flow_field_call");
+    let _a = p("fixture.rs:47:8 flow_field_call");
     let ctx_s = source();
     ctx_call_e(ctx_s);
 }
 
 pub fn flow_field_generic() {
-    let _a = p("fixture.rs:50:8 flow_field_generic");
+    let _a = p("fixture.rs:53:8 flow_field_generic");
     let ctx_s = source();
     ctx_gen_e(ctx_s);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:56:8 ctx_gen_e");
+    let _a = p("fixture.rs:59:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:61:12 acc");
+            let _a = p("fixture.rs:64:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:67:12 acc");
+            let _a = p("fixture.rs:70:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -74,7 +77,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:76:12 FlCell::fl_add");
+            let _a = p("fixture.rs:79:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -86,21 +89,33 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(c.v.clone());
 }
 
+pub fn flow_field_file() {
+    let _a = p("fixture.rs:92:8 flow_field_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_e(ctx_s);
+}
+
+pub fn flow_field_pkg() {
+    let _a = p("fixture.rs:98:8 flow_field_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_e(ctx_s);
+}
+
 pub fn flow_field_closure() {
-    let _a = p("fixture.rs:89:8 flow_field_closure");
+    let _a = p("fixture.rs:104:8 flow_field_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:92:18 closure");
+        let _a = p("fixture.rs:107:18 closure");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:96:16 acc");
+                let _a = p("fixture.rs:111:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:102:16 acc");
+                let _a = p("fixture.rs:117:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -109,7 +124,7 @@ pub fn flow_field_closure() {
         
         impl<T: Acc> FlCell<T> {
             fn fl_add(&mut self, n: T) {
-                let _a = p("fixture.rs:111:16 FlCell::fl_add");
+                let _a = p("fixture.rs:126:16 FlCell::fl_add");
                 let o = std::mem::take(&mut self.v);
                 self.v = o.acc(&n);
             }
@@ -131,17 +146,17 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:133:8 CtxImplE::run");
+        let _a = p("fixture.rs:148:8 CtxImplE::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:137:16 acc");
+                let _a = p("fixture.rs:152:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:143:16 acc");
+                let _a = p("fixture.rs:158:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -150,7 +165,7 @@ impl CtxRunnerE for CtxImplE {
         
         impl<T: Acc> FlCell<T> {
             fn fl_add(&mut self, n: T) {
-                let _a = p("fixture.rs:152:16 FlCell::fl_add");
+                let _a = p("fixture.rs:167:16 FlCell::fl_add");
                 let o = std::mem::take(&mut self.v);
                 self.v = o.acc(&n);
             }
@@ -164,7 +179,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_field_iface() {
-    let _a = p("fixture.rs:166:8 flow_field_iface");
+    let _a = p("fixture.rs:181:8 flow_field_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     ctx_r.run(ctx_s);
@@ -175,7 +190,7 @@ struct CtxBoxE {
 }
 
 pub fn flow_field_field() {
-    let _a = p("fixture.rs:177:8 flow_field_field");
+    let _a = p("fixture.rs:192:8 flow_field_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.f = ctx_s;
@@ -183,13 +198,13 @@ pub fn flow_field_field() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:185:12 acc");
+            let _a = p("fixture.rs:200:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:191:12 acc");
+            let _a = p("fixture.rs:206:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -198,7 +213,7 @@ pub fn flow_field_field() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:200:12 FlCell::fl_add");
+            let _a = p("fixture.rs:215:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -211,20 +226,20 @@ pub fn flow_field_field() {
 }
 
 pub fn flow_field_elem() {
-    let _a = p("fixture.rs:213:8 flow_field_elem");
+    let _a = p("fixture.rs:228:8 flow_field_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:220:12 acc");
+            let _a = p("fixture.rs:235:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:226:12 acc");
+            let _a = p("fixture.rs:241:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -233,7 +248,7 @@ pub fn flow_field_elem() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:235:12 FlCell::fl_add");
+            let _a = p("fixture.rs:250:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -246,12 +261,12 @@ pub fn flow_field_elem() {
 }
 
 pub fn ctx_store_e(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:248:8 ctx_store_e");
+    let _a = p("fixture.rs:263:8 ctx_store_e");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_field_ref() {
-    let _a = p("fixture.rs:253:8 flow_field_ref");
+    let _a = p("fixture.rs:268:8 flow_field_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_e(&mut ctx_slot, ctx_s);
@@ -259,13 +274,13 @@ pub fn flow_field_ref() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:261:12 acc");
+            let _a = p("fixture.rs:276:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:267:12 acc");
+            let _a = p("fixture.rs:282:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -274,7 +289,7 @@ pub fn flow_field_ref() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:276:12 FlCell::fl_add");
+            let _a = p("fixture.rs:291:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -287,17 +302,17 @@ pub fn flow_field_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:289:8 ctx_call_c");
+    let _a = p("fixture.rs:304:8 ctx_call_c");
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:293:12 acc");
+            let _a = p("fixture.rs:308:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:299:12 acc");
+            let _a = p("fixture.rs:314:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -306,7 +321,7 @@ pub fn ctx_call_c(ctx_src: i64) {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:308:12 FlCell::fl_add");
+            let _a = p("fixture.rs:323:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -319,30 +334,30 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:321:8 ctrl_1_call");
+    let _a = p("fixture.rs:336:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:327:8 ctrl_1_generic");
+    let _a = p("fixture.rs:342:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:333:8 ctx_gen_c");
+    let _a = p("fixture.rs:348:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:338:12 acc");
+            let _a = p("fixture.rs:353:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:344:12 acc");
+            let _a = p("fixture.rs:359:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -351,7 +366,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:353:12 FlCell::fl_add");
+            let _a = p("fixture.rs:368:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -363,21 +378,33 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(c.v.clone());
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:381:8 ctrl_1_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_c(ctx_s);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:387:8 ctrl_1_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_c(ctx_s);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:366:8 ctrl_1_closure");
+    let _a = p("fixture.rs:393:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:369:18 closure");
+        let _a = p("fixture.rs:396:18 closure");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:373:16 acc");
+                let _a = p("fixture.rs:400:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:379:16 acc");
+                let _a = p("fixture.rs:406:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -386,7 +413,7 @@ pub fn ctrl_1_closure() {
         
         impl<T: Acc> FlCell<T> {
             fn fl_add(&mut self, n: T) {
-                let _a = p("fixture.rs:388:16 FlCell::fl_add");
+                let _a = p("fixture.rs:415:16 FlCell::fl_add");
                 let o = std::mem::take(&mut self.v);
                 self.v = o.acc(&n);
             }
@@ -408,17 +435,17 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:410:8 CtxImplC::run");
+        let _a = p("fixture.rs:437:8 CtxImplC::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:414:16 acc");
+                let _a = p("fixture.rs:441:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:420:16 acc");
+                let _a = p("fixture.rs:447:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -427,7 +454,7 @@ impl CtxRunnerC for CtxImplC {
         
         impl<T: Acc> FlCell<T> {
             fn fl_add(&mut self, n: T) {
-                let _a = p("fixture.rs:429:16 FlCell::fl_add");
+                let _a = p("fixture.rs:456:16 FlCell::fl_add");
                 let o = std::mem::take(&mut self.v);
                 self.v = o.acc(&n);
             }
@@ -441,7 +468,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:443:8 ctrl_1_iface");
+    let _a = p("fixture.rs:470:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -452,7 +479,7 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:454:8 ctrl_1_field");
+    let _a = p("fixture.rs:481:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
@@ -460,13 +487,13 @@ pub fn ctrl_1_field() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:462:12 acc");
+            let _a = p("fixture.rs:489:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:468:12 acc");
+            let _a = p("fixture.rs:495:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -475,7 +502,7 @@ pub fn ctrl_1_field() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:477:12 FlCell::fl_add");
+            let _a = p("fixture.rs:504:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -488,20 +515,20 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:490:8 ctrl_1_elem");
+    let _a = p("fixture.rs:517:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:497:12 acc");
+            let _a = p("fixture.rs:524:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:503:12 acc");
+            let _a = p("fixture.rs:530:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -510,7 +537,7 @@ pub fn ctrl_1_elem() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:512:12 FlCell::fl_add");
+            let _a = p("fixture.rs:539:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
@@ -523,12 +550,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:525:8 ctx_store_c");
+    let _a = p("fixture.rs:552:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:530:8 ctrl_1_ref");
+    let _a = p("fixture.rs:557:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);
@@ -536,13 +563,13 @@ pub fn ctrl_1_ref() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:538:12 acc");
+            let _a = p("fixture.rs:565:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:544:12 acc");
+            let _a = p("fixture.rs:571:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -551,7 +578,7 @@ pub fn ctrl_1_ref() {
     
     impl<T: Acc> FlCell<T> {
         fn fl_add(&mut self, n: T) {
-            let _a = p("fixture.rs:553:12 FlCell::fl_add");
+            let _a = p("fixture.rs:580:12 FlCell::fl_add");
             let o = std::mem::take(&mut self.v);
             self.v = o.acc(&n);
         }
