@@ -1,5 +1,38 @@
 # Changelog
 
+## [v0.5.1](https://github.com/yagihash/rivus-bench/compare/v0.5.0...v0.5.1) - 2026-12-07
+
+### Features
+- feat(truthdiff): the tree reader, the row model and the flow diff by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/432
+- feat(truthdiff): cfg lines, paired by function name and rank (G12-CFG) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/433
+- feat(truthdiff): calls rows, paired by shape and rank (G12-CALLS) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/435
+- feat(truthdiff): the bodiless list, _meta.json and the perf programs (G12-LISTS) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/436
+- feat(truthdiff): reason classes from structure, PR titles, trailers and reasons.json (G12-REASON) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/438
+- feat(truthdiff): Markdown output (G12-MD) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/439
+- feat: scripts/release-notes.sh, the truth-diff of a tag for its release body by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/440
+- feat(truthdiff): the coverage table rows (G12-COVERAGE) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/437
+- feat(truthdiff): the ID rule check (-check-keys), the allow list and its CI step (G12-KEYS) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/444
+### Bug Fixes
+- fix(truthdiff): CLI, reason and Markdown follow-ups from the G12 reviews by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/441
+- fix(truthdiff): reader and pairing follow-ups from the G12 reviews by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/442
+- fix(truthdiff): coverage rows set lang, skip truth field by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/446
+- fix(truthdiff): review follow-ups for #440, #441, #442 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/445
+- fix(truthdiff): refuse -digest with -old/-check-keys/-allow, anchor release title by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/450
+- fix(ci): the release-PR version check fails a minor whose truth did not change by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/457
+- fix(truthdiff): reasons for coverage and bodiless rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/455
+### Other changes
+- docs: DESIGN.md §3: derived (static) rows may include calls the run never reaches by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/429
+- docs: G12 plan: row keys, ID rule, truth-diff, versions, task list by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/431
+- feat(truthdiff): harness truth-diff command and JSON output (G12-CLI) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/434
+- ci(release): append the truth-diff to the release body by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/443
+- feat(truthdiff): digests, per-kind counts in the release body, and the release-PR version check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/448
+- ci: fetch the release tags in the go job so the real-tag truthdiff tests run by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/447
+- chore(claude): rules for truth row keys and truth-change reasons by @yagihash in https://github.com/yagihash/rivus-bench/pull/451
+- docs: row keys, the ID rule and truth-diff in DESIGN.md; pinning in README (G12-DOC) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/449
+- docs: G12 check in DESIGN.md §10 (G12-CHECK) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/452
+- fix: no major version for now: README wording and the release-PR version check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/453
+- fix(truthdiff): count bodiless and meta rows in the lists row of the summary by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/454
+
 ## [v0.5.0](https://github.com/yagihash/rivus-bench/compare/v0.4.0...v0.5.0) - 2026-12-06
 
 ### Features
