@@ -180,3 +180,15 @@ func TestComboCellRowWithoutTruth(t *testing.T) {
 		}
 	}
 }
+
+// A cell that has a truth file keeps the PR of its truth, not the newest PR that edited the cell tables.
+func TestComboCellTruthBeatsTables(t *testing.T) {
+	cell := Change{Kind: "coverage", Lang: "dart", Fixture: "f", Ctx: "ref", Key: "dart-f@ref", Class: Verdict}
+	g := pathGit{fakeGit{log: map[string][]Commit{
+		"combos/dart/truth/f.*":           {mergeCommit("a", 5, "feat(combos): x")},
+		"templates/dart/combos/todo.json": {mergeCommit("b", 7, "fix(dart): y")},
+	}}}
+	if got := classify(t, cell, Context{Git: g}); got.Reason != MethodChange || got.PR != 5 {
+		t.Errorf("%s #%d, want %s #5", got.Reason, got.PR, MethodChange)
+	}
+}

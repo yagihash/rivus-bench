@@ -126,6 +126,11 @@ func Classify(changes []Change, ctx Context) error {
 				if info, err = lookupPR(ctx, ps); err != nil {
 					return err
 				}
+				if fb := c.fallbackPaths(); len(info.prs) == 0 && fb != nil {
+					if info, err = lookupPR(ctx, fb); err != nil {
+						return err
+					}
+				}
 				prs[p] = info
 			}
 			c.PR = info.pr
@@ -161,9 +166,7 @@ func (c Change) paths() []string {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
 	if c.Kind == "coverage" && c.Ctx != "" {
-		// An n/a or todo cell has no truth file: its state is in the cell tables, and its fixture is a directory.
-		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*", "combos/" + c.Lang + "/fixtures/" + c.Fixture,
-			"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/todo.json"}
+		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*"}
 	}
 	switch c.Kind {
 	case "bodiless":
@@ -178,6 +181,17 @@ func (c Change) paths() []string {
 			":(exclude)truth/" + c.Lang + "/" + c.Fixture + ".inputs"}
 	}
 	return []string{"truth/" + c.Lang + "/" + c.Fixture + "." + c.Kind + ".jsonl"}
+}
+
+// fallbackPaths are looked up only when paths() finds no commit. An n/a or todo cell has no truth
+// file: its state is in the language's cell tables (which every cell of the language shares, so they
+// must not mix into the truth lookup), and its fixture is a directory.
+func (c Change) fallbackPaths() []string {
+	if c.Kind != "coverage" || c.Ctx == "" || c.Lang == "" || c.Fixture == "" {
+		return nil
+	}
+	return []string{"combos/" + c.Lang + "/fixtures/" + c.Fixture,
+		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/todo.json"}
 }
 
 func (o Override) matches(c Change) bool {
