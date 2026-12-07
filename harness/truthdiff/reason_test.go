@@ -7,8 +7,8 @@ type fakeGit struct {
 	pr  map[string][]string // by merge sha
 }
 
-func (g fakeGit) Log(_, _, p string) ([]Commit, error) { return g.log[p], nil }
-func (g fakeGit) PRCommits(m string) ([]string, error) { return g.pr[m], nil }
+func (g fakeGit) Log(_, _ string, p ...string) ([]Commit, error) { return g.log[p[0]], nil }
+func (g fakeGit) PRCommits(m string) ([]string, error)           { return g.pr[m], nil }
 
 type fakeTC struct {
 	oldTree  Tree
