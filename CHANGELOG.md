@@ -1,5 +1,20 @@
 # Changelog
 
+## [v0.7.0](https://github.com/yagihash/rivus-bench/compare/v0.6.0...v0.7.0) - 2026-12-07
+
+### Features
+- feat(combos): flow_implicit_calls; 21 Dart combos leave todo by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/482
+### Bug Fixes
+- fix(combos): Dart yield-star combos: bind the for-in iterable to a typed local by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/484
+### Other changes
+- fix(truth): Rust resolver for context bodies and all kinds for combos by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/485
+- fix(combos): Dart lazy-initializer n/a cells give a language reason, not the harness's fresh_process limit by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/486
+- refactor(combos): Go generator follow-ups (driver patch, stdImports error, real probe path, subpackages) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/488
+- feat(harness): warn when the local toolchain differs from _meta.json by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/487
+- docs: G13-PLAN and G12 check fixes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/490
+- feat(coverage): contexts from combos.Contexts, untagged truth rows as errors, flow_implicit_calls column by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/489
+- docs: following new stable language releases (LATEST-STABLE.md) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/491
+
 ## [v0.6.0](https://github.com/yagihash/rivus-bench/compare/v0.5.2...v0.6.0) - 2026-12-07
 
 ### Features
