@@ -544,9 +544,19 @@ func rustFnPointerCall(before []string, text, name string) bool {
 		return false
 	}
 	bind := regexp.MustCompile(`(?:\blet\s+(?:mut\s+)?|^\s*)` + m[1] + `\b[^=;]*=\s*(?:if\b[^;]*?\{\s*(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*\}|(?:\w+::)*` + regexp.QuoteMeta(name) + `\s*;)`)
-	for _, l := range before {
+	start := regexp.MustCompile(`^\s*let\s+(?:mut\s+)?` + m[1] + `\b`)
+	for i, l := range before {
 		if bind.MatchString(l) {
 			return true
+		}
+		if start.MatchString(l) && !strings.Contains(l, ";") { // a binding written over several lines: read it as one statement, up to its `;`
+			stmt := l
+			for k := i + 1; k < len(before) && !strings.Contains(stmt, ";"); k++ {
+				stmt += "\n" + before[k]
+			}
+			if bind.MatchString(stmt) {
+				return true
+			}
 		}
 	}
 	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + m[1] + `\s*:`)
