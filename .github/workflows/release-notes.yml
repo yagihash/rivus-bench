@@ -3,6 +3,13 @@ name: release-notes
 on:
   release:
     types: [published]
+  # 手動実行: 古いタグ（このワークフローより前のリリース）の本文に truth-diff を足す。
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to annotate (for example v0.5.0)"
+        required: true
+        type: string
 
 permissions: {}
 
@@ -21,9 +28,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      # 入力は env 経由でだけ使う（run に直接埋めない）。
+      - name: Validate the tag input
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag must look like v1.2.3" >&2; exit 1; }
+
       # 全タグと git log（理由の元）が要る。
+      # 手動実行ではデフォルトブランチを取る（案 a）: スクリプト・harness・release/reasons.json は今の main のものを使い、
+      # 古いタグの truth はスクリプトが git で木から読む（タグ自体のチェックアウトは要らない。古いタグには harness がない）。
+      # release イベントでは ref は空で、今までどおりになる。
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.default_branch || '' }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -35,5 +54,5 @@ jobs:
       - name: Append the truth-diff to the release body
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: scripts/release-notes.sh "$TAG" --publish
