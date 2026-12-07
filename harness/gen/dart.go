@@ -130,11 +130,15 @@ var (
 // (named function, method, getter, constructor, closure) ending in "{" that is not followed
 // by a placeholder, and on every function written with "=>" that has no expression probe
 // (eprobe): an expression body has no statement position for a probe.
-func FillProbes(src []byte) ([]byte, []string) {
+func FillProbes(src []byte) ([]byte, []string) { return FillProbesFile(src, dartFile) }
+
+// FillProbesFile is FillProbes for the file `file` (a path below the fixture's directory): the positions and callee ids it writes, and
+// the problems it reports, name that file.
+func FillProbesFile(src []byte, file string) ([]byte, []string) {
 	lines := strings.Split(string(src), "\n")
 	var errs []string
 	bad := func(i int, f string, a ...any) {
-		errs = append(errs, fmt.Sprintf("%s:%d: %s", dartFile, i+1, fmt.Sprintf(f, a...)))
+		errs = append(errs, fmt.Sprintf("%s:%d: %s", file, i+1, fmt.Sprintf(f, a...)))
 	}
 	var exprSwitch []bool // one entry per open brace: is it the body of a switch expression?
 	for i, l := range lines {
@@ -175,7 +179,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 					bad(i, "a line with an expression probe cannot carry a comment: %q", tl)
 					continue
 				}
-				lines[i] = l[:rec[0]] + expr + l[rec[1]:] + fmt.Sprintf(" // @p %d-%d %s:%d:%d %s", rec[0], rec[0]+len(expr), dartFile, i+1, k+1, name)
+				lines[i] = l[:rec[0]] + expr + l[rec[1]:] + fmt.Sprintf(" // @p %d-%d %s:%d:%d %s", rec[0], rec[0]+len(expr), file, i+1, k+1, name)
 			}
 			continue
 		}
@@ -257,7 +261,7 @@ func FillProbes(src []byte) ([]byte, []string) {
 				bad(i, "the closing brace of %s must start its line", name)
 				continue
 			}
-			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], dartFile, at+1, k+1, name)
+			lines[i] = fmt.Sprintf("%sp('%s:%d:%d %s');", m[1], file, at+1, k+1, name)
 		}
 	}
 	return []byte(strings.Join(lines, "\n")), errs
