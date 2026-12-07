@@ -74,7 +74,19 @@ combos_mode() {
     (cd grammar/dart && dart pub get)
   fi
   group "Check the combos truth ($lang)"
-  go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false
+  if [ -n "${COMBOS_BATCH:-}" ]; then
+    # The take starts one build per fixture at once; for Dart that is too many processes for a runner (it is killed). Take in batches.
+    local ids
+    ids=$(ls "combos/$lang/fixtures")
+    while [ -n "$ids" ]; do
+      local batch
+      batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
+      ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
+      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false -only "$batch"
+    done
+  else
+    go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false
+  fi
   check_clean "combos/$lang"
   group "Check the combos grammar ($lang)"
   go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos
