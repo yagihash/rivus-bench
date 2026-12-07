@@ -1,0 +1,10 @@
+{RET} <<def:c=ctxCall{K}>>ctxCall{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxCall{K}|ctxCall{K}@@
+  {BODY}
+}
+
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = source();
+  {AWAIT}<<hop:arg-param=c>>ctxCall{K}(ctxS);
+}

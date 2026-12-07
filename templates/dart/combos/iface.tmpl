@@ -1,0 +1,17 @@
+abstract class CtxRunner{K} {
+  {RET} run({TYPE} src);
+}
+
+class CtxImpl{K} implements CtxRunner{K} {
+  {RET} <<def:c=CtxImpl{K}.run>>run({TYPE} {PARAM}){ASYNC} {
+    @@PROBE CtxImpl{K}.run|run@@
+    {BODY}
+  }
+}
+
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = source();
+  final CtxRunner{K} ctxR = CtxImpl{K}();
+  {AWAIT}ctxR.<<hop:arg-param=c>><<hop:dispatch=c>>run(ctxS);
+}

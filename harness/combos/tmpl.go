@@ -13,19 +13,25 @@ import (
 // name), {BODY} (the body lines) and markers <<hop:NAME>> that the generator replaces by nothing and records the
 // position of (NAME is an edge of §3.2: arg-param, generic-bind, capture, closure-call, field-store, field-load,
 // elem-store, elem-load, ref-store, ref-load, dispatch).
+//
+// A hop that is a call names the callee it calls: <<hop:arg-param=c>> refers to the definition <<def:c=ctxCall{K}>>, which
+// marks the position of the callee's name (the text after = is the callee's display name, with the placeholders). {K} is
+// the role of the representative (E, I or C), {FUNC} the variant function's name.
 type Template struct {
 	Ctx  string
 	Text string   // the text with the markers removed
 	Hops []Marker // in the order of the text
+	Defs []Marker // the callee definitions, in the order of the text
 }
 
-// Marker is a hop position in Template.Text.
+// Marker is a hop (or a callee definition) position in Template.Text.
 type Marker struct {
-	Name      string
-	Line, Col int // 1-based, in Text
+	Name      string // the edge; the label of a definition
+	Callee    string // a hop: the label of the definition it calls; a definition: the callee's display name
+	Line, Col int    // 1-based, in Text
 }
 
-var markerRE = regexp.MustCompile(`<<hop:([a-z-]+)>>`)
+var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z0-9]+)=([^>]+))>>`)
 
 var hopNames = map[string]bool{"arg-param": true, "generic-bind": true, "capture": true, "closure-call": true, "dispatch": true,
 	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true}
@@ -43,12 +49,21 @@ func LoadTemplate(root, lang, ctx string) (*Template, error) {
 		var b strings.Builder
 		last := 0
 		for _, m := range markerRE.FindAllStringSubmatchIndex(line, -1) {
+			b.WriteString(line[last:m[0]])
+			if m[6] >= 0 {
+				t.Defs = append(t.Defs, Marker{Name: line[m[6]:m[7]], Callee: line[m[8]:m[9]], Line: i + 1, Col: b.Len() + 1})
+				last = m[1]
+				continue
+			}
 			name := line[m[2]:m[3]]
 			if !hopNames[name] {
 				return nil, fmt.Errorf("%s:%d: unknown hop %q", path, i+1, name)
 			}
-			b.WriteString(line[last:m[0]])
-			t.Hops = append(t.Hops, Marker{Name: name, Line: i + 1, Col: b.Len() + 1})
+			h := Marker{Name: name, Line: i + 1, Col: b.Len() + 1}
+			if m[4] >= 0 {
+				h.Callee = line[m[4]:m[5]]
+			}
+			t.Hops = append(t.Hops, h)
 			last = m[1]
 		}
 		b.WriteString(line[last:])
@@ -89,6 +104,69 @@ func Assigns(body []string, name string) bool {
 	re := regexp.MustCompile(`(^|[^\w.])` + regexp.QuoteMeta(name) + `\s*(=[^=]|[-+*/%&|^]=|<<=|>>=|\+\+|--|:=)`)
 	for _, l := range body {
 		if re.MatchString(l) {
+			return true
+		}
+	}
+	return false
+}
+
+// Placed is a rendered context: its lines, where the body starts, and the marker positions (1-based line and column in Lines).
+type Placed struct {
+	Lines    []string
+	BodyLine int      // the 0-based index in Lines of the first line of the body
+	Hops     []Marker // Callee is the display name of the callee, "" on an edge that is not a call
+	CalleeAt map[string]Marker
+}
+
+// Place fills the template: the placeholders in vars ({TYPE}, {PARAM}, {K}, {FUNC}), the body at {BODY} (indented as that line is,
+// with copy first when it is not empty), and records where each marker is in the result.
+func (t *Template) Place(vars map[string]string, body []string, copy string) (*Placed, error) {
+	pairs := []string{}
+	for k, v := range vars {
+		pairs = append(pairs, "{"+k+"}", v)
+	}
+	rep := strings.NewReplacer(pairs...)
+	p := &Placed{BodyLine: -1, CalleeAt: map[string]Marker{}}
+	shift := 0 // lines the body added before the current template line
+	for i, l := range strings.Split(t.Text, "\n") {
+		line := i + 1
+		for _, h := range append(append([]Marker{}, t.Hops...), t.Defs...) {
+			if h.Line != line {
+				continue
+			}
+			m := Marker{Name: h.Name, Callee: h.Callee, Line: line + shift, Col: len(rep.Replace(l[:h.Col-1])) + 1}
+			if isDef(t, h) {
+				m.Callee = rep.Replace(h.Callee)
+				p.CalleeAt[h.Name] = m
+			} else {
+				p.Hops = append(p.Hops, m)
+			}
+		}
+		if j := strings.Index(l, "{BODY}"); j >= 0 {
+			if p.BodyLine >= 0 {
+				return nil, fmt.Errorf("%s: two {BODY}", t.Ctx)
+			}
+			p.BodyLine = len(p.Lines)
+			indent := rep.Replace(l[:j])
+			var add []string
+			if copy != "" {
+				add = append(add, indent+copy)
+			}
+			for _, b := range body {
+				add = append(add, indent+b)
+			}
+			p.Lines = append(p.Lines, add...)
+			shift += len(add) - 1
+			continue
+		}
+		p.Lines = append(p.Lines, rep.Replace(l))
+	}
+	return p, nil
+}
+
+func isDef(t *Template, m Marker) bool {
+	for _, d := range t.Defs {
+		if d == m {
 			return true
 		}
 	}

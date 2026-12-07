@@ -1,0 +1,11 @@
+{RET} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = source();
+  {AWAIT}<<hop:arg-param=c>>ctxGen{K}(ctxS);
+}
+
+{RET} <<def:c=ctxGen{K}>>ctxGen{K}<T extends {TYPE}>(T ctxP){ASYNC} {
+  @@PROBE ctxGen{K}|ctxGen{K}@@
+  final {TYPE} {PARAM} = <<hop:generic-bind>>ctxP;
+  {BODY}
+}
