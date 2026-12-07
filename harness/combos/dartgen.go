@@ -38,29 +38,11 @@ type dartVariant struct {
 }
 
 // dartNA reads templates/dart/combos/na.json: {"<ctx>": reason} for a whole context, {"<fixture>@<ctx>": reason} for one cell.
-func dartNA(root string) (map[string]string, error) {
-	na := map[string]string{}
-	data, err := os.ReadFile(filepath.Join(root, "templates", "dart", "combos", "na.json"))
-	if os.IsNotExist(err) {
-		return na, nil
-	} else if err != nil {
-		return nil, err
-	}
-	return na, json.Unmarshal(data, &na)
-}
+func dartNA(root string) (map[string]string, error) { return readReasons(root, "dart", "na") }
 
 // dartTodo reads templates/dart/combos/todo.json: {"<fixture>": reason}, the fixtures that take-truth cannot take today. They get no
 // fixture and no n/a cell, so they are `todo` in the coverage.
-func dartTodo(root string) (map[string]string, error) {
-	todo := map[string]string{}
-	data, err := os.ReadFile(filepath.Join(root, "templates", "dart", "combos", "todo.json"))
-	if os.IsNotExist(err) {
-		return todo, nil
-	} else if err != nil {
-		return nil, err
-	}
-	return todo, json.Unmarshal(data, &todo)
-}
+func dartTodo(root string) (map[string]string, error) { return readReasons(root, "dart", "todo") }
 
 // DartContexts lists the contexts of Dart that have a template and are not n/a as a whole, in the order of Contexts.
 func DartContexts(root string, na map[string]string) []string {

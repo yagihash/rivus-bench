@@ -36,19 +36,15 @@ func GenerateRustFixtures(root string) error {
 	if err != nil {
 		return err
 	}
-	na := map[string]string{}
-	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "na.json")); err == nil {
-		if err := json.Unmarshal(data, &na); err != nil {
-			return err
-		}
+	na, err := readReasons(root, lang, "na")
+	if err != nil {
+		return err
 	}
 	// templates/rust/combos/todo.json: {"<fixture>": reason}, the fixtures the generator cannot build today, and {"<fixture>@<ctx>": reason}, the
 	// cells the harness cannot take today. They get no fixture (cell) and no n/a cell, so they are `todo` in the coverage.
-	todo := map[string]string{}
-	if data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", "todo.json")); err == nil {
-		if err := json.Unmarshal(data, &todo); err != nil {
-			return err
-		}
+	todo, err := readReasons(root, lang, "todo")
+	if err != nil {
+		return err
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {

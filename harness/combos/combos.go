@@ -245,3 +245,20 @@ func Check(root, lang string) []string {
 	sort.Strings(errs)
 	return errs
 }
+
+// readReasons reads templates/<lang>/combos/<name>.json ({"<fixture>" or "<fixture>@<ctx>" or "<ctx>": reason}); a missing file is empty,
+// any other read or parse error is returned.
+func readReasons(root, lang, name string) (map[string]string, error) {
+	m := map[string]string{}
+	path := filepath.Join(root, "templates", lang, "combos", name+".json")
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return m, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(data, &m); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return m, nil
+}
