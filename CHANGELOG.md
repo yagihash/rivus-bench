@@ -1,5 +1,22 @@
 # Changelog
 
+## [v0.8.0](https://github.com/yagihash/rivus-bench/compare/v0.7.0...v0.8.0) - 2026-12-07
+
+### Features
+- feat(combos): Rust, seven in-file contexts (G13-RUST-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/493
+- feat(combos): Rust, the file and pkg contexts (G13-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/498
+- fix(rt): Rust spawn sites keep their file, so the thread combos leave todo by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/502
+### Bug Fixes
+- fix(truth): Rust resolver reads a multi-line function-pointer binding by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/492
+- fix(combos): Rust async combos carry block_on and Yield by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/501
+### Other changes
+- refactor(combos): combos core follow-ups by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/495
+- refactor(combos): Dart generator follow-ups (file pieces, real probe file name, for-in hoist, rt.dart paths) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/496
+- fix(release): say the trim note once in the release notes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/497
+- refactor(combos): Rust generator unit tests and a shared todo/na reader by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/500
+- feat(table): check-grammar --no-todo fails on a todo context cell of the combos (G13 guard) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/499
+- docs: G13 check in DESIGN.md §10 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/503
+
 ## [v0.7.0](https://github.com/yagihash/rivus-bench/compare/v0.6.0...v0.7.0) - 2026-12-07
 
 ### Features
