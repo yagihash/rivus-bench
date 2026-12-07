@@ -318,3 +318,24 @@ func TestTakeRustCombosHopCheck(t *testing.T) {
 		}
 	}
 }
+
+// The implicit_calls of the base row describe its template part fixture(), which a combo fixture does not have: a base row that lists
+// some does not fail the take of a combo fixture with "listed but not observed".
+func TestTakeCombosIgnoresBaseImplicitCalls(t *testing.T) {
+	root := comboRoot(t, nil)
+	p := filepath.Join(root, "templates", "go", "rows", "IfStmt.json")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := strings.Replace(string(b), `"implicit_calls": []`, `"implicit_calls": ["defer"]`, 1)
+	if s == string(b) {
+		t.Fatal("the base row has no implicit_calls to edit")
+	}
+	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := takeCombos(t, root); err != nil {
+		t.Errorf("the base row's implicit_calls reached the combo take: %v", err)
+	}
+}

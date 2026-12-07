@@ -274,9 +274,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	}
 	var res []Resolved
 	if l.ResolveFiles != nil {
-		res, err = l.ResolveFiles(srcs, l.File, row.ImplicitCalls, union)
+		res, err = l.ResolveFiles(srcs, l.File, nil, union)
 	} else {
-		res, err = l.Resolve(src, row.ImplicitCalls, union)
+		res, err = l.Resolve(src, nil, union)
 	}
 	if err != nil {
 		return fail("%v", err)
