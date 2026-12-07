@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.6.0](https://github.com/yagihash/rivus-bench/compare/v0.5.2...v0.6.0) - 2026-12-07
+
+### Features
+- feat(combos): Go, seven in-file contexts (G13-GO-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/473
+- feat(combos): Dart, six in-file contexts (G13-DART-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/477
+- feat(combos): Dart, the file and pkg contexts (G13-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/479
+- feat(combos): Go, the file and pkg contexts (G13-GO-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/480
+### Other changes
+- docs: G13 plan (syntax x context combinations) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/465
+- feat(combos): the representative rule, reps.json and the gen-combos core (G13-CORE) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/467
+- feat(truthdiff): combo-flow, combo-calls and combo coverage rows (G13-TD) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/468
+- ci: combos jobs per language (G13-CI-JOBS) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/469
+- feat(coverage): Contexts section, coverage.json combos, site matrix (G13-COV) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/471
+- feat(truth): take-truth of a combos set, calls from the flow runs (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/470
+- feat(truth): combos for Dart (calls from the flow runs, wrapping of other files) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/472
+- feat(truth): combos for Rust (calls from flow runs, other files, ext crate) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/474
+- fix(truth): combos takes do not check the base row's implicit calls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/475
+- fix(truth): combos takes accept the base row's implicit calls, skip only the not-observed check by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/476
+- fix(truth): Rust combos: classify closure calls of other files, and arch rows of the combos set by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/478
+- docs: combos in DESIGN.md and README (G13-DOC) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/481
+
 ## [v0.5.2](https://github.com/yagihash/rivus-bench/compare/v0.5.1...v0.5.2) - 2026-12-07
 
 ### Other changes
