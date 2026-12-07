@@ -358,7 +358,7 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 		}
 	}
 	if sort.Strings(missing); len(missing) > 0 {
-		return nil, fmt.Errorf("implicit_calls %v listed but not observed", missing)
+		return out, &NotObservedError{Kinds: missing}
 	}
 	return out, nil
 }

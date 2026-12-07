@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -40,6 +41,11 @@ var RustLang = Lang{
 	Meta:    rustMeta,
 	Flows:   rustFlows,
 	Inputs:  RustInputs,
+	// for the combos set (combos.go)
+	FlowCalls:    rustFlowCalls,
+	ResolveFiles: ResolveRustFiles,
+	Extras:       rustExtras,
+	BuildExtra:   rustBuildExtra,
 }
 
 // rustConstructs says, for each kind of implicit call a row may list, whether the source at the site is the
@@ -637,23 +643,40 @@ func rustCalleeName(callee string) (string, bool) {
 // other edge is implicit: exactly one kind listed in the row must claim the source at its position;
 // a listed kind that no edge uses fails.
 func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
+	return ResolveRustFiles(map[string][]byte{"fixture.rs": src}, "fixture.rs", kinds, edges)
+}
+
+// ResolveRustFiles is ResolveRust for a fixture of several files (the combos set): srcs are the sources by path, and an edge's site is
+// in srcs[e.File], or in srcs[main] when it has no File.
+func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error) {
 	for _, k := range kinds {
 		if rustConstructs[k] == nil {
 			return nil, fmt.Errorf("implicit_calls: unknown kind %q", k)
 		}
 	}
-	lines := strings.Split(string(src), "\n")
+	all := map[string][]string{}
+	for f, b := range srcs {
+		all[f] = strings.Split(string(b), "\n")
+	}
 	var out []Resolved
 	used := map[string]bool{}
 	for _, e := range edges {
-		at := fmt.Sprintf("%s (site fixture.rs:%d:%d)", e.Callee, e.Line, e.Col)
+		file := e.File
+		if file == "" {
+			file = main
+		}
+		src, lines := srcs[file], all[file]
+		if src == nil {
+			return nil, fmt.Errorf("%s: no source of %s", e.Callee, file)
+		}
+		at := fmt.Sprintf("%s (site %s:%d:%d)", e.Callee, file, e.Line, e.Col)
 		if e.Line < 1 || e.Line > len(lines) || e.Col < 1 || e.Col > len(lines[e.Line-1])+1 {
 			return nil, fmt.Errorf("%s: the site is outside the fixture", at)
 		}
 		pre, text := lines[e.Line-1][:e.Col-1], lines[e.Line-1][e.Col-1:]
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
-		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(lines, e.Callee) && rustCallRe(name).MatchString(text)
+		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
 		if sym || e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
@@ -743,7 +766,7 @@ func ResolveRust(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 	}
 	if sort.Strings(missing); len(missing) > 0 {
-		return nil, fmt.Errorf("implicit_calls %v listed but not observed", missing)
+		return out, &NotObservedError{Kinds: missing}
 	}
 	return out, nil
 }
@@ -772,13 +795,40 @@ func rustFlags(id string) string {
 // Every fixture has its own target directory, so that the builds of several fixtures run at once
 // without waiting for each other's lock on a shared one.
 func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	return rustBuildIn(filepath.Join("fixtures", "rust"), root, id, tmp, wrapped, nil)
+}
+
+// rustBuildExtra builds a fixture of the combos set: its files are in combos/rust/fixtures/<id>, and extra are its other wrapped files by
+// path (a module file, the library crate `ext/`). It is built in the layout of a fixture of fixtures/rust, whatever it is committed under.
+func rustBuildExtra(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+	return rustBuildIn(filepath.Join("combos", "rust", "fixtures"), root, id, tmp, wrapped, extra)
+}
+
+// rustExtras lists the .rs files of a combo fixture's directory besides fixture.rs and the driver main.rs, as paths below it.
+func rustExtras(dir string) ([]string, error) {
+	var out []string
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if rel, e := filepath.Rel(dir, p); err == nil && e == nil && !d.IsDir() && strings.HasSuffix(rel, ".rs") && rel != "fixture.rs" && rel != "main.rs" {
+			out = append(out, filepath.ToSlash(rel))
+		}
+		return err
+	})
+	return out, err
+}
+
+// rustRtCrate is the name of the runtime as a library crate (harness/rt/rust): a fixture whose Cargo.toml depends on it shares one
+// runtime, and one thread-local state, with the crates it brings (`ext/`, docs/G13-PLAN.md §2.2).
+const rustRtCrate = "rivus-bench-rt"
+
+// rustBuildIn is rustBuild for the fixture in dir0/<id> of the repository.
+func rustBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 	dir := filepath.Join(tmp, id+".src")
 	fx := filepath.Join(dir, "fixtures", "rust", id)
 	if err := os.MkdirAll(fx, 0o755); err != nil {
 		return "", err
 	}
 	// everything in the fixture directory but fixture.rs: Cargo.toml, main.rs and the crates that it brings, when it has any (gen.rustCrateDirs)
-	src := filepath.Join(root, "fixtures", "rust", id)
+	src := filepath.Join(root, dir0, id)
 	cargoToml, err := os.ReadFile(filepath.Join(src, "Cargo.toml"))
 	if err != nil {
 		return "", err
@@ -803,7 +853,18 @@ func rustBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	if err := os.WriteFile(filepath.Join(fx, "fixture.rs"), wrapped, 0o644); err != nil {
 		return "", err
 	}
-	if err := rustFlowMain(filepath.Join(fx, "main.rs"), wrapped); err != nil {
+	var files []string
+	for rel, b := range extra {
+		files = append(files, rel)
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(fx, rel)), 0o755); err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(filepath.Join(fx, rel), b, 0o644); err != nil {
+			return "", err
+		}
+	}
+	sort.Strings(files)
+	if err := rustFlowMain(filepath.Join(fx, "main.rs"), wrapped, files, bytes.Contains(cargoToml, []byte(rustRtCrate))); err != nil {
 		return "", err
 	}
 	abs, err := filepath.Abs(filepath.Join(root, "harness"))
@@ -940,27 +1001,50 @@ func rustToolchain(abs string) error {
 	return toolchainErr
 }
 
-var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_\d+)\(\) \{$`)
+var rustVariantRe = regexp.MustCompile(`(?m)^pub fn (flow_\w+|ctrl_\d+(?:_\w+)?)\(\) \{$`)
+
+// rustModRtRe is the `mod rt;` of a fixture's main.rs: the runtime as a module of the crate.
+var rustModRtRe = regexp.MustCompile(`#\[path = "[^"]*/rt\.rs"\]\n(?:#\[allow\(dead_code\)\]\n)?mod rt;`)
 
 // rustFlowMain gives the driver of the take's copy the value-flow variants of the fixture (§4.2): its `rt::driver` call
 // becomes `rt::driver_flows` with the list of the variants. The committed main.rs is not changed.
-func rustFlowMain(path string, fixture []byte) error {
+//
+// files are the other files of a combo fixture (the driver then knows them: rt::driver_flows_in). shared makes the runtime the library
+// crate (`pub use rivus_bench_rt::rt;`) in place of the module, so that `ext/` and the fixture have one runtime between them.
+func rustFlowMain(path string, fixture []byte, files []string, shared bool) error {
 	var vs []string
 	for _, m := range rustVariantRe.FindAllSubmatch(fixture, -1) {
 		vs = append(vs, fmt.Sprintf("(%q, &fixture::%s)", m[1], m[1]))
-	}
-	if len(vs) == 0 {
-		return nil
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
+	if shared {
+		if !rustModRtRe.Match(b) {
+			return fmt.Errorf("main.rs: the `mod rt;` of the runtime is not there")
+		}
+		b = rustModRtRe.ReplaceAll(b, []byte("pub use rivus_bench_rt::rt;"))
+		if err := os.WriteFile(path, b, 0o644); err != nil {
+			return err
+		}
+	}
+	if len(vs) == 0 {
+		return nil
+	}
 	const call = `rt::driver(&args, "fixture.rs", &fixture::fixture)`
 	if !bytes.Contains(b, []byte(call)) {
 		return fmt.Errorf("main.rs: the driver call %s is not there", call)
 	}
-	b = bytes.Replace(b, []byte(call), []byte(`rt::driver_flows(&args, "fixture.rs", &fixture::fixture, &[`+strings.Join(vs, ", ")+`])`), 1)
+	drv := `rt::driver_flows(&args, "fixture.rs", `
+	if len(files) > 0 {
+		var qs []string
+		for _, f := range files {
+			qs = append(qs, strconv.Quote(f))
+		}
+		drv = `rt::driver_flows_in(&args, "fixture.rs", &[` + strings.Join(qs, ", ") + `], `
+	}
+	b = bytes.Replace(b, []byte(call), []byte(drv+`&fixture::fixture, &[`+strings.Join(vs, ", ")+`])`), 1)
 	return os.WriteFile(path, b, 0o644)
 }
 
@@ -970,6 +1054,16 @@ func rustFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, err
 	if only != "" {
 		return nil, nil, fmt.Errorf("flow check: the fresh-process mode is not implemented for Rust (no Rust row has fresh_process in its meaning entry)")
 	}
+	obs, strs, _, err := rustFlowsCalls(bin, sources, false)
+	return obs, strs, err
+}
+
+// rustFlowCalls is rustFlows that also returns the call log of each variant (`--flow-calls`), over all its runs and source values.
+func rustFlowCalls(bin string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+	return rustFlowsCalls(bin, sources, true)
+}
+
+func rustFlowsCalls(bin string, sources []int, calls bool) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -977,20 +1071,25 @@ func rustFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, err
 	var stdout, stderr bytes.Buffer
 	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "--flows", strings.Join(ss, ","))
+	args := []string{"--flows", strings.Join(ss, ",")}
+	if calls {
+		args = append(args, "--flow-calls")
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
-		Flows   FlowObs    `json:"flows"`
-		Strings FlowStrObs `json:"strings"`
+		Flows   FlowObs              `json:"flows"`
+		Strings FlowStrObs           `json:"strings"`
+		Calls   map[string][]rt.Call `json:"calls"`
 	}
 	out := bytes.TrimRight(stdout.Bytes(), "\n")
 	if err := json.Unmarshal(out[bytes.LastIndexByte(out, '\n')+1:], &o); err != nil {
-		return nil, nil, fmt.Errorf("flow check output: %w", err)
+		return nil, nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, o.Strings, nil
+	return o.Flows, o.Strings, o.Calls, nil
 }
 
 func rustRun(bin, _ string, fresh bool) ([]rt.Run, error) {
@@ -1054,12 +1153,13 @@ var rustNoMangleRe = regexp.MustCompile(`^\s*#\[(?:unsafe\()?no_mangle\)?\]`)
 // rustNoMangleAt says whether the definition that the callee id "fixture.rs:L:C name" names has a `#[no_mangle]` attribute
 // (`#[unsafe(no_mangle)]` in edition 2024) in the lines above it, before the previous item: a call of it written through an
 // `extern` declaration is resolved by the linker, by symbol, and is the kind `extern-symbol` (§2.6).
-func rustNoMangleAt(lines []string, callee string) bool {
-	f := strings.Split(strings.Fields(callee)[0], ":")
-	if len(f) != 3 {
+func rustNoMangleAt(files map[string][]string, callee string) bool {
+	m := calleeAtRe.FindStringSubmatch(callee)
+	if m == nil {
 		return false
 	}
-	l, err := strconv.Atoi(f[1])
+	lines := files[m[1]]
+	l, err := strconv.Atoi(m[2])
 	if err != nil || l < 1 || l > len(lines) {
 		return false
 	}

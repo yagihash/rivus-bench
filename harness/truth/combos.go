@@ -2,6 +2,7 @@ package truth
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,7 +17,7 @@ import (
 
 // The combos set (docs/G13-PLAN.md §2.3, §3): the fixtures of combos/<lang>/fixtures/<id>/ are taken like fixtures, except that the
 // calls truth is the union of the calls the probes saw in the flow runs of every variant, and a flow row has the fields ctx, combo
-// and hops. Go and Dart (a Dart combo fixture may have part files and other libraries: Lang.Extras).
+// and hops. Go, Dart and Rust (a Dart or Rust combo fixture may have other files and libraries: Lang.Extras).
 
 // ComboFile is the generator's record of a combo fixture (in its directory): the variants it wrote, and the position of every marker
 // of their hops. The take reads positions from it and types none.
@@ -43,10 +44,10 @@ var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure
 
 // ComboLang is the language l for the fixtures of combos/<lang>/fixtures.
 func ComboLang(l Lang) (Lang, error) {
-	if l.FlowCalls == nil || (l.Name != "go" && l.Name != "dart") {
-		return l, fmt.Errorf("the combos set is for -lang go and dart only so far")
+	if l.FlowCalls == nil || (l.Name != "go" && l.Name != "dart" && l.Name != "rust") {
+		return l, fmt.Errorf("the combos set is for -lang go, dart and rust only so far")
 	}
-	if l.Name == "dart" {
+	if l.Name != "go" {
 		return l, nil
 	}
 	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
@@ -277,6 +278,10 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		res, err = l.ResolveFiles(srcs, l.File, row.ImplicitCalls, union)
 	} else {
 		res, err = l.Resolve(src, row.ImplicitCalls, union)
+	}
+	// a combos fixture has no fixture() part, so a listed kind may go unobserved; the other checks stay
+	if ne := (*NotObservedError)(nil); errors.As(err, &ne) {
+		err = nil
 	}
 	if err != nil {
 		return fail("%v", err)
