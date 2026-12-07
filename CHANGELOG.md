@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.5.2](https://github.com/yagihash/rivus-bench/compare/v0.5.1...v0.5.2) - 2026-12-07
+
+### Other changes
+- ci(release): workflow_dispatch with a tag input for release-notes.yml by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/456
+- fix(release): keep the release body under GitHub's 125000-character limit by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/459
+- docs: refresh the G12 check in DESIGN.md §10 with the real release bodies by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/460
+- fix(release): no release assets (immutable releases); point to truth-diff for the full report by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/461
+- docs: bring the G12 check up to date (v0.3.0 block, reverse version check, G13 body-size follow-up) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/462
+- ci(release): asset script for the truth-diff; the release body keeps the summary only by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/463
+- ci(release): draft release with the truth-diff as attested assets, published by tagpr.yml by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/464
+
 ## [v0.5.1](https://github.com/yagihash/rivus-bench/compare/v0.5.0...v0.5.1) - 2026-12-07
 
 ### Features
