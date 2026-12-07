@@ -1,0 +1,9 @@
+type ctxBox{K} struct{ f {TYPE} }
+
+func {FUNC}() {
+	ctxS := source()
+	var ctxB ctxBox{K}
+	<<hop:field-store>>ctxB.f = ctxS
+	{PARAM} := <<hop:field-load>>ctxB.f
+	{BODY}
+}
