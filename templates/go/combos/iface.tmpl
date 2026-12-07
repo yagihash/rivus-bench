@@ -1,0 +1,13 @@
+type ctxRunner{K} interface{ Run(src {TYPE}) }
+
+type ctxImpl{K} struct{}
+
+func (ctxImpl{K}) <<def:c=ctxImpl{K}.Run>>Run({PARAM} {TYPE}) {
+	{BODY}
+}
+
+func {FUNC}() {
+	ctxS := source()
+	var ctxR ctxRunner{K} = ctxImpl{K}{}
+	<<hop:arg-param=c>><<hop:dispatch=c>>ctxR.Run(ctxS)
+}

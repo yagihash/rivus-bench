@@ -1,0 +1,7 @@
+func {FUNC}() {
+	{PARAM} := source()
+	ctxCl := <<hop:capture>><<def:c=func-lit>>func() {
+		{BODY}
+	}
+	<<hop:closure-call=c>>ctxCl()
+}
