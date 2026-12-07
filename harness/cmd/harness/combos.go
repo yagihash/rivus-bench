@@ -37,27 +37,27 @@ func runGenCombos(args []string, stderr *os.File) int {
 			fmt.Fprintln(stderr, "gen-combos:", err)
 			return 1
 		}
-		if err := writeComboMeta(*root); err != nil {
-			fmt.Fprintln(stderr, "gen-combos:", err)
-			return 1
-		}
+	}
+	if err := writeComboMeta(*root, *lang); err != nil {
+		fmt.Fprintln(stderr, "gen-combos:", err)
+		return 1
 	}
 	return 0
 }
 
-// writeComboMeta writes combos/dart/_meta.json: the record of truth/dart/_meta.json (the toolchain the base truth was taken with, read
-// from the file, so that gen-combos needs no Dart) and the contexts (docs/G13-PLAN.md §2.3).
-func writeComboMeta(root string) error {
-	meta, err := os.ReadFile(filepath.Join(root, "truth", "dart", "_meta.json"))
+// writeComboMeta writes combos/<lang>/_meta.json: the record of truth/<lang>/_meta.json (the toolchain the base truth was taken with, read
+// from the file, so that gen-combos needs no toolchain) and the contexts (docs/G13-PLAN.md §2.3).
+func writeComboMeta(root, lang string) error {
+	meta, err := os.ReadFile(filepath.Join(root, "truth", lang, "_meta.json"))
 	if err != nil {
 		return err
 	}
-	m, err := combos.DartMeta(root, meta)
+	m, err := combos.Meta(root, lang, meta)
 	if err != nil {
 		return err
 	}
 	if meta, err = truth.Canon(m); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(root, "combos", "dart", "_meta.json"), meta, 0o644)
+	return os.WriteFile(filepath.Join(root, "combos", lang, "_meta.json"), meta, 0o644)
 }
