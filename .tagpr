@@ -4,10 +4,11 @@
 # versionFile:   there is no file that holds the version, so "-".
 # vPrefix:       tags look like v0.0.1.
 # changelog:     update CHANGELOG.md in the release pull request (made from the titles of the merged pull requests).
-# release:       create a GitHub Release together with the tag.
+# release:       create a GitHub Release as a draft together with the tag. tagpr.yml puts the truth-diff on it as assets and then
+#                publishes it (releases are immutable: once published, no asset can be added).
 [tagpr]
 	releaseBranch = main
 	versionFile = -
 	vPrefix = true
 	changelog = true
-	release = true
+	release = draft
