@@ -30,25 +30,29 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	kinds := fs.String("kinds", "", "comma-separated kinds ("+strings.Join(truthdiff.Kinds(), ", ")+"); all when empty")
 	langs := fs.String("lang", "", "comma-separated languages; all when empty")
 	checkKeys := fs.Bool("check-keys", false, "print the keys of -old that -new lost and release/key-changes.json does not allow; exit 1 if there are any")
-	digest := fs.Bool("digest", false, "not implemented yet")
+	digest := fs.Bool("digest", false, "print the digest of each kind of truth of -new (-old is not needed); -format json or md")
 	allow := fs.String("allow", "", "-check-keys: the allow list (release/key-changes.json)")
 	reasons := fs.String("reasons", "", "release/reasons.json: overrides every reason")
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+	formatSet := false
+	fs.Visit(func(f *flag.Flag) { formatSet = formatSet || f.Name == "format" })
+	if *digest && !formatSet {
+		*format = "md" // a digest is a table unless -format json is given
 	}
 	usage := func(msg string) int {
 		fmt.Fprintln(stderr, "truth-diff:", msg)
 		return 2
 	}
 	switch {
-	case *digest:
-		fmt.Fprintln(stderr, "truth-diff: -digest: not implemented yet")
-		return 1
 	case *allow != "" && !*checkKeys:
 		return usage("-allow needs -check-keys")
 	case *format != "json" && *format != "md":
 		return usage("-format must be json or md")
-	case *oldRef == "" || *newRef == "":
+	case *digest && *newRef == "":
+		return usage("-digest needs -new")
+	case !*digest && (*oldRef == "" || *newRef == ""):
 		return usage("-old and -new are required")
 	}
 	var names, langList []string
@@ -83,7 +87,7 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	for _, ref := range []string{*oldRef, *newRef} {
-		if ref == "WORKTREE" {
+		if ref == "WORKTREE" || ref == "" {
 			continue
 		}
 		cmd := exec.Command("git", "rev-parse", "--verify", "--quiet", ref+"^{commit}")
@@ -91,6 +95,18 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		if err := cmd.Run(); err != nil {
 			return usage(fmt.Sprintf("unknown ref %q", ref))
 		}
+	}
+	if *digest {
+		d, err := truthdiff.Digests(truthdiff.TreeOf(*newRef, *root), names)
+		if err == nil {
+			var buf bytes.Buffer
+			if err = truthdiff.WriteDigests(&buf, *newRef, d, *format == "json"); err == nil {
+				stdout.Write(buf.Bytes())
+				return 0
+			}
+		}
+		fmt.Fprintln(stderr, "truth-diff:", err)
+		return 1
 	}
 	oldTree, newTree := truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root)
 	changes, warns, err := truthdiff.DiffW(oldTree, newTree, names)
@@ -153,6 +169,10 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 	}
 	write := truthdiff.WriteJSON
 	if *format == "md" {
+		if rep.Digests, err = truthdiff.Digests(newTree, names); err != nil {
+			fmt.Fprintln(stderr, "truth-diff:", err)
+			return 1
+		}
 		write = truthdiff.WriteMarkdown
 	}
 	if err := write(&buf, rep); err != nil {

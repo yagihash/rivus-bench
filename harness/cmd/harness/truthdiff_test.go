@@ -28,12 +28,24 @@ func TestTruthDiffRefusals(t *testing.T) {
 		{"duplicate kind", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-kinds", "flow,flow"}, 2, "twice"},
 		{"unknown lang", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-lang", "ruby"}, 2, "unknown language"},
 		{"bad format", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "xml"}, 2, "-format"},
-		{"digest", []string{"-digest", "-new", "WORKTREE"}, 1, "not implemented yet"},
+		{"digest without new", []string{"-digest"}, 2, "-digest needs -new"},
 	} {
 		code, _, stderr := runTD(c.args...)
 		if code != c.code || !strings.Contains(stderr, c.want) {
 			t.Errorf("%s: exit %d (want %d), stderr %q (want %q)", c.name, code, c.code, stderr, c.want)
 		}
+	}
+}
+
+func TestTruthDiffDigest(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	code, out, stderr := runTD("-digest", "-new", "WORKTREE", "-kinds", "flow", "-root", root)
+	if code != 0 || !strings.HasPrefix(out, "Digests of WORKTREE:") {
+		t.Errorf("md: exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	code, out, stderr = runTD("-digest", "-new", "WORKTREE", "-kinds", "flow", "-format", "json", "-root", root)
+	if code != 0 || !strings.Contains(out, `"digests"`) {
+		t.Errorf("json: exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
 }
 
