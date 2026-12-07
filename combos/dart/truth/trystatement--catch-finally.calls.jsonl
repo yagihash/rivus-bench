@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-trystatement--catch-finally@call","ctx":"call","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:33:3"}
+{"callee":"fixture.dart:172:6 ctxCallI","combo":"dart-trystatement--catch-finally@call","ctx":"call","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:195:3"}
+{"callee":"fixture.dart:204:6 ctxGenI","combo":"dart-trystatement--catch-finally@generic","ctx":"generic","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:201:3"}
+{"callee":"fixture.dart:228:17 func-lit","combo":"dart-trystatement--catch-finally@closure","ctx":"closure","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:247:8"}
+{"callee":"fixture.dart:255:8 CtxImplI.run","combo":"dart-trystatement--catch-finally@iface","ctx":"iface","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:280:8"}
+{"callee":"fixture.dart:334:6 ctxCallC","combo":"dart-trystatement--catch-finally@call","ctx":"call","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:357:3"}
+{"callee":"fixture.dart:366:6 ctxGenC","combo":"dart-trystatement--catch-finally@generic","ctx":"generic","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:363:3"}
+{"callee":"fixture.dart:390:17 func-lit","combo":"dart-trystatement--catch-finally@closure","ctx":"closure","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:409:8"}
+{"callee":"fixture.dart:417:8 CtxImplC.run","combo":"dart-trystatement--catch-finally@iface","ctx":"iface","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:442:8"}
+{"callee":"fixture.dart:42:6 ctxGenE","combo":"dart-trystatement--catch-finally@generic","ctx":"generic","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:39:3"}
+{"callee":"fixture.dart:66:17 func-lit","combo":"dart-trystatement--catch-finally@closure","ctx":"closure","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:85:8"}
+{"callee":"fixture.dart:93:8 CtxImplE.run","combo":"dart-trystatement--catch-finally@iface","ctx":"iface","fixture":"trystatement--catch-finally","implicit":false,"site":"fixture.dart:118:8"}

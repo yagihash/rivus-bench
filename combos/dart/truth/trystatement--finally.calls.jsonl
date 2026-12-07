@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-trystatement--finally@call","ctx":"call","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:35:3"}
+{"callee":"fixture.dart:184:6 ctxCallI","combo":"dart-trystatement--finally@call","ctx":"call","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:209:3"}
+{"callee":"fixture.dart:218:6 ctxGenI","combo":"dart-trystatement--finally@generic","ctx":"generic","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:215:3"}
+{"callee":"fixture.dart:244:17 func-lit","combo":"dart-trystatement--finally@closure","ctx":"closure","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:265:8"}
+{"callee":"fixture.dart:273:8 CtxImplI.run","combo":"dart-trystatement--finally@iface","ctx":"iface","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:300:8"}
+{"callee":"fixture.dart:358:6 ctxCallC","combo":"dart-trystatement--finally@call","ctx":"call","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:383:3"}
+{"callee":"fixture.dart:392:6 ctxGenC","combo":"dart-trystatement--finally@generic","ctx":"generic","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:389:3"}
+{"callee":"fixture.dart:418:17 func-lit","combo":"dart-trystatement--finally@closure","ctx":"closure","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:439:8"}
+{"callee":"fixture.dart:447:8 CtxImplC.run","combo":"dart-trystatement--finally@iface","ctx":"iface","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:474:8"}
+{"callee":"fixture.dart:44:6 ctxGenE","combo":"dart-trystatement--finally@generic","ctx":"generic","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:41:3"}
+{"callee":"fixture.dart:70:17 func-lit","combo":"dart-trystatement--finally@closure","ctx":"closure","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:91:8"}
+{"callee":"fixture.dart:99:8 CtxImplE.run","combo":"dart-trystatement--finally@iface","ctx":"iface","fixture":"trystatement--finally","implicit":false,"site":"fixture.dart:126:8"}

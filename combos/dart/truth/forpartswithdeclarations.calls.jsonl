@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-forpartswithdeclarations@call","ctx":"call","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:25:3"}
+{"callee":"fixture.dart:124:6 ctxCallI","combo":"dart-forpartswithdeclarations@call","ctx":"call","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:139:3"}
+{"callee":"fixture.dart:148:6 ctxGenI","combo":"dart-forpartswithdeclarations@generic","ctx":"generic","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:145:3"}
+{"callee":"fixture.dart:164:17 func-lit","combo":"dart-forpartswithdeclarations@closure","ctx":"closure","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:175:8"}
+{"callee":"fixture.dart:183:8 CtxImplI.run","combo":"dart-forpartswithdeclarations@iface","ctx":"iface","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:200:8"}
+{"callee":"fixture.dart:238:6 ctxCallC","combo":"dart-forpartswithdeclarations@call","ctx":"call","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:253:3"}
+{"callee":"fixture.dart:262:6 ctxGenC","combo":"dart-forpartswithdeclarations@generic","ctx":"generic","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:259:3"}
+{"callee":"fixture.dart:278:17 func-lit","combo":"dart-forpartswithdeclarations@closure","ctx":"closure","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:289:8"}
+{"callee":"fixture.dart:297:8 CtxImplC.run","combo":"dart-forpartswithdeclarations@iface","ctx":"iface","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:314:8"}
+{"callee":"fixture.dart:34:6 ctxGenE","combo":"dart-forpartswithdeclarations@generic","ctx":"generic","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:31:3"}
+{"callee":"fixture.dart:50:17 func-lit","combo":"dart-forpartswithdeclarations@closure","ctx":"closure","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:61:8"}
+{"callee":"fixture.dart:69:8 CtxImplE.run","combo":"dart-forpartswithdeclarations@iface","ctx":"iface","fixture":"forpartswithdeclarations","implicit":false,"site":"fixture.dart:86:8"}

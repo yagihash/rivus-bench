@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:106:6 ctxCallI","combo":"dart-binaryexpression--question-question@call","ctx":"call","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:118:3"}
+{"callee":"fixture.dart:10:6 ctxCallE","combo":"dart-binaryexpression--question-question@call","ctx":"call","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:22:3"}
+{"callee":"fixture.dart:127:6 ctxGenI","combo":"dart-binaryexpression--question-question@generic","ctx":"generic","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:124:3"}
+{"callee":"fixture.dart:140:17 func-lit","combo":"dart-binaryexpression--question-question@closure","ctx":"closure","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:148:8"}
+{"callee":"fixture.dart:156:8 CtxImplI.run","combo":"dart-binaryexpression--question-question@iface","ctx":"iface","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:170:8"}
+{"callee":"fixture.dart:202:6 ctxCallC","combo":"dart-binaryexpression--question-question@call","ctx":"call","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:214:3"}
+{"callee":"fixture.dart:223:6 ctxGenC","combo":"dart-binaryexpression--question-question@generic","ctx":"generic","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:220:3"}
+{"callee":"fixture.dart:236:17 func-lit","combo":"dart-binaryexpression--question-question@closure","ctx":"closure","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:244:8"}
+{"callee":"fixture.dart:252:8 CtxImplC.run","combo":"dart-binaryexpression--question-question@iface","ctx":"iface","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:266:8"}
+{"callee":"fixture.dart:31:6 ctxGenE","combo":"dart-binaryexpression--question-question@generic","ctx":"generic","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:28:3"}
+{"callee":"fixture.dart:44:17 func-lit","combo":"dart-binaryexpression--question-question@closure","ctx":"closure","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:52:8"}
+{"callee":"fixture.dart:60:8 CtxImplE.run","combo":"dart-binaryexpression--question-question@iface","ctx":"iface","fixture":"binaryexpression--question-question","implicit":false,"site":"fixture.dart:74:8"}
