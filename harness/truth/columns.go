@@ -15,6 +15,7 @@ import (
 
 // Edge is one observed (site, callee) of a fixture; Line is the site's line.
 type Edge struct {
+	File     string // the file of the site, when it is not the fixture's own file (the combos set: a part file, another library); "" otherwise
 	Line     int
 	Col      int // the site's column when the driver reports it (Dart), else 0
 	Callee   string

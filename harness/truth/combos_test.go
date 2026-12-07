@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -106,5 +107,104 @@ func TestTakeCombosHopCheck(t *testing.T) {
 		if _, err := takeCombos(t, root); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: want an error with %q, got %v", name, c.want, err)
 		}
+	}
+}
+
+const dartComboEntry = `[{"row": "IfStatement", "slots": ["A", "B", "U", "SINK"], "control": "U",
+  "body": ["var u = {U};", "var x = {B};", "var a = {A};", "if (d()) {", "  x = a;", "}", "{SINK}(x);", "u.toString();"],
+  "flows": [{"id": "then", "from": "A", "to": "SINK", "via": "assign", "implicit": false}]}]`
+
+// dartComboRoot is dartFlowRoot with the hand-made Dart combo fixture of testdata/combos_dart/ifstatement (a part file and a second
+// library in carrier/) as combos/dart/fixtures/ifstatement; edit changes the text of a file of it (name -> text), if not nil.
+func dartComboRoot(t *testing.T, edit func(name, text string) string) string {
+	t.Helper()
+	root := dartFlowRoot(t, dartComboEntry)
+	src := "testdata/combos_dart/ifstatement"
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		if edit != nil {
+			b = []byte(edit(filepath.ToSlash(rel), string(b)))
+		}
+		dst := filepath.Join(root, "combos", "dart", "fixtures", "ifstatement", rel)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(dst, b, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+func takeDartCombos(t *testing.T, root string) (map[string][]byte, error) {
+	t.Helper()
+	l, err := ComboLang(DartLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return TakeCombos(root, l, TakeOptions{})
+}
+
+// A Dart combo fixture with a part file and a second library takes twice with the same result; the callees and the sites of the other
+// files carry their paths, and the columns are those of the committed files (the wrapper moved them).
+func TestTakeDartCombos(t *testing.T) {
+	root := dartComboRoot(t, nil)
+	files, err := takeDartCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := takeDartCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Same(files, again); err != nil {
+		t.Error(err)
+	}
+	flow, calls := string(files["ifstatement.flow.jsonl"]), string(files["ifstatement.calls.jsonl"])
+	for _, w := range []string{
+		`"combo":"dart-ifstatement@pkg"`, `"ctx":"file"`, `"id":"then--file"`, `"id":"ctrl-1--pkg"`, `"flow":false`,
+		`"sink":"carrier/carrier.dart:9:3"`, `"sink":"fixture_part.dart:9:3"`, `"edge":"arg-param"`, `"source":"fixture.dart:13:13"`,
+	} {
+		if !strings.Contains(flow, w) {
+			t.Errorf("flow lines lack %s:\n%s", w, flow)
+		}
+	}
+	for _, w := range []string{
+		`"callee":"fixture_part.dart:3:6 ctxFile","combo":"dart-ifstatement@file"`, `"callee":"carrier/carrier.dart:3:6 ctxPkg"`,
+		`"site":"fixture.dart:14:3"`, `"site":"fixture.dart:26:3"`,
+	} {
+		if !strings.Contains(calls, w) {
+			t.Errorf("calls lines lack %s:\n%s", w, calls)
+		}
+	}
+	if strings.Contains(calls, "flow_then") {
+		t.Errorf("a variant, called by the runtime, is in the calls:\n%s", calls)
+	}
+	if err := WriteCombos(root, "dart", files); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckComboFiles(root, "dart"); len(errs) > 0 {
+		t.Errorf("check of the written files: %v", errs)
+	}
+}
+
+// The hop check holds for a callee in another library, and a call from a file that the driver does not list is not read as the fixture's.
+func TestTakeDartCombosHopCheck(t *testing.T) {
+	root := dartComboRoot(t, func(name, text string) string {
+		if name == "combo.json" {
+			return strings.Replace(text, "carrier/carrier.dart:3:6 ctxPkg", "carrier/carrier.dart:3:6 ctxGone", 1)
+		}
+		return text
+	})
+	if _, err := takeDartCombos(t, root); err == nil || !strings.Contains(err.Error(), "the arg-param hop (fixture.dart:26:3, carrier/carrier.dart:3:6 ctxGone) is not a call the runs saw") {
+		t.Errorf("want the hop reported, got %v", err)
 	}
 }

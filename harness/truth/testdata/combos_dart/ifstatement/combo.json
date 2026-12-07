@@ -1,0 +1,10 @@
+{"variants": [
+ {"func": "flow_then__file", "base": "then", "ctx": "file", "sink": "fixture_part.dart:9:3",
+  "hops": [{"edge": "arg-param", "site": "fixture.dart:14:3", "callee": "fixture_part.dart:3:6 ctxFile"}]},
+ {"func": "ctrl_1__file", "base": "ctrl-1", "ctx": "file", "sink": "fixture_part.dart:18:3",
+  "hops": [{"edge": "arg-param", "site": "fixture.dart:20:3", "callee": "fixture_part.dart:12:6 ctxFileCtrl"}]},
+ {"func": "flow_then__pkg", "base": "then", "ctx": "pkg", "sink": "carrier/carrier.dart:9:3",
+  "hops": [{"edge": "arg-param", "site": "fixture.dart:26:3", "callee": "carrier/carrier.dart:3:6 ctxPkg"}]},
+ {"func": "ctrl_1__pkg", "base": "ctrl-1", "ctx": "pkg", "sink": "carrier/carrier.dart:18:3",
+  "hops": [{"edge": "arg-param", "site": "fixture.dart:32:3", "callee": "carrier/carrier.dart:12:6 ctxPkgCtrl"}]}
+]}
