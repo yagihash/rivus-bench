@@ -68,6 +68,8 @@ The combos come one language at a time, each language with its own minor tag, so
 
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 
+Following new stable Go, Dart and Rust releases (the `latest-stable` workflow, the pins, new kinds): [docs/LATEST-STABLE.md](docs/LATEST-STABLE.md).
+
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
 
 **Toolchain.** The committed truth is taken with CI's toolchain (`go.mod`, the `sdk:` pin in `ci.yml`, `rust-toolchain.toml`). `take-truth` and `check-scale` print a warning to stderr when your local Go, Dart or Rust differs from the one in `_meta.json`: what you take then may differ from CI's, and CI's is authoritative.
