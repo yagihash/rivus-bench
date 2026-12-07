@@ -213,3 +213,19 @@ fn the_spawn_column_is_the_call_site_column() {
     let cols: Vec<_> = r.calls.iter().filter(|c| c.callee == "child").map(|c| (c.line, c.col)).collect();
     assert_eq!(cols, [(line_s.get(), 15), (line_p.get(), 9)]);
 }
+
+// A spawn in another file of a combo fixture (`driver_flows_in` names it): the site keeps the file rustc gave, mapped to the path
+// below the fixture's directory. Here this file stands for `carrier.rs` of the fixture `fixture.rs`.
+#[test]
+fn a_spawn_site_keeps_its_file() {
+    fn flow_x() {
+        let _a = rt::p("flow_x").guard();
+        let h = rt::spawn(child);
+        assert!(h.join().is_ok());
+    }
+    let args: Vec<String> = ["--flows", "1", "--flow-calls"].iter().map(|s| s.to_string()).collect();
+    let out = rt::driver_flows_in(&args, "fixture.rs", &["threads.rs"], &|| {}, &[("flow_x", &flow_x)]).unwrap();
+    assert!(out.contains("\"file\":\"threads.rs\""), "{out}");
+    assert!(out.contains("\"via_entry\":\"std::thread::spawn\""), "{out}");
+    assert!(!out.contains("\"file\":\"fixture.rs\""), "{out}");
+}
