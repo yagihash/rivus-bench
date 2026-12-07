@@ -30,3 +30,15 @@ check_clean() {
   echo "-----END PATCH-----"
   return 1
 }
+
+# `latest_tag`: prints the newest `v*` tag of origin and fetches it (depth 1), so that `git archive <tag>` works in a shallow checkout.
+# Prints nothing when there is no tag (a fork).
+latest_tag() {
+  local tag
+  tag=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -1)
+  if [ -z "$tag" ]; then
+    return 0
+  fi
+  git fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag" >&2
+  echo "$tag"
+}

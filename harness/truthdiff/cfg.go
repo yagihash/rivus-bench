@@ -161,10 +161,10 @@ func pairCfg(k Kind, old, new []Row) []Change {
 		}
 		amb := len(os) > 0 && len(ns) > 0
 		for _, o := range os {
-			out = append(out, Change{Kind: o.Kind, Class: Removed, Lang: o.Lang, Fixture: o.Fixture, Key: o.Key, Ambiguous: amb})
+			out = append(out, Change{Kind: o.Kind, Class: Removed, Lang: o.Lang, Fixture: o.Fixture, Key: o.Key, Ambiguous: amb, Shape: s})
 		}
 		for _, n := range ns {
-			out = append(out, Change{Kind: n.Kind, Class: Added, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key, Ambiguous: amb})
+			out = append(out, Change{Kind: n.Kind, Class: Added, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key, Ambiguous: amb, Shape: s})
 		}
 	}
 	return out
