@@ -90,10 +90,13 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	oldTree, newTree := truthdiff.TreeOf(*oldRef, *root), truthdiff.TreeOf(*newRef, *root)
-	changes, err := truthdiff.Diff(oldTree, newTree, names)
+	changes, warns, err := truthdiff.DiffW(oldTree, newTree, names)
 	if err != nil {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
+	}
+	for _, w := range warns {
+		fmt.Fprintf(stderr, "truth-diff: warning: %s: %s\n", w.Kind, w.Msg)
 	}
 	rctx := truthdiff.Context{Old: oldTree, New: newTree, OldRef: *oldRef, NewRef: *newRef, Toolchains: truthdiff.FingerprintReader{}, Git: truthdiff.ExecGitLog{Dir: *root}}
 	if *reasons != "" {

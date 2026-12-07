@@ -115,7 +115,8 @@ func TestGitTree(t *testing.T) {
 }
 
 func TestNoTruthImport(t *testing.T) {
-	out, err := exec.Command("go", "list", "-deps", ".").Output()
+	// Direct imports only: harness/coverage (the coverage kind) needs it itself.
+	out, err := exec.Command("go", "list", "-f", `{{join .Imports " "}}`, ".").Output()
 	if err != nil {
 		t.Skipf("go list: %v", err)
 	}
