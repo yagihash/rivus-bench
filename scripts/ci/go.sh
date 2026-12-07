@@ -4,6 +4,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
+# `go.sh combos` is the `combos-go` job (docs/G13-PLAN.md §6.3); no argument is the `go` job.
+if [ "${1:-}" = combos ]; then
+  combos_mode go
+  exit 0
+fi
+
 group "Vet"
 go vet ./...
 
