@@ -580,3 +580,16 @@ Main at `ae968a07` has everything of G11: the committed programs, `check-scale` 
 `TestReal*` / `*Tags` tests of `harness/truthdiff` run instead of skipping. Measured on a depth-1 clone (Mac, not CI): the five fetches took
 about 3 s, and the six tests ran 7 s of the package's 13 s (`TestCoverageTags` 4 s, `TestV020ToWorktreePasses` 2.3 s, the rest 0.1 s each).
 The estimate for the go job is therefore about +10 s; the run on the PR that added the step gives the CI number (see the PR's Testing section).
+
+## The whole CI after G12 (G12 condition 5; run 47741895291, main at 815d443f, 2026-12-07)
+
+The `go` job runs the G12 steps: the `truthdiff` tests with the real tags (fetched at depth 1), "Check the row keys" and "Check the version of the release PR". Job times from `gh run view --json jobs` (the step logs cannot be read from the sandbox, so the times of single steps are not known; the "Run the Go checks" step is the one step that covers them all).
+
+| job | G11 (47705149353, `ae968a07`) | main, `160ee7e0` (47739496392) | main, `fb72a754` (47740543473) | main, `815d443f` (47741895291) |
+|---|---|---|---|---|
+| `go` | 1 min 45 s | 2 min 11 s | 2 min 38 s | 2 min 40 s |
+| `dart` | 2 min 45 s | 2 min 40 s | 2 min 30 s | 3 min 1 s |
+| `rust` | 2 min 14 s | 2 min 0 s | 1 min 55 s | 1 min 54 s |
+| the whole run | about 3 min 35 s | 3 min 8 s | 3 min 4 s | 3 min 46 s |
+
+**Compared with G12-PLAN §6** (estimate: +5 to +10 s in the `go` job, to 2 min 20 s; whole run about 3 min 35 s): the `go` job is about 20 s above the estimate on the latest run (+55 s over G11) (the real-tag tests took 7 s on a laptop, above; the rest of the difference is not attributed, since the step times are not readable). The whole run, 3 min 46 s, is about 10 s above the estimate. The longest job of every run in the table is Dart, so the `go` job did not lengthen the run. All are single runs, and the runner's spread is 20 s or more. The budget is 10 min: the run uses 38% of it. No change is proposed.
