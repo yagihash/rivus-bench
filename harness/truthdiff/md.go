@@ -262,17 +262,26 @@ func toolchainLine(r Report) string {
 	}
 	var same, diff []string
 	for _, l := range langs {
-		o, n := r.OldToolchains[l], r.NewToolchains[l]
-		if o == n {
+		o, oOK := r.OldToolchains[l]
+		n, nOK := r.NewToolchains[l]
+		if o == n && oOK == nOK {
 			same = append(same, n.Toolchain)
 		} else {
-			diff = append(diff, fmt.Sprintf("%s %s (%s) -> %s (%s)", l, o.Toolchain, o.LangVersion, n.Toolchain, n.LangVersion))
+			diff = append(diff, fmt.Sprintf("%s %s -> %s", l, o.describe(oOK), n.describe(nOK)))
 		}
 	}
 	if len(diff) == 0 {
 		return "Toolchains: unchanged (" + strings.Join(same, ", ") + ")\n"
 	}
 	return "Toolchains changed: " + strings.Join(diff, "; ") + "\n"
+}
+
+// describe is "go1.27.4 (go1.27)", or "(none)" for a side without a _meta.json.
+func (i ToolchainInfo) describe(present bool) string {
+	if !present {
+		return "(none)"
+	}
+	return fmt.Sprintf("%s (%s)", i.Toolchain, i.LangVersion)
 }
 
 // langSummary is "dart: 116 rows in 48 fixtures, go: ..." for the rows of a group.

@@ -148,7 +148,7 @@ func sortByPos(rows []Row) {
 
 // pairCalls pairs by exact key, then by rank within equal-count shapes
 // (section 1.3 of docs/G12-PLAN.md). Unequal counts are ambiguous.
-func pairCalls(_ Kind, old, new []Row) []Change {
+func pairCalls(k Kind, old, new []Row) []Change {
 	var out []Change
 	oldBy := map[string]Row{}
 	for _, r := range old {
@@ -201,7 +201,7 @@ func pairCalls(_ Kind, old, new []Row) []Change {
 				c.Key = ns[i].Key
 				// A pair that moved and also changed a field is class fields; the
 				// position fields that differ are in Old and New next to the others.
-				for _, f := range []string{"site", "callee", "stmt"} {
+				for _, f := range k.PositionFields {
 					if ov, nv := os[i].Fields[f], ns[i].Fields[f]; !sameJSON(ov, nv) {
 						c.Old[f], c.New[f] = ov, nv
 					}

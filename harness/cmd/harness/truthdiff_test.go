@@ -58,3 +58,14 @@ func TestTruthDiffWorktreeOutsideGit(t *testing.T) {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
 }
+
+func TestTruthDiffLangHeader(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	code, out, e := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-root", root, "-lang", "go")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, e)
+	}
+	if !strings.Contains(out, `"go":`) || strings.Contains(out, `"dart":`) || strings.Contains(out, `"rust":`) {
+		t.Errorf("toolchains of -lang go:\n%s", out)
+	}
+}

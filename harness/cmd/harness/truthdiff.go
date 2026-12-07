@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/truthdiff"
@@ -118,7 +119,15 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "truth-diff:", err)
 		return 1
 	}
+	keep := func(l string) bool { return len(langList) == 0 || slices.Contains(langList, l) }
 	rep.Toolchains = map[string]string{}
+	for _, m := range []map[string]truthdiff.ToolchainInfo{rep.OldToolchains, rep.NewToolchains} {
+		for l := range m {
+			if !keep(l) {
+				delete(m, l)
+			}
+		}
+	}
 	for l, i := range rep.NewToolchains {
 		rep.Toolchains[l] = i.Toolchain
 	}
