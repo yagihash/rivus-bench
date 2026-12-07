@@ -55,6 +55,17 @@ The report lists rows `added`, `removed`, `moved` (the same row at other positio
 
 **Version numbers.** Semver from tagpr. A tag that changes the truth is minor; any other tag is a patch. The major version is not raised for now: the project stays at `v0.x`. CI fails a release PR that raises the major version, one that is a patch while the truth changed since the latest tag, and one that is a minor while the truth did not change (remove the `tagpr:minor` label from the release PR, or the `minor` label from the merged PRs). The release body has, for each kind of truth (calls, cfg, coverage, flow, lists, perf), a digest of its position-free rows and the counts of rows added, removed and changed (changed is split into moved, verdict and fields). How to read it: if rows were only added, extend your baseline; if rows were removed or a verdict changed, the baseline needs a look. The same table is printed by `truth-diff -format md`, and `truth-diff -digest -new <ref>` prints the digests of one ref.
 
+**Combos (G13).** `combos/<lang>/` holds the syntax of a base row written inside a context (a called function, a closure, a method, a second file, a second package, ...): `fixtures/`, `truth/<fixture>.flow.jsonl` and `.calls.jsonl`, and `reps.json` (which flows of a row are used). A combo row has the fields `ctx` (the context), `combo` (`<lang>-<fixture>@<ctx>`) and, in a flow row, `hops` (the edges between the source and the sink: `arg-param`, `capture`, `field-store`, ...). `truth-diff` reports them as the kinds `combo-flow` and `combo-calls`; the coverage cells are `<lang>-<fixture>@<ctx>` in `coverage.json` under `combos`. What they are and how they are made: docs/DESIGN.md §5b.
+
+To find every row of one construct in one context, grep the `combo` string; it matches the flow rows and the calls rows:
+
+```
+grep -h '"combo":"go-ifstmt--basic@closure"' combos/go/truth/*.jsonl    # flow and calls rows of one construct in one context
+grep -l '@closure"' combos/go/truth/*.jsonl                             # every construct that has a closure combo
+```
+
+The combos come one language at a time, each language with its own minor tag, so widen a ratchet one language at a time: take a tag, add the `combos/<lang>/` rows of that language to the baseline (`added` rows are new to it, and the `combo` string is the key to match on), and leave the other languages until their tag. A combo row of a later tag is never a re-keyed old row: base rows do not change when combos are added. The first tag that has combos for a language reports them as `added` rows of the combo kinds with the reason `new-program`.
+
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/> (`COVERAGE.md` is not committed).
