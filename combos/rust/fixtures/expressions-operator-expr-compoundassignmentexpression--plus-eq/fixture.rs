@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,7 +13,7 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     trait OvJ: Sized {
         fn plus_assign(&mut self, o: &Self);
         fn join(self, o: Self) -> Self;
@@ -18,24 +21,24 @@ pub fn ctx_call_e(ctx_src: i64) {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:20:12 plus_assign");
+            let _a = p("fixture.rs:23:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:25:12 join");
+            let _a = p("fixture.rs:28:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:32:12 plus_assign");
+            let _a = p("fixture.rs:35:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:37:12 join");
+            let _a = p("fixture.rs:40:12 join");
             self + &o
         }
     }
@@ -44,7 +47,7 @@ pub fn ctx_call_e(ctx_src: i64) {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:46:12 add_assign");
+            let _a = p("fixture.rs:49:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -62,19 +65,19 @@ pub fn ctx_call_e(ctx_src: i64) {
 }
 
 pub fn flow_left_call() {
-    let _a = p("fixture.rs:64:8 flow_left_call");
+    let _a = p("fixture.rs:67:8 flow_left_call");
     let ctx_s = source();
     ctx_call_e(ctx_s);
 }
 
 pub fn flow_left_generic() {
-    let _a = p("fixture.rs:70:8 flow_left_generic");
+    let _a = p("fixture.rs:73:8 flow_left_generic");
     let ctx_s = source();
     ctx_gen_e(ctx_s);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:76:8 ctx_gen_e");
+    let _a = p("fixture.rs:79:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     trait OvJ: Sized {
         fn plus_assign(&mut self, o: &Self);
@@ -83,24 +86,24 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:85:12 plus_assign");
+            let _a = p("fixture.rs:88:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:90:12 join");
+            let _a = p("fixture.rs:93:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:97:12 plus_assign");
+            let _a = p("fixture.rs:100:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:102:12 join");
+            let _a = p("fixture.rs:105:12 join");
             self + &o
         }
     }
@@ -109,7 +112,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:111:12 add_assign");
+            let _a = p("fixture.rs:114:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -126,11 +129,23 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(o);
 }
 
+pub fn flow_left_file() {
+    let _a = p("fixture.rs:132:8 flow_left_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_e(ctx_s);
+}
+
+pub fn flow_left_pkg() {
+    let _a = p("fixture.rs:138:8 flow_left_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_e(ctx_s);
+}
+
 pub fn flow_left_closure() {
-    let _a = p("fixture.rs:129:8 flow_left_closure");
+    let _a = p("fixture.rs:144:8 flow_left_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:132:18 closure");
+        let _a = p("fixture.rs:147:18 closure");
         trait OvJ: Sized {
             fn plus_assign(&mut self, o: &Self);
             fn join(self, o: Self) -> Self;
@@ -138,24 +153,24 @@ pub fn flow_left_closure() {
         
         impl OvJ for i64 {
             fn plus_assign(&mut self, o: &i64) {
-                let _a = p("fixture.rs:140:16 plus_assign");
+                let _a = p("fixture.rs:155:16 plus_assign");
                 *self += o;
             }
         
             fn join(self, o: i64) -> i64 {
-                let _a = p("fixture.rs:145:16 join");
+                let _a = p("fixture.rs:160:16 join");
                 self ^ o
             }
         }
         
         impl OvJ for String {
             fn plus_assign(&mut self, o: &String) {
-                let _a = p("fixture.rs:152:16 plus_assign");
+                let _a = p("fixture.rs:167:16 plus_assign");
                 self.push_str(o);
             }
         
             fn join(self, o: String) -> String {
-                let _a = p("fixture.rs:157:16 join");
+                let _a = p("fixture.rs:172:16 join");
                 self + &o
             }
         }
@@ -164,7 +179,7 @@ pub fn flow_left_closure() {
         
         impl<T: OvJ> std::ops::AddAssign for OvA<T> {
             fn add_assign(&mut self, o: OvA<T>) {
-                let _a = p("fixture.rs:166:16 add_assign");
+                let _a = p("fixture.rs:181:16 add_assign");
                 self.0.plus_assign(&o.0);
             }
         }
@@ -191,7 +206,7 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:193:8 CtxImplE::run");
+        let _a = p("fixture.rs:208:8 CtxImplE::run");
         trait OvJ: Sized {
             fn plus_assign(&mut self, o: &Self);
             fn join(self, o: Self) -> Self;
@@ -199,24 +214,24 @@ impl CtxRunnerE for CtxImplE {
         
         impl OvJ for i64 {
             fn plus_assign(&mut self, o: &i64) {
-                let _a = p("fixture.rs:201:16 plus_assign");
+                let _a = p("fixture.rs:216:16 plus_assign");
                 *self += o;
             }
         
             fn join(self, o: i64) -> i64 {
-                let _a = p("fixture.rs:206:16 join");
+                let _a = p("fixture.rs:221:16 join");
                 self ^ o
             }
         }
         
         impl OvJ for String {
             fn plus_assign(&mut self, o: &String) {
-                let _a = p("fixture.rs:213:16 plus_assign");
+                let _a = p("fixture.rs:228:16 plus_assign");
                 self.push_str(o);
             }
         
             fn join(self, o: String) -> String {
-                let _a = p("fixture.rs:218:16 join");
+                let _a = p("fixture.rs:233:16 join");
                 self + &o
             }
         }
@@ -225,7 +240,7 @@ impl CtxRunnerE for CtxImplE {
         
         impl<T: OvJ> std::ops::AddAssign for OvA<T> {
             fn add_assign(&mut self, o: OvA<T>) {
-                let _a = p("fixture.rs:227:16 add_assign");
+                let _a = p("fixture.rs:242:16 add_assign");
                 self.0.plus_assign(&o.0);
             }
         }
@@ -244,7 +259,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_left_iface() {
-    let _a = p("fixture.rs:246:8 flow_left_iface");
+    let _a = p("fixture.rs:261:8 flow_left_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     ctx_r.run(ctx_s);
@@ -255,7 +270,7 @@ struct CtxBoxE {
 }
 
 pub fn flow_left_field() {
-    let _a = p("fixture.rs:257:8 flow_left_field");
+    let _a = p("fixture.rs:272:8 flow_left_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.f = ctx_s;
@@ -267,24 +282,24 @@ pub fn flow_left_field() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:269:12 plus_assign");
+            let _a = p("fixture.rs:284:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:274:12 join");
+            let _a = p("fixture.rs:289:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:281:12 plus_assign");
+            let _a = p("fixture.rs:296:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:286:12 join");
+            let _a = p("fixture.rs:301:12 join");
             self + &o
         }
     }
@@ -293,7 +308,7 @@ pub fn flow_left_field() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:295:12 add_assign");
+            let _a = p("fixture.rs:310:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -311,7 +326,7 @@ pub fn flow_left_field() {
 }
 
 pub fn flow_left_elem() {
-    let _a = p("fixture.rs:313:8 flow_left_elem");
+    let _a = p("fixture.rs:328:8 flow_left_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -322,24 +337,24 @@ pub fn flow_left_elem() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:324:12 plus_assign");
+            let _a = p("fixture.rs:339:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:329:12 join");
+            let _a = p("fixture.rs:344:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:336:12 plus_assign");
+            let _a = p("fixture.rs:351:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:341:12 join");
+            let _a = p("fixture.rs:356:12 join");
             self + &o
         }
     }
@@ -348,7 +363,7 @@ pub fn flow_left_elem() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:350:12 add_assign");
+            let _a = p("fixture.rs:365:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -366,12 +381,12 @@ pub fn flow_left_elem() {
 }
 
 pub fn ctx_store_e(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:368:8 ctx_store_e");
+    let _a = p("fixture.rs:383:8 ctx_store_e");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_left_ref() {
-    let _a = p("fixture.rs:373:8 flow_left_ref");
+    let _a = p("fixture.rs:388:8 flow_left_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_e(&mut ctx_slot, ctx_s);
@@ -383,24 +398,24 @@ pub fn flow_left_ref() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:385:12 plus_assign");
+            let _a = p("fixture.rs:400:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:390:12 join");
+            let _a = p("fixture.rs:405:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:397:12 plus_assign");
+            let _a = p("fixture.rs:412:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:402:12 join");
+            let _a = p("fixture.rs:417:12 join");
             self + &o
         }
     }
@@ -409,7 +424,7 @@ pub fn flow_left_ref() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:411:12 add_assign");
+            let _a = p("fixture.rs:426:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -427,7 +442,7 @@ pub fn flow_left_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:429:8 ctx_call_c");
+    let _a = p("fixture.rs:444:8 ctx_call_c");
     trait OvJ: Sized {
         fn plus_assign(&mut self, o: &Self);
         fn join(self, o: Self) -> Self;
@@ -435,24 +450,24 @@ pub fn ctx_call_c(ctx_src: i64) {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:437:12 plus_assign");
+            let _a = p("fixture.rs:452:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:442:12 join");
+            let _a = p("fixture.rs:457:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:449:12 plus_assign");
+            let _a = p("fixture.rs:464:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:454:12 join");
+            let _a = p("fixture.rs:469:12 join");
             self + &o
         }
     }
@@ -461,7 +476,7 @@ pub fn ctx_call_c(ctx_src: i64) {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:463:12 add_assign");
+            let _a = p("fixture.rs:478:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -479,19 +494,19 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:481:8 ctrl_1_call");
+    let _a = p("fixture.rs:496:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:487:8 ctrl_1_generic");
+    let _a = p("fixture.rs:502:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:493:8 ctx_gen_c");
+    let _a = p("fixture.rs:508:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     trait OvJ: Sized {
         fn plus_assign(&mut self, o: &Self);
@@ -500,24 +515,24 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:502:12 plus_assign");
+            let _a = p("fixture.rs:517:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:507:12 join");
+            let _a = p("fixture.rs:522:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:514:12 plus_assign");
+            let _a = p("fixture.rs:529:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:519:12 join");
+            let _a = p("fixture.rs:534:12 join");
             self + &o
         }
     }
@@ -526,7 +541,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:528:12 add_assign");
+            let _a = p("fixture.rs:543:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -543,11 +558,23 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(o);
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:561:8 ctrl_1_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_c(ctx_s);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:567:8 ctrl_1_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_c(ctx_s);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:546:8 ctrl_1_closure");
+    let _a = p("fixture.rs:573:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:549:18 closure");
+        let _a = p("fixture.rs:576:18 closure");
         trait OvJ: Sized {
             fn plus_assign(&mut self, o: &Self);
             fn join(self, o: Self) -> Self;
@@ -555,24 +582,24 @@ pub fn ctrl_1_closure() {
         
         impl OvJ for i64 {
             fn plus_assign(&mut self, o: &i64) {
-                let _a = p("fixture.rs:557:16 plus_assign");
+                let _a = p("fixture.rs:584:16 plus_assign");
                 *self += o;
             }
         
             fn join(self, o: i64) -> i64 {
-                let _a = p("fixture.rs:562:16 join");
+                let _a = p("fixture.rs:589:16 join");
                 self ^ o
             }
         }
         
         impl OvJ for String {
             fn plus_assign(&mut self, o: &String) {
-                let _a = p("fixture.rs:569:16 plus_assign");
+                let _a = p("fixture.rs:596:16 plus_assign");
                 self.push_str(o);
             }
         
             fn join(self, o: String) -> String {
-                let _a = p("fixture.rs:574:16 join");
+                let _a = p("fixture.rs:601:16 join");
                 self + &o
             }
         }
@@ -581,7 +608,7 @@ pub fn ctrl_1_closure() {
         
         impl<T: OvJ> std::ops::AddAssign for OvA<T> {
             fn add_assign(&mut self, o: OvA<T>) {
-                let _a = p("fixture.rs:583:16 add_assign");
+                let _a = p("fixture.rs:610:16 add_assign");
                 self.0.plus_assign(&o.0);
             }
         }
@@ -608,7 +635,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:610:8 CtxImplC::run");
+        let _a = p("fixture.rs:637:8 CtxImplC::run");
         trait OvJ: Sized {
             fn plus_assign(&mut self, o: &Self);
             fn join(self, o: Self) -> Self;
@@ -616,24 +643,24 @@ impl CtxRunnerC for CtxImplC {
         
         impl OvJ for i64 {
             fn plus_assign(&mut self, o: &i64) {
-                let _a = p("fixture.rs:618:16 plus_assign");
+                let _a = p("fixture.rs:645:16 plus_assign");
                 *self += o;
             }
         
             fn join(self, o: i64) -> i64 {
-                let _a = p("fixture.rs:623:16 join");
+                let _a = p("fixture.rs:650:16 join");
                 self ^ o
             }
         }
         
         impl OvJ for String {
             fn plus_assign(&mut self, o: &String) {
-                let _a = p("fixture.rs:630:16 plus_assign");
+                let _a = p("fixture.rs:657:16 plus_assign");
                 self.push_str(o);
             }
         
             fn join(self, o: String) -> String {
-                let _a = p("fixture.rs:635:16 join");
+                let _a = p("fixture.rs:662:16 join");
                 self + &o
             }
         }
@@ -642,7 +669,7 @@ impl CtxRunnerC for CtxImplC {
         
         impl<T: OvJ> std::ops::AddAssign for OvA<T> {
             fn add_assign(&mut self, o: OvA<T>) {
-                let _a = p("fixture.rs:644:16 add_assign");
+                let _a = p("fixture.rs:671:16 add_assign");
                 self.0.plus_assign(&o.0);
             }
         }
@@ -661,7 +688,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:663:8 ctrl_1_iface");
+    let _a = p("fixture.rs:690:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -672,7 +699,7 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:674:8 ctrl_1_field");
+    let _a = p("fixture.rs:701:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
@@ -684,24 +711,24 @@ pub fn ctrl_1_field() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:686:12 plus_assign");
+            let _a = p("fixture.rs:713:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:691:12 join");
+            let _a = p("fixture.rs:718:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:698:12 plus_assign");
+            let _a = p("fixture.rs:725:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:703:12 join");
+            let _a = p("fixture.rs:730:12 join");
             self + &o
         }
     }
@@ -710,7 +737,7 @@ pub fn ctrl_1_field() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:712:12 add_assign");
+            let _a = p("fixture.rs:739:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -728,7 +755,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:730:8 ctrl_1_elem");
+    let _a = p("fixture.rs:757:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
@@ -739,24 +766,24 @@ pub fn ctrl_1_elem() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:741:12 plus_assign");
+            let _a = p("fixture.rs:768:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:746:12 join");
+            let _a = p("fixture.rs:773:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:753:12 plus_assign");
+            let _a = p("fixture.rs:780:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:758:12 join");
+            let _a = p("fixture.rs:785:12 join");
             self + &o
         }
     }
@@ -765,7 +792,7 @@ pub fn ctrl_1_elem() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:767:12 add_assign");
+            let _a = p("fixture.rs:794:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }
@@ -783,12 +810,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:785:8 ctx_store_c");
+    let _a = p("fixture.rs:812:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:790:8 ctrl_1_ref");
+    let _a = p("fixture.rs:817:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);
@@ -800,24 +827,24 @@ pub fn ctrl_1_ref() {
     
     impl OvJ for i64 {
         fn plus_assign(&mut self, o: &i64) {
-            let _a = p("fixture.rs:802:12 plus_assign");
+            let _a = p("fixture.rs:829:12 plus_assign");
             *self += o;
         }
     
         fn join(self, o: i64) -> i64 {
-            let _a = p("fixture.rs:807:12 join");
+            let _a = p("fixture.rs:834:12 join");
             self ^ o
         }
     }
     
     impl OvJ for String {
         fn plus_assign(&mut self, o: &String) {
-            let _a = p("fixture.rs:814:12 plus_assign");
+            let _a = p("fixture.rs:841:12 plus_assign");
             self.push_str(o);
         }
     
         fn join(self, o: String) -> String {
-            let _a = p("fixture.rs:819:12 join");
+            let _a = p("fixture.rs:846:12 join");
             self + &o
         }
     }
@@ -826,7 +853,7 @@ pub fn ctrl_1_ref() {
     
     impl<T: OvJ> std::ops::AddAssign for OvA<T> {
         fn add_assign(&mut self, o: OvA<T>) {
-            let _a = p("fixture.rs:828:12 add_assign");
+            let _a = p("fixture.rs:855:12 add_assign");
             self.0.plus_assign(&o.0);
         }
     }

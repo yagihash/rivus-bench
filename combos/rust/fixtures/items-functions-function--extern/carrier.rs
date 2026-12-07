@@ -1,0 +1,23 @@
+use crate::rt::{p, sink};
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_file_id(a: i64) -> i64 { a }
+
+pub fn ctx_file_e(ctx_src: i64) {
+    let _a = p("carrier.rs:6:8 ctx_file_e");
+    let a: i64 = ctx_src;
+    let u: i64 = 20;
+    let r = flow_arg_file_id(a);
+    sink(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_file_id(a: i64) -> i64 { a }
+
+pub fn ctx_file_c(ctx_src: i64) {
+    let _a = p("carrier.rs:17:8 ctx_file_c");
+    let a: i64 = 10;
+    let u: i64 = ctx_src;
+    let r = ctrl_1_file_id(a);
+    sink(r);
+}

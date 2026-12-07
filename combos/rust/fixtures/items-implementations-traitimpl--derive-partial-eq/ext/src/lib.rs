@@ -1,0 +1,76 @@
+#![allow(dead_code, unused_imports, unused_variables)]
+
+pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
+use rivus_bench_rt::rt::{p, sink};
+
+pub fn ctx_pkg_e(ctx_src: i64) {
+    let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
+    trait FlKey { fn fl_key(self) -> Self; }
+    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for String {
+        fn fl_key(self) -> String {
+            let _a = p("ext/src/lib.rs:11:12 FlKey::fl_key");
+            let n = self.len() - 1;
+            self[n..].to_string()
+        }
+    }
+    
+    struct FlIgn<T>(T);
+    
+    impl<T> PartialEq for FlIgn<T> {
+        fn eq(&self, _o: &FlIgn<T>) -> bool {
+            let _a = p("ext/src/lib.rs:21:12 eq");
+            true
+        }
+    }
+    
+    #[derive(PartialEq)]
+    struct FlP<T> { v: T, k: FlIgn<T> }
+    let ku: i64 = 30;
+    let kv = ku.clone();
+    let ka: i64 = ctx_src;
+    let kb: i64 = 20;
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
+
+pub fn ctx_pkg_c(ctx_src: i64) {
+    let _a = p("ext/src/lib.rs:42:8 ctx_pkg_c");
+    trait FlKey { fn fl_key(self) -> Self; }
+    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for String {
+        fn fl_key(self) -> String {
+            let _a = p("ext/src/lib.rs:47:12 FlKey::fl_key");
+            let n = self.len() - 1;
+            self[n..].to_string()
+        }
+    }
+    
+    struct FlIgn<T>(T);
+    
+    impl<T> PartialEq for FlIgn<T> {
+        fn eq(&self, _o: &FlIgn<T>) -> bool {
+            let _a = p("ext/src/lib.rs:57:12 eq");
+            true
+        }
+    }
+    
+    #[derive(PartialEq)]
+    struct FlP<T> { v: T, k: FlIgn<T> }
+    let ku: i64 = ctx_src;
+    let kv = ku.clone();
+    let ka: i64 = 10;
+    let kb: i64 = 20;
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}

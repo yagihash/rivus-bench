@@ -1,0 +1,10 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = source();
+    <<hop:arg-param=c>>carrier_file::ctx_file_{k}(ctx_s);
+}
+<<file:carrier.rs>>
+pub fn <<def:c=ctx_file_{k}>>ctx_file_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_file_{k}|ctx_file_{k}@@
+    {BODY}
+}
