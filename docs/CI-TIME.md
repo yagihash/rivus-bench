@@ -573,3 +573,10 @@ Main at `ae968a07` has everything of G11: the committed programs, `check-scale` 
 - Local timings on one machine (4 programs at a time): `check-scale -lang go` on the 14 committed programs 8 s, `rust` 7 s; the 16 programs of N = 30 and N = 100 of one language took under 12 s together for Rust.
 
 **Does it fit the 10 minute budget?** Yes: about 3 min 35 s, 36% of it; the longest job is 2 min 45 s.
+
+## The real-tag truthdiff tests in the go job (G12 condition 2; task 00348, 2026-12-07)
+
+`scripts/ci/go.sh` fetches v0.2.0, v0.3.0, v0.3.1, v0.4.0 and v0.5.0 at depth 1 (`fetch_tags`) before the Test step, so that the six
+`TestReal*` / `*Tags` tests of `harness/truthdiff` run instead of skipping. Measured on a depth-1 clone (Mac, not CI): the five fetches took
+about 3 s, and the six tests ran 7 s of the package's 13 s (`TestCoverageTags` 4 s, `TestV020ToWorktreePasses` 2.3 s, the rest 0.1 s each).
+The estimate for the go job is therefore about +10 s; the run on the PR that added the step gives the CI number (see the PR's Testing section).

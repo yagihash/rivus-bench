@@ -12,6 +12,13 @@ go vet ./...
 # grammar/rust use the preinstalled `stable` toolchain or skip.
 # -gcflags=all=-l (no inlining) is needed by harness/rt/go (rt.go, calls_test.go). TestTakeTwiceMatchesCommitted is skipped: it only repeats
 # "Check the truth" below (a take and its equality with the committed files via git diff).
+# The real-tag tests of harness/truthdiff (the numbers between v0.2.0 ... v0.5.0) skip when a tag is absent; the checkout has no tags, so
+# they are fetched here (depth 1: only their trees are read; the PR-reason git log degrades to unknown). A fork without tags skips them.
+group "Fetch the release tags of the truthdiff tests"
+tags_ok=1
+fetch_tags v0.2.0 v0.3.0 v0.3.1 v0.4.0 v0.5.0 || { tags_ok=0; echo "tags missing (a fork?): the real-tag tests skip"; }
+real_tag_tests='^(TestCallsRealV040ToV050|TestCfgReal|TestCoverageTags|TestV020ToWorktreePasses|TestRealBodilessV031ToV040|TestRealPerfV040ToV050)$'
+
 group "Test"
 # go list runs on its own: the status of a process substitution is not checked, and a failing list must not pass with fewer packages.
 all=$(go list ./harness/...)
@@ -24,7 +31,15 @@ if [ "${#pkgs[@]}" -eq 0 ]; then
   echo "error: no packages to test under ./harness/..." >&2
   exit 1
 fi
-go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip '^TestTakeTwiceMatchesCommitted$'
+go test -gcflags=all=-l "${pkgs[@]}" ./grammar/... -skip "^TestTakeTwiceMatchesCommitted\$|$real_tag_tests"
+
+# The real-tag tests run on their own with -v, so that the log shows each PASS; with the tags they must not skip.
+group "Test the real-tag truthdiff tests"
+go test -count=1 -v -run "$real_tag_tests" ./harness/truthdiff | tee "$RUNNER_TEMP/real-tags.log"
+if [ "$tags_ok" = 1 ] && grep -q -- '--- SKIP' "$RUNNER_TEMP/real-tags.log"; then
+  echo "::error::a real-tag test skipped although the tags were fetched"
+  exit 1
+fi
 
 group "Test scripts/release-notes.sh"
 ./scripts/ci/release-notes_test.sh
