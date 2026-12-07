@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,17 +13,17 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_i(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_i");
+    let _a = p("fixture.rs:15:8 ctx_call_i");
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:16:12 acc");
+            let _a = p("fixture.rs:19:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:22:12 acc");
+            let _a = p("fixture.rs:25:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -31,7 +34,7 @@ pub fn ctx_call_i(ctx_src: i64) {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:33:12 drop");
+            let _a = p("fixture.rs:36:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -49,30 +52,30 @@ pub fn ctx_call_i(ctx_src: i64) {
 }
 
 pub fn flow_drop_first_call() {
-    let _a = p("fixture.rs:51:8 flow_drop_first_call");
+    let _a = p("fixture.rs:54:8 flow_drop_first_call");
     let ctx_s = source();
     ctx_call_i(ctx_s);
 }
 
 pub fn flow_drop_first_generic() {
-    let _a = p("fixture.rs:57:8 flow_drop_first_generic");
+    let _a = p("fixture.rs:60:8 flow_drop_first_generic");
     let ctx_s = source();
     ctx_gen_i(ctx_s);
 }
 
 pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:63:8 ctx_gen_i");
+    let _a = p("fixture.rs:66:8 ctx_gen_i");
     let ctx_src: i64 = ctx_p.into();
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:68:12 acc");
+            let _a = p("fixture.rs:71:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:74:12 acc");
+            let _a = p("fixture.rs:77:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -83,7 +86,7 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:85:12 drop");
+            let _a = p("fixture.rs:88:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -100,21 +103,33 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(r);
 }
 
+pub fn flow_drop_first_file() {
+    let _a = p("fixture.rs:106:8 flow_drop_first_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_i(ctx_s);
+}
+
+pub fn flow_drop_first_pkg() {
+    let _a = p("fixture.rs:112:8 flow_drop_first_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_i(ctx_s);
+}
+
 pub fn flow_drop_first_closure() {
-    let _a = p("fixture.rs:103:8 flow_drop_first_closure");
+    let _a = p("fixture.rs:118:8 flow_drop_first_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:106:18 closure");
+        let _a = p("fixture.rs:121:18 closure");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:110:16 acc");
+                let _a = p("fixture.rs:125:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:116:16 acc");
+                let _a = p("fixture.rs:131:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -125,7 +140,7 @@ pub fn flow_drop_first_closure() {
         
         impl<T: Acc> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:127:16 drop");
+                let _a = p("fixture.rs:142:16 drop");
                 let o = self.log.take();
                 let n = o.acc(&self.v);
                 self.log.set(n);
@@ -152,17 +167,17 @@ struct CtxImplI;
 
 impl CtxRunnerI for CtxImplI {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:154:8 CtxImplI::run");
+        let _a = p("fixture.rs:169:8 CtxImplI::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:158:16 acc");
+                let _a = p("fixture.rs:173:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:164:16 acc");
+                let _a = p("fixture.rs:179:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -173,7 +188,7 @@ impl CtxRunnerI for CtxImplI {
         
         impl<T: Acc> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:175:16 drop");
+                let _a = p("fixture.rs:190:16 drop");
                 let o = self.log.take();
                 let n = o.acc(&self.v);
                 self.log.set(n);
@@ -192,7 +207,7 @@ impl CtxRunnerI for CtxImplI {
 }
 
 pub fn flow_drop_first_iface() {
-    let _a = p("fixture.rs:194:8 flow_drop_first_iface");
+    let _a = p("fixture.rs:209:8 flow_drop_first_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerI = &CtxImplI;
     ctx_r.run(ctx_s);
@@ -203,7 +218,7 @@ struct CtxBoxI {
 }
 
 pub fn flow_drop_first_field() {
-    let _a = p("fixture.rs:205:8 flow_drop_first_field");
+    let _a = p("fixture.rs:220:8 flow_drop_first_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxI { f: 0 };
     ctx_b.f = ctx_s;
@@ -211,13 +226,13 @@ pub fn flow_drop_first_field() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:213:12 acc");
+            let _a = p("fixture.rs:228:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:219:12 acc");
+            let _a = p("fixture.rs:234:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -228,7 +243,7 @@ pub fn flow_drop_first_field() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:230:12 drop");
+            let _a = p("fixture.rs:245:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -246,20 +261,20 @@ pub fn flow_drop_first_field() {
 }
 
 pub fn flow_drop_first_elem() {
-    let _a = p("fixture.rs:248:8 flow_drop_first_elem");
+    let _a = p("fixture.rs:263:8 flow_drop_first_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:255:12 acc");
+            let _a = p("fixture.rs:270:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:261:12 acc");
+            let _a = p("fixture.rs:276:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -270,7 +285,7 @@ pub fn flow_drop_first_elem() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:272:12 drop");
+            let _a = p("fixture.rs:287:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -288,12 +303,12 @@ pub fn flow_drop_first_elem() {
 }
 
 pub fn ctx_store_i(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:290:8 ctx_store_i");
+    let _a = p("fixture.rs:305:8 ctx_store_i");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_drop_first_ref() {
-    let _a = p("fixture.rs:295:8 flow_drop_first_ref");
+    let _a = p("fixture.rs:310:8 flow_drop_first_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_i(&mut ctx_slot, ctx_s);
@@ -301,13 +316,13 @@ pub fn flow_drop_first_ref() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:303:12 acc");
+            let _a = p("fixture.rs:318:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:309:12 acc");
+            let _a = p("fixture.rs:324:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -318,7 +333,7 @@ pub fn flow_drop_first_ref() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:320:12 drop");
+            let _a = p("fixture.rs:335:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -336,17 +351,17 @@ pub fn flow_drop_first_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:338:8 ctx_call_c");
+    let _a = p("fixture.rs:353:8 ctx_call_c");
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:342:12 acc");
+            let _a = p("fixture.rs:357:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:348:12 acc");
+            let _a = p("fixture.rs:363:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -357,7 +372,7 @@ pub fn ctx_call_c(ctx_src: i64) {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:359:12 drop");
+            let _a = p("fixture.rs:374:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -375,30 +390,30 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:377:8 ctrl_1_call");
+    let _a = p("fixture.rs:392:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:383:8 ctrl_1_generic");
+    let _a = p("fixture.rs:398:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:389:8 ctx_gen_c");
+    let _a = p("fixture.rs:404:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:394:12 acc");
+            let _a = p("fixture.rs:409:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:400:12 acc");
+            let _a = p("fixture.rs:415:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -409,7 +424,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:411:12 drop");
+            let _a = p("fixture.rs:426:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -426,21 +441,33 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     sink(r);
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:444:8 ctrl_1_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_c(ctx_s);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:450:8 ctrl_1_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_c(ctx_s);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:429:8 ctrl_1_closure");
+    let _a = p("fixture.rs:456:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:432:18 closure");
+        let _a = p("fixture.rs:459:18 closure");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:436:16 acc");
+                let _a = p("fixture.rs:463:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:442:16 acc");
+                let _a = p("fixture.rs:469:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -451,7 +478,7 @@ pub fn ctrl_1_closure() {
         
         impl<T: Acc> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:453:16 drop");
+                let _a = p("fixture.rs:480:16 drop");
                 let o = self.log.take();
                 let n = o.acc(&self.v);
                 self.log.set(n);
@@ -478,17 +505,17 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:480:8 CtxImplC::run");
+        let _a = p("fixture.rs:507:8 CtxImplC::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:484:16 acc");
+                let _a = p("fixture.rs:511:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:490:16 acc");
+                let _a = p("fixture.rs:517:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -499,7 +526,7 @@ impl CtxRunnerC for CtxImplC {
         
         impl<T: Acc> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:501:16 drop");
+                let _a = p("fixture.rs:528:16 drop");
                 let o = self.log.take();
                 let n = o.acc(&self.v);
                 self.log.set(n);
@@ -518,7 +545,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:520:8 ctrl_1_iface");
+    let _a = p("fixture.rs:547:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -529,7 +556,7 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:531:8 ctrl_1_field");
+    let _a = p("fixture.rs:558:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
@@ -537,13 +564,13 @@ pub fn ctrl_1_field() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:539:12 acc");
+            let _a = p("fixture.rs:566:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:545:12 acc");
+            let _a = p("fixture.rs:572:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -554,7 +581,7 @@ pub fn ctrl_1_field() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:556:12 drop");
+            let _a = p("fixture.rs:583:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -572,20 +599,20 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:574:8 ctrl_1_elem");
+    let _a = p("fixture.rs:601:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:581:12 acc");
+            let _a = p("fixture.rs:608:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:587:12 acc");
+            let _a = p("fixture.rs:614:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -596,7 +623,7 @@ pub fn ctrl_1_elem() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:598:12 drop");
+            let _a = p("fixture.rs:625:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);
@@ -614,12 +641,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:616:8 ctx_store_c");
+    let _a = p("fixture.rs:643:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:621:8 ctrl_1_ref");
+    let _a = p("fixture.rs:648:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);
@@ -627,13 +654,13 @@ pub fn ctrl_1_ref() {
     trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
     impl Acc for i64 {
         fn acc(&self, v: &i64) -> i64 {
-            let _a = p("fixture.rs:629:12 acc");
+            let _a = p("fixture.rs:656:12 acc");
             self * 100000 + v
         }
     }
     impl Acc for String {
         fn acc(&self, v: &String) -> String {
-            let _a = p("fixture.rs:635:12 acc");
+            let _a = p("fixture.rs:662:12 acc");
             format!("{}{}", self, v)
         }
     }
@@ -644,7 +671,7 @@ pub fn ctrl_1_ref() {
     
     impl<T: Acc> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:646:12 drop");
+            let _a = p("fixture.rs:673:12 drop");
             let o = self.log.take();
             let n = o.acc(&self.v);
             self.log.set(n);

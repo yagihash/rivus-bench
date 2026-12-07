@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,10 +13,10 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:15:8 rec");
+        let _a = p("fixture.rs:18:8 rec");
         sink(v);
     }
     struct P {
@@ -22,7 +25,7 @@ pub fn ctx_call_e(ctx_src: i64) {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:24:12 fmt");
+            let _a = p("fixture.rs:27:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -31,7 +34,7 @@ pub fn ctx_call_e(ctx_src: i64) {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:33:12 eq");
+            let _a = p("fixture.rs:36:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -50,23 +53,23 @@ pub fn ctx_call_e(ctx_src: i64) {
 }
 
 pub fn flow_eq_left_call() {
-    let _a = p("fixture.rs:52:8 flow_eq_left_call");
+    let _a = p("fixture.rs:55:8 flow_eq_left_call");
     let ctx_s = source();
     ctx_call_e(ctx_s);
 }
 
 pub fn flow_eq_left_generic() {
-    let _a = p("fixture.rs:58:8 flow_eq_left_generic");
+    let _a = p("fixture.rs:61:8 flow_eq_left_generic");
     let ctx_s = source();
     ctx_gen_e(ctx_s);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:64:8 ctx_gen_e");
+    let _a = p("fixture.rs:67:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:68:8 rec");
+        let _a = p("fixture.rs:71:8 rec");
         sink(v);
     }
     struct P {
@@ -75,7 +78,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:77:12 fmt");
+            let _a = p("fixture.rs:80:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -84,7 +87,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:86:12 eq");
+            let _a = p("fixture.rs:89:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -102,14 +105,26 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) {
     assert_eq!(x, y);
 }
 
+pub fn flow_eq_left_file() {
+    let _a = p("fixture.rs:108:8 flow_eq_left_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_e(ctx_s);
+}
+
+pub fn flow_eq_left_pkg() {
+    let _a = p("fixture.rs:114:8 flow_eq_left_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_e(ctx_s);
+}
+
 pub fn flow_eq_left_closure() {
-    let _a = p("fixture.rs:105:8 flow_eq_left_closure");
+    let _a = p("fixture.rs:120:8 flow_eq_left_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:108:18 closure");
+        let _a = p("fixture.rs:123:18 closure");
         use std::fmt;
         fn rec(v: i64) {
-            let _a = p("fixture.rs:111:12 rec");
+            let _a = p("fixture.rs:126:12 rec");
             sink(v);
         }
         struct P {
@@ -118,7 +133,7 @@ pub fn flow_eq_left_closure() {
         }
         impl fmt::Debug for P {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                let _a = p("fixture.rs:120:16 fmt");
+                let _a = p("fixture.rs:135:16 fmt");
                 let s = self.d.to_string();
                 let c = self.d.clone();
                 rec(c);
@@ -127,7 +142,7 @@ pub fn flow_eq_left_closure() {
         }
         impl PartialEq for P {
             fn eq(&self, o: &P) -> bool {
-                let _a = p("fixture.rs:129:16 eq");
+                let _a = p("fixture.rs:144:16 eq");
                 let c = self.v.clone();
                 rec(c);
                 let c2 = o.v.clone();
@@ -155,10 +170,10 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:157:8 CtxImplE::run");
+        let _a = p("fixture.rs:172:8 CtxImplE::run");
         use std::fmt;
         fn rec(v: i64) {
-            let _a = p("fixture.rs:160:12 rec");
+            let _a = p("fixture.rs:175:12 rec");
             sink(v);
         }
         struct P {
@@ -167,7 +182,7 @@ impl CtxRunnerE for CtxImplE {
         }
         impl fmt::Debug for P {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                let _a = p("fixture.rs:169:16 fmt");
+                let _a = p("fixture.rs:184:16 fmt");
                 let s = self.d.to_string();
                 let c = self.d.clone();
                 rec(c);
@@ -176,7 +191,7 @@ impl CtxRunnerE for CtxImplE {
         }
         impl PartialEq for P {
             fn eq(&self, o: &P) -> bool {
-                let _a = p("fixture.rs:178:16 eq");
+                let _a = p("fixture.rs:193:16 eq");
                 let c = self.v.clone();
                 rec(c);
                 let c2 = o.v.clone();
@@ -196,7 +211,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_eq_left_iface() {
-    let _a = p("fixture.rs:198:8 flow_eq_left_iface");
+    let _a = p("fixture.rs:213:8 flow_eq_left_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     ctx_r.run(ctx_s);
@@ -207,14 +222,14 @@ struct CtxBoxE {
 }
 
 pub fn flow_eq_left_field() {
-    let _a = p("fixture.rs:209:8 flow_eq_left_field");
+    let _a = p("fixture.rs:224:8 flow_eq_left_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.f = ctx_s;
     let ctx_src = ctx_b.f;
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:216:8 rec");
+        let _a = p("fixture.rs:231:8 rec");
         sink(v);
     }
     struct P {
@@ -223,7 +238,7 @@ pub fn flow_eq_left_field() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:225:12 fmt");
+            let _a = p("fixture.rs:240:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -232,7 +247,7 @@ pub fn flow_eq_left_field() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:234:12 eq");
+            let _a = p("fixture.rs:249:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -251,13 +266,13 @@ pub fn flow_eq_left_field() {
 }
 
 pub fn flow_eq_left_elem() {
-    let _a = p("fixture.rs:253:8 flow_eq_left_elem");
+    let _a = p("fixture.rs:268:8 flow_eq_left_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:259:8 rec");
+        let _a = p("fixture.rs:274:8 rec");
         sink(v);
     }
     struct P {
@@ -266,7 +281,7 @@ pub fn flow_eq_left_elem() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:268:12 fmt");
+            let _a = p("fixture.rs:283:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -275,7 +290,7 @@ pub fn flow_eq_left_elem() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:277:12 eq");
+            let _a = p("fixture.rs:292:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -294,19 +309,19 @@ pub fn flow_eq_left_elem() {
 }
 
 pub fn ctx_store_e(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:296:8 ctx_store_e");
+    let _a = p("fixture.rs:311:8 ctx_store_e");
     *ctx_p = ctx_v;
 }
 
 pub fn flow_eq_left_ref() {
-    let _a = p("fixture.rs:301:8 flow_eq_left_ref");
+    let _a = p("fixture.rs:316:8 flow_eq_left_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_e(&mut ctx_slot, ctx_s);
     let ctx_src = ctx_slot;
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:308:8 rec");
+        let _a = p("fixture.rs:323:8 rec");
         sink(v);
     }
     struct P {
@@ -315,7 +330,7 @@ pub fn flow_eq_left_ref() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:317:12 fmt");
+            let _a = p("fixture.rs:332:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -324,7 +339,7 @@ pub fn flow_eq_left_ref() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:326:12 eq");
+            let _a = p("fixture.rs:341:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -343,10 +358,10 @@ pub fn flow_eq_left_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) {
-    let _a = p("fixture.rs:345:8 ctx_call_c");
+    let _a = p("fixture.rs:360:8 ctx_call_c");
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:348:8 rec");
+        let _a = p("fixture.rs:363:8 rec");
         sink(v);
     }
     struct P {
@@ -355,7 +370,7 @@ pub fn ctx_call_c(ctx_src: i64) {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:357:12 fmt");
+            let _a = p("fixture.rs:372:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -364,7 +379,7 @@ pub fn ctx_call_c(ctx_src: i64) {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:366:12 eq");
+            let _a = p("fixture.rs:381:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -383,23 +398,23 @@ pub fn ctx_call_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:385:8 ctrl_1_call");
+    let _a = p("fixture.rs:400:8 ctrl_1_call");
     let ctx_s = source();
     ctx_call_c(ctx_s);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:391:8 ctrl_1_generic");
+    let _a = p("fixture.rs:406:8 ctrl_1_generic");
     let ctx_s = source();
     ctx_gen_c(ctx_s);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
-    let _a = p("fixture.rs:397:8 ctx_gen_c");
+    let _a = p("fixture.rs:412:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:401:8 rec");
+        let _a = p("fixture.rs:416:8 rec");
         sink(v);
     }
     struct P {
@@ -408,7 +423,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:410:12 fmt");
+            let _a = p("fixture.rs:425:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -417,7 +432,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:419:12 eq");
+            let _a = p("fixture.rs:434:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -435,14 +450,26 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) {
     assert_eq!(x, y);
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:453:8 ctrl_1_file");
+    let ctx_s = source();
+    carrier_file::ctx_file_c(ctx_s);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:459:8 ctrl_1_pkg");
+    let ctx_s = source();
+    ext::ctx_pkg_c(ctx_s);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:438:8 ctrl_1_closure");
+    let _a = p("fixture.rs:465:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || {
-        let _a = p("fixture.rs:441:18 closure");
+        let _a = p("fixture.rs:468:18 closure");
         use std::fmt;
         fn rec(v: i64) {
-            let _a = p("fixture.rs:444:12 rec");
+            let _a = p("fixture.rs:471:12 rec");
             sink(v);
         }
         struct P {
@@ -451,7 +478,7 @@ pub fn ctrl_1_closure() {
         }
         impl fmt::Debug for P {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                let _a = p("fixture.rs:453:16 fmt");
+                let _a = p("fixture.rs:480:16 fmt");
                 let s = self.d.to_string();
                 let c = self.d.clone();
                 rec(c);
@@ -460,7 +487,7 @@ pub fn ctrl_1_closure() {
         }
         impl PartialEq for P {
             fn eq(&self, o: &P) -> bool {
-                let _a = p("fixture.rs:462:16 eq");
+                let _a = p("fixture.rs:489:16 eq");
                 let c = self.v.clone();
                 rec(c);
                 let c2 = o.v.clone();
@@ -488,10 +515,10 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:490:8 CtxImplC::run");
+        let _a = p("fixture.rs:517:8 CtxImplC::run");
         use std::fmt;
         fn rec(v: i64) {
-            let _a = p("fixture.rs:493:12 rec");
+            let _a = p("fixture.rs:520:12 rec");
             sink(v);
         }
         struct P {
@@ -500,7 +527,7 @@ impl CtxRunnerC for CtxImplC {
         }
         impl fmt::Debug for P {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-                let _a = p("fixture.rs:502:16 fmt");
+                let _a = p("fixture.rs:529:16 fmt");
                 let s = self.d.to_string();
                 let c = self.d.clone();
                 rec(c);
@@ -509,7 +536,7 @@ impl CtxRunnerC for CtxImplC {
         }
         impl PartialEq for P {
             fn eq(&self, o: &P) -> bool {
-                let _a = p("fixture.rs:511:16 eq");
+                let _a = p("fixture.rs:538:16 eq");
                 let c = self.v.clone();
                 rec(c);
                 let c2 = o.v.clone();
@@ -529,7 +556,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:531:8 ctrl_1_iface");
+    let _a = p("fixture.rs:558:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     ctx_r.run(ctx_s);
@@ -540,14 +567,14 @@ struct CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:542:8 ctrl_1_field");
+    let _a = p("fixture.rs:569:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.f = ctx_s;
     let ctx_src = ctx_b.f;
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:549:8 rec");
+        let _a = p("fixture.rs:576:8 rec");
         sink(v);
     }
     struct P {
@@ -556,7 +583,7 @@ pub fn ctrl_1_field() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:558:12 fmt");
+            let _a = p("fixture.rs:585:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -565,7 +592,7 @@ pub fn ctrl_1_field() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:567:12 eq");
+            let _a = p("fixture.rs:594:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -584,13 +611,13 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:586:8 ctrl_1_elem");
+    let _a = p("fixture.rs:613:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = [ctx_s];
     let ctx_src = ctx_e[0];
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:592:8 rec");
+        let _a = p("fixture.rs:619:8 rec");
         sink(v);
     }
     struct P {
@@ -599,7 +626,7 @@ pub fn ctrl_1_elem() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:601:12 fmt");
+            let _a = p("fixture.rs:628:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -608,7 +635,7 @@ pub fn ctrl_1_elem() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:610:12 eq");
+            let _a = p("fixture.rs:637:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
@@ -627,19 +654,19 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_store_c(ctx_p: &mut i64, ctx_v: i64) {
-    let _a = p("fixture.rs:629:8 ctx_store_c");
+    let _a = p("fixture.rs:656:8 ctx_store_c");
     *ctx_p = ctx_v;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:634:8 ctrl_1_ref");
+    let _a = p("fixture.rs:661:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_store_c(&mut ctx_slot, ctx_s);
     let ctx_src = ctx_slot;
     use std::fmt;
     fn rec(v: i64) {
-        let _a = p("fixture.rs:641:8 rec");
+        let _a = p("fixture.rs:668:8 rec");
         sink(v);
     }
     struct P {
@@ -648,7 +675,7 @@ pub fn ctrl_1_ref() {
     }
     impl fmt::Debug for P {
         fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-            let _a = p("fixture.rs:650:12 fmt");
+            let _a = p("fixture.rs:677:12 fmt");
             let s = self.d.to_string();
             let c = self.d.clone();
             rec(c);
@@ -657,7 +684,7 @@ pub fn ctrl_1_ref() {
     }
     impl PartialEq for P {
         fn eq(&self, o: &P) -> bool {
-            let _a = p("fixture.rs:659:12 eq");
+            let _a = p("fixture.rs:686:12 eq");
             let c = self.v.clone();
             rec(c);
             let c2 = o.v.clone();
