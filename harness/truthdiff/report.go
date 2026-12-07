@@ -131,7 +131,7 @@ func WriteJSON(w io.Writer, r Report) error {
 	for i := range rep.Summary {
 		s := &rep.Summary[i]
 		for _, c := range r.Changes {
-			if c.Kind != s.Kind {
+			if SummaryKind(c) != s.Kind {
 				continue
 			}
 			switch c.Class {
