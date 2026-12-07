@@ -55,6 +55,19 @@ func DartContexts(root string, na map[string]string) []string {
 	return out
 }
 
+// Meta is combos/<lang>/_meta.json: the toolchain record of truth/<lang>/_meta.json (meta) and the contexts the set has.
+func Meta(root, lang string, meta []byte) (map[string]any, error) {
+	if lang == "dart" {
+		return DartMeta(root, meta)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(meta, &m); err != nil {
+		return nil, err
+	}
+	m["contexts"] = TemplateContexts(root, lang)
+	return m, nil
+}
+
 // DartMeta is combos/dart/_meta.json: the toolchain record of truth/dart/_meta.json (meta) and the contexts the set has.
 func DartMeta(root string, meta []byte) (map[string]any, error) {
 	var m map[string]any
