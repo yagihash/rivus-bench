@@ -593,18 +593,33 @@ var rustClosureBindRe = regexp.MustCompile(`\blet\s+(?:mut\s+)?(\w+)\b[^=;]*=\s*
 // (its id is `fixture.rs:L:C closure`, the position of its first `|`), so the binding is what ties the variable to the callee, as for a
 // function pointer: the `|` of the binding has to be at the position of the callee id, so a variable that is shadowed or bound to
 // another closure is not taken for this one. A closure that std calls is reached through `via: "std"` and never takes this path.
-func rustClosureCall(before []string, text string, e Edge) bool {
+func rustClosureCall(files map[string][]string, site, pre, text string, e Edge) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
-	if m == nil || !strings.HasSuffix(e.Callee, " closure") {
+	iife := rustClosureIIFERe.FindStringSubmatchIndex(text)
+	cm := rustClosureIDRe.FindStringSubmatch(e.Callee)
+	if (m == nil && iife == nil) || cm == nil {
 		return false
 	}
-	var l, c int
-	if _, err := fmt.Sscanf(e.Callee, "fixture.rs:%d:%d closure", &l, &c); err != nil || l < 1 || l > len(before) {
+	file := cm[1]
+	l, _ := strconv.Atoi(cm[2])
+	c, _ := strconv.Atoi(cm[3])
+	lines := files[file]
+	if l < 1 || l > len(lines) {
 		return false
 	}
-	b := rustClosureBindRe.FindStringSubmatchIndex(before[l-1])
-	return b != nil && before[l-1][b[2]:b[3]] == m[1] && utf8.RuneCountInString(before[l-1][:b[4]])+1 == c
+	if iife != nil { // `(|x| ..)(arg)`: the closure is written where it is called, so its first `|` is in the site's text
+		return file == site && l == e.Line && utf8.RuneCountInString(pre)+utf8.RuneCountInString(text[:iife[2]])+1 == c
+	}
+	// the closure is bound to the variable in its own file, which is not always the site's (a context in another file) nor above it
+	b := rustClosureBindRe.FindStringSubmatchIndex(lines[l-1])
+	return b != nil && lines[l-1][b[2]:b[3]] == m[1] && utf8.RuneCountInString(lines[l-1][:b[4]])+1 == c
 }
+
+// rustClosureIDRe is the id of a closure: its file, and the line and column of its first `|`. rustClosureIIFERe matches the text of a closure that is called where it is written.
+var (
+	rustClosureIDRe   = regexp.MustCompile(`^(.+):(\d+):(\d+) closure$`)
+	rustClosureIIFERe = regexp.MustCompile(`^\(\s*(?:move\s+)?(\|)`)
+)
 
 var rustAsmRe = regexp.MustCompile(`^asm!\(`)
 
@@ -677,7 +692,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
-		if sym || e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(lines[:e.Line-1], text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
+		if sym || e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(all, file, pre, text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
