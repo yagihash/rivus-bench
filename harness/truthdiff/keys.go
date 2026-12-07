@@ -38,15 +38,20 @@ func LoadKeyChanges(path string) ([]KeyChange, error) {
 }
 
 func (e KeyChange) covers(c Change) bool {
-	if e.Kind != c.Kind {
+	combo := strings.HasPrefix(c.Kind, "combo-") && c.Kind == "combo-"+e.Kind // an entry of a base fixture covers its combos
+	if e.Kind != c.Kind && !combo {
 		return false
+	}
+	if combo && e.ID != "" {
+		last := c.Key[strings.LastIndex(c.Key, "/")+1:]
+		return e.Lang == c.Lang && e.Fixture == c.Fixture && (last == e.ID || strings.HasPrefix(last, e.ID+"--"))
 	}
 	if c.Kind == "coverage" { // the key is <lang>-<kind>--<variant>, with no lang or fixture field
 		base := e.Lang + "-" + e.Fixture
 		if e.ID != "" {
-			return c.Key == e.ID
+			return c.Key == e.ID || strings.HasPrefix(c.Key, e.ID+"@")
 		}
-		return c.Key == base || strings.HasPrefix(c.Key, base+"--")
+		return c.Key == base || strings.HasPrefix(c.Key, base+"--") || strings.HasPrefix(c.Key, base+"@")
 	}
 	if e.Lang != c.Lang || e.Fixture != c.Fixture {
 		return false

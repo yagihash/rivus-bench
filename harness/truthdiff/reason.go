@@ -157,6 +157,12 @@ func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "combo-"); ok {
+		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
+	if c.Kind == "coverage" && c.Ctx != "" {
+		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*"}
+	}
 	switch c.Kind {
 	case "bodiless":
 		return []string{"truth/" + c.Lang + "/_bodiless_ctors.json"}
@@ -208,6 +214,8 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 	switch {
 	case c.Class == Moved:
 		return Positions
+	case c.Class == Added && (strings.HasPrefix(c.Kind, "combo-") || c.Ctx != ""):
+		return NewProgram // a combination of rows that exist is a new program, not a new syntax
 	case c.Class == Added && strings.HasPrefix(c.Kind, "perf"):
 		return NewProgram
 	case c.Class == Added && !oldFix[c.Lang+"/"+c.Fixture]:

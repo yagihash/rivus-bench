@@ -1,0 +1,155 @@
+package truthdiff
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+const cfFlow = `{"fixture":"f","id":"x--closure","combo":"go-f@closure","ctx":"closure","flow":true,"func":"a","implicit":false,"sink":"c.go:5:1","source":"c.go:3:1","hops":[{"edge":"capture","site":"c.go:4:1"},{"edge":"closure-call","site":"c.go:6:1","callee":"c.go:2:1 func-lit"}]}` + "\n"
+
+func comboTree(t *testing.T, flow string) Tree {
+	return tree(t, map[string]string{"combos/go/truth/f.flow.jsonl": flow})
+}
+
+func comboDiff(t *testing.T, o, n Tree) []Change {
+	t.Helper()
+	cs, err := Diff(o, n, []string{"combo-flow", "combo-calls"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cs
+}
+
+func TestComboAbsentIsNoChange(t *testing.T) {
+	empty := tree(t, map[string]string{"truth/go/f.flow.jsonl": base})
+	if cs, err := Diff(empty, empty, nil); err != nil || len(cs) != 0 {
+		t.Fatalf("%v %v", cs, err)
+	}
+	d, err := Digests(empty, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k := range d {
+		if strings.HasPrefix(k, "combo-") {
+			t.Errorf("digest of %s with no rows", k)
+		}
+	}
+	var b strings.Builder
+	if err := WriteMarkdown(&b, Report{Old: "a", New: "b", Changes: []Change{{Kind: "flow", Class: Added, Lang: "go", Fixture: "f", Key: "k", Reason: NewSyntax}}}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(b.String(), "combo") {
+		t.Errorf("summary mentions combos:\n%s", b.String())
+	}
+}
+
+func TestComboAddedMovedAndReason(t *testing.T) {
+	cs := comboDiff(t, comboTree(t, ""), comboTree(t, cfFlow))
+	if len(cs) != 1 || cs[0].Class != Added || cs[0].Key != "go/f/x--closure" || cs[0].Ctx != "closure" {
+		t.Fatalf("got %+v", cs)
+	}
+	if got := structure(cs[0], map[string]bool{}, nil); got != NewProgram {
+		t.Errorf("reason %q", got)
+	}
+	moved := strings.Replace(cfFlow, "c.go:6:1", "c.go:9:1", 1)
+	if cs = comboDiff(t, comboTree(t, cfFlow), comboTree(t, moved)); len(cs) != 1 || cs[0].Class != Moved {
+		t.Errorf("moved hop: %+v", cs)
+	}
+	edge := strings.Replace(cfFlow, "capture", "field-load", 1)
+	if cs = comboDiff(t, comboTree(t, cfFlow), comboTree(t, edge)); len(cs) != 1 || cs[0].Class != Fields {
+		t.Errorf("changed edge: %+v", cs)
+	}
+}
+
+func TestComboCallsAndCoverageCells(t *testing.T) {
+	calls := `{"site":"c.go:6:1","callee":"c.go:2:1 func-lit","implicit":false,"kind":"call","ctx":"closure"}` + "\n"
+	cs, err := Diff(tree(t, nil), tree(t, map[string]string{"combos/go/truth/f.calls.jsonl": calls}), []string{"combo-calls"})
+	if err != nil || len(cs) != 1 || cs[0].Kind != "combo-calls" || cs[0].Ctx != "closure" {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	doc := func(state string) []byte {
+		return []byte(fmt.Sprintf(`{"combos":{"go":{"contexts":["closure"],"rows":[{"id":"go-f@closure","kind":"k","variant":"v","fixture":"f","ctx":"closure","state":%q,"reps":3,"flow_rows":9,"calls_rows":4}]}}}`, state))
+	}
+	rows, err := rowsOfJSON(doc("template"))
+	if err != nil || len(rows) != 1 || rows[0].Key != "go-f@closure" || rows[0].Ctx != "closure" || rows[0].Lang != "go" {
+		t.Fatalf("%+v %v", rows, err)
+	}
+	if _, ok := rows[0].Fields["variant"]; ok {
+		t.Errorf("variant is compared: %v", rows[0].Fields)
+	}
+	if got := structure(Change{Kind: "coverage", Class: Added, Lang: "go", Fixture: "f", Ctx: "closure"}, map[string]bool{}, nil); got != NewProgram {
+		t.Errorf("coverage reason %q", got)
+	}
+}
+
+func TestComboCheckKeys(t *testing.T) {
+	o := map[string]string{"combos/go/truth/f.flow.jsonl": cfFlow}
+	n := map[string]string{"combos/go/truth/f.flow.jsonl": ""}
+	check := func(allow []KeyChange) []Change {
+		cs, err := Diff(tree(t, o), tree(t, n), []string{"combo-flow"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return RemovedKeys(cs, allow)
+	}
+	if got := check(nil); len(got) != 1 {
+		t.Fatalf("lost key not reported: %+v", got)
+	}
+	for _, e := range []KeyChange{{Kind: "flow", Lang: "go", Fixture: "f"}, {Kind: "flow", Lang: "go", Fixture: "f", ID: "x"}} {
+		e.Reason = "r"
+		if got := check([]KeyChange{e}); len(got) != 0 {
+			t.Errorf("%+v: %+v", e, got)
+		}
+	}
+	if got := check([]KeyChange{{Kind: "flow", Lang: "go", Fixture: "f", ID: "y", Reason: "r"}}); len(got) != 1 {
+		t.Errorf("other id allowed: %+v", got)
+	}
+	if !(KeyChange{Kind: "coverage", Lang: "go", Fixture: "f--v"}).covers(Change{Kind: "coverage", Key: "go-f--v@closure"}) {
+		t.Error("coverage entry does not cover its combo cell")
+	}
+}
+
+func TestComboDigestStable(t *testing.T) {
+	a, err := Digests(comboTree(t, ""), []string{"combo-flow"})
+	b, err2 := Digests(comboTree(t, ""), []string{"combo-flow"})
+	if err != nil || err2 != nil || len(a) != len(b) {
+		t.Fatalf("%v %v %v %v", a, b, err, err2)
+	}
+	d, _ := Digests(comboTree(t, cfFlow), []string{"combo-flow"})
+	m := strings.Replace(cfFlow, "c.go:6:1", "c.go:9:1", 1)
+	e, _ := Digests(comboTree(t, m), []string{"combo-flow"})
+	if d["combo-flow"] == "" || d["combo-flow"] != e["combo-flow"] {
+		t.Errorf("digest depends on hop positions: %v %v", d, e)
+	}
+}
+
+func TestComboReleaseBodySize(t *testing.T) {
+	ctxs := []string{"call", "file", "pkg", "generic", "iface", "closure", "field", "elem", "ref"}
+	var cs []Change
+	for _, lang := range []string{"go", "dart", "rust"} {
+		for _, kind := range []string{"combo-flow", "combo-calls"} {
+			for pr := 1; pr <= 5; pr++ {
+				for _, ctx := range ctxs {
+					for i := 0; i < 3; i++ {
+						cs = append(cs, Change{Kind: kind, Class: Added, Lang: lang, Fixture: fmt.Sprintf("fx%d", i), Key: fmt.Sprintf("%s/%d/%s/%d", lang, pr, ctx, i), Reason: NewProgram, PR: 400 + pr, Ctx: ctx})
+					}
+				}
+			}
+		}
+	}
+	r := Report{Old: "v0.5.2", New: "v0.6.0", Changes: cs, Digests: map[string]string{"combo-flow": "abc", "combo-calls": "def"}}
+	var b strings.Builder
+	if err := WriteMarkdownBudget(&b, r, 1, "the asset"); err != nil {
+		t.Fatal(err)
+	}
+	out := b.String()
+	if len(out) >= 20000 {
+		t.Errorf("body is %d characters", len(out))
+	}
+	for _, want := range []string{"| combo-flow | 405 |", "| combo-calls | 405 |", "new-program", "closure: ", "## combo-flow (", "#405"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}

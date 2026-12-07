@@ -86,6 +86,9 @@ func WriteJSON(w io.Writer, r Report) error {
 		rep.Toolchains = map[string]string{}
 	}
 	for _, k := range kinds {
+		if kd, ok := registered(k); ok && kd.Optional && !hasKind(r.Changes, k) {
+			continue
+		}
 		rep.Summary = append(rep.Summary, kindSummary{Kind: k})
 	}
 	type gk struct {
@@ -180,4 +183,14 @@ func WriteJSON(w io.Writer, r Report) error {
 	}
 	_, err := w.Write(buf.Bytes())
 	return err
+}
+
+// hasKind reports whether a change is counted under the summary kind k.
+func hasKind(cs []Change, k string) bool {
+	for _, c := range cs {
+		if SummaryKind(c) == k {
+			return true
+		}
+	}
+	return false
 }

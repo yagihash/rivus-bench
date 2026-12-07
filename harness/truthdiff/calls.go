@@ -17,7 +17,7 @@ func init() {
 }
 
 // callFields are the compared fields of a calls row; calls rows have no verdict.
-var callFields = []string{"kind", "via", "via_entry", "via_syntax", "order", "modes", "derived"}
+var callFields = []string{"kind", "via", "via_entry", "via_syntax", "order", "modes", "derived", "ctx"} // ctx: combo rows only
 
 // Pos is a source position "file:line:col".
 type Pos struct {
@@ -61,8 +61,11 @@ func ParseCallee(s string) (Pos, string, error) {
 	return p, name, err
 }
 
-func readCalls(t Tree) ([]Row, error) {
-	files, err := t.Files("truth/")
+func readCalls(t Tree) ([]Row, error) { return readCallsAt(t, "calls", "truth/", 3) }
+
+// readCallsAt reads <prefix><lang>/[truth/]<fixture>.calls.jsonl: depth is the number of path parts.
+func readCallsAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
+	files, err := t.Files(prefix)
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +73,7 @@ func readCalls(t Tree) ([]Row, error) {
 	seen := map[string]bool{}
 	for _, f := range files {
 		parts := strings.Split(f.Path, "/")
-		if len(parts) != 3 || !strings.HasSuffix(parts[2], ".calls.jsonl") {
+		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".calls.jsonl") {
 			continue
 		}
 		lang := parts[1]
@@ -81,7 +84,7 @@ func readCalls(t Tree) ([]Row, error) {
 		for _, m := range recs {
 			fixture, _ := m["fixture"].(string)
 			if fixture == "" {
-				fixture = strings.TrimSuffix(parts[2], ".calls.jsonl")
+				fixture = strings.TrimSuffix(parts[depth-1], ".calls.jsonl")
 			}
 			site, _ := m["site"].(string)
 			callee, _ := m["callee"].(string)
@@ -109,7 +112,8 @@ func readCalls(t Tree) ([]Row, error) {
 					fields[n] = v
 				}
 			}
-			rows = append(rows, Row{Kind: "calls", Lang: lang, Fixture: fixture, Key: key, Shape: shape, Fields: fields})
+			ctx, _ := m["ctx"].(string)
+			rows = append(rows, Row{Kind: kind, Lang: lang, Fixture: fixture, Key: key, Shape: shape, Fields: fields, Ctx: ctx})
 		}
 	}
 	return rows, nil
@@ -195,7 +199,7 @@ func pairCalls(k Kind, old, new []Row) []Change {
 			for i := range ns {
 				c, changed := compareCalls(os[i], ns[i])
 				if !changed {
-					c = Change{Kind: "calls", Lang: ns[i].Lang, Fixture: ns[i].Fixture, Old: map[string]any{}, New: map[string]any{}}
+					c = Change{Kind: ns[i].Kind, Lang: ns[i].Lang, Fixture: ns[i].Fixture, Old: map[string]any{}, New: map[string]any{}}
 					c.Class = Moved
 				}
 				c.Key = ns[i].Key
@@ -213,10 +217,10 @@ func pairCalls(k Kind, old, new []Row) []Change {
 		}
 		amb := len(os) > 0 && len(ns) > 0
 		for _, o := range os {
-			out = append(out, Change{Kind: "calls", Class: Removed, Lang: o.Lang, Fixture: o.Fixture, Key: o.Key, Ambiguous: amb, Shape: s})
+			out = append(out, Change{Kind: o.Kind, Class: Removed, Lang: o.Lang, Fixture: o.Fixture, Key: o.Key, Ambiguous: amb, Shape: s})
 		}
 		for _, n := range ns {
-			out = append(out, Change{Kind: "calls", Class: Added, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key, Ambiguous: amb, Shape: s})
+			out = append(out, Change{Kind: n.Kind, Class: Added, Lang: n.Lang, Fixture: n.Fixture, Key: n.Key, Ambiguous: amb, Shape: s})
 		}
 	}
 	return out
