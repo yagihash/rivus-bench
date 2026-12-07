@@ -1,6 +1,7 @@
 package combos
 
 import (
+	"github.com/yagihash/rivus-bench/harness/gen"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -173,8 +174,44 @@ func TestPlace(t *testing.T) {
 }
 
 func TestStdImports(t *testing.T) {
-	got := stdImports("func f() {\n\t_ = fmt.Sprint(1)\n\t_ = sort.Ints\n\tx := struct{ time int }{}\n\t_ = x.time\n}\n")
+	got, err := stdImports("func f() {\n\t_ = fmt.Sprint(1)\n\t_ = sort.Ints\n\tx := struct{ time int }{}\n\t_ = x.time\n}\n")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(got) != 2 || got[0] != "fmt" || got[1] != "sort" {
 		t.Errorf("%v", got)
+	}
+}
+
+func TestStdImportsError(t *testing.T) {
+	if _, err := stdImports("func f( {\n"); err == nil || !strings.Contains(err.Error(), "standard imports") {
+		t.Errorf("err %v", err)
+	}
+}
+
+func TestPatchDriver(t *testing.T) {
+	got, err := patchDriver([]byte("x\n\trt.RunFlows(nil, ss)\n"))
+	if err != nil || !strings.Contains(string(got), "rt.RunFlows(flowVariants, ss)") {
+		t.Errorf("%s %v", got, err)
+	}
+	if _, err := patchDriver([]byte("rt.RunFlows(m, ss)")); err == nil {
+		t.Error("a driver without the call must fail")
+	}
+}
+
+func TestPkgImports(t *testing.T) {
+	got, err := pkgImports("go", "x", []string{"b/b.go", "a/a.go", "a/a2.go", "m.go"})
+	if err != nil || got != "\ta \"github.com/yagihash/rivus-bench/combos/go/fixtures/x/a\"\n\tb \"github.com/yagihash/rivus-bench/combos/go/fixtures/x/b\"\n" {
+		t.Errorf("%q %v", got, err)
+	}
+	if _, err := pkgImports("go", "x", []string{"a/p/p.go", "b/p/p.go"}); err == nil {
+		t.Error("two subpackages of one name must fail")
+	}
+}
+
+func TestExtraProbePath(t *testing.T) {
+	got, perrs := gen.InsertProbesIn("dep/dep.go", []byte("package dep\n\nfunc F() {\n}\n"))
+	if len(perrs) > 0 || !strings.Contains(string(got), `rt.P("dep/dep.go:`) || strings.Contains(string(got), `"fixture.go:`) {
+		t.Errorf("%s %v", got, perrs)
 	}
 }

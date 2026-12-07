@@ -96,7 +96,9 @@ func GenerateFixtures(root, lang string) error {
 	if err != nil {
 		return err
 	}
-	driver = bytes.Replace(driver, []byte("rt.RunFlows(nil, ss)"), []byte("rt.RunFlows(flowVariants, ss)"), 1)
+	if driver, err = patchDriver(driver); err != nil {
+		return err
+	}
 	out := filepath.Join(root, "combos", lang, "fixtures")
 	var ids []string
 	for id := range reps {
@@ -340,16 +342,22 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 		}
 	}
 	sort.Strings(extraNames)
-	pkgImport := ""
+	pkgImport, err := pkgImports(lang, id, extraNames)
+	if err != nil {
+		return nil, err
+	}
 	for _, f := range extraNames {
 		t := strings.TrimRight(strings.Join(fl[f], "\n"), "\n") + "\n"
 		pkg := "main"
 		if d := filepath.Dir(f); d != "." {
 			pkg = filepath.Base(d)
-			pkgImport = "\t" + pkg + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+lang+"/fixtures/"+id+"/"+d) + "\n"
 		}
 		hd := "package " + pkg + "\n\nimport (\n"
-		for _, i := range stdImports(t) {
+		std, err := stdImports(t)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
+		}
+		for _, i := range std {
 			hd += "\t" + strconv.Quote(i) + "\n"
 		}
 		hd += rtImport + ")\n\n"
@@ -357,7 +365,10 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 	}
 	text := strings.Join(fl[""], "\n")
 	text = strings.TrimRight(text, "\n") + "\n"
-	imports := stdImports(text)
+	imports, err := stdImports(text)
+	if err != nil {
+		return nil, fmt.Errorf("fixture.go: %w", err)
+	}
 	var h strings.Builder
 	h.WriteString("package main\n\nimport (\n")
 	for _, i := range imports {
@@ -408,17 +419,14 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 	// the other files are probed as fixture.go is, with their own path in the callee ids; the sink of a package of its own is
 	// declared after the probing (it is the runtime's, not a function of the fixture, so it is no callee)
 	for _, f := range extraNames {
-		// a file of package main is type-checked with fixture.go: the types its body reads may be declared there
 		var others [][]byte
 		if filepath.Dir(f) == "." {
 			others = [][]byte{full}
 		}
-		pr, perrs := gen.InsertProbesIn("fixture.go", []byte(extraText[f]), others...)
+		pr, perrs := gen.InsertProbesIn(f, []byte(extraText[f]), others...)
 		if len(perrs) > 0 {
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(perrs, "\n"))
 		}
-		pr = bytes.ReplaceAll(pr, []byte(`rt.P("fixture.go:`), []byte(`rt.P("`+f+":"))
-		pr = bytes.ReplaceAll(pr, []byte(`rt.PB("fixture.go:`), []byte(`rt.PB("`+f+":"))
 		if filepath.Dir(f) != "." {
 			pr = append(pr, []byte("\nfunc sink(v int) { rt.Sink(v) }\n")...)
 		}
@@ -435,10 +443,10 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 }
 
 // stdImports lists the standard packages the text uses by a qualified name that nothing in the file declares.
-func stdImports(text string) []string {
+func stdImports(text string) ([]string, error) {
 	f, err := parser.ParseFile(token.NewFileSet(), "fixture.go", "package main\n"+text, 0)
 	if err != nil {
-		return nil
+		return nil, fmt.Errorf("cannot find the standard imports: %w", err)
 	}
 	declared := map[string]bool{}
 	ast.Inspect(f, func(n ast.Node) bool {
@@ -464,5 +472,41 @@ func stdImports(text string) []string {
 		out = append(out, p)
 	}
 	sort.Strings(out)
-	return out
+	return out, nil
+}
+
+// patchDriver makes the driver run the flow variants of the fixture; it fails when the driver no longer has the call to patch.
+func patchDriver(driver []byte) ([]byte, error) {
+	const from = "rt.RunFlows(nil, ss)"
+	if !bytes.Contains(driver, []byte(from)) {
+		return nil, fmt.Errorf("driver.tmpl has no %q to patch", from)
+	}
+	return bytes.Replace(driver, []byte(from), []byte("rt.RunFlows(flowVariants, ss)"), 1), nil
+}
+
+// pkgImports is the import lines of the subpackages that the files (paths relative to the fixture directory) are in, one for each
+// directory. Two directories with one base name would give one package name twice: that is an error.
+func pkgImports(lang, id string, files []string) (string, error) {
+	base := map[string]string{}
+	var dirs []string
+	for _, f := range files {
+		d := filepath.Dir(f)
+		if d == "." {
+			continue
+		}
+		if prev, ok := base[filepath.Base(d)]; ok {
+			if prev == d {
+				continue
+			}
+			return "", fmt.Errorf("%s: the subpackages %s and %s have the same name", id, prev, d)
+		}
+		base[filepath.Base(d)] = d
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+	var b strings.Builder
+	for _, d := range dirs {
+		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+lang+"/fixtures/"+id+"/"+d) + "\n")
+	}
+	return b.String(), nil
 }
