@@ -29,9 +29,22 @@ type mdGroup struct {
 // WriteMarkdown writes the report for people (docs/G12-PLAN.md §3.1, §3.4).
 // An empty report is the one line "no truth change". No git, no I/O.
 func WriteMarkdown(w io.Writer, r Report) error {
+	return WriteMarkdownBudget(w, r, 0, "")
+}
+
+// WriteMarkdownBudget is WriteMarkdown with a size budget: when the report is
+// longer than maxBytes (0: no budget), the per-row lists of the groups are
+// dropped, the largest group first, until it fits. A trimmed group keeps its
+// heading and its per-language counts, and says how many rows were left out
+// and where: where is the text after "full report: ". The header, the summary
+// table and the group headings are never dropped.
+func WriteMarkdownBudget(w io.Writer, r Report, maxBytes int, where string) error {
 	if len(r.Changes) == 0 && len(r.NewFields) == 0 {
 		_, err := io.WriteString(w, "no truth change\n")
 		return err
+	}
+	if maxBytes > 0 && where == "" {
+		where = fmt.Sprintf("`harness truth-diff -old %s -new %s -format md`", r.Old, r.New)
 	}
 	kinds := append([]string(nil), r.Kinds...)
 	if len(kinds) == 0 {
@@ -97,6 +110,11 @@ func WriteMarkdown(w io.Writer, r Report) error {
 		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s | %s | %s | %s |\n", k, c[0], c[1], c[2], c[3], c[4], c[5], d)
 	}
 
+	type section struct {
+		kind string
+		g    *mdGroup
+	}
+	var secs []section
 	for _, k := range kinds {
 		own := map[string][]Change{} // the detail sections keep the rows' own kind
 		var names []string
@@ -109,8 +127,45 @@ func WriteMarkdown(w io.Writer, r Report) error {
 		sort.Strings(names)
 		for _, n := range names {
 			for _, g := range mdGroups(own[n]) {
-				writeMDGroup(&b, n, g)
+				secs = append(secs, section{n, g})
 			}
+		}
+	}
+	full := make([]string, len(secs))
+	short := make([]string, len(secs))
+	size := b.Len()
+	for i, sc := range secs {
+		var f, t strings.Builder
+		writeMDGroup(&f, sc.kind, sc.g, "")
+		full[i] = f.String()
+		size += len(full[i])
+		if maxBytes > 0 {
+			writeMDGroup(&t, sc.kind, sc.g, where)
+			short[i] = t.String()
+		}
+	}
+	trim := make([]bool, len(secs))
+	if maxBytes > 0 && size > maxBytes {
+		order := make([]int, len(secs))
+		for i := range order {
+			order[i] = i
+		}
+		sort.SliceStable(order, func(a, c int) bool {
+			return len(full[order[a]])-len(short[order[a]]) > len(full[order[c]])-len(short[order[c]])
+		})
+		for _, i := range order {
+			if size <= maxBytes || len(short[i]) >= len(full[i]) {
+				break
+			}
+			trim[i] = true
+			size += len(short[i]) - len(full[i])
+		}
+	}
+	for i := range secs {
+		if trim[i] {
+			b.WriteString(short[i])
+		} else {
+			b.WriteString(full[i])
 		}
 	}
 	_, err := io.WriteString(w, b.String())
@@ -170,7 +225,8 @@ func mdGroups(cs []Change) []*mdGroup {
 	return gs
 }
 
-func writeMDGroup(b *strings.Builder, kind string, g *mdGroup) {
+// writeMDGroup writes a group; with where set, it writes the trimmed form.
+func writeMDGroup(b *strings.Builder, kind string, g *mdGroup, where string) {
 	reason := g.reason
 	if reason == "" {
 		reason = "no reason"
@@ -188,6 +244,10 @@ func writeMDGroup(b *strings.Builder, kind string, g *mdGroup) {
 	}
 	b.WriteString("\n\n")
 	b.WriteString(langSummary(g.rows))
+	if where != "" {
+		fmt.Fprintf(b, "\n%d rows left out to keep the release body short. Full report: %s\n", len(g.rows), where)
+		return
+	}
 	b.WriteString("\n```\n")
 	shown := g.rows
 	if len(shown) > maxShown {
