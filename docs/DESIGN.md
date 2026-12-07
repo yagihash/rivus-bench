@@ -603,6 +603,86 @@ A pull request whose title does not say why the truth changed (a `chore:` or `do
 
 **The version rule** (G12 condition 3; the user's decision of 2026-12-07, option B of G12-PLAN §4). Versions are semver from tagpr. A tag that changes the truth is minor; any other tag is a patch; the major version is not raised for now (the project stays at `v0.x`; the user, 2026-12-07). CI enforces it on the release PR: in the `go` job, `scripts/ci/release-version.sh <event.json> <latest tag>` (step "Check the version of the release PR") applies to a pull request whose head ref starts with `tagpr-from-`; it reads the version from the title (`Release for vX.Y.Z`) and fails when it raises the major version, when it is a patch over the latest tag while `truth-diff -old <latest tag> -new WORKTREE` has any change (the fix is the `minor` label on a pull request of the release), or when it is a minor while there is no change (the fix is to remove the `tagpr:minor` label from the release PR, or the `minor` label from the merged PRs). Every other pull request passes. The digests and counts in the release body tell a user which kind of truth a release touched, so the number need not.
 
+## 5b. Combos (G13): the syntax of a row inside a context
+
+Planned in `docs/G13-PLAN.md`; this section describes what is on main. Where main differs from the plan it says so.
+
+A combo is the value flow of one base row's syntax written **inside a context**: in the called function, closure, method, file or package that surrounds it. The tools under test treat a body differently in a callee than at top level, so each row is tried in each context. The base rows and their truth are not touched: combos are a tree of their own, with their own row kinds.
+
+**The representative rule** (`harness/combos`; plan §1.2). For each base row with flow truth, `E` is the first flow of its meaning entry (in the table's order) of `type` `int`, `flow: true`, `implicit: false`; `I` the first with `implicit: true`; `C` is the row's `ctrl-1`. A row has an `E`, an `I` or both, and always a `C`. Each representative is placed in each applicable context, as the flow `<flow id>--<ctx>` (`if-then--closure`, `ctrl-1--pkg`). The other flows of a row are not repeated: they start with the source in some slot and add no new surroundings. One fixture is made per row.
+
+`combos/<lang>/reps.json` holds the result, `{"<fixture>": {"E": "<flow id>", "I": "<flow id>", "C": "ctrl-1"}}`. It is written by `harness gen-combos -lang <lang>` and committed, never edited. **A recorded entry is never recomputed**: the rule runs only for a row that has no entry, so a flow added to a base row later changes no existing combination or key. An entry goes away only with its row; every flow id in it has to exist in the base truth with the same `type` and `implicit`.
+
+**The nine contexts.** The body is **inside** the context (the body of the called function, closure or method), and the sink stays in the body; there is no pass-through carrier. The slot that held `source()` becomes the parameter (or the captured, loaded or read value); the other slots keep their constants. The shapes are the templates `templates/<lang>/combos/<ctx>.tmpl`:
+
+| ctx | Go | Dart | Rust |
+|---|---|---|---|
+| `call` | `func ctxCall(src int) { BODY }` | `void ctxCall(int src) { BODY }` | `fn ctx_call(src: i32) { BODY }` |
+| `generic` | `func ctxGen[T ~int](p T) { src := int(p); BODY }` | `void ctxGen<T extends int>(T p) { final int src = p; BODY }` | `fn ctx_gen<T: Into<i32>>(p: T) { let src: i32 = p.into(); BODY }` |
+| `file` | the `call` function in `carrier.go`, same package | the `call` function in a `part` file of the fixture's library | the `call` function in a module of a second file (`#[path = "carrier.rs"] mod ...`) |
+| `pkg` | the `call` function in package `carrier` (`carrier/carrier.go`), imported | the `call` function in a library `carrier/carrier.dart`, imported by a relative path | the `call` function in the library crate `ext/` |
+| `closure` | `cl := func() { BODY }; cl()` | `final cl = () { BODY }; cl();` | `let cl = \|\| { BODY }; cl();` |
+| `iface` | an interface with one implementing method; the call is through the interface | an abstract class with one implementing class | a trait object `&dyn Trait` |
+| `field` | `b.f = s; src := b.f; BODY` | `b.f = s; final src = b.f; BODY` | `b.f = s; let src = b.f; BODY` |
+| `elem` | `e := []int{s}; src := e[0]; BODY` | `final e = <int>[s]; final src = e[0]; BODY` | `let e = [s]; let src = e[0]; BODY` (an array, not `vec!`: a macro's own calls would enter the truth) |
+| `ref` | `ctxStore(&slot, s); src := slot; BODY` | `n/a` | `ctx_store(&mut slot, s); let src = slot; BODY` |
+
+Dart `ref` is `n/a` for the reason the language causes (`templates/dart/combos/na.json`): Dart has no pointer or reference argument, so a callee cannot write into a caller's variable (an object field is the `field` context). In `generic` the body is written in the concrete type: the generic function binds its parameter back to `int` at the entry. In `iface` the dispatch is through the interface type, so which method runs is fixed. No context has concurrency, a map or a `Future`.
+
+**Reaching `sink` and the probe from `file` and `pkg`.** The runtime is the same in every file, so the traces are the same.
+
+- **Go.** `file` is a second file of the same package, so it has `sink` and `d()` as the fixture has. `pkg` is a package `carrier` that declares its own `func sink(v int)` over `rt.Sink` and uses `rt.D` (a `main` package cannot be imported).
+- **Dart.** `file` is a `part` file of the fixture's library (`part 'carrier.part.dart';`), in the same namespace. `pkg` is a second library in a subdirectory, with its own namespace and privacy; it imports `package:rivus_bench_rt` as `fixture.dart` does and declares its own `sink`.
+- **Rust.** The plan left the choice open and G13-TRUTH-RUST decided it: the runtime is a library crate. `harness/rt/rust` is already the crate `rivus-bench-rt`; a fixture that has `ext/` lists it as a path dependency of the fixture and of `ext`, and the take-time copy of `main.rs` says `pub use rivus_bench_rt::rt;` in place of `#[path] mod rt;` (so `crate::rt::..` still resolves). There is then one `thread_local!` state, and `ext` writes `use rivus_bench_rt::rt::{d, p, sink};`. `file` is a module of the same crate (`#[path]`), so nothing is added to the `rustc` line. `rt::driver_flows_in` makes a frame in `carrier.rs` or `ext/src/lib.rs` a fixture frame, with that path as the call's `file`. A change to `harness/rt/rust` is covered by the Rust shared input hash (§6).
+
+**The tree.**
+
+```
+combos/<lang>/reps.json            the representatives, generated (above)
+combos/<lang>/_meta.json           toolchain, lang_version, flow_sources, contexts, schema (as truth/<lang>/_meta.json)
+combos/<lang>/fixtures/<id>/       fixture.<ext>, the driver, the files of file/pkg, and combo.json (the variants the
+                                   generator wrote and the position of each hop marker; the take reads positions from it)
+combos/<lang>/truth/<id>.flow.jsonl
+combos/<lang>/truth/<id>.calls.jsonl
+templates/<lang>/combos/<ctx>.tmpl the context shapes
+templates/<lang>/combos/na.json    the n/a cells with reasons: {"<ctx>": r} for a whole context, {"<fixture>@<ctx>": r} for one cell
+```
+
+`<id>` is the base row's fixture id. A combo fixture has its own copy of the row's body (the generator renders the meaning entry again inside the context); the base fixture is not read. Existing rows do not change. Commands: `harness gen-combos -lang <lang>` writes `reps.json` and the fixtures; `harness take-truth -lang <lang> -set combos [-only <globs>]` and `harness check-grammar -lang <lang> -set combos` work on this tree (in CI, `scripts/ci/<lang>.sh combos`, the `combos-<lang>` jobs). On main, `combos/go` and `combos/dart` have fixtures and truth. `combos/rust` has only `reps.json` so far; the Rust templates and the generator for its fixtures are a later task (the take and the runtime of the choice above are in). `combos/go` has no `_meta.json` yet (Dart has). Dart cells the take cannot do are `todo` (`templates/dart/combos/todo.json`) or `n/a` for a reason the language causes (a lazy field or top-level initializer runs once per process; `na.json`).
+
+**No cfg truth.** A context changes where the syntax runs, not which paths it has; the row's own cfg is in `truth/<lang>/`.
+
+**The row format.** A flow row of a combo has the base fields (`fixture`, `id`, `func`, `flow`, `implicit`, `type`, `source`, `sink`) and three more:
+
+- `ctx`: the context's name.
+- `combo`: `<lang>-<fixture>@<ctx>` (`go-arraytype@closure`), the same string as the coverage id of the cell. The `@` cannot occur in a fixture id, so it never collides with the id of an old row.
+- `hops`: the edges between the source and the sink in the order the value takes them, each `{"edge", "site", "callee"}` (`callee` only on a call edge; `site` is `file:line:col` of the committed fixture, with the path for `file` and `pkg`). Positions are recorded by the generator where it wrote each marker, never typed.
+
+| ctx | hops, in order |
+|---|---|
+| `call`, `file`, `pkg` | `arg-param` |
+| `generic` | `arg-param`, `generic-bind` |
+| `iface` | `arg-param`, `dispatch` |
+| `closure` | `capture`, `closure-call` |
+| `field` | `field-store`, `field-load` |
+| `elem` | `elem-store`, `elem-load` |
+| `ref` | `arg-param`, `ref-store`, `ref-load` |
+
+Every calls row of a combo has `ctx` and `combo` too (a site is in exactly one variant). **The calls are taken from the flow runs**: the base calls truth reads the template part of a fixture only and never the variants, so for combos the flow runs keep the call log (the same probe) and the truth is the union over variants, source values and decision sequences. This includes the edges of the context (`ctxCall(s)`, the closure call, the dispatch, with the implementing method as `callee`) and the implicit calls of the representative's body (`defer`, `go`, `getter`, `operator`, `Drop`, ...), which have their `kind`, `site` and `stmt` as in the base truth. A representative that has an implicit call has it in each context. The take of a combo resolves the body's implicit calls with the base row's `implicit_calls` kinds, and a kind listed there that the flow runs did not observe is allowed (the variants may not run every path of the template part); an observed implicit call that no listed kind claims fails the take. The cell is then `todo` (`templates/dart/combos/todo.json`, with the reason) until the row's `implicit_calls` or the resolver is fixed.
+
+**The hop check.** The flow check proves the whole path: the sink changes with the source (positive) or does not (control `ctrl-1--<ctx>`), over every value of `flow_sources` and every decision sequence. In addition, `take-truth` requires that the `(site, callee)` of every `arg-param`, `dispatch` and `closure-call` hop is a line of the taken calls truth; a hop the run did not see fails the take. The hops of `field`, `elem` and the store/load of `ref` have no call to observe and are checked by the flow check and by the control.
+
+**`truth-diff` (§5a).** Two kinds are added, both optional (a tree with no `combos/` has none, so a tree before G13 gives the same summary and digests):
+
+| kind | files | key | compared |
+|---|---|---|---|
+| `combo-flow` | `combos/*/truth/*.flow.jsonl` | `lang`, `fixture`, `id` (`<flow id>--<ctx>`) | verdict: `flow`, `implicit`, `type`, `sink_type`; fields as the others, including `ctx` and `hops` (the positions in `hops` are moved out as `hop_sites`, so a change only of them is `moved`) |
+| `combo-calls` | `combos/*/truth/*.calls.jsonl` | the shape of `calls` and the rank by position | as `calls`, and `ctx` |
+
+The coverage rows of the cells (`<lang>-<fixture>@<ctx>`) are rows of the `coverage` kind. An added row of a combo kind or a `@` coverage row has the reason `new-program` (they are new generated programs, not new syntax), so no `Truth-Reason:` trailer or `reasons.json` entry is needed. `-check-keys` reads the old tag's `combos/` tree too: once a tag has combos, a lost key is an error unless allowed; the first release with combos finds no `combos/` on the old side. A `release/key-changes.json` entry of a base fixture (`{"kind": "flow", ...}`) covers that fixture's `combo-flow` rows as well; with an `id` of a flow row it covers the rows `<id>--<ctx>`.
+
+**COVERAGE.md and coverage.json.** `COVERAGE.md` gets a section `## Contexts (G13)` after the row table, written only when some language has a `combos/` tree: for each language a summary line and a matrix, one row per base row of `reps.json`, one column per context, each cell `template`, `n/a: <reason>` or `todo`. The state is computed: `template` when the fixture and its truth are committed, `n/a` when `na.json` has a reason (for the cell or the whole context), `todo` otherwise. `coverage.json` keeps `categories` as it is and has one more top-level key, `combos`, per language `{"contexts": [...], "rows": [{"id", "kind", "variant", "fixture", "ctx", "state", "reason", "reps", "flow_rows", "calls_rows"}], "counts": {...}}`, `id` being `<lang>-<fixture>@<ctx>`. The badges read `categories` only.
+
 ## 6. CI
 
 **Where the CI commands live.** `.github/workflows/ci.yml` keeps only the triggers, permissions, concurrency, the jobs and runners, and the action steps (checkout, toolchain setup, caches, the sensor, `ci-ok`), plus one step per job that runs its script: `scripts/ci/go.sh`, `scripts/ci/dart.sh`, `scripts/ci/rust.sh` (`scripts/ci/lib.sh` is the shared helper). Everything the jobs check (the steps listed below, their order and flags) is in those scripts, and each part prints `::group::<step name>` so a failure shows which check failed. Changing what CI checks is therefore a change to `scripts/ci/`; only triggers, permissions, toolchains and actions need `.github/workflows/` (which needs the user's approval). A script must not need a secret or token the job does not give it: nothing that uses one moves into a script.
