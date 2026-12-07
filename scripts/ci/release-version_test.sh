@@ -23,5 +23,9 @@ want "minor with changes passes" "$changed" tagpr-from-v0.5.0 "Release for v0.6.
 want "patch with no changes passes" "$same" tagpr-from-v0.5.0 "Release for v0.5.1" 0
 want "other PR passes" "$changed" cage/x/1 "Release for v0.5.1" 0
 want "unreadable title fails" "$same" tagpr-from-v0.5.0 "Release soon" 1
+want "stray version before the real one uses the real one" "$changed" tagpr-from-v0.5.0 "Release for v0.5.1 (was 0.6.0) Release for v0.6.0" 0
+want "stray version before a patch fails" "$changed" tagpr-from-v0.5.0 "Bump 0.6.0: Release for v0.5.1" 1
+want "version not at the end fails" "$same" tagpr-from-v0.5.0 "Release for v0.5.1 extra" 1
+want "no Release for prefix fails" "$same" tagpr-from-v0.5.0 "v0.5.1" 1
 [ "$fail" = 0 ] && echo "release-version_test: ok"
 exit "$fail"
