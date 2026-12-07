@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"os/exec"
@@ -97,10 +98,18 @@ var dartConstructs = map[string]dartConstruct{
 	},
 }
 
-// declaredSet reports whether the callee id "fixture.dart:L:C name" is declared with `set`.
-func declaredSet(lines []string, callee string) bool {
-	var l, c int
-	if _, err := fmt.Sscanf(callee, "fixture.dart:%d:%d", &l, &c); err != nil || l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1])+1 {
+var calleeAtRe = regexp.MustCompile(`^(.*):(\d+):(\d+) `)
+
+// declaredSet reports whether the callee id "<file>:L:C name" is declared with `set`; files are the lines of each source by path.
+func declaredSet(files map[string][]string, callee string) bool {
+	m := calleeAtRe.FindStringSubmatch(callee)
+	if m == nil {
+		return false
+	}
+	lines := files[m[1]]
+	l, _ := strconv.Atoi(m[2])
+	c, _ := strconv.Atoi(m[3])
+	if l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1])+1 {
 		return false
 	}
 	return strings.HasSuffix(strings.TrimSpace(lines[l-1][:c-1]), "set")
@@ -246,16 +255,33 @@ var extendsRe = regexp.MustCompile(`\bextends\s+([\w$]+)`)
 // Every other edge is implicit: exactly one kind listed in the row must claim the
 // source at its position; a listed kind that no edge uses fails.
 func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
+	return ResolveDartFiles(map[string][]byte{"fixture.dart": src}, "fixture.dart", kinds, edges)
+}
+
+// ResolveDartFiles is ResolveDart for a fixture of several files (the combos set): srcs are the sources by path, and an edge's site is
+// in srcs[e.File], or in srcs[main] when it has no File.
+func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error) {
+	all := map[string][]string{}
+	for f, b := range srcs {
+		all[f] = strings.Split(string(b), "\n")
+	}
 	for _, k := range kinds {
 		if dartConstructs[k] == nil {
 			return nil, fmt.Errorf("implicit_calls: unknown kind %q", k)
 		}
 	}
-	lines := strings.Split(string(src), "\n")
 	var out []Resolved
 	used := map[string]bool{}
 	for _, e := range edges {
-		at := fmt.Sprintf("%s (site fixture.dart:%d:%d)", e.Callee, e.Line, e.Col)
+		file := e.File
+		if file == "" {
+			file = main
+		}
+		src, lines := srcs[file], all[file]
+		if src == nil {
+			return nil, fmt.Errorf("%s: no source of %s", e.Callee, file)
+		}
+		at := fmt.Sprintf("%s (site %s:%d:%d)", e.Callee, file, e.Line, e.Col)
 		var stmtCol int
 		if e.Ctor != "" {
 			var err error
@@ -293,7 +319,7 @@ func ResolveDart(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		off += e.Col - 1
 		e.ForIn = forInRe.MatchString(string(src[:off]))
 		cls, super := ctorOwners(lines, e.Line)
-		e.Setter = declaredSet(lines, e.Callee)
+		e.Setter = declaredSet(all, e.Callee)
 		r := Resolved{Edge: e, StmtCol: stmtCol}
 		if e.Ctor != "" { // stmt is the same position as the site: the cause of the call is the constructor (§2.3)
 			r.Stmt, r.StmtCol = e.Line, e.Col
@@ -357,11 +383,26 @@ var DartLang = Lang{
 	Spans:   DartProjections,
 	Meta:    dartMeta,
 	Flows:   dartFlows,
+	// for the combos set (combos.go)
+	FlowCalls:    dartFlowCalls,
+	ResolveFiles: ResolveDartFiles,
+	Extras:       dartExtras,
+	BuildExtra:   dartBuildExtra,
 }
 
 // dartFlows runs the variants of a fixture with each source value (§4); the driver does the
 // exploring and prints the sink traces.
 func dartFlows(dill string, sources []int, only string) (FlowObs, FlowStrObs, error) {
+	obs, strs, _, err := dartFlowsCalls(dill, sources, only, false)
+	return obs, strs, err
+}
+
+// dartFlowCalls is dartFlows that also returns the call log of each variant (`--flow-calls`), over all its runs and source values.
+func dartFlowCalls(dill string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+	return dartFlowsCalls(dill, sources, "", true)
+}
+
+func dartFlowsCalls(dill string, sources []int, only string, calls bool) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -373,19 +414,24 @@ func dartFlows(dill string, sources []int, only string) (FlowObs, FlowStrObs, er
 	var stdout, stderr bytes.Buffer
 	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", arg)
+	args := []string{"run", "--enable-asserts", dill, "--flows", arg}
+	if calls {
+		args = append(args, "--flow-calls")
+	}
+	cmd := exec.CommandContext(ctx, "dart", args...)
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		return nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, nil, nil, fmt.Errorf("flow check: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	var o struct {
-		Flows   FlowObs    `json:"flows"`
-		Strings FlowStrObs `json:"strings"`
+		Flows   FlowObs              `json:"flows"`
+		Strings FlowStrObs           `json:"strings"`
+		Calls   map[string][]rt.Call `json:"calls"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &o); err != nil {
-		return nil, nil, fmt.Errorf("flow check output: %w", err)
+		return nil, nil, nil, fmt.Errorf("flow check output: %w", err)
 	}
-	return o.Flows, o.Strings, nil
+	return o.Flows, o.Strings, o.Calls, nil
 }
 
 // dartBuild compiles the wrapped copy of the fixture. The copy stands in a temporary tree
@@ -393,12 +439,35 @@ func dartFlows(dill string, sources []int, only string) (FlowObs, FlowStrObs, er
 // to harness/ and a package_config.json that resolves package:rivus_bench_rt to the real runtime
 // package (written here, so that no pub run is needed).
 func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
+	return dartBuildIn(filepath.Join("fixtures", "dart"), root, id, tmp, wrapped, nil)
+}
+
+// dartBuildExtra builds a fixture of the combos set: its files are in combos/dart/fixtures/<id>, and extra are its other wrapped files
+// by path (a part file, a library in a subdirectory).
+func dartBuildExtra(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+	return dartBuildIn(filepath.Join("combos", "dart", "fixtures"), root, id, tmp, wrapped, extra)
+}
+
+// dartExtras lists the .dart files of a combo fixture's directory besides fixture.dart and the driver main.dart, as paths below it.
+func dartExtras(dir string) ([]string, error) {
+	var out []string
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if rel, e := filepath.Rel(dir, p); err == nil && e == nil && !d.IsDir() && strings.HasSuffix(rel, ".dart") && rel != "fixture.dart" && rel != "main.dart" {
+			out = append(out, filepath.ToSlash(rel))
+		}
+		return err
+	})
+	return out, err
+}
+
+// dartBuildIn is dartBuild for the fixture in dir0/<id> of the repository (fixtures/dart, or combos/dart/fixtures).
+func dartBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 	dir := filepath.Join(tmp, id+".src")
 	fx := filepath.Join(dir, "fixtures", "dart", id)
 	if err := os.MkdirAll(fx, 0o755); err != nil {
 		return "", err
 	}
-	main, err := os.ReadFile(filepath.Join(root, "fixtures", "dart", id, "main.dart"))
+	main, err := os.ReadFile(filepath.Join(root, dir0, id, "main.dart"))
 	if err != nil {
 		return "", err
 	}
@@ -407,6 +476,14 @@ func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	}
 	if err := os.WriteFile(filepath.Join(fx, "fixture.dart"), wrapped, 0o644); err != nil {
 		return "", err
+	}
+	for rel, b := range extra {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(fx, rel)), 0o755); err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(filepath.Join(fx, rel), b, 0o644); err != nil {
+			return "", err
+		}
 	}
 	abs, err := filepath.Abs(filepath.Join(root, "harness"))
 	if err != nil {

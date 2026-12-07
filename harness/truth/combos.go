@@ -11,11 +11,12 @@ import (
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/table"
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // The combos set (docs/G13-PLAN.md §2.3, §3): the fixtures of combos/<lang>/fixtures/<id>/ are taken like fixtures, except that the
 // calls truth is the union of the calls the probes saw in the flow runs of every variant, and a flow row has the fields ctx, combo
-// and hops. Go only so far.
+// and hops. Go, Dart and Rust (a Dart or Rust combo fixture may have other files and libraries: Lang.Extras).
 
 // ComboFile is the generator's record of a combo fixture (in its directory): the variants it wrote, and the position of every marker
 // of their hops. The take reads positions from it and types none.
@@ -42,8 +43,11 @@ var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure
 
 // ComboLang is the language l for the fixtures of combos/<lang>/fixtures.
 func ComboLang(l Lang) (Lang, error) {
-	if l.Name != "go" || l.FlowCalls == nil {
-		return l, fmt.Errorf("the combos set is for -lang go only so far")
+	if l.FlowCalls == nil || (l.Name != "go" && l.Name != "dart" && l.Name != "rust") {
+		return l, fmt.Errorf("the combos set is for -lang go, dart and rust only so far")
+	}
+	if l.Name != "go" {
+		return l, nil
 	}
 	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
 		return goBuildIn(filepath.Join("combos", l.Name, "fixtures"), root, id, tmp, wrapped)
@@ -153,11 +157,34 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if err != nil {
 		return nil, nil, fmt.Errorf("combo %s: %s: %w", id, ComboFile, err)
 	}
-	wrapped, _, err := l.Wrap(src)
+	wrapped, back, err := l.Wrap(src)
 	if err != nil {
 		return fail("wrap: %v", err)
 	}
-	art, err := builds.build(id, func() (string, error) { return l.Build(root, id, tmp, wrapped) })
+	// the other files of the fixture (a part file, a library of its own), wrapped as fixture.dart is, and their sources by path
+	srcs, maps, extra := map[string][]byte{l.File: src}, map[string]*wrap.Map{l.File: back}, map[string][]byte{}
+	if l.Extras != nil {
+		names, err := l.Extras(dir)
+		if err != nil {
+			return fail("%v", err)
+		}
+		for _, n := range names {
+			b, err := os.ReadFile(filepath.Join(dir, n))
+			if err != nil {
+				return nil, nil, err
+			}
+			if extra[n], maps[n], err = l.Wrap(b); err != nil {
+				return fail("wrap %s: %v", n, err)
+			}
+			srcs[n] = b
+		}
+	}
+	art, err := builds.build(id, func() (string, error) {
+		if l.BuildExtra != nil {
+			return l.BuildExtra(root, id, tmp, wrapped, extra)
+		}
+		return l.Build(root, id, tmp, wrapped)
+	})
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -178,6 +205,12 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		bases[c.ID] = base{false, false, table.ControlSource(m, c), c.Sink}
 	}
 	lines := strings.Split(string(src), "\n")
+	otherLines := map[string][]string{}
+	for n, b := range srcs {
+		if n != l.File {
+			otherLines[n] = strings.Split(string(b), "\n")
+		}
+	}
 	var rows []string
 	var union []Edge
 	ctxOf := map[Edge]string{}
@@ -191,7 +224,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		if msg := checkFlow(id, v.Func, bs.flow, bs.sink, obs, strs); msg != "" {
 			return fail("%s", msg)
 		}
-		row, err := flowRow(id, l.File, lines, false, v.Func, v.Base+"--"+v.Ctx, bs.typ, bs.sink, v.Sink, bs.flow, bs.implicit)
+		row, err := flowRow(id, l.File, lines, otherLines, false, v.Func, v.Base+"--"+v.Ctx, bs.typ, bs.sink, v.Sink, bs.flow, bs.implicit)
 		if err != nil {
 			return fail("%v", err)
 		}
@@ -204,12 +237,27 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			return fail("%v", err)
 		}
 		rows = append(rows, string(line))
+		// the columns of the wrapped copy back to the committed file, and the edges per file of the site
+		byFile := map[string][]rt.Call{}
 		for _, c := range log[v.Func] {
-			if c.File != "" && c.File != l.File {
-				return fail("%s calls from %s: only %s is read for the sites so far", v.Func, c.File, l.File)
+			if c.File != "" && c.File != l.File && srcs[c.File] == nil {
+				return fail("%s calls from %s, which is not a file of the fixture", v.Func, c.File)
+			}
+			byFile[c.File] = append(byFile[c.File], c)
+		}
+		var es []Edge
+		for _, f := range sortedKeys(byFile) {
+			if err := MapBack([]rt.Run{{Calls: byFile[f]}}, maps[f]); err != nil {
+				return fail("%s: %v", v.Func, err)
+			}
+			fes, _ := edgesOf([]rt.Run{{Calls: byFile[f]}})
+			for _, e := range fes {
+				if f != "" && f != l.File {
+					e.File = f
+				}
+				es = append(es, e)
 			}
 		}
-		es, _ := edgesOf([]rt.Run{{Calls: log[v.Func]}})
 		for _, e := range es {
 			if c, ok := ctxOf[e]; ok && c != v.Ctx {
 				return fail("the call at line %d to %s is made in the contexts %s and %s", e.Line, e.Callee, c, v.Ctx)
@@ -224,7 +272,12 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			return fail("the driver ran %s, which %s does not list", fn, ComboFile)
 		}
 	}
-	res, err := l.Resolve(src, row.ImplicitCalls, union)
+	var res []Resolved
+	if l.ResolveFiles != nil {
+		res, err = l.ResolveFiles(srcs, l.File, nil, union)
+	} else {
+		res, err = l.Resolve(src, nil, union)
+	}
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -293,4 +346,13 @@ func CheckComboFiles(root, lang string) []string {
 		}
 	}
 	return errs
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
 }
