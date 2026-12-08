@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -432,11 +432,12 @@ func (c *Counts) addRow(lang string, r table.Row) {
 type Summary struct {
 	Categories []Category            `json:"categories"`
 	Combos     map[string]*ComboLang `json:"combos"`
+	CombosRet  map[string]*ComboLang `json:"combos_ret"`
 }
 
 // BuildSummary counts the rows of every language that has a table, in the order of Langs.
 func BuildSummary(root string) (Summary, error) {
-	sum := Summary{Categories: []Category{}, Combos: map[string]*ComboLang{}}
+	sum := Summary{Categories: []Category{}, Combos: map[string]*ComboLang{}, CombosRet: map[string]*ComboLang{}}
 	for _, l := range Langs {
 		path := filepath.Join(root, "templates", l.Lang, "rows")
 		if _, err := os.Stat(path); err != nil {
@@ -489,6 +490,9 @@ func BuildSummary(root string) (Summary, error) {
 			}
 		}
 		if sum.Combos[l.Lang], err = buildCombos(root, l.Lang, names); err != nil {
+			return sum, err
+		}
+		if sum.CombosRet[l.Lang], err = buildComboRet(root, l.Lang, names); err != nil {
 			return sum, err
 		}
 	}

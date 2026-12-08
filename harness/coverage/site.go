@@ -86,6 +86,7 @@ type LangView struct {
 	TrapOf    int
 	Flow      FlowCounts
 	Combos    *ComboLang // the matrix of the Contexts (G13) panel; nil when the language has none
+	CombosRet *ComboLang // the return-direction matrix (G14); nil when the language has none
 }
 
 // CatView is the run of cells of one category.
@@ -218,6 +219,9 @@ func HTML(sum Summary) ([]byte, error) {
 		lv := newLangView(c)
 		if cl := sum.Combos[c.ID]; cl != nil && len(cl.Rows) > 0 {
 			lv.Combos = cl
+		}
+		if cl := sum.CombosRet[c.ID]; cl != nil && len(cl.Rows) > 0 {
+			lv.CombosRet = cl
 		}
 		p.Langs = append(p.Langs, lv)
 	}

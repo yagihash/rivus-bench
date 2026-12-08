@@ -231,6 +231,54 @@ func TestCombosCells(t *testing.T) {
 	}
 }
 
+func TestCombosRetCells(t *testing.T) {
+	sum, err := BuildSummary("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := sum.CombosRet["go"]
+	if cl == nil || len(sum.CombosRet["rust"].Rows) != 0 {
+		t.Fatalf("combos_ret = %+v", sum.CombosRet)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range cl.Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-ifstmt--if@call:ret"]; r.State != "template" || r.FlowRows != 1 || r.CallsRows != 1 {
+		t.Errorf("call cell = %+v", r)
+	}
+	if r := got["go-ifstmt--if@iface:ret"]; r.State != "template" || r.FlowRows != 0 {
+		t.Errorf("iface cell = %+v", r)
+	}
+	if r := got["go-ifstmt--if@pkg:ret"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
+		t.Errorf("inherited n/a cell = %+v", r)
+	}
+	if r := got["go-basiclit@call:ret"]; r.State != "n/a" || r.Reason != "the sink is in a nested item" {
+		t.Errorf("form X cell = %+v", r)
+	}
+	if c := cl.Counts; c.Template != 8 || c.Todo != 0 || c.NA != 10 || c.Cells != 18 {
+		t.Errorf("counts = %+v", c)
+	}
+	// with no return tree, every cell that is not n/a is todo
+	tmp := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tmp, "combos", "go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile("testdata/combos/go/reps.json")
+	if err := os.WriteFile(filepath.Join(tmp, "combos", "go", "reps.json"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	empty, err := buildComboRet(tmp, "go", map[string][2]string{"basiclit": {"BasicLit", "-"}, "ifstmt--if": {"IfStmt", "if"}})
+	if err != nil || empty.Counts.Todo != 18 || empty.Counts.Template != 0 {
+		t.Errorf("no return tree: %v %+v", err, empty.Counts)
+	}
+	for _, r := range sum.Combos["go"].Rows {
+		if strings.Contains(r.ID, ":ret") {
+			t.Errorf("G13 matrix has a return cell %s", r.ID)
+		}
+	}
+}
+
 // harness/truth is the input of the Rust shared hash: it must not reach the coverage or the combos code.
 func TestOutsideTruthDeps(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", "github.com/yagihash/rivus-bench/harness/truth").Output()
