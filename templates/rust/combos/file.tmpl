@@ -1,6 +1,6 @@
 pub fn {FUNC}() {
     @@PROBE {FUNC}|{FUNC}@@
-    let ctx_s = source();
+    let ctx_s = {SOURCE}();
     <<hop:arg-param=c>>carrier_file::ctx_file_{k}(ctx_s);
 }
 <<file:carrier.rs>>

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 const rustTestMeaning = `[{"row": "assert", "slots": ["A", "U", "SINK"], "control": "U",
@@ -150,5 +152,18 @@ func TestRustBodyErrors(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: got %v, want an error with %q", name, err, tc.want)
 		}
+	}
+}
+
+// A string variant of a Rust fixture: String constants, the string source and sink, and the elem load by a pattern.
+func TestRustFillString(t *testing.T) {
+	m := table.Meaning{Row: "k#v", Slots: []string{"A", "B", "SINK"}, IntSlots: []string{}}
+	got := rustFill(m, "let x: {TYPE} = {A}; let y = {B}; {SINK}(x); let z: {TYPE} = {ZERO};", "f", "A", RustParam, table.TypeString, table.TypeString)
+	want := `let x: String = ctx_src; let y = "c20".to_string(); sink_string(x); let z: String = String::new();`
+	if got != want {
+		t.Errorf("got %q want %q", got, want)
+	}
+	if rustElemLet(table.TypeString) != "let [ctx_src] = " || rustElemIdx(table.TypeInt) != "[0]" {
+		t.Error("elem load")
 	}
 }

@@ -134,7 +134,7 @@ func fillFor(lang string, m table.Meaning, from string) []string {
 		case "dart":
 			l = dartFill(m, l, "fn", from, table.TypeInt, table.TypeInt)
 		default:
-			l = rustFill(m, l, "fn", from, RustParam)
+			l = rustFill(m, l, "fn", from, RustParam, table.TypeInt, table.TypeInt)
 		}
 		out = append(out, l)
 	}
