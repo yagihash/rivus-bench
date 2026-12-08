@@ -89,6 +89,12 @@ type LangView struct {
 	CombosRet *ComboLang // the return-direction matrix (G14); nil when the language has none
 }
 
+// ProgView is the programs of one language.
+type ProgView struct {
+	ID, Title string
+	Rows      []ProgRow
+}
+
 // CatView is the run of cells of one category.
 type CatView struct {
 	Name                       string
@@ -157,8 +163,9 @@ func newLangView(c Category) LangView {
 // Page is the data of index.html.
 type Page struct {
 	Langs    []LangView
-	Contexts []string // the context filter's options: combos.Contexts, in the order of the plan
-	AnyRet   bool     // some language has a return matrix (the G14 heading is printed only then)
+	Contexts []string   // the context filter's options: combos.Contexts, in the order of the plan
+	Progs    []ProgView // the languages that have a programs/ tree (the G15 section is printed only then)
+	AnyRet   bool       // some language has a return matrix (the G14 heading is printed only then)
 }
 
 func stateWord(r RowInfo) string {
@@ -182,10 +189,11 @@ var pageFuncs = template.FuncMap{
 		}
 		return out
 	},
-	"join":       strings.Join,
-	"comboName":  func(r ComboRow) string { return r.name() },
-	"stateWord":  stateWord,
-	"stringWord": stringWord,
+	"join":          strings.Join,
+	"progUnreached": func(r ProgRow) string { return orDash(r.unreachedLine()) },
+	"comboName":     func(r ComboRow) string { return r.name() },
+	"stateWord":     stateWord,
+	"stringWord":    stringWord,
 	"stateClass": func(r RowInfo) string {
 		if r.State == "n/a" {
 			return "na-" + r.NAKind
@@ -227,6 +235,11 @@ func HTML(sum Summary) ([]byte, error) {
 			p.AnyRet = true
 		}
 		p.Langs = append(p.Langs, lv)
+	}
+	for _, l := range Langs {
+		if pl := sum.Programs[l.Lang]; pl != nil {
+			p.Progs = append(p.Progs, ProgView{l.Lang, l.Title, pl.Rows})
+		}
 	}
 	var b bytes.Buffer
 	if err := t.Execute(&b, p); err != nil {
