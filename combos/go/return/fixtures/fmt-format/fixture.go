@@ -4,9 +4,10 @@ import (
 	"fmt"
 
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/return/fixtures/fmt-format/carrier"
 )
 
-func fixture() {rt.P("fixture.go:9:6 fixture")
+func fixture() {rt.P("fixture.go:10:6 fixture")
 	rt.T(1)
 }
 
@@ -14,17 +15,17 @@ func fixture() {rt.P("fixture.go:9:6 fixture")
 
 type flow_fmt_format_method__call_f struct{ n int }
 
-func (t flow_fmt_format_method__call_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:17:41 flow_fmt_format_method__call_f.Format")
+func (t flow_fmt_format_method__call_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:18:41 flow_fmt_format_method__call_f.Format")
 	txt := flow_fmt_format_method__call_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__call_text(v int) string {rt.P("fixture.go:23:6 flow_fmt_format_method__call_text")
+func flow_fmt_format_method__call_text(v int) string {rt.P("fixture.go:24:6 flow_fmt_format_method__call_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__call_view(s string) int {rt.P("fixture.go:27:6 flow_fmt_format_method__call_view")
+func flow_fmt_format_method__call_view(s string) int {rt.P("fixture.go:28:6 flow_fmt_format_method__call_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -33,7 +34,7 @@ func flow_fmt_format_method__call_view(s string) int {rt.P("fixture.go:27:6 flow
 	return any(n).(int)
 }
 
-func ctxCallE(ctxSrc int) int {rt.P("fixture.go:36:6 ctxCallE")
+func ctxCallE(ctxSrc int) int {rt.P("fixture.go:37:6 ctxCallE")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -43,7 +44,7 @@ func ctxCallE(ctxSrc int) int {rt.P("fixture.go:36:6 ctxCallE")
 	return r
 }
 
-func flow_fmt_format_method__call() {rt.P("fixture.go:46:6 flow_fmt_format_method__call")
+func flow_fmt_format_method__call() {rt.P("fixture.go:47:6 flow_fmt_format_method__call")
 	ctxS := source()
 	ctxR := ctxCallE(ctxS)
 	sink(ctxR)
@@ -51,17 +52,17 @@ func flow_fmt_format_method__call() {rt.P("fixture.go:46:6 flow_fmt_format_metho
 
 type flow_fmt_format_method__generic_f struct{ n int }
 
-func (t flow_fmt_format_method__generic_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:54:44 flow_fmt_format_method__generic_f.Format")
+func (t flow_fmt_format_method__generic_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:55:44 flow_fmt_format_method__generic_f.Format")
 	txt := flow_fmt_format_method__generic_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__generic_text(v int) string {rt.P("fixture.go:60:6 flow_fmt_format_method__generic_text")
+func flow_fmt_format_method__generic_text(v int) string {rt.P("fixture.go:61:6 flow_fmt_format_method__generic_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__generic_view(s string) int {rt.P("fixture.go:64:6 flow_fmt_format_method__generic_view")
+func flow_fmt_format_method__generic_view(s string) int {rt.P("fixture.go:65:6 flow_fmt_format_method__generic_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -70,13 +71,13 @@ func flow_fmt_format_method__generic_view(s string) int {rt.P("fixture.go:64:6 f
 	return any(n).(int)
 }
 
-func flow_fmt_format_method__generic() {rt.P("fixture.go:73:6 flow_fmt_format_method__generic")
+func flow_fmt_format_method__generic() {rt.P("fixture.go:74:6 flow_fmt_format_method__generic")
 	ctxS := source()
 	ctxR := ctxGenE(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:79:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:80:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	x := ctxSrc
 	u := 20
@@ -87,19 +88,19 @@ func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:79:6 ctxGenE")
 	return r
 }
 
-type flow_fmt_format_method__closure_f struct{ n int }
+type flow_fmt_format_method__file_f struct{ n int }
 
-func (t flow_fmt_format_method__closure_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:92:44 flow_fmt_format_method__closure_f.Format")
-	txt := flow_fmt_format_method__closure_text(t.n)
+func (t flow_fmt_format_method__file_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:93:41 flow_fmt_format_method__file_f.Format")
+	txt := flow_fmt_format_method__file_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__closure_text(v int) string {rt.P("fixture.go:98:6 flow_fmt_format_method__closure_text")
+func flow_fmt_format_method__file_text(v int) string {rt.P("fixture.go:99:6 flow_fmt_format_method__file_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__closure_view(s string) int {rt.P("fixture.go:102:6 flow_fmt_format_method__closure_view")
+func flow_fmt_format_method__file_view(s string) int {rt.P("fixture.go:103:6 flow_fmt_format_method__file_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -108,9 +109,42 @@ func flow_fmt_format_method__closure_view(s string) int {rt.P("fixture.go:102:6 
 	return any(n).(int)
 }
 
-func flow_fmt_format_method__closure() {rt.P("fixture.go:111:6 flow_fmt_format_method__closure")
+func flow_fmt_format_method__file() {rt.P("fixture.go:112:6 flow_fmt_format_method__file")
+	ctxS := source()
+	ctxR := ctxFileE(ctxS)
+	sink(ctxR)
+}
+
+func flow_fmt_format_method__pkg() {rt.P("fixture.go:118:6 flow_fmt_format_method__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgE(ctxS)
+	sink(ctxR)
+}
+
+type flow_fmt_format_method__closure_f struct{ n int }
+
+func (t flow_fmt_format_method__closure_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:126:44 flow_fmt_format_method__closure_f.Format")
+	txt := flow_fmt_format_method__closure_text(t.n)
+	b := []byte(txt)
+	f.Write(b)
+}
+
+func flow_fmt_format_method__closure_text(v int) string {rt.P("fixture.go:132:6 flow_fmt_format_method__closure_text")
+	return fmt.Sprint(v)
+}
+
+func flow_fmt_format_method__closure_view(s string) int {rt.P("fixture.go:136:6 flow_fmt_format_method__closure_view")
+	var z int
+	if _, ok := any(z).(string); ok {
+		return any(s).(int)
+	}
+	n := len(s)
+	return any(n).(int)
+}
+
+func flow_fmt_format_method__closure() {rt.P("fixture.go:145:6 flow_fmt_format_method__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:113:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:147:11 func-lit")
 		x := ctxSrc
 		u := 20
 		_ = u
@@ -125,17 +159,17 @@ func flow_fmt_format_method__closure() {rt.P("fixture.go:111:6 flow_fmt_format_m
 
 type flow_fmt_format_method__iface_f struct{ n int }
 
-func (t flow_fmt_format_method__iface_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:128:42 flow_fmt_format_method__iface_f.Format")
+func (t flow_fmt_format_method__iface_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:162:42 flow_fmt_format_method__iface_f.Format")
 	txt := flow_fmt_format_method__iface_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__iface_text(v int) string {rt.P("fixture.go:134:6 flow_fmt_format_method__iface_text")
+func flow_fmt_format_method__iface_text(v int) string {rt.P("fixture.go:168:6 flow_fmt_format_method__iface_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__iface_view(s string) int {rt.P("fixture.go:138:6 flow_fmt_format_method__iface_view")
+func flow_fmt_format_method__iface_view(s string) int {rt.P("fixture.go:172:6 flow_fmt_format_method__iface_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -148,7 +182,7 @@ type ctxRunnerE interface{ Run(src int) int }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:151:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:185:17 ctxImplE.Run")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -158,7 +192,7 @@ func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:151:17 ctxImplE.Run")
 	return r
 }
 
-func flow_fmt_format_method__iface() {rt.P("fixture.go:161:6 flow_fmt_format_method__iface")
+func flow_fmt_format_method__iface() {rt.P("fixture.go:195:6 flow_fmt_format_method__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxV := ctxR.Run(ctxS)
@@ -167,17 +201,17 @@ func flow_fmt_format_method__iface() {rt.P("fixture.go:161:6 flow_fmt_format_met
 
 type flow_fmt_format_method__field_f struct{ n int }
 
-func (t flow_fmt_format_method__field_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:170:42 flow_fmt_format_method__field_f.Format")
+func (t flow_fmt_format_method__field_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:204:42 flow_fmt_format_method__field_f.Format")
 	txt := flow_fmt_format_method__field_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__field_text(v int) string {rt.P("fixture.go:176:6 flow_fmt_format_method__field_text")
+func flow_fmt_format_method__field_text(v int) string {rt.P("fixture.go:210:6 flow_fmt_format_method__field_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__field_view(s string) int {rt.P("fixture.go:180:6 flow_fmt_format_method__field_view")
+func flow_fmt_format_method__field_view(s string) int {rt.P("fixture.go:214:6 flow_fmt_format_method__field_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -188,7 +222,7 @@ func flow_fmt_format_method__field_view(s string) int {rt.P("fixture.go:180:6 fl
 
 type ctxBoxE struct{ f int }
 
-func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:191:22 ctxBoxE.Run")
+func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:225:22 ctxBoxE.Run")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -198,7 +232,7 @@ func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:191:22 ctxBoxE.Run")
 	ctxB.f = r
 }
 
-func flow_fmt_format_method__field() {rt.P("fixture.go:201:6 flow_fmt_format_method__field")
+func flow_fmt_format_method__field() {rt.P("fixture.go:235:6 flow_fmt_format_method__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.Run(ctxS)
@@ -208,17 +242,17 @@ func flow_fmt_format_method__field() {rt.P("fixture.go:201:6 flow_fmt_format_met
 
 type flow_fmt_format_method__elem_f struct{ n int }
 
-func (t flow_fmt_format_method__elem_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:211:41 flow_fmt_format_method__elem_f.Format")
+func (t flow_fmt_format_method__elem_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:245:41 flow_fmt_format_method__elem_f.Format")
 	txt := flow_fmt_format_method__elem_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__elem_text(v int) string {rt.P("fixture.go:217:6 flow_fmt_format_method__elem_text")
+func flow_fmt_format_method__elem_text(v int) string {rt.P("fixture.go:251:6 flow_fmt_format_method__elem_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__elem_view(s string) int {rt.P("fixture.go:221:6 flow_fmt_format_method__elem_view")
+func flow_fmt_format_method__elem_view(s string) int {rt.P("fixture.go:255:6 flow_fmt_format_method__elem_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -227,7 +261,7 @@ func flow_fmt_format_method__elem_view(s string) int {rt.P("fixture.go:221:6 flo
 	return any(n).(int)
 }
 
-func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:230:6 ctxElemE")
+func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:264:6 ctxElemE")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -237,7 +271,7 @@ func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:230:6 ctxElemE")
 	return []int{r}
 }
 
-func flow_fmt_format_method__elem() {rt.P("fixture.go:240:6 flow_fmt_format_method__elem")
+func flow_fmt_format_method__elem() {rt.P("fixture.go:274:6 flow_fmt_format_method__elem")
 	ctxS := source()
 	ctxE := ctxElemE(ctxS)
 	ctxR := ctxE[0]
@@ -246,17 +280,17 @@ func flow_fmt_format_method__elem() {rt.P("fixture.go:240:6 flow_fmt_format_meth
 
 type flow_fmt_format_method__ref_f struct{ n int }
 
-func (t flow_fmt_format_method__ref_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:249:40 flow_fmt_format_method__ref_f.Format")
+func (t flow_fmt_format_method__ref_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:283:40 flow_fmt_format_method__ref_f.Format")
 	txt := flow_fmt_format_method__ref_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func flow_fmt_format_method__ref_text(v int) string {rt.P("fixture.go:255:6 flow_fmt_format_method__ref_text")
+func flow_fmt_format_method__ref_text(v int) string {rt.P("fixture.go:289:6 flow_fmt_format_method__ref_text")
 	return fmt.Sprint(v)
 }
 
-func flow_fmt_format_method__ref_view(s string) int {rt.P("fixture.go:259:6 flow_fmt_format_method__ref_view")
+func flow_fmt_format_method__ref_view(s string) int {rt.P("fixture.go:293:6 flow_fmt_format_method__ref_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -265,7 +299,7 @@ func flow_fmt_format_method__ref_view(s string) int {rt.P("fixture.go:259:6 flow
 	return any(n).(int)
 }
 
-func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:268:6 ctxOutE")
+func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:302:6 ctxOutE")
 	x := ctxSrc
 	u := 20
 	_ = u
@@ -275,7 +309,7 @@ func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:268:6 ctxOutE")
 	*ctxO = r
 }
 
-func flow_fmt_format_method__ref() {rt.P("fixture.go:278:6 flow_fmt_format_method__ref")
+func flow_fmt_format_method__ref() {rt.P("fixture.go:312:6 flow_fmt_format_method__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutE(ctxS, &ctxSlot)
@@ -285,17 +319,17 @@ func flow_fmt_format_method__ref() {rt.P("fixture.go:278:6 flow_fmt_format_metho
 
 type ctrl_1__call_f struct{ n int }
 
-func (t ctrl_1__call_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:288:25 ctrl_1__call_f.Format")
+func (t ctrl_1__call_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:322:25 ctrl_1__call_f.Format")
 	txt := ctrl_1__call_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__call_text(v int) string {rt.P("fixture.go:294:6 ctrl_1__call_text")
+func ctrl_1__call_text(v int) string {rt.P("fixture.go:328:6 ctrl_1__call_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__call_view(s string) int {rt.P("fixture.go:298:6 ctrl_1__call_view")
+func ctrl_1__call_view(s string) int {rt.P("fixture.go:332:6 ctrl_1__call_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -304,7 +338,7 @@ func ctrl_1__call_view(s string) int {rt.P("fixture.go:298:6 ctrl_1__call_view")
 	return any(n).(int)
 }
 
-func ctxCallC(ctxSrc int) int {rt.P("fixture.go:307:6 ctxCallC")
+func ctxCallC(ctxSrc int) int {rt.P("fixture.go:341:6 ctxCallC")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -314,7 +348,7 @@ func ctxCallC(ctxSrc int) int {rt.P("fixture.go:307:6 ctxCallC")
 	return r
 }
 
-func ctrl_1__call() {rt.P("fixture.go:317:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:351:6 ctrl_1__call")
 	ctxS := source()
 	ctxR := ctxCallC(ctxS)
 	sink(ctxR)
@@ -322,17 +356,17 @@ func ctrl_1__call() {rt.P("fixture.go:317:6 ctrl_1__call")
 
 type ctrl_1__generic_f struct{ n int }
 
-func (t ctrl_1__generic_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:325:28 ctrl_1__generic_f.Format")
+func (t ctrl_1__generic_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:359:28 ctrl_1__generic_f.Format")
 	txt := ctrl_1__generic_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__generic_text(v int) string {rt.P("fixture.go:331:6 ctrl_1__generic_text")
+func ctrl_1__generic_text(v int) string {rt.P("fixture.go:365:6 ctrl_1__generic_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__generic_view(s string) int {rt.P("fixture.go:335:6 ctrl_1__generic_view")
+func ctrl_1__generic_view(s string) int {rt.P("fixture.go:369:6 ctrl_1__generic_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -341,13 +375,13 @@ func ctrl_1__generic_view(s string) int {rt.P("fixture.go:335:6 ctrl_1__generic_
 	return any(n).(int)
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:344:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:378:6 ctrl_1__generic")
 	ctxS := source()
 	ctxR := ctxGenC(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:350:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:384:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	x := 10
 	u := ctxSrc
@@ -358,19 +392,19 @@ func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:350:6 ctxGenC")
 	return r
 }
 
-type ctrl_1__closure_f struct{ n int }
+type ctrl_1__file_f struct{ n int }
 
-func (t ctrl_1__closure_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:363:28 ctrl_1__closure_f.Format")
-	txt := ctrl_1__closure_text(t.n)
+func (t ctrl_1__file_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:397:25 ctrl_1__file_f.Format")
+	txt := ctrl_1__file_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__closure_text(v int) string {rt.P("fixture.go:369:6 ctrl_1__closure_text")
+func ctrl_1__file_text(v int) string {rt.P("fixture.go:403:6 ctrl_1__file_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__closure_view(s string) int {rt.P("fixture.go:373:6 ctrl_1__closure_view")
+func ctrl_1__file_view(s string) int {rt.P("fixture.go:407:6 ctrl_1__file_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -379,9 +413,42 @@ func ctrl_1__closure_view(s string) int {rt.P("fixture.go:373:6 ctrl_1__closure_
 	return any(n).(int)
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:382:6 ctrl_1__closure")
+func ctrl_1__file() {rt.P("fixture.go:416:6 ctrl_1__file")
+	ctxS := source()
+	ctxR := ctxFileC(ctxS)
+	sink(ctxR)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:422:6 ctrl_1__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgC(ctxS)
+	sink(ctxR)
+}
+
+type ctrl_1__closure_f struct{ n int }
+
+func (t ctrl_1__closure_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:430:28 ctrl_1__closure_f.Format")
+	txt := ctrl_1__closure_text(t.n)
+	b := []byte(txt)
+	f.Write(b)
+}
+
+func ctrl_1__closure_text(v int) string {rt.P("fixture.go:436:6 ctrl_1__closure_text")
+	return fmt.Sprint(v)
+}
+
+func ctrl_1__closure_view(s string) int {rt.P("fixture.go:440:6 ctrl_1__closure_view")
+	var z int
+	if _, ok := any(z).(string); ok {
+		return any(s).(int)
+	}
+	n := len(s)
+	return any(n).(int)
+}
+
+func ctrl_1__closure() {rt.P("fixture.go:449:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:384:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:451:11 func-lit")
 		x := 10
 		u := ctxSrc
 		_ = u
@@ -396,17 +463,17 @@ func ctrl_1__closure() {rt.P("fixture.go:382:6 ctrl_1__closure")
 
 type ctrl_1__iface_f struct{ n int }
 
-func (t ctrl_1__iface_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:399:26 ctrl_1__iface_f.Format")
+func (t ctrl_1__iface_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:466:26 ctrl_1__iface_f.Format")
 	txt := ctrl_1__iface_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__iface_text(v int) string {rt.P("fixture.go:405:6 ctrl_1__iface_text")
+func ctrl_1__iface_text(v int) string {rt.P("fixture.go:472:6 ctrl_1__iface_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__iface_view(s string) int {rt.P("fixture.go:409:6 ctrl_1__iface_view")
+func ctrl_1__iface_view(s string) int {rt.P("fixture.go:476:6 ctrl_1__iface_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -419,7 +486,7 @@ type ctxRunnerC interface{ Run(src int) int }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:422:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:489:17 ctxImplC.Run")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -429,7 +496,7 @@ func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:422:17 ctxImplC.Run")
 	return r
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:432:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:499:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxV := ctxR.Run(ctxS)
@@ -438,17 +505,17 @@ func ctrl_1__iface() {rt.P("fixture.go:432:6 ctrl_1__iface")
 
 type ctrl_1__field_f struct{ n int }
 
-func (t ctrl_1__field_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:441:26 ctrl_1__field_f.Format")
+func (t ctrl_1__field_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:508:26 ctrl_1__field_f.Format")
 	txt := ctrl_1__field_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__field_text(v int) string {rt.P("fixture.go:447:6 ctrl_1__field_text")
+func ctrl_1__field_text(v int) string {rt.P("fixture.go:514:6 ctrl_1__field_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__field_view(s string) int {rt.P("fixture.go:451:6 ctrl_1__field_view")
+func ctrl_1__field_view(s string) int {rt.P("fixture.go:518:6 ctrl_1__field_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -459,7 +526,7 @@ func ctrl_1__field_view(s string) int {rt.P("fixture.go:451:6 ctrl_1__field_view
 
 type ctxBoxC struct{ f int }
 
-func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:462:22 ctxBoxC.Run")
+func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:529:22 ctxBoxC.Run")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -469,7 +536,7 @@ func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:462:22 ctxBoxC.Run")
 	ctxB.f = r
 }
 
-func ctrl_1__field() {rt.P("fixture.go:472:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:539:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.Run(ctxS)
@@ -479,17 +546,17 @@ func ctrl_1__field() {rt.P("fixture.go:472:6 ctrl_1__field")
 
 type ctrl_1__elem_f struct{ n int }
 
-func (t ctrl_1__elem_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:482:25 ctrl_1__elem_f.Format")
+func (t ctrl_1__elem_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:549:25 ctrl_1__elem_f.Format")
 	txt := ctrl_1__elem_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__elem_text(v int) string {rt.P("fixture.go:488:6 ctrl_1__elem_text")
+func ctrl_1__elem_text(v int) string {rt.P("fixture.go:555:6 ctrl_1__elem_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__elem_view(s string) int {rt.P("fixture.go:492:6 ctrl_1__elem_view")
+func ctrl_1__elem_view(s string) int {rt.P("fixture.go:559:6 ctrl_1__elem_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -498,7 +565,7 @@ func ctrl_1__elem_view(s string) int {rt.P("fixture.go:492:6 ctrl_1__elem_view")
 	return any(n).(int)
 }
 
-func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:501:6 ctxElemC")
+func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:568:6 ctxElemC")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -508,7 +575,7 @@ func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:501:6 ctxElemC")
 	return []int{r}
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:511:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:578:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := ctxElemC(ctxS)
 	ctxR := ctxE[0]
@@ -517,17 +584,17 @@ func ctrl_1__elem() {rt.P("fixture.go:511:6 ctrl_1__elem")
 
 type ctrl_1__ref_f struct{ n int }
 
-func (t ctrl_1__ref_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:520:24 ctrl_1__ref_f.Format")
+func (t ctrl_1__ref_f) Format(f fmt.State, verb rune) {rt.P("fixture.go:587:24 ctrl_1__ref_f.Format")
 	txt := ctrl_1__ref_text(t.n)
 	b := []byte(txt)
 	f.Write(b)
 }
 
-func ctrl_1__ref_text(v int) string {rt.P("fixture.go:526:6 ctrl_1__ref_text")
+func ctrl_1__ref_text(v int) string {rt.P("fixture.go:593:6 ctrl_1__ref_text")
 	return fmt.Sprint(v)
 }
 
-func ctrl_1__ref_view(s string) int {rt.P("fixture.go:530:6 ctrl_1__ref_view")
+func ctrl_1__ref_view(s string) int {rt.P("fixture.go:597:6 ctrl_1__ref_view")
 	var z int
 	if _, ok := any(z).(string); ok {
 		return any(s).(int)
@@ -536,7 +603,7 @@ func ctrl_1__ref_view(s string) int {rt.P("fixture.go:530:6 ctrl_1__ref_view")
 	return any(n).(int)
 }
 
-func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:539:6 ctxOutC")
+func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:606:6 ctxOutC")
 	x := 10
 	u := ctxSrc
 	_ = u
@@ -546,7 +613,7 @@ func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:539:6 ctxOutC")
 	*ctxO = r
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:549:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:616:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutC(ctxS, &ctxSlot)
@@ -557,6 +624,8 @@ func ctrl_1__ref() {rt.P("fixture.go:549:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_fmt_format_method__call": flow_fmt_format_method__call,
 	"flow_fmt_format_method__generic": flow_fmt_format_method__generic,
+	"flow_fmt_format_method__file": flow_fmt_format_method__file,
+	"flow_fmt_format_method__pkg": flow_fmt_format_method__pkg,
 	"flow_fmt_format_method__closure": flow_fmt_format_method__closure,
 	"flow_fmt_format_method__iface": flow_fmt_format_method__iface,
 	"flow_fmt_format_method__field": flow_fmt_format_method__field,
@@ -564,6 +633,8 @@ var flowVariants = map[string]func(){
 	"flow_fmt_format_method__ref": flow_fmt_format_method__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,
