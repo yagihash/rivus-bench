@@ -37,3 +37,41 @@ void ctxPkgC(int ctxSrc) {
   final r = Kctrl_1__pkg(a).sum;
   sink(r);
 }
+
+class Kflow_const_arg_getter_string__pkg {
+  final String a;
+  final String b;
+  const Kflow_const_arg_getter_string__pkg(this.a) : b = "";
+
+  String get sum {
+    p('carrier/carrier.dart:46:14 Kflow_const_arg_getter_string__pkg.sum');
+    return a + b;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:52:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Kflow_const_arg_getter_string__pkg(a).sum;
+  sinkString(r);
+}
+
+class Kctrl_2__pkg {
+  final String a;
+  final String b;
+  const Kctrl_2__pkg(this.a) : b = "";
+
+  String get sum {
+    p('carrier/carrier.dart:65:14 Kctrl_2__pkg.sum');
+    return a + b;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:71:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Kctrl_2__pkg(a).sum;
+  sinkString(r);
+}

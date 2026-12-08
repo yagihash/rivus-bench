@@ -31,3 +31,35 @@ Future<void> ctxPkgC(int ctxSrc) async {
   }
   sink(r);
 }
+
+Stream<String> giveflow_async_star_yield_string__pkg(String v) async* {
+  p('carrier/carrier.dart:35:16 giveflow_async_star_yield_string__pkg');
+  yield v;
+}
+
+Future<void> ctxPkgSE(String ctxSrc) async {
+  p('carrier/carrier.dart:40:14 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  await for (final x in giveflow_async_star_yield_string__pkg(a)) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+Stream<String> givectrl_2__pkg(String v) async* {
+  p('carrier/carrier.dart:51:16 givectrl_2__pkg');
+  yield v;
+}
+
+Future<void> ctxPkgSC(String ctxSrc) async {
+  p('carrier/carrier.dart:56:14 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  await for (final x in givectrl_2__pkg(a)) {
+    r = x;
+  }
+  sinkString(r);
+}

@@ -47,3 +47,35 @@ void ctxFileC(int ctxSrc) {
   final r = o.f + o.v + o.h;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:51:6 ctxFileSE');
+  final c = 40;
+  final u = "c50";
+  final a = ctxSrc;
+  final b = "c20";
+  final w = "c30";
+  final o = Fxflow_section_field_string__file()
+    ..f = a
+    ..v = b;
+  final Fxflow_section_field_string__file? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:67:6 ctxFileSC');
+  final c = 40;
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final w = "c30";
+  final o = Fxctrl_2__file()
+    ..f = a
+    ..v = b;
+  final Fxctrl_2__file? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sinkString(r);
+}

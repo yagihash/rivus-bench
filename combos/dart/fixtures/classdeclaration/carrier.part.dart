@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = h.give(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Heldflow_class_method_arg_string__file();
+  final r = h.give(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Heldctrl_2__file();
+  final r = h.give(a);
+  sinkString(r);
+}

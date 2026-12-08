@@ -140,3 +140,97 @@ void ctxPkgC(int ctxSrc) {
   final r = o.f + o.v + o.h;
   sink(r);
 }
+
+class Fxflow_section_field_string__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxflow_section_field_string__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:149:14 Fxflow_section_field_string__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:153:7 Fxflow_section_field_string__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:157:8 Fxflow_section_field_string__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:161:10 Fxflow_section_field_string__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:165:10 Fxflow_section_field_string__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:169:10 Fxflow_section_field_string__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:175:6 ctxPkgSE');
+  final c = 40;
+  final u = "c50";
+  final a = ctxSrc;
+  final b = "c20";
+  final w = "c30";
+  final o = Fxflow_section_field_string__pkg()
+    ..f = a
+    ..v = b;
+  final Fxflow_section_field_string__pkg? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sinkString(r);
+}
+
+class Fxctrl_2__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxctrl_2__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:196:14 Fxctrl_2__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:200:7 Fxctrl_2__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:204:8 Fxctrl_2__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:208:10 Fxctrl_2__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:212:10 Fxctrl_2__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:216:10 Fxctrl_2__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:222:6 ctxPkgSC');
+  final c = 40;
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final w = "c30";
+  final o = Fxctrl_2__pkg()
+    ..f = a
+    ..v = b;
+  final Fxctrl_2__pkg? n = c >= 0 && d() ? o : null;
+  n?..put(w);
+  final r = o.f + o.v + o.h;
+  sinkString(r);
+}

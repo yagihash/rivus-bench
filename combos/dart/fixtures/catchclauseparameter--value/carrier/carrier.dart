@@ -23,3 +23,27 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:27:6 ctxPkgSE');
+  final u = "c30";
+  var x = "c20";
+  try {
+    throw ctxSrc;
+  } catch (e, s) {
+    x = (s.toString().isEmpty ? "mark" : e) as String;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:39:6 ctxPkgSC');
+  final u = "c30";
+  var x = ctxSrc;
+  try {
+    throw "c10";
+  } catch (e, s) {
+    x = (s.toString().isEmpty ? "mark" : e) as String;
+  }
+  sinkString(x);
+}

@@ -35,3 +35,39 @@ void ctxPkgC(int ctxSrc) {
   final r = Derivedctrl_1__pkg(a, 0).a;
   sink(r);
 }
+
+class Baseflow_super_arg_field_string__pkg {
+  final String a;
+  final String b;
+  Baseflow_super_arg_field_string__pkg(this.a, this.b);
+}
+
+class Derivedflow_super_arg_field_string__pkg extends Baseflow_super_arg_field_string__pkg {
+  Derivedflow_super_arg_field_string__pkg(super.a, super.b);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:49:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Derivedflow_super_arg_field_string__pkg(a, "").a;
+  sinkString(r);
+}
+
+class Basectrl_2__pkg {
+  final String a;
+  final String b;
+  Basectrl_2__pkg(this.a, this.b);
+}
+
+class Derivedctrl_2__pkg extends Basectrl_2__pkg {
+  Derivedctrl_2__pkg(super.a, super.b);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:67:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Derivedctrl_2__pkg(a, "").a;
+  sinkString(r);
+}

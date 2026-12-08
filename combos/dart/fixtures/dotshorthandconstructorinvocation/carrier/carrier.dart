@@ -25,3 +25,29 @@ void ctxPkgC(int ctxSrc) {
   final Dshctrl_1__pkg b = .new(a);
   sink(b.n);
 }
+
+class Dshflow_new_arg_field_string__pkg {
+  final String n;
+  Dshflow_new_arg_field_string__pkg(this.n);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:34:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final Dshflow_new_arg_field_string__pkg b = .new(a);
+  sinkString(b.n);
+}
+
+class Dshctrl_2__pkg {
+  final String n;
+  Dshctrl_2__pkg(this.n);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:47:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final Dshctrl_2__pkg b = .new(a);
+  sinkString(b.n);
+}
