@@ -16,7 +16,7 @@ import (
 type ProgRow struct {
 	ID        string         `json:"id"` // <lang>-prog-<name>
 	Program   string         `json:"program"`
-	State     string         `json:"state"` // template | n/a | todo
+	State     string         `json:"state"` // template | n/a | todo | not_built
 	Reason    string         `json:"reason"`
 	Sources   []string       `json:"sources"`
 	Sinks     []string       `json:"sinks"`
@@ -76,8 +76,11 @@ func buildPrograms(root, lang string) (*ProgLang, error) {
 		switch {
 		case isNA:
 			r.State, r.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+		case !exists(filepath.Join(root, "templates", lang, "programs", n)):
+			// a program only another language has: not built here, so no todo (as the return matrix, G14)
+			r.State, r.Reason = "not_built", "no template in "+lang
 		case rc == nil:
-			r.State, r.Reason = "todo", "no template"
+			r.State, r.Reason = "todo", "no reach.json"
 		case !exists(filepath.Join(base, n, "program.json")):
 			r.State, r.Reason = "todo", "program not generated"
 		case !exists(flow):
@@ -185,7 +188,7 @@ func programsSection(sum Summary) string {
 			continue
 		}
 		if b.Len() == 0 {
-			b.WriteString("\n## Programs (G15)\n\nEach program of templates/<lang>/programs in each language. A cell is `template` (program and truth are committed), `n/a: <reason>` or `todo: <reason>`.\n")
+			b.WriteString("\n## Programs (G15)\n\nEach program of templates/<lang>/programs in each language. A cell is `template` (program and truth are committed), `n/a: <reason>`, `not_built: <reason>` (no template in that language) or `todo: <reason>`.\n")
 		}
 		fmt.Fprintf(&b, "\n### %s\n\n| Program | State | Sources | Sinks | Reached | Unreached | Calls rows | Contexts | Kinds |\n|---|---|---|---|---|---|---|---|---|\n", l.Title)
 		for _, r := range pl.Rows {
