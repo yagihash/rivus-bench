@@ -171,6 +171,7 @@ func TestRowInfos(t *testing.T) {
 
 var hrefRe = regexp.MustCompile(`<a class="cell [^"]*" href="#([^"]+)"`)
 var rowIDRe = regexp.MustCompile(`<tr id="([^"]+)"`)
+var stdRowRe = regexp.MustCompile(`^(go|dart|rust)-std-`)
 
 // One cell per table row, and each cell links to the id of its row.
 func TestGridCellsMatchRows(t *testing.T) {
@@ -184,7 +185,7 @@ func TestGridCellsMatchRows(t *testing.T) {
 			cells[m[1]]++
 		}
 		for _, m := range rowIDRe.FindAllStringSubmatch(string(b), -1) {
-			if !strings.Contains(m[1], "-prog-") { // the rows of the programs table (G15) are not cells of the grid
+			if !strings.Contains(m[1], "-prog-") && !stdRowRe.MatchString(m[1]) { // the rows of the programs (G15) and stdlib (G16) tables are not cells of the grid
 				rows[m[1]] = true
 			}
 		}
