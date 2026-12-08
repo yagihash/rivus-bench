@@ -1,0 +1,57 @@
+{
+  "program": "reqhandler",
+  "lang": "go",
+  "files": [
+    "entry.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "source",
+      "id": "r-id",
+      "file": "entry.go",
+      "line": 8,
+      "col": 33
+    },
+    {
+      "kind": "source",
+      "id": "r-name",
+      "file": "entry.go",
+      "line": 8,
+      "col": 55
+    },
+    {
+      "kind": "sink",
+      "id": "k-status",
+      "file": "entry.go",
+      "line": 15,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-body",
+      "file": "entry.go",
+      "line": 16,
+      "col": 2
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FuncDecl",
+      "CallExpr",
+      "CompositeLit"
+    ],
+    "ctxs": [
+      "call",
+      "field",
+      "elem",
+      "file"
+    ]
+  },
+  "uses_kinds": "source"
+}

@@ -23,7 +23,7 @@ func TestGenerateTiny(t *testing.T) {
 	if err != nil || len(errs) > 0 {
 		t.Fatal(err, errs)
 	}
-	for _, p := range []string{"main.go", "program.json", "fakes/conn.go"} {
+	for _, p := range []string{"main.go", "program.json", "fakes/conn.go", "sub/s.go"} {
 		if _, ok := files[filepath.Join("programs/go/tiny", p)]; !ok {
 			t.Errorf("no %s in %v", p, sortedKeys(files))
 		}

@@ -33,6 +33,10 @@ const Dir = "programs/go"
 // hopsWithCall are the edges that are a call: their (site, callee) must be a line of the calls truth (as in the combos set).
 var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true, "return-result": true}
 
+// stubs is the file of a program that holds stand-ins for what the driver defines (source, sink, d, main): the committed program then
+// compiles alone (go vet ./...), and a take builds it without this file.
+const stubs = "stubs.go"
+
 // FuncName is the entry function of a scenario id: req-ok is reqOk.
 func FuncName(id string) string {
 	ps := strings.Split(id, "-")
@@ -61,6 +65,7 @@ func source(id string) int          { return prog.SourceAt(id) }
 func sourceString(id string) string { return prog.SourceStringAt(id) }
 func sink(id string, v int)         { prog.SinkAt(id, v) }
 func sinkString(id, v string)       { prog.SinkStringAt(id, v) }
+func d() bool                       { return rt.D() }
 
 func main() {
 	flows := flag.String("flows", "", "")
@@ -198,6 +203,9 @@ func (p *program) build(root, tmp string) (string, error) {
 	replace := map[string]string{}
 	var names []string
 	for _, f := range sortedKeys(p.srcs) {
+		if f == stubs { // the program's own stand-ins for the driver's functions, so that it builds and vets by itself: the driver replaces them
+			continue
+		}
 		pr, err := probe(f, p.srcs)
 		if err != nil {
 			return "", err
@@ -226,6 +234,9 @@ func (p *program) build(root, tmp string) (string, error) {
 		return "", err
 	}
 	replace[filepath.Join(abs, Dir, p.name, "zz_driver.go")] = drv
+	if _, ok := p.srcs[stubs]; ok {
+		replace[filepath.Join(abs, Dir, p.name, stubs)] = "" // an empty path deletes the file from the build
+	}
 	ov, _ := json.Marshal(map[string]map[string]string{"Replace": replace})
 	ovPath := filepath.Join(tmp, p.name+".overlay.json")
 	if err := os.WriteFile(ovPath, ov, 0o644); err != nil {
