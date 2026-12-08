@@ -1,0 +1,360 @@
+# rivus-bench: the specification
+
+This is the contract between the benchmark and a tool that reads its truth: where the truth is, what a row says, how rows are named, how versions change, and how to use the scale generators. How the truth is taken is in the doc comments of the code (`harness/truth`, and each language's driver package).
+
+## Where to start
+
+1. Pin a tag (`v0.x.y`) or a commit SHA, as the README says. The truth of one version never changes.
+2. Read `truth/<lang>/_meta.json` for the toolchain the truth was taken with, then `truth/<lang>/*.{cfg,calls,flow}.jsonl` (§2). `fixtures/<lang>/<fixture-id>/` has the programs.
+3. Turn your tool's output into the same shape (positions are `file:line:col` relative to the fixture file) and compare per row. Rows are told apart by their keys (§5).
+4. For performance, use `perf/` and the scale generators (§9). For rows inside a context or a larger program, use `combos/` and `programs/` (§8).
+5. When you move to a newer version, read the truth-diff in its release body (§6).
+
+## 1. Layout
+
+```
+fixtures/<lang>/<fixture-id>/   generated programs (fixture.<ext>, a driver, and for Rust Cargo.toml)
+truth/<lang>/                   the truth of the fixtures, taken by running them (§2)
+combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction) (§8)
+programs/<lang>/                synthetic programs with several sources and sinks (§8)
+perf/<lang>/<shape>/<size>/     small scale programs with truth (§9)
+release/                        key-changes.json (§5) and reasons.json (§6)
+```
+
+`<fixture-id>` is `<kind>--<variant>`, lower-cased and normalized to `[a-z0-9-]` (`rangestmt--map`). A **kind** is a syntax kind of the language (Go `go/ast` nodes, Dart analyzer AST nodes, Rust Reference grammar productions) or a trap. A row of the coverage table is a kind and a variant; its id is `<lang>-<kind>--<variant>`.
+
+The truth does not depend on the platform; it is taken on CI (linux/amd64). A fixture's truth is what running it gave, never what a tool finds.
+
+## 2. The truth files
+
+JSON Lines: one object per line, keys sorted, `\n` line ends, no whitespace, UTF-8, lines sorted, no timestamps, no absolute paths. Positions are `file:line:col` relative to the fixture file, always with a real column.
+
+```
+truth/<lang>/<fixture-id>.cfg.jsonl
+truth/<lang>/<fixture-id>.calls.jsonl
+truth/<lang>/<fixture-id>.flow.jsonl
+truth/<lang>/_meta.json
+truth/dart/_bodiless_ctors.json
+```
+
+**`_meta.json`** records the toolchain and generator settings, so a diff caused by an upgrade is visible:
+
+```json
+{"asserts":null,"flow_sources":[-1,6,-37,1000],"k_loop_bound":2,"lang":"go","lang_version":"go1.27","max_d":6,"schema":1,"toolchain":"go1.27.4"}
+```
+
+Every language has `asserts` (`null`, or `"enabled"` for Dart: the truth is taken with `assert` on), `flow_sources` (the source values of the flow check), `k_loop_bound` (a loop in a fixture runs at most this many times), `lang`, `lang_version` (the Go `go` line, the Dart SDK lower bound, the Rust edition), `max_d` (decisions per run), `schema` and `toolchain`. Rust also has `edition` and `overflow_checks` (the fixtures are built in debug with overflow checks on, so the cfg of some rows depends on it).
+
+### 2.1 cfg
+
+`*.cfg.jsonl` has one line with `"scope":"run"` (the whole run, from the fixture's entry function `func`), then one `"scope":"func"` line for each function called in some run, sorted by function id. Each has an array of runs:
+
+```json
+{"fixture":"typeswitchstmt--basic","func":"fixture.go:12:6 f","runs":[{"d":[[false]],"end":"return","marks":[1,2,5]},{"d":[[true]],"end":"return","marks":[1,3,5]}],"scope":"run"}
+```
+
+A fixture calls `t(n)` to leave a mark and `d()` to take a decision; the runtime walks every decision sequence, and a run is one distinct execution (key: `marks` and `end`), sorted by `(marks, end)`. In the `run` line `marks` is the whole-run sequence (called functions' marks included). In a `func` line one run is one activation (one call) of that function: `marks` is that call's own marks and `end` is how that call ended. `end` is `return`, `panic`, `throw` (Dart, Rust: an uncaught exception), or in Go `goexit` and, for an activation only, `blocked`. `d` (the decision sequences that made the run) is for debugging, not part of the comparison.
+
+Other fields: `fixture`, `func`, `scope` and `runs` always; `order` (`forced`) on a fixture whose template forces one order of concurrent steps; `modes` (Dart `run` line: `{"asserts":[runs],"no_asserts":[runs]}`, only when the two differ; the `func` lines are the asserts run); `activations` (`joined`: a function with a nested activation of itself, recursion, has the whole-run joined sequences and no `end`); `choices` (Go; below); and, on the one `run` line of a `nondeterministic` row, `omitted` (`nondeterministic`) in place of `runs`: the interleaving of the run is up to the scheduler, so only the `func` lines and the calls are truth.
+
+`choices` (Go, the `func` line of the function that holds the `select` of a nondeterministic row with a `ready` set): `[{"site":"fixture.go:13:2","possible":[1,2]}]`: `site` is the `select` keyword and `possible` the sorted ids of the cases the language may take.
+
+### 2.2 calls
+
+`*.calls.jsonl` has one line per distinct `(site, callee, implicit, stmt)`:
+
+```json
+{"callee":"fixture.go:20:6 g","fixture":"deferstmt--basic","implicit":true,"kind":"defer","site":"fixture.go:14:2","stmt":"fixture.go:9:2"}
+{"callee":"fixture.go:30:6 T.String","fixture":"basiclit--stringer","implicit":true,"kind":"tostring","site":"fixture.go:41:2","via":"std","via_entry":"fmt.Println"}
+```
+
+Only edges whose **callee is a function defined in the fixture** are rows. A call into the standard library is not a row of its own.
+
+- `callee` is `<pos> <name>`; the position makes each id unique.
+  - Go: `<name>` is `g` or `T.String` for a declaration, `func-lit` for a function literal (`<pos>` is the `func` keyword), `range-body` for the body of a range-over-func loop (`<pos>` is the `for` keyword; the edge to it has the `yield(...)` call as its site).
+  - Dart: `<pos>` is the declaration's name token (a named constructor: the name after the dot; an unnamed one: the class name; an operator: the `operator` keyword; a getter or setter: its name). `<name>` is `f`, `T.m`, `T.named`, `T`, `T.+`, `T.[]`, `T.v`, or `func-lit` for a closure.
+  - Rust: `<pos>` is the first whole-word token of the declaration as the template set it; `<name>` is `f`, `T::m`, ...
+- `site` is the position of the call in the caller. A call made by the runtime has the site the language reports (§3).
+- `implicit` is `true` when the source has no call expression for that callee at the site. `kind` names the implicit call (§3) and is absent for explicit calls.
+- `stmt` is the position of the statement that caused an implicit call, when the site is not it (§3 lists it per kind). A deferred call and an explicit call of the same function at the same site are two lines, told apart by `implicit` and `stmt`.
+- `via` is `"std"` when the immediate caller is in the standard library; `site` is then the nearest fixture frame. `via_entry` is the std function the fixture called to get there, as the source writes it (`sort.Slice`, `List.sort`, `Iterator::count`), never a runtime-internal name. `via_syntax` (Dart, Rust; instead of `via_entry`, only with `via`) names the syntax that called into std when the source calls no API: Dart `interpolation`, `sync-star-iteration`; Rust `for-iteration`, `try-operator`, `comparison-operator`, `derive`.
+- `order`, `modes` as for cfg. `derived` (Dart only, value `"static"`): see below.
+
+**Dart constructors without a body.** A run cannot observe a call to a constructor with no body (the implicit default constructor, `Box();`, an initializer-list-only one, a mixin application's forwarding constructors, an extension type's representation constructor, a primary constructor with no body). Their declarations are listed in `truth/dart/_bodiless_ctors.json`, a sorted array of `{"fixture","line","col","type","name","kind"}` (`kind`: `implicit-default`, `bodiless`, `initializer-list`, `mixin-application`, `extension-type-representation`, `primary`, `primary-initializer-list`; the position is what a callee id would use). Calls to them are rows with `"derived":"static"`: they are read from the source, not observed, and may include a call in code that the run never reaches, so a row is not proof that the call ran. A tear-off of such a constructor gets no row.
+
+### 2.3 flow
+
+`*.flow.jsonl` has one line per `(source, sink)` pair, i.e. per variant function (`func`) in the fixture file:
+
+```json
+{"fixture":"ifstmt--basic","flow":true,"func":"flow_if_then","id":"if-then","implicit":false,"sink":"fixture.go:10:7","source":"fixture.go:8:9","type":"int"}
+{"fixture":"ifstmt--basic","flow":false,"func":"ctrl_if","id":"if-control","implicit":false,"sink":"fixture.go:16:7","source":"fixture.go:15:9","type":"int"}
+```
+
+- `flow:true` rows are flows: the sink's value changes when only the source's value changes, over every value of `flow_sources` and every decision sequence. `flow:false` rows are **controls**, samples of a non-flow (the source is in a slot that does not reach the sink); a control is not a list of all non-flows.
+- `implicit:true` marks a flow through control dependence (a branch on the source decides the sink). Implicit flows stay in the truth; a tool may choose not to track them, but a comparison then reports the miss.
+- `type` is `"int"` or `"string"`: the type of the value the source produces and the sink records. `sink_type` is present only when the sink's type differs from `type` (a string source with an int sink, e.g. a comparison, or the other way round) and never equals `type`. A flow row without `type` is an error.
+- `id` names the flow in its meaning entry (§4); `func` is the variant function.
+- A Rust, Go or Dart fixture that is not listed as having flow truth has a `flow_reason` instead (§4).
+
+## 3. Implicit-call kinds
+
+`kind` of an implicit call, with the `site` and `stmt` it has. A row of the coverage table lists the kinds its template triggers (`implicit_calls`); for a fixture the check goes both ways: every observed implicit call must be claimed by a listed kind, and every listed kind must be observed. In combos and programs (§8), a listed kind that the run does not observe is allowed; an observed implicit call that no listed kind claims fails there too.
+
+**Go** (`site`: the line the runtime reports, with the column restored from the AST).
+
+- `defer`: a deferred call; `site` is where it ran (the function exit), `stmt` the `defer` statement.
+- `go`: the first frame of a goroutine; `site` is the `go` keyword, no `stmt`.
+- `range-func`: the iterator of a range-over-func loop, called at the loop line.
+- `var-init`: a call in the initializer of a package-level `var`; `stmt` is the value spec.
+- `init-func`: a `func init()`; `site` is its declaration. `import-init`: the `init` of a package the fixture imports; `site` is the import.
+- `tostring`: `String()` (or `Error()`) called from std (`fmt`); `via: std`.
+- `std-callback`: a fixture function that std calls (`sort`, `slices`, `errors`, `strings`); `via: std`, `via_entry` the std function.
+
+**Dart** (no `stmt` unless said).
+
+- `lazy-init`: the initializer of a `late`, top-level or static variable; `site` is the first read, `stmt` the declaration.
+- `getter`, `setter`, `call`, `operator`: `site` is the expression the stack reports (the name, the `(` of `call`, the operator token).
+- `pattern-getter`: a field of an object pattern; `site` is the `:`.
+- `tostring`: `site` is the interpolated literal; `via: std`, `via_syntax: interpolation`.
+- `std-callback`: a fixture function the SDK calls (`List.forEach`, a comparator); `via: std`, `via_entry` the SDK method.
+- `sync-star-iterate`: the body of a `sync*` generator run by a `for-in` (`via: std`, `via_syntax: sync-star-iteration`). `await-for`: an `async*` body run by `await for`. `yield-star`: an `async*` body run by `yield*`. `await-std`: an `async*` body started by an SDK stream consumer (`via: std`, `via_entry: Stream.toList`). Calling a generator is not an edge; the consumer's is.
+- `super-ctor`: the implicit `super()` of a generative constructor; `site` and `stmt` are the constructor's name in its declaration (or the class name).
+- `redirect-ctor`: the target of a redirecting factory; `site` is the creation expression.
+
+**Rust**: the table below (`site`/`stmt`/`via` fields as in §2.2).
+
+### Rust implicit-call kinds
+
+| kind | the call | `site` | `stmt` | `via` / `via_syntax` / `via_entry` |
+|---|---|---|---|---|
+| `for-into-iter`, `for-next` | `IntoIterator::into_iter`, `Iterator::next` of a fixture type, called by the desugared loop | the iterable of the loop | its `for` keyword | none |
+| `for-iter-callback` | a fixture function a std iterator adapter calls from the loop's `next` | the iterable | its `for` keyword | `std` / `for-iteration` / none |
+| `try-from` | the `From::from` that `?` calls | start of the operand | the `?` | `std` / `try-operator` / none |
+| `fmt` | `Display::fmt` / `Debug::fmt` of a fixture type, called by a formatting macro (`println!`, `format!`, `write!`, `panic!`, `dbg!`, `assert!`, ...) | start of the macro invocation | same | `std` / none / the macro's path (`std::println`) |
+| `thread-spawn`, `thread-scope` | the function a spawned thread runs (`thread-scope`: also the closure of `scope`) | the name of the call | same | `std` / none / `std::thread::spawn`, `std::thread::scope` |
+| `clone` | `Clone::clone` of a fixture type, called for `vec![x; n]` | the macro invocation | same | `std` / none / `std::vec` |
+| `macro-eq` | `PartialEq::eq` called by the expansion of `assert_eq!` / `assert_ne!` | the macro invocation | same | none |
+| `std-callback` | a fixture closure or function std runs (`fold`, `for_each`, `count`, `sum`, `collect`, `sort_by`, `Option::map`, ...) | the call that runs it | none | `std` / none / the std function |
+| `async-poll` | the body of an `async fn` or block, polled by the fixture's executor | the `poll(` call in `block_on` | none | none |
+| `await-poll` | a future written in the fixture, polled by an `.await` | the `await` keyword | none | none |
+| `op-binary`, `op-compound`, `op-unary`, `op-deref`, `op-comparison` | the `std::ops` / `std::cmp` impl of a fixture type | start of the expression | the operator | none, or `std` (`!=`, `<`, ...) |
+| `op-index` | `Index::index` / `IndexMut::index_mut` | the `[` | the `[` | none |
+| `auto-deref` | `Deref::deref` / `DerefMut::deref_mut` for `w.f`, `w.m()` | start of the expression | the `.` | none |
+| `derive` | the `clone`, `eq`, `fmt` (and `partial_cmp`, `cmp`, `hash`, `default`) of a field type, called by code `#[derive(..)]` writes | the field (`Debug`: the `Debug` in the attribute) | the trait in `#[derive(..)]` | none, or `std` / `derive` / none for `Debug` |
+| `drop` | `Drop::drop` of a fixture type | the end of whatever owned the value (`}`, `;`, the start of `place = new`, the end of a block's tail expression), or the `drop(x)` call | the site | none; `std` and `std::mem::drop` for `drop(x)` |
+| `alloc`, `dealloc` | `GlobalAlloc::alloc` / `dealloc` of a `#[global_allocator]`, called by std | the line that allocates or frees (`Box::new`, `drop(b)`) | same | `std` / `std::boxed::Box::new` or `std::mem::drop` / none |
+| `macro-expansion` | a call a `#[collapse_debuginfo(yes)]` macro's transcriber writes | the invocation | the site | none |
+| `proc-macro-derive` | a call the code of a derive macro (crate `pm/`) writes | the macro's name in `#[derive(..)]` | the site | none |
+| `asm-call` | a function an `asm!` block calls through `sym f` | the start of `asm!(` | same | none |
+| `extern-symbol` | a `#[no_mangle]` definition called through an `extern "C"` declaration | the start of the call | same | none |
+
+Inline-assembly rows (x86_64) have their truth taken on CI (linux x86_64) only.
+
+## 4. Flow: how a row's value flow is described
+
+A row's flow truth comes from a **meaning entry** (`templates/<lang>/meaning/<Kind>.json`): named slots, and a list of flows `{"id","from","to","via","implicit"}`. For each flow there is a positive variant function (`flow_<id>`), and per entry a control (`ctrl_1`, id `ctrl-1`; an entry with both int and string flows also has `ctrl_2`, `ctrl-2`).
+
+### `via`
+
+Why a value moves, a closed set (a flow row's meaning entry has one; the truth row does not carry it):
+
+<!-- via-values -->
+- `asm-in` — an `in` operand of an `asm!` block (Rust, x86_64 only)
+- `asm-out` — an `out` operand of an `asm!` block, written into a place (Rust, x86_64 only)
+- `assert` — a value that passes through a type assertion or a type switch
+- `assign` — a copy or move to a variable or place, also a pattern binding by value
+- `call` — an argument passed to the parameter of a callee
+- `call-arg` — an argument of a method call, whose receiver has its own flow (`receiver`)
+- `capture` — a variable captured by a closure
+- `channel` — a value sent through a channel (`send` / `recv`)
+- `compare` — a value that decides or is carried by a comparison
+- `control` — a control dependence: the value decides which branch runs (an implicit flow)
+- `conversion` — a type conversion of the value
+- `deref` — a read or write through a pointer or a reference
+- `elem` — an element of an array, slice, list or map value
+- `fallthrough` — the value that reaches the next case or statement when nothing else takes it
+- `field` — a field of a struct, record or object
+- `format` — a value formatted into a string (`println!`, `format!`)
+- `future` — the output of a future, at its `await`
+- `index-select` — an index or key that selects which element a read returns
+- `interpolation` — a value interpolated into a string
+- `join` — the result of a thread or task that is joined
+- `key` — a map key that reaches the variable `range` gives for it
+- `macro-arg` — the tokens of a `macro_rules!` argument pasted where the transcriber uses it
+- `operand` — an operand of an operator, `++` or `--`
+- `receiver` — the receiver of a method call
+- `recover` — the value of a `panic` that `recover()` returns
+- `return` — the value returned from a callee to its caller
+- `std-callback` — a flow through a function that the standard library calls (a closure, a comparator)
+- `throw` — a thrown value that reaches its handler
+- `tostring` — a value converted to a string by a `String()` / `toString()` / `Display` method
+- `variant` — the payload of an enum variant (`Some(v)`, `Ok(v)`)
+<!-- /via-values -->
+
+### What the flows mean
+
+- Variables, arguments, results, arrays and structs are copied (`assign`, `call`, `return`); pointers, slices, maps, channels and captured variables are shared (`deref`, `elem`, `field`, `capture`). Rust moves a non-`Copy` value: the flow is the same and the old name is dead.
+- A map key reaches the variable `range` gives for it (`key`); a key that selects which entry a read returns is an implicit flow `index-select`, written only where the run shows the sink change.
+- A comparison result is an explicit flow (`operand`, `call`, `compare`); a flow is implicit only where the code branches on the result before the sink.
+- Value flow through `Drop::drop` is `via: deref` and `implicit: true`.
+- Flows across two live threads, or an order the language does not decide (`select` with several ready cases), have no truth (`nondeterministic`).
+
+### `flow_reason`
+
+A coverage row with a meaning entry has flow truth; a row without one has exactly one reason from a closed set (a row never has both, never neither):
+
+| `flow_reason` | meaning |
+|---|---|
+| `no-value` | the row moves no value: nothing in its syntax carries a value from one place to another |
+| `same-path` | a value can only go through the same path as another row's flow (the other row's meaning entry already covers it); the row names those rows in `flow_same_as` |
+| `nondeterministic` | the value that reaches the sink depends on an order the language does not decide (`select`, goroutines): no truth is written, as no deterministic one exists |
+| `trap` | a trap row that shows its trap in the fixtures of other rows (`fixtures`), so it has no fixture or flow of its own |
+| `todo` | a meaning entry is still to be written (the flow counterpart of the `todo` state) |
+| `n/a` | derived, not written: the row's state is `n/a` |
+
+`no-value` and `same-path` rows have a non-empty `reason` saying how the value moves or why none does. Dart `ThrowExpression#uncaught` is `no-value`: an uncaught error ends the run, so no later read gets the thrown value.
+
+### `string_reason`
+
+A row with flow truth also has string flows (`type: string`: concatenation, slicing, formatting, interpolation, `strings.*`, `String` methods), unless the syntax has no meaning for strings:
+
+| `string_reason` | meaning |
+|---|---|
+| `int-only` | the syntax has no meaning for strings (arithmetic, bitwise, comparison, numeric literal, `++`/`--`, numeric cast...); the row's `reason` says why |
+
+A string source returns `"src"` followed by the decimal source value (`src-1`, `src6`, `src-37`, `src1000`). The coverage shows `string: yes (N flows)`, `string: no: <string_reason>` or `string: todo`.
+
+## 5. Row ids
+
+A user who keeps a baseline needs to know which row of the new version is a row of the old one. Every kind of truth has a key:
+
+| kind | row | key | position in the key? | compared fields (all but the key) |
+|---|---|---|---|---|
+| flow | one `(source, sink)` per variant function | `lang`, `fixture`, `id` | no | `flow`, `implicit`, `type` (absent = `int`), `sink_type`, `func`, `source`, `sink` |
+| calls | one `(site, callee, implicit, stmt)` | the **shape** `(lang, fixture, callee name, implicit, kind, via, via_entry, via_syntax)` (the callee id without its position, and whether `stmt` is present) and the **rank** among equal shapes by position | the exact key `(lang, fixture, site, callee, implicit, stmt)` yes, the shape no | `kind`, `via`, `via_entry`, `via_syntax`, `order`, `modes`, `derived` |
+| cfg | one line per run (`scope: run`) and one per called function (`scope: func`) | `(lang, fixture, scope, name)` and the rank among equal names | the exact key has `func` (`<pos> <name>`) | `runs` (the set of `(marks, end)`), `activations`, `choices`, `modes`, `order` |
+| bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
+| `_meta.json` | one per language | `lang` | no | every key |
+| perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
+| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`); calls: shape and rank | no | as flow and calls, plus `ctx`, `dir`, `hops` |
+| prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs` |
+| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
+
+`truth/rust/_inputs.json`, `*.inputs`, `grammar/`, `fixtures/` and the `d` and `choices` debugging fields are not compared.
+
+**A row's key does not change unless its meaning changes.** Its positions, the text of its fixture, its verdict (when the verdict was wrong) and its other fields may change; its `id`, its fixture id and its callee names do not.
+
+- The meaning changed when a flow or perf row's variant now tests another syntax or another path, a calls row's callee is another function, or a fixture row is split or merged. The old key then goes away and a new one comes, and the removal is listed in `release/key-changes.json`: a JSON array of `{"kind","lang","fixture","pr","reason"}`, plus `"id"` for a single flow or perf row (without `id` it covers the whole fixture; for `coverage`, `lang` and `fixture` give the id `<lang>-<fixture>`). Entries are kept for ever, as the log of key changes. An entry for a base fixture also covers its combo rows.
+- The meaning did not change when a row only moved, its fixture text changed or a verdict was corrected. The key stays, and the report says `moved` or `verdict`.
+- `harness truth-diff -check-keys -old <latest tag> -new WORKTREE -allow release/key-changes.json` fails when a key that the latest tag has is missing from the tree and not allowed.
+
+## 6. Versions and truth changes
+
+Versions are semver. **A version that changes the truth is at least minor; any other version is a patch. The major version is not raised for now** (the project stays at `v0.x`).
+
+What changed between two versions is computed from git, not written by hand:
+
+```
+harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file]
+                   [-kinds flow,calls,cfg,lists,perf,coverage] [-lang go,dart,rust]
+                   [-reasons release/reasons.json]
+harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes.json]
+harness truth-diff -digest -new <ref> [-format json|md]
+```
+
+`<ref>` is a tag, a SHA, a branch, or `WORKTREE`. The JSON output has sorted keys, so two runs give the same bytes. The exit status is 0 whatever the changes, 2 for a usage error, 1 for a read error or (with `-check-keys`) a lost key.
+
+**Change classes** (for each key of §5, in new against old):
+
+| class | meaning |
+|---|---|
+| `added` | the key is in new and not in old |
+| `removed` | the key is in old and not in new, after pairing |
+| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, the position in a callee or function id, `line`, `col`). Calls and cfg rows are paired by shape and rank when old and new have the same number of rows of the shape; otherwise every unpaired old row is `removed` and every unpaired new row `added`, all marked `ambiguous` |
+| `verdict` | a flow row's `flow`, `implicit`, `type` or `sink_type`; a cfg line's `runs`; a coverage row's `state`, `flow` or `string` |
+| `fields` | any other compared field differs |
+
+**Reasons.** Each change has a reason: `new-syntax`, `new-variant`, `new-program`, `template-fix`, `method-change`, `toolchain-update`, `positions`, or `unknown`. `moved` is `positions`; an added fixture or coverage row is `new-syntax`; an added perf row, combo row or program is `new-program`; an added flow row in an existing fixture is `new-variant`; a change in a language whose `toolchain` or `lang_version` changed is `toolchain-update`; otherwise the reason comes from the pull request that last touched the row's files (a `Truth-Reason: <class>` trailer, else the title's `fix` ⇒ `template-fix`, `feat` ⇒ `method-change`). `release/reasons.json` overrides all of these: `[{"pr": 407, "class": "method-change"}, {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"}]`. `unknown` is not an error; the report counts it.
+
+**Digests.** The digest of a kind is the SHA-256 of its rows sorted, each as its position-free identity and every field but the positions. If two versions have the same digest for a kind, nothing of that kind changed except positions.
+
+**Reading a release.** The release body has, for each kind (calls, cfg, coverage, flow, lists, perf, and the combo and program kinds), the counts of rows `added`, `removed`, and `changed` split into `moved`, `verdict` and `fields`, the reason, and the first 12 hex digits of the digest of the new version. Rows added only: a baseline can be extended. Rows removed or a verdict changed: the baseline needs a look. Moved rows only: re-key the positions. The full report is in the release assets (`truth-diff-<prev>-<tag>.md` and `.json`, with a checksums file and an attestation); for an older release, run `harness truth-diff` yourself.
+
+## 7. The coverage table and `n/a`
+
+Each row's state is `template` (a fixture and truth exist), `nondeterministic` (a template whose run-scope order the language does not decide; counted apart), `todo`, or `n/a`.
+
+- **An `n/a` always has a reason, and only a reason the language causes** (the syntax cannot be written in a program that runs, or has no meaning there). A structural row (a syntax that only exists inside another row's) says `n/a: structural: <reason>` and names the rows that contain it. "Hard" is not a reason.
+- **A cell the harness cannot take** (a limit of the harness: a probe step, a resolver pattern, a build step) is `todo` with its reason, never `n/a`.
+- Syntax that exists only behind a language experiment flag (Dart) has the reason `experimental <flag>: <reason>`; it becomes a template when the experiment is part of the language.
+- A program that another language has and this one has no template for is `not_built: <reason>` in the programs matrix, not `todo`.
+
+## 8. Combos, return direction and programs
+
+**Combos** (`combos/<lang>/`) are one base row's value flow written **inside a context**. The body is inside the context; the source becomes the parameter (or the loaded value) and the sink stays in the body. For each base row with flow truth, `combos/<lang>/reps.json` records the representatives `{"<fixture>": {"E": "<flow id>", "I": "<flow id>", "C": "ctrl-1"}}`: `E` the first explicit `int` flow, `I` the first implicit one, `C` the control. A recorded entry is never recomputed, so a flow added to a base row later changes no combination or key. Flow rows are `<flow id>--<ctx>`.
+
+| ctx | the body runs in | hops, in order |
+|---|---|---|
+| `call`, `file`, `pkg` | a function; a function in a second file of the package; a function in an imported package or library | `arg-param` |
+| `generic` | a generic function (the body binds back to the concrete type) | `arg-param`, `generic-bind` |
+| `iface` | a method called through an interface or trait object | `arg-param`, `dispatch` |
+| `closure` | a closure called at once | `capture`, `closure-call` |
+| `field` | the value is stored in a field and read back | `field-store`, `field-load` |
+| `elem` | the value is stored in a one-element array/list and read back | `elem-store`, `elem-load` |
+| `ref` | the value is written through a reference or pointer argument and read back | `arg-param`, `ref-store`, `ref-load` |
+
+Dart `ref` is `n/a`: Dart has no pointer or reference argument, so a callee cannot write into a caller's variable. A flow row of a combo has the base fields and `ctx`, `combo` (`<lang>-<fixture>@<ctx>`, the coverage id of the cell) and `hops`: `[{"edge","site","callee"}]` in the order the value takes them (`callee` only on a call edge). Calls rows have `ctx` and `combo` too; they are taken from the flow runs, so they include the context's edges and the implicit calls of the body. There is no cfg truth for combos.
+
+**Return direction** (`combos/<lang>/return/`): the source is in the caller, the syntax is in the callee body, the body returns the value and the sink is in the caller. Rows have `"dir":"ret"`, the `combo` id ends in `:ret` (`go-ifstmt--if@closure:ret`), the flow id is `<flow id>--<ctx>--ret`, and the hops end with `return-result` (a call edge), or are the store and load of `field`, `elem` and `ref`. A missing `dir` means the argument direction. `grep '@closure:ret"'` finds the return direction only, `grep '"combo":"go-ifstmt--if@closure"'` the argument direction only. A fixture whose value reaches the sink only through an implicit callee with a fixed signature (Rust `fmt`, `drop`) is `n/a` in every context of the return direction.
+
+**Programs** (`programs/<lang>/<name>/`) are synthetic programs with layers stacked and several sources and sinks: `reqhandler`, `cfgreader`, `eventloop`, `pipeline` (Rust has the first three and `pipeline` as `not_built` until built). Network, file and database I/O are in-process fakes. Each has scenarios (entry functions); in one pass exactly one source takes the pass value and the others a constant.
+
+- A flow row has the base fields (`fixture` is the program name, `func` the scenario's entry function) and `id` (`<scenario>--<source id>--<sink id>`), `prog` (`<lang>-prog-<name>`), `source_id`, `sink_id`, `hops` for a reached row (`{"edge","site","callee"}` per layer crossed), `ctxs` (sorted contexts on the path), and `reason` for a control. A reached row whose source and sink are in one function has no hop.
+- A control (`flow: false`) has a `reason` from a closed set: `sanitised` (both arms of a branch write the same constant, say), `overwritten`, `other-field`, `wrong-instance`, `before-write`, `dead-branch`, `other-request` (a value of one scenario that another does not read). No reason names a tool's rule.
+- Calls rows: `callee`, `fixture`, `implicit`, `prog`, `scenario`, `site`, and `kind`, `stmt`, `via` for an implicit call. There is no cfg truth.
+- `programs/<lang>/_meta.json` has, per program, `{"pairs": N, "unrelated": M}`: the pairs of scenario, source and sink that the take checked, and those of them that are not listed because the run saw the sink not change. A program has `pairs - unrelated` rows. The truth is the listed reaches and designed controls, not the full matrix.
+
+## 9. Scale generators
+
+A scale generator makes a program of a chosen **shape** and size **N**, with value-flow truth, so a user can measure how a tool's time, memory and recall grow with N. It is `harness/scale`; it does not run your tool.
+
+**Shapes** (all three languages; N is a count of units per lane):
+
+| shape | what grows with N |
+|---|---|
+| `chain` | call depth: `c0 ... c(N-1)` call each other in a line (two sources, one implicit flow from a branch on a source) |
+| `scc` | one strongly connected component of N mutually recursive functions |
+| `callsites` | N call sites of one helper (context sensitivity) |
+| `nest` | access-path depth: N+1 nested types, one source per level |
+| `dispatch` | N implementations of one interface, called through it |
+| `closure` | N closures, each capturing its own source, passed to one helper |
+
+Every program has two **lanes**: an int lane (`source`/`sink`) and a string lane (`sourceString`/`sinkString`; Rust `source_string`/`sink_string`), the same structure twice (`-type int|string|both`, default both). Units go into files of `-per-file` units (default 250): `u0000.<ext>`, `u0001.<ext>`, ...
+
+**The packages form.** `-pkgs P` splits `chain` (a line `p0 ... p(P-1)`) and `dispatch` (a star: `api` holds the interface, `p0 ... p(P-1)` the implementations) into P packages (Go packages, Dart library directories, Rust `mod`s), independent of N; P is at most N. `scc` and the other shapes refuse it. In Go the support code is the package `bench` (`bench.Source`, `bench.Sink`, `bench.SourceString`, `bench.SinkString`) and functions are exported (`C0`); file names in the truth have their package directory (`p0/u0000.go`).
+
+**CLI** (run from the repository root; it reads `truth/<lang>/_meta.json` for the toolchain line, `-root` changes where):
+
+```
+harness gen-scale -lang go|dart|rust -shape S -n N -out DIR [-type int|string|both] [-per-file 250] [-pkgs 1] [-root .]
+harness gen-scale -committed -lang L [-root .]
+harness check-scale -lang L [-only globs] [-root .]
+harness check-scale -dir DIR
+```
+
+`-n` is 3 to 100000 (a Rust `nest` is capped at 2500; `meta.json` has `max_n`). `-out` must be empty or a directory an earlier `gen-scale` wrote. The output is a function of the options and of `truth/<lang>/_meta.json` only. The directory is valid code (Go `go build ./...`; Dart `dart compile kernel`; Rust `cargo build`), meant as input for a static analysis, not for running at a large N. `check-scale -dir <dir>` builds and runs a small one and checks its truth.
+
+**Output.** `bench.<ext>` (support code and entry point), `run.<ext>`, the unit files, the build file (Go `go.mod`, module `scalebench`; Rust `Cargo.toml` and `main.rs`), `flow.jsonl` and `meta.json`.
+
+- `flow.jsonl` is the flow format of §2.3: `fixture` is `<shape>-n<N>`, `id` is `<lane>-<source id>-<sink id>`, `type` is the lane, `source` and `sink` are `file:line:col` of the `source(` and `sink(` token, `implicit` marks the branch flow of `chain`. The positive rows are **complete**: a pair that is not a positive row does not flow (`"complete": true` in `meta.json`). There is one control row per sink, a sample of a non-flow.
+- `meta.json` (sorted keys) has `schema`, `lang`, `lang_version`, `toolchain`, `shape`, `n`, `types`, `per_file`, `flow_sources`, `complete`, `counts` (`files`, `lines`, `functions`, `types`, `sources`, `sinks`, `rows`) and, for a capped shape, `max_n`.
+
+**Committed.** `perf/<lang>/<shape>/n3` and `n12` (N = 12, 5 units per file) for every shape, and `perf/<lang>/{chain,dispatch}/n12-p3` (3 packages); a larger N is never committed.
+
+**Measuring.**
+
+1. Sweep N: one program per size and shape (`for n in 250 500 1000 2000 4000; do harness gen-scale -lang go -shape chain -n $n -out $TMPDIR/chain-$n; done`).
+2. Sweep P: hold N and sweep `-pkgs` (1, 10, 100, 1000) to see what packages cost; a growth with P (or a fall in recall) is then caused by the packages.
+3. Run your tool on the directory as on any project. Sources are calls of `source` and `sourceString` (Rust `source_string`; Go packages form `bench.Source`, `bench.SourceString`), sinks are calls of `sink` and `sinkString` (Rust `sink_string`; Go packages `bench.Sink`, `bench.SinkString`). Measure time and memory with what you use.
+4. Score: turn the findings into `(source position, sink position)` pairs as `file:line:col` of the `source(` and `sink(` tokens, as `flow.jsonl` has them. Recall is positive rows found over positive rows; false positives are pairs reported that are not a positive row. Report both per lane (`type`), shape and size. A tool that merges the callee of `callsites`, `dispatch` or `closure` reports N-squared pairs, which are not in the truth. Control rows are samples of non-flows, not a list of them.

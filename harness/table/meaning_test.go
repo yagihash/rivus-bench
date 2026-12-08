@@ -72,17 +72,17 @@ func TestViaVocabulary(t *testing.T) {
 	}
 }
 
-// TestViaListInDesign: the list of via values in docs/DESIGN.md §4 (one `- `value` — meaning` per line, sorted, between the via-values
+// TestViaListInDesign: the list of via values in docs/SPEC.md §4 (one `- `value` — meaning` per line, sorted, between the via-values
 // markers) equals viaValues, so the document cannot drift and two additions are two separate lines.
 func TestViaListInDesign(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "DESIGN.md"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "SPEC.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := string(b)
 	i, j := strings.Index(s, "<!-- via-values -->\n"), strings.Index(s, "<!-- /via-values -->")
 	if i < 0 || j < i {
-		t.Fatal("no via-values list in DESIGN.md")
+		t.Fatal("no via-values list in SPEC.md")
 	}
 	var got []string
 	for _, l := range strings.Split(strings.TrimSpace(s[i+len("<!-- via-values -->"):j]), "\n") {
@@ -101,12 +101,12 @@ func TestViaListInDesign(t *testing.T) {
 	for _, v := range got {
 		in[v] = true
 		if !viaValues[v] {
-			t.Errorf("DESIGN.md lists %q, which is not in viaValues", v)
+			t.Errorf("SPEC.md lists %q, which is not in viaValues", v)
 		}
 	}
 	for v := range viaValues {
 		if !in[v] {
-			t.Errorf("viaValues has %q, which DESIGN.md does not list", v)
+			t.Errorf("viaValues has %q, which SPEC.md does not list", v)
 		}
 	}
 }
