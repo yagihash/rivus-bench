@@ -1,0 +1,43 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+int ctxPkgE(int ctxSrc) {
+  p('carrier/carrier.dart:3:5 ctxPkgE');
+  final c = 30;
+  final u = 40;
+  var x = 0;
+  for (final e in [ctxSrc, 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  return x;
+}
+
+int ctxPkgI(int ctxSrc) {
+  p('carrier/carrier.dart:17:5 ctxPkgI');
+  final c = ctxSrc;
+  final u = 40;
+  var x = 0;
+  for (final e in [10, 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  return x;
+}
+
+int ctxPkgC(int ctxSrc) {
+  p('carrier/carrier.dart:31:5 ctxPkgC');
+  final c = 30;
+  final u = ctxSrc;
+  var x = 0;
+  for (final e in [10, 20]) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  return x;
+}
