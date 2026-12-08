@@ -1166,7 +1166,7 @@ The whole run is 18 s above the plan's estimate and well inside the budget; the 
 
 **The follow-ups of the plan's §10 (none built; each needs the user's decision to queue), with what main does today:**
 - **The return direction**: not built (the body computes the sink inside); the `return-result` edge name is free.
-- **G13-STR (strings)**: not built; the combos are `int` only; `{TYPE_CAP}` is not needed until it comes.
+- **G13-STR (strings)**: the representatives are built (G13-STR-CORE): `harness/combos` `RepsOf(lang, root, "string")` and `harness gen-combos -type string` write `combos/<lang>/reps-string.json` (same rule; the control is the row's own string control, `ctrl-1` or `ctrl-2`, never the int one; the entry has the id of the same base row as the int entry, and the flow ids and the truth rows' `type` tell them apart). No fixture or truth is generated from them yet; `{TYPE_CAP}` comes with the templates.
 - **Nesting** (a field inside a closure and so on, 9 × 9 pairs, about 8 times the 11,468 rows): not built; the measured numbers above are what the decision is made on: the 11,468 rows take 1 min 15 s to 2 min 14 s of CI per language, so a nested set at 8 times the rows would not fit one job per language without a further split.
 - **The mixin form** of `iface` in Dart: not built; `iface` is an abstract class with one implementing class.
 - **`dyn` against `T: Trait`**: Rust `iface` is `&dyn Trait` only (the dispatch is through the trait object); a static-dispatch form is not in the set (`generic` is `T: Into<i32>`, not a trait that the body calls).
