@@ -1,0 +1,13 @@
+{ETYPE} <<def:c=ctxElem{K}>>ctxElem{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxElem{K}|ctxElem{K}@@
+  {BODY}
+  return <{TYPE}>[<<hop:elem-store>>{RET}];
+}
+
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxE = {AWAIT}<<hop:arg-param=c>>ctxElem{K}(ctxS);
+  final ctxR = <<hop:elem-load>>ctxE[0];
+  sink(ctxR);
+}

@@ -52,6 +52,27 @@ type dartDir struct {
 	todo map[string]string                               // the fixtures that take-truth cannot take yet, by id
 	out  string                                          // the output set under the root
 	load func(root, lang, ctx string) (*Template, error) // the template loader
+	ret  bool                                            // the return direction: the sink moves to the caller (docs/G14-PLAN.md §2)
+}
+
+// retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
+// direction stay n/a; Dart has no form X, so no ret/na.json.
+func retDartDir(root string) (dartDir, error) {
+	na, err := dartNA(root)
+	if err != nil {
+		return dartDir{}, err
+	}
+	todo, err := dartTodo(root)
+	if err != nil {
+		return dartDir{}, err
+	}
+	var ctxs []string
+	for _, c := range retTemplateContexts(root, "dart") {
+		if na[c] == "" {
+			ctxs = append(ctxs, c)
+		}
+	}
+	return dartDir{ctxs: ctxs, na: na, todo: todo, out: filepath.Join("combos", "dart", "return", "fixtures"), load: LoadRetTemplate, ret: true}, nil
 }
 
 // argDartDir is the argument direction: combos/dart/fixtures from templates/dart/combos.
@@ -131,6 +152,11 @@ func generateDartFixtures(root string, d dartDir) error {
 	if err != nil {
 		return err
 	}
+	if d.ret { // int only
+		for id := range reps {
+			delete(reps[id], table.TypeString)
+		}
+	}
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", "dart", "meaning"))
 	if err != nil {
 		return err
@@ -173,7 +199,7 @@ func generateDartFixtures(root string, d dartDir) error {
 		if len(use) == 0 {
 			continue
 		}
-		files, err := dartFixtureFiles(m, reps[id], use, tmpls, driver)
+		files, err := dartFixtureFiles(m, reps[id], use, tmpls, driver, d.ret)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -307,7 +333,7 @@ func dartHeader(name string) string {
 	return "import 'package:rivus_bench_rt/rt.dart';\n\n"
 }
 
-func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, ret bool) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set (add its cells to templates/dart/combos/na.json)")
 	}
@@ -380,9 +406,14 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 		}
 	}
 	sort.Strings(exNames)
-	ret, async, await := "void", "", ""
+	rtype, async, await := "void", "", ""
 	if m.Async {
-		ret, async, await = "Future<void>", " async", "await "
+		rtype, async, await = "Future<void>", " async", "await "
+	}
+	// the return direction: {FTYPE} is the caller's type, {RTYPE} the callee's result type (int, or Future<int> for an async row)
+	ftype, resType := rtype, "int"
+	if m.Async {
+		resType = "Future<int>"
 	}
 	var pend []dartPending
 	var names []string
@@ -420,10 +451,23 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			if Assigns(body, dartParam) {
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": dartType(rv.src), "SOURCE": sourceFn(rv.src), "ZERO": map[bool]string{true: `""`, false: "0"}[rv.src == table.TypeString], "PARAM": dartParam, "K": rv.k, "FUNC": fn,
-				"RET": ret, "ASYNC": async, "AWAIT": await}, body, "")
+			vars := map[string]string{"TYPE": dartType(rv.src), "SOURCE": sourceFn(rv.src), "ZERO": map[bool]string{true: `""`, false: "0"}[rv.src == table.TypeString], "PARAM": dartParam, "K": rv.k, "FUNC": fn,
+				"RET": rtype, "ASYNC": async, "AWAIT": await}
+			decl := ""
+			if ret {
+				rw, err := RewriteBody("dart", body)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", fn, err)
+				}
+				body, decl = rw.Body, rw.Decl
+				vars["RET"], vars["FTYPE"], vars["RTYPE"], vars["ETYPE"] = rw.Ret, ftype, resType, strings.Replace(resType, "int", "List<int>", 1)
+			}
+			p, err := tmpls[c].Place(vars, body, decl)
 			if err != nil {
 				return nil, err
+			}
+			if ret {
+				p.sortHops(retHopOrder[c])
 			}
 			// the template's pieces: fixture.dart's, then one per `<<file:NAME>>` line
 			pf := dartTemplateFiles(tmpls[c])
@@ -498,6 +542,20 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 				return dartPos{secName[k], offs[k] + idx - secStart[k] + 1, 0}
 			}
 			si := p.BodyLine + sinkIdx
+			if ret { // the sink is in the caller: the one line of the placed text that calls it
+				si = -1
+				for i, l := range p.Lines {
+					if dartSinkRe.MatchString(l) {
+						if si >= 0 {
+							return nil, fmt.Errorf("%s: two sink calls in the placed text", fn)
+						}
+						si = i
+					}
+				}
+				if si < 0 {
+					return nil, fmt.Errorf("%s: no sink call in the template %s", fn, c)
+				}
+			}
 			sp := pos(si)
 			sp.col = dartSinkRe.FindStringIndex(p.Lines[si])[0] + 1
 			pv := dartPending{v: dartVariant{Func: fn, Base: rv.base, Ctx: c}, sink: sp}
