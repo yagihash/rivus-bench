@@ -17,7 +17,7 @@
     {"scenario": "req-ok", "from": "r-name", "to": "k-push", "reached": true, "via": ["dec", "svc=Saver::handle"], "ctxs": ["call", "elem", "field", "iface", "pkg", "ref", "return"]},
     {"scenario": "req-ok", "from": "r-qty", "to": "k-qty", "reached": true, "via": ["dec", "svc=Saver::handle", "add", "hook-add"], "ctxs": ["call", "closure", "elem", "field", "iface", "pkg", "ref", "return"]},
     {"scenario": "req-upd", "from": "r-key", "to": "k-audit", "reached": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "ref", "return"]},
-    {"scenario": "req-upd", "from": "r-key", "to": "k-body", "reached": true, "via": ["dec", "svc=Saver::handle"], "ctxs": ["call", "elem", "field", "iface", "pkg", "ref", "return"]},
+    {"scenario": "req-upd", "from": "r-key", "to": "k-body", "reached": true, "via": ["dec", "svc=Cache::handle"], "ctxs": ["call", "elem", "field", "iface", "pkg", "ref", "return"]},
     {"scenario": "req-ok", "from": "r-line", "to": "k-body", "reached": false, "reason": "sanitised"},
     {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": false, "reason": "dead-branch"},
     {"scenario": "req-ok", "from": "r-qty", "to": "k-status", "reached": false, "reason": "dead-branch"},
