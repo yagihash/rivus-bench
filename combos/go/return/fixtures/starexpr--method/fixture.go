@@ -2,9 +2,10 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/return/fixtures/starexpr--method/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
@@ -12,11 +13,11 @@ func fixture() {rt.P("fixture.go:7:6 fixture")
 
 type flowAcc_flow_method_deref__call struct{ base int }
 
-func (a flowAcc_flow_method_deref__call) add(n int) int {rt.P("fixture.go:15:42 flowAcc_flow_method_deref__call.add")
+func (a flowAcc_flow_method_deref__call) add(n int) int {rt.P("fixture.go:16:42 flowAcc_flow_method_deref__call.add")
 	return a.base + n
 }
 
-func ctxCallE(ctxSrc int) int {rt.P("fixture.go:19:6 ctxCallE")
+func ctxCallE(ctxSrc int) int {rt.P("fixture.go:20:6 ctxCallE")
 	acc := flowAcc_flow_method_deref__call{base: ctxSrc}
 	p := &acc
 	n := 20
@@ -26,7 +27,7 @@ func ctxCallE(ctxSrc int) int {rt.P("fixture.go:19:6 ctxCallE")
 	return r
 }
 
-func flow_method_deref__call() {rt.P("fixture.go:29:6 flow_method_deref__call")
+func flow_method_deref__call() {rt.P("fixture.go:30:6 flow_method_deref__call")
 	ctxS := source()
 	ctxR := ctxCallE(ctxS)
 	sink(ctxR)
@@ -34,17 +35,17 @@ func flow_method_deref__call() {rt.P("fixture.go:29:6 flow_method_deref__call")
 
 type flowAcc_flow_method_deref__generic struct{ base int }
 
-func (a flowAcc_flow_method_deref__generic) add(n int) int {rt.P("fixture.go:37:45 flowAcc_flow_method_deref__generic.add")
+func (a flowAcc_flow_method_deref__generic) add(n int) int {rt.P("fixture.go:38:45 flowAcc_flow_method_deref__generic.add")
 	return a.base + n
 }
 
-func flow_method_deref__generic() {rt.P("fixture.go:41:6 flow_method_deref__generic")
+func flow_method_deref__generic() {rt.P("fixture.go:42:6 flow_method_deref__generic")
 	ctxS := source()
 	ctxR := ctxGenE(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:47:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:48:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	acc := flowAcc_flow_method_deref__generic{base: ctxSrc}
 	p := &acc
@@ -55,15 +56,33 @@ func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:47:6 ctxGenE")
 	return r
 }
 
-type flowAcc_flow_method_deref__closure struct{ base int }
+type flowAcc_flow_method_deref__file struct{ base int }
 
-func (a flowAcc_flow_method_deref__closure) add(n int) int {rt.P("fixture.go:60:45 flowAcc_flow_method_deref__closure.add")
+func (a flowAcc_flow_method_deref__file) add(n int) int {rt.P("fixture.go:61:42 flowAcc_flow_method_deref__file.add")
 	return a.base + n
 }
 
-func flow_method_deref__closure() {rt.P("fixture.go:64:6 flow_method_deref__closure")
+func flow_method_deref__file() {rt.P("fixture.go:65:6 flow_method_deref__file")
+	ctxS := source()
+	ctxR := ctxFileE(ctxS)
+	sink(ctxR)
+}
+
+func flow_method_deref__pkg() {rt.P("fixture.go:71:6 flow_method_deref__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgE(ctxS)
+	sink(ctxR)
+}
+
+type flowAcc_flow_method_deref__closure struct{ base int }
+
+func (a flowAcc_flow_method_deref__closure) add(n int) int {rt.P("fixture.go:79:45 flowAcc_flow_method_deref__closure.add")
+	return a.base + n
+}
+
+func flow_method_deref__closure() {rt.P("fixture.go:83:6 flow_method_deref__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:66:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:85:11 func-lit")
 		acc := flowAcc_flow_method_deref__closure{base: ctxSrc}
 		p := &acc
 		n := 20
@@ -78,7 +97,7 @@ func flow_method_deref__closure() {rt.P("fixture.go:64:6 flow_method_deref__clos
 
 type flowAcc_flow_method_deref__iface struct{ base int }
 
-func (a flowAcc_flow_method_deref__iface) add(n int) int {rt.P("fixture.go:81:43 flowAcc_flow_method_deref__iface.add")
+func (a flowAcc_flow_method_deref__iface) add(n int) int {rt.P("fixture.go:100:43 flowAcc_flow_method_deref__iface.add")
 	return a.base + n
 }
 
@@ -86,7 +105,7 @@ type ctxRunnerE interface{ Run(src int) int }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:89:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:108:17 ctxImplE.Run")
 	acc := flowAcc_flow_method_deref__iface{base: ctxSrc}
 	p := &acc
 	n := 20
@@ -96,7 +115,7 @@ func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:89:17 ctxImplE.Run")
 	return r
 }
 
-func flow_method_deref__iface() {rt.P("fixture.go:99:6 flow_method_deref__iface")
+func flow_method_deref__iface() {rt.P("fixture.go:118:6 flow_method_deref__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxV := ctxR.Run(ctxS)
@@ -105,13 +124,13 @@ func flow_method_deref__iface() {rt.P("fixture.go:99:6 flow_method_deref__iface"
 
 type flowAcc_flow_method_deref__field struct{ base int }
 
-func (a flowAcc_flow_method_deref__field) add(n int) int {rt.P("fixture.go:108:43 flowAcc_flow_method_deref__field.add")
+func (a flowAcc_flow_method_deref__field) add(n int) int {rt.P("fixture.go:127:43 flowAcc_flow_method_deref__field.add")
 	return a.base + n
 }
 
 type ctxBoxE struct{ f int }
 
-func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:114:22 ctxBoxE.Run")
+func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:133:22 ctxBoxE.Run")
 	acc := flowAcc_flow_method_deref__field{base: ctxSrc}
 	p := &acc
 	n := 20
@@ -121,7 +140,7 @@ func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:114:22 ctxBoxE.Run")
 	ctxB.f = r
 }
 
-func flow_method_deref__field() {rt.P("fixture.go:124:6 flow_method_deref__field")
+func flow_method_deref__field() {rt.P("fixture.go:143:6 flow_method_deref__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.Run(ctxS)
@@ -131,11 +150,11 @@ func flow_method_deref__field() {rt.P("fixture.go:124:6 flow_method_deref__field
 
 type flowAcc_flow_method_deref__elem struct{ base int }
 
-func (a flowAcc_flow_method_deref__elem) add(n int) int {rt.P("fixture.go:134:42 flowAcc_flow_method_deref__elem.add")
+func (a flowAcc_flow_method_deref__elem) add(n int) int {rt.P("fixture.go:153:42 flowAcc_flow_method_deref__elem.add")
 	return a.base + n
 }
 
-func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:138:6 ctxElemE")
+func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:157:6 ctxElemE")
 	acc := flowAcc_flow_method_deref__elem{base: ctxSrc}
 	p := &acc
 	n := 20
@@ -145,7 +164,7 @@ func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:138:6 ctxElemE")
 	return []int{r}
 }
 
-func flow_method_deref__elem() {rt.P("fixture.go:148:6 flow_method_deref__elem")
+func flow_method_deref__elem() {rt.P("fixture.go:167:6 flow_method_deref__elem")
 	ctxS := source()
 	ctxE := ctxElemE(ctxS)
 	ctxR := ctxE[0]
@@ -154,11 +173,11 @@ func flow_method_deref__elem() {rt.P("fixture.go:148:6 flow_method_deref__elem")
 
 type flowAcc_flow_method_deref__ref struct{ base int }
 
-func (a flowAcc_flow_method_deref__ref) add(n int) int {rt.P("fixture.go:157:41 flowAcc_flow_method_deref__ref.add")
+func (a flowAcc_flow_method_deref__ref) add(n int) int {rt.P("fixture.go:176:41 flowAcc_flow_method_deref__ref.add")
 	return a.base + n
 }
 
-func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:161:6 ctxOutE")
+func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:180:6 ctxOutE")
 	acc := flowAcc_flow_method_deref__ref{base: ctxSrc}
 	p := &acc
 	n := 20
@@ -168,7 +187,7 @@ func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:161:6 ctxOutE")
 	*ctxO = r
 }
 
-func flow_method_deref__ref() {rt.P("fixture.go:171:6 flow_method_deref__ref")
+func flow_method_deref__ref() {rt.P("fixture.go:190:6 flow_method_deref__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutE(ctxS, &ctxSlot)
@@ -178,11 +197,11 @@ func flow_method_deref__ref() {rt.P("fixture.go:171:6 flow_method_deref__ref")
 
 type flowAcc_ctrl_1__call struct{ base int }
 
-func (a flowAcc_ctrl_1__call) add(n int) int {rt.P("fixture.go:181:31 flowAcc_ctrl_1__call.add")
+func (a flowAcc_ctrl_1__call) add(n int) int {rt.P("fixture.go:200:31 flowAcc_ctrl_1__call.add")
 	return a.base + n
 }
 
-func ctxCallC(ctxSrc int) int {rt.P("fixture.go:185:6 ctxCallC")
+func ctxCallC(ctxSrc int) int {rt.P("fixture.go:204:6 ctxCallC")
 	acc := flowAcc_ctrl_1__call{base: 10}
 	p := &acc
 	n := 20
@@ -192,7 +211,7 @@ func ctxCallC(ctxSrc int) int {rt.P("fixture.go:185:6 ctxCallC")
 	return r
 }
 
-func ctrl_1__call() {rt.P("fixture.go:195:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:214:6 ctrl_1__call")
 	ctxS := source()
 	ctxR := ctxCallC(ctxS)
 	sink(ctxR)
@@ -200,17 +219,17 @@ func ctrl_1__call() {rt.P("fixture.go:195:6 ctrl_1__call")
 
 type flowAcc_ctrl_1__generic struct{ base int }
 
-func (a flowAcc_ctrl_1__generic) add(n int) int {rt.P("fixture.go:203:34 flowAcc_ctrl_1__generic.add")
+func (a flowAcc_ctrl_1__generic) add(n int) int {rt.P("fixture.go:222:34 flowAcc_ctrl_1__generic.add")
 	return a.base + n
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:207:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:226:6 ctrl_1__generic")
 	ctxS := source()
 	ctxR := ctxGenC(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:213:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:232:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	acc := flowAcc_ctrl_1__generic{base: 10}
 	p := &acc
@@ -221,15 +240,33 @@ func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:213:6 ctxGenC")
 	return r
 }
 
-type flowAcc_ctrl_1__closure struct{ base int }
+type flowAcc_ctrl_1__file struct{ base int }
 
-func (a flowAcc_ctrl_1__closure) add(n int) int {rt.P("fixture.go:226:34 flowAcc_ctrl_1__closure.add")
+func (a flowAcc_ctrl_1__file) add(n int) int {rt.P("fixture.go:245:31 flowAcc_ctrl_1__file.add")
 	return a.base + n
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:230:6 ctrl_1__closure")
+func ctrl_1__file() {rt.P("fixture.go:249:6 ctrl_1__file")
+	ctxS := source()
+	ctxR := ctxFileC(ctxS)
+	sink(ctxR)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:255:6 ctrl_1__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgC(ctxS)
+	sink(ctxR)
+}
+
+type flowAcc_ctrl_1__closure struct{ base int }
+
+func (a flowAcc_ctrl_1__closure) add(n int) int {rt.P("fixture.go:263:34 flowAcc_ctrl_1__closure.add")
+	return a.base + n
+}
+
+func ctrl_1__closure() {rt.P("fixture.go:267:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:232:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:269:11 func-lit")
 		acc := flowAcc_ctrl_1__closure{base: 10}
 		p := &acc
 		n := 20
@@ -244,7 +281,7 @@ func ctrl_1__closure() {rt.P("fixture.go:230:6 ctrl_1__closure")
 
 type flowAcc_ctrl_1__iface struct{ base int }
 
-func (a flowAcc_ctrl_1__iface) add(n int) int {rt.P("fixture.go:247:32 flowAcc_ctrl_1__iface.add")
+func (a flowAcc_ctrl_1__iface) add(n int) int {rt.P("fixture.go:284:32 flowAcc_ctrl_1__iface.add")
 	return a.base + n
 }
 
@@ -252,7 +289,7 @@ type ctxRunnerC interface{ Run(src int) int }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:255:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:292:17 ctxImplC.Run")
 	acc := flowAcc_ctrl_1__iface{base: 10}
 	p := &acc
 	n := 20
@@ -262,7 +299,7 @@ func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:255:17 ctxImplC.Run")
 	return r
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:265:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:302:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxV := ctxR.Run(ctxS)
@@ -271,13 +308,13 @@ func ctrl_1__iface() {rt.P("fixture.go:265:6 ctrl_1__iface")
 
 type flowAcc_ctrl_1__field struct{ base int }
 
-func (a flowAcc_ctrl_1__field) add(n int) int {rt.P("fixture.go:274:32 flowAcc_ctrl_1__field.add")
+func (a flowAcc_ctrl_1__field) add(n int) int {rt.P("fixture.go:311:32 flowAcc_ctrl_1__field.add")
 	return a.base + n
 }
 
 type ctxBoxC struct{ f int }
 
-func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:280:22 ctxBoxC.Run")
+func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:317:22 ctxBoxC.Run")
 	acc := flowAcc_ctrl_1__field{base: 10}
 	p := &acc
 	n := 20
@@ -287,7 +324,7 @@ func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:280:22 ctxBoxC.Run")
 	ctxB.f = r
 }
 
-func ctrl_1__field() {rt.P("fixture.go:290:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:327:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.Run(ctxS)
@@ -297,11 +334,11 @@ func ctrl_1__field() {rt.P("fixture.go:290:6 ctrl_1__field")
 
 type flowAcc_ctrl_1__elem struct{ base int }
 
-func (a flowAcc_ctrl_1__elem) add(n int) int {rt.P("fixture.go:300:31 flowAcc_ctrl_1__elem.add")
+func (a flowAcc_ctrl_1__elem) add(n int) int {rt.P("fixture.go:337:31 flowAcc_ctrl_1__elem.add")
 	return a.base + n
 }
 
-func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:304:6 ctxElemC")
+func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:341:6 ctxElemC")
 	acc := flowAcc_ctrl_1__elem{base: 10}
 	p := &acc
 	n := 20
@@ -311,7 +348,7 @@ func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:304:6 ctxElemC")
 	return []int{r}
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:314:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:351:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := ctxElemC(ctxS)
 	ctxR := ctxE[0]
@@ -320,11 +357,11 @@ func ctrl_1__elem() {rt.P("fixture.go:314:6 ctrl_1__elem")
 
 type flowAcc_ctrl_1__ref struct{ base int }
 
-func (a flowAcc_ctrl_1__ref) add(n int) int {rt.P("fixture.go:323:30 flowAcc_ctrl_1__ref.add")
+func (a flowAcc_ctrl_1__ref) add(n int) int {rt.P("fixture.go:360:30 flowAcc_ctrl_1__ref.add")
 	return a.base + n
 }
 
-func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:327:6 ctxOutC")
+func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:364:6 ctxOutC")
 	acc := flowAcc_ctrl_1__ref{base: 10}
 	p := &acc
 	n := 20
@@ -334,7 +371,7 @@ func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:327:6 ctxOutC")
 	*ctxO = r
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:337:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:374:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutC(ctxS, &ctxSlot)
@@ -345,6 +382,8 @@ func ctrl_1__ref() {rt.P("fixture.go:337:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_method_deref__call": flow_method_deref__call,
 	"flow_method_deref__generic": flow_method_deref__generic,
+	"flow_method_deref__file": flow_method_deref__file,
+	"flow_method_deref__pkg": flow_method_deref__pkg,
 	"flow_method_deref__closure": flow_method_deref__closure,
 	"flow_method_deref__iface": flow_method_deref__iface,
 	"flow_method_deref__field": flow_method_deref__field,
@@ -352,6 +391,8 @@ var flowVariants = map[string]func(){
 	"flow_method_deref__ref": flow_method_deref__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,

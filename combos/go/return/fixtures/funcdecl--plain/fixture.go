@@ -2,15 +2,16 @@ package main
 
 import (
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	carrier "github.com/yagihash/rivus-bench/combos/go/return/fixtures/funcdecl--plain/carrier"
 )
 
-func fixture() {rt.P("fixture.go:7:6 fixture")
+func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-func flowPick_flow_param_result__call(a, b int, rest ...int) (r int) {rt.P("fixture.go:13:6 flowPick_flow_param_result__call")
+func flowPick_flow_param_result__call(a, b int, rest ...int) (r int) {rt.P("fixture.go:14:6 flowPick_flow_param_result__call")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -19,7 +20,7 @@ func flowPick_flow_param_result__call(a, b int, rest ...int) (r int) {rt.P("fixt
 	return
 }
 
-func ctxCallE(ctxSrc int) int {rt.P("fixture.go:22:6 ctxCallE")
+func ctxCallE(ctxSrc int) int {rt.P("fixture.go:23:6 ctxCallE")
 	x := ctxSrc
 	y := 20
 	z := 30
@@ -30,13 +31,13 @@ func ctxCallE(ctxSrc int) int {rt.P("fixture.go:22:6 ctxCallE")
 	return r
 }
 
-func flow_param_result__call() {rt.P("fixture.go:33:6 flow_param_result__call")
+func flow_param_result__call() {rt.P("fixture.go:34:6 flow_param_result__call")
 	ctxS := source()
 	ctxR := ctxCallE(ctxS)
 	sink(ctxR)
 }
 
-func flowPick_flow_param_result__generic(a, b int, rest ...int) (r int) {rt.P("fixture.go:39:6 flowPick_flow_param_result__generic")
+func flowPick_flow_param_result__generic(a, b int, rest ...int) (r int) {rt.P("fixture.go:40:6 flowPick_flow_param_result__generic")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -45,13 +46,13 @@ func flowPick_flow_param_result__generic(a, b int, rest ...int) (r int) {rt.P("f
 	return
 }
 
-func flow_param_result__generic() {rt.P("fixture.go:48:6 flow_param_result__generic")
+func flow_param_result__generic() {rt.P("fixture.go:49:6 flow_param_result__generic")
 	ctxS := source()
 	ctxR := ctxGenE(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:54:6 ctxGenE")
+func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:55:6 ctxGenE")
 	ctxSrc := int(ctxP)
 	x := ctxSrc
 	y := 20
@@ -63,7 +64,7 @@ func ctxGenE[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:54:6 ctxGenE")
 	return r
 }
 
-func flowPick_flow_param_result__closure(a, b int, rest ...int) (r int) {rt.P("fixture.go:66:6 flowPick_flow_param_result__closure")
+func flowPick_flow_param_result__file(a, b int, rest ...int) (r int) {rt.P("fixture.go:67:6 flowPick_flow_param_result__file")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -72,9 +73,30 @@ func flowPick_flow_param_result__closure(a, b int, rest ...int) (r int) {rt.P("f
 	return
 }
 
-func flow_param_result__closure() {rt.P("fixture.go:75:6 flow_param_result__closure")
+func flow_param_result__file() {rt.P("fixture.go:76:6 flow_param_result__file")
+	ctxS := source()
+	ctxR := ctxFileE(ctxS)
+	sink(ctxR)
+}
+
+func flow_param_result__pkg() {rt.P("fixture.go:82:6 flow_param_result__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgE(ctxS)
+	sink(ctxR)
+}
+
+func flowPick_flow_param_result__closure(a, b int, rest ...int) (r int) {rt.P("fixture.go:88:6 flowPick_flow_param_result__closure")
+	_ = b
+	r = a
+	if len(rest) > 0 {
+		r = rest[0]
+	}
+	return
+}
+
+func flow_param_result__closure() {rt.P("fixture.go:97:6 flow_param_result__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:77:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:99:11 func-lit")
 		x := ctxSrc
 		y := 20
 		z := 30
@@ -88,7 +110,7 @@ func flow_param_result__closure() {rt.P("fixture.go:75:6 flow_param_result__clos
 	sink(ctxR)
 }
 
-func flowPick_flow_param_result__iface(a, b int, rest ...int) (r int) {rt.P("fixture.go:91:6 flowPick_flow_param_result__iface")
+func flowPick_flow_param_result__iface(a, b int, rest ...int) (r int) {rt.P("fixture.go:113:6 flowPick_flow_param_result__iface")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -101,7 +123,7 @@ type ctxRunnerE interface{ Run(src int) int }
 
 type ctxImplE struct{}
 
-func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:104:17 ctxImplE.Run")
+func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:126:17 ctxImplE.Run")
 	x := ctxSrc
 	y := 20
 	z := 30
@@ -112,14 +134,14 @@ func (ctxImplE) Run(ctxSrc int) int {rt.P("fixture.go:104:17 ctxImplE.Run")
 	return r
 }
 
-func flow_param_result__iface() {rt.P("fixture.go:115:6 flow_param_result__iface")
+func flow_param_result__iface() {rt.P("fixture.go:137:6 flow_param_result__iface")
 	ctxS := source()
 	var ctxR ctxRunnerE = ctxImplE{}
 	ctxV := ctxR.Run(ctxS)
 	sink(ctxV)
 }
 
-func flowPick_flow_param_result__field(a, b int, rest ...int) (r int) {rt.P("fixture.go:122:6 flowPick_flow_param_result__field")
+func flowPick_flow_param_result__field(a, b int, rest ...int) (r int) {rt.P("fixture.go:144:6 flowPick_flow_param_result__field")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -130,7 +152,7 @@ func flowPick_flow_param_result__field(a, b int, rest ...int) (r int) {rt.P("fix
 
 type ctxBoxE struct{ f int }
 
-func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:133:22 ctxBoxE.Run")
+func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:155:22 ctxBoxE.Run")
 	x := ctxSrc
 	y := 20
 	z := 30
@@ -141,7 +163,7 @@ func (ctxB *ctxBoxE) Run(ctxSrc int) {rt.P("fixture.go:133:22 ctxBoxE.Run")
 	ctxB.f = r
 }
 
-func flow_param_result__field() {rt.P("fixture.go:144:6 flow_param_result__field")
+func flow_param_result__field() {rt.P("fixture.go:166:6 flow_param_result__field")
 	ctxS := source()
 	var ctxB ctxBoxE
 	ctxB.Run(ctxS)
@@ -149,7 +171,7 @@ func flow_param_result__field() {rt.P("fixture.go:144:6 flow_param_result__field
 	sink(ctxR)
 }
 
-func flowPick_flow_param_result__elem(a, b int, rest ...int) (r int) {rt.P("fixture.go:152:6 flowPick_flow_param_result__elem")
+func flowPick_flow_param_result__elem(a, b int, rest ...int) (r int) {rt.P("fixture.go:174:6 flowPick_flow_param_result__elem")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -158,7 +180,7 @@ func flowPick_flow_param_result__elem(a, b int, rest ...int) (r int) {rt.P("fixt
 	return
 }
 
-func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:161:6 ctxElemE")
+func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:183:6 ctxElemE")
 	x := ctxSrc
 	y := 20
 	z := 30
@@ -169,14 +191,14 @@ func ctxElemE(ctxSrc int) []int {rt.P("fixture.go:161:6 ctxElemE")
 	return []int{r}
 }
 
-func flow_param_result__elem() {rt.P("fixture.go:172:6 flow_param_result__elem")
+func flow_param_result__elem() {rt.P("fixture.go:194:6 flow_param_result__elem")
 	ctxS := source()
 	ctxE := ctxElemE(ctxS)
 	ctxR := ctxE[0]
 	sink(ctxR)
 }
 
-func flowPick_flow_param_result__ref(a, b int, rest ...int) (r int) {rt.P("fixture.go:179:6 flowPick_flow_param_result__ref")
+func flowPick_flow_param_result__ref(a, b int, rest ...int) (r int) {rt.P("fixture.go:201:6 flowPick_flow_param_result__ref")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -185,7 +207,7 @@ func flowPick_flow_param_result__ref(a, b int, rest ...int) (r int) {rt.P("fixtu
 	return
 }
 
-func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:188:6 ctxOutE")
+func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:210:6 ctxOutE")
 	x := ctxSrc
 	y := 20
 	z := 30
@@ -196,7 +218,7 @@ func ctxOutE(ctxSrc int, ctxO *int) {rt.P("fixture.go:188:6 ctxOutE")
 	*ctxO = r
 }
 
-func flow_param_result__ref() {rt.P("fixture.go:199:6 flow_param_result__ref")
+func flow_param_result__ref() {rt.P("fixture.go:221:6 flow_param_result__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutE(ctxS, &ctxSlot)
@@ -204,7 +226,7 @@ func flow_param_result__ref() {rt.P("fixture.go:199:6 flow_param_result__ref")
 	sink(ctxR)
 }
 
-func flowPick_ctrl_1__call(a, b int, rest ...int) (r int) {rt.P("fixture.go:207:6 flowPick_ctrl_1__call")
+func flowPick_ctrl_1__call(a, b int, rest ...int) (r int) {rt.P("fixture.go:229:6 flowPick_ctrl_1__call")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -213,7 +235,7 @@ func flowPick_ctrl_1__call(a, b int, rest ...int) (r int) {rt.P("fixture.go:207:
 	return
 }
 
-func ctxCallC(ctxSrc int) int {rt.P("fixture.go:216:6 ctxCallC")
+func ctxCallC(ctxSrc int) int {rt.P("fixture.go:238:6 ctxCallC")
 	x := 10
 	y := ctxSrc
 	z := 30
@@ -224,13 +246,13 @@ func ctxCallC(ctxSrc int) int {rt.P("fixture.go:216:6 ctxCallC")
 	return r
 }
 
-func ctrl_1__call() {rt.P("fixture.go:227:6 ctrl_1__call")
+func ctrl_1__call() {rt.P("fixture.go:249:6 ctrl_1__call")
 	ctxS := source()
 	ctxR := ctxCallC(ctxS)
 	sink(ctxR)
 }
 
-func flowPick_ctrl_1__generic(a, b int, rest ...int) (r int) {rt.P("fixture.go:233:6 flowPick_ctrl_1__generic")
+func flowPick_ctrl_1__generic(a, b int, rest ...int) (r int) {rt.P("fixture.go:255:6 flowPick_ctrl_1__generic")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -239,13 +261,13 @@ func flowPick_ctrl_1__generic(a, b int, rest ...int) (r int) {rt.P("fixture.go:2
 	return
 }
 
-func ctrl_1__generic() {rt.P("fixture.go:242:6 ctrl_1__generic")
+func ctrl_1__generic() {rt.P("fixture.go:264:6 ctrl_1__generic")
 	ctxS := source()
 	ctxR := ctxGenC(ctxS)
 	sink(ctxR)
 }
 
-func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:248:6 ctxGenC")
+func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:270:6 ctxGenC")
 	ctxSrc := int(ctxP)
 	x := 10
 	y := ctxSrc
@@ -257,7 +279,7 @@ func ctxGenC[ctxT ~int](ctxP ctxT) int {rt.P("fixture.go:248:6 ctxGenC")
 	return r
 }
 
-func flowPick_ctrl_1__closure(a, b int, rest ...int) (r int) {rt.P("fixture.go:260:6 flowPick_ctrl_1__closure")
+func flowPick_ctrl_1__file(a, b int, rest ...int) (r int) {rt.P("fixture.go:282:6 flowPick_ctrl_1__file")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -266,9 +288,30 @@ func flowPick_ctrl_1__closure(a, b int, rest ...int) (r int) {rt.P("fixture.go:2
 	return
 }
 
-func ctrl_1__closure() {rt.P("fixture.go:269:6 ctrl_1__closure")
+func ctrl_1__file() {rt.P("fixture.go:291:6 ctrl_1__file")
+	ctxS := source()
+	ctxR := ctxFileC(ctxS)
+	sink(ctxR)
+}
+
+func ctrl_1__pkg() {rt.P("fixture.go:297:6 ctrl_1__pkg")
+	ctxS := source()
+	ctxR := carrier.CtxPkgC(ctxS)
+	sink(ctxR)
+}
+
+func flowPick_ctrl_1__closure(a, b int, rest ...int) (r int) {rt.P("fixture.go:303:6 flowPick_ctrl_1__closure")
+	_ = b
+	r = a
+	if len(rest) > 0 {
+		r = rest[0]
+	}
+	return
+}
+
+func ctrl_1__closure() {rt.P("fixture.go:312:6 ctrl_1__closure")
 	ctxSrc := source()
-	ctxCl := func() int {rt.P("fixture.go:271:11 func-lit")
+	ctxCl := func() int {rt.P("fixture.go:314:11 func-lit")
 		x := 10
 		y := ctxSrc
 		z := 30
@@ -282,7 +325,7 @@ func ctrl_1__closure() {rt.P("fixture.go:269:6 ctrl_1__closure")
 	sink(ctxR)
 }
 
-func flowPick_ctrl_1__iface(a, b int, rest ...int) (r int) {rt.P("fixture.go:285:6 flowPick_ctrl_1__iface")
+func flowPick_ctrl_1__iface(a, b int, rest ...int) (r int) {rt.P("fixture.go:328:6 flowPick_ctrl_1__iface")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -295,7 +338,7 @@ type ctxRunnerC interface{ Run(src int) int }
 
 type ctxImplC struct{}
 
-func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:298:17 ctxImplC.Run")
+func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:341:17 ctxImplC.Run")
 	x := 10
 	y := ctxSrc
 	z := 30
@@ -306,14 +349,14 @@ func (ctxImplC) Run(ctxSrc int) int {rt.P("fixture.go:298:17 ctxImplC.Run")
 	return r
 }
 
-func ctrl_1__iface() {rt.P("fixture.go:309:6 ctrl_1__iface")
+func ctrl_1__iface() {rt.P("fixture.go:352:6 ctrl_1__iface")
 	ctxS := source()
 	var ctxR ctxRunnerC = ctxImplC{}
 	ctxV := ctxR.Run(ctxS)
 	sink(ctxV)
 }
 
-func flowPick_ctrl_1__field(a, b int, rest ...int) (r int) {rt.P("fixture.go:316:6 flowPick_ctrl_1__field")
+func flowPick_ctrl_1__field(a, b int, rest ...int) (r int) {rt.P("fixture.go:359:6 flowPick_ctrl_1__field")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -324,7 +367,7 @@ func flowPick_ctrl_1__field(a, b int, rest ...int) (r int) {rt.P("fixture.go:316
 
 type ctxBoxC struct{ f int }
 
-func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:327:22 ctxBoxC.Run")
+func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:370:22 ctxBoxC.Run")
 	x := 10
 	y := ctxSrc
 	z := 30
@@ -335,7 +378,7 @@ func (ctxB *ctxBoxC) Run(ctxSrc int) {rt.P("fixture.go:327:22 ctxBoxC.Run")
 	ctxB.f = r
 }
 
-func ctrl_1__field() {rt.P("fixture.go:338:6 ctrl_1__field")
+func ctrl_1__field() {rt.P("fixture.go:381:6 ctrl_1__field")
 	ctxS := source()
 	var ctxB ctxBoxC
 	ctxB.Run(ctxS)
@@ -343,7 +386,7 @@ func ctrl_1__field() {rt.P("fixture.go:338:6 ctrl_1__field")
 	sink(ctxR)
 }
 
-func flowPick_ctrl_1__elem(a, b int, rest ...int) (r int) {rt.P("fixture.go:346:6 flowPick_ctrl_1__elem")
+func flowPick_ctrl_1__elem(a, b int, rest ...int) (r int) {rt.P("fixture.go:389:6 flowPick_ctrl_1__elem")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -352,7 +395,7 @@ func flowPick_ctrl_1__elem(a, b int, rest ...int) (r int) {rt.P("fixture.go:346:
 	return
 }
 
-func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:355:6 ctxElemC")
+func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:398:6 ctxElemC")
 	x := 10
 	y := ctxSrc
 	z := 30
@@ -363,14 +406,14 @@ func ctxElemC(ctxSrc int) []int {rt.P("fixture.go:355:6 ctxElemC")
 	return []int{r}
 }
 
-func ctrl_1__elem() {rt.P("fixture.go:366:6 ctrl_1__elem")
+func ctrl_1__elem() {rt.P("fixture.go:409:6 ctrl_1__elem")
 	ctxS := source()
 	ctxE := ctxElemC(ctxS)
 	ctxR := ctxE[0]
 	sink(ctxR)
 }
 
-func flowPick_ctrl_1__ref(a, b int, rest ...int) (r int) {rt.P("fixture.go:373:6 flowPick_ctrl_1__ref")
+func flowPick_ctrl_1__ref(a, b int, rest ...int) (r int) {rt.P("fixture.go:416:6 flowPick_ctrl_1__ref")
 	_ = b
 	r = a
 	if len(rest) > 0 {
@@ -379,7 +422,7 @@ func flowPick_ctrl_1__ref(a, b int, rest ...int) (r int) {rt.P("fixture.go:373:6
 	return
 }
 
-func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:382:6 ctxOutC")
+func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:425:6 ctxOutC")
 	x := 10
 	y := ctxSrc
 	z := 30
@@ -390,7 +433,7 @@ func ctxOutC(ctxSrc int, ctxO *int) {rt.P("fixture.go:382:6 ctxOutC")
 	*ctxO = r
 }
 
-func ctrl_1__ref() {rt.P("fixture.go:393:6 ctrl_1__ref")
+func ctrl_1__ref() {rt.P("fixture.go:436:6 ctrl_1__ref")
 	ctxS := source()
 	var ctxSlot int
 	ctxOutC(ctxS, &ctxSlot)
@@ -401,6 +444,8 @@ func ctrl_1__ref() {rt.P("fixture.go:393:6 ctrl_1__ref")
 var flowVariants = map[string]func(){
 	"flow_param_result__call": flow_param_result__call,
 	"flow_param_result__generic": flow_param_result__generic,
+	"flow_param_result__file": flow_param_result__file,
+	"flow_param_result__pkg": flow_param_result__pkg,
 	"flow_param_result__closure": flow_param_result__closure,
 	"flow_param_result__iface": flow_param_result__iface,
 	"flow_param_result__field": flow_param_result__field,
@@ -408,6 +453,8 @@ var flowVariants = map[string]func(){
 	"flow_param_result__ref": flow_param_result__ref,
 	"ctrl_1__call": ctrl_1__call,
 	"ctrl_1__generic": ctrl_1__generic,
+	"ctrl_1__file": ctrl_1__file,
+	"ctrl_1__pkg": ctrl_1__pkg,
 	"ctrl_1__closure": ctrl_1__closure,
 	"ctrl_1__iface": ctrl_1__iface,
 	"ctrl_1__field": ctrl_1__field,

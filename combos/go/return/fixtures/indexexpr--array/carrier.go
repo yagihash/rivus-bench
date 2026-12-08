@@ -1,0 +1,41 @@
+package main
+
+import (
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+func ctxFileE(ctxSrc int) int {rt.P("carrier.go:7:6 ctxFileE")
+	var a [2]int
+	a[0] = ctxSrc
+	a[1] = 20
+	c := 30
+	u := 40
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	return r
+}
+
+func ctxFileC(ctxSrc int) int {rt.P("carrier.go:25:6 ctxFileC")
+	var a [2]int
+	a[0] = 10
+	a[1] = 20
+	c := 30
+	u := ctxSrc
+	_ = u
+	p := &a
+	if rt.D() {
+		p[0] = c
+	}
+	r := a[0]
+	if rt.D() {
+		r = a[1]
+	}
+	return r
+}
