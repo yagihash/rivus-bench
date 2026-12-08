@@ -1,3 +1,3 @@
 [
-  {"kind": "FieldDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "instance field initializers run per object, a static and a late field run lazily; the static field's lazy initializer runs once per process, so the flow check runs each variant of the entry in a process of its own (`fresh_process` of the meaning entry, docs/SPEC.md §4)", "template": "class.tmpl", "implicit_calls": ["lazy-init"], "fresh_process": true}
+  {"kind": "FieldDeclaration", "variant": "-", "split": "hand", "source": "grammar", "state": "template", "reason": "instance field initializers run per object, a static and a late field run lazily; the static field's lazy initializer runs once per process, so the flow check runs each variant of the entry in a process of its own (`fresh_process` of the meaning entry, DESIGN.md §4.3)", "template": "class.tmpl", "implicit_calls": ["lazy-init"], "fresh_process": true}
 ]
