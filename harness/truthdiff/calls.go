@@ -100,6 +100,9 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 			}
 			_, name, _ := ParseCallee(callee)
 			key := fmt.Sprintf("%s/%s/%s/%s/%v/%s", lang, fixture, site, callee, m["implicit"], stmt)
+			if sc, _ := m["scenario"].(string); sc != "" && kind == "prog-calls" {
+				key += "/" + sc // a program's scenarios call the same sites
+			}
 			if dir != "" {
 				key = lang + "/" + dir + "/" + key[len(lang)+1:]
 			}
@@ -109,6 +112,9 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 			seen[key] = true
 			shape := fmt.Sprintf("%s/%s/%s/%v/%v/%v/%v/%v/%v", lang, fixture, name, m["implicit"],
 				m["kind"], m["via"], m["via_entry"], m["via_syntax"], hasStmt)
+			if sc, _ := m["scenario"].(string); sc != "" && kind == "prog-calls" {
+				shape += "/" + sc
+			}
 			fields := map[string]any{"site": site, "callee": callee}
 			if hasStmt {
 				fields["stmt"] = stmt
