@@ -2,6 +2,7 @@ package combos
 
 import (
 	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/table"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -196,6 +197,68 @@ func TestPatchDriver(t *testing.T) {
 	}
 	if _, err := patchDriver([]byte("rt.RunFlows(m, ss)"), false); err == nil {
 		t.Error("a driver without the call must fail")
+	}
+	drv := "x\n\trt.RunFlows(nil, ss)\n\tout := map[string]any{\"flows\": o}\n"
+	got, err = patchDriver([]byte(drv), true)
+	for _, w := range []string{"rt.RunFlows(flowVariants, ss)", `"strings": rt.StringFlows()`, "func sourceString() string", "func sinkString(v string)"} {
+		if err != nil || !strings.Contains(string(got), w) {
+			t.Errorf("string patch lacks %q: %s %v", w, got, err)
+		}
+	}
+	// the int-only patch leaves the output alone
+	if got, _ = patchDriver([]byte(drv), false); strings.Contains(string(got), "StringFlows") {
+		t.Errorf("int patch printed the string traces: %s", got)
+	}
+	// a driver with the run call but without the output line fails for the string patch only
+	if _, err := patchDriver([]byte("rt.RunFlows(nil, ss)"), true); err == nil || !strings.Contains(err.Error(), "flows") {
+		t.Errorf("a driver without the output line must fail with str: %v", err)
+	}
+}
+
+func TestCtrlOf(t *testing.T) {
+	flows := func(types ...string) table.Meaning {
+		m := table.Meaning{}
+		for _, ty := range types {
+			m.Flows = append(m.Flows, table.Flow{Type: ty})
+		}
+		return m
+	}
+	for _, c := range []struct {
+		m         table.Meaning
+		typ, want string
+	}{
+		{flows("string", "int"), "int", "ctrl-1"}, // int is always ctrl-1
+		{flows("string", "int"), "string", "ctrl-1"},
+		{flows("int", "string"), "string", "ctrl-2"},
+		{flows("int"), "string", ""},
+	} {
+		if got := ctrlOf(c.m, c.typ); got != c.want {
+			t.Errorf("ctrlOf(%v, %s) = %q, want %q", c.m.Flows, c.typ, got, c.want)
+		}
+	}
+}
+
+func TestCheckOfString(t *testing.T) {
+	sfl := `{"id":"a","from":"A","to":"SINK","via":"assign","type":"string"}`
+	root := miniRoot(t, sfl, row("a", "string", true)+row("ctrl-1", "string", false))
+	// the row has string flow truth but combos/go/reps-string.json is missing: the message names -type string
+	errs := strings.Join(CheckOf(root, "go", "string"), "\n")
+	if !strings.Contains(errs, "no entry (run harness gen-combos -lang go -type string)") {
+		t.Errorf("errs = %q", errs)
+	}
+	// an int entry for the same row: its control is not a string one
+	must(t, os.MkdirAll(filepath.Join(root, "combos", "go"), 0o755))
+	must(t, os.WriteFile(PathOf(root, "go", "string"), Marshal(map[string]Rep{"ifstmt--basic": {E: "a", C: "ctrl-1"}}), 0o644))
+	root2 := miniRoot(t, sfl, row("a", "string", true)+row("ctrl-1", "int", false))
+	must(t, os.MkdirAll(filepath.Join(root2, "combos", "go"), 0o755))
+	must(t, os.WriteFile(PathOf(root2, "go", "string"), Marshal(map[string]Rep{"ifstmt--basic": {E: "a", C: "ctrl-1"}}), 0o644))
+	errs = strings.Join(CheckOf(root2, "go", "string"), "\n")
+	if !strings.Contains(errs, "has no string control ctrl-1") {
+		t.Errorf("a string entry with an int control must fail: %q", errs)
+	}
+	// the int check names no -type flag
+	if e := strings.Join(Check(root, "go"), "\n"); strings.Contains(e, "-type") {
+		t.Errorf("int message: %q", e)
 	}
 }
 

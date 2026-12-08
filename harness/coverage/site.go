@@ -158,6 +158,7 @@ func newLangView(c Category) LangView {
 type Page struct {
 	Langs    []LangView
 	Contexts []string // the context filter's options: combos.Contexts, in the order of the plan
+	AnyRet   bool     // some language has a return matrix (the G14 heading is printed only then)
 }
 
 func stateWord(r RowInfo) string {
@@ -222,6 +223,7 @@ func HTML(sum Summary) ([]byte, error) {
 		}
 		if cl := sum.CombosRet[c.ID]; cl != nil && len(cl.Rows) > 0 {
 			lv.CombosRet = cl
+			p.AnyRet = true
 		}
 		p.Langs = append(p.Langs, lv)
 	}

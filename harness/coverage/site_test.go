@@ -276,3 +276,19 @@ func TestCategoryCounts(t *testing.T) {
 		t.Error("no per-category counts")
 	}
 }
+
+func TestRetHeadingGuarded(t *testing.T) {
+	b, err := HTML(testSummary())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "Contexts, return direction (G14)") {
+		t.Error("the G14 heading is printed with no return matrix")
+	}
+	sum := testSummary()
+	sum.CombosRet = map[string]*ComboLang{"go": {Contexts: []string{"call"}, Rows: []ComboRow{{ID: "go-x@call:ret", State: "todo"}}}}
+	b, err = HTML(sum)
+	if err != nil || !strings.Contains(string(b), "Contexts, return direction (G14)") {
+		t.Errorf("the G14 heading is missing with a return matrix: %v", err)
+	}
+}

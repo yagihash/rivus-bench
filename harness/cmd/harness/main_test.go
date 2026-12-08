@@ -170,3 +170,14 @@ func hostFixture(t *testing.T, fixtures map[string]string) string {
 	sort.Strings(ids)
 	return ids[0]
 }
+
+func TestGenCombosRetRejectsString(t *testing.T) {
+	root := t.TempDir()
+	code, msg := runArgs(t, "gen-combos", "-lang", "go", "-root", root, "-dir", "ret", "-type", "string")
+	if code != 2 || !strings.Contains(msg, "-dir ret has no -type string") {
+		t.Errorf("code %d, %q", code, msg)
+	}
+	if ents, _ := os.ReadDir(root); len(ents) != 0 {
+		t.Errorf("wrote %v", ents)
+	}
+}

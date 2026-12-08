@@ -189,6 +189,14 @@ func MergeOf(root, lang, typ string, recorded, computed map[string]Rep) (map[str
 	return out, nil
 }
 
+// typeFlag is the gen-combos flag that selects the file of typ: none for int, the default.
+func typeFlag(typ string) string {
+	if typ == table.TypeInt {
+		return ""
+	}
+	return " -type " + typ
+}
+
 func noFlowMsg(lang, id, typ string) string {
 	return fmt.Sprintf("%s: entry %s: the row has no positive %s flow any more", PathOf("", lang, typ), id, typ)
 }
@@ -255,7 +263,7 @@ func CheckOf(root, lang, typ string) []string {
 	var errs []string
 	for id := range computed {
 		if _, ok := rec[id]; !ok {
-			errs = append(errs, fmt.Sprintf("%s: row %s has flow truth but no entry (run harness gen-combos -lang %s)", PathOf("", lang, typ), id, lang))
+			errs = append(errs, fmt.Sprintf("%s: row %s has flow truth but no entry (run harness gen-combos -lang %s%s)", PathOf("", lang, typ), id, lang, typeFlag(typ)))
 		}
 	}
 	for id, r := range rec {
