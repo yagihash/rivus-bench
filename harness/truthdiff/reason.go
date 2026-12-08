@@ -162,6 +162,9 @@ func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
+		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-ret-"); ok {
 		return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -202,6 +205,11 @@ func (c Change) fallbackPaths() []string {
 	}
 	return []string{"combos/" + c.Lang + "/fixtures/" + c.Fixture,
 		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/na-string.json", "templates/" + c.Lang + "/combos/todo.json"}
+}
+
+// progCoverage reports whether a change is a coverage row of a G15 program (id "<lang>-prog-<name>").
+func progCoverage(c Change) bool {
+	return c.Kind == "coverage" && strings.HasPrefix(c.Key, c.Lang+"-prog-")
 }
 
 // isRetCell reports whether a coverage change is a cell of the return direction (id "<lang>-<fixture>@<ctx>:ret").
@@ -248,6 +256,8 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 		return Positions
 	case c.Class == Added && (strings.HasPrefix(c.Kind, "combo-") || c.Ctx != ""):
 		return NewProgram // a combination of rows that exist is a new program, not a new syntax
+	case c.Class == Added && (strings.HasPrefix(c.Kind, "prog-") || progCoverage(c)):
+		return NewProgram
 	case c.Class == Added && strings.HasPrefix(c.Kind, "perf"):
 		return NewProgram
 	case c.Class == Added && !oldFix[c.Lang+"/"+c.Fixture]:

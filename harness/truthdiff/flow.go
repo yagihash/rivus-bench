@@ -98,6 +98,9 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 // (dir == "") read nothing under <prefix><lang>/return/; the readers of "ret" read only
 // <prefix><lang>/return/truth/ files, so a stray file elsewhere under return/ is not truth.
 func pathWanted(parts []string, dir string) bool {
+	if parts[0] == "programs" { // programs/<lang>/truth/<file>
+		return len(parts) == 4 && parts[2] == "truth"
+	}
 	underReturn := len(parts) > 2 && parts[2] == "return"
 	if dir == "" {
 		return !underReturn
