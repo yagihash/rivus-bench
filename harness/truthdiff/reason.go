@@ -162,6 +162,9 @@ func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "std-"); ok {
+		return []string{"stdlib/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
 		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -244,6 +247,17 @@ func fixturesOf(t Tree) (map[string]bool, error) {
 			m[p[1]+"/"+name] = true
 		}
 	}
+	std, err := t.Files("stdlib/")
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range std {
+		p := strings.Split(f.Path, "/")
+		if len(p) == 4 && p[2] == "truth" && strings.HasSuffix(p[3], ".jsonl") {
+			m["stdlib/"+p[1]+"/"] = true
+			m["stdlib/"+p[1]+"/"+p[3][:strings.Index(p[3], ".")]] = true
+		}
+	}
 	return m, nil
 }
 
@@ -256,6 +270,8 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 		return Positions
 	case c.Class == Added && (strings.HasPrefix(c.Kind, "combo-") || c.Ctx != ""):
 		return NewProgram // a combination of rows that exist is a new program, not a new syntax
+	case c.Class == Added && (strings.HasPrefix(c.Kind, "std-") || stdCoverage(c)):
+		return stdStructure(c, oldFix)
 	case c.Class == Added && (strings.HasPrefix(c.Kind, "prog-") || progCoverage(c)):
 		return NewProgram
 	case c.Class == Added && strings.HasPrefix(c.Kind, "perf"):
