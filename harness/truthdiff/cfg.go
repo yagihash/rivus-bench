@@ -140,7 +140,12 @@ func pairCfg(k Kind, old, new []Row) []Change {
 	for s := range shapeNew {
 		shapes[s] = true
 	}
+	shapeKeys := make([]string, 0, len(shapes))
 	for s := range shapes {
+		shapeKeys = append(shapeKeys, s)
+	}
+	sort.Strings(shapeKeys)
+	for _, s := range shapeKeys {
 		os, ns := shapeOld[s], shapeNew[s]
 		byPos := func(r []Row) {
 			sort.Slice(r, func(i, j int) bool {
