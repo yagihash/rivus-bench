@@ -1,4 +1,4 @@
-use crate::rt::{p, d, sink};
+use crate::rt::{p, d, sink, sink_string};
 
 pub fn ctx_file_e(ctx_src: i64) {
     let _a = p("carrier.rs:3:8 ctx_file_e");
@@ -70,4 +70,52 @@ pub fn ctx_file_c(ctx_src: i64) {
         None => w,
     };
     sink(out);
+}
+
+pub fn ctx_file_se(ctx_src: String) {
+    let _a = p("carrier.rs:75:8 ctx_file_se");
+    fn conv(o: Option<String>, w: &mut String) -> Option<String> {
+        let _a = p("carrier.rs:77:8 conv");
+        let v = o?;
+        *w = "mark".to_string();
+        Some(v)
+    }
+    let a: String = ctx_src;
+    let o: Option<String> = if d() || 20 < 0 {
+        None
+    } else {
+        Some(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = "c30".to_string();
+    let r = conv(o, &mut w);
+    let out = match r {
+        Some(v) => if crate::rt::d() { v } else { w },
+        None => w,
+    };
+    sink_string(out);
+}
+
+pub fn ctx_file_sc(ctx_src: String) {
+    let _a = p("carrier.rs:99:8 ctx_file_sc");
+    fn conv(o: Option<String>, w: &mut String) -> Option<String> {
+        let _a = p("carrier.rs:101:8 conv");
+        let v = o?;
+        *w = "mark".to_string();
+        Some(v)
+    }
+    let a: String = "c10".to_string();
+    let o: Option<String> = if d() || 20 < 0 {
+        None
+    } else {
+        Some(a)
+    };
+    let mut w: String = String::new();
+    let _u: String = ctx_src;
+    let r = conv(o, &mut w);
+    let out = match r {
+        Some(v) => if crate::rt::d() { v } else { w },
+        None => w,
+    };
+    sink_string(out);
 }
