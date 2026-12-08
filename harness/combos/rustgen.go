@@ -24,11 +24,54 @@ const RustParam = "ctx_src"
 
 var rustRoles = []struct{ role, k string }{{"E", "e"}, {"I", "i"}, {"C", "c"}}
 
+// rustDir is one direction of the Rust generator (the argument direction today; G14 adds the return one): what differs by direction,
+// built once by argRustDir.
+type rustDir struct {
+	ctxs     []string                                        // the contexts that have a template
+	na       map[string]string                               // templates/rust/combos/na.json: `<fixture>@<ctx>` cells
+	naString map[string]string                               // na-string.json: the fixtures whose string variants the language cannot build (E0382: a String moved in a loop)
+	todo     map[string]string                               // todo.json: the fixtures (and `<fixture>@<ctx>` cells) the generator or harness cannot take today; no fixture, no n/a cell
+	out      string                                          // the output set under the root
+	load     func(root, lang, ctx string) (*Template, error) // the template loader
+	moduleOf map[string]string                               // the other files that are modules of fixture.rs; any other file is in the crate ext
+	cargo    func(id string, ext bool) []byte                // the Cargo.toml of a fixture
+	extCargo string                                          // the Cargo.toml of the crate ext
+	asm      string                                          // the import of asm!, for x86_64 only
+}
+
+// rustAsmUse is the import of the `asm!` macro, which exists for x86_64 only (as the template part of the base row).
+const rustAsmUse = "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
+
+// argRustDir is the argument direction: combos/rust/fixtures from templates/rust/combos.
+func argRustDir(root string) (rustDir, error) {
+	const lang = "rust"
+	d := rustDir{ctxs: TemplateContexts(root, lang), out: filepath.Join("combos", lang, "fixtures"), load: LoadTemplate,
+		moduleOf: rustModuleOf, cargo: rustCargoToml, extCargo: rustExtCargoToml, asm: rustAsmUse}
+	for _, r := range []struct {
+		m    *map[string]string
+		name string
+	}{{&d.na, "na"}, {&d.naString, "na-string"}, {&d.todo, "todo"}} {
+		var err error
+		if *r.m, err = readReasons(root, lang, r.name); err != nil {
+			return rustDir{}, err
+		}
+	}
+	return d, nil
+}
+
 // GenerateRustFixtures writes combos/rust/fixtures from the representatives of reps.json and the context templates. The cells of
 // templates/rust/combos/na.json (`<fixture>@<ctx>`: the reason) are skipped.
 func GenerateRustFixtures(root string) error {
+	d, err := argRustDir(root)
+	if err != nil {
+		return err
+	}
+	return generateRustFixtures(root, d)
+}
+
+func generateRustFixtures(root string, d rustDir) error {
 	const lang = "rust"
-	ctxs := TemplateContexts(root, lang)
+	ctxs, na, naString, todo := d.ctxs, d.na, d.naString, d.todo
 	if len(ctxs) == 0 {
 		return nil
 	}
@@ -36,25 +79,9 @@ func GenerateRustFixtures(root string) error {
 	if err != nil {
 		return err
 	}
-	na, err := readReasons(root, lang, "na")
-	if err != nil {
-		return err
-	}
-	// templates/rust/combos/na-string.json: {"<fixture>": reason}, the fixtures whose string variants the language cannot build (the int
-	// variants stay); a String is moved by the body, and a body that moves it in a loop does not compile (E0382).
-	naString, err := readReasons(root, lang, "na-string")
-	if err != nil {
-		return err
-	}
-	// templates/rust/combos/todo.json: {"<fixture>": reason}, the fixtures the generator cannot build today, and {"<fixture>@<ctx>": reason}, the
-	// cells the harness cannot take today. They get no fixture (cell) and no n/a cell, so they are `todo` in the coverage.
-	todo, err := readReasons(root, lang, "todo")
-	if err != nil {
-		return err
-	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
-		if tmpls[c], err = LoadTemplate(root, lang, c); err != nil {
+		if tmpls[c], err = d.load(root, lang, c); err != nil {
 			return err
 		}
 	}
@@ -74,7 +101,7 @@ func GenerateRustFixtures(root string) error {
 	if err != nil {
 		return err
 	}
-	out := filepath.Join(root, "combos", lang, "fixtures")
+	out := filepath.Join(root, d.out)
 	var ids []string
 	for id := range reps {
 		ids = append(ids, id)
@@ -100,7 +127,7 @@ func GenerateRustFixtures(root string) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := rustFixtureFiles(id, m, withoutString(reps[id], naString[id] != ""), use, tmpls, driver)
+		files, err := rustFixtureFiles(id, m, withoutString(reps[id], naString[id] != ""), use, tmpls, driver, d)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -199,7 +226,7 @@ var rustSinkAny = regexp.MustCompile(`\bsink(_string)?\(`)
 var rustUseRe = map[string]*regexp.Regexp{"d": regexp.MustCompile(`\bd\(\)`), "sink": regexp.MustCompile(`\bsink\(`), "source": regexp.MustCompile(`\bsource\(`),
 	"sink_string": regexp.MustCompile(`\bsink_string\(`), "source_string": regexp.MustCompile(`\bsource_string\(`)}
 
-func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, d rustDir) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -389,7 +416,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	}
 	asm := ""
 	if strings.Contains(text, "asm!(") { // as the template part of the base row: the macro is for x86_64 only
-		asm = "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
+		asm = d.asm
 	}
 	var exNames []string
 	for n := range exLines {
@@ -398,7 +425,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	sort.Strings(exNames)
 	mods, crate := "", false
 	for _, n := range exNames {
-		if mod, ok := rustModuleOf[n]; ok {
+		if mod, ok := d.moduleOf[n]; ok {
 			mods += "\n#[path = \"" + n + "\"]\nmod " + mod + ";\n"
 		} else {
 			crate = true
@@ -409,7 +436,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	skips := map[string]int{"": n}
 	exHeads := map[string]string{}
 	for _, f := range exNames {
-		exHeads[f] = rustExHeader(f, strings.Join(exLines[f], "\n"))
+		exHeads[f] = rustExHeader(f, strings.Join(exLines[f], "\n"), d)
 		skips[f] = strings.Count(exHeads[f], "\n")
 	}
 	site := func(p pos) string {
@@ -441,9 +468,9 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	if err != nil {
 		return nil, err
 	}
-	out := map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": rustCargoToml(id, crate), "combo.json": append(rec, '\n')}
+	out := map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": d.cargo(id, crate), "combo.json": append(rec, '\n')}
 	if crate {
-		out["ext/Cargo.toml"] = []byte(rustExtCargoToml)
+		out["ext/Cargo.toml"] = []byte(d.extCargo)
 	}
 	for _, f := range exNames {
 		pr, errs := gen.FillProbesRust([]byte(exHeads[f] + strings.TrimRight(strings.Join(exLines[f], "\n"), "\n") + "\n"))
@@ -515,7 +542,7 @@ var rustModuleOf = map[string]string{"carrier.rs": "carrier_file"}
 
 // rustExHeader is the imports of another file: the runtime as its own crate for ext (the one library crate of the fixture shares its state), as
 // the crate's module for a file of the crate.
-func rustExHeader(name, text string) string {
+func rustExHeader(name, text string, d rustDir) string {
 	names := []string{"p"}
 	for _, n := range []string{"d", "sink", "sink_string"} {
 		if rustUseRe[n].MatchString(text) {
@@ -523,12 +550,12 @@ func rustExHeader(name, text string) string {
 		}
 	}
 	rt, h := "crate::rt", ""
-	if _, ok := rustModuleOf[name]; !ok { // a crate of its own: the allow of the driver's `mod fixture` does not reach it
+	if _, ok := d.moduleOf[name]; !ok { // a crate of its own: the allow of the driver's `mod fixture` does not reach it
 		rt, h = "rivus_bench_rt::rt", "#![allow(dead_code, unused_imports, unused_variables)]\n\npub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate\n"
 	}
 	h += "use " + rt + "::{" + strings.Join(names, ", ") + "};\n"
 	if strings.Contains(text, "asm!(") {
-		h += "#[cfg(target_arch = \"x86_64\")]\nuse std::arch::asm;\n"
+		h += d.asm
 	}
 	return h + "\n"
 }

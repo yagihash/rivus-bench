@@ -1,8 +1,10 @@
 package combos
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -165,5 +167,30 @@ func TestRustFillString(t *testing.T) {
 	}
 	if rustElemLet(table.TypeString) != "let [ctx_src] = " || rustElemIdx(table.TypeInt) != "[0]" {
 		t.Error("elem load")
+	}
+}
+
+// TestArgRustDirContexts: the argument direction lists the contexts that combos/rust/_meta.json lists.
+func TestArgRustDirContexts(t *testing.T) {
+	root, err := filepath.Abs(repoRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(root, "combos", "rust", "_meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var meta struct {
+		Contexts []string `json:"contexts"`
+	}
+	if err := json.Unmarshal(b, &meta); err != nil {
+		t.Fatal(err)
+	}
+	d, err := argRustDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(d.ctxs, meta.Contexts) {
+		t.Fatalf("argRustDir contexts %v, _meta.json %v", d.ctxs, meta.Contexts)
 	}
 }
