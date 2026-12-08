@@ -9,6 +9,10 @@ publish = false
 name = "patterns-restpattern"
 path = "main.rs"
 
+[dependencies]
+ext = { path = "ext" }
+rivus-bench-rt = { path = "../../../harness/rt/rust" }
+
 [profile.dev]
 opt-level = 0
 debug = 1

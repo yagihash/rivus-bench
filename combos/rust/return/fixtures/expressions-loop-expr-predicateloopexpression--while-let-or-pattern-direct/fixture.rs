@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,7 +13,7 @@ pub fn fixture() {
 use crate::rt::{d, sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     let r: Result<i64, i64> = if d() {
         Ok(ctx_src)
     } else {
@@ -31,21 +34,21 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_or_ok_call() {
-    let _a = p("fixture.rs:33:8 flow_or_ok_call");
+    let _a = p("fixture.rs:36:8 flow_or_ok_call");
     let ctx_s = source();
     let ctx_r = ctx_call_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_or_ok_generic() {
-    let _a = p("fixture.rs:40:8 flow_or_ok_generic");
+    let _a = p("fixture.rs:43:8 flow_or_ok_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:47:8 ctx_gen_e");
+    let _a = p("fixture.rs:50:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     let r: Result<i64, i64> = if d() {
         Ok(ctx_src)
@@ -66,11 +69,25 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     x
 }
 
+pub fn flow_or_ok_file() {
+    let _a = p("fixture.rs:72:8 flow_or_ok_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_e(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_or_ok_pkg() {
+    let _a = p("fixture.rs:79:8 flow_or_ok_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_e(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_or_ok_closure() {
-    let _a = p("fixture.rs:69:8 flow_or_ok_closure");
+    let _a = p("fixture.rs:86:8 flow_or_ok_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:72:18 closure");
+        let _a = p("fixture.rs:89:18 closure");
         let r: Result<i64, i64> = if d() {
             Ok(ctx_src)
         } else {
@@ -101,7 +118,7 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:103:8 CtxImplE::run");
+        let _a = p("fixture.rs:120:8 CtxImplE::run");
         let r: Result<i64, i64> = if d() {
             Ok(ctx_src)
         } else {
@@ -123,7 +140,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_or_ok_iface() {
-    let _a = p("fixture.rs:125:8 flow_or_ok_iface");
+    let _a = p("fixture.rs:142:8 flow_or_ok_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     let ctx_v = ctx_r.run(ctx_s);
@@ -136,7 +153,7 @@ struct CtxBoxE {
 
 impl CtxBoxE {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:138:8 CtxBoxE::run");
+        let _a = p("fixture.rs:155:8 CtxBoxE::run");
         let r: Result<i64, i64> = if d() {
             Ok(ctx_src)
         } else {
@@ -158,7 +175,7 @@ impl CtxBoxE {
 }
 
 pub fn flow_or_ok_field() {
-    let _a = p("fixture.rs:160:8 flow_or_ok_field");
+    let _a = p("fixture.rs:177:8 flow_or_ok_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.run(ctx_s);
@@ -167,7 +184,7 @@ pub fn flow_or_ok_field() {
 }
 
 pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:169:8 ctx_elem_e");
+    let _a = p("fixture.rs:186:8 ctx_elem_e");
     let r: Result<i64, i64> = if d() {
         Ok(ctx_src)
     } else {
@@ -188,7 +205,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_or_ok_elem() {
-    let _a = p("fixture.rs:190:8 flow_or_ok_elem");
+    let _a = p("fixture.rs:207:8 flow_or_ok_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_e(ctx_s);
     let ctx_r = ctx_e[0];
@@ -196,7 +213,7 @@ pub fn flow_or_ok_elem() {
 }
 
 pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:198:8 ctx_out_e");
+    let _a = p("fixture.rs:215:8 ctx_out_e");
     let r: Result<i64, i64> = if d() {
         Ok(ctx_src)
     } else {
@@ -217,7 +234,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_or_ok_ref() {
-    let _a = p("fixture.rs:219:8 flow_or_ok_ref");
+    let _a = p("fixture.rs:236:8 flow_or_ok_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_e(ctx_s, &mut ctx_slot);
@@ -226,7 +243,7 @@ pub fn flow_or_ok_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:228:8 ctx_call_c");
+    let _a = p("fixture.rs:245:8 ctx_call_c");
     let r: Result<i64, i64> = if d() {
         Ok(10)
     } else {
@@ -247,21 +264,21 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:249:8 ctrl_1_call");
+    let _a = p("fixture.rs:266:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:256:8 ctrl_1_generic");
+    let _a = p("fixture.rs:273:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:263:8 ctx_gen_c");
+    let _a = p("fixture.rs:280:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     let r: Result<i64, i64> = if d() {
         Ok(10)
@@ -282,11 +299,25 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     x
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:302:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:309:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:285:8 ctrl_1_closure");
+    let _a = p("fixture.rs:316:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:288:18 closure");
+        let _a = p("fixture.rs:319:18 closure");
         let r: Result<i64, i64> = if d() {
             Ok(10)
         } else {
@@ -317,7 +348,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:319:8 CtxImplC::run");
+        let _a = p("fixture.rs:350:8 CtxImplC::run");
         let r: Result<i64, i64> = if d() {
             Ok(10)
         } else {
@@ -339,7 +370,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:341:8 ctrl_1_iface");
+    let _a = p("fixture.rs:372:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -352,7 +383,7 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:354:8 CtxBoxC::run");
+        let _a = p("fixture.rs:385:8 CtxBoxC::run");
         let r: Result<i64, i64> = if d() {
             Ok(10)
         } else {
@@ -374,7 +405,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:376:8 ctrl_1_field");
+    let _a = p("fixture.rs:407:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -383,7 +414,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:385:8 ctx_elem_c");
+    let _a = p("fixture.rs:416:8 ctx_elem_c");
     let r: Result<i64, i64> = if d() {
         Ok(10)
     } else {
@@ -404,7 +435,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:406:8 ctrl_1_elem");
+    let _a = p("fixture.rs:437:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_c(ctx_s);
     let ctx_r = ctx_e[0];
@@ -412,7 +443,7 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:414:8 ctx_out_c");
+    let _a = p("fixture.rs:445:8 ctx_out_c");
     let r: Result<i64, i64> = if d() {
         Ok(10)
     } else {
@@ -433,7 +464,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:435:8 ctrl_1_ref");
+    let _a = p("fixture.rs:466:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

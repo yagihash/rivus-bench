@@ -1,0 +1,34 @@
+#![allow(dead_code, unused_imports, unused_variables)]
+
+pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
+use rivus_bench_rt::rt::{p, d};
+
+pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
+    let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
+    let c: i64 = if d() {
+        1
+    } else {
+        5
+    };
+    let x: i64 = match c {
+        1 | 2 => ctx_src,
+        _ => 20,
+    };
+    let _u: i64 = 30;
+    x
+}
+
+pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
+    let _a = p("ext/src/lib.rs:21:8 ctx_pkg_c");
+    let c: i64 = if d() {
+        1
+    } else {
+        5
+    };
+    let x: i64 = match c {
+        1 | 2 => 10,
+        _ => 20,
+    };
+    let _u: i64 = ctx_src;
+    x
+}

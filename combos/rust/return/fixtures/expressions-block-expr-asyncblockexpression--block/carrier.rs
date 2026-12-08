@@ -1,0 +1,45 @@
+use crate::rt::{p};
+
+fn flow_block_capture_file_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("carrier.rs:3:4 flow_block_capture_file_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctx_file_e(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:14:8 ctx_file_e");
+    let mut x: i64 = ctx_src;
+    let w: i64 = 20;
+    let fut = async { x.clone() };
+    let r = flow_block_capture_file_block_on(fut);
+    x = w;
+    let kept = x;
+    r
+}
+
+fn ctrl_1_file_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("carrier.rs:25:4 ctrl_1_file_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctx_file_c(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:36:8 ctx_file_c");
+    let mut x: i64 = 10;
+    let w: i64 = ctx_src;
+    let fut = async { x.clone() };
+    let r = ctrl_1_file_block_on(fut);
+    x = w;
+    let kept = x;
+    r
+}

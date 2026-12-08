@@ -1,0 +1,41 @@
+use crate::rt::{p};
+
+pub fn ctx_file_e(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:3:8 ctx_file_e");
+    #[derive(Debug)]
+    struct FlP<T> { v: T }
+    
+    trait FlOut { fn fl_out(s: String) -> Self; }
+    impl FlOut for i64 {
+        fn fl_out(s: String) -> i64 {
+            let _a = p("carrier.rs:10:12 FlOut::fl_out");
+            s.len() as i64
+        }
+    }
+    impl FlOut for String { fn fl_out(s: String) -> String { s } }
+    let a = FlP { v: ctx_src };
+    let u: i64 = 20;
+    let s = format!("{:?}", a);
+    let n = <i64 as FlOut>::fl_out(s);
+    n
+}
+
+pub fn ctx_file_c(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:23:8 ctx_file_c");
+    #[derive(Debug)]
+    struct FlP<T> { v: T }
+    
+    trait FlOut { fn fl_out(s: String) -> Self; }
+    impl FlOut for i64 {
+        fn fl_out(s: String) -> i64 {
+            let _a = p("carrier.rs:30:12 FlOut::fl_out");
+            s.len() as i64
+        }
+    }
+    impl FlOut for String { fn fl_out(s: String) -> String { s } }
+    let a = FlP { v: 10 };
+    let u: i64 = ctx_src;
+    let s = format!("{:?}", a);
+    let n = <i64 as FlOut>::fl_out(s);
+    n
+}

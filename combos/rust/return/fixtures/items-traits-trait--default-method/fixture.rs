@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,12 +13,12 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:17:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:20:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -23,7 +26,7 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:25:12 FlG::fl_twice");
+            let _a = p("fixture.rs:28:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -31,7 +34,7 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:33:12 FlCell::fl_v");
+            let _a = p("fixture.rs:36:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -42,27 +45,27 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_receiver_call() {
-    let _a = p("fixture.rs:44:8 flow_receiver_call");
+    let _a = p("fixture.rs:47:8 flow_receiver_call");
     let ctx_s = source();
     let ctx_r = ctx_call_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_receiver_generic() {
-    let _a = p("fixture.rs:51:8 flow_receiver_generic");
+    let _a = p("fixture.rs:54:8 flow_receiver_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:58:8 ctx_gen_e");
+    let _a = p("fixture.rs:61:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:64:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:67:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -70,7 +73,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:72:12 FlG::fl_twice");
+            let _a = p("fixture.rs:75:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -78,7 +81,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:80:12 FlCell::fl_v");
+            let _a = p("fixture.rs:83:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -88,16 +91,30 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r
 }
 
+pub fn flow_receiver_file() {
+    let _a = p("fixture.rs:94:8 flow_receiver_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_e(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_receiver_pkg() {
+    let _a = p("fixture.rs:101:8 flow_receiver_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_e(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_receiver_closure() {
-    let _a = p("fixture.rs:91:8 flow_receiver_closure");
+    let _a = p("fixture.rs:108:8 flow_receiver_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:94:18 closure");
+        let _a = p("fixture.rs:111:18 closure");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:99:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:116:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -105,7 +122,7 @@ pub fn flow_receiver_closure() {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:107:16 FlG::fl_twice");
+                let _a = p("fixture.rs:124:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -113,7 +130,7 @@ pub fn flow_receiver_closure() {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:115:16 FlCell::fl_v");
+                let _a = p("fixture.rs:132:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -134,12 +151,12 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:136:8 CtxImplE::run");
+        let _a = p("fixture.rs:153:8 CtxImplE::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:141:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:158:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -147,7 +164,7 @@ impl CtxRunnerE for CtxImplE {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:149:16 FlG::fl_twice");
+                let _a = p("fixture.rs:166:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -155,7 +172,7 @@ impl CtxRunnerE for CtxImplE {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:157:16 FlCell::fl_v");
+                let _a = p("fixture.rs:174:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -167,7 +184,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_receiver_iface() {
-    let _a = p("fixture.rs:169:8 flow_receiver_iface");
+    let _a = p("fixture.rs:186:8 flow_receiver_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     let ctx_v = ctx_r.run(ctx_s);
@@ -180,12 +197,12 @@ struct CtxBoxE {
 
 impl CtxBoxE {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:182:8 CtxBoxE::run");
+        let _a = p("fixture.rs:199:8 CtxBoxE::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:187:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:204:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -193,7 +210,7 @@ impl CtxBoxE {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:195:16 FlG::fl_twice");
+                let _a = p("fixture.rs:212:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -201,7 +218,7 @@ impl CtxBoxE {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:203:16 FlCell::fl_v");
+                let _a = p("fixture.rs:220:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -213,7 +230,7 @@ impl CtxBoxE {
 }
 
 pub fn flow_receiver_field() {
-    let _a = p("fixture.rs:215:8 flow_receiver_field");
+    let _a = p("fixture.rs:232:8 flow_receiver_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.run(ctx_s);
@@ -222,12 +239,12 @@ pub fn flow_receiver_field() {
 }
 
 pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:224:8 ctx_elem_e");
+    let _a = p("fixture.rs:241:8 ctx_elem_e");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:229:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:246:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -235,7 +252,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:237:12 FlG::fl_twice");
+            let _a = p("fixture.rs:254:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -243,7 +260,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:245:12 FlCell::fl_v");
+            let _a = p("fixture.rs:262:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -254,7 +271,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_receiver_elem() {
-    let _a = p("fixture.rs:256:8 flow_receiver_elem");
+    let _a = p("fixture.rs:273:8 flow_receiver_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_e(ctx_s);
     let ctx_r = ctx_e[0];
@@ -262,12 +279,12 @@ pub fn flow_receiver_elem() {
 }
 
 pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:264:8 ctx_out_e");
+    let _a = p("fixture.rs:281:8 ctx_out_e");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:269:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:286:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -275,7 +292,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:277:12 FlG::fl_twice");
+            let _a = p("fixture.rs:294:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -283,7 +300,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:285:12 FlCell::fl_v");
+            let _a = p("fixture.rs:302:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -294,7 +311,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_receiver_ref() {
-    let _a = p("fixture.rs:296:8 flow_receiver_ref");
+    let _a = p("fixture.rs:313:8 flow_receiver_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_e(ctx_s, &mut ctx_slot);
@@ -303,12 +320,12 @@ pub fn flow_receiver_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:305:8 ctx_call_c");
+    let _a = p("fixture.rs:322:8 ctx_call_c");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:310:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:327:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -316,7 +333,7 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:318:12 FlG::fl_twice");
+            let _a = p("fixture.rs:335:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -324,7 +341,7 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:326:12 FlCell::fl_v");
+            let _a = p("fixture.rs:343:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -335,27 +352,27 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:337:8 ctrl_1_call");
+    let _a = p("fixture.rs:354:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:344:8 ctrl_1_generic");
+    let _a = p("fixture.rs:361:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:351:8 ctx_gen_c");
+    let _a = p("fixture.rs:368:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:357:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:374:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -363,7 +380,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:365:12 FlG::fl_twice");
+            let _a = p("fixture.rs:382:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -371,7 +388,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:373:12 FlCell::fl_v");
+            let _a = p("fixture.rs:390:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -381,16 +398,30 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:401:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:408:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:384:8 ctrl_1_closure");
+    let _a = p("fixture.rs:415:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:387:18 closure");
+        let _a = p("fixture.rs:418:18 closure");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:392:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:423:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -398,7 +429,7 @@ pub fn ctrl_1_closure() {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:400:16 FlG::fl_twice");
+                let _a = p("fixture.rs:431:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -406,7 +437,7 @@ pub fn ctrl_1_closure() {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:408:16 FlCell::fl_v");
+                let _a = p("fixture.rs:439:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -427,12 +458,12 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:429:8 CtxImplC::run");
+        let _a = p("fixture.rs:460:8 CtxImplC::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:434:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:465:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -440,7 +471,7 @@ impl CtxRunnerC for CtxImplC {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:442:16 FlG::fl_twice");
+                let _a = p("fixture.rs:473:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -448,7 +479,7 @@ impl CtxRunnerC for CtxImplC {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:450:16 FlCell::fl_v");
+                let _a = p("fixture.rs:481:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -460,7 +491,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:462:8 ctrl_1_iface");
+    let _a = p("fixture.rs:493:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -473,12 +504,12 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:475:8 CtxBoxC::run");
+        let _a = p("fixture.rs:506:8 CtxBoxC::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
         impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:480:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:511:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -486,7 +517,7 @@ impl CtxBoxC {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:488:16 FlG::fl_twice");
+                let _a = p("fixture.rs:519:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -494,7 +525,7 @@ impl CtxBoxC {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:496:16 FlCell::fl_v");
+                let _a = p("fixture.rs:527:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -506,7 +537,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:508:8 ctrl_1_field");
+    let _a = p("fixture.rs:539:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -515,12 +546,12 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:517:8 ctx_elem_c");
+    let _a = p("fixture.rs:548:8 ctx_elem_c");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:522:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:553:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -528,7 +559,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:530:12 FlG::fl_twice");
+            let _a = p("fixture.rs:561:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -536,7 +567,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:538:12 FlCell::fl_v");
+            let _a = p("fixture.rs:569:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -547,7 +578,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:549:8 ctrl_1_elem");
+    let _a = p("fixture.rs:580:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_c(ctx_s);
     let ctx_r = ctx_e[0];
@@ -555,12 +586,12 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:557:8 ctx_out_c");
+    let _a = p("fixture.rs:588:8 ctx_out_c");
     trait FlDbl { fn fl_dbl(self) -> Self; }
     impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
     impl FlDbl for String {
         fn fl_dbl(self) -> String {
-            let _a = p("fixture.rs:562:12 FlDbl::fl_dbl");
+            let _a = p("fixture.rs:593:12 FlDbl::fl_dbl");
             format!("{}{}", self, self)
         }
     }
@@ -568,7 +599,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
     trait FlG<T: FlDbl> {
         fn fl_v(&self) -> T;
         fn fl_twice(&self) -> T {
-            let _a = p("fixture.rs:570:12 FlG::fl_twice");
+            let _a = p("fixture.rs:601:12 FlG::fl_twice");
             let v = self.fl_v();
             v.fl_dbl()
         }
@@ -576,7 +607,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
     struct FlCell<T> { v: T }
     impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
         fn fl_v(&self) -> T {
-            let _a = p("fixture.rs:578:12 FlCell::fl_v");
+            let _a = p("fixture.rs:609:12 FlCell::fl_v");
             self.v.clone()
         }
     }
@@ -587,7 +618,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:589:8 ctrl_1_ref");
+    let _a = p("fixture.rs:620:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

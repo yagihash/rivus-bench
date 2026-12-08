@@ -1,0 +1,33 @@
+use crate::rt::{p, d};
+
+pub fn ctx_file_e(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:3:8 ctx_file_e");
+    fn fl_pick<'a, 'b, T>(c: bool, x: &'a T, y: &'b T) -> &'a T
+    where 'b: 'a {
+        let _a = p("carrier.rs:5:8 fl_pick");
+        if c { x } else { y }
+    }
+    let a: i64 = ctx_src;
+    let b: i64 = 20;
+    let u: i64 = 30;
+    let c = crate::rt::d();
+    let r = fl_pick(c, &a, &b);
+    let v = (*r).clone();
+    v
+}
+
+pub fn ctx_file_c(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:19:8 ctx_file_c");
+    fn fl_pick<'a, 'b, T>(c: bool, x: &'a T, y: &'b T) -> &'a T
+    where 'b: 'a {
+        let _a = p("carrier.rs:21:8 fl_pick");
+        if c { x } else { y }
+    }
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let u: i64 = ctx_src;
+    let c = crate::rt::d();
+    let r = fl_pick(c, &a, &b);
+    let v = (*r).clone();
+    v
+}
