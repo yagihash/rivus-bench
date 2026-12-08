@@ -1,9 +1,13 @@
 {"callee":"carrier.part.dart:16:6 ctxFileI","combo":"dart-whilestatement@file","ctx":"file","fixture":"whilestatement","implicit":false,"site":"fixture.dart:187:3"}
 {"callee":"carrier.part.dart:29:6 ctxFileC","combo":"dart-whilestatement@file","ctx":"file","fixture":"whilestatement","implicit":false,"site":"fixture.dart:319:3"}
 {"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-whilestatement@file","ctx":"file","fixture":"whilestatement","implicit":false,"site":"fixture.dart:55:3"}
+{"callee":"carrier.part.dart:42:6 ctxFileSE","combo":"dart-whilestatement@file","ctx":"file","fixture":"whilestatement","implicit":false,"site":"fixture.dart:451:3"}
+{"callee":"carrier.part.dart:55:6 ctxFileSC","combo":"dart-whilestatement@file","ctx":"file","fixture":"whilestatement","implicit":false,"site":"fixture.dart:583:3"}
 {"callee":"carrier/carrier.dart:16:6 ctxPkgI","combo":"dart-whilestatement@pkg","ctx":"pkg","fixture":"whilestatement","implicit":false,"site":"fixture.dart:193:11"}
 {"callee":"carrier/carrier.dart:29:6 ctxPkgC","combo":"dart-whilestatement@pkg","ctx":"pkg","fixture":"whilestatement","implicit":false,"site":"fixture.dart:325:11"}
 {"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-whilestatement@pkg","ctx":"pkg","fixture":"whilestatement","implicit":false,"site":"fixture.dart:61:11"}
+{"callee":"carrier/carrier.dart:42:6 ctxPkgSE","combo":"dart-whilestatement@pkg","ctx":"pkg","fixture":"whilestatement","implicit":false,"site":"fixture.dart:457:11"}
+{"callee":"carrier/carrier.dart:55:6 ctxPkgSC","combo":"dart-whilestatement@pkg","ctx":"pkg","fixture":"whilestatement","implicit":false,"site":"fixture.dart:589:11"}
 {"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-whilestatement@call","ctx":"call","fixture":"whilestatement","implicit":false,"site":"fixture.dart:29:3"}
 {"callee":"fixture.dart:145:6 ctxCallI","combo":"dart-whilestatement@call","ctx":"call","fixture":"whilestatement","implicit":false,"site":"fixture.dart:161:3"}
 {"callee":"fixture.dart:170:6 ctxGenI","combo":"dart-whilestatement@generic","ctx":"generic","fixture":"whilestatement","implicit":false,"site":"fixture.dart:167:3"}
@@ -14,5 +18,13 @@
 {"callee":"fixture.dart:331:17 func-lit","combo":"dart-whilestatement@closure","ctx":"closure","fixture":"whilestatement","implicit":false,"site":"fixture.dart:343:8"}
 {"callee":"fixture.dart:351:8 CtxImplC.run","combo":"dart-whilestatement@iface","ctx":"iface","fixture":"whilestatement","implicit":false,"site":"fixture.dart:369:8"}
 {"callee":"fixture.dart:38:6 ctxGenE","combo":"dart-whilestatement@generic","ctx":"generic","fixture":"whilestatement","implicit":false,"site":"fixture.dart:35:3"}
+{"callee":"fixture.dart:409:6 ctxCallSE","combo":"dart-whilestatement@call","ctx":"call","fixture":"whilestatement","implicit":false,"site":"fixture.dart:425:3"}
+{"callee":"fixture.dart:434:6 ctxGenSE","combo":"dart-whilestatement@generic","ctx":"generic","fixture":"whilestatement","implicit":false,"site":"fixture.dart:431:3"}
+{"callee":"fixture.dart:463:17 func-lit","combo":"dart-whilestatement@closure","ctx":"closure","fixture":"whilestatement","implicit":false,"site":"fixture.dart:475:8"}
+{"callee":"fixture.dart:483:8 CtxImplSE.run","combo":"dart-whilestatement@iface","ctx":"iface","fixture":"whilestatement","implicit":false,"site":"fixture.dart:501:8"}
+{"callee":"fixture.dart:541:6 ctxCallSC","combo":"dart-whilestatement@call","ctx":"call","fixture":"whilestatement","implicit":false,"site":"fixture.dart:557:3"}
+{"callee":"fixture.dart:566:6 ctxGenSC","combo":"dart-whilestatement@generic","ctx":"generic","fixture":"whilestatement","implicit":false,"site":"fixture.dart:563:3"}
+{"callee":"fixture.dart:595:17 func-lit","combo":"dart-whilestatement@closure","ctx":"closure","fixture":"whilestatement","implicit":false,"site":"fixture.dart:607:8"}
+{"callee":"fixture.dart:615:8 CtxImplSC.run","combo":"dart-whilestatement@iface","ctx":"iface","fixture":"whilestatement","implicit":false,"site":"fixture.dart:633:8"}
 {"callee":"fixture.dart:67:17 func-lit","combo":"dart-whilestatement@closure","ctx":"closure","fixture":"whilestatement","implicit":false,"site":"fixture.dart:79:8"}
 {"callee":"fixture.dart:87:8 CtxImplE.run","combo":"dart-whilestatement@iface","ctx":"iface","fixture":"whilestatement","implicit":false,"site":"fixture.dart:105:8"}

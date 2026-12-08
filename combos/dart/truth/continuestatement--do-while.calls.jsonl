@@ -1,9 +1,13 @@
 {"callee":"carrier.part.dart:19:6 ctxFileI","combo":"dart-continuestatement--do-while@file","ctx":"file","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:211:3"}
 {"callee":"carrier.part.dart:35:6 ctxFileC","combo":"dart-continuestatement--do-while@file","ctx":"file","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:361:3"}
 {"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-continuestatement--do-while@file","ctx":"file","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:61:3"}
+{"callee":"carrier.part.dart:51:6 ctxFileSE","combo":"dart-continuestatement--do-while@file","ctx":"file","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:511:3"}
+{"callee":"carrier.part.dart:67:6 ctxFileSC","combo":"dart-continuestatement--do-while@file","ctx":"file","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:661:3"}
 {"callee":"carrier/carrier.dart:19:6 ctxPkgI","combo":"dart-continuestatement--do-while@pkg","ctx":"pkg","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:217:11"}
 {"callee":"carrier/carrier.dart:35:6 ctxPkgC","combo":"dart-continuestatement--do-while@pkg","ctx":"pkg","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:367:11"}
 {"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-continuestatement--do-while@pkg","ctx":"pkg","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:67:11"}
+{"callee":"carrier/carrier.dart:51:6 ctxPkgSE","combo":"dart-continuestatement--do-while@pkg","ctx":"pkg","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:517:11"}
+{"callee":"carrier/carrier.dart:67:6 ctxPkgSC","combo":"dart-continuestatement--do-while@pkg","ctx":"pkg","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:667:11"}
 {"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-continuestatement--do-while@call","ctx":"call","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:32:3"}
 {"callee":"fixture.dart:163:6 ctxCallI","combo":"dart-continuestatement--do-while@call","ctx":"call","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:182:3"}
 {"callee":"fixture.dart:191:6 ctxGenI","combo":"dart-continuestatement--do-while@generic","ctx":"generic","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:188:3"}
@@ -14,5 +18,13 @@
 {"callee":"fixture.dart:373:17 func-lit","combo":"dart-continuestatement--do-while@closure","ctx":"closure","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:388:8"}
 {"callee":"fixture.dart:396:8 CtxImplC.run","combo":"dart-continuestatement--do-while@iface","ctx":"iface","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:417:8"}
 {"callee":"fixture.dart:41:6 ctxGenE","combo":"dart-continuestatement--do-while@generic","ctx":"generic","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:38:3"}
+{"callee":"fixture.dart:463:6 ctxCallSE","combo":"dart-continuestatement--do-while@call","ctx":"call","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:482:3"}
+{"callee":"fixture.dart:491:6 ctxGenSE","combo":"dart-continuestatement--do-while@generic","ctx":"generic","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:488:3"}
+{"callee":"fixture.dart:523:17 func-lit","combo":"dart-continuestatement--do-while@closure","ctx":"closure","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:538:8"}
+{"callee":"fixture.dart:546:8 CtxImplSE.run","combo":"dart-continuestatement--do-while@iface","ctx":"iface","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:567:8"}
+{"callee":"fixture.dart:613:6 ctxCallSC","combo":"dart-continuestatement--do-while@call","ctx":"call","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:632:3"}
+{"callee":"fixture.dart:641:6 ctxGenSC","combo":"dart-continuestatement--do-while@generic","ctx":"generic","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:638:3"}
+{"callee":"fixture.dart:673:17 func-lit","combo":"dart-continuestatement--do-while@closure","ctx":"closure","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:688:8"}
+{"callee":"fixture.dart:696:8 CtxImplSC.run","combo":"dart-continuestatement--do-while@iface","ctx":"iface","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:717:8"}
 {"callee":"fixture.dart:73:17 func-lit","combo":"dart-continuestatement--do-while@closure","ctx":"closure","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:88:8"}
 {"callee":"fixture.dart:96:8 CtxImplE.run","combo":"dart-continuestatement--do-while@iface","ctx":"iface","fixture":"continuestatement--do-while","implicit":false,"site":"fixture.dart:117:8"}

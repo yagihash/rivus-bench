@@ -1,9 +1,13 @@
 {"callee":"carrier.part.dart:17:6 ctxFileI","combo":"dart-forstatement--for-in@file","ctx":"file","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:195:3"}
 {"callee":"carrier.part.dart:31:6 ctxFileC","combo":"dart-forstatement--for-in@file","ctx":"file","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:333:3"}
 {"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-forstatement--for-in@file","ctx":"file","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:57:3"}
+{"callee":"carrier.part.dart:45:6 ctxFileSE","combo":"dart-forstatement--for-in@file","ctx":"file","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:471:3"}
+{"callee":"carrier.part.dart:59:6 ctxFileSC","combo":"dart-forstatement--for-in@file","ctx":"file","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:609:3"}
 {"callee":"carrier/carrier.dart:17:6 ctxPkgI","combo":"dart-forstatement--for-in@pkg","ctx":"pkg","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:201:11"}
 {"callee":"carrier/carrier.dart:31:6 ctxPkgC","combo":"dart-forstatement--for-in@pkg","ctx":"pkg","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:339:11"}
 {"callee":"carrier/carrier.dart:3:6 ctxPkgE","combo":"dart-forstatement--for-in@pkg","ctx":"pkg","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:63:11"}
+{"callee":"carrier/carrier.dart:45:6 ctxPkgSE","combo":"dart-forstatement--for-in@pkg","ctx":"pkg","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:477:11"}
+{"callee":"carrier/carrier.dart:59:6 ctxPkgSC","combo":"dart-forstatement--for-in@pkg","ctx":"pkg","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:615:11"}
 {"callee":"fixture.dart:13:6 ctxCallE","combo":"dart-forstatement--for-in@call","ctx":"call","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:30:3"}
 {"callee":"fixture.dart:151:6 ctxCallI","combo":"dart-forstatement--for-in@call","ctx":"call","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:168:3"}
 {"callee":"fixture.dart:177:6 ctxGenI","combo":"dart-forstatement--for-in@generic","ctx":"generic","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:174:3"}
@@ -14,5 +18,13 @@
 {"callee":"fixture.dart:345:17 func-lit","combo":"dart-forstatement--for-in@closure","ctx":"closure","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:358:8"}
 {"callee":"fixture.dart:366:8 CtxImplC.run","combo":"dart-forstatement--for-in@iface","ctx":"iface","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:385:8"}
 {"callee":"fixture.dart:39:6 ctxGenE","combo":"dart-forstatement--for-in@generic","ctx":"generic","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:36:3"}
+{"callee":"fixture.dart:427:6 ctxCallSE","combo":"dart-forstatement--for-in@call","ctx":"call","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:444:3"}
+{"callee":"fixture.dart:453:6 ctxGenSE","combo":"dart-forstatement--for-in@generic","ctx":"generic","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:450:3"}
+{"callee":"fixture.dart:483:17 func-lit","combo":"dart-forstatement--for-in@closure","ctx":"closure","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:496:8"}
+{"callee":"fixture.dart:504:8 CtxImplSE.run","combo":"dart-forstatement--for-in@iface","ctx":"iface","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:523:8"}
+{"callee":"fixture.dart:565:6 ctxCallSC","combo":"dart-forstatement--for-in@call","ctx":"call","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:582:3"}
+{"callee":"fixture.dart:591:6 ctxGenSC","combo":"dart-forstatement--for-in@generic","ctx":"generic","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:588:3"}
+{"callee":"fixture.dart:621:17 func-lit","combo":"dart-forstatement--for-in@closure","ctx":"closure","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:634:8"}
+{"callee":"fixture.dart:642:8 CtxImplSC.run","combo":"dart-forstatement--for-in@iface","ctx":"iface","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:661:8"}
 {"callee":"fixture.dart:69:17 func-lit","combo":"dart-forstatement--for-in@closure","ctx":"closure","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:82:8"}
 {"callee":"fixture.dart:90:8 CtxImplE.run","combo":"dart-forstatement--for-in@iface","ctx":"iface","fixture":"forstatement--for-in","implicit":false,"site":"fixture.dart:109:8"}
