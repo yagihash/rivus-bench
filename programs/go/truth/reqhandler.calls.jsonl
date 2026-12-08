@@ -12,8 +12,8 @@
 {"callee":"entry.go:34:6 serve","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-bad","site":"entry.go:71:2"}
 {"callee":"entry.go:34:6 serve","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:57:2"}
 {"callee":"entry.go:34:6 serve","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-upd","site":"entry.go:66:2"}
-{"callee":"entry.go:43:27 func-lit","fixture":"reqhandler","implicit":true,"kind":"tostring","prog":"go-prog-reqhandler","scenario":"req-ok","site":"svc/repo.go:34:2"}
-{"callee":"entry.go:43:27 func-lit","fixture":"reqhandler","implicit":true,"kind":"tostring","prog":"go-prog-reqhandler","scenario":"req-upd","site":"svc/repo.go:41:2"}
+{"callee":"entry.go:43:27 func-lit","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"svc/repo.go:34:2"}
+{"callee":"entry.go:43:27 func-lit","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-upd","site":"svc/repo.go:41:2"}
 {"callee":"fakes/conn.go:20:16 Conn.Push","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-bad","site":"entry.go:24:3"}
 {"callee":"fakes/conn.go:20:16 Conn.Push","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-bad","site":"entry.go:25:3"}
 {"callee":"fakes/conn.go:20:16 Conn.Push","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:27:3"}

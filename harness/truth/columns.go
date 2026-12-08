@@ -101,7 +101,7 @@ func (c *closeBrace) End() token.Pos { return c.pos + 1 }
 
 // calls reports whether the call expression calls the function named name (the last
 // word of a callee id "file:line:col Name", or its method part).
-func calls(c *ast.CallExpr, callee string) bool {
+func calls(c *ast.CallExpr, callee string, fnFields map[string]bool) bool {
 	name := callee[strings.LastIndex(callee, " ")+1:]
 	name = name[strings.LastIndex(name, ".")+1:]
 	switch f := c.Fun.(type) {
@@ -111,6 +111,9 @@ func calls(c *ast.CallExpr, callee string) bool {
 		}
 		return f.Name == name
 	case *ast.SelectorExpr:
+		if fnFields[f.Sel.Name] {
+			return true // a call of a func-typed field, s.fn(v): the field's name says nothing about the callee
+		}
 		return f.Sel.Name == name
 	}
 	return true // a call through a value (f(), a closure): the name says nothing
@@ -141,10 +144,43 @@ func (e *NotObservedError) Error() string {
 // kind in kinds, and its column is that construct's start. Zero or several candidates
 // fail, so does a listed kind that no edge uses (§2.3, checked both ways).
 func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
+	return resolveGo(src, kinds, edges, nil)
+}
+
+// funcFields are the names of the struct fields of a func type in the sources.
+func funcFields(fset *token.FileSet, srcs ...[]byte) map[string]bool {
+	out := map[string]bool{}
+	for _, src := range srcs {
+		f, err := parser.ParseFile(fset, "fixture.go", src, 0)
+		if err != nil {
+			continue
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			if st, ok := n.(*ast.StructType); ok {
+				for _, fl := range st.Fields.List {
+					if _, ok := fl.Type.(*ast.FuncType); ok {
+						for _, nm := range fl.Names {
+							out[nm.Name] = true
+						}
+					}
+				}
+			}
+			return true
+		})
+	}
+	return out
+}
+
+// resolveGo is Resolve with the func-typed field names of the other files of the program.
+func resolveGo(src []byte, kinds []string, edges []Edge, others map[string]bool) ([]Resolved, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "fixture.go", src, 0)
 	if err != nil {
 		return nil, err
+	}
+	fnFields := funcFields(token.NewFileSet(), src)
+	for k := range others {
+		fnFields[k] = true
 	}
 	for _, k := range kinds {
 		if constructs[k] == nil {
@@ -248,7 +284,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 		}
 		if e.Via == "" && e.Stmt == 0 && !e.Init {
 			for _, n := range byLine[e.Line] {
-				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee) {
+				if c, ok := n.(*ast.CallExpr); ok && calls(c, e.Callee, fnFields) {
 					cand = append(cand, n)
 				}
 			}
@@ -283,7 +319,7 @@ func Resolve(src []byte, kinds []string, edges []Edge) ([]Resolved, error) {
 			}
 		}
 		if v, ok := cand[0].(*varInit); ok {
-			if !calls(v.CallExpr, e.Callee) {
+			if !calls(v.CallExpr, e.Callee, fnFields) {
 				return nil, fmt.Errorf("%s: the call on the line does not call it", at)
 			}
 			p := fset.Position(v.spec.Pos())

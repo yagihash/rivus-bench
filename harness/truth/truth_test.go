@@ -399,3 +399,22 @@ func TestResolveGo(t *testing.T) {
 		t.Error("want an error: an unlisted implicit call")
 	}
 }
+
+func TestResolveFuncFieldCallIsExplicit(t *testing.T) {
+	const s = `package main
+
+type svc struct{ fn func(int) }
+
+func main() {
+	x := svc{fn: func(int) {}}
+	x.fn(1)
+}
+`
+	got, err := Resolve([]byte(s), nil, []Edge{{Line: 7, Callee: "fixture.go:6:16 main.func1"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := got[0]; r.Implicit || r.Line != 7 || r.Col != 2 {
+		t.Errorf("got %+v", r)
+	}
+}
