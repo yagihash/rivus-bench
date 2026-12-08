@@ -18,7 +18,7 @@ type splitProduction struct {
 	optional string   // a literal that may precede the alternative and is not a variant (`-?` of LiteralPattern)
 }
 
-// splitProductions are the productions split by machine (DESIGN.md §1.3). The list says which
+// splitProductions are the productions split by machine (see "Machine splits" in the doc of main.go). The list says which
 // productions; the variants come from the alternatives of their right-hand sides in the Reference.
 var splitProductions = []splitProduction{
 	{kind: "expressions/literal-expr.LiteralExpression"},

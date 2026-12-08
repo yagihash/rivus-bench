@@ -1,3 +1,53 @@
+# How CI takes the truth and compares it.
+#
+# Where the commands live. .github/workflows/ci.yml keeps only the triggers, permissions, concurrency, the jobs and runners, and the action
+# steps (checkout, toolchain setup, caches, the sensor, `ci-ok`), plus one step per job that runs its script: scripts/ci/go.sh, dart.sh and
+# rust.sh (this file is the shared helper). Everything the jobs check (the steps below, their order and flags) is in those scripts, and each
+# part prints `::group::<step name>` so a failure shows which check failed. Changing what CI checks is therefore a change to scripts/ci/;
+# only triggers, permissions, toolchains and actions need .github/workflows/ (which needs the user's approval). A script must not need a
+# secret or token the job does not give it: nothing that uses one moves into a script.
+#
+# The three jobs (go, dart, rust; ubuntu-latest, in parallel) each do, in this order:
+#  1. `harness check-grammar` (with --no-todo, on in CI): run the lister, diff kinds.txt, check that the table covers it, and that no `todo`
+#     remains (neither a `todo` row nor a `no: todo` flow column); also that every row of the committed truth/<lang>/*.flow.jsonl has a
+#     `type` of `int` or `string`.
+#  2. `harness generate`, then `git diff --exit-code fixtures/`. COVERAGE.md is not committed (parallel pull requests kept conflicting on it):
+#     pull requests only check that `harness coverage -o <dir>` renders COVERAGE.md and coverage.json (per-language counts of
+#     template/todo/n/a grammar rows and trap rows, for the badges) without error; both are published after merge by
+#     .github/workflows/pages.yml (`harness coverage -site <dir>`: index.html and site.css rendered by html/template from the per-row data
+#     in coverage.json, with the sources in harness/coverage/site/, plus shields.io endpoint JSONs under badges/: <lang>.json for the grammar
+#     rows of a language, <lang>-<category>.json for each syntax category, and <lang>-traps.json; the color thresholds are in
+#     harness/coverage/site.go).
+#  3. Build and run the fixtures: `harness take-truth`, then `git diff --exit-code truth/`. Locally take-truth takes twice and compares
+#     (`-twice`, the default: it catches ordering bugs without waiting for a diff), the second take reusing the builds of the first
+#     (truth.Builds), so only the runs are done twice. In CI the determinism check is one take compared with the committed truth
+#     (`take-truth -lang <lang> -twice=false`, then `git diff --exit-code truth/<lang>`), not two takes: the take is the longest step of
+#     the job, and a nondeterministic fixture shows as a diff against the committed truth anyway.
+#  4. The table-vs-run checks of the value flow (harness/truth/flowcheck.go).
+#
+# Pull requests and main. Only the Rust job has a split: on a pull request it checks the input index and takes the fixtures whose hash
+# changed, on main it takes every fixture. The Go and Dart jobs take every fixture of the language on a pull request and on main alike.
+# `-skip-unchanged`, `-verify-inputs`, `-arch-only` and `-timings` are for `-lang rust` only (the command refuses them for another
+# language); `-only` and `-twice` are for all three; `--no-todo` is for `check-grammar`.
+#
+# Rust: select, skip, verify. In CI most of the Rust take is the build, so what saves time is not building a fixture whose inputs did not
+# change; the committed truth is the same with or without the flags. The input hash itself (what it covers, where it is recorded) is
+# documented in harness/truth/inputs.go. `rust_take_mode` (scripts/ci/rust-mode.sh, tested by rust-mode_test.sh) chooses from
+# GITHUB_EVENT_NAME: `pull_request` runs `-verify-inputs` and then `-skip-unchanged` (only the fixtures whose hash changed are taken; a
+# change to the harness, rt.rs or the toolchain changes the shared hash and so retakes all); anything else (push to main,
+# workflow_dispatch, schedule, a local run without the variable) takes every fixture. A full take stays the check of determinism and of
+# the completeness of the hash: `-skip-unchanged` trusts the recorded hash. The log says the mode and the line `took N fixtures, left M as
+# committed`, and the `-timings` summary is printed when anything was taken. No change to .github/workflows/ is needed (the checkout is the
+# whole tree; the index is a committed file). The rows with `arch` (taken only on linux/amd64) are checked as inputs.go says; a failure
+# prints the patch that makes the tree match (`check_clean` below), which a developer applies from the log.
+#
+# Toolchains. Pinned versions live in the repo (go.mod, the sdk pin in ci.yml and pubspec.yaml, rust-toolchain.toml, which also lists
+# `rust-docs` in `components` since the runner's profile may be minimal); renovate proposes bumps, with a package rule that groups the Dart
+# SDK and `analyzer` into one pull request (and Go / Rust toolchain with their language version). A bump pull request is the event that
+# makes check-grammar fail: the lister output changes, the table lacks a row. To also notice before a bump, a scheduled workflow (weekly,
+# latest-stable.yml, on `schedule` and `workflow_dispatch`) runs the lister against the latest stable toolchain and fails when the list
+# differs; it writes nothing and opens nothing: a failed run is the signal (what to do when it fails: docs/LATEST-STABLE.md).
+#
 # Sourced by the job scripts. `group <name>` starts a log group named after the step (it closes the previous one), so that a failure
 # still shows which check failed. The group is closed when the script ends, also on a failure.
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
@@ -20,7 +70,7 @@ trap _close EXIT
 
 # `check_clean <path>`: fails when the files under <path> differ from the commit (after `git add -N`, so new files count), and then
 # prints the change as a patch in a block that can be applied: the truth of the rows that are for one machine only (the `arch` field,
-# docs/DESIGN.md §2.6) can be taken only here, so a developer commits it from the log:
+# harness/truth/rust.go) can be taken only here, so a developer commits it from the log:
 #   gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh
 check_clean() {
   git add -N "$1"

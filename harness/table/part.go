@@ -11,8 +11,34 @@ import (
 	"strings"
 )
 
-// The two fixed n/a reasons of a Rust production that is not a run-time form of its own
-// (DESIGN.md §1.3). A person does not word them per row.
+// The two fixed n/a reasons of a production that is not a run-time form of its own (Rust: some Reference
+// productions; Go: FieldList and Field, which the kinds that contain them cover). A person does not word them
+// per row. The test is the production's right-hand side in the Reference:
+//
+//  1. An alternation is a production that only chooses among other productions (Expression,
+//     ExpressionWithBlock, Statement, Pattern, PatternNoTopAlt, OperatorExpression, LoopExpression,
+//     RangeExpression, RangePatternBound, ...; an OuterAttribute* prefix or a LoopLabel? that is a row of its
+//     own does not change that). Its reason is AlternationReason.
+//  2. A part is a production used only inside other productions and with no behaviour outside them
+//     (CallParams, MatchArm, StructExprFields, LetChainCondition, TuplePatternItems, ...). Its reason is
+//     `part of <kind>: covered by the row of <kind>`, the placeholder being the row id of the covering form,
+//     or a list `K1, K2` of them (the same list twice), where a row id is Chapter.Production or, when the
+//     covering row is a variant, Chapter.Production#variant. When the part changes control flow or calls, the
+//     reason names the variant, which has to exist: a match guard is MatchExpression#guard, a let in a guard
+//     MatchExpression#guard-let-chain, a let chain IfExpression#let-chain or
+//     PredicateLoopExpression#while-let-chain.
+//
+// A production that fits neither form because it has run-time behaviour of its own (ExpressionStatement,
+// GroupedExpression, closures, ...) stays todo for its template group; there is no third reason.
+// ValidatePartReasons fails when a part reason is not exactly that form, when a named kind has no row that is
+// not n/a, when a named variant has no row or is n/a (a todo variant is fine: the row exists and its template
+// comes later), when a row covers itself, and when an alternation reason is worded differently.
+// ValidatePartCovers then reads the Reference of the toolchain and fails when the right-hand side of a named
+// kind does not use the part, directly or through the productions it uses (StructPatternField is used by
+// StructPatternFields, which StructPattern uses); a production that the Reference gives apart from the grammar
+// (the meta item syntax, attributes.MetaItem) is no part, and has a reason of its own. Neither decides whether
+// a production is a part or an alternation: that is the person's reading of the Reference, reviewed in the
+// table.
 const (
 	// AlternationReason is the reason of a production that only chooses among other productions.
 	AlternationReason = "alternation of other productions: each alternative is a row of its own"
