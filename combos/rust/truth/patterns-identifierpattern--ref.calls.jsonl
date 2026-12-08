@@ -1,6 +1,10 @@
 {"callee":"carrier.rs:21:8 ctx_file_c","combo":"rust-patterns-identifierpattern--ref@file","ctx":"file","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:258:5"}
+{"callee":"carrier.rs:39:8 ctx_file_se","combo":"rust-patterns-identifierpattern--ref@file","ctx":"file","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:449:5"}
 {"callee":"carrier.rs:3:8 ctx_file_e","combo":"rust-patterns-identifierpattern--ref@file","ctx":"file","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:67:5"}
+{"callee":"carrier.rs:57:8 ctx_file_sc","combo":"rust-patterns-identifierpattern--ref@file","ctx":"file","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:640:5"}
 {"callee":"ext/src/lib.rs:24:8 ctx_pkg_c","combo":"rust-patterns-identifierpattern--ref@pkg","ctx":"pkg","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:264:5"}
+{"callee":"ext/src/lib.rs:42:8 ctx_pkg_se","combo":"rust-patterns-identifierpattern--ref@pkg","ctx":"pkg","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:455:5"}
+{"callee":"ext/src/lib.rs:60:8 ctx_pkg_sc","combo":"rust-patterns-identifierpattern--ref@pkg","ctx":"pkg","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:646:5"}
 {"callee":"ext/src/lib.rs:6:8 ctx_pkg_e","combo":"rust-patterns-identifierpattern--ref@pkg","ctx":"pkg","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:73:5"}
 {"callee":"fixture.rs:106:8 CtxImplE::run","combo":"rust-patterns-identifierpattern--ref@iface","ctx":"iface","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:129:11"}
 {"callee":"fixture.rs:15:8 ctx_call_e","combo":"rust-patterns-identifierpattern--ref@call","ctx":"call","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:36:5"}
@@ -10,5 +14,15 @@
 {"callee":"fixture.rs:270:18 closure","combo":"rust-patterns-identifierpattern--ref@closure","ctx":"closure","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:287:5"}
 {"callee":"fixture.rs:297:8 CtxImplC::run","combo":"rust-patterns-identifierpattern--ref@iface","ctx":"iface","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:320:11"}
 {"callee":"fixture.rs:370:8 ctx_store_c","combo":"rust-patterns-identifierpattern--ref@ref","ctx":"ref","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:379:5"}
+{"callee":"fixture.rs:397:8 ctx_call_se","combo":"rust-patterns-identifierpattern--ref@call","ctx":"call","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:418:5"}
+{"callee":"fixture.rs:427:8 ctx_gen_se","combo":"rust-patterns-identifierpattern--ref@generic","ctx":"generic","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:424:5"}
 {"callee":"fixture.rs:45:8 ctx_gen_e","combo":"rust-patterns-identifierpattern--ref@generic","ctx":"generic","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:42:5"}
+{"callee":"fixture.rs:461:18 closure","combo":"rust-patterns-identifierpattern--ref@closure","ctx":"closure","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:478:5"}
+{"callee":"fixture.rs:488:8 CtxImplSE::run","combo":"rust-patterns-identifierpattern--ref@iface","ctx":"iface","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:511:11"}
+{"callee":"fixture.rs:561:8 ctx_store_se","combo":"rust-patterns-identifierpattern--ref@ref","ctx":"ref","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:570:5"}
+{"callee":"fixture.rs:588:8 ctx_call_sc","combo":"rust-patterns-identifierpattern--ref@call","ctx":"call","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:609:5"}
+{"callee":"fixture.rs:618:8 ctx_gen_sc","combo":"rust-patterns-identifierpattern--ref@generic","ctx":"generic","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:615:5"}
+{"callee":"fixture.rs:652:18 closure","combo":"rust-patterns-identifierpattern--ref@closure","ctx":"closure","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:669:5"}
+{"callee":"fixture.rs:679:8 CtxImplSC::run","combo":"rust-patterns-identifierpattern--ref@iface","ctx":"iface","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:702:11"}
+{"callee":"fixture.rs:752:8 ctx_store_sc","combo":"rust-patterns-identifierpattern--ref@ref","ctx":"ref","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:761:5"}
 {"callee":"fixture.rs:79:18 closure","combo":"rust-patterns-identifierpattern--ref@closure","ctx":"closure","fixture":"patterns-identifierpattern--ref","implicit":false,"site":"fixture.rs:96:5"}
