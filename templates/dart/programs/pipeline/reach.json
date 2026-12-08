@@ -66,7 +66,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -86,7 +86,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=StoreRx.take"
       ],
       "ctxs": [
         "call",
@@ -106,7 +106,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -136,7 +136,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -157,7 +157,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -177,7 +177,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=StoreRx.take"
       ],
       "ctxs": [
         "call",
@@ -197,7 +197,7 @@
       "via": [
         "ing",
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -216,7 +216,7 @@
       "reached": true,
       "via": [
         "stg",
-        "fan"
+        "fan=Tally.take"
       ],
       "ctxs": [
         "call",
@@ -236,7 +236,7 @@
       "reached": true,
       "via": [
         "stg",
-        "fan"
+        "fan=StoreRx.take"
       ],
       "ctxs": [
         "call",
