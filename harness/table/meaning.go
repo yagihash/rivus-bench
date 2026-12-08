@@ -19,6 +19,8 @@ type Flow struct {
 	// SinkType is the type of the sink when it differs from Type (a string source decides an int sink: a comparison;
 	// an int selector decides a string sink); omitted = Type. The truth row has `sink_type` only then (§4.3).
 	SinkType string `json:"sink_type,omitempty"`
+	// Carry is the claim of a stdlib entry (stdlib.go): how much of the source the std call's result carries.
+	Carry string `json:"carry,omitempty"`
 }
 
 // Value types of a flow (docs/DESIGN.md §3, §4.3): what the source produces and the sink records.
@@ -133,6 +135,7 @@ var viaValues = map[string]bool{
 	"receiver":      true,
 	"recover":       true,
 	"return":        true,
+	"std-call":      true,
 	"std-callback":  true,
 	"throw":         true,
 	"tostring":      true,
@@ -166,8 +169,12 @@ type Meaning struct {
 	IntSlots []string `json:"int_slots,omitempty"`
 	// FreshProcess runs every variant of the entry in a process of its own for each source value (docs/DESIGN.md §4.3), for a row whose
 	// value is set when a lazy or package-level initializer runs: it runs once per process, so one process could try one source value only.
-	FreshProcess bool   `json:"fresh_process,omitempty"`
-	Flows        []Flow `json:"flows"`
+	FreshProcess bool `json:"fresh_process,omitempty"`
+	// Std, Pkg and Kind are the fields of a stdlib entry (stdlib.go): the std function, its package and the kind of the table.
+	Std   string `json:"std,omitempty"`
+	Pkg   string `json:"pkg,omitempty"`
+	Kind  string `json:"kind,omitempty"`
+	Flows []Flow `json:"flows"`
 }
 
 // FuncName is the name of the variant function of a flow id.

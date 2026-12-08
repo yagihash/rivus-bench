@@ -138,3 +138,18 @@ programs_mode() {
   group "Check the programs grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set programs
 }
+
+# `stdlib_mode <lang>`: the stdlib group of the combos job (G16): the generated stdlib/<lang> files are compared with the commit and the
+# set is checked. Nothing to do while the language has no templates/<lang>/stdlib. The truth of the set is taken once `take-truth -set stdlib` exists.
+stdlib_mode() {
+  local lang=$1
+  if [ ! -d "templates/$lang/stdlib" ]; then
+    echo "no templates/$lang/stdlib: nothing to check"
+    return 0
+  fi
+  group "Check the stdlib files ($lang)"
+  "$HARNESS" gen-stdlib -lang "$lang"
+  check_clean "stdlib/$lang"
+  group "Check the stdlib grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set stdlib
+}

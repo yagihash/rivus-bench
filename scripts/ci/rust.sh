@@ -10,6 +10,7 @@ if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
   COMBOS_BATCH=30 combos_ret_mode rust # the return direction (docs/G14-PLAN.md, CI choice A)
   programs_mode rust                   # the G15 programs (docs/G15-PLAN.md)
+  stdlib_mode rust   # the G16 std functions
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"
