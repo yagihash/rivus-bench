@@ -1,0 +1,198 @@
+{
+  "program": "pipeline",
+  "lang": "go",
+  "files": [
+    "entry.go",
+    "out/push.go",
+    "out/store.go",
+    "pipe/fan.go",
+    "pipe/ingest.go",
+    "pipe/stage.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "source",
+      "id": "p-bias",
+      "file": "entry.go",
+      "line": 14,
+      "col": 32
+    },
+    {
+      "kind": "source",
+      "id": "p-tag",
+      "file": "entry.go",
+      "line": 17,
+      "col": 24
+    },
+    {
+      "kind": "source",
+      "id": "p-id",
+      "file": "entry.go",
+      "line": 25,
+      "col": 33
+    },
+    {
+      "kind": "source",
+      "id": "p-name",
+      "file": "entry.go",
+      "line": 25,
+      "col": 55
+    },
+    {
+      "kind": "source",
+      "id": "p-qty",
+      "file": "entry.go",
+      "line": 26,
+      "col": 33
+    },
+    {
+      "kind": "layer",
+      "id": "ingest",
+      "file": "entry.go",
+      "line": 58,
+      "col": 24
+    },
+    {
+      "kind": "layer",
+      "id": "chain",
+      "file": "entry.go",
+      "line": 60,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "fan",
+      "file": "entry.go",
+      "line": 61,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "entry.go",
+      "line": 65,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "entry.go",
+      "line": 66,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-note",
+      "file": "entry.go",
+      "line": 67,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-push",
+      "file": "entry.go",
+      "line": 71,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "report",
+      "file": "entry.go",
+      "line": 73,
+      "col": 14
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "entry.go",
+      "line": 74,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "p-cut",
+      "file": "entry.go",
+      "line": 92,
+      "col": 29
+    },
+    {
+      "kind": "source",
+      "id": "p-note",
+      "file": "entry.go",
+      "line": 92,
+      "col": 46
+    },
+    {
+      "kind": "layer",
+      "id": "pfx",
+      "file": "out/push.go",
+      "line": 18,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "zip",
+      "file": "out/push.go",
+      "line": 19,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "lbl",
+      "file": "out/store.go",
+      "line": 16,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "take",
+      "file": "pipe/fan.go",
+      "line": 21,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "step",
+      "file": "pipe/stage.go",
+      "line": 17,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "run",
+      "file": "pipe/stage.go",
+      "line": 34,
+      "col": 7
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "TypeSpec",
+      "IndexListExpr",
+      "FuncLit",
+      "RangeStmt",
+      "Ellipsis",
+      "SwitchStmt",
+      "SliceExpr",
+      "DeferStmt",
+      "IfStmt"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "elem",
+      "file",
+      "pkg",
+      "generic",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
