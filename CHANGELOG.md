@@ -1,5 +1,31 @@
 # Changelog
 
+## [v0.15.0](https://github.com/yagihash/rivus-bench/compare/v0.14.0...v0.15.0) - 2026-12-08
+
+### Features
+- feat(stdlib): Go strings (G16-GO-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/597
+- feat(stdlib): Go encoding (G16-GO-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/599
+### Other changes
+- docs: G15 check in DESIGN.md §10 (G15-CHECK) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/578
+- fix(truthdiff): the coverage kind reads the programs cells (<lang>-prog-<name>) of coverage.json by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/581
+- perf(programs): run the Dart source-kind lister once per command by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/580
+- docs: G15 check: the user's decisions on the differences, and no hop for one-function rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/582
+- docs: docs/SPEC.md, the contract with users (docs clean-up 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/584
+- chore(rules): point the truth rules to docs/SPEC.md by @yagihash in https://github.com/yagihash/rivus-bench/pull/586
+- docs: how the truth is taken, as package doc comments by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/585
+- fix(truthdiff): deterministic row order in rowsOfJSON by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/588
+- docs: remove the process documents, re-point references, shorten README by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/589
+- feat(stdlib): stdlib tables, gen-stdlib, check-grammar -set stdlib (G16-FMT) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/587
+- feat(truthdiff): std-flow and std-calls kinds (G16-TD) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/591
+- fix(rows): the reason texts point to docs/SPEC.md instead of the removed DESIGN.md by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/590
+- feat(truth): carry class and take-truth -set stdlib, Go driver (G16-RUN) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/592
+- feat(coverage): the stdlib coverage matrix (G16-COV) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/593
+- feat(truth): take-truth -set stdlib, Dart driver (G16-RUN-DART) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/595
+- feat(truth): take-truth -set stdlib, Rust driver (G16-RUN-RUST) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/596
+- feat(stdlib): Go format (G16-GO-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/598
+- fix(grammar): no literal no-break space in the Rust testdata; a test that rejects hidden Unicode by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/594
+- feat(stdlib): Go errors (G16-GO-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/600
+
 ## [v0.14.0](https://github.com/yagihash/rivus-bench/compare/v0.13.0...v0.14.0) - 2026-12-08
 
 ### Features
