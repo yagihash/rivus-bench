@@ -67,13 +67,13 @@ func TestScan(t *testing.T) {
 		want int
 	}{
 		{"plain\ttext\r\n→ é 日本\n", 0},
-		{"a b", 1},
+		{"a\u0000b", 1},
 		{"\ufeffx", 1},
-		{"a​b\nc ", 2},
+		{"a\u0000b\nc\u0000", 2},
 		{"x\x01", 1},
-		{"a️", 1},
-		{"a", 1},
-		{"a͸", 1},
+		{"a\ufe0f", 1},
+		{"a\ue000", 1},
+		{"a\u0000", 1},
 	} {
 		if got := scan([]byte(c.in)); len(got) != c.want {
 			t.Errorf("%q: got %v, want %d problems", c.in, got, c.want)
@@ -82,17 +82,22 @@ func TestScan(t *testing.T) {
 }
 
 func TestNoHiddenUnicode(t *testing.T) {
-	out, err := exec.Command("git", "ls-files", "-z").Output()
+	out, err := exec.Command("git", "-C", "../..", "ls-files", "-z").Output()
 	if err != nil {
 		t.Skipf("git ls-files: %v", err)
 	}
+	read := 0
 	for _, name := range strings.Split(strings.TrimRight(string(out), "\x00"), "\x00") {
 		b, err := os.ReadFile("../../" + name)
 		if err != nil {
 			continue // deleted in the work tree, or a submodule
 		}
+		read++
 		for _, p := range scan(b) {
 			t.Errorf("%s:%s", name, p)
 		}
+	}
+	if read < 100 {
+		t.Errorf("read only %d files: the guard scans nothing", read)
 	}
 }
