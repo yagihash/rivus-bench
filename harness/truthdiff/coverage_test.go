@@ -4,6 +4,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
+	"sort"
 	"testing"
 )
 
@@ -152,12 +154,21 @@ func TestCoverageWarning(t *testing.T) {
 }
 
 func TestCoverageGitTree(t *testing.T) {
-	if exec.Command("git", "rev-parse", "-q", "--verify", "HEAD").Run() != nil {
-		t.Skip("no HEAD")
-	}
-	rows, err := RowsOf(GitTree{Ref: "HEAD", Dir: ".."})
+	// A small committed tree: the reader is the same for every language.
+	root := covTree(t)
+	commitTree(t, root)
+	rows, err := RowsOf(GitTree{Ref: "HEAD", Dir: root})
 	if err != nil || len(rows) == 0 {
 		t.Fatalf("rows %d, err %v", len(rows), err)
+	}
+	want, err := RowsOf(DirTree{root})
+	byKey := func(rs []Row) {
+		sort.Slice(rs, func(i, j int) bool { return rs[i].Kind+rs[i].Key < rs[j].Kind+rs[j].Key })
+	}
+	byKey(rows)
+	byKey(want)
+	if err != nil || !reflect.DeepEqual(rows, want) {
+		t.Fatalf("git rows differ from dir rows: %v", err)
 	}
 }
 

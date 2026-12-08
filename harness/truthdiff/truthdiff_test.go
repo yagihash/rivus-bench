@@ -80,7 +80,7 @@ func TestOwnTruthIsDeterministic(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "truth")); err != nil {
 		t.Skip("no truth/")
 	}
-	cs, err := Diff(DirTree{root}, DirTree{root}, nil)
+	cs, err := Diff(worktree, worktree, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
