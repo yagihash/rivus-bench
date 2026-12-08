@@ -6,6 +6,8 @@ import (
 	"os"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
+	"github.com/yagihash/rivus-bench/harness/programs/gotake"
+	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
 // runGenPrograms is `harness gen-programs -lang L [-root dir]`: it writes programs/<lang> from templates/<lang>/programs
@@ -57,4 +59,24 @@ func joinLines(ss []string) string {
 		s += l
 	}
 	return s
+}
+
+// runTakePrograms is take-truth -lang go -set programs: the truth of programs/go (docs/G15-PLAN.md §3.1, §4.2). With no programs/go it
+// does nothing, so that a CI step can run it before the first program exists.
+func runTakePrograms(root, only string, twice bool, stderr *os.File) int {
+	files, err := gotake.Take(root, truth.SplitOnly(only))
+	if err == nil && twice {
+		var again map[string][]byte
+		if again, err = gotake.Take(root, truth.SplitOnly(only)); err == nil {
+			err = truth.Same(files, again)
+		}
+	}
+	if err == nil && len(files) > 0 {
+		err = gotake.Write(root, files)
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, "take-truth go -set programs:", err)
+		return 1
+	}
+	return 0
 }

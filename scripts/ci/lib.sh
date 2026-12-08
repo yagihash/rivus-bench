@@ -120,3 +120,21 @@ combos_ret_mode() {
   group "Check the return-direction combos grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set combos-ret
 }
+
+# `programs_mode <lang>`: the programs group of the combos job (docs/G15-PLAN.md §4.1): the generated programs are compared with the
+# commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Only Go has a take so far.
+programs_mode() {
+  local lang=$1
+  if [ ! -d "programs/$lang" ]; then
+    echo "no programs/$lang: nothing to check"
+    return 0
+  fi
+  group "Check the programs ($lang)"
+  "$HARNESS" gen-programs -lang "$lang"
+  check_clean "programs/$lang"
+  group "Check the programs truth ($lang)"
+  "$HARNESS" take-truth -lang "$lang" -set programs -twice=false
+  check_clean "programs/$lang"
+  group "Check the programs grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set programs
+}
