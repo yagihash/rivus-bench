@@ -23,3 +23,27 @@ void ctxFileC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:27:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  final Iterable<String> ctxIt = giveflow_sync_star_yield_string__file(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:39:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  final Iterable<String> ctxIt = givectrl_2__file(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}

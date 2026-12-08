@@ -5,6 +5,6 @@
 
 {RET} {FUNC}(){ASYNC} {
   @@PROBE {FUNC}|{FUNC}@@
-  final ctxS = source();
+  final ctxS = {SOURCE}();
   {AWAIT}<<hop:arg-param=c>>ctxCall{K}(ctxS);
 }

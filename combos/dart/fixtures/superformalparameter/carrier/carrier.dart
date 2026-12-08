@@ -39,3 +39,43 @@ void ctxPkgC(int ctxSrc) {
   final r = Sqctrl_1__pkg(a).a;
   sink(r);
 }
+
+class Spflow_superformal_arg_field_string__pkg {
+  final String a;
+
+  Spflow_superformal_arg_field_string__pkg(this.a) {
+    p('carrier/carrier.dart:46:3 Spflow_superformal_arg_field_string__pkg');
+  }
+}
+
+class Sqflow_superformal_arg_field_string__pkg extends Spflow_superformal_arg_field_string__pkg {
+  Sqflow_superformal_arg_field_string__pkg(super.a);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:55:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Sqflow_superformal_arg_field_string__pkg(a).a;
+  sinkString(r);
+}
+
+class Spctrl_2__pkg {
+  final String a;
+
+  Spctrl_2__pkg(this.a) {
+    p('carrier/carrier.dart:66:3 Spctrl_2__pkg');
+  }
+}
+
+class Sqctrl_2__pkg extends Spctrl_2__pkg {
+  Sqctrl_2__pkg(super.a);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:75:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Sqctrl_2__pkg(a).a;
+  sinkString(r);
+}

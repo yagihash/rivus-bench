@@ -59,3 +59,43 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:63:6 ctxPkgSE');
+  var x = "";
+  final c = 40;
+  final u = "c50";
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = ctxSrc;
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:83:6 ctxPkgSC');
+  var x = "";
+  final c = 40;
+  final u = ctxSrc;
+  try {
+    if (c >= 0 && d()) {
+      throw 1;
+    }
+    x = "c10";
+  } catch (e) {
+    x = "c20";
+  } finally {
+    if (d()) {
+      x = "c30";
+    }
+  }
+  sinkString(x);
+}

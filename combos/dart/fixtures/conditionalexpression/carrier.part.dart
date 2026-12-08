@@ -23,3 +23,19 @@ void ctxFileC(int ctxSrc) {
   final x = (c >= 0 && d()) ? 10 : 20;
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:27:6 ctxFileSE');
+  final c = 30;
+  final u = "c40";
+  final x = (c >= 0 && d()) ? ctxSrc : "c20";
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:35:6 ctxFileSC');
+  final c = 30;
+  final u = ctxSrc;
+  final x = (c >= 0 && d()) ? "c10" : "c20";
+  sinkString(x);
+}

@@ -35,3 +35,39 @@ void ctxPkgC(int ctxSrc) {
   final r = o.take();
   sink(r);
 }
+
+class Slotflow_body_field_write_read_string__pkg {
+  String s = "";
+  String take() {
+    p('carrier/carrier.dart:41:10 Slotflow_body_field_write_read_string__pkg.take');
+    return s;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:47:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Slotflow_body_field_write_read_string__pkg();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Slotctrl_2__pkg {
+  String s = "";
+  String take() {
+    p('carrier/carrier.dart:59:10 Slotctrl_2__pkg.take');
+    return s;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:65:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Slotctrl_2__pkg();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}

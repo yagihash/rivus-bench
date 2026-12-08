@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   final r = Dotctrl_1__pkg(a).n;
   sink(r);
 }
+
+class Dotflow_redirect_arg_field_string__pkg {
+  final String n;
+
+  factory Dotflow_redirect_arg_field_string__pkg(String n) = Dotflow_redirect_arg_field_string__pkg._;
+
+  Dotflow_redirect_arg_field_string__pkg._(this.n);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:43:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Dotflow_redirect_arg_field_string__pkg(a).n;
+  sinkString(r);
+}
+
+class Dotctrl_2__pkg {
+  final String n;
+
+  factory Dotctrl_2__pkg(String n) = Dotctrl_2__pkg._;
+
+  Dotctrl_2__pkg._(this.n);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:59:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Dotctrl_2__pkg(a).n;
+  sinkString(r);
+}

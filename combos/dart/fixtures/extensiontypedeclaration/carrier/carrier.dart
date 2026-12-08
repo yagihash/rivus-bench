@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   final r = m.doubled();
   sink(r);
 }
+
+extension type Mtflow_extension_type_arg_string__pkg(String n) implements String {
+  String doubled() {
+    p('carrier/carrier.dart:36:10 Mtflow_extension_type_arg_string__pkg.doubled');
+    return n + n;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final m = Mtflow_extension_type_arg_string__pkg(a);
+  final r = m.doubled();
+  sinkString(r);
+}
+
+extension type Mtctrl_2__pkg(String n) implements String {
+  String doubled() {
+    p('carrier/carrier.dart:52:10 Mtctrl_2__pkg.doubled');
+    return n + n;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:58:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final m = Mtctrl_2__pkg(a);
+  final r = m.doubled();
+  sinkString(r);
+}

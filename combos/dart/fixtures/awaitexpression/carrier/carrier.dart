@@ -15,3 +15,19 @@ Future<void> ctxPkgC(int ctxSrc) async {
   final r = await Future<int>.value(a);
   sink(r);
 }
+
+Future<void> ctxPkgSE(String ctxSrc) async {
+  p('carrier/carrier.dart:19:14 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> ctxPkgSC(String ctxSrc) async {
+  p('carrier/carrier.dart:27:14 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}

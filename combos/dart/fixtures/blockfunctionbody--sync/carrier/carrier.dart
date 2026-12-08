@@ -25,3 +25,29 @@ void ctxPkgC(int ctxSrc) {
   final r = givectrl_1__pkg(a);
   sink(r);
 }
+
+String giveflow_sync_return_string__pkg(String v) {
+  p('carrier/carrier.dart:29:8 giveflow_sync_return_string__pkg');
+  return v;
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:34:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = giveflow_sync_return_string__pkg(a);
+  sinkString(r);
+}
+
+String givectrl_2__pkg(String v) {
+  p('carrier/carrier.dart:42:8 givectrl_2__pkg');
+  return v;
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:47:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = givectrl_2__pkg(a);
+  sinkString(r);
+}

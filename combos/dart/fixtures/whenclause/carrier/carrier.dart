@@ -41,3 +41,31 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:45:6 ctxPkgSE');
+  final int o = d() ? 30 : -1;
+  var r = "c10";
+  final u = "c40";
+  switch (o) {
+    case var x when x >= 0:
+      r = ctxSrc;
+    default:
+      break;
+  }
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:59:6 ctxPkgSC');
+  final int o = d() ? 30 : -1;
+  var r = "c10";
+  final u = ctxSrc;
+  switch (o) {
+    case var x when x >= 0:
+      r = "c20";
+    default:
+      break;
+  }
+  sinkString(r);
+}

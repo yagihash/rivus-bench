@@ -81,3 +81,85 @@ void ctxPkgC(int ctxSrc) {
   final r = f(a);
   sink(r);
 }
+
+class Fxflow_call_through_ref_string__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxflow_call_through_ref_string__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:90:14 Fxflow_call_through_ref_string__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:94:7 Fxflow_call_through_ref_string__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:98:8 Fxflow_call_through_ref_string__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:102:10 Fxflow_call_through_ref_string__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:106:10 Fxflow_call_through_ref_string__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:110:10 Fxflow_call_through_ref_string__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:116:6 ctxPkgSE');
+  final u = "c20";
+  final a = ctxSrc;
+  final o = Fxflow_call_through_ref_string__pkg();
+  final String Function(String) f = o;
+  final r = f(a);
+  sinkString(r);
+}
+
+class Fxctrl_2__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxctrl_2__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:131:14 Fxctrl_2__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:135:7 Fxctrl_2__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:139:8 Fxctrl_2__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:143:10 Fxctrl_2__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:147:10 Fxctrl_2__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:151:10 Fxctrl_2__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:157:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final o = Fxctrl_2__pkg();
+  final String Function(String) f = o;
+  final r = f(a);
+  sinkString(r);
+}

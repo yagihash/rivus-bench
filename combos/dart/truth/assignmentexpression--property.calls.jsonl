@@ -1,7 +1,15 @@
 {"callee":"carrier.part.dart:13:6 ctxFileC","combo":"dart-assignmentexpression--property@file","ctx":"file","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:473:3"}
+{"callee":"carrier.part.dart:23:6 ctxFileSE","combo":"dart-assignmentexpression--property@file","ctx":"file","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:804:3"}
+{"callee":"carrier.part.dart:33:6 ctxFileSC","combo":"dart-assignmentexpression--property@file","ctx":"file","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1135:3"}
 {"callee":"carrier.part.dart:3:6 ctxFileE","combo":"dart-assignmentexpression--property@file","ctx":"file","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:142:3"}
+{"callee":"carrier/carrier.dart:116:6 ctxPkgSE","combo":"dart-assignmentexpression--property@pkg","ctx":"pkg","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:810:11"}
+{"callee":"carrier/carrier.dart:157:6 ctxPkgSC","combo":"dart-assignmentexpression--property@pkg","ctx":"pkg","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1141:11"}
 {"callee":"carrier/carrier.dart:34:6 ctxPkgE","combo":"dart-assignmentexpression--property@pkg","ctx":"pkg","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:148:11"}
 {"callee":"carrier/carrier.dart:75:6 ctxPkgC","combo":"dart-assignmentexpression--property@pkg","ctx":"pkg","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:479:11"}
+{"callee":"fixture.dart:1037:6 ctxCallSC","combo":"dart-assignmentexpression--property@call","ctx":"call","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1050:3"}
+{"callee":"fixture.dart:1090:6 ctxGenSC","combo":"dart-assignmentexpression--property@generic","ctx":"generic","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1087:3"}
+{"callee":"fixture.dart:1178:17 func-lit","combo":"dart-assignmentexpression--property@closure","ctx":"closure","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1187:8"}
+{"callee":"fixture.dart:1226:8 CtxImplSC.run","combo":"dart-assignmentexpression--property@iface","ctx":"iface","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:1241:8"}
 {"callee":"fixture.dart:185:17 func-lit","combo":"dart-assignmentexpression--property@closure","ctx":"closure","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:194:8"}
 {"callee":"fixture.dart:233:8 CtxImplE.run","combo":"dart-assignmentexpression--property@iface","ctx":"iface","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:248:8"}
 {"callee":"fixture.dart:375:6 ctxCallC","combo":"dart-assignmentexpression--property@call","ctx":"call","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:388:3"}
@@ -9,4 +17,8 @@
 {"callee":"fixture.dart:44:6 ctxCallE","combo":"dart-assignmentexpression--property@call","ctx":"call","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:57:3"}
 {"callee":"fixture.dart:516:17 func-lit","combo":"dart-assignmentexpression--property@closure","ctx":"closure","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:525:8"}
 {"callee":"fixture.dart:564:8 CtxImplC.run","combo":"dart-assignmentexpression--property@iface","ctx":"iface","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:579:8"}
+{"callee":"fixture.dart:706:6 ctxCallSE","combo":"dart-assignmentexpression--property@call","ctx":"call","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:719:3"}
+{"callee":"fixture.dart:759:6 ctxGenSE","combo":"dart-assignmentexpression--property@generic","ctx":"generic","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:756:3"}
+{"callee":"fixture.dart:847:17 func-lit","combo":"dart-assignmentexpression--property@closure","ctx":"closure","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:856:8"}
+{"callee":"fixture.dart:895:8 CtxImplSE.run","combo":"dart-assignmentexpression--property@iface","ctx":"iface","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:910:8"}
 {"callee":"fixture.dart:97:6 ctxGenE","combo":"dart-assignmentexpression--property@generic","ctx":"generic","fixture":"assignmentexpression--property","implicit":false,"site":"fixture.dart:94:3"}

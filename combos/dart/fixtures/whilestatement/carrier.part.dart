@@ -38,3 +38,29 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:42:6 ctxFileSE');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  while (n < 2 && c >= 0 && d()) {
+    x = ctxSrc;
+    n++;
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:55:6 ctxFileSC');
+  var x = "c10";
+  final c = 30;
+  final u = ctxSrc;
+  var n = 0;
+  while (n < 2 && c >= 0 && d()) {
+    x = "c20";
+    n++;
+  }
+  sinkString(x);
+}

@@ -45,3 +45,49 @@ void ctxPkgC(int ctxSrc) {
   final r = o.pass(a);
   sink(r);
 }
+
+class Upflow_super_method_arg_string__pkg {
+  String pass(String x) {
+    p('carrier/carrier.dart:50:10 Upflow_super_method_arg_string__pkg.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__pkg extends Upflow_super_method_arg_string__pkg {
+  @override
+  String pass(String x) {
+    p('carrier/carrier.dart:57:10 Downflow_super_method_arg_string__pkg.pass');
+    return super.pass(x);
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:63:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_super_method_arg_string__pkg();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upctrl_2__pkg {
+  String pass(String x) {
+    p('carrier/carrier.dart:73:10 Upctrl_2__pkg.pass');
+    return x;
+  }
+}
+class Downctrl_2__pkg extends Upctrl_2__pkg {
+  @override
+  String pass(String x) {
+    p('carrier/carrier.dart:80:10 Downctrl_2__pkg.pass');
+    return super.pass(x);
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:86:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__pkg();
+  final r = o.pass(a);
+  sinkString(r);
+}

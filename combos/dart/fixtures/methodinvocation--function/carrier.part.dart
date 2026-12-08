@@ -15,3 +15,19 @@ void ctxFileC(int ctxSrc) {
   final r = idfnctrl_1__file(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:19:6 ctxFileSE');
+  final u = "c20";
+  final a = ctxSrc;
+  final r = idfnflow_fn_arg_result_string__file(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:27:6 ctxFileSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final r = idfnctrl_2__file(a);
+  sinkString(r);
+}

@@ -33,3 +33,37 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(r);
 }
+
+Iterable<String> giveflow_sync_star_yield_string__pkg(String v) sync* {
+  p('carrier/carrier.dart:37:18 giveflow_sync_star_yield_string__pkg');
+  yield v;
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  final Iterable<String> ctxIt = giveflow_sync_star_yield_string__pkg(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+Iterable<String> givectrl_2__pkg(String v) sync* {
+  p('carrier/carrier.dart:54:18 givectrl_2__pkg');
+  yield v;
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:59:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  final Iterable<String> ctxIt = givectrl_2__pkg(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}

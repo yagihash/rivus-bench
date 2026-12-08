@@ -50,3 +50,37 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:54:6 ctxFileSE');
+  var x = "";
+  final a = ctxSrc;
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = "c50";
+  try {
+    final r = gflow_frt_thrown_string__file(a, b, e, c);
+    x = r;
+  } catch (err) {
+    x = err as String;
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:71:6 ctxFileSC');
+  var x = "";
+  final a = "c10";
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = ctxSrc;
+  try {
+    final r = gctrl_2__file(a, b, e, c);
+    x = r;
+  } catch (err) {
+    x = err as String;
+  }
+  sinkString(x);
+}

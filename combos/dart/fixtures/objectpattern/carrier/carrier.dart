@@ -17,3 +17,21 @@ void ctxPkgC(int ctxSrc) {
     sink(v);
   }
 }
+
+void ctxPkgSI(String ctxSrc) {
+  p('carrier/carrier.dart:21:6 ctxPkgSI');
+  final l = ["c10", ctxSrc];
+  final u = "c30";
+  if (l case List(last: var v)) {
+    sinkString(v);
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:30:6 ctxPkgSC');
+  final l = ["c10", "c20"];
+  final u = ctxSrc;
+  if (l case List(last: var v)) {
+    sinkString(v);
+  }
+}

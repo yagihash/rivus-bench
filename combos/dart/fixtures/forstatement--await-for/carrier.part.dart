@@ -47,3 +47,35 @@ Future<void> ctxFileC(int ctxSrc) async {
   }
   sink(x);
 }
+
+Future<void> ctxFileSE(String ctxSrc) async {
+  p('carrier.part.dart:51:14 ctxFileSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final c = 30;
+  final u = "c40";
+  var x = "";
+  await for (final e in genflow_awaitfor_first_string__file(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sinkString(x);
+}
+
+Future<void> ctxFileSC(String ctxSrc) async {
+  p('carrier.part.dart:67:14 ctxFileSC');
+  final a = "c10";
+  final b = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  var x = "";
+  await for (final e in genctrl_2__file(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sinkString(x);
+}

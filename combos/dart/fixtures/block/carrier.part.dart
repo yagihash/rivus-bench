@@ -19,3 +19,23 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:23:6 ctxFileSE');
+  var x = ctxSrc;
+  {
+    final x = "c20";
+    final y = x;
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:33:6 ctxFileSC');
+  var x = "c10";
+  {
+    final x = ctxSrc;
+    final y = x;
+  }
+  sinkString(x);
+}

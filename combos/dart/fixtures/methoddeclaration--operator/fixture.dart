@@ -362,4 +362,356 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_operator_receiver_field__call': flow_operator_receiver_field__call, 'flow_operator_receiver_field__generic': flow_operator_receiver_field__generic, 'flow_operator_receiver_field__file': flow_operator_receiver_field__file, 'flow_operator_receiver_field__pkg': flow_operator_receiver_field__pkg, 'flow_operator_receiver_field__closure': flow_operator_receiver_field__closure, 'flow_operator_receiver_field__iface': flow_operator_receiver_field__iface, 'flow_operator_receiver_field__field': flow_operator_receiver_field__field, 'flow_operator_receiver_field__elem': flow_operator_receiver_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Opflow_operator_receiver_field_string__call {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:367:19 Opflow_operator_receiver_field_string__call.+');
+    return n + o;
+  }
+}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:373:6 ctxCallSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__call();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+void flow_operator_receiver_field_string__call() {
+  p('fixture.dart:384:6 flow_operator_receiver_field_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Opflow_operator_receiver_field_string__generic {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:392:19 Opflow_operator_receiver_field_string__generic.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field_string__generic() {
+  p('fixture.dart:398:6 flow_operator_receiver_field_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:404:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__generic();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opflow_operator_receiver_field_string__file {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:418:19 Opflow_operator_receiver_field_string__file.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field_string__file() {
+  p('fixture.dart:424:6 flow_operator_receiver_field_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_operator_receiver_field_string__pkg() {
+  p('fixture.dart:430:6 flow_operator_receiver_field_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Opflow_operator_receiver_field_string__closure {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:438:19 Opflow_operator_receiver_field_string__closure.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field_string__closure() {
+  p('fixture.dart:444:6 flow_operator_receiver_field_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:447:17 func-lit');
+    final a = ctxSrc;
+    final b = "c20";
+    final u = "c30";
+    final o = Opflow_operator_receiver_field_string__closure();
+    o.n = a;
+    final r = o + b;
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Opflow_operator_receiver_field_string__iface {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:462:19 Opflow_operator_receiver_field_string__iface.+');
+    return n + o;
+  }
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:473:8 CtxImplSE.run');
+    final a = ctxSrc;
+    final b = "c20";
+    final u = "c30";
+    final o = Opflow_operator_receiver_field_string__iface();
+    o.n = a;
+    final r = o + b;
+    sinkString(r);
+  }
+}
+
+void flow_operator_receiver_field_string__iface() {
+  p('fixture.dart:485:6 flow_operator_receiver_field_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Opflow_operator_receiver_field_string__field {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:494:19 Opflow_operator_receiver_field_string__field.+');
+    return n + o;
+  }
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_operator_receiver_field_string__field() {
+  p('fixture.dart:504:6 flow_operator_receiver_field_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__field();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opflow_operator_receiver_field_string__elem {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:521:19 Opflow_operator_receiver_field_string__elem.+');
+    return n + o;
+  }
+}
+
+void flow_operator_receiver_field_string__elem() {
+  p('fixture.dart:527:6 flow_operator_receiver_field_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__elem();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opctrl_2__call {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:543:19 Opctrl_2__call.+');
+    return n + o;
+  }
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:549:6 ctxCallSC');
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__call();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:560:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Opctrl_2__generic {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:568:19 Opctrl_2__generic.+');
+    return n + o;
+  }
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:574:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:580:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__generic();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opctrl_2__file {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:594:19 Opctrl_2__file.+');
+    return n + o;
+  }
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:600:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:606:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Opctrl_2__closure {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:614:19 Opctrl_2__closure.+');
+    return n + o;
+  }
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:620:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:623:17 func-lit');
+    final a = "c10";
+    final b = "c20";
+    final u = ctxSrc;
+    final o = Opctrl_2__closure();
+    o.n = a;
+    final r = o + b;
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Opctrl_2__iface {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:638:19 Opctrl_2__iface.+');
+    return n + o;
+  }
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:649:8 CtxImplSC.run');
+    final a = "c10";
+    final b = "c20";
+    final u = ctxSrc;
+    final o = Opctrl_2__iface();
+    o.n = a;
+    final r = o + b;
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:661:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Opctrl_2__field {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:670:19 Opctrl_2__field.+');
+    return n + o;
+  }
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:680:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__field();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opctrl_2__elem {
+  String n = "";
+  String operator +(String o) {
+    p('fixture.dart:697:19 Opctrl_2__elem.+');
+    return n + o;
+  }
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:703:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__elem();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_operator_receiver_field__call': flow_operator_receiver_field__call, 'flow_operator_receiver_field__generic': flow_operator_receiver_field__generic, 'flow_operator_receiver_field__file': flow_operator_receiver_field__file, 'flow_operator_receiver_field__pkg': flow_operator_receiver_field__pkg, 'flow_operator_receiver_field__closure': flow_operator_receiver_field__closure, 'flow_operator_receiver_field__iface': flow_operator_receiver_field__iface, 'flow_operator_receiver_field__field': flow_operator_receiver_field__field, 'flow_operator_receiver_field__elem': flow_operator_receiver_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_operator_receiver_field_string__call': flow_operator_receiver_field_string__call, 'flow_operator_receiver_field_string__generic': flow_operator_receiver_field_string__generic, 'flow_operator_receiver_field_string__file': flow_operator_receiver_field_string__file, 'flow_operator_receiver_field_string__pkg': flow_operator_receiver_field_string__pkg, 'flow_operator_receiver_field_string__closure': flow_operator_receiver_field_string__closure, 'flow_operator_receiver_field_string__iface': flow_operator_receiver_field_string__iface, 'flow_operator_receiver_field_string__field': flow_operator_receiver_field_string__field, 'flow_operator_receiver_field_string__elem': flow_operator_receiver_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

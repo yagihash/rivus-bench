@@ -25,3 +25,29 @@ Future<void> ctxPkgC(int ctxSrc) async {
   final r = await givectrl_1__pkg(a);
   sink(r);
 }
+
+Future<String> giveflow_async_return_string__pkg(String v) async {
+  p('carrier/carrier.dart:29:16 giveflow_async_return_string__pkg');
+  return v;
+}
+
+Future<void> ctxPkgSE(String ctxSrc) async {
+  p('carrier/carrier.dart:34:14 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await giveflow_async_return_string__pkg(a);
+  sinkString(r);
+}
+
+Future<String> givectrl_2__pkg(String v) async {
+  p('carrier/carrier.dart:42:16 givectrl_2__pkg');
+  return v;
+}
+
+Future<void> ctxPkgSC(String ctxSrc) async {
+  p('carrier/carrier.dart:47:14 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await givectrl_2__pkg(a);
+  sinkString(r);
+}

@@ -19,3 +19,23 @@ void ctxPkgC(int ctxSrc) {
   final r = (0 is int ? int.parse(q) : q) as int;
   sink(r);
 }
+
+void ctxPkgSI(String ctxSrc) {
+  p('carrier/carrier.dart:23:6 ctxPkgSI');
+  final a = ctxSrc;
+  final u = "c20";
+  final s = 'v' '${a}';
+  final q = s.substring(1);
+  final r = ("" is int ? int.parse(q) : q) as String;
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:33:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final s = 'v' '${a}';
+  final q = s.substring(1);
+  final r = ("" is int ? int.parse(q) : q) as String;
+  sinkString(r);
+}

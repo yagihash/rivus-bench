@@ -45,3 +45,49 @@ void ctxPkgC(int ctxSrc) {
   final r = h.pass(a);
   sink(r);
 }
+
+class Bsflow_alias_mixin_super_arg_string__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:50:10 Bsflow_alias_mixin_super_arg_string__pkg.pass');
+    return v;
+  }
+}
+mixin Mxflow_alias_mixin_super_arg_string__pkg on Bsflow_alias_mixin_super_arg_string__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:56:10 Mxflow_alias_mixin_super_arg_string__pkg.pass');
+    return super.pass(v);
+  }
+}
+class ABflow_alias_mixin_super_arg_string__pkg = Bsflow_alias_mixin_super_arg_string__pkg with Mxflow_alias_mixin_super_arg_string__pkg;
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:63:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = ABflow_alias_mixin_super_arg_string__pkg();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+class Bsctrl_2__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:73:10 Bsctrl_2__pkg.pass');
+    return v;
+  }
+}
+mixin Mxctrl_2__pkg on Bsctrl_2__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:79:10 Mxctrl_2__pkg.pass');
+    return super.pass(v);
+  }
+}
+class ABctrl_2__pkg = Bsctrl_2__pkg with Mxctrl_2__pkg;
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:86:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = ABctrl_2__pkg();
+  final r = h.pass(a);
+  sinkString(r);
+}

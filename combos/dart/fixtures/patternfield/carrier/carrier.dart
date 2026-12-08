@@ -33,3 +33,37 @@ void ctxPkgC(int ctxSrc) {
     sink(v);
   }
 }
+
+class Pairflow_patfield_second_string__pkg {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__pkg(this.first, this.second);
+}
+
+void ctxPkgSI(String ctxSrc) {
+  p('carrier/carrier.dart:43:6 ctxPkgSI');
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__pkg(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__pkg(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairctrl_2__pkg {
+  final String first;
+  final String second;
+  const Pairctrl_2__pkg(this.first, this.second);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:60:6 ctxPkgSC');
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__pkg(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__pkg(second: var v)) {
+    sinkString(v);
+  }
+}

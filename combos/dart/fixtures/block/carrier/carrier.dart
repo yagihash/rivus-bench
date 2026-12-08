@@ -19,3 +19,23 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:23:6 ctxPkgSE');
+  var x = ctxSrc;
+  {
+    final x = "c20";
+    final y = x;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:33:6 ctxPkgSC');
+  var x = "c10";
+  {
+    final x = ctxSrc;
+    final y = x;
+  }
+  sinkString(x);
+}

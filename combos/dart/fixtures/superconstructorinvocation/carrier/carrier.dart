@@ -41,3 +41,45 @@ void ctxPkgC(int ctxSrc) {
   final r = Sdctrl_1__pkg(a).a;
   sink(r);
 }
+
+class Sbflow_super_call_arg_field_string__pkg {
+  final String a;
+
+  Sbflow_super_call_arg_field_string__pkg(this.a) {
+    p('carrier/carrier.dart:48:3 Sbflow_super_call_arg_field_string__pkg');
+  }
+}
+
+class Sdflow_super_call_arg_field_string__pkg extends Sbflow_super_call_arg_field_string__pkg {
+  Sdflow_super_call_arg_field_string__pkg(String v)
+      : super(v);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:58:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Sdflow_super_call_arg_field_string__pkg(a).a;
+  sinkString(r);
+}
+
+class Sbctrl_2__pkg {
+  final String a;
+
+  Sbctrl_2__pkg(this.a) {
+    p('carrier/carrier.dart:69:3 Sbctrl_2__pkg');
+  }
+}
+
+class Sdctrl_2__pkg extends Sbctrl_2__pkg {
+  Sdctrl_2__pkg(String v)
+      : super(v);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:79:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Sdctrl_2__pkg(a).a;
+  sinkString(r);
+}

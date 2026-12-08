@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = f(a).n;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final f = Bxflow_tearoff_arg_field_string__file.named;
+  final r = f(a).n;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final f = Bxctrl_2__file.named;
+  final r = f(a).n;
+  sinkString(r);
+}

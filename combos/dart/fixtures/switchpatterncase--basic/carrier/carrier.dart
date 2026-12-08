@@ -50,3 +50,37 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:54:6 ctxPkgSE');
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = ctxSrc;
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:71:6 ctxPkgSC');
+  var x = "";
+  final s = 40;
+  final u = ctxSrc;
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}

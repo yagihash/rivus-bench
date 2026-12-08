@@ -23,3 +23,27 @@ void ctxPkgC(int ctxSrc) {
       break;
   }
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:27:6 ctxPkgSE');
+  final String o = ctxSrc;
+  final u = "c20";
+  switch (o) {
+    case var x when d():
+      sinkString(x);
+    default:
+      break;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:39:6 ctxPkgSC');
+  final String o = "c10";
+  final u = ctxSrc;
+  switch (o) {
+    case var x when d():
+      sinkString(x);
+    default:
+      break;
+  }
+}

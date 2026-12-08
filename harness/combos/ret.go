@@ -132,7 +132,7 @@ func fillFor(lang string, m table.Meaning, from string) []string {
 		case "go":
 			l = bodyFill(m, l, "fn", from, ParamName, table.TypeInt, table.TypeInt)
 		case "dart":
-			l = dartFill(m, l, "fn", from)
+			l = dartFill(m, l, "fn", from, table.TypeInt, table.TypeInt)
 		default:
 			l = rustFill(m, l, "fn", from, RustParam)
 		}

@@ -13,3 +13,17 @@ void ctxPkgC(int ctxSrc) {
   final x = 10 + 20;
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:17:6 ctxPkgSE');
+  final u = "c30";
+  final x = ctxSrc + "c20";
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:24:6 ctxPkgSC');
+  final u = ctxSrc;
+  final x = "c10" + "c20";
+  sinkString(x);
+}

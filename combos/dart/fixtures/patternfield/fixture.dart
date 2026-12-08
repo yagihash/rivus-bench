@@ -334,4 +334,328 @@ void ctrl_1__elem() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__file': flow_patfield_second__file, 'flow_patfield_second__pkg': flow_patfield_second__pkg, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Pairflow_patfield_second_string__call {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__call(this.first, this.second);
+}
+
+void ctxCallSI(String ctxSrc) {
+  p('fixture.dart:343:6 ctxCallSI');
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__call(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__call(second: var v)) {
+    sinkString(v);
+  }
+}
+
+void flow_patfield_second_string__call() {
+  p('fixture.dart:354:6 flow_patfield_second_string__call');
+  final ctxS = sourceString();
+  ctxCallSI(ctxS);
+}
+
+class Pairflow_patfield_second_string__generic {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__generic(this.first, this.second);
+}
+
+void flow_patfield_second_string__generic() {
+  p('fixture.dart:366:6 flow_patfield_second_string__generic');
+  final ctxS = sourceString();
+  ctxGenSI(ctxS);
+}
+
+void ctxGenSI<T extends String>(T ctxP) {
+  p('fixture.dart:372:6 ctxGenSI');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__generic(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__generic(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairflow_patfield_second_string__file {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__file(this.first, this.second);
+}
+
+void flow_patfield_second_string__file() {
+  p('fixture.dart:390:6 flow_patfield_second_string__file');
+  final ctxS = sourceString();
+  ctxFileSI(ctxS);
+}
+
+void flow_patfield_second_string__pkg() {
+  p('fixture.dart:396:6 flow_patfield_second_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSI(ctxS);
+}
+
+class Pairflow_patfield_second_string__closure {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__closure(this.first, this.second);
+}
+
+void flow_patfield_second_string__closure() {
+  p('fixture.dart:408:6 flow_patfield_second_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:411:17 func-lit');
+    final a = "c10";
+    final b = ctxSrc;
+    final pr = Pairflow_patfield_second_string__closure(a, b);
+    final u = "c30";
+    if (pr case Pairflow_patfield_second_string__closure(second: var v)) {
+      sinkString(v);
+    }
+  };
+  ctxCl();
+}
+
+class Pairflow_patfield_second_string__iface {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__iface(this.first, this.second);
+}
+
+abstract class CtxRunnerSI {
+  void run(String src);
+}
+
+class CtxImplSI implements CtxRunnerSI {
+  void run(String ctxSrc) {
+    p('fixture.dart:435:8 CtxImplSI.run');
+    final a = "c10";
+    final b = ctxSrc;
+    final pr = Pairflow_patfield_second_string__iface(a, b);
+    final u = "c30";
+    if (pr case Pairflow_patfield_second_string__iface(second: var v)) {
+      sinkString(v);
+    }
+  }
+}
+
+void flow_patfield_second_string__iface() {
+  p('fixture.dart:447:6 flow_patfield_second_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSI ctxR = CtxImplSI();
+  ctxR.run(ctxS);
+}
+
+class Pairflow_patfield_second_string__field {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__field(this.first, this.second);
+}
+
+class CtxBoxSI {
+  String f = "";
+}
+
+void flow_patfield_second_string__field() {
+  p('fixture.dart:464:6 flow_patfield_second_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSI();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__field(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__field(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairflow_patfield_second_string__elem {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__elem(this.first, this.second);
+}
+
+void flow_patfield_second_string__elem() {
+  p('fixture.dart:485:6 flow_patfield_second_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__elem(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__elem(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairctrl_2__call {
+  final String first;
+  final String second;
+  const Pairctrl_2__call(this.first, this.second);
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:505:6 ctxCallSC');
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__call(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__call(second: var v)) {
+    sinkString(v);
+  }
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:516:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Pairctrl_2__generic {
+  final String first;
+  final String second;
+  const Pairctrl_2__generic(this.first, this.second);
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:528:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:534:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__generic(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__generic(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairctrl_2__file {
+  final String first;
+  final String second;
+  const Pairctrl_2__file(this.first, this.second);
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:552:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:558:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Pairctrl_2__closure {
+  final String first;
+  final String second;
+  const Pairctrl_2__closure(this.first, this.second);
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:570:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:573:17 func-lit');
+    final a = "c10";
+    final b = "c20";
+    final pr = Pairctrl_2__closure(a, b);
+    final u = ctxSrc;
+    if (pr case Pairctrl_2__closure(second: var v)) {
+      sinkString(v);
+    }
+  };
+  ctxCl();
+}
+
+class Pairctrl_2__iface {
+  final String first;
+  final String second;
+  const Pairctrl_2__iface(this.first, this.second);
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:597:8 CtxImplSC.run');
+    final a = "c10";
+    final b = "c20";
+    final pr = Pairctrl_2__iface(a, b);
+    final u = ctxSrc;
+    if (pr case Pairctrl_2__iface(second: var v)) {
+      sinkString(v);
+    }
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:609:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Pairctrl_2__field {
+  final String first;
+  final String second;
+  const Pairctrl_2__field(this.first, this.second);
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:626:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__field(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__field(second: var v)) {
+    sinkString(v);
+  }
+}
+
+class Pairctrl_2__elem {
+  final String first;
+  final String second;
+  const Pairctrl_2__elem(this.first, this.second);
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:647:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__elem(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__elem(second: var v)) {
+    sinkString(v);
+  }
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__file': flow_patfield_second__file, 'flow_patfield_second__pkg': flow_patfield_second__pkg, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_patfield_second_string__call': flow_patfield_second_string__call, 'flow_patfield_second_string__generic': flow_patfield_second_string__generic, 'flow_patfield_second_string__file': flow_patfield_second_string__file, 'flow_patfield_second_string__pkg': flow_patfield_second_string__pkg, 'flow_patfield_second_string__closure': flow_patfield_second_string__closure, 'flow_patfield_second_string__iface': flow_patfield_second_string__iface, 'flow_patfield_second_string__field': flow_patfield_second_string__field, 'flow_patfield_second_string__elem': flow_patfield_second_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

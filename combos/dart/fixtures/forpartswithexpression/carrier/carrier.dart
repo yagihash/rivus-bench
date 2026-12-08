@@ -38,3 +38,29 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  String n;
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  for (n = ctxSrc; c >= 0 && d(); ) {
+    x = n;
+    break;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:55:6 ctxPkgSC');
+  String n;
+  var x = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  for (n = "c10"; c >= 0 && d(); ) {
+    x = n;
+    break;
+  }
+  sinkString(x);
+}

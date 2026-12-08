@@ -15,3 +15,19 @@ void ctxFileC(int ctxSrc) {
   final r = new Bxctrl_1__file(a).n;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:19:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = new Bxflow_new_arg_field_string__file(a).n;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:27:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = new Bxctrl_2__file(a).n;
+  sinkString(r);
+}

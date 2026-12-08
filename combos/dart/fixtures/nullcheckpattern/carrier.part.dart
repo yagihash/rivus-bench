@@ -32,3 +32,25 @@ void ctxFileC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSE');
+  final String? o = (30 >= 0 && d()) ? ctxSrc : null;
+  var r = "c10";
+  final u = "c40";
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:47:6 ctxFileSC');
+  final String? o = (30 >= 0 && d()) ? "c20" : null;
+  var r = "c10";
+  final u = ctxSrc;
+  if (o case var x?) {
+    r = x;
+  }
+  sinkString(r);
+}

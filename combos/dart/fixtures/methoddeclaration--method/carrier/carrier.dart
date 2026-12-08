@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   final r = o.pass(a);
   sink(r);
 }
+
+class Mtflow_method_arg_result_string__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:36:10 Mtflow_method_arg_result_string__pkg.pass');
+    return v;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Mtflow_method_arg_result_string__pkg();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Mtctrl_2__pkg {
+  String pass(String v) {
+    p('carrier/carrier.dart:52:10 Mtctrl_2__pkg.pass');
+    return v;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:58:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Mtctrl_2__pkg();
+  final r = o.pass(a);
+  sinkString(r);
+}

@@ -21,3 +21,25 @@ void ctxFileC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:25:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  for (final x in [a]) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  for (final x in [a]) {
+    r = x;
+  }
+  sinkString(r);
+}

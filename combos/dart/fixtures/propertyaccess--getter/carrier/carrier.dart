@@ -45,3 +45,49 @@ void ctxPkgC(int ctxSrc) {
   final y = Gxctrl_1__pkg(b).w;
   sink(x + y);
 }
+
+class Gxflow_getter_field_string__pkg {
+  final String _v;
+  Gxflow_getter_field_string__pkg(this._v);
+  String get v {
+    p('carrier/carrier.dart:52:14 Gxflow_getter_field_string__pkg.v');
+    return _v;
+  }
+  String get w {
+    p('carrier/carrier.dart:56:14 Gxflow_getter_field_string__pkg.w');
+    return _v + _v;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:62:6 ctxPkgSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final x = Gxflow_getter_field_string__pkg(a).v;
+  final y = Gxflow_getter_field_string__pkg(b).w;
+  sinkString(x + y);
+}
+
+class Gxctrl_2__pkg {
+  final String _v;
+  Gxctrl_2__pkg(this._v);
+  String get v {
+    p('carrier/carrier.dart:75:14 Gxctrl_2__pkg.v');
+    return _v;
+  }
+  String get w {
+    p('carrier/carrier.dart:79:14 Gxctrl_2__pkg.w');
+    return _v + _v;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:85:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final x = Gxctrl_2__pkg(a).v;
+  final y = Gxctrl_2__pkg(b).w;
+  sinkString(x + y);
+}

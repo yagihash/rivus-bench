@@ -32,3 +32,25 @@ void ctxPkgC(int ctxSrc) {
   final r = l[0];
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:36:6 ctxPkgSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final k = 20;
+  final l = ["", "mark"];
+  l[k & 1] = a;
+  final r = l[0];
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:47:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final k = 20;
+  final l = ["", "mark"];
+  l[k & 1] = a;
+  final r = l[0];
+  sinkString(r);
+}

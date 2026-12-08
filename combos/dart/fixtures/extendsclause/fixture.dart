@@ -364,4 +364,358 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extends_inherited_field__call': flow_extends_inherited_field__call, 'flow_extends_inherited_field__generic': flow_extends_inherited_field__generic, 'flow_extends_inherited_field__file': flow_extends_inherited_field__file, 'flow_extends_inherited_field__pkg': flow_extends_inherited_field__pkg, 'flow_extends_inherited_field__closure': flow_extends_inherited_field__closure, 'flow_extends_inherited_field__iface': flow_extends_inherited_field__iface, 'flow_extends_inherited_field__field': flow_extends_inherited_field__field, 'flow_extends_inherited_field__elem': flow_extends_inherited_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Upflow_extends_inherited_field_string__call {
+  String s = "";
+  String take() {
+    p('fixture.dart:369:10 Upflow_extends_inherited_field_string__call.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__call extends Upflow_extends_inherited_field_string__call {}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:376:6 ctxCallSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string__call();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+void flow_extends_inherited_field_string__call() {
+  p('fixture.dart:386:6 flow_extends_inherited_field_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Upflow_extends_inherited_field_string__generic {
+  String s = "";
+  String take() {
+    p('fixture.dart:394:10 Upflow_extends_inherited_field_string__generic.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__generic extends Upflow_extends_inherited_field_string__generic {}
+
+void flow_extends_inherited_field_string__generic() {
+  p('fixture.dart:401:6 flow_extends_inherited_field_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:407:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string__generic();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upflow_extends_inherited_field_string__file {
+  String s = "";
+  String take() {
+    p('fixture.dart:420:10 Upflow_extends_inherited_field_string__file.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__file extends Upflow_extends_inherited_field_string__file {}
+
+void flow_extends_inherited_field_string__file() {
+  p('fixture.dart:427:6 flow_extends_inherited_field_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_extends_inherited_field_string__pkg() {
+  p('fixture.dart:433:6 flow_extends_inherited_field_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Upflow_extends_inherited_field_string__closure {
+  String s = "";
+  String take() {
+    p('fixture.dart:441:10 Upflow_extends_inherited_field_string__closure.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__closure extends Upflow_extends_inherited_field_string__closure {}
+
+void flow_extends_inherited_field_string__closure() {
+  p('fixture.dart:448:6 flow_extends_inherited_field_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:451:17 func-lit');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Downflow_extends_inherited_field_string__closure();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Upflow_extends_inherited_field_string__iface {
+  String s = "";
+  String take() {
+    p('fixture.dart:465:10 Upflow_extends_inherited_field_string__iface.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__iface extends Upflow_extends_inherited_field_string__iface {}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:477:8 CtxImplSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Downflow_extends_inherited_field_string__iface();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  }
+}
+
+void flow_extends_inherited_field_string__iface() {
+  p('fixture.dart:488:6 flow_extends_inherited_field_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Upflow_extends_inherited_field_string__field {
+  String s = "";
+  String take() {
+    p('fixture.dart:497:10 Upflow_extends_inherited_field_string__field.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__field extends Upflow_extends_inherited_field_string__field {}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_extends_inherited_field_string__field() {
+  p('fixture.dart:508:6 flow_extends_inherited_field_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string__field();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upflow_extends_inherited_field_string__elem {
+  String s = "";
+  String take() {
+    p('fixture.dart:524:10 Upflow_extends_inherited_field_string__elem.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__elem extends Upflow_extends_inherited_field_string__elem {}
+
+void flow_extends_inherited_field_string__elem() {
+  p('fixture.dart:531:6 flow_extends_inherited_field_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string__elem();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upctrl_2__call {
+  String s = "";
+  String take() {
+    p('fixture.dart:546:10 Upctrl_2__call.take');
+    return s;
+  }
+}
+class Downctrl_2__call extends Upctrl_2__call {}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:553:6 ctxCallSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__call();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:563:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Upctrl_2__generic {
+  String s = "";
+  String take() {
+    p('fixture.dart:571:10 Upctrl_2__generic.take');
+    return s;
+  }
+}
+class Downctrl_2__generic extends Upctrl_2__generic {}
+
+void ctrl_2__generic() {
+  p('fixture.dart:578:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:584:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__generic();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upctrl_2__file {
+  String s = "";
+  String take() {
+    p('fixture.dart:597:10 Upctrl_2__file.take');
+    return s;
+  }
+}
+class Downctrl_2__file extends Upctrl_2__file {}
+
+void ctrl_2__file() {
+  p('fixture.dart:604:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:610:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Upctrl_2__closure {
+  String s = "";
+  String take() {
+    p('fixture.dart:618:10 Upctrl_2__closure.take');
+    return s;
+  }
+}
+class Downctrl_2__closure extends Upctrl_2__closure {}
+
+void ctrl_2__closure() {
+  p('fixture.dart:625:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:628:17 func-lit');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Downctrl_2__closure();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Upctrl_2__iface {
+  String s = "";
+  String take() {
+    p('fixture.dart:642:10 Upctrl_2__iface.take');
+    return s;
+  }
+}
+class Downctrl_2__iface extends Upctrl_2__iface {}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:654:8 CtxImplSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Downctrl_2__iface();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:665:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Upctrl_2__field {
+  String s = "";
+  String take() {
+    p('fixture.dart:674:10 Upctrl_2__field.take');
+    return s;
+  }
+}
+class Downctrl_2__field extends Upctrl_2__field {}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:685:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__field();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upctrl_2__elem {
+  String s = "";
+  String take() {
+    p('fixture.dart:701:10 Upctrl_2__elem.take');
+    return s;
+  }
+}
+class Downctrl_2__elem extends Upctrl_2__elem {}
+
+void ctrl_2__elem() {
+  p('fixture.dart:708:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__elem();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extends_inherited_field__call': flow_extends_inherited_field__call, 'flow_extends_inherited_field__generic': flow_extends_inherited_field__generic, 'flow_extends_inherited_field__file': flow_extends_inherited_field__file, 'flow_extends_inherited_field__pkg': flow_extends_inherited_field__pkg, 'flow_extends_inherited_field__closure': flow_extends_inherited_field__closure, 'flow_extends_inherited_field__iface': flow_extends_inherited_field__iface, 'flow_extends_inherited_field__field': flow_extends_inherited_field__field, 'flow_extends_inherited_field__elem': flow_extends_inherited_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_extends_inherited_field_string__call': flow_extends_inherited_field_string__call, 'flow_extends_inherited_field_string__generic': flow_extends_inherited_field_string__generic, 'flow_extends_inherited_field_string__file': flow_extends_inherited_field_string__file, 'flow_extends_inherited_field_string__pkg': flow_extends_inherited_field_string__pkg, 'flow_extends_inherited_field_string__closure': flow_extends_inherited_field_string__closure, 'flow_extends_inherited_field_string__iface': flow_extends_inherited_field_string__iface, 'flow_extends_inherited_field_string__field': flow_extends_inherited_field_string__field, 'flow_extends_inherited_field_string__elem': flow_extends_inherited_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

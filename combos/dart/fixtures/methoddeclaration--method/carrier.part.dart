@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = o.pass(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Mtflow_method_arg_result_string__file();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Mtctrl_2__file();
+  final r = o.pass(a);
+  sinkString(r);
+}

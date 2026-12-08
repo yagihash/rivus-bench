@@ -47,3 +47,35 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:51:6 ctxFileSE');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  var n = 0;
+  for (;;) {
+    if (n >= 2 || c < 0 || !d()) {
+      break;
+    }
+    x = ctxSrc;
+    n++;
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:67:6 ctxFileSC');
+  var x = "c10";
+  final c = 30;
+  final u = ctxSrc;
+  var n = 0;
+  for (;;) {
+    if (n >= 2 || c < 0 || !d()) {
+      break;
+    }
+    x = "c20";
+    n++;
+  }
+  sinkString(x);
+}

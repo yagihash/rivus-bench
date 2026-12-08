@@ -17,3 +17,21 @@ void ctxPkgC(int ctxSrc) {
     sink(x);
   }
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:21:6 ctxPkgSE');
+  final String? o = ctxSrc;
+  final u = "c20";
+  if (o case var x!) {
+    sinkString(x);
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:30:6 ctxPkgSC');
+  final String? o = "c10";
+  final u = ctxSrc;
+  if (o case var x!) {
+    sinkString(x);
+  }
+}

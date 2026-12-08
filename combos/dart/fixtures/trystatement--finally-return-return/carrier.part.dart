@@ -32,3 +32,25 @@ void ctxFileC(int ctxSrc) {
   final r = gctrl_1__file(a, b, e, c);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = "c50";
+  final r = gflow_frr_try_string__file(a, b, e, c);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:47:6 ctxFileSC');
+  final a = "c10";
+  final b = "c20";
+  final e = "c30";
+  final c = 40;
+  final u = ctxSrc;
+  final r = gctrl_2__file(a, b, e, c);
+  sinkString(r);
+}

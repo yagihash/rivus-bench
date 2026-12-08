@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = f(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final u = "c20";
+  final a = ctxSrc;
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}

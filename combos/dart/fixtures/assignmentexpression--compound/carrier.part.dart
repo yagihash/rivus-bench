@@ -21,3 +21,25 @@ void ctxFileC(int ctxSrc) {
   final r = b.v;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:25:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c30";
+  var b = Cpflow_operator_arg_string__file();
+  b.v = "c20";
+  b += a;
+  final r = b.v;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  var b = Cpctrl_2__file();
+  b.v = "c20";
+  b += a;
+  final r = b.v;
+  sinkString(r);
+}

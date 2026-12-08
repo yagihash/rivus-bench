@@ -21,3 +21,25 @@ void ctxFileC(int ctxSrc) {
     sink(v);
   }
 }
+
+void ctxFileSI(String ctxSrc) {
+  p('carrier.part.dart:25:6 ctxFileSI');
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__file(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__file(second: var v)) {
+    sinkString(v);
+  }
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSC');
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__file(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__file(second: var v)) {
+    sinkString(v);
+  }
+}

@@ -15,3 +15,19 @@ Future<void> ctxFileC(int ctxSrc) async {
   final r = await givectrl_1__file(a);
   sink(r);
 }
+
+Future<void> ctxFileSE(String ctxSrc) async {
+  p('carrier.part.dart:19:14 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await giveflow_async_return_string__file(a);
+  sinkString(r);
+}
+
+Future<void> ctxFileSC(String ctxSrc) async {
+  p('carrier.part.dart:27:14 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await givectrl_2__file(a);
+  sinkString(r);
+}

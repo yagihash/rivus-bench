@@ -296,4 +296,290 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_first__call': flow_first__call, 'flow_first__generic': flow_first__generic, 'flow_first__file': flow_first__file, 'flow_first__pkg': flow_first__pkg, 'flow_first__closure': flow_first__closure, 'flow_first__iface': flow_first__iface, 'flow_first__field': flow_first__field, 'flow_first__elem': flow_first__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+String sum2flow_first_string__call(String a, String b) {
+  p('fixture.dart:299:8 sum2flow_first_string__call');
+  return a + b;
+}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:304:6 ctxCallSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final r = sum2flow_first_string__call(a, b);
+  sinkString(r);
+}
+
+void flow_first_string__call() {
+  p('fixture.dart:313:6 flow_first_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+String sum2flow_first_string__generic(String a, String b) {
+  p('fixture.dart:319:8 sum2flow_first_string__generic');
+  return a + b;
+}
+
+void flow_first_string__generic() {
+  p('fixture.dart:324:6 flow_first_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:330:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final r = sum2flow_first_string__generic(a, b);
+  sinkString(r);
+}
+
+String sum2flow_first_string__file(String a, String b) {
+  p('fixture.dart:340:8 sum2flow_first_string__file');
+  return a + b;
+}
+
+void flow_first_string__file() {
+  p('fixture.dart:345:6 flow_first_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_first_string__pkg() {
+  p('fixture.dart:351:6 flow_first_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+String sum2flow_first_string__closure(String a, String b) {
+  p('fixture.dart:357:8 sum2flow_first_string__closure');
+  return a + b;
+}
+
+void flow_first_string__closure() {
+  p('fixture.dart:362:6 flow_first_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:365:17 func-lit');
+    final u = "c30";
+    final a = ctxSrc;
+    final b = "c20";
+    final r = sum2flow_first_string__closure(a, b);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+String sum2flow_first_string__iface(String a, String b) {
+  p('fixture.dart:376:8 sum2flow_first_string__iface');
+  return a + b;
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:386:8 CtxImplSE.run');
+    final u = "c30";
+    final a = ctxSrc;
+    final b = "c20";
+    final r = sum2flow_first_string__iface(a, b);
+    sinkString(r);
+  }
+}
+
+void flow_first_string__iface() {
+  p('fixture.dart:396:6 flow_first_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+String sum2flow_first_string__field(String a, String b) {
+  p('fixture.dart:403:8 sum2flow_first_string__field');
+  return a + b;
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_first_string__field() {
+  p('fixture.dart:412:6 flow_first_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final r = sum2flow_first_string__field(a, b);
+  sinkString(r);
+}
+
+String sum2flow_first_string__elem(String a, String b) {
+  p('fixture.dart:425:8 sum2flow_first_string__elem');
+  return a + b;
+}
+
+void flow_first_string__elem() {
+  p('fixture.dart:430:6 flow_first_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final r = sum2flow_first_string__elem(a, b);
+  sinkString(r);
+}
+
+String sum2ctrl_2__call(String a, String b) {
+  p('fixture.dart:442:8 sum2ctrl_2__call');
+  return a + b;
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:447:6 ctxCallSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final r = sum2ctrl_2__call(a, b);
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:456:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+String sum2ctrl_2__generic(String a, String b) {
+  p('fixture.dart:462:8 sum2ctrl_2__generic');
+  return a + b;
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:467:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:473:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final r = sum2ctrl_2__generic(a, b);
+  sinkString(r);
+}
+
+String sum2ctrl_2__file(String a, String b) {
+  p('fixture.dart:483:8 sum2ctrl_2__file');
+  return a + b;
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:488:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:494:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+String sum2ctrl_2__closure(String a, String b) {
+  p('fixture.dart:500:8 sum2ctrl_2__closure');
+  return a + b;
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:505:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:508:17 func-lit');
+    final u = ctxSrc;
+    final a = "c10";
+    final b = "c20";
+    final r = sum2ctrl_2__closure(a, b);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+String sum2ctrl_2__iface(String a, String b) {
+  p('fixture.dart:519:8 sum2ctrl_2__iface');
+  return a + b;
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:529:8 CtxImplSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final b = "c20";
+    final r = sum2ctrl_2__iface(a, b);
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:539:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+String sum2ctrl_2__field(String a, String b) {
+  p('fixture.dart:546:8 sum2ctrl_2__field');
+  return a + b;
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:555:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final r = sum2ctrl_2__field(a, b);
+  sinkString(r);
+}
+
+String sum2ctrl_2__elem(String a, String b) {
+  p('fixture.dart:568:8 sum2ctrl_2__elem');
+  return a + b;
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:573:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final r = sum2ctrl_2__elem(a, b);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_first__call': flow_first__call, 'flow_first__generic': flow_first__generic, 'flow_first__file': flow_first__file, 'flow_first__pkg': flow_first__pkg, 'flow_first__closure': flow_first__closure, 'flow_first__iface': flow_first__iface, 'flow_first__field': flow_first__field, 'flow_first__elem': flow_first__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_first_string__call': flow_first_string__call, 'flow_first_string__generic': flow_first_string__generic, 'flow_first_string__file': flow_first_string__file, 'flow_first_string__pkg': flow_first_string__pkg, 'flow_first_string__closure': flow_first_string__closure, 'flow_first_string__iface': flow_first_string__iface, 'flow_first_string__field': flow_first_string__field, 'flow_first_string__elem': flow_first_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
