@@ -1,6 +1,8 @@
 package truthdiff
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -100,5 +102,41 @@ func TestNoStdlibNoChange(t *testing.T) {
 	d2, _ := Digests(tree(t, files), nil)
 	if d2["std-flow"] == "" || d2["flow"] != d["flow"] {
 		t.Errorf("%v", d2)
+	}
+}
+
+// The coverage kind reads the stdlib cells of coverage.json ("<lang>-std-<kind>--<func>").
+func TestStdCoverageCellsRead(t *testing.T) {
+	js := `{"stdlib":{"go":{"kinds":[],"rows":[{"id":"go-std-strings--strings.ToUpper","kind":"strings","fixture":"strings","func":"strings.ToUpper","state":"template","reason":"","carry":"whole","rows":1}]}}}`
+	rows, err := rowsOfJSON([]byte(js))
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("%v %+v", err, rows)
+	}
+	r := rows[0]
+	if r.Kind != "coverage" || r.Lang != "go" || r.Key != "go-std-strings--strings.ToUpper" || r.Fixture != "strings" || r.Fields["carry"] != "whole" {
+		t.Errorf("%+v", r)
+	}
+	if !stdCoverage(Change{Kind: "coverage", Lang: "go", Key: r.Key}) {
+		t.Error("not recognised as a stdlib cell")
+	}
+}
+
+// RowsOf builds the stdlib cells from a tree (the coverage kind reads them with no other change).
+func TestStdCoverageRowsOfTree(t *testing.T) {
+	dir := t.TempDir()
+	w := func(rel, s string) {
+		p := filepath.Join(dir, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/stdlib/strings.json", `[{"row":"strings.ToUpper@s","std":"strings.ToUpper","pkg":"strings","kind":"strings","slots":["S","U","SINK"],"control":"U","body":["sink(strings.ToUpper({S}))"],"flows":[{"id":"up","from":"S","to":"SINK","via":"std-call","carry":"whole"}]}]`)
+	w("stdlib/go/truth/strings.flow.jsonl", `{"std_func":"strings.ToUpper","carry":"whole","flow":true}`+"\n")
+	rows, err := RowsOf(DirTree{dir})
+	if err != nil || len(rows) != 1 || rows[0].Key != "go-std-strings--strings.ToUpper" || rows[0].Fields["state"] != "template" {
+		t.Fatalf("%v %+v", err, rows)
 	}
 }

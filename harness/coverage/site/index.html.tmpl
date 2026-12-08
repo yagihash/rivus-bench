@@ -122,6 +122,23 @@
 </div>
 {{- end}}
 </section>
+{{end}}{{if .Std}}<section id="stdlib">
+<h2>Standard library (G16)</h2>
+{{- range $l := .Std}}
+<h3 id="stdlib-{{$l.ID}}">{{$l.Title}}</h3>
+<ul>{{range $l.Lang.Kinds}}<li>{{.Kind}}: {{.Cells}} functions; rows by carry: whole {{index .Carry "whole"}}, part {{index .Carry "part"}}, derived {{index .Carry "derived"}}, none {{index .Carry "none"}}</li>{{end}}</ul>
+<div class="scroll" tabindex="0" role="region" aria-label="{{$l.Title}} standard library">
+<table>
+<thead><tr><th scope="col">Function</th><th scope="col">Kind</th><th scope="col">State</th><th scope="col">Carry</th><th scope="col">Rows</th></tr></thead>
+<tbody>
+{{- range $l.Lang.Rows}}
+<tr id="{{.ID}}"><th scope="row"><code>{{.Func}}</code></th><td>{{.Kind}}</td><td class="state c-{{if eq .State "n/a"}}na{{else}}{{.State}}{{end}}">{{.State}}{{if .Reason}}<span class="reason">{{.Reason}}</span>{{end}}</td><td>{{.Carry}}</td><td>{{.Rows}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
 {{end}}<section id="downloads">
 <h2>Downloads</h2>
 <p><a href="coverage.json">coverage.json</a>, <a href="COVERAGE.md">COVERAGE.md</a>, and the badge endpoints under <code>badges/</code>.</p>
