@@ -65,7 +65,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	}
 	if *set != "" {
 		if (*set != "combos" && *set != "combos-ret") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
-			fmt.Fprintln(stderr, args[0]+": -set combos is for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
+			fmt.Fprintln(stderr, args[0]+": -set combos and -set combos-ret are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
 			return 2
 		}
 		return runCombos(args[0], *lang, *root, *only, *twice, *set == "combos-ret", stdout, stderr)

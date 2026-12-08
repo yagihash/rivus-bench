@@ -76,8 +76,8 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".calls.jsonl") {
 			continue
 		}
-		if (dir == "") != (len(parts) < 3 || parts[2] != "return") && depth > 3 {
-			continue // the G13 kinds read nothing under return/, the G14 kinds only that
+		if !pathWanted(parts, dir) {
+			continue
 		}
 		lang := parts[1]
 		recs, err := decodeLines(f.Data)
