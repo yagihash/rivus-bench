@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:5 ctxCallE","combo":"dart-catchclauseparameter--value@call:ret","ctx":"call","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:25:16"}
+{"callee":"fixture.dart:118:11 ctxElemE","combo":"dart-catchclauseparameter--value@elem:ret","ctx":"elem","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:133:16"}
+{"callee":"fixture.dart:138:5 ctxCallC","combo":"dart-catchclauseparameter--value@call:ret","ctx":"call","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:153:16"}
+{"callee":"fixture.dart:164:5 ctxGenC","combo":"dart-catchclauseparameter--value@generic:ret","ctx":"generic","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:160:16"}
+{"callee":"fixture.dart:180:17 func-lit","combo":"dart-catchclauseparameter--value@closure:ret","ctx":"closure","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:191:21"}
+{"callee":"fixture.dart:200:7 CtxImplC.run","combo":"dart-catchclauseparameter--value@iface:ret","ctx":"iface","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:217:21"}
+{"callee":"fixture.dart:224:8 CtxBoxC.run","combo":"dart-catchclauseparameter--value@field:ret","ctx":"field","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:241:8"}
+{"callee":"fixture.dart:246:11 ctxElemC","combo":"dart-catchclauseparameter--value@elem:ret","ctx":"elem","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:261:16"}
+{"callee":"fixture.dart:36:5 ctxGenE","combo":"dart-catchclauseparameter--value@generic:ret","ctx":"generic","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:32:16"}
+{"callee":"fixture.dart:52:17 func-lit","combo":"dart-catchclauseparameter--value@closure:ret","ctx":"closure","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:63:21"}
+{"callee":"fixture.dart:72:7 CtxImplE.run","combo":"dart-catchclauseparameter--value@iface:ret","ctx":"iface","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:89:21"}
+{"callee":"fixture.dart:96:8 CtxBoxE.run","combo":"dart-catchclauseparameter--value@field:ret","ctx":"field","dir":"ret","fixture":"catchclauseparameter--value","implicit":false,"site":"fixture.dart:113:8"}
