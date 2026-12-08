@@ -1,0 +1,13 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_r = <<hop:arg-param=c>><<hop:return-result=c>>ctx_gen_{k}(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn <<def:c=ctx_gen_{k}>>ctx_gen_{k}<CtxT: Into<{TYPE}>>(ctx_p: CtxT) -> {TYPE} {
+    @@PROBE ctx_gen_{k}|ctx_gen_{k}@@
+    let {PARAM}: {TYPE} = <<hop:generic-bind>>ctx_p.into();
+    {BODY}
+    {RET}
+}

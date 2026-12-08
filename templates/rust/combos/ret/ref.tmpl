@@ -1,0 +1,14 @@
+pub fn <<def:c=ctx_out_{k}>>ctx_out_{k}({PARAM}: {TYPE}, ctx_o: &mut {TYPE}) {
+    @@PROBE ctx_out_{k}|ctx_out_{k}@@
+    {BODY}
+    <<hop:ref-store>>*ctx_o = {RET};
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let mut ctx_slot: {TYPE} = {ZERO};
+    <<hop:arg-param=c>>ctx_out_{k}(ctx_s, &mut ctx_slot);
+    let ctx_r = <<hop:ref-load>>ctx_slot;
+    sink(ctx_r);
+}

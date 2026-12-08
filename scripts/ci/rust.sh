@@ -8,6 +8,7 @@ set -euo pipefail
 # `rust.sh combos` is the `combos-rust` job (docs/G13-PLAN.md §6.3); no argument is the `rust` job.
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
+  COMBOS_BATCH=30 combos_ret_mode rust # the return direction (docs/G14-PLAN.md, CI choice A)
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"
