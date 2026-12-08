@@ -1,0 +1,41 @@
+{
+  "scenarios": ["cfg-ok", "cfg-merge", "cfg-bad"],
+  "uses": {
+    "kinds": ["ForStatement", "SwitchStatement", "SwitchExpression", "WhileStatement", "IndexExpression", "CascadeExpression", "ConditionalExpression", "EnumDeclaration", "ListLiteral", "StringInterpolation", "MethodDeclaration", "RecordLiteral"],
+    "ctxs": ["call", "field", "elem", "file", "pkg", "return"]
+  },
+  "layers": {"lex": "arg-param", "parse": "arg-param", "mrg": "arg-param", "ren": "arg-param", "dflt": "arg-param", "emit": "arg-param"},
+  "implicit_calls": ["tostring", "getter", "lazy-init"],
+  "reach": [
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-user", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-port", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-port", "to": "k-port", "reached": true, "implicit": true, "via": ["lex", "parse", "mrg", "ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-alias", "to": "k-file", "reached": true, "via": ["ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-alias", "to": "k-sum", "reached": true, "via": ["ren", "dflt", "emit"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-def", "to": "k-file", "reached": true, "via": ["lex", "parse", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-def", "to": "k-mode", "reached": true, "via": ["lex", "parse", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-rev", "to": "k-file", "reached": true, "via": ["dflt", "emit"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-rev", "to": "k-rev", "reached": true, "via": ["emit"], "ctxs": ["call", "pkg", "return"]},
+    {"scenario": "cfg-merge", "from": "c-over", "to": "k-file", "reached": true, "via": ["lex", "parse", "mrg", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-merge", "from": "c-over", "to": "k-mode", "reached": true, "via": ["lex", "parse", "mrg", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-bad", "from": "c-bad", "to": "k-err", "reached": true, "via": ["lex", "parse", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-bad", "from": "c-def", "to": "k-file", "reached": true, "via": ["lex", "parse", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-bad", "from": "c-def", "to": "k-mode", "reached": true, "via": ["lex", "parse", "dflt", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-port", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-ok", "from": "c-user", "to": "k-sum", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-ok", "from": "c-port", "to": "k-mode", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-ok", "from": "c-alias", "to": "k-port", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-ok", "from": "c-rev", "to": "k-sum", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-ok", "from": "c-def", "to": "k-sum", "reached": false, "reason": "sanitised"},
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-merge", "from": "c-over", "to": "k-sum", "reached": false, "reason": "sanitised"},
+    {"scenario": "cfg-merge", "from": "c-def", "to": "k-file", "reached": false, "reason": "overwritten"},
+    {"scenario": "cfg-merge", "from": "c-def", "to": "k-mode", "reached": false, "reason": "overwritten"},
+    {"scenario": "cfg-merge", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-merge", "from": "c-name", "to": "k-file", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-bad", "from": "c-user", "to": "k-file", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-bad", "from": "c-rev", "to": "k-rev", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-ok", "from": "c-over", "to": "k-mode", "reached": false, "reason": "other-request"}
+  ]
+}
