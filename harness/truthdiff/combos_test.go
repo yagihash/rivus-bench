@@ -219,3 +219,18 @@ func TestComboRetCheckKeys(t *testing.T) {
 		}
 	}
 }
+
+// A stray flow/calls file under return/ outside return/truth/ is not truth.
+func TestReturnReadersIgnoreStrayFiles(t *testing.T) {
+	n := tree(t, map[string]string{
+		"combos/go/return/other/f.flow.jsonl":  retFlow,
+		"combos/go/return/other/f.calls.jsonl": retFlow,
+	})
+	cs, err := Diff(tree(t, nil), n, retKinds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cs) != 0 {
+		t.Errorf("stray files were read: %v", cs)
+	}
+}

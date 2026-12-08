@@ -52,8 +52,8 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".flow.jsonl") {
 			continue
 		}
-		if (dir == "") != (len(parts) < 3 || parts[2] != "return") && depth > 3 {
-			continue // the G13 kinds read nothing under return/, the G14 kinds only that
+		if !pathWanted(parts, dir) {
+			continue
 		}
 		lang := parts[1]
 		recs, err := decodeLines(f.Data)
@@ -92,4 +92,15 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 		}
 	}
 	return rows, nil
+}
+
+// pathWanted tells whether a file of the path parts is read by a reader of dir. The readers of no dir
+// (dir == "") read nothing under <prefix><lang>/return/; the readers of "ret" read only
+// <prefix><lang>/return/truth/ files, so a stray file elsewhere under return/ is not truth.
+func pathWanted(parts []string, dir string) bool {
+	underReturn := len(parts) > 2 && parts[2] == "return"
+	if dir == "" {
+		return !underReturn
+	}
+	return underReturn && len(parts) > 3 && parts[3] == "truth"
 }
