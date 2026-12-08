@@ -1,0 +1,37 @@
+{
+  "scenarios": ["cfg-ok", "cfg-merge", "cfg-def", "cfg-bad"],
+  "uses": {
+    "kinds": ["ForStmt", "SwitchStmt", "SliceExpr", "IndexExpr", "BranchStmt", "ReturnStmt", "KeyValueExpr", "CompositeLit", "SelectorExpr", "StarExpr"],
+    "ctxs": ["call", "field", "elem", "file", "pkg", "ref", "return"]
+  },
+  "layers": {"read": "arg-param", "lex": "arg-param", "parse": "arg-param", "apply": "arg-param", "merge": "arg-param", "emit": "arg-param", "report": "arg-param"},
+  "reach": [
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-name", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-ok", "from": "c-host", "to": "k-host", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-ok", "from": "c-port", "to": "k-port", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-ok", "from": "c-ttl", "to": "k-ttl", "reached": true, "implicit": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-merge", "from": "c-name", "to": "k-name", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-merge", "from": "c-host", "to": "k-host", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-merge", "from": "c-oport", "to": "k-port", "reached": true, "via": ["read", "lex", "parse", "apply", "merge", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-merge", "from": "c-ttl", "to": "k-ttl", "reached": true, "implicit": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-def", "from": "c-def", "to": "k-name", "reached": true, "via": ["emit"], "ctxs": ["call", "field", "pkg", "ref", "return"]},
+    {"scenario": "cfg-def", "from": "c-host", "to": "k-host", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-def", "from": "c-port", "to": "k-port", "reached": true, "via": ["read", "lex", "parse", "apply", "emit"], "ctxs": ["call", "elem", "field", "file", "pkg", "ref", "return"]},
+    {"scenario": "cfg-bad", "from": "c-bad", "to": "k-err", "reached": true, "via": ["read", "lex", "parse", "report"], "ctxs": ["call", "field", "file", "pkg", "return"]},
+    {"scenario": "cfg-ok", "from": "c-def", "to": "k-name", "reached": false, "reason": "overwritten"},
+    {"scenario": "cfg-ok", "from": "c-mode", "to": "k-mode", "reached": false, "reason": "sanitised"},
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-ok", "from": "c-oport", "to": "k-port", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-ok", "from": "c-bad", "to": "k-err", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-ok", "from": "c-host", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "cfg-merge", "from": "c-port", "to": "k-port", "reached": false, "reason": "overwritten"},
+    {"scenario": "cfg-merge", "from": "c-def", "to": "k-name", "reached": false, "reason": "overwritten"},
+    {"scenario": "cfg-merge", "from": "c-mode", "to": "k-mode", "reached": false, "reason": "sanitised"},
+    {"scenario": "cfg-merge", "from": "c-bad", "to": "k-err", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-def", "from": "c-name", "to": "k-name", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-def", "from": "c-ttl", "to": "k-ttl", "reached": false, "reason": "other-request"},
+    {"scenario": "cfg-bad", "from": "c-host", "to": "k-host", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-bad", "from": "c-def", "to": "k-name", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-bad", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"}
+  ]
+}
