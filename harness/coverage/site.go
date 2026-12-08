@@ -182,6 +182,7 @@ var pageFuncs = template.FuncMap{
 		}
 		return out
 	},
+	"join":       strings.Join,
 	"comboName":  func(r ComboRow) string { return r.name() },
 	"stateWord":  stateWord,
 	"stringWord": stringWord,
@@ -221,7 +222,7 @@ func HTML(sum Summary) ([]byte, error) {
 		if cl := sum.Combos[c.ID]; cl != nil && len(cl.Rows) > 0 {
 			lv.Combos = cl
 		}
-		if cl := sum.CombosRet[c.ID]; cl != nil && len(cl.Rows) > 0 {
+		if cl := sum.CombosRet[c.ID]; cl != nil && (len(cl.Rows) > 0 || len(cl.NotBuilt) > 0) {
 			lv.CombosRet = cl
 			p.AnyRet = true
 		}

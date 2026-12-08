@@ -92,7 +92,8 @@
 {{if .AnyRet}}<h2 id="contexts-ret">Contexts, return direction (G14)</h2>{{end}}
 {{- range $l := .Langs}}{{with .CombosRet}}
 <h3 id="combos-ret-{{$l.ID}}">{{$l.Title}}, return direction</h3>
-<p>{{comboLine .Counts}}</p>
+{{if .NotBuilt}}<p>Contexts not built yet (no return template): {{join .NotBuilt ", "}}.</p>
+{{end}}{{if .Rows}}<p>{{comboLine .Counts}}</p>
 <div class="scroll" tabindex="0" role="region" aria-label="{{$l.Title}} contexts, return direction">
 <table class="combos">
 <thead><tr><th scope="col">Row</th>{{range .Contexts}}<th scope="col" data-ctx="{{.}}">{{.}}</th>{{end}}</tr></thead>
@@ -103,7 +104,7 @@
 </tbody>
 </table>
 </div>
-{{- end}}{{end}}
+{{- end}}{{end}}{{end}}
 </section>
 <section id="downloads">
 <h2>Downloads</h2>

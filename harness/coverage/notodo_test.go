@@ -69,6 +69,23 @@ func TestCheckComboCells(t *testing.T) {
 	}
 }
 
+func TestCheckComboRetCells(t *testing.T) {
+	sum := Summary{CombosRet: map[string]*ComboLang{"go": {NotBuilt: []string{"iface"}, Rows: []ComboRow{
+		{ID: "go-a@call:ret", State: "template"},
+		{ID: "go-b@call:ret", State: "todo"},
+		{ID: "go-b@pkg:ret", State: "n/a"},
+	}}}}
+	got := strings.Join(checkComboCells(sum.CombosRet["go"]), "\n")
+	for _, w := range []string{"go-b@call:ret: state todo", "go-b@pkg:ret: n/a without"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in:\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, "go-a@") || strings.Contains(got, "iface") {
+		t.Errorf("clean cells or a not-built context reported:\n%s", got)
+	}
+}
+
 // the real tree on main has no todo cell and no n/a without a reason, in any language.
 func TestCommittedCombosNoTodo(t *testing.T) {
 	for _, l := range []string{"go", "dart", "rust"} {
