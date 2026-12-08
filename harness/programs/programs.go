@@ -43,6 +43,7 @@ type Entry struct {
 	Reached  bool     `json:"reached"`
 	Implicit bool     `json:"implicit"`
 	Via      []string `json:"via,omitempty"`
+	Ctxs     []string `json:"ctxs,omitempty"` // the contexts on the path of a reached entry
 	Reason   string   `json:"reason,omitempty"`
 }
 
@@ -57,6 +58,10 @@ type Reach struct {
 	Scenarios []string `json:"scenarios"`
 	Uses      Uses     `json:"uses"`
 	Reach     []Entry  `json:"reach"`
+	// Layers gives the edge (DESIGN.md §5b: arg-param, closure-call, dispatch, field-store, ...) of each {{layer}} marker that a reached
+	// entry lists in via, and ImplicitCalls the implicit-call kinds of the program (the row's implicit_calls): the take's call check.
+	Layers        map[string]string `json:"layers,omitempty"`
+	ImplicitCalls []string          `json:"implicit_calls,omitempty"`
 }
 
 // Meta is program.json.
