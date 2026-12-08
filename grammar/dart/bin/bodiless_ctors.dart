@@ -1,9 +1,9 @@
 // Lists the constructors of the Dart fixtures that have no body, so that no probe can stand in them and
-// no call to them is in truth/dart/*.calls.jsonl (DESIGN.md §3, "Constructors without a body"). It reads
+// no call to them is in truth/dart/*.calls.jsonl (docs/SPEC.md §2.2). It reads
 // fixtures/dart/*/fixture.dart with the pinned `analyzer` (a static read of the source, nothing is run) and
 // prints a JSON array on stdout, sorted. Run from grammar/dart: `dart run bin/bodiless_ctors.dart ../../fixtures/dart`.
 //
-// With `--calls` it prints instead the calls to these constructors, as rows of the calls truth (DESIGN.md §3,
+// With `--calls` it prints instead the calls to these constructors, as rows of the calls truth (docs/SPEC.md §2.2,
 // "derived": "static"; the harness adds that field). They are derived from the same static read, without types:
 // a name is a constructor when the file declares a type of that name with such a constructor. `--all` (a check
 // of this derivation, not used by the harness) takes every generative constructor as a target, with a body or not,

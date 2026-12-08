@@ -59,7 +59,7 @@ func TestValidateArch(t *testing.T) {
 	}
 	got := ValidateArch(root, "rust", rows)
 	want := []string{
-		`no-mark: its template has a target_arch cfg, so the row needs arch (DESIGN.md §1)`,
+		`no-mark: its template has a target_arch cfg, so the row needs arch (docs/SPEC.md §7)`,
 		`no-cfg: has arch x86_64 but its template has no #[cfg(target_arch = "x86_64")]`,
 	}
 	if !reflect.DeepEqual(got, want) {

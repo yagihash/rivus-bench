@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// Digests is the SHA-256 of each kind of truth of a tree (docs/G12-PLAN.md §4):
+// Digests is the SHA-256 of each kind of truth of a tree:
 // of its rows sorted, each as the position-free identity (the shape when the
 // kind has one, else the key) and every field but the position fields. The
 // digest does not change when only positions move. A kind the tree cannot be

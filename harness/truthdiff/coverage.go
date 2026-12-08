@@ -69,7 +69,7 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 				seen[id] = true
 				f := map[string]any{}
 				for k, val := range x {
-					// truth (the list of truth files) is not compared: G12-PLAN 1.1.
+					// truth (the list of truth files) is not compared.
 					if k != "id" && k != "truth" {
 						f[k] = val
 					}

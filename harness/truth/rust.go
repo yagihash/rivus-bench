@@ -361,7 +361,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 		return e.Via == "" && (rustDropEndRe.MatchString(text) || rustDropAssignRe.MatchString(text))
 	},
 	// std's `alloc` / `dealloc` call of the `#[global_allocator]` static: the site is the line of the fixture that allocates (`Box::new(..)`) or frees
-	// (`drop(x)`); the probe skips the shim that the attribute generates at the static (DESIGN.md §2.6)
+	// (`drop(x)`); the probe skips the shim that the attribute generates at the static
 	"alloc": func(_, text string, e Edge) bool {
 		return e.Via == "std" && rustCalleeIs(e, "alloc") && rustBoxNewRe.MatchString(text)
 	},
@@ -391,7 +391,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 	},
 	// a call resolved by symbol: decided in ResolveRust, which reads the attributes of the callee's definition
 	"extern-symbol": func(_, _ string, _ Edge) bool { return false },
-	// a function that an `asm!` block calls with its `call` instruction (`sym f` operand, DESIGN.md §2.6): the backtrace position is the start of the macro
+	// a function that an `asm!` block calls with its `call` instruction (`sym f` operand): the backtrace position is the start of the macro
 	"asm-call":   func(_, text string, e Edge) bool { return e.Via == "" && rustAsmRe.MatchString(text) },
 	"async-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustPollRe.MatchString(text) },
 	"await-poll": func(_, text string, e Edge) bool { return e.Via == "" && rustAwaitRe.MatchString(text) },
@@ -474,7 +474,7 @@ var (
 	rustDeriveListRe = regexp.MustCompile(`^\s*derive\(([^)]*)\)`)
 )
 
-// rustCfgTrue evaluates a cfg predicate of the vocabulary the fixtures use (DESIGN.md §2.6): `true`, `false`, `debug_assertions` (the
+// rustCfgTrue evaluates a cfg predicate of the vocabulary the fixtures use: `true`, `false`, `debug_assertions` (the
 // fixtures are built in debug), and `all`/`any`/`not` of them. ok is false for any other predicate (a target or a feature), which a
 // fixture never uses: the take then does not find the derive and fails.
 func rustCfgTrue(pred string) (val, ok bool) {
@@ -1110,7 +1110,7 @@ func rustExtras(dir string) ([]string, error) {
 }
 
 // rustRtCrate is the name of the runtime as a library crate (harness/rt/rust): a fixture whose Cargo.toml depends on it shares one
-// runtime, and one thread-local state, with the crates it brings (`ext/`, docs/G13-PLAN.md §2.2).
+// runtime, and one thread-local state, with the crates it brings (`ext/`).
 const rustRtCrate = "rivus-bench-rt"
 
 // rustBuildIn is rustBuild for the fixture in dir0/<id> of the repository.
@@ -1431,7 +1431,7 @@ func rustMeta(root string) ([]byte, error) {
 		oc = env != "false"
 	}
 	if !oc {
-		// The CFG of the overflowing rows is the one with checks on (DESIGN.md §2.6): turning them off
+		// The CFG of the overflowing rows is the one with checks on: turning them off
 		// needs the committed _meta.json to say so.
 		if old, err := os.ReadFile(filepath.Join(root, "truth", "rust", "_meta.json")); err != nil || !bytes.Contains(old, []byte(`"overflow_checks":false`)) {
 			return nil, fmt.Errorf("the build profile turns overflow checks off, and truth/rust/_meta.json does not say \"overflow_checks\":false")

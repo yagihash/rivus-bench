@@ -13,7 +13,7 @@ import (
 )
 
 // Pass is one run of a program with one source selected and given one value (the entries of the `-flows` document of the support
-// file, PLAN §2.4). Sinks maps a sink id to the value it recorded; a sink that was not reached is absent.
+// file). Sinks maps a sink id to the value it recorded; a sink that was not reached is absent.
 type Pass struct {
 	Lane  string                     `json:"lane"`
 	Src   int                        `json:"src"`
@@ -52,7 +52,7 @@ func idParts(id string) (src, sink int, err error) {
 	return
 }
 
-// CheckPasses is the rule of PLAN §4.3, language-neutral: for each lane and source id, the sinks whose recorded value differs
+// CheckPasses is the rule, language-neutral: for each lane and source id, the sinks whose recorded value differs
 // between passes must be exactly the sinks of the positive rows of that source, no control row's sink may be among them, and every
 // source and sink that ran has a row.
 func CheckPasses(dir string, passes []Pass) error {

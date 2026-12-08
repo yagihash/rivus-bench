@@ -548,7 +548,7 @@ pub fn sink(v: i64) {
     });
 }
 
-/// The string form of `source()` (DESIGN.md §4.3): "src" and the decimal of the source value
+/// The string form of `source()` (docs/SPEC.md §4): "src" and the decimal of the source value
 /// ("src-1" outside a flow check), so that it changes with it.
 pub fn source_string() -> String {
     format!("src{}", source())
@@ -578,7 +578,7 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
 }
 
 /// `run_flows`; with `calls` the result also has `"calls":{"flow_x":[..]}`: the calls the probes saw in each variant's runs, over all its
-/// source values, deduplicated in the order first seen (the combos set, docs/G13-PLAN.md §3.1).
+/// source values, deduplicated in the order first seen (the combos set).
 pub fn run_flows_calls(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64], calls: bool) -> Result<String, String> {
     // SOURCE goes back to -1 on every way out, an error included.
     struct Reset;
@@ -675,7 +675,7 @@ impl Frame {
     }
 }
 
-/// The other files of a combo fixture (docs/G13-PLAN.md §2.2), as paths below the fixture's directory: set by `driver_flows_in`, once
+/// The other files of a combo fixture, as paths below the fixture's directory: set by `driver_flows_in`, once
 /// per process. The library crate `ext/` calls the same runtime (one crate, so one thread-local state), and its frames are fixture frames.
 static EXTRA_FILES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
@@ -759,7 +759,7 @@ pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, cal
     }
     let mut call = Call { callee: callee.to_string(), file: String::new(), line: 0, col: 0, via_std: false, via_entry: String::new() };
     for f in &frames[at + 2..] {
-        // The shim that `#[global_allocator]` generates stands at the static, which is no call of the source: it is not the site (DESIGN.md §2.6).
+        // The shim that `#[global_allocator]` generates stands at the static, which is no call of the source: it is not the site.
         if is_alloc_shim(&f.symbol) {
             call.via_std = true;
             continue;
@@ -877,7 +877,7 @@ const PROBE: &str = concat!(module_path!(), "::p");
 const DRIVER: &str = concat!(module_path!(), "::");
 
 // ---------------------------------------------------------------------------------------
-// The gate of a `#[global_allocator]` (docs/DESIGN.md §2.6, `alloc` and `dealloc`). The runtime allocates all the time, for its own
+// The gate of a `#[global_allocator]` (`alloc` and `dealloc`). The runtime allocates all the time, for its own
 // bookkeeping, std's and the probes', so the fixture's allocator is called only while the fixture has armed the gate (`arm(true)`
 // .. `arm(false)`), and never from inside itself: whatever its probe allocates goes to `System`.
 
@@ -929,7 +929,7 @@ unsafe impl<A: std::alloc::GlobalAlloc> std::alloc::GlobalAlloc for Gate<A> {
 }
 
 // ---------------------------------------------------------------------------------------
-// Threads (docs/DESIGN.md §2.7). The wrappers `spawn` and `scope` give the child a state of
+// Threads. The wrappers `spawn` and `scope` give the child a state of
 // its own (same fixture, empty logs); `join`, or the end of `scope`, appends the child's marks,
 // calls and activations to the joiner's. One live child at a time is deterministic; a second
 // spawn before the first join marks the run `nondeterministic`.

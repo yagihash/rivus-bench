@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Call is one observed (site, callee) edge of a run (docs/DESIGN.md §2.3).
+// Call is one observed (site, callee) edge of a run.
 //
 // File and Line are the call site in the fixture; Go gives no column (the
 // harness restores it from the AST later). A call with no fixture frame on the
@@ -46,7 +46,7 @@ var (
 // SetFixtureFile sets the base name of the fixture file (default "fixture.go").
 func SetFixtureFile(name string) { fixtureFile = name }
 
-// extraFiles are the other files of a combos fixture (docs/G13-PLAN.md §2.2: `carrier.go`, `carrier/carrier.go`), by path below the
+// extraFiles are the other files of a combos fixture (`carrier.go`, `carrier/carrier.go`), by path below the
 // fixture's directory. A frame in one of them is a fixture frame like one in fixture.go, and its site is that file.
 var extraFiles []string
 

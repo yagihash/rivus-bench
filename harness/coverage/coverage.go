@@ -1,5 +1,5 @@
 // Package coverage writes COVERAGE.md from the tables and the generated fixtures
-// (docs/DESIGN.md §5). The file is a header and one section per language in a fixed
+// (docs/SPEC.md §7). The file is a header and one section per language in a fixed
 // order; a language is written when its templates/<lang>/rows/<Kind>.json exists.
 package coverage
 
@@ -47,7 +47,7 @@ type FlowCounts struct {
 type flowInfo struct{ Flows, String int }
 
 // StringState is the string state of a row with flow truth: "yes" when it has a string flow, else
-// its string_reason, else "todo" (DESIGN.md §4.1).
+// its string_reason, else "todo" (docs/SPEC.md §4).
 func StringState(r table.Row, fi flowInfo) string {
 	switch {
 	case fi.String > 0:
@@ -122,7 +122,7 @@ func stringWord(state string) string {
 	return "no: " + state
 }
 
-// loadFlow loads the rows' meaning entries and checks every row against them (DESIGN.md §4.1):
+// loadFlow loads the rows' meaning entries and checks every row against them (docs/SPEC.md §4):
 // the row ids that have value-flow truth and their number of flows.
 func loadFlow(root, lang string, rows []table.Row) (map[string]flowInfo, error) {
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
@@ -358,16 +358,16 @@ func Render(root string) ([]byte, error) {
 // Counts is the number of rows per state.
 type Counts struct {
 	Template int `json:"template"`
-	// Nondeterministic rows have a fixture and the truth that is deterministic (DESIGN.md §2.1).
+	// Nondeterministic rows have a fixture and the truth that is deterministic.
 	Nondeterministic int `json:"nondeterministic"`
 	Todo             int `json:"todo"`
 	NA               int `json:"n/a"` // judged by a person, with a free reason
 	// Lexical rows are n/a by the chapter they are in (Rust, grammar/rust/lexical), counted apart from NA.
 	Lexical int `json:"lexical,omitempty"`
 	// Structural rows are n/a parts of other productions and alternations of them (a fixed-form
-	// reason, DESIGN.md §1.3), counted apart from NA.
+	// reason, docs/SPEC.md §7), counted apart from NA.
 	Structural int `json:"structural"`
-	// Arch is the rows of the other counts that are for one machine only (the `arch` field, DESIGN.md §1); they are in Template too.
+	// Arch is the rows of the other counts that are for one machine only (the `arch` field, docs/SPEC.md §7); they are in Template too.
 	Arch  int `json:"arch,omitempty"`
 	Total int `json:"total"`
 }
@@ -407,7 +407,7 @@ func (c *Counts) add(state string) {
 }
 
 // isLexical: a Rust n/a row of a lexical chapter, counted apart from the n/a rows a person
-// decided (DESIGN.md §1.3).
+// decided (docs/SPEC.md §7).
 func isLexical(lang string, r table.Row) bool {
 	return lang == "rust" && r.State == "n/a" && lexical.Is(r.Kind)
 }

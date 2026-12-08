@@ -16,7 +16,7 @@ import (
 // (ld 26.6 and MacOSX27.0.sdk, whose .tbd files list arm64e.x1-macos: "unknown architecture"), and the
 // default developer dir resolves through /var/select/developer_dir, which the sandbox cannot read. So the
 // Rust builds pin DEVELOPER_DIR and an SDK that links, unless the caller set DEVELOPER_DIR or SDKROOT.
-// Linux is left alone. See docs/DESIGN.md §2.6.
+// Linux is left alone..
 
 const cltDir = "/Library/Developer/CommandLineTools"
 

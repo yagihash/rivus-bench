@@ -10,7 +10,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// runGenCombos is `harness gen-combos -lang L [-root dir]`: it writes combos/<lang>/reps.json (docs/G13-PLAN.md §1.2).
+// runGenCombos is `harness gen-combos -lang L [-root dir]`: it writes combos/<lang>/reps.json.
 // With context templates (Go, Dart, Rust) it also writes combos/<lang>/fixtures.
 func runGenCombos(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-combos", flag.ContinueOnError)
@@ -18,7 +18,7 @@ func runGenCombos(args []string, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	typ := fs.String("type", "int", "with string: write only combos/<lang>/reps-string.json (G13-STR); the fixtures and the truth are not generated from it yet")
-	dir := fs.String("dir", "", "with ret: the return direction (docs/G14-PLAN.md), combos/<lang>/return; empty: the argument direction (G13)")
+	dir := fs.String("dir", "", "with ret: the return direction, combos/<lang>/return; empty: the argument direction (G13)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -72,7 +72,7 @@ func runGenCombos(args []string, stderr *os.File) int {
 }
 
 // writeComboMeta writes combos/<lang>/_meta.json: the record of truth/<lang>/_meta.json (the toolchain the base truth was taken with, read
-// from the file, so that gen-combos needs no toolchain) and the contexts (docs/G13-PLAN.md §2.3).
+// from the file, so that gen-combos needs no toolchain) and the contexts.
 func writeComboMeta(root, lang string) error {
 	return writeComboMetaAt(root, lang, filepath.Join("combos", lang))
 }

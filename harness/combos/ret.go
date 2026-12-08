@@ -12,7 +12,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The return direction (docs/G14-PLAN.md §2): the sink call of a representative body moves to the caller, and the body returns
+// The return direction: the sink call of a representative body moves to the caller, and the body returns
 // the value it passed to the sink. This file is the classifier (forms T, V, X of §2.1) and the rewrite; it reads reps.json and
 // the meaning tables and writes nothing.
 
@@ -194,7 +194,7 @@ func ReturnForms(root, lang string) (map[string]Form, error) {
 	return out, nil
 }
 
-// CheckReturn enforces G14-PLAN §2.1: every representative is T or V, or is n/a in templates/<lang>/combos/ret/na.json (a key
+// CheckReturn enforces: every representative is T or V, or is n/a in templates/<lang>/combos/ret/na.json (a key
 // is a fixture id); an entry for a fixture that is not X, or for no fixture, is a problem too.
 func CheckReturn(root, lang string) []string {
 	forms, err := ReturnForms(root, lang)
@@ -248,7 +248,7 @@ func GenerateReturn(root, lang string) error {
 	return nil
 }
 
-// retHopOrder is the order of the hops of a return-direction variant, by context (docs/G14-PLAN.md §3; the same as the check of
+// retHopOrder is the order of the hops of a return-direction variant, by context (the same as the check of
 // harness/truth). A template writes the markers where the text has them; the caller comes before the callee there, so the
 // generator puts them in this order.
 var retHopOrder = map[string][]string{

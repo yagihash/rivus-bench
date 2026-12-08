@@ -5,11 +5,11 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `dart.sh combos` is the `combos-dart` job (docs/G13-PLAN.md §6.3); no argument is the `dart` job.
+# `dart.sh combos` is the `combos-dart` job; no argument is the `dart` job.
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=20 combos_mode dart
-  COMBOS_BATCH=20 combos_ret_mode dart # the return direction (docs/G14-PLAN.md, CI choice A)
-  programs_mode dart                   # the G15 programs (docs/G15-PLAN.md)
+  COMBOS_BATCH=20 combos_ret_mode dart # the return direction (CI choice A)
+  programs_mode dart                   # the G15 programs
   exit 0
 fi
 
@@ -40,7 +40,7 @@ group "Check the Dart fixtures"
 git add -N fixtures/dart
 git diff --exit-code fixtures/dart
 
-# The scale programs (docs/G11-PLAN.md §4.2): the committed perf/dart/ must be what the generator makes, and a build and run of each
+# The scale programs: the committed perf/dart/ must be what the generator makes, and a build and run of each
 # must give the truth it claims.
 group "Check the Dart scale programs"
 "$HARNESS" gen-scale -committed -lang dart
@@ -50,7 +50,7 @@ git diff --exit-code perf/
 group "Check the Dart scale truth by running"
 "$HARNESS" check-scale -lang dart
 
-# The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# The smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 group "Scale smoke: build every shape at N = 1000"
 smoke="$RUNNER_TEMP/scale-smoke-dart"

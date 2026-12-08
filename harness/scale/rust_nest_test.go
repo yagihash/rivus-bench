@@ -14,7 +14,7 @@ func rustNestProg(t *testing.T, shape string, n, perFile int, types string) Prog
 	return p
 }
 
-// nest at N = 3 is the sketch of PLAN §1.6: four types, build from the inside out, read one level at a time.
+// nest at N = 3 is the sketch: four types, build from the inside out, read one level at a time.
 func TestRustNestText(t *testing.T) {
 	p := rustNestProg(t, "nest", 3, 250, "int")
 	want := `use crate::bench::{sink, source};
@@ -85,7 +85,7 @@ func TestRustNestSplitter(t *testing.T) {
 	}
 }
 
-// closure at N = 3 is the sketch of PLAN §1.8; -per-file 5 at N = 12 has the later files call the helper of the first.
+// closure at N = 3 is the sketch; -per-file 5 at N = 12 has the later files call the helper of the first.
 func TestRustClosure(t *testing.T) {
 	p := rustNestProg(t, "closure", 3, 250, "int")
 	u := rustText(p, "u0000.rs")

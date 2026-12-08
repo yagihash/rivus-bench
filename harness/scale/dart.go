@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// The Lane values of Dart (PLAN §5a). Step takes the constant as decimal digits.
+// The Lane values of Dart. Step takes the constant as decimal digits.
 var (
 	DartInt = Lane{Name: "int", Type: "int", Source: "source", Sink: "sink", Lit: "1", Zero: "0",
 		Step: func(x, c string) string { return x + " + " + c },
@@ -38,7 +38,7 @@ func dartUnitFile(f int) string { return fmt.Sprintf("u%04d.dart", f) }
 // dartSplit is the file splitter: unit i lives in file i/perFile. It returns the number of files.
 func dartSplit(n, perFile int) int { return (n + perFile - 1) / perFile }
 
-// dartBench is the support file, the same text for every shape (PLAN §2.4): the selection state, the sources and sinks, and main.
+// dartBench is the support file, the same text for every shape: the selection state, the sources and sinks, and main.
 const dartBench = `import 'dart:convert';
 import 'dart:io';
 
@@ -153,7 +153,7 @@ func dartRunPaths(paths []string, lanes []Lane, n int, entry func(Lane) []string
 	return Source{"run.dart", w.Bytes()}
 }
 
-// checkDart builds the program with dart compile kernel and runs it (PLAN §2.4, §4.3). A toolchain other than meta.json's is warned about
+// checkDart builds the program with dart compile kernel and runs it. A toolchain other than meta.json's is warned about
 // by the command (harness/toolver), not stopped here.
 func checkDart(dir string, m Meta) error {
 	if _, err := exec.LookPath("dart"); err != nil {

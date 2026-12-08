@@ -281,6 +281,21 @@ harness truth-diff -digest -new <ref> [-format json|md]
 
 **Reading a release.** The release body has, for each kind (calls, cfg, coverage, flow, lists, perf, and the combo and program kinds), the counts of rows `added`, `removed`, and `changed` split into `moved`, `verdict` and `fields`, the reason, and the first 12 hex digits of the digest of the new version. Rows added only: a baseline can be extended. Rows removed or a verdict changed: the baseline needs a look. Moved rows only: re-key the positions. The full report is in the release assets (`truth-diff-<prev>-<tag>.md` and `.json`, with a checksums file and an attestation); for an older release, run `harness truth-diff` yourself.
 
+**Release assets.** Each release has the full report as assets, `truth-diff-<prev>-<tag>.md` and `.json` (and `_checksums.txt`); the release body has only the summary. A release made before the assets existed has none: run `truth-diff` for the two tags (it needs Go and git, no network). The assets can be checked:
+
+```
+gh release verify v0.6.0 --repo yagihash/rivus-bench                 # the release attestation (immutable releases)
+gh release verify-asset v0.6.0 truth-diff-v0.5.1-v0.6.0.json --repo yagihash/rivus-bench
+gh attestation verify truth-diff-v0.5.1-v0.6.0.json --repo yagihash/rivus-bench \
+  --signer-workflow yagihash/rivus-bench/.github/workflows/tagpr.yml   # the build provenance
+```
+
+**A ratchet baseline.** `moved` is the same row, so the baseline only re-keys positions and no row is lost; `added` rows are new to it; `removed` (not `ambiguous`) appears only for a key listed in `release/key-changes.json`; for calls and cfg rows whose count changed in a shape, the report lists the old rows as `removed` and the new as `added`, all `ambiguous`, and only the surplus of removed over added is a lost row (what `-check-keys` checks); a `verdict` change is corrected truth, and a score on that row may change with it. If rows were only added, extend the baseline. Combo and return-direction rows come one language at a time, each with its own minor tag: widen a baseline one language at a time (the `combo` string, with its `:ret`, is the key).
+
+**Release checks.** CI fails a release PR that raises the major version, one that is a patch while the truth changed since the latest tag, and one that is a minor while the truth did not change.
+
+**Toolchain.** The committed truth is taken with CI's toolchain (`go.mod`, the `sdk:` pin in `ci.yml`, `rust-toolchain.toml`). `take-truth` and `check-scale` warn on stderr when the local Go, Dart or Rust differs from `_meta.json`; CI's take is authoritative.
+
 ## 7. The coverage table and `n/a`
 
 Each row's state is `template` (a fixture and truth exist), `nondeterministic` (a template whose run-scope order the language does not decide; counted apart), `todo`, or `n/a`.

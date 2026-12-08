@@ -1,4 +1,4 @@
-// An event loop of the programs of docs/G15-PLAN.md §1: a queue, a table of handlers, middleware, handlers with state and the fake writes.
+// An event loop of the programs: a queue, a table of handlers, middleware, handlers with state and the fake writes.
 import 'dispatch.dart';
 import 'effects.dart';
 import 'fakes/fs.dart';

@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// The counts of docs/G14-PLAN.md §2.3, as measured by the classifier on the representatives.
+// The counts, as measured by the classifier on the representatives.
 func TestReturnFormCounts(t *testing.T) {
 	want := map[string]map[Form]int{
 		"go":   {FormT: 164},

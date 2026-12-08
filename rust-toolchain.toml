@@ -1,6 +1,6 @@
 # The exact toolchain: CI installs it with `rustup toolchain install` (which reads this file), and renovate bumps `channel`
 # (its built-in rust-toolchain manager). The lister reads the Reference of this toolchain's `rust-docs`, so a bump can change
-# grammar/rust/kinds.txt (docs/DESIGN.md section 6).
+# grammar/rust/kinds.txt (docs/SPEC.md §6).
 [toolchain]
 channel = "1.100.0"
 components = ["rust-docs"]

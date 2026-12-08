@@ -14,7 +14,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The Dart generator of the combos set (docs/G13-PLAN.md §2): combos/dart/fixtures/<id>/{fixture.dart,main.dart,combo.json}. For every
+// The Dart generator of the combos set: combos/dart/fixtures/<id>/{fixture.dart,main.dart,combo.json}. For every
 // representative (E, I, C of reps.json) and every context that has a template, a fixture has one variant function: the row's body, with
 // the slot of the source replaced by the context's parameter, inside the context's shape. combo.json records the variants and the
 // position of each marker, which take-truth reads (harness/truth.ComboVariant); no position is typed.

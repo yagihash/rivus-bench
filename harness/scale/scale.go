@@ -1,4 +1,4 @@
-// Package scale generates programs of a chosen shape and size N, with value-flow truth (docs/G11-PLAN.md). Go standard library
+// Package scale generates programs of a chosen shape and size N, with value-flow truth. Go standard library
 // only, plus the exported constants of harness/truth; harness/truth must never import this package (the Rust shared input hash
 // covers harness/truth and what it imports). Languages and shapes register themselves (RegisterLang, RegisterShape, RegisterPkgs
 // from an init in <lang>.go and <lang>_<shape>.go), so adding one edits no central list.
@@ -164,7 +164,7 @@ func (o Options) Validate() error {
 // It reads only its options; Generate fills the rest of the meta.
 type Renderer func(o Options) (Program, error)
 
-// Checker builds and runs a generated directory and checks its truth (PLAN §4.3).
+// Checker builds and runs a generated directory and checks its truth.
 type Checker func(dir string, m Meta) error
 
 type key struct{ lang, shape string }
@@ -377,8 +377,7 @@ type Target struct {
 	Opts Options
 }
 
-// Committed is every registered (lang, shape) at n3 and n12, and the packages programs of the shapes that registered -pkgs (PLAN
-// §4.1), sorted by Dir.
+// Committed is every registered (lang, shape) at n3 and n12, and the packages programs of the shapes that registered -pkgs, sorted by Dir.
 func Committed(root string) []Target {
 	var ts []Target
 	for k := range renderers {

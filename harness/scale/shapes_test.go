@@ -14,7 +14,7 @@ func shape(t *testing.T, name string) Shape {
 	return s
 }
 
-// TestShapeCounts checks the table of PLAN §1.2 at N = 3 and 12: functions, types, sources, sinks and rows (positive + control).
+// TestShapeCounts checks the table at N = 3 and 12: functions, types, sources, sinks and rows (positive + control).
 func TestShapeCounts(t *testing.T) {
 	type c struct{ f, ty, so, si, pos, ctl int }
 	want := map[string]func(n int) c{
@@ -119,7 +119,7 @@ func reachOf(s Shape, n, src int) (all, implicit []int) {
 	return
 }
 
-// TestReach writes out PLAN §1.3 to §1.8.
+// TestReach writes out which sinks each shape reaches.
 func TestReach(t *testing.T) {
 	for _, n := range []int{3, 12} {
 		all, imp := reachOf(shape(t, "chain"), n, 0)

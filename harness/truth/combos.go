@@ -15,7 +15,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
-// The combos set (docs/G13-PLAN.md §2.3, §3): the fixtures of combos/<lang>/fixtures/<id>/ are taken like fixtures, except that the
+// The combos set: the fixtures of combos/<lang>/fixtures/<id>/ are taken like fixtures, except that the
 // calls truth is the union of the calls the probes saw in the flow runs of every variant, and a flow row has the fields ctx, combo
 // and hops. Go, Dart and Rust (a Dart or Rust combo fixture may have other files and libraries: Lang.Extras).
 
@@ -42,7 +42,7 @@ type ComboVariant struct {
 // hopsWithCall are the hops that are a call: their (site, callee) must be a line of the calls truth.
 var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true, "return-result": true}
 
-// retHops is the order of the hops of a return-direction variant, by context (docs/G14-PLAN.md §3).
+// retHops is the order of the hops of a return-direction variant, by context.
 var retHops = map[string][]string{
 	"call": {"arg-param", "return-result"}, "file": {"arg-param", "return-result"}, "pkg": {"arg-param", "return-result"},
 	"generic": {"arg-param", "generic-bind", "return-result"}, "closure": {"capture", "closure-call", "return-result"},
@@ -67,7 +67,7 @@ func ComboLang(l Lang) (Lang, error) {
 	return l, nil
 }
 
-// ComboRetLang is ComboLang for the fixtures of combos/<lang>/return/fixtures (docs/G14-PLAN.md §4).
+// ComboRetLang is ComboLang for the fixtures of combos/<lang>/return/fixtures.
 func ComboRetLang(l Lang) (Lang, error) {
 	l, err := ComboLang(l)
 	if err != nil {
@@ -378,7 +378,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 }
 
 // checkRet is the check of a return-direction variant: its hops are the ones of its context in the order of retHops, and its sink is
-// called at most once per run (docs/G14-PLAN.md §2.2: the rewrite keeps one result, which a second call would lose).
+// called at most once per run(the rewrite keeps one result, which a second call would lose).
 func checkRet(v ComboVariant, obs FlowObs, strs FlowStrObs) string {
 	want, ok := retHops[v.Ctx]
 	if !ok {

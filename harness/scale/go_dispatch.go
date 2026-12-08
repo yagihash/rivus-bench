@@ -12,7 +12,7 @@ func init() {
 	RegisterPkgs("go", "dispatch")
 }
 
-// goDispatch renders dispatch (PLAN §1.7): an interface Op with one method, N types that implement it each with an own constant
+// goDispatch renders dispatch: an interface Op with one method, N types that implement it each with an own constant
 // field, and N units that build implementation i as an Op and call apply with source i. The meaning table: source i reaches sink i
 // through apply of implementation i only; the control of sink i is source (i+1) mod N. The interface is in the first unit file;
 // the string lane's names start with s_.

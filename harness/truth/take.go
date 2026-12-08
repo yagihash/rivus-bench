@@ -670,7 +670,7 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 			}
 			if !row.OnHost() {
 				why[i] = 'a'
-				kept[i] = true // the truth of this machine only: CI takes it, the files stay as committed (DESIGN.md §2.6)
+				kept[i] = true // the truth of this machine only: CI takes it, the files stay as committed
 				return
 			}
 			src, err := os.ReadFile(filepath.Join(root, "fixtures", l.Name, id, l.File))

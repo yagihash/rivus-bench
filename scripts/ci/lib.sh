@@ -46,7 +46,7 @@
 # SDK and `analyzer` into one pull request (and Go / Rust toolchain with their language version). A bump pull request is the event that
 # makes check-grammar fail: the lister output changes, the table lacks a row. To also notice before a bump, a scheduled workflow (weekly,
 # latest-stable.yml, on `schedule` and `workflow_dispatch`) runs the lister against the latest stable toolchain and fails when the list
-# differs; it writes nothing and opens nothing: a failed run is the signal (what to do when it fails: docs/LATEST-STABLE.md).
+# differs; it writes nothing and opens nothing: a failed run is the signal.
 #
 # Sourced by the job scripts. `group <name>` starts a log group named after the step (it closes the previous one), so that a failure
 # still shows which check failed. The group is closed when the script ends, also on a failure.
@@ -129,7 +129,7 @@ combos_take() {
   [ "$failed" = 0 ]
 }
 
-# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job; docs/G13-PLAN.md §6.3). The generated combos
+# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job;). The generated combos
 # files are compared with the commit, then the truth of the combos set is taken and compared. With no `combos/<lang>/fixtures` tree
 # (no combination is committed yet) only reps.json is checked, so the mode passes trivially.
 combos_mode() {
@@ -152,7 +152,7 @@ combos_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos
 }
 
-# `combos_ret_mode <lang>`: the return group of the combos job (docs/G14-PLAN.md, CI choice A): the generated files of
+# `combos_ret_mode <lang>`: the return group of the combos job (CI choice A): the generated files of
 # combos/<lang>/return are compared with the commit, then their truth is taken and compared. Nothing to do while the language has
 # no combos/<lang>/return/fixtures.
 combos_ret_mode() {
@@ -171,7 +171,7 @@ combos_ret_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-ret
 }
 
-# `programs_mode <lang>`: the programs group of the combos job (docs/G15-PLAN.md §4.1): the generated programs are compared with the
+# `programs_mode <lang>`: the programs group of the combos job: the generated programs are compared with the
 # commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Go, Dart and Rust have a take.
 programs_mode() {
   local lang=$1

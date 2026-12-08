@@ -1,7 +1,7 @@
 package scale
 
 // Lane is what a renderer asks for the names and the two bodies that differ between the int lane and the string lane of one
-// language (PLAN §5a). Values live in each language's own file (<lang>.go), none here, so the three language bases do not edit one
+// language. Values live in each language's own file (<lang>.go), none here, so the three language bases do not edit one
 // file. It is not a macro language: a renderer writes its structure once and takes these from the lane.
 type Lane struct {
 	Name   string // "int" or "string": the `type` of the rows and the first part of an id

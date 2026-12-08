@@ -10,7 +10,7 @@ func init() {
 	RegisterShape("dart", "scc", func(o Options) (Program, error) { return dartRing(o, "scc") })
 }
 
-// dartRing renders chain (PLAN §1.3) and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
+// dartRing renders chain and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
 // recording the first parameter. The rows come from the shape's meaning table (ShapeTables); this file only places the tokens.
 func dartRing(o Options, name string) (Program, error) {
 	shape, _ := ShapeByName(name)

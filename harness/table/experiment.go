@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// experimentRe is the fixed form of the mark: "experimental <flag>: <reason>" (DESIGN.md §5).
+// experimentRe is the fixed form of the mark: "experimental <flag>: <reason>" (docs/SPEC.md §7).
 var experimentRe = regexp.MustCompile(`^experimental ([a-z][a-z0-9]*(?:-[a-z0-9]+)*): \S`)
 
 // Experiment returns the flag name of an n/a reason that starts with "experimental", and whether

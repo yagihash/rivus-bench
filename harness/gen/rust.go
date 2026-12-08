@@ -40,7 +40,7 @@ const rustFile = "fixture.rs"
 //     and fail.
 
 // RustEdition is the edition of every fixture's Cargo.toml: the language version of the Rust
-// fixtures (docs/DESIGN.md §0.1).
+// fixtures.
 const RustEdition = "2024"
 
 // rustCrateDirs are the directories of the crates that a fixture can bring, with the files of each given in the template (`//file: pm/Cargo.toml`,
@@ -52,7 +52,7 @@ var rustCrateDirs = []string{"ext", "pm"}
 // RustOverflowChecks says whether the fixtures are built with overflow checks, read from the
 // [profile.dev] that cargoToml writes (not a constant of its own): cargo's default for the dev
 // profile is on, and an `overflow-checks = false` there turns it off. The CFG truth of the rows
-// whose arithmetic overflows depends on it (docs/DESIGN.md §2.6).
+// whose arithmetic overflows depends on it.
 func RustOverflowChecks() bool {
 	prof := false
 	on := true

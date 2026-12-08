@@ -1,6 +1,6 @@
 // Prints the syntax kinds (the names of the `visitXxx` methods of kinds.txt) that occur in the Dart files given as
 // arguments, sorted, one per line, on stdout. A static read with the pinned `analyzer`; nothing is run.
-// Used by `harness check-grammar -set programs` for the `uses.kinds` of a program (docs/G15-PLAN.md §3.2).
+// Used by `harness check-grammar -set programs` for the `uses.kinds` of a program.
 // Run from grammar/dart: `dart run bin/source_kinds.dart /abs/a.dart /abs/b.dart`, or with `-- ` after each group of files
 // (`a.dart b.dart -- c.dart --`) to get one result per group, closed by a `--` line.
 import 'dart:io';

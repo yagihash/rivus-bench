@@ -1,4 +1,4 @@
-// Package combos is the core of G13 (docs/G13-PLAN.md): the representative rule of §1.2, combos/<lang>/reps.json, the
+// Package combos is the core of G13: the representative rule of §1.2, combos/<lang>/reps.json, the
 // nine contexts and the loader of the context templates. It is not imported by harness/truth (the Rust shared input
 // hash covers that package's imports).
 package combos
@@ -25,7 +25,7 @@ type Rep struct {
 	C string `json:"C"`
 }
 
-// Context is one context of docs/G13-PLAN.md §2.2: NA is its reason when it does not apply to the language.
+// Context is one context: NA is its reason when it does not apply to the language.
 type Context struct{ Name, NA string }
 
 var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref"}

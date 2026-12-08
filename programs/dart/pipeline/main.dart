@@ -1,4 +1,4 @@
-// A batch pipeline of the programs of docs/G15-PLAN.md §1: ingest, generic stages, fan-out to receivers, aggregate, store and push.
+// A batch pipeline of the programs: ingest, generic stages, fan-out to receivers, aggregate, store and push.
 import 'aggregate.dart';
 import 'fakes/db.dart';
 import 'fakes/fs.dart';
