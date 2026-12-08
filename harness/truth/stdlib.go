@@ -26,18 +26,23 @@ import (
 // row's `verbatim` is observed too: every string the sink received contains the source string of its pass. A `none` row has flow false and
 // reason no-dependence. The control of each entry (ctrl_<id>) is checked as a control, but has no row: one row per variant is the contract.
 //
-// The take runs the Go driver only so far. Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
+// The take runs the Go and the Dart driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
+// not read by the take: dartBuildIn writes the package configuration). Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
 
 // StdlibMeta is the name of the record of the toolchain of the set, in stdlib/<lang>.
 const StdlibMeta = "_meta.json"
 
 // StdlibLang is the language l for the fixtures of stdlib/<lang>.
 func StdlibLang(l Lang) (Lang, error) {
-	if l.Name != "go" || l.FlowCalls == nil {
-		return l, fmt.Errorf("the stdlib set is for -lang go only so far")
+	if (l.Name != "go" && l.Name != "dart") || l.FlowCalls == nil {
+		return l, fmt.Errorf("the stdlib set is for -lang go and dart only so far")
 	}
+	in := filepath.Join("stdlib", l.Name)
 	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
-		return goBuildIn(filepath.Join("stdlib", l.Name), root, id, tmp, wrapped)
+		if l.Name == "dart" {
+			return dartBuildIn(in, root, id, tmp, wrapped, nil)
+		}
+		return goBuildIn(in, root, id, tmp, wrapped)
 	}
 	return l, nil
 }
