@@ -1,0 +1,444 @@
+{
+  "program": "eventloop",
+  "lang": "dart",
+  "files": [
+    "dispatch.dart",
+    "effects.dart",
+    "handler.dart",
+    "main.dart",
+    "middleware.dart",
+    "queue.dart",
+    "types.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "dispatch.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.dart",
+      "line": 18,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.dart",
+      "line": 30,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "pull",
+      "file": "dispatch.dart",
+      "line": 32,
+      "col": 24
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "dispatch.dart",
+      "line": 41,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-count",
+      "file": "effects.dart",
+      "line": 23,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "effects.dart",
+      "line": 25,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-prev",
+      "file": "effects.dart",
+      "line": 27,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-last",
+      "file": "effects.dart",
+      "line": 37,
+      "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.dart",
+      "line": 46,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 51,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 58,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 65,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-sum",
+      "file": "effects.dart",
+      "line": 68,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 9,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 14,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "num",
+      "file": "handler.dart",
+      "line": 18,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 32,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 36,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "text",
+      "file": "handler.dart",
+      "line": 38,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 47,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 51,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 61,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "handler.dart",
+      "line": 65,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 13,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "e-line",
+      "file": "main.dart",
+      "line": 15,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "e-base",
+      "file": "main.dart",
+      "line": 16,
+      "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 21,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 25,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 52,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 62,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "e-n1",
+      "file": "main.dart",
+      "line": 66,
+      "col": 16
+    },
+    {
+      "kind": "source",
+      "id": "e-msg",
+      "file": "main.dart",
+      "line": 67,
+      "col": 24
+    },
+    {
+      "kind": "source",
+      "id": "e-n2",
+      "file": "main.dart",
+      "line": 68,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 79,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 86,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "e-limit",
+      "file": "main.dart",
+      "line": 88,
+      "col": 68
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 5,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 23,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "limit",
+      "file": "middleware.dart",
+      "line": 28,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 37,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "trim",
+      "file": "middleware.dart",
+      "line": 42,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 52,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 56,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "log-put",
+      "file": "middleware.dart",
+      "line": 58,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 65,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 67,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 75,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 77,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 85,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "middleware.dart",
+      "line": 87,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "queue.dart",
+      "line": 12,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "queue.dart",
+      "line": 17,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 16,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 42,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 49,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FunctionExpression",
+      "GenericTypeAlias",
+      "AwaitExpression",
+      "ExtensionDeclaration",
+      "SwitchStatement",
+      "TryStatement",
+      "ForStatement",
+      "IfStatement",
+      "RecordLiteral",
+      "ListLiteral",
+      "StringInterpolation",
+      "MethodDeclaration",
+      "ClassDeclaration"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "field",
+      "elem",
+      "file",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}

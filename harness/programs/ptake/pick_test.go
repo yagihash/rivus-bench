@@ -1,0 +1,34 @@
+package ptake
+
+import (
+	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/programs"
+)
+
+func TestPickCallee(t *testing.T) {
+	p := &Program{Marker: map[string]programs.Marker{"layer b": {Kind: "layer", ID: "b", File: "pipe/s.go", Line: 12, Col: 3}}}
+	two := []string{"pipe/agg.go:5:6 Agg.Take", "pipe/store.go:9:6 Store.Take"}
+	lits := []string{"pipe/s.go:4:9 func-lit", "pipe/s.go:10:9 func-lit", "pipe/s.go:20:9 func-lit"}
+	for _, c := range []struct {
+		seen []string
+		want string
+		got  string // "" means an error
+	}{
+		{two[:1], "", two[0]},         // one callee: no label needed
+		{two[:1], "Agg.Take", two[0]}, // a label that matches
+		{two, "Store.Take", two[1]},   // two callees: the row's path uses the second
+		{two, "", ""},                 // two callees, no label
+		{two, "Push.Take", ""},        // never observed
+		{two[:1], "Store.Take", ""},   // a label for a callee the runs did not see
+		{nil, "", ""},                 // not a call at all
+		{lits, "in:b", lits[1]},       // a function literal, named by the layer inside it
+		{lits[2:], "in:b", ""},        // none starts before the marker
+		{lits, "in:nope", ""},         // no such layer
+	} {
+		got, err := p.pickCallee(c.seen, c.want)
+		if (err != nil) != (c.got == "") || got != c.got {
+			t.Errorf("pickCallee(%v, %q) = %q, %v; want %q", c.seen, c.want, got, err, c.got)
+		}
+	}
+}

@@ -1,0 +1,179 @@
+{
+  "program": "eventloop",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "handler/handler.go",
+    "mw/dispatch.go",
+    "mw/mw.go",
+    "queue/queue.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-count",
+      "file": "effects.go",
+      "line": 26,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "effects.go",
+      "line": 28,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-prev",
+      "file": "effects.go",
+      "line": 30,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-last",
+      "file": "effects.go",
+      "line": 38,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.go",
+      "line": 45,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-sum",
+      "file": "effects.go",
+      "line": 62,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "e-line",
+      "file": "entry.go",
+      "line": 13,
+      "col": 24
+    },
+    {
+      "kind": "source",
+      "id": "e-base",
+      "file": "entry.go",
+      "line": 14,
+      "col": 13
+    },
+    {
+      "kind": "source",
+      "id": "e-n1",
+      "file": "entry.go",
+      "line": 53,
+      "col": 27
+    },
+    {
+      "kind": "source",
+      "id": "e-msg",
+      "file": "entry.go",
+      "line": 54,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "e-n2",
+      "file": "entry.go",
+      "line": 55,
+      "col": 27
+    },
+    {
+      "kind": "source",
+      "id": "e-limit",
+      "file": "entry.go",
+      "line": 69,
+      "col": 81
+    },
+    {
+      "kind": "layer",
+      "id": "num",
+      "file": "handler/handler.go",
+      "line": 30,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "text",
+      "file": "handler/handler.go",
+      "line": 46,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "pull",
+      "file": "mw/dispatch.go",
+      "line": 18,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "mw/dispatch.go",
+      "line": 24,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "limit",
+      "file": "mw/mw.go",
+      "line": 32,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "trim",
+      "file": "mw/mw.go",
+      "line": 42,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "log-put",
+      "file": "mw/mw.go",
+      "line": 52,
+      "col": 4
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FuncLit",
+      "DeferStmt",
+      "LabeledStmt",
+      "CompositeLit",
+      "InterfaceType",
+      "RangeStmt",
+      "SwitchStmt",
+      "SelectorExpr",
+      "IndexExpr",
+      "StarExpr",
+      "BranchStmt"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "field",
+      "elem",
+      "file",
+      "ref",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}

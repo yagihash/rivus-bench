@@ -1,0 +1,336 @@
+{
+  "program": "reqhandler",
+  "lang": "dart",
+  "files": [
+    "audit.dart",
+    "decode.dart",
+    "main.dart",
+    "repo.dart",
+    "respond.dart",
+    "service.dart",
+    "types.dart",
+    "validate.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "audit.dart",
+      "line": 7,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "audit.dart",
+      "line": 11,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "audit.dart",
+      "line": 18,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "decode.dart",
+      "line": 6,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 15,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "r-key",
+      "file": "main.dart",
+      "line": 17,
+      "col": 17
+    },
+    {
+      "kind": "source",
+      "id": "r-line",
+      "file": "main.dart",
+      "line": 19,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 25,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "r-hdr",
+      "file": "main.dart",
+      "line": 27,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "r-qty",
+      "file": "main.dart",
+      "line": 29,
+      "col": 22
+    },
+    {
+      "kind": "source",
+      "id": "r-name",
+      "file": "main.dart",
+      "line": 29,
+      "col": 39
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 38,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "dec",
+      "file": "main.dart",
+      "line": 40,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 50,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "main.dart",
+      "line": 52,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "main.dart",
+      "line": 53,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "svc",
+      "file": "main.dart",
+      "line": 57,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 67,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "r-id",
+      "file": "main.dart",
+      "line": 69,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 73,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 83,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "hook-add",
+      "file": "repo.dart",
+      "line": 29,
+      "col": 10
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "hook-upd",
+      "file": "repo.dart",
+      "line": 37,
+      "col": 10
+    },
+    {
+      "kind": "probe",
+      "file": "respond.dart",
+      "line": 6,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-status",
+      "file": "respond.dart",
+      "line": 8,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-body",
+      "file": "respond.dart",
+      "line": 10,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-push",
+      "file": "respond.dart",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 12,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 23,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 30,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 48,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "service.dart",
+      "line": 53,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "add",
+      "file": "service.dart",
+      "line": 56,
+      "col": 10
+    },
+    {
+      "kind": "probe",
+      "file": "service.dart",
+      "line": 63,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 21,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 31,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 38,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "validate.dart",
+      "line": 16,
+      "col": 3
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "IfStatement",
+      "SwitchExpression",
+      "TryStatement",
+      "ConditionalExpression",
+      "StringInterpolation",
+      "MethodDeclaration",
+      "ObjectPattern",
+      "WhenClause",
+      "EnumDeclaration",
+      "ForStatement",
+      "FunctionExpression",
+      "RecordLiteral"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "field",
+      "elem",
+      "file",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}

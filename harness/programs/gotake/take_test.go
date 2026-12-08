@@ -103,6 +103,7 @@ func TestTakeFails(t *testing.T) {
 		{"explicit, but only a branch", `"to": "k-aud", "reached": true, "implicit": true`, `"to": "k-aud", "reached": true`,
 			"req-ok--r-k--k-aud is listed with implicit=false, but the run sees the implicit"},
 		{"a hop that is no call the runs saw", `"via": ["svc"]`, `"via": ["dead"]`, "the arg-param hop at main.go:22:3 is not a call the runs of req-ok saw"},
+		{"a label that names a callee never observed", `"via": ["svc"]`, `"via": ["svc=Nope"]`, `the label "Nope" names 0 of the callees`},
 		{"a layer with no edge", `"layers": {"svc": "arg-param", "dead": "arg-param"}`, `"layers": {"dead": "arg-param"}`, `the layer "svc" has no edge`},
 	} {
 		t.Run(c.name, func(t *testing.T) {

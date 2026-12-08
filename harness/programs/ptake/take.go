@@ -12,6 +12,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -231,7 +232,7 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string]string) (string, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (string, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
@@ -256,15 +257,19 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string]string) (string
 		return line(row)
 	}
 	hops := []hop{}
-	for _, la := range e.Via {
+	for _, v := range e.Via {
+		la, want := programs.SplitVia(v)
 		m := p.Marker["layer "+la]
 		h := hop{Edge: p.Reach.Layers[la], Site: fmt.Sprintf("%s:%d:%d", m.File, m.Line, m.Col)}
 		if h.Edge == "" {
 			return "", fmt.Errorf("%s: the layer %q has no edge in reach.json layers", id, la)
 		}
 		if hopsWithCall[h.Edge] {
-			if h.Callee = calls[h.Site]; h.Callee == "" {
+			if len(calls[h.Site]) == 0 {
 				return "", fmt.Errorf("%s: the %s hop at %s is not a call the runs of %s saw", id, h.Edge, h.Site, e.Scenario)
+			}
+			if h.Callee, err = p.pickCallee(calls[h.Site], want); err != nil {
+				return "", fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
 		hops = append(hops, h)
@@ -275,16 +280,61 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string]string) (string
 	return line(row)
 }
 
+// pickCallee is the callee of a hop among the callees that the runs saw at its site. A site with one callee needs no label; with several,
+// the via entry's label must say which one the row's path takes: the callee's name as after its position ("Store.Take"), or, for the
+// callees that have no name of their own (function literals), "in:<layer>": the callee that starts last at or before that layer's marker.
+func (p *Program) pickCallee(seen []string, want string) (string, error) {
+	if len(seen) == 0 {
+		return "", errors.New("not a call the runs saw")
+	}
+	if want == "" {
+		if len(seen) > 1 {
+			return "", fmt.Errorf("the site has %d callees (%s): name one in the via entry as layer=Name or layer=in:layer", len(seen), strings.Join(seen, "; "))
+		}
+		return seen[0], nil
+	}
+	var got []string
+	if lay, ok := strings.CutPrefix(want, "in:"); ok {
+		m, found := p.Marker["layer "+lay]
+		if !found {
+			return "", fmt.Errorf("the label %q: no {{layer %q}} marker", want, lay)
+		}
+		var bl, bc int
+		for _, c := range seen {
+			var f string
+			var l, col int
+			if _, err := fmt.Sscanf(strings.ReplaceAll(strings.SplitN(c, " ", 2)[0], ":", " "), "%s %d %d", &f, &l, &col); err != nil || f != m.File {
+				continue
+			}
+			if l < m.Line || l == m.Line && col <= m.Col {
+				if l > bl || l == bl && col > bc {
+					bl, bc, got = l, col, []string{c}
+				}
+			}
+		}
+	} else {
+		for _, c := range seen {
+			if _, name, _ := strings.Cut(c, " "); name == want {
+				got = append(got, c)
+			}
+		}
+	}
+	if len(got) != 1 {
+		return "", fmt.Errorf("the label %q names %d of the callees the runs saw there (%s)", want, len(got), strings.Join(seen, "; "))
+	}
+	return got[0], nil
+}
+
 func line(m map[string]any) (string, error) {
 	b, err := truth.Canon(m)
 	return string(b), err
 }
 
 // calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
-// scenario the callee of each site, for the hop check.
-func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string]string, error) {
+// scenario the callees of each site, for the hop check.
+func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string][]string, error) {
 	var lines []string
-	bySite := map[string]map[string]string{}
+	bySite := map[string]map[string][]string{}
 	for _, s := range p.Reach.Scenarios {
 		res, err := l.Resolve(p, s, obs.Calls[s])
 		if ne := (*truth.NotObservedError)(nil); errors.As(err, &ne) {
@@ -293,7 +343,7 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string]str
 		if err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", s, err)
 		}
-		bySite[s] = map[string]string{}
+		bySite[s] = map[string][]string{}
 		for _, r := range res {
 			site := fmt.Sprintf("%s:%d:%d", r.File, r.Line, r.Col)
 			m := map[string]any{"callee": r.Callee, "fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "scenario": s, "implicit": r.Implicit, "site": site}
@@ -314,7 +364,9 @@ func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string]str
 				return nil, nil, err
 			}
 			lines = append(lines, ln)
-			bySite[s][site] = r.Callee
+			if !slices.Contains(bySite[s][site], r.Callee) {
+				bySite[s][site] = append(bySite[s][site], r.Callee)
+			}
 		}
 	}
 	sort.Strings(lines)

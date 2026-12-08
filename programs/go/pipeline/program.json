@@ -53,6 +53,34 @@
     },
     {
       "kind": "layer",
+      "id": "norm",
+      "file": "entry.go",
+      "line": 36,
+      "col": 32
+    },
+    {
+      "kind": "layer",
+      "id": "clip",
+      "file": "entry.go",
+      "line": 40,
+      "col": 32
+    },
+    {
+      "kind": "layer",
+      "id": "pfxfn",
+      "file": "entry.go",
+      "line": 50,
+      "col": 36
+    },
+    {
+      "kind": "layer",
+      "id": "lblfn",
+      "file": "entry.go",
+      "line": 53,
+      "col": 34
+    },
+    {
+      "kind": "layer",
       "id": "ingest",
       "file": "entry.go",
       "line": 58,

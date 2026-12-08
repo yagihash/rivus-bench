@@ -33,11 +33,11 @@ func feed() *fakes.Conn {
 // ledger, the wire and the aggregate. cut caps the quantity, and note is the prefix of the messages.
 func batch(c *fakes.Conn, backlog *fakes.DB, fs *fakes.FS, cut int, note string) {
 	tag := fs.ReadAll("tags")
-	norm := pipe.NewStage("norm", func(r pipe.Rec) pipe.Rec {
+	norm := pipe.NewStage("norm", {{layer "norm"}}func(r pipe.Rec) pipe.Rec {
 		r.Name = r.Name + "/" + tag
 		return r
 	})
-	clip := pipe.NewStage("clip", func(r pipe.Rec) pipe.Rec {
+	clip := pipe.NewStage("clip", {{layer "clip"}}func(r pipe.Rec) pipe.Rec {
 		if r.Qty > cut {
 			r.Qty, r.Over = cut, true
 		}
@@ -47,10 +47,10 @@ func batch(c *fakes.Conn, backlog *fakes.DB, fs *fakes.FS, cut int, note string)
 	if d() {
 		stages = stages[:1]
 	}
-	prefix := pipe.NewStage("prefix", func(s string) string {
+	prefix := pipe.NewStage("prefix", {{layer "pfxfn"}}func(s string) string {
 		return note + ":" + s
 	})
-	label := pipe.NewStage("label", func(s string) string {
+	label := pipe.NewStage("label", {{layer "lblfn"}}func(s string) string {
 		return "n:" + s
 	})
 	db, wire, agg := &fakes.DB{}, &fakes.Conn{}, &pipe.Agg{}
