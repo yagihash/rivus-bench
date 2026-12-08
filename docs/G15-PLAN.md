@@ -193,3 +193,14 @@ Twenty tasks; three developers fit waves 0 and 2. Wave 2 is the part the first p
 - The follow-ups of the context nesting (context inside context as a generator rule, a Dart mixin form of `iface`, Rust static dispatch, a `kill` control per context): the programs stack contexts by design, by hand, not by a rule that is verified for every combination.
 - A tool adapter, scoring (recall / false positive per program is by the user, as in SCALE.md §5), `check-scale` hints, `.github/` changes, a change of `.github/ghmint/`, rulesets or settings.
 - Any measurement that needs the code: the take time, the real rows and calls counts (`G15-GO-1` and `G15-CHECK` give them).
+
+## 9. Corrections after G15-CHECK (2026-12-08)
+
+The plan above is kept as written. What the check found different from it (the numbers are in DESIGN.md §10, "G15 check"):
+
+- 4.3 and 4.4: the coverage cells `<lang>-prog-<name>` are in `coverage.json` but are not rows of the `coverage` kind of `truth-diff` (they have no `kind`), so the report shows no coverage change for the programs.
+- 1.1: two programs are above 400 lines of source (Dart `eventloop` 440, Rust `cfgreader` 413); a program has 6 to 9 files, not 8 to 12 in Go.
+- 1.2: the syntax kinds per program are 8 to 13 declared in `uses.kinds`, not 25 to 40.
+- 3.1: 11 reached rows are inside one function (`via: []`): the hop check has nothing to check for them.
+- 5.1: the rows are 348 flow (173 reached, 175 controls) and 1,505 calls; the files in `programs/<lang>/` are 54, 55 and 54, because the plan did not count the fakes, `program.json`, the truth and `_meta.json`.
+- 5.2: the programs add 5 s (Go), 14 s (Rust) and **84 s (Dart)** to the combos jobs; the Dart estimate (+12 s) was 7 times too low, because `gen-programs` and `check-grammar` each start the analyzer for `uses.kinds`. The run is 4 min 34 s to 5 min 3 s.
