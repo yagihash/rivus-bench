@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:100:8 CtxBoxE.run","combo":"dart-throwexpression--expression@field:ret","ctx":"field","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:118:8"}
+{"callee":"fixture.dart:10:5 ctxCallE","combo":"dart-throwexpression--expression@call:ret","ctx":"call","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:26:16"}
+{"callee":"fixture.dart:123:11 ctxElemE","combo":"dart-throwexpression--expression@elem:ret","ctx":"elem","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:139:16"}
+{"callee":"fixture.dart:144:5 ctxCallC","combo":"dart-throwexpression--expression@call:ret","ctx":"call","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:160:16"}
+{"callee":"fixture.dart:171:5 ctxGenC","combo":"dart-throwexpression--expression@generic:ret","ctx":"generic","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:167:16"}
+{"callee":"fixture.dart:188:17 func-lit","combo":"dart-throwexpression--expression@closure:ret","ctx":"closure","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:200:21"}
+{"callee":"fixture.dart:209:7 CtxImplC.run","combo":"dart-throwexpression--expression@iface:ret","ctx":"iface","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:227:21"}
+{"callee":"fixture.dart:234:8 CtxBoxC.run","combo":"dart-throwexpression--expression@field:ret","ctx":"field","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:252:8"}
+{"callee":"fixture.dart:257:11 ctxElemC","combo":"dart-throwexpression--expression@elem:ret","ctx":"elem","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:273:16"}
+{"callee":"fixture.dart:37:5 ctxGenE","combo":"dart-throwexpression--expression@generic:ret","ctx":"generic","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:33:16"}
+{"callee":"fixture.dart:54:17 func-lit","combo":"dart-throwexpression--expression@closure:ret","ctx":"closure","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:66:21"}
+{"callee":"fixture.dart:75:7 CtxImplE.run","combo":"dart-throwexpression--expression@iface:ret","ctx":"iface","dir":"ret","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:93:21"}
