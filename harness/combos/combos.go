@@ -68,7 +68,26 @@ func readTruth(path string) (map[string]truthRow, error) {
 }
 
 // Reps applies the rule of §1.2 to every row that has a positive int flow. It returns the representatives by fixture id.
-func Reps(lang, root string) (map[string]Rep, error) {
+func Reps(lang, root string) (map[string]Rep, error) { return RepsOf(lang, root, table.TypeInt) }
+
+// ctrlOf is the id of the control of value type typ: ctrl-1 for int (as always), and for string the entry's control of that
+// type (ctrl-1 when its first flow is a string, else ctrl-2). It is "" when the entry has none.
+func ctrlOf(m table.Meaning, typ string) string {
+	if typ == table.TypeInt {
+		return table.CtrlID
+	}
+	for _, c := range table.Controls(m) {
+		if c.Value == typ {
+			return c.ID
+		}
+	}
+	return ""
+}
+
+// RepsOf is Reps for the flows of the value type typ (int or string): the same rule, the control of that type. A row with no
+// positive flow of the type has no entry. A string entry uses the row's own string control (ctrl-1 or ctrl-2), never the int one:
+// the combo of a type needs a control that holds that type.
+func RepsOf(lang, root, typ string) (map[string]Rep, error) {
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", lang, "meaning"))
 	if err != nil {
 		return nil, err
@@ -89,7 +108,7 @@ func Reps(lang, root string) (map[string]Rep, error) {
 		var rep Rep
 		for _, f := range m.Flows {
 			t := tr[f.ID]
-			if table.FlowType(f) != table.TypeInt || !t.Flow {
+			if table.FlowType(f) != typ || !t.Flow {
 				continue
 			}
 			if f.Implicit && rep.I == "" {
@@ -101,21 +120,34 @@ func Reps(lang, root string) (map[string]Rep, error) {
 		if rep.E == "" && rep.I == "" {
 			continue
 		}
-		if c, ok := tr[table.CtrlID]; !ok || c.Type != table.TypeInt {
-			return nil, fmt.Errorf("%s: row %s has no int control %s", lang, m.Row, table.CtrlID)
+		ctrl := ctrlOf(m, typ)
+		if c, ok := tr[ctrl]; !ok || ctrl == "" || c.Type != typ {
+			return nil, fmt.Errorf("%s: row %s has no %s control %s", lang, m.Row, typ, ctrl)
 		}
-		rep.C = table.CtrlID
+		rep.C = ctrl
 		out[id] = rep
 	}
 	return out, nil
 }
 
 // Path is the file of the representatives of a language.
-func Path(root, lang string) string { return filepath.Join(root, "combos", lang, "reps.json") }
+func Path(root, lang string) string { return PathOf(root, lang, table.TypeInt) }
+
+// PathOf is the file of the representatives of a type: reps.json for int, reps-<type>.json for the others. A string entry
+// has the id of the same base row as the int one; the types are told apart by the flow ids and the truth rows' `type`.
+func PathOf(root, lang, typ string) string {
+	if typ == table.TypeInt {
+		return filepath.Join(root, "combos", lang, "reps.json")
+	}
+	return filepath.Join(root, "combos", lang, "reps-"+typ+".json")
+}
 
 // Read reads the recorded representatives; a missing file is empty.
-func Read(root, lang string) (map[string]Rep, error) {
-	data, err := os.ReadFile(Path(root, lang))
+func Read(root, lang string) (map[string]Rep, error) { return ReadOf(root, lang, table.TypeInt) }
+
+// ReadOf is Read for a type.
+func ReadOf(root, lang, typ string) (map[string]Rep, error) {
+	data, err := os.ReadFile(PathOf(root, lang, typ))
 	if os.IsNotExist(err) {
 		return map[string]Rep{}, nil
 	} else if err != nil {
@@ -125,7 +157,7 @@ func Read(root, lang string) (map[string]Rep, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&m); err != nil {
-		return nil, fmt.Errorf("%s: %w", Path(root, lang), err)
+		return nil, fmt.Errorf("%s: %w", PathOf(root, lang, typ), err)
 	}
 	return m, nil
 }
@@ -133,6 +165,11 @@ func Read(root, lang string) (map[string]Rep, error) {
 // Merge keeps every recorded entry as it is and applies the rule only to the rows without one (§1.2, 4). An entry whose row
 // exists but has no positive int flow any more is an error (the same one as Check's); an entry whose row is gone is dropped.
 func Merge(root, lang string, recorded, computed map[string]Rep) (map[string]Rep, error) {
+	return MergeOf(root, lang, table.TypeInt, recorded, computed)
+}
+
+// MergeOf is Merge for a type.
+func MergeOf(root, lang, typ string, recorded, computed map[string]Rep) (map[string]Rep, error) {
 	out := map[string]Rep{}
 	for id, r := range computed {
 		out[id] = r
@@ -142,7 +179,7 @@ func Merge(root, lang string, recorded, computed map[string]Rep) (map[string]Rep
 		if _, ok := computed[id]; ok {
 			out[id] = r
 		} else if _, err := readTruth(filepath.Join(root, "truth", lang, id+".flow.jsonl")); err == nil {
-			errs = append(errs, noFlowMsg(lang, id))
+			errs = append(errs, noFlowMsg(lang, id, typ))
 		} // else: an entry is removed only with its row
 	}
 	if len(errs) > 0 {
@@ -152,8 +189,8 @@ func Merge(root, lang string, recorded, computed map[string]Rep) (map[string]Rep
 	return out, nil
 }
 
-func noFlowMsg(lang, id string) string {
-	return fmt.Sprintf("%s: entry %s: the row has no positive int flow any more", Path("", lang), id)
+func noFlowMsg(lang, id, typ string) string {
+	return fmt.Sprintf("%s: entry %s: the row has no positive %s flow any more", PathOf("", lang, typ), id, typ)
 }
 
 // Marshal writes reps.json deterministically (keys sorted, one entry per line).
@@ -179,50 +216,56 @@ func Marshal(reps map[string]Rep) []byte {
 }
 
 // Write records the representatives of a language: the rule for rows without an entry, the recorded entries as they are.
-func Write(root, lang string) error {
-	computed, err := Reps(lang, root)
+func Write(root, lang string) error { return WriteOf(root, lang, table.TypeInt) }
+
+// WriteOf is Write for a type.
+func WriteOf(root, lang, typ string) error {
+	computed, err := RepsOf(lang, root, typ)
 	if err != nil {
 		return err
 	}
-	rec, err := Read(root, lang)
+	rec, err := ReadOf(root, lang, typ)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(Path(root, lang)), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(PathOf(root, lang, typ)), 0o755); err != nil {
 		return err
 	}
-	merged, err := Merge(root, lang, rec, computed)
+	merged, err := MergeOf(root, lang, typ, rec, computed)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(Path(root, lang), Marshal(merged), 0o644)
+	return os.WriteFile(PathOf(root, lang, typ), Marshal(merged), 0o644)
 }
 
 // Check enforces §1.2: every row with a positive int flow has an entry, every entry's ids exist in the base truth with the
 // type and implicitness of the table, and no entry outlives its row. It returns the problems.
-func Check(root, lang string) []string {
-	computed, err := Reps(lang, root)
+func Check(root, lang string) []string { return CheckOf(root, lang, table.TypeInt) }
+
+// CheckOf is Check for a type.
+func CheckOf(root, lang, typ string) []string {
+	computed, err := RepsOf(lang, root, typ)
 	if err != nil {
 		return []string{err.Error()}
 	}
-	rec, err := Read(root, lang)
+	rec, err := ReadOf(root, lang, typ)
 	if err != nil {
 		return []string{err.Error()}
 	}
 	var errs []string
 	for id := range computed {
 		if _, ok := rec[id]; !ok {
-			errs = append(errs, fmt.Sprintf("%s: row %s has flow truth but no entry (run harness gen-combos -lang %s)", Path("", lang), id, lang))
+			errs = append(errs, fmt.Sprintf("%s: row %s has flow truth but no entry (run harness gen-combos -lang %s)", PathOf("", lang, typ), id, lang))
 		}
 	}
 	for id, r := range rec {
 		tr, err := readTruth(filepath.Join(root, "truth", lang, id+".flow.jsonl"))
 		if err != nil {
-			errs = append(errs, fmt.Sprintf("%s: entry %s has no row: %v", Path("", lang), id, err))
+			errs = append(errs, fmt.Sprintf("%s: entry %s has no row: %v", PathOf("", lang, typ), id, err))
 			continue
 		}
 		if _, ok := computed[id]; !ok {
-			errs = append(errs, noFlowMsg(lang, id))
+			errs = append(errs, noFlowMsg(lang, id, typ))
 		}
 		for _, p := range []struct {
 			name, fid string
@@ -231,15 +274,15 @@ func Check(root, lang string) []string {
 			if p.fid == "" {
 				continue
 			}
-			if t, ok := tr[p.fid]; !ok || t.Type != table.TypeInt || t.Implicit != p.implicit || !t.Flow {
-				errs = append(errs, fmt.Sprintf("%s: entry %s.%s = %q is not an int flow of the base truth with implicit=%v", Path("", lang), id, p.name, p.fid, p.implicit))
+			if t, ok := tr[p.fid]; !ok || t.Type != typ || t.Implicit != p.implicit || !t.Flow {
+				errs = append(errs, fmt.Sprintf("%s: entry %s.%s = %q is not %s flow of the base truth with implicit=%v", PathOf("", lang, typ), id, p.name, p.fid, article(typ), p.implicit))
 			}
 		}
-		if c, ok := tr[r.C]; !ok || c.Type != table.TypeInt || r.C == "" {
-			errs = append(errs, fmt.Sprintf("%s: entry %s.C = %q is not an int control of the base truth", Path("", lang), id, r.C))
+		if c, ok := tr[r.C]; !ok || c.Type != typ || r.C == "" {
+			errs = append(errs, fmt.Sprintf("%s: entry %s.C = %q is not %s control of the base truth", PathOf("", lang, typ), id, r.C, article(typ)))
 		}
 		if r.E == "" && r.I == "" {
-			errs = append(errs, fmt.Sprintf("%s: entry %s has neither E nor I", Path("", lang), id))
+			errs = append(errs, fmt.Sprintf("%s: entry %s has neither E nor I", PathOf("", lang, typ), id))
 		}
 	}
 	sort.Strings(errs)
@@ -261,4 +304,12 @@ func readReasons(root, lang, name string) (map[string]string, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return m, nil
+}
+
+// article puts "a" or "an" before a type name in a message.
+func article(typ string) string {
+	if typ == table.TypeInt {
+		return "an " + typ
+	}
+	return "a " + typ
 }

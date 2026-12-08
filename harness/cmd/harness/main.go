@@ -309,6 +309,9 @@ func run(args []string, stdout, stderr *os.File) int {
 		}
 		errs = append(errs, truth.CheckFlowFiles(*root, *lang)...)
 		errs = append(errs, combos.Check(*root, *lang)...)
+		if _, err := os.Stat(combos.PathOf(*root, *lang, "string")); err == nil { // the string representatives are checked once recorded
+			errs = append(errs, combos.CheckOf(*root, *lang, "string")...)
+		}
 		if *lang == "dart" {
 			errs = append(errs, checkProbeShadow(ms)...)
 		}
