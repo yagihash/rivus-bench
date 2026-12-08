@@ -57,6 +57,24 @@ fetch_tags() {
   return "$missing"
 }
 
+# `combos_take <lang> <set> <ids>`: take the truth of a combos set (`combos` or `combos-ret`); <ids> is the fixture ids, one per line.
+# With COMBOS_BATCH set the take runs in batches of that many ids: it starts one build per fixture at once, and for Dart that is too
+# many processes for a runner (it is killed). Every batch runs, so that one run shows all the failures; the status fails if any failed.
+combos_take() {
+  local lang=$1 set=$2 ids=$3
+  if [ -z "${COMBOS_BATCH:-}" ]; then
+    go run ./harness/cmd/harness take-truth -lang "$lang" -set "$set" -twice=false
+    return
+  fi
+  local failed=0 batch
+  while [ -n "$ids" ]; do
+    batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
+    ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
+    go run ./harness/cmd/harness take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || failed=1
+  done
+  [ "$failed" = 0 ]
+}
+
 # `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job; docs/G13-PLAN.md §6.3). The generated combos
 # files are compared with the commit, then the truth of the combos set is taken and compared. With no `combos/<lang>/fixtures` tree
 # (no combination is committed yet) only reps.json is checked, so the mode passes trivially.
@@ -74,20 +92,7 @@ combos_mode() {
     (cd grammar/dart && dart pub get)
   fi
   group "Check the combos truth ($lang)"
-  if [ -n "${COMBOS_BATCH:-}" ]; then
-    # The take starts one build per fixture at once; for Dart that is too many processes for a runner (it is killed). Take in batches.
-    local ids failed=0
-    ids=$(ls "combos/$lang/fixtures")
-    while [ -n "$ids" ]; do
-      local batch
-      batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
-      ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
-      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false -only "$batch" || failed=1 # every batch runs, so that one run shows all the failures
-    done
-    [ "$failed" = 0 ]
-  else
-    go run ./harness/cmd/harness take-truth -lang "$lang" -set combos -twice=false
-  fi
+  combos_take "$lang" combos "$(ls "combos/$lang/fixtures")"
   check_clean "combos/$lang"
   group "Check the combos grammar ($lang)"
   go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos
@@ -106,19 +111,7 @@ combos_ret_mode() {
     return 0
   fi
   group "Check the return-direction combos truth ($lang)"
-  if [ -n "${COMBOS_BATCH:-}" ]; then # in batches, as combos_mode does (Dart)
-    local ids failed=0
-    ids=$(ls "combos/$lang/return/fixtures")
-    while [ -n "$ids" ]; do
-      local batch
-      batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
-      ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
-      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false -only "$batch" || failed=1
-    done
-    [ "$failed" = 0 ]
-  else
-    go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false
-  fi
+  combos_take "$lang" combos-ret "$(ls "combos/$lang/return/fixtures")"
   check_clean "combos/$lang/return"
   group "Check the return-direction combos grammar ($lang)"
   go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos-ret
