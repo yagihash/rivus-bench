@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,17 +13,17 @@ pub fn fixture() {
 use crate::rt::{d, sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:17:12 from");
+            let _a = p("fixture.rs:20:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:22:8 conv");
+        let _a = p("fixture.rs:25:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -43,32 +46,32 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_try_ok_call() {
-    let _a = p("fixture.rs:45:8 flow_try_ok_call");
+    let _a = p("fixture.rs:48:8 flow_try_ok_call");
     let ctx_s = source();
     let ctx_r = ctx_call_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_try_ok_generic() {
-    let _a = p("fixture.rs:52:8 flow_try_ok_generic");
+    let _a = p("fixture.rs:55:8 flow_try_ok_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:59:8 ctx_gen_e");
+    let _a = p("fixture.rs:62:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:65:12 from");
+            let _a = p("fixture.rs:68:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:70:8 conv");
+        let _a = p("fixture.rs:73:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -90,21 +93,35 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     out
 }
 
+pub fn flow_try_ok_file() {
+    let _a = p("fixture.rs:96:8 flow_try_ok_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_e(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_try_ok_pkg() {
+    let _a = p("fixture.rs:103:8 flow_try_ok_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_e(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_try_ok_closure() {
-    let _a = p("fixture.rs:93:8 flow_try_ok_closure");
+    let _a = p("fixture.rs:110:8 flow_try_ok_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:96:18 closure");
+        let _a = p("fixture.rs:113:18 closure");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:101:16 from");
+                let _a = p("fixture.rs:118:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:106:12 conv");
+            let _a = p("fixture.rs:123:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -137,17 +154,17 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:139:8 CtxImplE::run");
+        let _a = p("fixture.rs:156:8 CtxImplE::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:144:16 from");
+                let _a = p("fixture.rs:161:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:149:12 conv");
+            let _a = p("fixture.rs:166:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -171,7 +188,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_try_ok_iface() {
-    let _a = p("fixture.rs:173:8 flow_try_ok_iface");
+    let _a = p("fixture.rs:190:8 flow_try_ok_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     let ctx_v = ctx_r.run(ctx_s);
@@ -184,17 +201,17 @@ struct CtxBoxE {
 
 impl CtxBoxE {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:186:8 CtxBoxE::run");
+        let _a = p("fixture.rs:203:8 CtxBoxE::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:191:16 from");
+                let _a = p("fixture.rs:208:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:196:12 conv");
+            let _a = p("fixture.rs:213:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -218,7 +235,7 @@ impl CtxBoxE {
 }
 
 pub fn flow_try_ok_field() {
-    let _a = p("fixture.rs:220:8 flow_try_ok_field");
+    let _a = p("fixture.rs:237:8 flow_try_ok_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.run(ctx_s);
@@ -227,17 +244,17 @@ pub fn flow_try_ok_field() {
 }
 
 pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:229:8 ctx_elem_e");
+    let _a = p("fixture.rs:246:8 ctx_elem_e");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:234:12 from");
+            let _a = p("fixture.rs:251:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:239:8 conv");
+        let _a = p("fixture.rs:256:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -260,7 +277,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_try_ok_elem() {
-    let _a = p("fixture.rs:262:8 flow_try_ok_elem");
+    let _a = p("fixture.rs:279:8 flow_try_ok_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_e(ctx_s);
     let ctx_r = ctx_e[0];
@@ -268,17 +285,17 @@ pub fn flow_try_ok_elem() {
 }
 
 pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:270:8 ctx_out_e");
+    let _a = p("fixture.rs:287:8 ctx_out_e");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:275:12 from");
+            let _a = p("fixture.rs:292:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:280:8 conv");
+        let _a = p("fixture.rs:297:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -301,7 +318,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_try_ok_ref() {
-    let _a = p("fixture.rs:303:8 flow_try_ok_ref");
+    let _a = p("fixture.rs:320:8 flow_try_ok_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_e(ctx_s, &mut ctx_slot);
@@ -310,17 +327,17 @@ pub fn flow_try_ok_ref() {
 }
 
 pub fn ctx_call_i(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:312:8 ctx_call_i");
+    let _a = p("fixture.rs:329:8 ctx_call_i");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:317:12 from");
+            let _a = p("fixture.rs:334:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:322:8 conv");
+        let _a = p("fixture.rs:339:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -343,32 +360,32 @@ pub fn ctx_call_i(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_try_early_return_call() {
-    let _a = p("fixture.rs:345:8 flow_try_early_return_call");
+    let _a = p("fixture.rs:362:8 flow_try_early_return_call");
     let ctx_s = source();
     let ctx_r = ctx_call_i(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_try_early_return_generic() {
-    let _a = p("fixture.rs:352:8 flow_try_early_return_generic");
+    let _a = p("fixture.rs:369:8 flow_try_early_return_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_i(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:359:8 ctx_gen_i");
+    let _a = p("fixture.rs:376:8 ctx_gen_i");
     let ctx_src: i64 = ctx_p.into();
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:365:12 from");
+            let _a = p("fixture.rs:382:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:370:8 conv");
+        let _a = p("fixture.rs:387:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -390,21 +407,35 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     out
 }
 
+pub fn flow_try_early_return_file() {
+    let _a = p("fixture.rs:410:8 flow_try_early_return_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_i(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_try_early_return_pkg() {
+    let _a = p("fixture.rs:417:8 flow_try_early_return_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_i(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_try_early_return_closure() {
-    let _a = p("fixture.rs:393:8 flow_try_early_return_closure");
+    let _a = p("fixture.rs:424:8 flow_try_early_return_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:396:18 closure");
+        let _a = p("fixture.rs:427:18 closure");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:401:16 from");
+                let _a = p("fixture.rs:432:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:406:12 conv");
+            let _a = p("fixture.rs:437:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -437,17 +468,17 @@ struct CtxImplI;
 
 impl CtxRunnerI for CtxImplI {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:439:8 CtxImplI::run");
+        let _a = p("fixture.rs:470:8 CtxImplI::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:444:16 from");
+                let _a = p("fixture.rs:475:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:449:12 conv");
+            let _a = p("fixture.rs:480:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -471,7 +502,7 @@ impl CtxRunnerI for CtxImplI {
 }
 
 pub fn flow_try_early_return_iface() {
-    let _a = p("fixture.rs:473:8 flow_try_early_return_iface");
+    let _a = p("fixture.rs:504:8 flow_try_early_return_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerI = &CtxImplI;
     let ctx_v = ctx_r.run(ctx_s);
@@ -484,17 +515,17 @@ struct CtxBoxI {
 
 impl CtxBoxI {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:486:8 CtxBoxI::run");
+        let _a = p("fixture.rs:517:8 CtxBoxI::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:491:16 from");
+                let _a = p("fixture.rs:522:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:496:12 conv");
+            let _a = p("fixture.rs:527:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -518,7 +549,7 @@ impl CtxBoxI {
 }
 
 pub fn flow_try_early_return_field() {
-    let _a = p("fixture.rs:520:8 flow_try_early_return_field");
+    let _a = p("fixture.rs:551:8 flow_try_early_return_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxI { f: 0 };
     ctx_b.run(ctx_s);
@@ -527,17 +558,17 @@ pub fn flow_try_early_return_field() {
 }
 
 pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:529:8 ctx_elem_i");
+    let _a = p("fixture.rs:560:8 ctx_elem_i");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:534:12 from");
+            let _a = p("fixture.rs:565:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:539:8 conv");
+        let _a = p("fixture.rs:570:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -560,7 +591,7 @@ pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_try_early_return_elem() {
-    let _a = p("fixture.rs:562:8 flow_try_early_return_elem");
+    let _a = p("fixture.rs:593:8 flow_try_early_return_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_i(ctx_s);
     let ctx_r = ctx_e[0];
@@ -568,17 +599,17 @@ pub fn flow_try_early_return_elem() {
 }
 
 pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:570:8 ctx_out_i");
+    let _a = p("fixture.rs:601:8 ctx_out_i");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:575:12 from");
+            let _a = p("fixture.rs:606:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:580:8 conv");
+        let _a = p("fixture.rs:611:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -601,7 +632,7 @@ pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_try_early_return_ref() {
-    let _a = p("fixture.rs:603:8 flow_try_early_return_ref");
+    let _a = p("fixture.rs:634:8 flow_try_early_return_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_i(ctx_s, &mut ctx_slot);
@@ -610,17 +641,17 @@ pub fn flow_try_early_return_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:612:8 ctx_call_c");
+    let _a = p("fixture.rs:643:8 ctx_call_c");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:617:12 from");
+            let _a = p("fixture.rs:648:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:622:8 conv");
+        let _a = p("fixture.rs:653:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -643,32 +674,32 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:645:8 ctrl_1_call");
+    let _a = p("fixture.rs:676:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:652:8 ctrl_1_generic");
+    let _a = p("fixture.rs:683:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:659:8 ctx_gen_c");
+    let _a = p("fixture.rs:690:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:665:12 from");
+            let _a = p("fixture.rs:696:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:670:8 conv");
+        let _a = p("fixture.rs:701:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -690,21 +721,35 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     out
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:724:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:731:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:693:8 ctrl_1_closure");
+    let _a = p("fixture.rs:738:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:696:18 closure");
+        let _a = p("fixture.rs:741:18 closure");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:701:16 from");
+                let _a = p("fixture.rs:746:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:706:12 conv");
+            let _a = p("fixture.rs:751:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -737,17 +782,17 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:739:8 CtxImplC::run");
+        let _a = p("fixture.rs:784:8 CtxImplC::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:744:16 from");
+                let _a = p("fixture.rs:789:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:749:12 conv");
+            let _a = p("fixture.rs:794:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -771,7 +816,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:773:8 ctrl_1_iface");
+    let _a = p("fixture.rs:818:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -784,17 +829,17 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:786:8 CtxBoxC::run");
+        let _a = p("fixture.rs:831:8 CtxBoxC::run");
         struct FlErr<T>(T);
         
         impl<T> From<T> for FlErr<T> {
             fn from(e: T) -> FlErr<T> {
-                let _a = p("fixture.rs:791:16 from");
+                let _a = p("fixture.rs:836:16 from");
                 FlErr(e)
             }
         }
         fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-            let _a = p("fixture.rs:796:12 conv");
+            let _a = p("fixture.rs:841:12 conv");
             let v = r?;
             *w = -5;
             Ok(v)
@@ -818,7 +863,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:820:8 ctrl_1_field");
+    let _a = p("fixture.rs:865:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -827,17 +872,17 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:829:8 ctx_elem_c");
+    let _a = p("fixture.rs:874:8 ctx_elem_c");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:834:12 from");
+            let _a = p("fixture.rs:879:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:839:8 conv");
+        let _a = p("fixture.rs:884:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -860,7 +905,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:862:8 ctrl_1_elem");
+    let _a = p("fixture.rs:907:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_c(ctx_s);
     let ctx_r = ctx_e[0];
@@ -868,17 +913,17 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:870:8 ctx_out_c");
+    let _a = p("fixture.rs:915:8 ctx_out_c");
     struct FlErr<T>(T);
     
     impl<T> From<T> for FlErr<T> {
         fn from(e: T) -> FlErr<T> {
-            let _a = p("fixture.rs:875:12 from");
+            let _a = p("fixture.rs:920:12 from");
             FlErr(e)
         }
     }
     fn conv(r: Result<i64, i64>, w: &mut i64) -> Result<i64, FlErr<i64>> {
-        let _a = p("fixture.rs:880:8 conv");
+        let _a = p("fixture.rs:925:8 conv");
         let v = r?;
         *w = -5;
         Ok(v)
@@ -901,7 +946,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:903:8 ctrl_1_ref");
+    let _a = p("fixture.rs:948:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

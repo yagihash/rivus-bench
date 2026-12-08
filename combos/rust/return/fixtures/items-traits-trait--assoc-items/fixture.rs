@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,7 +13,7 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     trait FlT {
         type Out;
         const K: i64;
@@ -26,7 +29,7 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:28:12 FlCell::fl_get");
+            let _a = p("fixture.rs:31:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -37,21 +40,21 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_receiver_call() {
-    let _a = p("fixture.rs:39:8 flow_receiver_call");
+    let _a = p("fixture.rs:42:8 flow_receiver_call");
     let ctx_s = source();
     let ctx_r = ctx_call_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_receiver_generic() {
-    let _a = p("fixture.rs:46:8 flow_receiver_generic");
+    let _a = p("fixture.rs:49:8 flow_receiver_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:53:8 ctx_gen_e");
+    let _a = p("fixture.rs:56:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     trait FlT {
         type Out;
@@ -68,7 +71,7 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:70:12 FlCell::fl_get");
+            let _a = p("fixture.rs:73:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -78,11 +81,25 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r
 }
 
+pub fn flow_receiver_file() {
+    let _a = p("fixture.rs:84:8 flow_receiver_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_e(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_receiver_pkg() {
+    let _a = p("fixture.rs:91:8 flow_receiver_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_e(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_receiver_closure() {
-    let _a = p("fixture.rs:81:8 flow_receiver_closure");
+    let _a = p("fixture.rs:98:8 flow_receiver_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:84:18 closure");
+        let _a = p("fixture.rs:101:18 closure");
         trait FlT {
             type Out;
             const K: i64;
@@ -98,7 +115,7 @@ pub fn flow_receiver_closure() {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:100:16 FlCell::fl_get");
+                let _a = p("fixture.rs:117:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -119,7 +136,7 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:121:8 CtxImplE::run");
+        let _a = p("fixture.rs:138:8 CtxImplE::run");
         trait FlT {
             type Out;
             const K: i64;
@@ -135,7 +152,7 @@ impl CtxRunnerE for CtxImplE {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:137:16 FlCell::fl_get");
+                let _a = p("fixture.rs:154:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -147,7 +164,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_receiver_iface() {
-    let _a = p("fixture.rs:149:8 flow_receiver_iface");
+    let _a = p("fixture.rs:166:8 flow_receiver_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     let ctx_v = ctx_r.run(ctx_s);
@@ -160,7 +177,7 @@ struct CtxBoxE {
 
 impl CtxBoxE {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:162:8 CtxBoxE::run");
+        let _a = p("fixture.rs:179:8 CtxBoxE::run");
         trait FlT {
             type Out;
             const K: i64;
@@ -176,7 +193,7 @@ impl CtxBoxE {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:178:16 FlCell::fl_get");
+                let _a = p("fixture.rs:195:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -188,7 +205,7 @@ impl CtxBoxE {
 }
 
 pub fn flow_receiver_field() {
-    let _a = p("fixture.rs:190:8 flow_receiver_field");
+    let _a = p("fixture.rs:207:8 flow_receiver_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.run(ctx_s);
@@ -197,7 +214,7 @@ pub fn flow_receiver_field() {
 }
 
 pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:199:8 ctx_elem_e");
+    let _a = p("fixture.rs:216:8 ctx_elem_e");
     trait FlT {
         type Out;
         const K: i64;
@@ -213,7 +230,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:215:12 FlCell::fl_get");
+            let _a = p("fixture.rs:232:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -224,7 +241,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_receiver_elem() {
-    let _a = p("fixture.rs:226:8 flow_receiver_elem");
+    let _a = p("fixture.rs:243:8 flow_receiver_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_e(ctx_s);
     let ctx_r = ctx_e[0];
@@ -232,7 +249,7 @@ pub fn flow_receiver_elem() {
 }
 
 pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:234:8 ctx_out_e");
+    let _a = p("fixture.rs:251:8 ctx_out_e");
     trait FlT {
         type Out;
         const K: i64;
@@ -248,7 +265,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:250:12 FlCell::fl_get");
+            let _a = p("fixture.rs:267:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -259,7 +276,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_receiver_ref() {
-    let _a = p("fixture.rs:261:8 flow_receiver_ref");
+    let _a = p("fixture.rs:278:8 flow_receiver_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_e(ctx_s, &mut ctx_slot);
@@ -268,7 +285,7 @@ pub fn flow_receiver_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:270:8 ctx_call_c");
+    let _a = p("fixture.rs:287:8 ctx_call_c");
     trait FlT {
         type Out;
         const K: i64;
@@ -284,7 +301,7 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:286:12 FlCell::fl_get");
+            let _a = p("fixture.rs:303:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -295,21 +312,21 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:297:8 ctrl_1_call");
+    let _a = p("fixture.rs:314:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:304:8 ctrl_1_generic");
+    let _a = p("fixture.rs:321:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:311:8 ctx_gen_c");
+    let _a = p("fixture.rs:328:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     trait FlT {
         type Out;
@@ -326,7 +343,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:328:12 FlCell::fl_get");
+            let _a = p("fixture.rs:345:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -336,11 +353,25 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:356:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:363:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:339:8 ctrl_1_closure");
+    let _a = p("fixture.rs:370:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:342:18 closure");
+        let _a = p("fixture.rs:373:18 closure");
         trait FlT {
             type Out;
             const K: i64;
@@ -356,7 +387,7 @@ pub fn ctrl_1_closure() {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:358:16 FlCell::fl_get");
+                let _a = p("fixture.rs:389:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -377,7 +408,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:379:8 CtxImplC::run");
+        let _a = p("fixture.rs:410:8 CtxImplC::run");
         trait FlT {
             type Out;
             const K: i64;
@@ -393,7 +424,7 @@ impl CtxRunnerC for CtxImplC {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:395:16 FlCell::fl_get");
+                let _a = p("fixture.rs:426:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -405,7 +436,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:407:8 ctrl_1_iface");
+    let _a = p("fixture.rs:438:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -418,7 +449,7 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:420:8 CtxBoxC::run");
+        let _a = p("fixture.rs:451:8 CtxBoxC::run");
         trait FlT {
             type Out;
             const K: i64;
@@ -434,7 +465,7 @@ impl CtxBoxC {
             type Out = String;
             const K: i64 = 3;
             fn fl_get(&self) -> String {
-                let _a = p("fixture.rs:436:16 FlCell::fl_get");
+                let _a = p("fixture.rs:467:16 FlCell::fl_get");
                 format!("{}{}", self.v, Self::K)
             }
         }
@@ -446,7 +477,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:448:8 ctrl_1_field");
+    let _a = p("fixture.rs:479:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -455,7 +486,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:457:8 ctx_elem_c");
+    let _a = p("fixture.rs:488:8 ctx_elem_c");
     trait FlT {
         type Out;
         const K: i64;
@@ -471,7 +502,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:473:12 FlCell::fl_get");
+            let _a = p("fixture.rs:504:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -482,7 +513,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:484:8 ctrl_1_elem");
+    let _a = p("fixture.rs:515:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_c(ctx_s);
     let ctx_r = ctx_e[0];
@@ -490,7 +521,7 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:492:8 ctx_out_c");
+    let _a = p("fixture.rs:523:8 ctx_out_c");
     trait FlT {
         type Out;
         const K: i64;
@@ -506,7 +537,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
         type Out = String;
         const K: i64 = 3;
         fn fl_get(&self) -> String {
-            let _a = p("fixture.rs:508:12 FlCell::fl_get");
+            let _a = p("fixture.rs:539:12 FlCell::fl_get");
             format!("{}{}", self.v, Self::K)
         }
     }
@@ -517,7 +548,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:519:8 ctrl_1_ref");
+    let _a = p("fixture.rs:550:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

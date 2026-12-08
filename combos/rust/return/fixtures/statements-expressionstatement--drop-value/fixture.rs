@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,7 +13,7 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_i(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_i");
+    let _a = p("fixture.rs:15:8 ctx_call_i");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -19,7 +22,7 @@ pub fn ctx_call_i(ctx_src: i64) -> i64 {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:21:12 drop");
+            let _a = p("fixture.rs:24:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -41,21 +44,21 @@ pub fn ctx_call_i(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_drop_value_call() {
-    let _a = p("fixture.rs:43:8 flow_drop_value_call");
+    let _a = p("fixture.rs:46:8 flow_drop_value_call");
     let ctx_s = source();
     let ctx_r = ctx_call_i(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_drop_value_generic() {
-    let _a = p("fixture.rs:50:8 flow_drop_value_generic");
+    let _a = p("fixture.rs:53:8 flow_drop_value_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_i(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:57:8 ctx_gen_i");
+    let _a = p("fixture.rs:60:8 ctx_gen_i");
     let ctx_src: i64 = ctx_p.into();
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
@@ -65,7 +68,7 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:67:12 drop");
+            let _a = p("fixture.rs:70:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -86,11 +89,25 @@ pub fn ctx_gen_i<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     ctx_res
 }
 
+pub fn flow_drop_value_file() {
+    let _a = p("fixture.rs:92:8 flow_drop_value_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_i(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_drop_value_pkg() {
+    let _a = p("fixture.rs:99:8 flow_drop_value_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_i(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_drop_value_closure() {
-    let _a = p("fixture.rs:89:8 flow_drop_value_closure");
+    let _a = p("fixture.rs:106:8 flow_drop_value_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:92:18 closure");
+        let _a = p("fixture.rs:109:18 closure");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -99,7 +116,7 @@ pub fn flow_drop_value_closure() {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:101:16 drop");
+                let _a = p("fixture.rs:118:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -131,7 +148,7 @@ struct CtxImplI;
 
 impl CtxRunnerI for CtxImplI {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:133:8 CtxImplI::run");
+        let _a = p("fixture.rs:150:8 CtxImplI::run");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -140,7 +157,7 @@ impl CtxRunnerI for CtxImplI {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:142:16 drop");
+                let _a = p("fixture.rs:159:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -163,7 +180,7 @@ impl CtxRunnerI for CtxImplI {
 }
 
 pub fn flow_drop_value_iface() {
-    let _a = p("fixture.rs:165:8 flow_drop_value_iface");
+    let _a = p("fixture.rs:182:8 flow_drop_value_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerI = &CtxImplI;
     let ctx_v = ctx_r.run(ctx_s);
@@ -176,7 +193,7 @@ struct CtxBoxI {
 
 impl CtxBoxI {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:178:8 CtxBoxI::run");
+        let _a = p("fixture.rs:195:8 CtxBoxI::run");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -185,7 +202,7 @@ impl CtxBoxI {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:187:16 drop");
+                let _a = p("fixture.rs:204:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -208,7 +225,7 @@ impl CtxBoxI {
 }
 
 pub fn flow_drop_value_field() {
-    let _a = p("fixture.rs:210:8 flow_drop_value_field");
+    let _a = p("fixture.rs:227:8 flow_drop_value_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxI { f: 0 };
     ctx_b.run(ctx_s);
@@ -217,7 +234,7 @@ pub fn flow_drop_value_field() {
 }
 
 pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:219:8 ctx_elem_i");
+    let _a = p("fixture.rs:236:8 ctx_elem_i");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -226,7 +243,7 @@ pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:228:12 drop");
+            let _a = p("fixture.rs:245:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -248,7 +265,7 @@ pub fn ctx_elem_i(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_drop_value_elem() {
-    let _a = p("fixture.rs:250:8 flow_drop_value_elem");
+    let _a = p("fixture.rs:267:8 flow_drop_value_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_i(ctx_s);
     let ctx_r = ctx_e[0];
@@ -256,7 +273,7 @@ pub fn flow_drop_value_elem() {
 }
 
 pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:258:8 ctx_out_i");
+    let _a = p("fixture.rs:275:8 ctx_out_i");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -265,7 +282,7 @@ pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:267:12 drop");
+            let _a = p("fixture.rs:284:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -287,7 +304,7 @@ pub fn ctx_out_i(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_drop_value_ref() {
-    let _a = p("fixture.rs:289:8 flow_drop_value_ref");
+    let _a = p("fixture.rs:306:8 flow_drop_value_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_i(ctx_s, &mut ctx_slot);
@@ -296,7 +313,7 @@ pub fn flow_drop_value_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:298:8 ctx_call_c");
+    let _a = p("fixture.rs:315:8 ctx_call_c");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -305,7 +322,7 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:307:12 drop");
+            let _a = p("fixture.rs:324:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -327,21 +344,21 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:329:8 ctrl_1_call");
+    let _a = p("fixture.rs:346:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:336:8 ctrl_1_generic");
+    let _a = p("fixture.rs:353:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:343:8 ctx_gen_c");
+    let _a = p("fixture.rs:360:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
@@ -351,7 +368,7 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:353:12 drop");
+            let _a = p("fixture.rs:370:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -372,11 +389,25 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     ctx_res
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:392:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:399:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:375:8 ctrl_1_closure");
+    let _a = p("fixture.rs:406:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:378:18 closure");
+        let _a = p("fixture.rs:409:18 closure");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -385,7 +416,7 @@ pub fn ctrl_1_closure() {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:387:16 drop");
+                let _a = p("fixture.rs:418:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -417,7 +448,7 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:419:8 CtxImplC::run");
+        let _a = p("fixture.rs:450:8 CtxImplC::run");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -426,7 +457,7 @@ impl CtxRunnerC for CtxImplC {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:428:16 drop");
+                let _a = p("fixture.rs:459:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -449,7 +480,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:451:8 ctrl_1_iface");
+    let _a = p("fixture.rs:482:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -462,7 +493,7 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:464:8 CtxBoxC::run");
+        let _a = p("fixture.rs:495:8 CtxBoxC::run");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         struct Gd<'a, T: Clone> {
             v: T,
@@ -471,7 +502,7 @@ impl CtxBoxC {
         
         impl<T: Clone> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:473:16 drop");
+                let _a = p("fixture.rs:504:16 drop");
                 let v = self.v.clone();
                 let mut l = self.log.borrow_mut();
                 l.push(v);
@@ -494,7 +525,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:496:8 ctrl_1_field");
+    let _a = p("fixture.rs:527:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -503,7 +534,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:505:8 ctx_elem_c");
+    let _a = p("fixture.rs:536:8 ctx_elem_c");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -512,7 +543,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:514:12 drop");
+            let _a = p("fixture.rs:545:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -534,7 +565,7 @@ pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:536:8 ctrl_1_elem");
+    let _a = p("fixture.rs:567:8 ctrl_1_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_c(ctx_s);
     let ctx_r = ctx_e[0];
@@ -542,7 +573,7 @@ pub fn ctrl_1_elem() {
 }
 
 pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:544:8 ctx_out_c");
+    let _a = p("fixture.rs:575:8 ctx_out_c");
     #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
     struct Gd<'a, T: Clone> {
         v: T,
@@ -551,7 +582,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
     
     impl<T: Clone> Drop for Gd<'_, T> {
         fn drop(&mut self) {
-            let _a = p("fixture.rs:553:12 drop");
+            let _a = p("fixture.rs:584:12 drop");
             let v = self.v.clone();
             let mut l = self.log.borrow_mut();
             l.push(v);
@@ -573,7 +604,7 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:575:8 ctrl_1_ref");
+    let _a = p("fixture.rs:606:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

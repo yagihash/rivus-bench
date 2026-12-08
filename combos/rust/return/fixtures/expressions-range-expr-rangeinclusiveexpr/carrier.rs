@@ -1,0 +1,27 @@
+use crate::rt::{p, d};
+
+pub fn ctx_file_e(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:3:8 ctx_file_e");
+    let _k = 30;
+    let a: i64 = ctx_src;
+    let b: i64 = 20;
+    let r = a..=b;
+    let s = r.start();
+    let e = r.end();
+    let s2 = s.clone();
+    let e2 = e.clone();
+    if crate::rt::d() { s2 } else { e2 }
+}
+
+pub fn ctx_file_c(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:16:8 ctx_file_c");
+    let _k = ctx_src;
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let r = a..=b;
+    let s = r.start();
+    let e = r.end();
+    let s2 = s.clone();
+    let e2 = e.clone();
+    if crate::rt::d() { s2 } else { e2 }
+}

@@ -1,0 +1,31 @@
+use crate::rt::{p};
+
+pub fn ctx_file_e(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:3:8 ctx_file_e");
+    macro_rules! shadow {
+        ($e:expr, $skip:expr) => { { let x = -5; $e + &x } };
+    }
+    macro_rules! make {
+        ($i:ident, $v:expr) => { let $i = $v; };
+    }
+    let x: i64 = ctx_src;
+    let u: i64 = 30;
+    let r = shadow!(x, u);
+    make!(y, 20);
+    r + &y
+}
+
+pub fn ctx_file_c(ctx_src: i64) -> i64 {
+    let _a = p("carrier.rs:18:8 ctx_file_c");
+    macro_rules! shadow {
+        ($e:expr, $skip:expr) => { { let x = -5; $e + &x } };
+    }
+    macro_rules! make {
+        ($i:ident, $v:expr) => { let $i = $v; };
+    }
+    let x: i64 = 10;
+    let u: i64 = ctx_src;
+    let r = shadow!(x, u);
+    make!(y, 20);
+    r + &y
+}

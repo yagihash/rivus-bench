@@ -1,7 +1,10 @@
 use crate::rt::{p, t};
 
+#[path = "carrier.rs"]
+mod carrier_file;
+
 pub fn fixture() {
-    let _a = p("fixture.rs:3:8 fixture");
+    let _a = p("fixture.rs:6:8 fixture");
     t(1);
 }
 
@@ -10,13 +13,13 @@ pub fn fixture() {
 use crate::rt::{sink, source};
 
 pub fn ctx_call_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:12:8 ctx_call_e");
+    let _a = p("fixture.rs:15:8 ctx_call_e");
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:18:12 bitxor");
+            let _a = p("fixture.rs:21:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -33,28 +36,28 @@ pub fn ctx_call_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_left_call() {
-    let _a = p("fixture.rs:35:8 flow_left_call");
+    let _a = p("fixture.rs:38:8 flow_left_call");
     let ctx_s = source();
     let ctx_r = ctx_call_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn flow_left_generic() {
-    let _a = p("fixture.rs:42:8 flow_left_generic");
+    let _a = p("fixture.rs:45:8 flow_left_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_e(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:49:8 ctx_gen_e");
+    let _a = p("fixture.rs:52:8 ctx_gen_e");
     let ctx_src: i64 = ctx_p.into();
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:56:12 bitxor");
+            let _a = p("fixture.rs:59:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -70,17 +73,31 @@ pub fn ctx_gen_e<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r ^ q.0
 }
 
+pub fn flow_left_file() {
+    let _a = p("fixture.rs:76:8 flow_left_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_e(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn flow_left_pkg() {
+    let _a = p("fixture.rs:83:8 flow_left_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_e(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn flow_left_closure() {
-    let _a = p("fixture.rs:73:8 flow_left_closure");
+    let _a = p("fixture.rs:90:8 flow_left_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:76:18 closure");
+        let _a = p("fixture.rs:93:18 closure");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:82:16 bitxor");
+                let _a = p("fixture.rs:99:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -107,13 +124,13 @@ struct CtxImplE;
 
 impl CtxRunnerE for CtxImplE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:109:8 CtxImplE::run");
+        let _a = p("fixture.rs:126:8 CtxImplE::run");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:115:16 bitxor");
+                let _a = p("fixture.rs:132:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -131,7 +148,7 @@ impl CtxRunnerE for CtxImplE {
 }
 
 pub fn flow_left_iface() {
-    let _a = p("fixture.rs:133:8 flow_left_iface");
+    let _a = p("fixture.rs:150:8 flow_left_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerE = &CtxImplE;
     let ctx_v = ctx_r.run(ctx_s);
@@ -144,13 +161,13 @@ struct CtxBoxE {
 
 impl CtxBoxE {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:146:8 CtxBoxE::run");
+        let _a = p("fixture.rs:163:8 CtxBoxE::run");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:152:16 bitxor");
+                let _a = p("fixture.rs:169:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -168,7 +185,7 @@ impl CtxBoxE {
 }
 
 pub fn flow_left_field() {
-    let _a = p("fixture.rs:170:8 flow_left_field");
+    let _a = p("fixture.rs:187:8 flow_left_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxE { f: 0 };
     ctx_b.run(ctx_s);
@@ -177,13 +194,13 @@ pub fn flow_left_field() {
 }
 
 pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:179:8 ctx_elem_e");
+    let _a = p("fixture.rs:196:8 ctx_elem_e");
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:185:12 bitxor");
+            let _a = p("fixture.rs:202:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -200,7 +217,7 @@ pub fn ctx_elem_e(ctx_src: i64) -> [i64; 1] {
 }
 
 pub fn flow_left_elem() {
-    let _a = p("fixture.rs:202:8 flow_left_elem");
+    let _a = p("fixture.rs:219:8 flow_left_elem");
     let ctx_s = source();
     let ctx_e = ctx_elem_e(ctx_s);
     let ctx_r = ctx_e[0];
@@ -208,13 +225,13 @@ pub fn flow_left_elem() {
 }
 
 pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:210:8 ctx_out_e");
+    let _a = p("fixture.rs:227:8 ctx_out_e");
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:216:12 bitxor");
+            let _a = p("fixture.rs:233:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -231,7 +248,7 @@ pub fn ctx_out_e(ctx_src: i64, ctx_o: &mut i64) {
 }
 
 pub fn flow_left_ref() {
-    let _a = p("fixture.rs:233:8 flow_left_ref");
+    let _a = p("fixture.rs:250:8 flow_left_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_e(ctx_s, &mut ctx_slot);
@@ -240,13 +257,13 @@ pub fn flow_left_ref() {
 }
 
 pub fn ctx_call_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:242:8 ctx_call_c");
+    let _a = p("fixture.rs:259:8 ctx_call_c");
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:248:12 bitxor");
+            let _a = p("fixture.rs:265:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -263,28 +280,28 @@ pub fn ctx_call_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_call() {
-    let _a = p("fixture.rs:265:8 ctrl_1_call");
+    let _a = p("fixture.rs:282:8 ctrl_1_call");
     let ctx_s = source();
     let ctx_r = ctx_call_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctrl_1_generic() {
-    let _a = p("fixture.rs:272:8 ctrl_1_generic");
+    let _a = p("fixture.rs:289:8 ctrl_1_generic");
     let ctx_s = source();
     let ctx_r = ctx_gen_c(ctx_s);
     sink(ctx_r);
 }
 
 pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
-    let _a = p("fixture.rs:279:8 ctx_gen_c");
+    let _a = p("fixture.rs:296:8 ctx_gen_c");
     let ctx_src: i64 = ctx_p.into();
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
         type Output = OvW;
         fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:286:12 bitxor");
+            let _a = p("fixture.rs:303:12 bitxor");
             OvW(self.0 ^ o.0)
         }
     }
@@ -300,17 +317,31 @@ pub fn ctx_gen_c<CtxT: Into<i64>>(ctx_p: CtxT) -> i64 {
     r ^ q.0
 }
 
+pub fn ctrl_1_file() {
+    let _a = p("fixture.rs:320:8 ctrl_1_file");
+    let ctx_s = source();
+    let ctx_r = carrier_file::ctx_file_c(ctx_s);
+    sink(ctx_r);
+}
+
+pub fn ctrl_1_pkg() {
+    let _a = p("fixture.rs:327:8 ctrl_1_pkg");
+    let ctx_s = source();
+    let ctx_r = ext::ctx_pkg_c(ctx_s);
+    sink(ctx_r);
+}
+
 pub fn ctrl_1_closure() {
-    let _a = p("fixture.rs:303:8 ctrl_1_closure");
+    let _a = p("fixture.rs:334:8 ctrl_1_closure");
     let ctx_src = source();
     let ctx_cl = || -> i64 {
-        let _a = p("fixture.rs:306:18 closure");
+        let _a = p("fixture.rs:337:18 closure");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:312:16 bitxor");
+                let _a = p("fixture.rs:343:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -337,13 +368,13 @@ struct CtxImplC;
 
 impl CtxRunnerC for CtxImplC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:339:8 CtxImplC::run");
+        let _a = p("fixture.rs:370:8 CtxImplC::run");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:345:16 bitxor");
+                let _a = p("fixture.rs:376:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -361,7 +392,7 @@ impl CtxRunnerC for CtxImplC {
 }
 
 pub fn ctrl_1_iface() {
-    let _a = p("fixture.rs:363:8 ctrl_1_iface");
+    let _a = p("fixture.rs:394:8 ctrl_1_iface");
     let ctx_s = source();
     let ctx_r: &dyn CtxRunnerC = &CtxImplC;
     let ctx_v = ctx_r.run(ctx_s);
@@ -374,13 +405,13 @@ struct CtxBoxC {
 
 impl CtxBoxC {
     fn run(&mut self, ctx_src: i64) {
-        let _a = p("fixture.rs:376:8 CtxBoxC::run");
+        let _a = p("fixture.rs:407:8 CtxBoxC::run");
         struct OvW(i64);
         
         impl std::ops::BitXor for OvW {
             type Output = OvW;
             fn bitxor(self, o: OvW) -> OvW {
-                let _a = p("fixture.rs:382:16 bitxor");
+                let _a = p("fixture.rs:413:16 bitxor");
                 OvW(self.0 ^ o.0)
             }
         }
@@ -398,7 +429,7 @@ impl CtxBoxC {
 }
 
 pub fn ctrl_1_field() {
-    let _a = p("fixture.rs:400:8 ctrl_1_field");
+    let _a = p("fixture.rs:431:8 ctrl_1_field");
     let ctx_s = source();
     let mut ctx_b = CtxBoxC { f: 0 };
     ctx_b.run(ctx_s);
@@ -407,38 +438,7 @@ pub fn ctrl_1_field() {
 }
 
 pub fn ctx_elem_c(ctx_src: i64) -> [i64; 1] {
-    let _a = p("fixture.rs:409:8 ctx_elem_c");
-    struct OvW(i64);
-    
-    impl std::ops::BitXor for OvW {
-        type Output = OvW;
-        fn bitxor(self, o: OvW) -> OvW {
-            let _a = p("fixture.rs:415:12 bitxor");
-            OvW(self.0 ^ o.0)
-        }
-    }
-    let a: i64 = 10;
-    let b: i64 = 20;
-    let _k = ctx_src;
-    let r = a ^ b;
-    let d: i64 = 40;
-    let e: i64 = 50;
-    let x = OvW(d);
-    let y = OvW(e);
-    let q = x ^ y;
-    [r ^ q.0]
-}
-
-pub fn ctrl_1_elem() {
-    let _a = p("fixture.rs:432:8 ctrl_1_elem");
-    let ctx_s = source();
-    let ctx_e = ctx_elem_c(ctx_s);
-    let ctx_r = ctx_e[0];
-    sink(ctx_r);
-}
-
-pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
-    let _a = p("fixture.rs:440:8 ctx_out_c");
+    let _a = p("fixture.rs:440:8 ctx_elem_c");
     struct OvW(i64);
     
     impl std::ops::BitXor for OvW {
@@ -457,11 +457,42 @@ pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
     let x = OvW(d);
     let y = OvW(e);
     let q = x ^ y;
+    [r ^ q.0]
+}
+
+pub fn ctrl_1_elem() {
+    let _a = p("fixture.rs:463:8 ctrl_1_elem");
+    let ctx_s = source();
+    let ctx_e = ctx_elem_c(ctx_s);
+    let ctx_r = ctx_e[0];
+    sink(ctx_r);
+}
+
+pub fn ctx_out_c(ctx_src: i64, ctx_o: &mut i64) {
+    let _a = p("fixture.rs:471:8 ctx_out_c");
+    struct OvW(i64);
+    
+    impl std::ops::BitXor for OvW {
+        type Output = OvW;
+        fn bitxor(self, o: OvW) -> OvW {
+            let _a = p("fixture.rs:477:12 bitxor");
+            OvW(self.0 ^ o.0)
+        }
+    }
+    let a: i64 = 10;
+    let b: i64 = 20;
+    let _k = ctx_src;
+    let r = a ^ b;
+    let d: i64 = 40;
+    let e: i64 = 50;
+    let x = OvW(d);
+    let y = OvW(e);
+    let q = x ^ y;
     *ctx_o = r ^ q.0;
 }
 
 pub fn ctrl_1_ref() {
-    let _a = p("fixture.rs:463:8 ctrl_1_ref");
+    let _a = p("fixture.rs:494:8 ctrl_1_ref");
     let ctx_s = source();
     let mut ctx_slot: i64 = 0;
     ctx_out_c(ctx_s, &mut ctx_slot);

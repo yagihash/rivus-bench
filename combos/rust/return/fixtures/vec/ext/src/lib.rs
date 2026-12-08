@@ -1,0 +1,40 @@
+#![allow(dead_code, unused_imports, unused_variables)]
+
+pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
+use rivus_bench_rt::rt::{p};
+
+pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
+    let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
+    struct P {
+        v: i64,
+    }
+    impl Clone for P {
+        fn clone(&self) -> P {
+            let _a = p("ext/src/lib.rs:12:12 clone");
+            P { v: self.v.clone() }
+        }
+    }
+    let x = P { v: ctx_src };
+    let other = P { v: 20 };
+    let v = vec![x; 3];
+    let c = v[1].v.clone();
+    c
+}
+
+pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
+    let _a = p("ext/src/lib.rs:24:8 ctx_pkg_c");
+    struct P {
+        v: i64,
+    }
+    impl Clone for P {
+        fn clone(&self) -> P {
+            let _a = p("ext/src/lib.rs:30:12 clone");
+            P { v: self.v.clone() }
+        }
+    }
+    let x = P { v: 10 };
+    let other = P { v: ctx_src };
+    let v = vec![x; 3];
+    let c = v[1].v.clone();
+    c
+}
