@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:130:8 CtxBoxI.run","combo":"dart-patternfield@field:ret","ctx":"field","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:148:8"}
+{"callee":"fixture.dart:159:11 ctxElemI","combo":"dart-patternfield@elem:ret","ctx":"elem","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:175:16"}
+{"callee":"fixture.dart:16:5 ctxCallI","combo":"dart-patternfield@call:ret","ctx":"call","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:32:16"}
+{"callee":"fixture.dart:186:5 ctxCallC","combo":"dart-patternfield@call:ret","ctx":"call","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:202:16"}
+{"callee":"fixture.dart:219:5 ctxGenC","combo":"dart-patternfield@generic:ret","ctx":"generic","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:215:16"}
+{"callee":"fixture.dart:242:17 func-lit","combo":"dart-patternfield@closure:ret","ctx":"closure","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:254:21"}
+{"callee":"fixture.dart:269:7 CtxImplC.run","combo":"dart-patternfield@iface:ret","ctx":"iface","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:287:21"}
+{"callee":"fixture.dart:300:8 CtxBoxC.run","combo":"dart-patternfield@field:ret","ctx":"field","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:318:8"}
+{"callee":"fixture.dart:329:11 ctxElemC","combo":"dart-patternfield@elem:ret","ctx":"elem","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:345:16"}
+{"callee":"fixture.dart:49:5 ctxGenI","combo":"dart-patternfield@generic:ret","ctx":"generic","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:45:16"}
+{"callee":"fixture.dart:72:17 func-lit","combo":"dart-patternfield@closure:ret","ctx":"closure","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:84:21"}
+{"callee":"fixture.dart:99:7 CtxImplI.run","combo":"dart-patternfield@iface:ret","ctx":"iface","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:117:21"}
