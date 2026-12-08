@@ -81,9 +81,12 @@ func run(args []string, stdout, stderr *os.File) int {
 		return runCheckPrograms(*lang, *root, stdout, stderr)
 	}
 	if *set == "stdlib" {
-		if args[0] != "check-grammar" || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *only != "" {
-			fmt.Fprintln(stderr, args[0]+": -set stdlib is for check-grammar with -lang and -root")
+		if (args[0] != "check-grammar" && args[0] != "take-truth") || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *timings != "" || *skip || *archOnly || *verify || (args[0] == "check-grammar" && *only != "") {
+			fmt.Fprintln(stderr, args[0]+": -set stdlib is for check-grammar with -lang and -root, and for take-truth -lang go with -root, -only and -twice")
 			return 2
+		}
+		if args[0] == "take-truth" {
+			return runTakeStdlib(*lang, *root, *only, *twice, stderr)
 		}
 		return runCheckStdlib(*lang, *root, stdout, stderr)
 	}
