@@ -95,6 +95,12 @@ type ProgView struct {
 	Rows      []ProgRow
 }
 
+// StdView is the stdlib matrix of one language.
+type StdView struct {
+	ID, Title string
+	Lang      *StdLang
+}
+
 // CatView is the run of cells of one category.
 type CatView struct {
 	Name                       string
@@ -165,6 +171,7 @@ type Page struct {
 	Langs    []LangView
 	Contexts []string   // the context filter's options: combos.Contexts, in the order of the plan
 	Progs    []ProgView // the languages that have a programs/ tree (the G15 section is printed only then)
+	Std      []StdView  // the languages that have a stdlib/ tree (the G16 section is printed only then)
 	AnyRet   bool       // some language has a return matrix (the G14 heading is printed only then)
 }
 
@@ -239,6 +246,11 @@ func HTML(sum Summary) ([]byte, error) {
 	for _, l := range Langs {
 		if pl := sum.Programs[l.Lang]; pl != nil {
 			p.Progs = append(p.Progs, ProgView{l.Lang, l.Title, pl.Rows})
+		}
+	}
+	for _, l := range Langs {
+		if sl := sum.Stdlib[l.Lang]; sl != nil {
+			p.Std = append(p.Std, StdView{l.Lang, l.Title, sl})
 		}
 	}
 	var b bytes.Buffer

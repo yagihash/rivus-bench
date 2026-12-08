@@ -391,3 +391,5 @@ A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-st
 | `none` | nothing of it: the result is the same for every source (`flow` is false, `reason: no-dependence`) |
 
 A table's `carry` is a claim; the run decides (the number of distinct sink values over the four `flow_sources`) and a mismatch fails the take. Every kind has at least one row of each carry, and each `derived` row has a `none` control of its kind.
+
+**Coverage cells.** A language with a `stdlib/<lang>/` tree has one cell per candidate function in `coverage.json` (key `stdlib`, id `<lang>-std-<kind>--<func>`; the operands of a function are one cell). A cell is `template` (with its `carry`), `n/a: <language reason>` (the keys `<kind>--<func>` of `templates/<lang>/stdlib/na.json`) or `todo: <reason>`. COVERAGE.md and the site count the rows by `carry` for each kind. The `coverage` kind of `truth-diff` compares these cells.
