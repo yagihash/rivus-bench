@@ -429,3 +429,121 @@ func TestTakeRustCombosArch(t *testing.T) {
 		}
 	}
 }
+
+// retRoot is goFlowRoot with the hand-made return-direction fixture of testdata/combos_ret/ifstmt as combos/go/return/fixtures/ifstmt;
+// edit changes the text of fixture.go and combo.json (name -> text), if not nil.
+func retRoot(t *testing.T, edit func(name, text string) string) string {
+	t.Helper()
+	root := goFlowRoot(t, goFlowEntry)
+	dir := filepath.Join(root, "combos", "go", "return", "fixtures", "ifstmt")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(root, "fixtures", "go", "ifstmt", "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{"main.go": string(b)}
+	for _, n := range []string{"fixture.go", ComboFile} {
+		b, err := os.ReadFile(filepath.Join("testdata", "combos_ret", "ifstmt", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[n] = string(b)
+		if edit != nil {
+			files[n] = edit(n, files[n])
+		}
+	}
+	for n, s := range files {
+		if err := os.WriteFile(filepath.Join(dir, n), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+func takeRet(t *testing.T, root string) (map[string][]byte, error) {
+	t.Helper()
+	l, err := ComboRetLang(GoLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return TakeCombosRet(root, l, TakeOptions{})
+}
+
+func replaceIn(t *testing.T, file, from, to string) func(string, string) string {
+	return func(name, s string) string {
+		if name != file {
+			return s
+		}
+		if !strings.Contains(s, from) {
+			t.Fatalf("%s lacks %q", file, from)
+		}
+		return strings.Replace(s, from, to, 1)
+	}
+}
+
+// A return-direction row has dir "ret", the id and combo of G14-PLAN §4, and the hops of §3 ending in return-result.
+func TestTakeCombosRet(t *testing.T) {
+	root := retRoot(t, nil)
+	files, err := takeRet(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	flow, calls := string(files["ifstmt.flow.jsonl"]), string(files["ifstmt.calls.jsonl"])
+	for _, want := range []string{`"id":"then--call--ret"`, `"combo":"go-ifstmt@call:ret"`, `"dir":"ret"`, `"edge":"return-result"`} {
+		if !strings.Contains(flow, want) {
+			t.Errorf("flow rows lack %s:\n%s", want, flow)
+		}
+	}
+	if !strings.Contains(calls, `"combo":"go-ifstmt@call:ret"`) || !strings.Contains(calls, `"dir":"ret"`) {
+		t.Errorf("calls rows lack combo and dir:\n%s", calls)
+	}
+	if err := WriteCombosRet(root, "go", files); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckComboRetFiles(root, "go"); len(errs) > 0 {
+		t.Errorf("check of the written files: %v", errs)
+	}
+}
+
+// The hop order, the return-result call and the sink-once check each fail the take.
+func TestTakeCombosRetChecks(t *testing.T) {
+	ret := `,
+           {"edge": "return-result", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"}`
+	for name, c := range map[string]struct {
+		edit func(string, string) string
+		want string
+	}{
+		"order":  {replaceIn(t, ComboFile, `{"edge": "arg-param", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"},`+ret[1:], `{"edge": "arg-param", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"}`), "the hops are [arg-param]"},
+		"result": {replaceIn(t, ComboFile, `{"edge": "return-result", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"}`, `{"edge": "return-result", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxGone"}`), "the return-result hop (fixture.go:19:7, fixture.go:9:6 ctxGone) is not a call the runs saw"},
+		"twice":  {replaceIn(t, "fixture.go", "sink(ctxCall(s))", "sink(ctxCall(s)); sink(ctxCall(s))"), "the sink is called 2 times in one run"},
+	} {
+		if _, err := takeRet(t, retRoot(t, c.edit)); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: want an error with %q, got %v", name, c.want, err)
+		}
+	}
+}
+
+// The G13 set is unchanged: a committed G13 fixture takes to the committed bytes, with no dir and no :ret.
+func TestTakeCombosKeepsCommittedG13(t *testing.T) {
+	root := filepath.Join("..", "..")
+	const id = "assignstmt--assign"
+	l, err := ComboLang(GoLang)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := TakeCombos(root, l, TakeOptions{Only: []string{id}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ext := range []string{".flow.jsonl", ".calls.jsonl"} {
+		want, err := os.ReadFile(filepath.Join(ComboDir(root, "go"), id+ext))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := files[id+ext]; string(got) != string(want) || strings.Contains(string(got), `"dir"`) {
+			t.Errorf("%s differs from the committed file", id+ext)
+		}
+	}
+}

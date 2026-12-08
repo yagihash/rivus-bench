@@ -40,7 +40,18 @@ type ComboVariant struct {
 }
 
 // hopsWithCall are the hops that are a call: their (site, callee) must be a line of the calls truth.
-var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true}
+var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true, "return-result": true}
+
+// retHops is the order of the hops of a return-direction variant, by context (docs/G14-PLAN.md §3).
+var retHops = map[string][]string{
+	"call": {"arg-param", "return-result"}, "file": {"arg-param", "return-result"}, "pkg": {"arg-param", "return-result"},
+	"generic": {"arg-param", "generic-bind", "return-result"}, "closure": {"capture", "closure-call", "return-result"},
+	"iface": {"arg-param", "dispatch", "return-result"}, "field": {"arg-param", "field-store", "field-load"},
+	"elem": {"arg-param", "elem-store", "elem-load"}, "ref": {"arg-param", "ref-store", "ref-load"},
+}
+
+// RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.
+const RetDir = "ret"
 
 // ComboLang is the language l for the fixtures of combos/<lang>/fixtures.
 func ComboLang(l Lang) (Lang, error) {
@@ -56,18 +67,64 @@ func ComboLang(l Lang) (Lang, error) {
 	return l, nil
 }
 
+// ComboRetLang is ComboLang for the fixtures of combos/<lang>/return/fixtures (docs/G14-PLAN.md §4).
+func ComboRetLang(l Lang) (Lang, error) {
+	l, err := ComboLang(l)
+	if err != nil {
+		return l, err
+	}
+	in := filepath.Join("combos", l.Name, "return", "fixtures")
+	l.BuildExtra = func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+		switch l.Name {
+		case "go":
+			return goBuildIn(in, root, id, tmp, wrapped)
+		case "dart":
+			return dartBuildIn(in, root, id, tmp, wrapped, extra)
+		}
+		return rustBuildIn(in, root, id, tmp, wrapped, extra)
+	}
+	return l, nil
+}
+
 // ComboDir is combos/<lang>/truth, where the truth of the set is.
 func ComboDir(root, lang string) string { return filepath.Join(root, "combos", lang, "truth") }
+
+// ComboRetDir is combos/<lang>/return/truth.
+func ComboRetDir(root, lang string) string {
+	return filepath.Join(root, "combos", lang, "return", "truth")
+}
+
+// comboBase is the root of a set: combos/<lang>, or combos/<lang>/return.
+func comboBase(lang string, ret bool) string {
+	if ret {
+		return filepath.Join("combos", lang, "return")
+	}
+	return filepath.Join("combos", lang)
+}
+
+// TakeCombosRet is TakeCombos for the return direction: the fixtures of combos/<lang>/return/fixtures, rows with dir "ret".
+func TakeCombosRet(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	return takeComboSet(root, l, opt, true)
+}
+
+// WriteCombosRet writes the files of TakeCombosRet to combos/<lang>/return/truth.
+func WriteCombosRet(root, lang string, files map[string][]byte) error {
+	return writeDir(ComboRetDir(root, lang), files)
+}
 
 // TakeCombos takes the truth of every fixture of combos/<l.Name>/fixtures (only the ones opt.Only selects; the other ones' files are
 // kept as committed): <id>.flow.jsonl and <id>.calls.jsonl. l is the result of ComboLang. The meaning table and the row of <id> are
 // those of the base fixture.
 func TakeCombos(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	return takeComboSet(root, l, opt, false)
+}
+
+func takeComboSet(root string, l Lang, opt TakeOptions, ret bool) (map[string][]byte, error) {
 	byID, meaning, _, err := loadFixtures(root, l)
 	if err != nil {
 		return nil, err
 	}
-	ents, err := os.ReadDir(filepath.Join(root, "combos", l.Name, "fixtures"))
+	ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, ret), "fixtures"))
 	if err != nil {
 		return nil, err
 	}
@@ -107,13 +164,13 @@ func TakeCombos(root string, l Lang, opt TakeOptions) (map[string][]byte, error)
 			if !sel[i] || !byID[id].OnHost() {
 				mu.Lock()
 				defer mu.Unlock()
-				errs[i] = keepCommittedIn(ComboDir(root, l.Name), id, files)
+				errs[i] = keepCommittedIn(filepath.Join(root, comboBase(l.Name, ret), "truth"), id, files)
 				if opt.Stats != nil {
 					opt.Stats.Left++
 				}
 				return
 			}
-			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds)
+			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, ret)
 			mu.Lock()
 			defer mu.Unlock()
 			if opt.Stats != nil {
@@ -140,7 +197,7 @@ func WriteCombos(root, lang string, files map[string][]byte) error {
 	return writeDir(ComboDir(root, lang), files)
 }
 
-func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds) (flow, calls []byte, err error) {
+func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, ret bool) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
 		return nil, nil, fmt.Errorf("combo %s: %s", id, fmt.Sprintf(format, a...))
 	}
@@ -150,7 +207,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if m.FreshProcess {
 		return fail("a fresh_process row is not in the combos set yet")
 	}
-	dir := filepath.Join(root, "combos", l.Name, "fixtures", id)
+	dir := filepath.Join(root, comboBase(l.Name, ret), "fixtures", id)
 	src, err := os.ReadFile(filepath.Join(dir, l.File))
 	if err != nil {
 		return nil, nil, err
@@ -232,11 +289,21 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		if msg := checkFlow(id, v.Func, bs.flow, bs.sink, obs, strs); msg != "" {
 			return fail("%s", msg)
 		}
-		row, err := flowRow(id, l.File, lines, otherLines, false, v.Func, v.Base+"--"+v.Ctx, bs.typ, bs.sink, v.Sink, bs.flow, bs.implicit)
+		flowID, combo := v.Base+"--"+v.Ctx, comboID(l.Name, id, v.Ctx)
+		if ret {
+			if msg := checkRet(v, obs, strs); msg != "" {
+				return fail("%s", msg)
+			}
+			flowID, combo = flowID+"--"+RetDir, combo+":"+RetDir
+		}
+		row, err := flowRow(id, l.File, lines, otherLines, false, v.Func, flowID, bs.typ, bs.sink, v.Sink, bs.flow, bs.implicit)
 		if err != nil {
 			return fail("%v", err)
 		}
-		row["ctx"], row["combo"] = v.Ctx, comboID(l.Name, id, v.Ctx)
+		row["ctx"], row["combo"] = v.Ctx, combo
+		if ret {
+			row["dir"] = RetDir
+		}
 		if row["hops"] = v.Hops; v.Hops == nil {
 			row["hops"] = []Hop{}
 		}
@@ -294,7 +361,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		return fail("%v", err)
 	}
 	calls, err = callLines(id, l.File, res, func(i int) map[string]any {
-		return map[string]any{"ctx": ctxOf[union[i]], "combo": comboID(l.Name, id, ctxOf[union[i]])}
+		m := map[string]any{"ctx": ctxOf[union[i]], "combo": comboID(l.Name, id, ctxOf[union[i]])}
+		if ret {
+			m["combo"], m["dir"] = m["combo"].(string)+":"+RetDir, RetDir
+		}
+		return m
 	})
 	if err != nil {
 		return fail("%v", err)
@@ -304,6 +375,37 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	}
 	sort.Strings(rows)
 	return []byte(strings.Join(rows, "")), calls, nil
+}
+
+// checkRet is the check of a return-direction variant: its hops are the ones of its context in the order of retHops, and its sink is
+// called at most once per run (docs/G14-PLAN.md §2.2: the rewrite keeps one result, which a second call would lose).
+func checkRet(v ComboVariant, obs FlowObs, strs FlowStrObs) string {
+	want, ok := retHops[v.Ctx]
+	if !ok {
+		return fmt.Sprintf("variant %s: the context %q has no return direction", v.Func, v.Ctx)
+	}
+	var got []string
+	for _, h := range v.Hops {
+		got = append(got, h.Edge)
+	}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		return fmt.Sprintf("variant %s: the hops are %v, the return direction of %s has %v", v.Func, got, v.Ctx, want)
+	}
+	for _, traces := range obs[v.Func] {
+		for _, t := range traces {
+			if len(t) > 1 {
+				return fmt.Sprintf("variant %s: the sink is called %d times in one run; the return direction takes one result (the row is todo until the rewrite is extended)", v.Func, len(t))
+			}
+		}
+	}
+	for _, traces := range strs[v.Func] {
+		for _, t := range traces {
+			if len(t) > 1 {
+				return fmt.Sprintf("variant %s: the sink is called %d times in one run; the return direction takes one result (the row is todo until the rewrite is extended)", v.Func, len(t))
+			}
+		}
+	}
+	return ""
 }
 
 // comboID is the combo field of a row: <lang>-<fixture>@<ctx>.
@@ -335,9 +437,14 @@ func checkHops(id string, vs []ComboVariant, calls []byte) error {
 
 // CheckComboFiles checks the truth files of combos/<lang>/truth (check-grammar -set combos): the flow rows are well formed, and every
 // flow row has ctx, combo and hops, and every calls row ctx and combo, with the combo string of its fixture and ctx.
-func CheckComboFiles(root, lang string) []string {
-	dir := ComboDir(root, lang)
-	errs := CheckFlowDir(root, filepath.Join("combos", lang, "truth"))
+func CheckComboFiles(root, lang string) []string { return checkComboFiles(root, lang, false) }
+
+// CheckComboRetFiles is CheckComboFiles for combos/<lang>/return/truth: every row also has dir "ret", and the combo string ends in ":ret".
+func CheckComboRetFiles(root, lang string) []string { return checkComboFiles(root, lang, true) }
+
+func checkComboFiles(root, lang string, ret bool) []string {
+	dir := filepath.Join(root, comboBase(lang, ret), "truth")
+	errs := CheckFlowDir(root, filepath.Join(comboBase(lang, ret), "truth"))
 	for _, kind := range []string{"flow", "calls"} {
 		files, _ := filepath.Glob(filepath.Join(dir, "*."+kind+".jsonl"))
 		for _, f := range files {
@@ -351,7 +458,14 @@ func CheckComboFiles(root, lang string) []string {
 				if l == "" || json.Unmarshal([]byte(l), &row) != nil {
 					continue // CheckFlowDir reports a flow line that is not JSON
 				}
-				if want := comboID(lang, fmt.Sprint(row["fixture"]), fmt.Sprint(row["ctx"])); row["combo"] != want || row["ctx"] == nil || (kind == "flow" && row["hops"] == nil) {
+				want := comboID(lang, fmt.Sprint(row["fixture"]), fmt.Sprint(row["ctx"]))
+				if ret {
+					want += ":" + RetDir
+					if row["dir"] != RetDir {
+						errs = append(errs, fmt.Sprintf("%s:%d: a return-direction row needs `dir`: %q", filepath.Base(f), i+1, RetDir))
+					}
+				}
+				if row["combo"] != want || row["ctx"] == nil || (kind == "flow" && row["hops"] == nil) {
 					errs = append(errs, fmt.Sprintf("%s:%d: a %s row needs `ctx`, `combo` (%s)%s", filepath.Base(f), i+1, kind, want, map[bool]string{true: " and `hops`"}[kind == "flow"]))
 				}
 			}

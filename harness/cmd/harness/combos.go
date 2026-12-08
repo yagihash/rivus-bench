@@ -70,6 +70,12 @@ func runGenCombos(args []string, stderr *os.File) int {
 // writeComboMeta writes combos/<lang>/_meta.json: the record of truth/<lang>/_meta.json (the toolchain the base truth was taken with, read
 // from the file, so that gen-combos needs no toolchain) and the contexts (docs/G13-PLAN.md §2.3).
 func writeComboMeta(root, lang string) error {
+	return writeComboMetaAt(root, lang, filepath.Join("combos", lang))
+}
+
+// writeComboMetaAt is writeComboMeta for the set in the directory dir (combos/<lang>, or combos/<lang>/return, which take-truth -set
+// combos-ret writes).
+func writeComboMetaAt(root, lang, dir string) error {
 	meta, err := os.ReadFile(filepath.Join(root, "truth", lang, "_meta.json"))
 	if err != nil {
 		return err
@@ -81,5 +87,5 @@ func writeComboMeta(root, lang string) error {
 	if meta, err = truth.Canon(m); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(root, "combos", lang, "_meta.json"), meta, 0o644)
+	return os.WriteFile(filepath.Join(root, dir, "_meta.json"), meta, 0o644)
 }
