@@ -58,11 +58,12 @@ func TestRewriteBody(t *testing.T) {
 	}
 }
 
-// Without -dir nothing of the G13 output changes: the return code reads reps.json and writes no file.
-func TestGenerateReturnWritesNothing(t *testing.T) {
+// The forms of the committed representatives are all T or V, or n/a. This reads the tree only: GenerateReturn rewrites
+// combos/go/return, which a test must not do to the committed tree (the other tests read it at the same time).
+func TestReturnFormsOfCommittedTree(t *testing.T) {
 	for _, lang := range []string{"go", "dart", "rust"} {
-		if err := GenerateReturn(repoRoot, lang); err != nil {
-			t.Errorf("%s: %v", lang, err)
+		if errs := CheckReturn(repoRoot, lang); len(errs) > 0 {
+			t.Errorf("%s: %v", lang, errs)
 		}
 	}
 }
