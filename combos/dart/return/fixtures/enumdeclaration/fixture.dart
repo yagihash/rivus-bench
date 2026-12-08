@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -10,7 +13,7 @@ void fixture() {
 enum Shadeflow_enum_values_select__call { lo, hi }
 
 int ctxCallI(int ctxSrc) {
-  p('fixture.dart:12:5 ctxCallI');
+  p('fixture.dart:15:5 ctxCallI');
   final a = ctxSrc;
   final u = 20;
   final r = Shadeflow_enum_values_select__call.values[a & 1].index;
@@ -18,7 +21,7 @@ int ctxCallI(int ctxSrc) {
 }
 
 void flow_enum_values_select__call() {
-  p('fixture.dart:20:6 flow_enum_values_select__call');
+  p('fixture.dart:23:6 flow_enum_values_select__call');
   final ctxS = source();
   final ctxR = ctxCallI(ctxS);
   sink(ctxR);
@@ -27,14 +30,14 @@ void flow_enum_values_select__call() {
 enum Shadeflow_enum_values_select__generic { lo, hi }
 
 void flow_enum_values_select__generic() {
-  p('fixture.dart:29:6 flow_enum_values_select__generic');
+  p('fixture.dart:32:6 flow_enum_values_select__generic');
   final ctxS = source();
   final ctxR = ctxGenI(ctxS);
   sink(ctxR);
 }
 
 int ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:36:5 ctxGenI');
+  p('fixture.dart:39:5 ctxGenI');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -42,13 +45,29 @@ int ctxGenI<T extends int>(T ctxP) {
   return r;
 }
 
+enum Shadeflow_enum_values_select__file { lo, hi }
+
+void flow_enum_values_select__file() {
+  p('fixture.dart:50:6 flow_enum_values_select__file');
+  final ctxS = source();
+  final ctxR = ctxFileI(ctxS);
+  sink(ctxR);
+}
+
+void flow_enum_values_select__pkg() {
+  p('fixture.dart:57:6 flow_enum_values_select__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgI(ctxS);
+  sink(ctxR);
+}
+
 enum Shadeflow_enum_values_select__closure { lo, hi }
 
 void flow_enum_values_select__closure() {
-  p('fixture.dart:47:6 flow_enum_values_select__closure');
+  p('fixture.dart:66:6 flow_enum_values_select__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:50:17 func-lit');
+    p('fixture.dart:69:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     final r = Shadeflow_enum_values_select__closure.values[a & 1].index;
@@ -66,7 +85,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   int run(int ctxSrc) {
-    p('fixture.dart:68:7 CtxImplI.run');
+    p('fixture.dart:87:7 CtxImplI.run');
     final a = ctxSrc;
     final u = 20;
     final r = Shadeflow_enum_values_select__iface.values[a & 1].index;
@@ -75,7 +94,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_enum_values_select__iface() {
-  p('fixture.dart:77:6 flow_enum_values_select__iface');
+  p('fixture.dart:96:6 flow_enum_values_select__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   final ctxV = ctxR.run(ctxS);
@@ -88,7 +107,7 @@ class CtxBoxI {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:90:8 CtxBoxI.run');
+    p('fixture.dart:109:8 CtxBoxI.run');
     final a = ctxSrc;
     final u = 20;
     final r = Shadeflow_enum_values_select__field.values[a & 1].index;
@@ -97,7 +116,7 @@ class CtxBoxI {
 }
 
 void flow_enum_values_select__field() {
-  p('fixture.dart:99:6 flow_enum_values_select__field');
+  p('fixture.dart:118:6 flow_enum_values_select__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.run(ctxS);
@@ -108,7 +127,7 @@ void flow_enum_values_select__field() {
 enum Shadeflow_enum_values_select__elem { lo, hi }
 
 List<int> ctxElemI(int ctxSrc) {
-  p('fixture.dart:110:11 ctxElemI');
+  p('fixture.dart:129:11 ctxElemI');
   final a = ctxSrc;
   final u = 20;
   final r = Shadeflow_enum_values_select__elem.values[a & 1].index;
@@ -116,7 +135,7 @@ List<int> ctxElemI(int ctxSrc) {
 }
 
 void flow_enum_values_select__elem() {
-  p('fixture.dart:118:6 flow_enum_values_select__elem');
+  p('fixture.dart:137:6 flow_enum_values_select__elem');
   final ctxS = source();
   final ctxE = ctxElemI(ctxS);
   final ctxR = ctxE[0];
@@ -126,7 +145,7 @@ void flow_enum_values_select__elem() {
 enum Shadectrl_1__call { lo, hi }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:128:5 ctxCallC');
+  p('fixture.dart:147:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   final r = Shadectrl_1__call.values[a & 1].index;
@@ -134,7 +153,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:136:6 ctrl_1__call');
+  p('fixture.dart:155:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -143,14 +162,14 @@ void ctrl_1__call() {
 enum Shadectrl_1__generic { lo, hi }
 
 void ctrl_1__generic() {
-  p('fixture.dart:145:6 ctrl_1__generic');
+  p('fixture.dart:164:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:152:5 ctxGenC');
+  p('fixture.dart:171:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -158,13 +177,29 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+enum Shadectrl_1__file { lo, hi }
+
+void ctrl_1__file() {
+  p('fixture.dart:182:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:189:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 enum Shadectrl_1__closure { lo, hi }
 
 void ctrl_1__closure() {
-  p('fixture.dart:163:6 ctrl_1__closure');
+  p('fixture.dart:198:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:166:17 func-lit');
+    p('fixture.dart:201:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     final r = Shadectrl_1__closure.values[a & 1].index;
@@ -182,7 +217,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:184:7 CtxImplC.run');
+    p('fixture.dart:219:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     final r = Shadectrl_1__iface.values[a & 1].index;
@@ -191,7 +226,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:193:6 ctrl_1__iface');
+  p('fixture.dart:228:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -204,7 +239,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:206:8 CtxBoxC.run');
+    p('fixture.dart:241:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     final r = Shadectrl_1__field.values[a & 1].index;
@@ -213,7 +248,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:215:6 ctrl_1__field');
+  p('fixture.dart:250:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -224,7 +259,7 @@ void ctrl_1__field() {
 enum Shadectrl_1__elem { lo, hi }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:226:11 ctxElemC');
+  p('fixture.dart:261:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   final r = Shadectrl_1__elem.values[a & 1].index;
@@ -232,11 +267,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:234:6 ctrl_1__elem');
+  p('fixture.dart:269:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__call': flow_enum_values_select__call, 'flow_enum_values_select__generic': flow_enum_values_select__generic, 'flow_enum_values_select__closure': flow_enum_values_select__closure, 'flow_enum_values_select__iface': flow_enum_values_select__iface, 'flow_enum_values_select__field': flow_enum_values_select__field, 'flow_enum_values_select__elem': flow_enum_values_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__call': flow_enum_values_select__call, 'flow_enum_values_select__generic': flow_enum_values_select__generic, 'flow_enum_values_select__file': flow_enum_values_select__file, 'flow_enum_values_select__pkg': flow_enum_values_select__pkg, 'flow_enum_values_select__closure': flow_enum_values_select__closure, 'flow_enum_values_select__iface': flow_enum_values_select__iface, 'flow_enum_values_select__field': flow_enum_values_select__field, 'flow_enum_values_select__elem': flow_enum_values_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

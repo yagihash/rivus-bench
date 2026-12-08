@@ -4,17 +4,17 @@
    "func": "flow_extension_override_getter__call",
    "base": "extension-override-getter",
    "ctx": "call",
-   "sink": "fixture.dart:35:3",
+   "sink": "fixture.dart:38:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:34:16",
-     "callee": "fixture.dart:21:5 ctxCallE"
+     "site": "fixture.dart:37:16",
+     "callee": "fixture.dart:24:5 ctxCallE"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:34:16",
-     "callee": "fixture.dart:21:5 ctxCallE"
+     "site": "fixture.dart:37:16",
+     "callee": "fixture.dart:24:5 ctxCallE"
     }
    ]
   },
@@ -22,21 +22,57 @@
    "func": "flow_extension_override_getter__generic",
    "base": "extension-override-getter",
    "ctx": "generic",
-   "sink": "fixture.dart:53:3",
+   "sink": "fixture.dart:56:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:52:16",
-     "callee": "fixture.dart:56:5 ctxGenE"
+     "site": "fixture.dart:55:16",
+     "callee": "fixture.dart:59:5 ctxGenE"
     },
     {
      "edge": "generic-bind",
-     "site": "fixture.dart:58:22"
+     "site": "fixture.dart:61:22"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:52:16",
-     "callee": "fixture.dart:56:5 ctxGenE"
+     "site": "fixture.dart:55:16",
+     "callee": "fixture.dart:59:5 ctxGenE"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_override_getter__file",
+   "base": "extension-override-getter",
+   "ctx": "file",
+   "sink": "fixture.dart:85:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:84:16",
+     "callee": "carrier.part.dart:3:5 ctxFileE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:84:16",
+     "callee": "carrier.part.dart:3:5 ctxFileE"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_override_getter__pkg",
+   "base": "extension-override-getter",
+   "ctx": "pkg",
+   "sink": "fixture.dart:92:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:91:24",
+     "callee": "carrier/carrier.dart:14:5 ctxPkgE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:91:24",
+     "callee": "carrier/carrier.dart:14:5 ctxPkgE"
     }
    ]
   },
@@ -44,21 +80,21 @@
    "func": "flow_extension_override_getter__closure",
    "base": "extension-override-getter",
    "ctx": "closure",
-   "sink": "fixture.dart:91:3",
+   "sink": "fixture.dart:119:3",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.dart:81:17"
+     "site": "fixture.dart:109:17"
     },
     {
      "edge": "closure-call",
-     "site": "fixture.dart:90:21",
-     "callee": "fixture.dart:81:17 func-lit"
+     "site": "fixture.dart:118:21",
+     "callee": "fixture.dart:109:17 func-lit"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:90:21",
-     "callee": "fixture.dart:81:17 func-lit"
+     "site": "fixture.dart:118:21",
+     "callee": "fixture.dart:109:17 func-lit"
     }
    ]
   },
@@ -66,22 +102,22 @@
    "func": "flow_extension_override_getter__iface",
    "base": "extension-override-getter",
    "ctx": "iface",
-   "sink": "fixture.dart:126:3",
+   "sink": "fixture.dart:154:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:125:21",
-     "callee": "fixture.dart:110:7 CtxImplE.run"
+     "site": "fixture.dart:153:21",
+     "callee": "fixture.dart:138:7 CtxImplE.run"
     },
     {
      "edge": "dispatch",
-     "site": "fixture.dart:125:21",
-     "callee": "fixture.dart:110:7 CtxImplE.run"
+     "site": "fixture.dart:153:21",
+     "callee": "fixture.dart:138:7 CtxImplE.run"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:125:21",
-     "callee": "fixture.dart:110:7 CtxImplE.run"
+     "site": "fixture.dart:153:21",
+     "callee": "fixture.dart:138:7 CtxImplE.run"
     }
    ]
   },
@@ -89,20 +125,20 @@
    "func": "flow_extension_override_getter__field",
    "base": "extension-override-getter",
    "ctx": "field",
-   "sink": "fixture.dart:160:3",
+   "sink": "fixture.dart:188:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:158:8",
-     "callee": "fixture.dart:143:8 CtxBoxE.run"
+     "site": "fixture.dart:186:8",
+     "callee": "fixture.dart:171:8 CtxBoxE.run"
     },
     {
      "edge": "field-store",
-     "site": "fixture.dart:150:5"
+     "site": "fixture.dart:178:5"
     },
     {
      "edge": "field-load",
-     "site": "fixture.dart:159:16"
+     "site": "fixture.dart:187:16"
     }
    ]
   },
@@ -110,20 +146,20 @@
    "func": "flow_extension_override_getter__elem",
    "base": "extension-override-getter",
    "ctx": "elem",
-   "sink": "fixture.dart:189:3",
+   "sink": "fixture.dart:217:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:187:16",
-     "callee": "fixture.dart:174:11 ctxElemE"
+     "site": "fixture.dart:215:16",
+     "callee": "fixture.dart:202:11 ctxElemE"
     },
     {
      "edge": "elem-store",
-     "site": "fixture.dart:181:16"
+     "site": "fixture.dart:209:16"
     },
     {
      "edge": "elem-load",
-     "site": "fixture.dart:188:16"
+     "site": "fixture.dart:216:16"
     }
    ]
   },
@@ -131,17 +167,17 @@
    "func": "ctrl_1__call",
    "base": "ctrl-1",
    "ctx": "call",
-   "sink": "fixture.dart:217:3",
+   "sink": "fixture.dart:245:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:216:16",
-     "callee": "fixture.dart:203:5 ctxCallC"
+     "site": "fixture.dart:244:16",
+     "callee": "fixture.dart:231:5 ctxCallC"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:216:16",
-     "callee": "fixture.dart:203:5 ctxCallC"
+     "site": "fixture.dart:244:16",
+     "callee": "fixture.dart:231:5 ctxCallC"
     }
    ]
   },
@@ -149,21 +185,57 @@
    "func": "ctrl_1__generic",
    "base": "ctrl-1",
    "ctx": "generic",
-   "sink": "fixture.dart:235:3",
+   "sink": "fixture.dart:263:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:234:16",
-     "callee": "fixture.dart:238:5 ctxGenC"
+     "site": "fixture.dart:262:16",
+     "callee": "fixture.dart:266:5 ctxGenC"
     },
     {
      "edge": "generic-bind",
-     "site": "fixture.dart:240:22"
+     "site": "fixture.dart:268:22"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:234:16",
-     "callee": "fixture.dart:238:5 ctxGenC"
+     "site": "fixture.dart:262:16",
+     "callee": "fixture.dart:266:5 ctxGenC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__file",
+   "base": "ctrl-1",
+   "ctx": "file",
+   "sink": "fixture.dart:292:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:291:16",
+     "callee": "carrier.part.dart:13:5 ctxFileC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:291:16",
+     "callee": "carrier.part.dart:13:5 ctxFileC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__pkg",
+   "base": "ctrl-1",
+   "ctx": "pkg",
+   "sink": "fixture.dart:299:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:298:24",
+     "callee": "carrier/carrier.dart:35:5 ctxPkgC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:298:24",
+     "callee": "carrier/carrier.dart:35:5 ctxPkgC"
     }
    ]
   },
@@ -171,21 +243,21 @@
    "func": "ctrl_1__closure",
    "base": "ctrl-1",
    "ctx": "closure",
-   "sink": "fixture.dart:273:3",
+   "sink": "fixture.dart:326:3",
    "hops": [
     {
      "edge": "capture",
-     "site": "fixture.dart:263:17"
+     "site": "fixture.dart:316:17"
     },
     {
      "edge": "closure-call",
-     "site": "fixture.dart:272:21",
-     "callee": "fixture.dart:263:17 func-lit"
+     "site": "fixture.dart:325:21",
+     "callee": "fixture.dart:316:17 func-lit"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:272:21",
-     "callee": "fixture.dart:263:17 func-lit"
+     "site": "fixture.dart:325:21",
+     "callee": "fixture.dart:316:17 func-lit"
     }
    ]
   },
@@ -193,22 +265,22 @@
    "func": "ctrl_1__iface",
    "base": "ctrl-1",
    "ctx": "iface",
-   "sink": "fixture.dart:308:3",
+   "sink": "fixture.dart:361:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:307:21",
-     "callee": "fixture.dart:292:7 CtxImplC.run"
+     "site": "fixture.dart:360:21",
+     "callee": "fixture.dart:345:7 CtxImplC.run"
     },
     {
      "edge": "dispatch",
-     "site": "fixture.dart:307:21",
-     "callee": "fixture.dart:292:7 CtxImplC.run"
+     "site": "fixture.dart:360:21",
+     "callee": "fixture.dart:345:7 CtxImplC.run"
     },
     {
      "edge": "return-result",
-     "site": "fixture.dart:307:21",
-     "callee": "fixture.dart:292:7 CtxImplC.run"
+     "site": "fixture.dart:360:21",
+     "callee": "fixture.dart:345:7 CtxImplC.run"
     }
    ]
   },
@@ -216,20 +288,20 @@
    "func": "ctrl_1__field",
    "base": "ctrl-1",
    "ctx": "field",
-   "sink": "fixture.dart:342:3",
+   "sink": "fixture.dart:395:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:340:8",
-     "callee": "fixture.dart:325:8 CtxBoxC.run"
+     "site": "fixture.dart:393:8",
+     "callee": "fixture.dart:378:8 CtxBoxC.run"
     },
     {
      "edge": "field-store",
-     "site": "fixture.dart:332:5"
+     "site": "fixture.dart:385:5"
     },
     {
      "edge": "field-load",
-     "site": "fixture.dart:341:16"
+     "site": "fixture.dart:394:16"
     }
    ]
   },
@@ -237,20 +309,20 @@
    "func": "ctrl_1__elem",
    "base": "ctrl-1",
    "ctx": "elem",
-   "sink": "fixture.dart:371:3",
+   "sink": "fixture.dart:424:3",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.dart:369:16",
-     "callee": "fixture.dart:356:11 ctxElemC"
+     "site": "fixture.dart:422:16",
+     "callee": "fixture.dart:409:11 ctxElemC"
     },
     {
      "edge": "elem-store",
-     "site": "fixture.dart:363:16"
+     "site": "fixture.dart:416:16"
     },
     {
      "edge": "elem-load",
-     "site": "fixture.dart:370:16"
+     "site": "fixture.dart:423:16"
     }
    ]
   }

@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -14,7 +17,7 @@ class Dshflow_static_field__call {
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:16:5 ctxCallE');
+  p('fixture.dart:19:5 ctxCallE');
   final a = ctxSrc;
   final u = 20;
   Dshflow_static_field__call.last = Dshflow_static_field__call(a);
@@ -23,7 +26,7 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_static_field__call() {
-  p('fixture.dart:25:6 flow_static_field__call');
+  p('fixture.dart:28:6 flow_static_field__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
@@ -36,20 +39,40 @@ class Dshflow_static_field__generic {
 }
 
 void flow_static_field__generic() {
-  p('fixture.dart:38:6 flow_static_field__generic');
+  p('fixture.dart:41:6 flow_static_field__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:45:5 ctxGenE');
+  p('fixture.dart:48:5 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
   Dshflow_static_field__generic.last = Dshflow_static_field__generic(a);
   final Dshflow_static_field__generic b = .last;
   return b.n;
+}
+
+class Dshflow_static_field__file {
+  final int n;
+  Dshflow_static_field__file(this.n);
+  static Dshflow_static_field__file last = Dshflow_static_field__file(0);
+}
+
+void flow_static_field__file() {
+  p('fixture.dart:64:6 flow_static_field__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_static_field__pkg() {
+  p('fixture.dart:71:6 flow_static_field__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
 }
 
 class Dshflow_static_field__closure {
@@ -59,10 +82,10 @@ class Dshflow_static_field__closure {
 }
 
 void flow_static_field__closure() {
-  p('fixture.dart:61:6 flow_static_field__closure');
+  p('fixture.dart:84:6 flow_static_field__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:64:17 func-lit');
+    p('fixture.dart:87:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     Dshflow_static_field__closure.last = Dshflow_static_field__closure(a);
@@ -85,7 +108,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:87:7 CtxImplE.run');
+    p('fixture.dart:110:7 CtxImplE.run');
     final a = ctxSrc;
     final u = 20;
     Dshflow_static_field__iface.last = Dshflow_static_field__iface(a);
@@ -95,7 +118,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_static_field__iface() {
-  p('fixture.dart:97:6 flow_static_field__iface');
+  p('fixture.dart:120:6 flow_static_field__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -112,7 +135,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:114:8 CtxBoxE.run');
+    p('fixture.dart:137:8 CtxBoxE.run');
     final a = ctxSrc;
     final u = 20;
     Dshflow_static_field__field.last = Dshflow_static_field__field(a);
@@ -122,7 +145,7 @@ class CtxBoxE {
 }
 
 void flow_static_field__field() {
-  p('fixture.dart:124:6 flow_static_field__field');
+  p('fixture.dart:147:6 flow_static_field__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -137,7 +160,7 @@ class Dshflow_static_field__elem {
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:139:11 ctxElemE');
+  p('fixture.dart:162:11 ctxElemE');
   final a = ctxSrc;
   final u = 20;
   Dshflow_static_field__elem.last = Dshflow_static_field__elem(a);
@@ -146,7 +169,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_static_field__elem() {
-  p('fixture.dart:148:6 flow_static_field__elem');
+  p('fixture.dart:171:6 flow_static_field__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -160,7 +183,7 @@ class Dshctrl_1__call {
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:162:5 ctxCallC');
+  p('fixture.dart:185:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__call.last = Dshctrl_1__call(a);
@@ -169,7 +192,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:171:6 ctrl_1__call');
+  p('fixture.dart:194:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -182,20 +205,40 @@ class Dshctrl_1__generic {
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:184:6 ctrl_1__generic');
+  p('fixture.dart:207:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:191:5 ctxGenC');
+  p('fixture.dart:214:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__generic.last = Dshctrl_1__generic(a);
   final Dshctrl_1__generic b = .last;
   return b.n;
+}
+
+class Dshctrl_1__file {
+  final int n;
+  Dshctrl_1__file(this.n);
+  static Dshctrl_1__file last = Dshctrl_1__file(0);
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:230:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:237:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
 }
 
 class Dshctrl_1__closure {
@@ -205,10 +248,10 @@ class Dshctrl_1__closure {
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:207:6 ctrl_1__closure');
+  p('fixture.dart:250:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:210:17 func-lit');
+    p('fixture.dart:253:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     Dshctrl_1__closure.last = Dshctrl_1__closure(a);
@@ -231,7 +274,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:233:7 CtxImplC.run');
+    p('fixture.dart:276:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     Dshctrl_1__iface.last = Dshctrl_1__iface(a);
@@ -241,7 +284,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:243:6 ctrl_1__iface');
+  p('fixture.dart:286:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -258,7 +301,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:260:8 CtxBoxC.run');
+    p('fixture.dart:303:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     Dshctrl_1__field.last = Dshctrl_1__field(a);
@@ -268,7 +311,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:270:6 ctrl_1__field');
+  p('fixture.dart:313:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -283,7 +326,7 @@ class Dshctrl_1__elem {
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:285:11 ctxElemC');
+  p('fixture.dart:328:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__elem.last = Dshctrl_1__elem(a);
@@ -292,11 +335,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:294:6 ctrl_1__elem');
+  p('fixture.dart:337:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_static_field__call': flow_static_field__call, 'flow_static_field__generic': flow_static_field__generic, 'flow_static_field__closure': flow_static_field__closure, 'flow_static_field__iface': flow_static_field__iface, 'flow_static_field__field': flow_static_field__field, 'flow_static_field__elem': flow_static_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_static_field__call': flow_static_field__call, 'flow_static_field__generic': flow_static_field__generic, 'flow_static_field__file': flow_static_field__file, 'flow_static_field__pkg': flow_static_field__pkg, 'flow_static_field__closure': flow_static_field__closure, 'flow_static_field__iface': flow_static_field__iface, 'flow_static_field__field': flow_static_field__field, 'flow_static_field__elem': flow_static_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
