@@ -1,0 +1,8 @@
+{"variants": [
+ {"func": "flow_then__call", "base": "then", "ctx": "call", "sink": "fixture.go:19:2",
+  "hops": [{"edge": "arg-param", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"},
+           {"edge": "return-result", "site": "fixture.go:19:7", "callee": "fixture.go:9:6 ctxCall"}]},
+ {"func": "ctrl_1__call", "base": "ctrl-1", "ctx": "call", "sink": "fixture.go:24:2",
+  "hops": [{"edge": "arg-param", "site": "fixture.go:24:7", "callee": "fixture.go:27:6 ctxCtrl"},
+           {"edge": "return-result", "site": "fixture.go:24:7", "callee": "fixture.go:27:6 ctxCtrl"}]}
+]}
