@@ -57,4 +57,57 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:49:6 CtxPkgC")
 	sink(i)
 }
 
+func flow_indexfunc_predicate_string__pkg_neg(v string) bool {rt.P("carrier/carrier.go:60:6 flow_indexfunc_predicate_string__pkg_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__pkg_seven() string {rt.P("carrier/carrier.go:67:6 flow_indexfunc_predicate_string__pkg_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func CtxPkgSI(ctxSrc string) {rt.P("carrier/carrier.go:75:6 CtxPkgSI")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__pkg_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("carrier/carrier.go:80:27 func-lit")
+		return flow_indexfunc_predicate_string__pkg_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__pkg_neg(v string) bool {rt.P("carrier/carrier.go:86:6 ctrl_2__pkg_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__pkg_seven() string {rt.P("carrier/carrier.go:93:6 ctrl_2__pkg_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:101:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__pkg_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("carrier/carrier.go:106:27 func-lit")
+		return ctrl_2__pkg_neg(v)
+	})
+	sink(i)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

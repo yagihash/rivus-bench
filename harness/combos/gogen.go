@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -67,7 +68,7 @@ func GenerateFixtures(root, lang string) error {
 	if lang != "go" || len(ctxs) == 0 {
 		return nil
 	}
-	reps, err := Read(root, lang)
+	reps, err := readAllReps(root, lang)
 	if err != nil {
 		return err
 	}
@@ -95,9 +96,6 @@ func GenerateFixtures(root, lang string) error {
 	}
 	driver, err := os.ReadFile(filepath.Join(root, "harness", "gen", "driver.tmpl"))
 	if err != nil {
-		return err
-	}
-	if driver, err = patchDriver(driver); err != nil {
 		return err
 	}
 	out := filepath.Join(root, "combos", lang, "fixtures")
@@ -160,25 +158,78 @@ func GenerateFixtures(root, lang string) error {
 	return nil
 }
 
-// bodyFill is the entry's line with the slots filled for an int variant: the source slot is the parameter, the sink slot `sink`, the
-// other slots the constant 10*(i+1) of their position (as harness/gen does), {V} the variant's name.
-func bodyFill(m table.Meaning, l, name, from, param string) string {
-	l = strings.NewReplacer("{TYPE}", "int", "{ZERO}", "0", "{MARK}", "-5").Replace(l)
+// readAllReps reads the recorded representatives of every type of the language (int, and string where reps-string.json exists),
+// by fixture id and type.
+func readAllReps(root, lang string) (map[string]map[string]Rep, error) {
+	out := map[string]map[string]Rep{}
+	for _, typ := range []string{table.TypeInt, table.TypeString} {
+		rs, err := ReadOf(root, lang, typ)
+		if err != nil {
+			return nil, err
+		}
+		for id, r := range rs {
+			if out[id] == nil {
+				out[id] = map[string]Rep{}
+			}
+			out[id][typ] = r
+		}
+	}
+	return out, nil
+}
+
+// bodyFill is the entry's line with the slots filled for a variant of value type val and sink type sink: the source slot is the
+// parameter, the sink slot the sink function of its type, the other slots the constant 10*(i+1) of their position (as harness/gen
+// does; a string constant `"c10"` outside the int slots), {V} the variant's name.
+func bodyFill(m table.Meaning, l, name, from, param, val, sink string) string {
+	zero, mark := "0", "-5"
+	if val == table.TypeString {
+		zero, mark = `""`, `"mark"`
+	}
+	l = strings.NewReplacer("{TYPE}", val, "{ZERO}", zero, "{MARK}", mark).Replace(l)
 	for i, s := range m.Slots {
 		v := strconv.Itoa(10 * (i + 1))
+		if val == table.TypeString && !table.IntSlot(m, s) {
+			v = `"c` + v + `"`
+		}
 		if s == from {
 			v = param
 		} else if s == "SINK" {
-			v = "sink"
+			v = sinkFn(sink)
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
-	return strings.ReplaceAll(l, "{V}", name)
+	l = strings.ReplaceAll(l, "{V}", name)
+	if sink == table.TypeString { // a body that writes `sink(` itself gets the string sink too
+		l = sinkCall.ReplaceAllString(l, "sinkString(")
+	}
+	return l
 }
 
-type repVariant struct{ role, base, from string }
+var sinkAny = regexp.MustCompile(`\bsink(String)?\(`)
 
-func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+var sinkCall = regexp.MustCompile(`\bsink\(`)
+
+// sinkFn and sourceFn are the runtime ends of a value type.
+func sinkFn(typ string) string {
+	if typ == table.TypeString {
+		return "sinkString"
+	}
+	return "sink"
+}
+
+func sourceFn(typ string) string {
+	if typ == table.TypeString {
+		return "sourceString"
+	}
+	return "source"
+}
+
+// repVariant is one variant of a fixture: its role (E, I, C), its base flow or control, the slot of its source, the K of its names
+// (the role, with an S before it for a string, so that the helpers of an int and a string variant differ), and the types of the
+// source, of the value and of the sink.
+type repVariant struct{ role, base, from, k, src, val, sink string }
+
+func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -186,18 +237,43 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 	for _, f := range m.Flows {
 		flows[f.ID] = f
 	}
+	ctrls := map[string]table.Control{}
+	for _, c := range table.Controls(m) {
+		ctrls[c.ID] = c
+	}
 	var reps []repVariant
-	for _, r := range []struct{ role, id string }{{"E", rep.E}, {"I", rep.I}, {"C", rep.C}} {
-		if r.id == "" {
+	hasString := false
+	for _, typ := range []string{table.TypeInt, table.TypeString} {
+		rep, ok := repsOf[typ]
+		if !ok {
 			continue
 		}
-		if r.role == "C" {
-			reps = append(reps, repVariant{r.role, r.id, m.Control})
-		} else if f, ok := flows[r.id]; ok && table.FlowType(f) == table.TypeInt && table.SinkType(f) == table.TypeInt {
-			reps = append(reps, repVariant{r.role, r.id, f.From})
-		} else {
-			return nil, fmt.Errorf("representative %s is not an int flow with an int sink", r.id)
+		k := ""
+		if typ == table.TypeString {
+			k = "S"
 		}
+		for _, r := range []struct{ role, id string }{{"E", rep.E}, {"I", rep.I}, {"C", rep.C}} {
+			if r.id == "" {
+				continue
+			}
+			var rv repVariant
+			if c, ok := ctrls[r.id]; r.role == "C" && ok && c.Value == typ {
+				rv = repVariant{r.role, r.id, m.Control, k + r.role, table.ControlSource(m, c), c.Value, c.Sink}
+			} else if f, ok := flows[r.id]; r.role != "C" && ok && table.FlowType(f) == typ {
+				rv = repVariant{r.role, r.id, f.From, k + r.role, table.FlowType(f), table.ValueType(f), table.SinkType(f)}
+			} else {
+				return nil, fmt.Errorf("representative %s is not a %s flow or control", r.id, typ)
+			}
+			if typ == table.TypeInt && (rv.val != table.TypeInt || rv.sink != table.TypeInt) {
+				return nil, fmt.Errorf("representative %s is not an int flow with an int sink", r.id)
+			}
+			hasString = hasString || rv.src == table.TypeString || rv.sink == table.TypeString
+			reps = append(reps, rv)
+		}
+	}
+	driver, err := patchDriver(driver, hasString)
+	if err != nil {
+		return nil, err
 	}
 	// the text of each file: "" is fixture.go, the others are the files of a context that has its own (carrier.go, carrier/carrier.go)
 	fl := map[string][]string{}
@@ -212,7 +288,7 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 	var shared []string
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
 		for _, l := range m.Decls {
-			shared = append(shared, bodyFill(m, l, "", "", ParamName))
+			shared = append(shared, bodyFill(m, l, "", "", ParamName, table.Controls(m)[0].Value, table.Controls(m)[0].Sink))
 		}
 	}
 	// The header is written last (it needs the imports of the text); the positions are in the text after the header, so the text is
@@ -239,14 +315,14 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 		for _, c := range ctxs {
 			fn := table.FuncName(rv.base)
 			if rv.role == "C" {
-				fn = table.CtrlName
+				fn = ctrls[rv.base].Name
 			}
 			fn += "__" + c
 			var body []string
 			sinkIdx := -1
 			for _, l := range m.Body {
-				l = bodyFill(m, l, fn, rv.from, ParamName)
-				if strings.Contains(l, "sink(") {
+				l = bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink)
+				if sinkAny.MatchString(l) {
 					if sinkIdx >= 0 {
 						return nil, fmt.Errorf("%s: two sink calls in the body", fn)
 					}
@@ -260,7 +336,7 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 			if Assigns(body, ParamName) {
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": "int", "PARAM": ParamName, "K": rv.role, "FUNC": fn}, body, "")
+			p, err := tmpls[c].Place(map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}, body, "")
 			if err != nil {
 				return nil, err
 			}
@@ -281,7 +357,7 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
-					ds = append(ds, bodyFill(m, l, fn, rv.from, ParamName))
+					ds = append(ds, bodyFill(m, l, fn, rv.from, ParamName, rv.val, rv.sink))
 				}
 				if inPkg {
 					emitTo("carrier/carrier.go", strings.Join(ds, "\n"))
@@ -310,7 +386,7 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 			}
 			sl := p.BodyLine + sinkIdx
 			sf := fileOf[sl]
-			col := strings.Index(fl[sf][base[sf]+local[sl]], "sink(") + 1
+			col := sinkAny.FindStringIndex(fl[sf][base[sf]+local[sl]])[0] + 1
 			pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{sf, base[sf] + local[sl] + 1, col}}
 			for _, h := range p.Hops {
 				pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
@@ -429,7 +505,7 @@ func fixtureFiles(lang, id string, m table.Meaning, rep Rep, ctxs []string, tmpl
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(perrs, "\n"))
 		}
 		if filepath.Dir(f) != "." {
-			pr = append(pr, []byte("\nfunc sink(v int) { rt.Sink(v) }\n")...)
+			pr = append(pr, []byte("\nfunc sink(v int) { rt.Sink(v) }\nfunc sinkString(v string) { rt.SinkString(v) }\n")...)
 		}
 		out[f] = pr
 	}
@@ -476,13 +552,23 @@ func stdImports(text string) ([]string, error) {
 	return out, nil
 }
 
-// patchDriver makes the driver run the flow variants of the fixture; it fails when the driver no longer has the call to patch.
-func patchDriver(driver []byte) ([]byte, error) {
+// patchDriver makes the driver run the flow variants of the fixture; it fails when the driver no longer has the call to patch. With
+// str it also offers the string ends and prints the string traces, as harness/gen does for a fixture with a string variant.
+func patchDriver(driver []byte, str bool) ([]byte, error) {
 	const from = "rt.RunFlows(nil, ss)"
 	if !bytes.Contains(driver, []byte(from)) {
 		return nil, fmt.Errorf("driver.tmpl has no %q to patch", from)
 	}
-	return bytes.Replace(driver, []byte(from), []byte("rt.RunFlows(flowVariants, ss)"), 1), nil
+	driver = bytes.Replace(driver, []byte(from), []byte("rt.RunFlows(flowVariants, ss)"), 1)
+	if !str {
+		return driver, nil
+	}
+	const out = `map[string]any{"flows": o}`
+	if !bytes.Contains(driver, []byte(out)) {
+		return nil, fmt.Errorf("driver.tmpl has no %q to patch", out)
+	}
+	driver = bytes.Replace(driver, []byte(out), []byte(`map[string]any{"flows": o, "strings": rt.StringFlows()}`), 1)
+	return append(driver, []byte("\n// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).\nfunc sourceString() string { return rt.SourceString() }\nfunc sinkString(v string) { rt.SinkString(v) }\n")...), nil
 }
 
 // pkgImports is the import lines of the subpackages that the files (paths relative to the fixture directory) are in, one for each

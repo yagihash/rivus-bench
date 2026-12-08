@@ -501,6 +501,496 @@ func ctrl_1__ref() {rt.P("fixture.go:485:6 ctrl_1__ref")
 	sink(hi + lo)
 }
 
+func flowHiflow_builtin_append_string__call() string {rt.P("fixture.go:504:6 flowHiflow_builtin_append_string__call")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:515:6 ctxCallSE")
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__call()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flow_builtin_append_string__call() {rt.P("fixture.go:530:6 flow_builtin_append_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flowHiflow_builtin_append_string__generic() string {rt.P("fixture.go:535:6 flowHiflow_builtin_append_string__generic")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func flow_builtin_append_string__generic() {rt.P("fixture.go:546:6 flow_builtin_append_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:551:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__generic()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHiflow_builtin_append_string__file() string {rt.P("fixture.go:567:6 flowHiflow_builtin_append_string__file")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func flow_builtin_append_string__file() {rt.P("fixture.go:578:6 flow_builtin_append_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_builtin_append_string__pkg() {rt.P("fixture.go:583:6 flow_builtin_append_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flowHiflow_builtin_append_string__closure() string {rt.P("fixture.go:588:6 flowHiflow_builtin_append_string__closure")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func flow_builtin_append_string__closure() {rt.P("fixture.go:599:6 flow_builtin_append_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:601:11 func-lit")
+		a := ctxSrc
+		b := "c20"
+		c := "c50"
+		u := "c30"
+		_ = u
+		s := append([]string{}, a)
+		t := make([]string, 1)
+		copy(t, s)
+		hi := max(t[0], b)
+		top := flowHiflow_builtin_append_string__closure()
+		lo := min(top, c)
+		sinkString(hi + lo)
+	}
+	ctxCl()
+}
+
+func flowHiflow_builtin_append_string__iface() string {rt.P("fixture.go:618:6 flowHiflow_builtin_append_string__iface")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:633:18 ctxImplSE.Run")
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__iface()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flow_builtin_append_string__iface() {rt.P("fixture.go:648:6 flow_builtin_append_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flowHiflow_builtin_append_string__field() string {rt.P("fixture.go:654:6 flowHiflow_builtin_append_string__field")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_builtin_append_string__field() {rt.P("fixture.go:667:6 flow_builtin_append_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__field()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHiflow_builtin_append_string__elem() string {rt.P("fixture.go:686:6 flowHiflow_builtin_append_string__elem")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func flow_builtin_append_string__elem() {rt.P("fixture.go:697:6 flow_builtin_append_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__elem()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHiflow_builtin_append_string__ref() string {rt.P("fixture.go:715:6 flowHiflow_builtin_append_string__ref")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:726:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_builtin_append_string__ref() {rt.P("fixture.go:730:6 flow_builtin_append_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	a := ctxSrc
+	b := "c20"
+	c := "c50"
+	u := "c30"
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHiflow_builtin_append_string__ref()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHictrl_2__call() string {rt.P("fixture.go:749:6 flowHictrl_2__call")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:760:6 ctxCallSC")
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__call()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:775:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func flowHictrl_2__generic() string {rt.P("fixture.go:780:6 flowHictrl_2__generic")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:791:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:796:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__generic()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHictrl_2__file() string {rt.P("fixture.go:812:6 flowHictrl_2__file")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctrl_2__file() {rt.P("fixture.go:823:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:828:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func flowHictrl_2__closure() string {rt.P("fixture.go:833:6 flowHictrl_2__closure")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:844:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:846:11 func-lit")
+		a := "c10"
+		b := "c20"
+		c := "c50"
+		u := ctxSrc
+		_ = u
+		s := append([]string{}, a)
+		t := make([]string, 1)
+		copy(t, s)
+		hi := max(t[0], b)
+		top := flowHictrl_2__closure()
+		lo := min(top, c)
+		sinkString(hi + lo)
+	}
+	ctxCl()
+}
+
+func flowHictrl_2__iface() string {rt.P("fixture.go:863:6 flowHictrl_2__iface")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:878:18 ctxImplSC.Run")
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__iface()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:893:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func flowHictrl_2__field() string {rt.P("fixture.go:899:6 flowHictrl_2__field")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:912:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__field()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHictrl_2__elem() string {rt.P("fixture.go:931:6 flowHictrl_2__elem")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:942:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__elem()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
+func flowHictrl_2__ref() string {rt.P("fixture.go:960:6 flowHictrl_2__ref")
+	var z string
+	switch p := any(&z).(type) {
+	case *int:
+		*p = 100000
+	case *string:
+		*p = "zz"
+	}
+	return z
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:971:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:975:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	a := "c10"
+	b := "c20"
+	c := "c50"
+	u := ctxSrc
+	_ = u
+	s := append([]string{}, a)
+	t := make([]string, 1)
+	copy(t, s)
+	hi := max(t[0], b)
+	top := flowHictrl_2__ref()
+	lo := min(top, c)
+	sinkString(hi + lo)
+}
+
 var flowVariants = map[string]func(){
 	"flow_builtin_append__call": flow_builtin_append__call,
 	"flow_builtin_append__generic": flow_builtin_append__generic,
@@ -520,4 +1010,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_builtin_append_string__call": flow_builtin_append_string__call,
+	"flow_builtin_append_string__generic": flow_builtin_append_string__generic,
+	"flow_builtin_append_string__file": flow_builtin_append_string__file,
+	"flow_builtin_append_string__pkg": flow_builtin_append_string__pkg,
+	"flow_builtin_append_string__closure": flow_builtin_append_string__closure,
+	"flow_builtin_append_string__iface": flow_builtin_append_string__iface,
+	"flow_builtin_append_string__field": flow_builtin_append_string__field,
+	"flow_builtin_append_string__elem": flow_builtin_append_string__elem,
+	"flow_builtin_append_string__ref": flow_builtin_append_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

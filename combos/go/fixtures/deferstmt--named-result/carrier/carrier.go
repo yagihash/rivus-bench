@@ -34,4 +34,35 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:29:6 CtxPkgC")
 	sink(r)
 }
 
+func flow_defer_result_string__pkg_named(a string) (r string) {rt.P("carrier/carrier.go:37:6 flow_defer_result_string__pkg_named")
+	defer func() {rt.P("carrier/carrier.go:38:8 func-lit")
+		r += a
+	}()
+	return ""
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:44:6 CtxPkgSE")
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_defer_result_string__pkg_named(a)
+	sinkString(r)
+}
+
+func ctrl_2__pkg_named(a string) (r string) {rt.P("carrier/carrier.go:52:6 ctrl_2__pkg_named")
+	defer func() {rt.P("carrier/carrier.go:53:8 func-lit")
+		r += a
+	}()
+	return ""
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:59:6 CtxPkgSC")
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__pkg_named(a)
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

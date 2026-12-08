@@ -413,6 +413,406 @@ func ctrl_1__ref() {rt.P("fixture.go:400:6 ctrl_1__ref")
 	sink(r)
 }
 
+func flow_slice_moved_string__call_big() string {rt.P("fixture.go:416:6 flow_slice_moved_string__call_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:424:6 ctxCallSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__call_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:429:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func flow_slice_moved_string__call() {rt.P("fixture.go:436:6 flow_slice_moved_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_slice_moved_string__generic_big() string {rt.P("fixture.go:441:6 flow_slice_moved_string__generic_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func flow_slice_moved_string__generic() {rt.P("fixture.go:449:6 flow_slice_moved_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:454:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__generic_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:460:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func flow_slice_moved_string__file_big() string {rt.P("fixture.go:467:6 flow_slice_moved_string__file_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func flow_slice_moved_string__file() {rt.P("fixture.go:475:6 flow_slice_moved_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_slice_moved_string__pkg() {rt.P("fixture.go:480:6 flow_slice_moved_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_slice_moved_string__closure_big() string {rt.P("fixture.go:485:6 flow_slice_moved_string__closure_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func flow_slice_moved_string__closure() {rt.P("fixture.go:493:6 flow_slice_moved_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:495:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		s := []string{flow_slice_moved_string__closure_big(), x}
+		sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:500:17 func-lit")
+			return s[i] < s[j]
+		})
+		r := s[0]
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flow_slice_moved_string__iface_big() string {rt.P("fixture.go:509:6 flow_slice_moved_string__iface_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:521:18 ctxImplSE.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__iface_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:526:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func flow_slice_moved_string__iface() {rt.P("fixture.go:533:6 flow_slice_moved_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flow_slice_moved_string__field_big() string {rt.P("fixture.go:539:6 flow_slice_moved_string__field_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_slice_moved_string__field() {rt.P("fixture.go:549:6 flow_slice_moved_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__field_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:558:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func flow_slice_moved_string__elem_big() string {rt.P("fixture.go:565:6 flow_slice_moved_string__elem_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func flow_slice_moved_string__elem() {rt.P("fixture.go:573:6 flow_slice_moved_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__elem_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:581:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func flow_slice_moved_string__ref_big() string {rt.P("fixture.go:588:6 flow_slice_moved_string__ref_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:596:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_slice_moved_string__ref() {rt.P("fixture.go:600:6 flow_slice_moved_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__ref_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:609:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__call_big() string {rt.P("fixture.go:616:6 ctrl_2__call_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:624:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__call_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:629:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:636:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic_big() string {rt.P("fixture.go:641:6 ctrl_2__generic_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:649:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:654:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__generic_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:660:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__file_big() string {rt.P("fixture.go:667:6 ctrl_2__file_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:675:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:680:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure_big() string {rt.P("fixture.go:685:6 ctrl_2__closure_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:693:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:695:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		s := []string{ctrl_2__closure_big(), x}
+		sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:700:17 func-lit")
+			return s[i] < s[j]
+		})
+		r := s[0]
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func ctrl_2__iface_big() string {rt.P("fixture.go:709:6 ctrl_2__iface_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:721:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__iface_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:726:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:733:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func ctrl_2__field_big() string {rt.P("fixture.go:739:6 ctrl_2__field_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:749:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__field_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:758:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__elem_big() string {rt.P("fixture.go:765:6 ctrl_2__elem_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:773:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__elem_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:781:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__ref_big() string {rt.P("fixture.go:788:6 ctrl_2__ref_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:796:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:800:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__ref_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("fixture.go:809:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_slice_moved__call": flow_slice_moved__call,
 	"flow_slice_moved__generic": flow_slice_moved__generic,
@@ -432,4 +832,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_slice_moved_string__call": flow_slice_moved_string__call,
+	"flow_slice_moved_string__generic": flow_slice_moved_string__generic,
+	"flow_slice_moved_string__file": flow_slice_moved_string__file,
+	"flow_slice_moved_string__pkg": flow_slice_moved_string__pkg,
+	"flow_slice_moved_string__closure": flow_slice_moved_string__closure,
+	"flow_slice_moved_string__iface": flow_slice_moved_string__iface,
+	"flow_slice_moved_string__field": flow_slice_moved_string__field,
+	"flow_slice_moved_string__elem": flow_slice_moved_string__elem,
+	"flow_slice_moved_string__ref": flow_slice_moved_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

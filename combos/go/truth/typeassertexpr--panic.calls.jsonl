@@ -1,6 +1,10 @@
 {"callee":"carrier.go:17:6 ctxFileC","combo":"go-typeassertexpr--panic@file","ctx":"file","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:169:2"}
+{"callee":"carrier.go:27:6 ctxFileSE","combo":"go-typeassertexpr--panic@file","ctx":"file","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:291:2"}
+{"callee":"carrier.go:37:6 ctxFileSC","combo":"go-typeassertexpr--panic@file","ctx":"file","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:413:2"}
 {"callee":"carrier.go:7:6 ctxFileE","combo":"go-typeassertexpr--panic@file","ctx":"file","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:47:2"}
 {"callee":"carrier/carrier.go:17:6 CtxPkgC","combo":"go-typeassertexpr--panic@pkg","ctx":"pkg","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:174:2"}
+{"callee":"carrier/carrier.go:27:6 CtxPkgSE","combo":"go-typeassertexpr--panic@pkg","ctx":"pkg","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:296:2"}
+{"callee":"carrier/carrier.go:37:6 CtxPkgSC","combo":"go-typeassertexpr--panic@pkg","ctx":"pkg","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:418:2"}
 {"callee":"carrier/carrier.go:7:6 CtxPkgE","combo":"go-typeassertexpr--panic@pkg","ctx":"pkg","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:52:2"}
 {"callee":"fixture.go:118:6 ctxStoreE","combo":"go-typeassertexpr--panic@ref","ctx":"ref","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:125:2"}
 {"callee":"fixture.go:136:6 ctxCallC","combo":"go-typeassertexpr--panic@call","ctx":"call","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:148:2"}
@@ -9,6 +13,16 @@
 {"callee":"fixture.go:179:11 func-lit","combo":"go-typeassertexpr--panic@closure","ctx":"closure","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:188:2"}
 {"callee":"fixture.go:195:17 ctxImplC.Run","combo":"go-typeassertexpr--panic@iface","ctx":"iface","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:208:2"}
 {"callee":"fixture.go:240:6 ctxStoreC","combo":"go-typeassertexpr--panic@ref","ctx":"ref","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:247:2"}
+{"callee":"fixture.go:258:6 ctxCallSE","combo":"go-typeassertexpr--panic@call","ctx":"call","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:270:2"}
+{"callee":"fixture.go:278:6 ctxGenSE","combo":"go-typeassertexpr--panic@generic","ctx":"generic","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:275:2"}
+{"callee":"fixture.go:301:11 func-lit","combo":"go-typeassertexpr--panic@closure","ctx":"closure","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:310:2"}
+{"callee":"fixture.go:317:18 ctxImplSE.Run","combo":"go-typeassertexpr--panic@iface","ctx":"iface","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:330:2"}
 {"callee":"fixture.go:34:6 ctxGenE","combo":"go-typeassertexpr--panic@generic","ctx":"generic","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:31:2"}
+{"callee":"fixture.go:362:6 ctxStoreSE","combo":"go-typeassertexpr--panic@ref","ctx":"ref","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:369:2"}
+{"callee":"fixture.go:380:6 ctxCallSC","combo":"go-typeassertexpr--panic@call","ctx":"call","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:392:2"}
+{"callee":"fixture.go:400:6 ctxGenSC","combo":"go-typeassertexpr--panic@generic","ctx":"generic","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:397:2"}
+{"callee":"fixture.go:423:11 func-lit","combo":"go-typeassertexpr--panic@closure","ctx":"closure","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:432:2"}
+{"callee":"fixture.go:439:18 ctxImplSC.Run","combo":"go-typeassertexpr--panic@iface","ctx":"iface","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:452:2"}
+{"callee":"fixture.go:484:6 ctxStoreSC","combo":"go-typeassertexpr--panic@ref","ctx":"ref","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:491:2"}
 {"callee":"fixture.go:57:11 func-lit","combo":"go-typeassertexpr--panic@closure","ctx":"closure","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:66:2"}
 {"callee":"fixture.go:73:17 ctxImplE.Run","combo":"go-typeassertexpr--panic@iface","ctx":"iface","fixture":"typeassertexpr--panic","implicit":false,"site":"fixture.go:86:2"}

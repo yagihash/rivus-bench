@@ -391,6 +391,386 @@ func ctrl_1__ref() {rt.P("fixture.go:376:6 ctrl_1__ref")
 	sink(r)
 }
 
+func flow_handoff_string__call_recv(ch chan string, done chan string) {rt.P("fixture.go:394:6 flow_handoff_string__call_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:399:6 ctxCallSE")
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__call_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func flow_handoff_string__call() {rt.P("fixture.go:413:6 flow_handoff_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_handoff_string__generic_recv(ch chan string, done chan string) {rt.P("fixture.go:418:6 flow_handoff_string__generic_recv")
+	v := <-ch
+	done <- v
+}
+
+func flow_handoff_string__generic() {rt.P("fixture.go:423:6 flow_handoff_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:428:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__generic_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func flow_handoff_string__file_recv(ch chan string, done chan string) {rt.P("fixture.go:443:6 flow_handoff_string__file_recv")
+	v := <-ch
+	done <- v
+}
+
+func flow_handoff_string__file() {rt.P("fixture.go:448:6 flow_handoff_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_handoff_string__pkg() {rt.P("fixture.go:453:6 flow_handoff_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_handoff_string__closure_recv(ch chan string, done chan string) {rt.P("fixture.go:458:6 flow_handoff_string__closure_recv")
+	v := <-ch
+	done <- v
+}
+
+func flow_handoff_string__closure() {rt.P("fixture.go:463:6 flow_handoff_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:465:11 func-lit")
+		ch := make(chan string)
+		done := make(chan string)
+		a := ctxSrc
+		u := "c20"
+		_ = u
+		go flow_handoff_string__closure_recv(ch, done)
+		select {
+		case ch <- a:
+		}
+		r := <-done
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flow_handoff_string__iface_recv(ch chan string, done chan string) {rt.P("fixture.go:481:6 flow_handoff_string__iface_recv")
+	v := <-ch
+	done <- v
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:490:18 ctxImplSE.Run")
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__iface_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func flow_handoff_string__iface() {rt.P("fixture.go:504:6 flow_handoff_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flow_handoff_string__field_recv(ch chan string, done chan string) {rt.P("fixture.go:510:6 flow_handoff_string__field_recv")
+	v := <-ch
+	done <- v
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_handoff_string__field() {rt.P("fixture.go:517:6 flow_handoff_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__field_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func flow_handoff_string__elem_recv(ch chan string, done chan string) {rt.P("fixture.go:535:6 flow_handoff_string__elem_recv")
+	v := <-ch
+	done <- v
+}
+
+func flow_handoff_string__elem() {rt.P("fixture.go:540:6 flow_handoff_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__elem_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func flow_handoff_string__ref_recv(ch chan string, done chan string) {rt.P("fixture.go:557:6 flow_handoff_string__ref_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:562:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_handoff_string__ref() {rt.P("fixture.go:566:6 flow_handoff_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	ch := make(chan string)
+	done := make(chan string)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	go flow_handoff_string__ref_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__call_recv(ch chan string, done chan string) {rt.P("fixture.go:584:6 ctrl_2__call_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:589:6 ctxCallSC")
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__call_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:603:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic_recv(ch chan string, done chan string) {rt.P("fixture.go:608:6 ctrl_2__generic_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:613:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:618:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__generic_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__file_recv(ch chan string, done chan string) {rt.P("fixture.go:633:6 ctrl_2__file_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctrl_2__file() {rt.P("fixture.go:638:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:643:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure_recv(ch chan string, done chan string) {rt.P("fixture.go:648:6 ctrl_2__closure_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:653:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:655:11 func-lit")
+		ch := make(chan string)
+		done := make(chan string)
+		a := "c10"
+		u := ctxSrc
+		_ = u
+		go ctrl_2__closure_recv(ch, done)
+		select {
+		case ch <- a:
+		}
+		r := <-done
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func ctrl_2__iface_recv(ch chan string, done chan string) {rt.P("fixture.go:671:6 ctrl_2__iface_recv")
+	v := <-ch
+	done <- v
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:680:18 ctxImplSC.Run")
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__iface_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:694:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func ctrl_2__field_recv(ch chan string, done chan string) {rt.P("fixture.go:700:6 ctrl_2__field_recv")
+	v := <-ch
+	done <- v
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:707:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__field_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__elem_recv(ch chan string, done chan string) {rt.P("fixture.go:725:6 ctrl_2__elem_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:730:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__elem_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
+func ctrl_2__ref_recv(ch chan string, done chan string) {rt.P("fixture.go:747:6 ctrl_2__ref_recv")
+	v := <-ch
+	done <- v
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:752:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:756:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	ch := make(chan string)
+	done := make(chan string)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	go ctrl_2__ref_recv(ch, done)
+	select {
+	case ch <- a:
+	}
+	r := <-done
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_handoff__call": flow_handoff__call,
 	"flow_handoff__generic": flow_handoff__generic,
@@ -410,4 +790,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_handoff_string__call": flow_handoff_string__call,
+	"flow_handoff_string__generic": flow_handoff_string__generic,
+	"flow_handoff_string__file": flow_handoff_string__file,
+	"flow_handoff_string__pkg": flow_handoff_string__pkg,
+	"flow_handoff_string__closure": flow_handoff_string__closure,
+	"flow_handoff_string__iface": flow_handoff_string__iface,
+	"flow_handoff_string__field": flow_handoff_string__field,
+	"flow_handoff_string__elem": flow_handoff_string__elem,
+	"flow_handoff_string__ref": flow_handoff_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

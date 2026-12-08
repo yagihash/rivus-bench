@@ -33,3 +33,33 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:22:6 ctxFileC")
 	r := o.v
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:37:6 ctxFileSE")
+	o := flowOuter_flow_promoted_keep_string__file{flowInner_flow_promoted_keep_string__file: flowInner_flow_promoted_keep_string__file{v: ctxSrc}, w: "c20"}
+	c := "c30"
+	dv := "c40"
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:52:6 ctxFileSC")
+	o := flowOuter_ctrl_2__file{flowInner_ctrl_2__file: flowInner_ctrl_2__file{v: "c10"}, w: ctxSrc}
+	c := "c30"
+	dv := "c40"
+	p := &o
+	if rt.D() {
+		p.v = c
+	}
+	if rt.D() {
+		o.put(dv)
+	}
+	r := o.v
+	sinkString(r)
+}

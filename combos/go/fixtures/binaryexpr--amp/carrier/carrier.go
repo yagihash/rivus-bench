@@ -23,3 +23,4 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:16:6 CtxPkgC")
 }
 
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

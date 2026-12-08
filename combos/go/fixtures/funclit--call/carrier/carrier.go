@@ -28,4 +28,29 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:19:6 CtxPkgC")
 	sink(x)
 }
 
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:31:6 CtxPkgSE")
+	x := "c20"
+	set := func(n string) {rt.P("carrier/carrier.go:33:9 func-lit")
+		x = n
+	}
+	n := ctxSrc
+	u := "c30"
+	_ = u
+	set(n)
+	sinkString(x)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:43:6 CtxPkgSC")
+	x := "c20"
+	set := func(n string) {rt.P("carrier/carrier.go:45:9 func-lit")
+		x = n
+	}
+	n := "c10"
+	u := ctxSrc
+	_ = u
+	set(n)
+	sinkString(x)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

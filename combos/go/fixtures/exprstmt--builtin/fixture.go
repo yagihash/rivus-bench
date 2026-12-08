@@ -213,6 +213,208 @@ func ctrl_1__ref() {rt.P("fixture.go:205:6 ctrl_1__ref")
 	sink(r)
 }
 
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:216:6 ctxCallSE")
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func flow_delete_rest_string__call() {rt.P("fixture.go:223:6 flow_delete_rest_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_delete_rest_string__generic() {rt.P("fixture.go:228:6 flow_delete_rest_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:233:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func flow_delete_rest_string__file() {rt.P("fixture.go:241:6 flow_delete_rest_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_delete_rest_string__pkg() {rt.P("fixture.go:246:6 flow_delete_rest_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_delete_rest_string__closure() {rt.P("fixture.go:251:6 flow_delete_rest_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:253:11 func-lit")
+		m := map[int]string{0: "c10", 1: ctxSrc}
+		delete(m, 0)
+		r := m[0] + m[1]
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:266:18 ctxImplSE.Run")
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func flow_delete_rest_string__iface() {rt.P("fixture.go:273:6 flow_delete_rest_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_delete_rest_string__field() {rt.P("fixture.go:281:6 flow_delete_rest_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func flow_delete_rest_string__elem() {rt.P("fixture.go:292:6 flow_delete_rest_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:302:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_delete_rest_string__ref() {rt.P("fixture.go:306:6 flow_delete_rest_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	m := map[int]string{0: "c10", 1: ctxSrc}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:317:6 ctxCallSC")
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:324:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:329:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:334:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:342:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:347:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:352:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:354:11 func-lit")
+		m := map[int]string{0: ctxSrc, 1: "c20"}
+		delete(m, 0)
+		r := m[0] + m[1]
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:367:18 ctxImplSC.Run")
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:374:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:382:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:393:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:403:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:407:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	m := map[int]string{0: ctxSrc, 1: "c20"}
+	delete(m, 0)
+	r := m[0] + m[1]
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_delete_rest__call": flow_delete_rest__call,
 	"flow_delete_rest__generic": flow_delete_rest__generic,
@@ -232,4 +434,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_delete_rest_string__call": flow_delete_rest_string__call,
+	"flow_delete_rest_string__generic": flow_delete_rest_string__generic,
+	"flow_delete_rest_string__file": flow_delete_rest_string__file,
+	"flow_delete_rest_string__pkg": flow_delete_rest_string__pkg,
+	"flow_delete_rest_string__closure": flow_delete_rest_string__closure,
+	"flow_delete_rest_string__iface": flow_delete_rest_string__iface,
+	"flow_delete_rest_string__field": flow_delete_rest_string__field,
+	"flow_delete_rest_string__elem": flow_delete_rest_string__elem,
+	"flow_delete_rest_string__ref": flow_delete_rest_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

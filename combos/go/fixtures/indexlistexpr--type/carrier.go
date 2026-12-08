@@ -19,3 +19,19 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:15:6 ctxFileC")
 	r := p.v
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:23:6 ctxFileSE")
+	x := ctxSrc
+	y := "c20"
+	p := flowPair[string, string]{k: y, v: x}
+	r := p.v
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:31:6 ctxFileSC")
+	x := "c10"
+	y := ctxSrc
+	p := flowPair[string, string]{k: y, v: x}
+	r := p.v
+	sinkString(r)
+}

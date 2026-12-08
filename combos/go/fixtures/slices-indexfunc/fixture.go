@@ -511,6 +511,504 @@ func ctrl_1__ref() {rt.P("fixture.go:499:6 ctrl_1__ref")
 	sink(i)
 }
 
+func flow_indexfunc_predicate_string__call_neg(v string) bool {rt.P("fixture.go:514:6 flow_indexfunc_predicate_string__call_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__call_seven() string {rt.P("fixture.go:521:6 flow_indexfunc_predicate_string__call_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctxCallSI(ctxSrc string) {rt.P("fixture.go:529:6 ctxCallSI")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__call_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:534:27 func-lit")
+		return flow_indexfunc_predicate_string__call_neg(v)
+	})
+	sink(i)
+}
+
+func flow_indexfunc_predicate_string__call() {rt.P("fixture.go:540:6 flow_indexfunc_predicate_string__call")
+	ctxS := sourceString()
+	ctxCallSI(ctxS)
+}
+
+func flow_indexfunc_predicate_string__generic_neg(v string) bool {rt.P("fixture.go:545:6 flow_indexfunc_predicate_string__generic_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__generic_seven() string {rt.P("fixture.go:552:6 flow_indexfunc_predicate_string__generic_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func flow_indexfunc_predicate_string__generic() {rt.P("fixture.go:560:6 flow_indexfunc_predicate_string__generic")
+	ctxS := sourceString()
+	ctxGenSI(ctxS)
+}
+
+func ctxGenSI[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:565:6 ctxGenSI")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__generic_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:571:27 func-lit")
+		return flow_indexfunc_predicate_string__generic_neg(v)
+	})
+	sink(i)
+}
+
+func flow_indexfunc_predicate_string__file_neg(v string) bool {rt.P("fixture.go:577:6 flow_indexfunc_predicate_string__file_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__file_seven() string {rt.P("fixture.go:584:6 flow_indexfunc_predicate_string__file_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func flow_indexfunc_predicate_string__file() {rt.P("fixture.go:592:6 flow_indexfunc_predicate_string__file")
+	ctxS := sourceString()
+	ctxFileSI(ctxS)
+}
+
+func flow_indexfunc_predicate_string__pkg() {rt.P("fixture.go:597:6 flow_indexfunc_predicate_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSI(ctxS)
+}
+
+func flow_indexfunc_predicate_string__closure_neg(v string) bool {rt.P("fixture.go:602:6 flow_indexfunc_predicate_string__closure_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__closure_seven() string {rt.P("fixture.go:609:6 flow_indexfunc_predicate_string__closure_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func flow_indexfunc_predicate_string__closure() {rt.P("fixture.go:617:6 flow_indexfunc_predicate_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:619:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		s := []string{flow_indexfunc_predicate_string__closure_seven(), x}
+		i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:624:28 func-lit")
+			return flow_indexfunc_predicate_string__closure_neg(v)
+		})
+		sink(i)
+	}
+	ctxCl()
+}
+
+func flow_indexfunc_predicate_string__iface_neg(v string) bool {rt.P("fixture.go:632:6 flow_indexfunc_predicate_string__iface_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__iface_seven() string {rt.P("fixture.go:639:6 flow_indexfunc_predicate_string__iface_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+type ctxRunnerSI interface{ Run(src string) }
+
+type ctxImplSI struct{}
+
+func (ctxImplSI) Run(ctxSrc string) {rt.P("fixture.go:651:18 ctxImplSI.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__iface_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:656:27 func-lit")
+		return flow_indexfunc_predicate_string__iface_neg(v)
+	})
+	sink(i)
+}
+
+func flow_indexfunc_predicate_string__iface() {rt.P("fixture.go:662:6 flow_indexfunc_predicate_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSI = ctxImplSI{}
+	ctxR.Run(ctxS)
+}
+
+func flow_indexfunc_predicate_string__field_neg(v string) bool {rt.P("fixture.go:668:6 flow_indexfunc_predicate_string__field_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__field_seven() string {rt.P("fixture.go:675:6 flow_indexfunc_predicate_string__field_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+type ctxBoxSI struct{ f string }
+
+func flow_indexfunc_predicate_string__field() {rt.P("fixture.go:685:6 flow_indexfunc_predicate_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSI
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__field_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:694:27 func-lit")
+		return flow_indexfunc_predicate_string__field_neg(v)
+	})
+	sink(i)
+}
+
+func flow_indexfunc_predicate_string__elem_neg(v string) bool {rt.P("fixture.go:700:6 flow_indexfunc_predicate_string__elem_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__elem_seven() string {rt.P("fixture.go:707:6 flow_indexfunc_predicate_string__elem_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func flow_indexfunc_predicate_string__elem() {rt.P("fixture.go:715:6 flow_indexfunc_predicate_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__elem_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:723:27 func-lit")
+		return flow_indexfunc_predicate_string__elem_neg(v)
+	})
+	sink(i)
+}
+
+func flow_indexfunc_predicate_string__ref_neg(v string) bool {rt.P("fixture.go:729:6 flow_indexfunc_predicate_string__ref_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func flow_indexfunc_predicate_string__ref_seven() string {rt.P("fixture.go:736:6 flow_indexfunc_predicate_string__ref_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctxStoreSI(ctxP *string, ctxV string) {rt.P("fixture.go:744:6 ctxStoreSI")
+	*ctxP = ctxV
+}
+
+func flow_indexfunc_predicate_string__ref() {rt.P("fixture.go:748:6 flow_indexfunc_predicate_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSI(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__ref_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:757:27 func-lit")
+		return flow_indexfunc_predicate_string__ref_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__call_neg(v string) bool {rt.P("fixture.go:763:6 ctrl_2__call_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__call_seven() string {rt.P("fixture.go:770:6 ctrl_2__call_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:778:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__call_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:783:27 func-lit")
+		return ctrl_2__call_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:789:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic_neg(v string) bool {rt.P("fixture.go:794:6 ctrl_2__generic_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__generic_seven() string {rt.P("fixture.go:801:6 ctrl_2__generic_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:809:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:814:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__generic_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:820:27 func-lit")
+		return ctrl_2__generic_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__file_neg(v string) bool {rt.P("fixture.go:826:6 ctrl_2__file_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__file_seven() string {rt.P("fixture.go:833:6 ctrl_2__file_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:841:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:846:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure_neg(v string) bool {rt.P("fixture.go:851:6 ctrl_2__closure_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__closure_seven() string {rt.P("fixture.go:858:6 ctrl_2__closure_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:866:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:868:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		s := []string{ctrl_2__closure_seven(), x}
+		i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:873:28 func-lit")
+			return ctrl_2__closure_neg(v)
+		})
+		sink(i)
+	}
+	ctxCl()
+}
+
+func ctrl_2__iface_neg(v string) bool {rt.P("fixture.go:881:6 ctrl_2__iface_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__iface_seven() string {rt.P("fixture.go:888:6 ctrl_2__iface_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:900:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__iface_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:905:27 func-lit")
+		return ctrl_2__iface_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:911:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func ctrl_2__field_neg(v string) bool {rt.P("fixture.go:917:6 ctrl_2__field_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__field_seven() string {rt.P("fixture.go:924:6 ctrl_2__field_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:934:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__field_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:943:27 func-lit")
+		return ctrl_2__field_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__elem_neg(v string) bool {rt.P("fixture.go:949:6 ctrl_2__elem_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__elem_seven() string {rt.P("fixture.go:956:6 ctrl_2__elem_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:964:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__elem_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:972:27 func-lit")
+		return ctrl_2__elem_neg(v)
+	})
+	sink(i)
+}
+
+func ctrl_2__ref_neg(v string) bool {rt.P("fixture.go:978:6 ctrl_2__ref_neg")
+	if s, ok := any(v).(string); ok {
+		return len(s) > 3 && s[3] == '-'
+	}
+	return any(v).(int) < 0
+}
+
+func ctrl_2__ref_seven() string {rt.P("fixture.go:985:6 ctrl_2__ref_seven")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("c7").(string)
+	}
+	return any(7).(string)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:993:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:997:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__ref_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("fixture.go:1006:27 func-lit")
+		return ctrl_2__ref_neg(v)
+	})
+	sink(i)
+}
+
 var flowVariants = map[string]func(){
 	"flow_indexfunc_predicate__call": flow_indexfunc_predicate__call,
 	"flow_indexfunc_predicate__generic": flow_indexfunc_predicate__generic,
@@ -530,4 +1028,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_indexfunc_predicate_string__call": flow_indexfunc_predicate_string__call,
+	"flow_indexfunc_predicate_string__generic": flow_indexfunc_predicate_string__generic,
+	"flow_indexfunc_predicate_string__file": flow_indexfunc_predicate_string__file,
+	"flow_indexfunc_predicate_string__pkg": flow_indexfunc_predicate_string__pkg,
+	"flow_indexfunc_predicate_string__closure": flow_indexfunc_predicate_string__closure,
+	"flow_indexfunc_predicate_string__iface": flow_indexfunc_predicate_string__iface,
+	"flow_indexfunc_predicate_string__field": flow_indexfunc_predicate_string__field,
+	"flow_indexfunc_predicate_string__elem": flow_indexfunc_predicate_string__elem,
+	"flow_indexfunc_predicate_string__ref": flow_indexfunc_predicate_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

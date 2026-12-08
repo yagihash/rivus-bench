@@ -333,6 +333,328 @@ func ctrl_1__ref() {rt.P("fixture.go:321:6 ctrl_1__ref")
 	sink(r)
 }
 
+func flow_param_call_string__call_apply(f func(string) string, n string) string {rt.P("fixture.go:336:6 flow_param_call_string__call_apply")
+	return f(n)
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:340:6 ctxCallSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:344:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__call_apply(f, x)
+	sinkString(r)
+}
+
+func flow_param_call_string__call() {rt.P("fixture.go:351:6 flow_param_call_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_param_call_string__generic_apply(f func(string) string, n string) string {rt.P("fixture.go:356:6 flow_param_call_string__generic_apply")
+	return f(n)
+}
+
+func flow_param_call_string__generic() {rt.P("fixture.go:360:6 flow_param_call_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:365:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:370:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__generic_apply(f, x)
+	sinkString(r)
+}
+
+func flow_param_call_string__file_apply(f func(string) string, n string) string {rt.P("fixture.go:377:6 flow_param_call_string__file_apply")
+	return f(n)
+}
+
+func flow_param_call_string__file() {rt.P("fixture.go:381:6 flow_param_call_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_param_call_string__pkg() {rt.P("fixture.go:386:6 flow_param_call_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_param_call_string__closure_apply(f func(string) string, n string) string {rt.P("fixture.go:391:6 flow_param_call_string__closure_apply")
+	return f(n)
+}
+
+func flow_param_call_string__closure() {rt.P("fixture.go:395:6 flow_param_call_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:397:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		f := func(n string) string {rt.P("fixture.go:401:8 func-lit")
+			return n
+		}
+		r := flow_param_call_string__closure_apply(f, x)
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flow_param_call_string__iface_apply(f func(string) string, n string) string {rt.P("fixture.go:410:6 flow_param_call_string__iface_apply")
+	return f(n)
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:418:18 ctxImplSE.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:422:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__iface_apply(f, x)
+	sinkString(r)
+}
+
+func flow_param_call_string__iface() {rt.P("fixture.go:429:6 flow_param_call_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flow_param_call_string__field_apply(f func(string) string, n string) string {rt.P("fixture.go:435:6 flow_param_call_string__field_apply")
+	return f(n)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_param_call_string__field() {rt.P("fixture.go:441:6 flow_param_call_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:449:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__field_apply(f, x)
+	sinkString(r)
+}
+
+func flow_param_call_string__elem_apply(f func(string) string, n string) string {rt.P("fixture.go:456:6 flow_param_call_string__elem_apply")
+	return f(n)
+}
+
+func flow_param_call_string__elem() {rt.P("fixture.go:460:6 flow_param_call_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:467:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__elem_apply(f, x)
+	sinkString(r)
+}
+
+func flow_param_call_string__ref_apply(f func(string) string, n string) string {rt.P("fixture.go:474:6 flow_param_call_string__ref_apply")
+	return f(n)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:478:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_param_call_string__ref() {rt.P("fixture.go:482:6 flow_param_call_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:490:7 func-lit")
+		return n
+	}
+	r := flow_param_call_string__ref_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__call_apply(f func(string) string, n string) string {rt.P("fixture.go:497:6 ctrl_2__call_apply")
+	return f(n)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:501:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:505:7 func-lit")
+		return n
+	}
+	r := ctrl_2__call_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:512:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic_apply(f func(string) string, n string) string {rt.P("fixture.go:517:6 ctrl_2__generic_apply")
+	return f(n)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:521:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:526:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:531:7 func-lit")
+		return n
+	}
+	r := ctrl_2__generic_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__file_apply(f func(string) string, n string) string {rt.P("fixture.go:538:6 ctrl_2__file_apply")
+	return f(n)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:542:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:547:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure_apply(f func(string) string, n string) string {rt.P("fixture.go:552:6 ctrl_2__closure_apply")
+	return f(n)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:556:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:558:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		f := func(n string) string {rt.P("fixture.go:562:8 func-lit")
+			return n
+		}
+		r := ctrl_2__closure_apply(f, x)
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func ctrl_2__iface_apply(f func(string) string, n string) string {rt.P("fixture.go:571:6 ctrl_2__iface_apply")
+	return f(n)
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:579:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:583:7 func-lit")
+		return n
+	}
+	r := ctrl_2__iface_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:590:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func ctrl_2__field_apply(f func(string) string, n string) string {rt.P("fixture.go:596:6 ctrl_2__field_apply")
+	return f(n)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:602:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:610:7 func-lit")
+		return n
+	}
+	r := ctrl_2__field_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__elem_apply(f func(string) string, n string) string {rt.P("fixture.go:617:6 ctrl_2__elem_apply")
+	return f(n)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:621:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:628:7 func-lit")
+		return n
+	}
+	r := ctrl_2__elem_apply(f, x)
+	sinkString(r)
+}
+
+func ctrl_2__ref_apply(f func(string) string, n string) string {rt.P("fixture.go:635:6 ctrl_2__ref_apply")
+	return f(n)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:639:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:643:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	f := func(n string) string {rt.P("fixture.go:651:7 func-lit")
+		return n
+	}
+	r := ctrl_2__ref_apply(f, x)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_param_call__call": flow_param_call__call,
 	"flow_param_call__generic": flow_param_call__generic,
@@ -352,4 +674,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_param_call_string__call": flow_param_call_string__call,
+	"flow_param_call_string__generic": flow_param_call_string__generic,
+	"flow_param_call_string__file": flow_param_call_string__file,
+	"flow_param_call_string__pkg": flow_param_call_string__pkg,
+	"flow_param_call_string__closure": flow_param_call_string__closure,
+	"flow_param_call_string__iface": flow_param_call_string__iface,
+	"flow_param_call_string__field": flow_param_call_string__field,
+	"flow_param_call_string__elem": flow_param_call_string__elem,
+	"flow_param_call_string__ref": flow_param_call_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

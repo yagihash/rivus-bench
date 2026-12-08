@@ -31,3 +31,31 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:21:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSI(ctxSrc string) {rt.P("carrier.go:35:6 ctxFileSI")
+	x0 := ctxSrc
+	y0 := "c20"
+	x := flowKeystring(x0)
+	y := flowKeystring(y0)
+	u := "c30"
+	_ = u
+	r := 0
+	if x != y {
+		r = 1
+	}
+	sink(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:49:6 ctxFileSC")
+	x0 := "c10"
+	y0 := "c20"
+	x := flowKeystring(x0)
+	y := flowKeystring(y0)
+	u := ctxSrc
+	_ = u
+	r := 0
+	if x != y {
+		r = 1
+	}
+	sink(r)
+}

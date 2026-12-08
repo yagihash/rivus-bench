@@ -21,3 +21,21 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:16:6 ctxFileC")
 	r := n.val()
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:25:6 ctxFileSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	n := flowNum_flow_defined_receiver_string__file(x)
+	r := n.val()
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:34:6 ctxFileSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	n := flowNum_ctrl_2__file(x)
+	r := n.val()
+	sinkString(r)
+}

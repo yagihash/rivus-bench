@@ -27,3 +27,27 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:19:6 ctxFileC")
 	r := f()
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:31:6 ctxFileSE")
+	x := "c10"
+	f := func() string {rt.P("carrier.go:33:7 func-lit")
+		return x
+	}
+	x = ctxSrc
+	u := "c30"
+	_ = u
+	r := f()
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:43:6 ctxFileSC")
+	x := ctxSrc
+	f := func() string {rt.P("carrier.go:45:7 func-lit")
+		return x
+	}
+	x = "c20"
+	u := "c30"
+	_ = u
+	r := f()
+	sinkString(r)
+}

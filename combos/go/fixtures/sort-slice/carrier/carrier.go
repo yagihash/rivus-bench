@@ -45,4 +45,45 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:36:6 CtxPkgC")
 	sink(r)
 }
 
+func flow_slice_moved_string__pkg_big() string {rt.P("carrier/carrier.go:48:6 flow_slice_moved_string__pkg_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:56:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_slice_moved_string__pkg_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("carrier/carrier.go:61:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
+func ctrl_2__pkg_big() string {rt.P("carrier/carrier.go:68:6 ctrl_2__pkg_big")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any("zzz").(string)
+	}
+	return any(100).(string)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:76:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__pkg_big(), x}
+	sort.Slice(s, func(i, j int) bool {rt.P("carrier/carrier.go:81:16 func-lit")
+		return s[i] < s[j]
+	})
+	r := s[0]
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

@@ -190,11 +190,11 @@ func TestStdImportsError(t *testing.T) {
 }
 
 func TestPatchDriver(t *testing.T) {
-	got, err := patchDriver([]byte("x\n\trt.RunFlows(nil, ss)\n"))
+	got, err := patchDriver([]byte("x\n\trt.RunFlows(nil, ss)\n"), false)
 	if err != nil || !strings.Contains(string(got), "rt.RunFlows(flowVariants, ss)") {
 		t.Errorf("%s %v", got, err)
 	}
-	if _, err := patchDriver([]byte("rt.RunFlows(m, ss)")); err == nil {
+	if _, err := patchDriver([]byte("rt.RunFlows(m, ss)"), false); err == nil {
 		t.Error("a driver without the call must fail")
 	}
 }

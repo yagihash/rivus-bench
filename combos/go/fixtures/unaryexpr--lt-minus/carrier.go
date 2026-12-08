@@ -43,3 +43,43 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:27:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:47:6 ctxFileSE")
+	ch := make(chan string, 2)
+	a := ctxSrc
+	b := "c20"
+	u := "c30"
+	_ = u
+	ch <- a
+	ch <- b
+	v := <-ch
+	w, ok := <-ch
+	r := v
+	if rt.D() {
+		r = w
+	}
+	if !ok {
+		r = "mark"
+	}
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:67:6 ctxFileSC")
+	ch := make(chan string, 2)
+	a := "c10"
+	b := "c20"
+	u := ctxSrc
+	_ = u
+	ch <- a
+	ch <- b
+	v := <-ch
+	w, ok := <-ch
+	r := v
+	if rt.D() {
+		r = w
+	}
+	if !ok {
+		r = "mark"
+	}
+	sinkString(r)
+}

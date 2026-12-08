@@ -7,7 +7,7 @@ func (ctxImpl{K}) <<def:c=ctxImpl{K}.Run>>Run({PARAM} {TYPE}) {
 }
 
 func {FUNC}() {
-	ctxS := source()
+	ctxS := {SOURCE}()
 	var ctxR ctxRunner{K} = ctxImpl{K}{}
 	<<hop:arg-param=c>><<hop:dispatch=c>>ctxR.Run(ctxS)
 }

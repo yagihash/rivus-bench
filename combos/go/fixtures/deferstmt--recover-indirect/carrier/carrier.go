@@ -52,4 +52,53 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:47:6 CtxPkgC")
 	sink(r)
 }
 
+func flow_indirect_recover_string__pkg_try() any {rt.P("carrier/carrier.go:55:6 flow_indirect_recover_string__pkg_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__pkg_indirect(a string) (r string) {rt.P("carrier/carrier.go:59:6 flow_indirect_recover_string__pkg_indirect")
+	defer func() {rt.P("carrier/carrier.go:60:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("carrier/carrier.go:64:8 func-lit")
+		x := flow_indirect_recover_string__pkg_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:71:6 CtxPkgSE")
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__pkg_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__pkg_try() any {rt.P("carrier/carrier.go:79:6 ctrl_2__pkg_try")
+	return recover()
+}
+
+func ctrl_2__pkg_indirect(a string) (r string) {rt.P("carrier/carrier.go:83:6 ctrl_2__pkg_indirect")
+	defer func() {rt.P("carrier/carrier.go:84:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("carrier/carrier.go:88:8 func-lit")
+		x := ctrl_2__pkg_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:95:6 CtxPkgSC")
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__pkg_indirect(a)
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

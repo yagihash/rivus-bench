@@ -29,3 +29,29 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:20:6 ctxFileC")
 	r := o.v
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:33:6 ctxFileSE")
+	in := &flow_pointer_keep_string__file_in{v: ctxSrc}
+	o := flow_pointer_keep_string__file_out{flow_pointer_keep_string__file_in: in}
+	c := "c20"
+	u := "c30"
+	_ = u
+	if rt.D() {
+		in.v = c
+	}
+	r := o.v
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:46:6 ctxFileSC")
+	in := &ctrl_2__file_in{v: "c10"}
+	o := ctrl_2__file_out{ctrl_2__file_in: in}
+	c := "c20"
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		in.v = c
+	}
+	r := o.v
+	sinkString(r)
+}

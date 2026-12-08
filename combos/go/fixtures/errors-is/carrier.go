@@ -32,3 +32,31 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:22:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSI(ctxSrc string) {rt.P("carrier.go:36:6 ctxFileSI")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__file_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:50:6 ctxFileSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__file_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}

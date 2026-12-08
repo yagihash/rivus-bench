@@ -365,6 +365,360 @@ func ctrl_1__ref() {rt.P("fixture.go:353:6 ctrl_1__ref")
 	sink(r)
 }
 
+func flowSeqflow_iterator_yield_string__call(n string) func(func(string) bool) {rt.P("fixture.go:368:6 flowSeqflow_iterator_yield_string__call")
+	return func(yield func(string) bool) {rt.P("fixture.go:369:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:374:6 ctxCallSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__call(x) {rt.PB("fixture.go:379:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_iterator_yield_string__call() {rt.P("fixture.go:385:6 flow_iterator_yield_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flowSeqflow_iterator_yield_string__generic(n string) func(func(string) bool) {rt.P("fixture.go:390:6 flowSeqflow_iterator_yield_string__generic")
+	return func(yield func(string) bool) {rt.P("fixture.go:391:9 func-lit")
+		yield(n)
+	}
+}
+
+func flow_iterator_yield_string__generic() {rt.P("fixture.go:396:6 flow_iterator_yield_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:401:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__generic(x) {rt.PB("fixture.go:407:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqflow_iterator_yield_string__file(n string) func(func(string) bool) {rt.P("fixture.go:413:6 flowSeqflow_iterator_yield_string__file")
+	return func(yield func(string) bool) {rt.P("fixture.go:414:9 func-lit")
+		yield(n)
+	}
+}
+
+func flow_iterator_yield_string__file() {rt.P("fixture.go:419:6 flow_iterator_yield_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_iterator_yield_string__pkg() {rt.P("fixture.go:424:6 flow_iterator_yield_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flowSeqflow_iterator_yield_string__closure(n string) func(func(string) bool) {rt.P("fixture.go:429:6 flowSeqflow_iterator_yield_string__closure")
+	return func(yield func(string) bool) {rt.P("fixture.go:430:9 func-lit")
+		yield(n)
+	}
+}
+
+func flow_iterator_yield_string__closure() {rt.P("fixture.go:435:6 flow_iterator_yield_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:437:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		r := ""
+		for v := range flowSeqflow_iterator_yield_string__closure(x) {rt.PB("fixture.go:442:3 range-body")
+			r = v
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flowSeqflow_iterator_yield_string__iface(n string) func(func(string) bool) {rt.P("fixture.go:450:6 flowSeqflow_iterator_yield_string__iface")
+	return func(yield func(string) bool) {rt.P("fixture.go:451:9 func-lit")
+		yield(n)
+	}
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:460:18 ctxImplSE.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__iface(x) {rt.PB("fixture.go:465:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_iterator_yield_string__iface() {rt.P("fixture.go:471:6 flow_iterator_yield_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flowSeqflow_iterator_yield_string__field(n string) func(func(string) bool) {rt.P("fixture.go:477:6 flowSeqflow_iterator_yield_string__field")
+	return func(yield func(string) bool) {rt.P("fixture.go:478:9 func-lit")
+		yield(n)
+	}
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_iterator_yield_string__field() {rt.P("fixture.go:485:6 flow_iterator_yield_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__field(x) {rt.PB("fixture.go:494:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqflow_iterator_yield_string__elem(n string) func(func(string) bool) {rt.P("fixture.go:500:6 flowSeqflow_iterator_yield_string__elem")
+	return func(yield func(string) bool) {rt.P("fixture.go:501:9 func-lit")
+		yield(n)
+	}
+}
+
+func flow_iterator_yield_string__elem() {rt.P("fixture.go:506:6 flow_iterator_yield_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__elem(x) {rt.PB("fixture.go:514:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqflow_iterator_yield_string__ref(n string) func(func(string) bool) {rt.P("fixture.go:520:6 flowSeqflow_iterator_yield_string__ref")
+	return func(yield func(string) bool) {rt.P("fixture.go:521:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:526:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_iterator_yield_string__ref() {rt.P("fixture.go:530:6 flow_iterator_yield_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := ""
+	for v := range flowSeqflow_iterator_yield_string__ref(x) {rt.PB("fixture.go:539:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqctrl_2__call(n string) func(func(string) bool) {rt.P("fixture.go:545:6 flowSeqctrl_2__call")
+	return func(yield func(string) bool) {rt.P("fixture.go:546:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:551:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__call(x) {rt.PB("fixture.go:556:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:562:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func flowSeqctrl_2__generic(n string) func(func(string) bool) {rt.P("fixture.go:567:6 flowSeqctrl_2__generic")
+	return func(yield func(string) bool) {rt.P("fixture.go:568:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:573:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:578:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__generic(x) {rt.PB("fixture.go:584:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqctrl_2__file(n string) func(func(string) bool) {rt.P("fixture.go:590:6 flowSeqctrl_2__file")
+	return func(yield func(string) bool) {rt.P("fixture.go:591:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctrl_2__file() {rt.P("fixture.go:596:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:601:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func flowSeqctrl_2__closure(n string) func(func(string) bool) {rt.P("fixture.go:606:6 flowSeqctrl_2__closure")
+	return func(yield func(string) bool) {rt.P("fixture.go:607:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:612:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:614:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		r := ""
+		for v := range flowSeqctrl_2__closure(x) {rt.PB("fixture.go:619:3 range-body")
+			r = v
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flowSeqctrl_2__iface(n string) func(func(string) bool) {rt.P("fixture.go:627:6 flowSeqctrl_2__iface")
+	return func(yield func(string) bool) {rt.P("fixture.go:628:9 func-lit")
+		yield(n)
+	}
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:637:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__iface(x) {rt.PB("fixture.go:642:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:648:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func flowSeqctrl_2__field(n string) func(func(string) bool) {rt.P("fixture.go:654:6 flowSeqctrl_2__field")
+	return func(yield func(string) bool) {rt.P("fixture.go:655:9 func-lit")
+		yield(n)
+	}
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:662:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__field(x) {rt.PB("fixture.go:671:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqctrl_2__elem(n string) func(func(string) bool) {rt.P("fixture.go:677:6 flowSeqctrl_2__elem")
+	return func(yield func(string) bool) {rt.P("fixture.go:678:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:683:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__elem(x) {rt.PB("fixture.go:691:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
+func flowSeqctrl_2__ref(n string) func(func(string) bool) {rt.P("fixture.go:697:6 flowSeqctrl_2__ref")
+	return func(yield func(string) bool) {rt.P("fixture.go:698:9 func-lit")
+		yield(n)
+	}
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:703:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:707:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := ""
+	for v := range flowSeqctrl_2__ref(x) {rt.PB("fixture.go:716:2 range-body")
+		r = v
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_iterator_yield__call": flow_iterator_yield__call,
 	"flow_iterator_yield__generic": flow_iterator_yield__generic,
@@ -384,4 +738,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_iterator_yield_string__call": flow_iterator_yield_string__call,
+	"flow_iterator_yield_string__generic": flow_iterator_yield_string__generic,
+	"flow_iterator_yield_string__file": flow_iterator_yield_string__file,
+	"flow_iterator_yield_string__pkg": flow_iterator_yield_string__pkg,
+	"flow_iterator_yield_string__closure": flow_iterator_yield_string__closure,
+	"flow_iterator_yield_string__iface": flow_iterator_yield_string__iface,
+	"flow_iterator_yield_string__field": flow_iterator_yield_string__field,
+	"flow_iterator_yield_string__elem": flow_iterator_yield_string__elem,
+	"flow_iterator_yield_string__ref": flow_iterator_yield_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

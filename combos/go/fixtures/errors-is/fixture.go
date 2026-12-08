@@ -633,6 +633,626 @@ func ctrl_1__ref() {rt.P("fixture.go:618:6 ctrl_1__ref")
 	sink(r)
 }
 
+type flow_is_method_string__call_is struct{ n string }
+
+func (e flow_is_method_string__call_is) Error() string {rt.P("fixture.go:638:41 flow_is_method_string__call_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__call_is) Is(t error) bool {rt.P("fixture.go:642:41 flow_is_method_string__call_is.Is")
+	return flow_is_method_string__call_odd(e.n)
+}
+
+func flow_is_method_string__call_odd(v any) bool {rt.P("fixture.go:646:6 flow_is_method_string__call_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctxCallSI(ctxSrc string) {rt.P("fixture.go:656:6 ctxCallSI")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__call_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func flow_is_method_string__call() {rt.P("fixture.go:670:6 flow_is_method_string__call")
+	ctxS := sourceString()
+	ctxCallSI(ctxS)
+}
+
+type flow_is_method_string__generic_is struct{ n string }
+
+func (e flow_is_method_string__generic_is) Error() string {rt.P("fixture.go:677:44 flow_is_method_string__generic_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__generic_is) Is(t error) bool {rt.P("fixture.go:681:44 flow_is_method_string__generic_is.Is")
+	return flow_is_method_string__generic_odd(e.n)
+}
+
+func flow_is_method_string__generic_odd(v any) bool {rt.P("fixture.go:685:6 flow_is_method_string__generic_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func flow_is_method_string__generic() {rt.P("fixture.go:695:6 flow_is_method_string__generic")
+	ctxS := sourceString()
+	ctxGenSI(ctxS)
+}
+
+func ctxGenSI[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:700:6 ctxGenSI")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__generic_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type flow_is_method_string__file_is struct{ n string }
+
+func (e flow_is_method_string__file_is) Error() string {rt.P("fixture.go:717:41 flow_is_method_string__file_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__file_is) Is(t error) bool {rt.P("fixture.go:721:41 flow_is_method_string__file_is.Is")
+	return flow_is_method_string__file_odd(e.n)
+}
+
+func flow_is_method_string__file_odd(v any) bool {rt.P("fixture.go:725:6 flow_is_method_string__file_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func flow_is_method_string__file() {rt.P("fixture.go:735:6 flow_is_method_string__file")
+	ctxS := sourceString()
+	ctxFileSI(ctxS)
+}
+
+func flow_is_method_string__pkg() {rt.P("fixture.go:740:6 flow_is_method_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSI(ctxS)
+}
+
+type flow_is_method_string__closure_is struct{ n string }
+
+func (e flow_is_method_string__closure_is) Error() string {rt.P("fixture.go:747:44 flow_is_method_string__closure_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__closure_is) Is(t error) bool {rt.P("fixture.go:751:44 flow_is_method_string__closure_is.Is")
+	return flow_is_method_string__closure_odd(e.n)
+}
+
+func flow_is_method_string__closure_odd(v any) bool {rt.P("fixture.go:755:6 flow_is_method_string__closure_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func flow_is_method_string__closure() {rt.P("fixture.go:765:6 flow_is_method_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:767:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		e := flow_is_method_string__closure_is{n: x}
+		target := errors.New("target")
+		ok := errors.Is(e, target)
+		r := 0
+		if ok {
+			r = 1
+		}
+		sink(r)
+	}
+	ctxCl()
+}
+
+type flow_is_method_string__iface_is struct{ n string }
+
+func (e flow_is_method_string__iface_is) Error() string {rt.P("fixture.go:785:42 flow_is_method_string__iface_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__iface_is) Is(t error) bool {rt.P("fixture.go:789:42 flow_is_method_string__iface_is.Is")
+	return flow_is_method_string__iface_odd(e.n)
+}
+
+func flow_is_method_string__iface_odd(v any) bool {rt.P("fixture.go:793:6 flow_is_method_string__iface_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+type ctxRunnerSI interface{ Run(src string) }
+
+type ctxImplSI struct{}
+
+func (ctxImplSI) Run(ctxSrc string) {rt.P("fixture.go:807:18 ctxImplSI.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__iface_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func flow_is_method_string__iface() {rt.P("fixture.go:821:6 flow_is_method_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSI = ctxImplSI{}
+	ctxR.Run(ctxS)
+}
+
+type flow_is_method_string__field_is struct{ n string }
+
+func (e flow_is_method_string__field_is) Error() string {rt.P("fixture.go:829:42 flow_is_method_string__field_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__field_is) Is(t error) bool {rt.P("fixture.go:833:42 flow_is_method_string__field_is.Is")
+	return flow_is_method_string__field_odd(e.n)
+}
+
+func flow_is_method_string__field_odd(v any) bool {rt.P("fixture.go:837:6 flow_is_method_string__field_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+type ctxBoxSI struct{ f string }
+
+func flow_is_method_string__field() {rt.P("fixture.go:849:6 flow_is_method_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSI
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__field_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type flow_is_method_string__elem_is struct{ n string }
+
+func (e flow_is_method_string__elem_is) Error() string {rt.P("fixture.go:869:41 flow_is_method_string__elem_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__elem_is) Is(t error) bool {rt.P("fixture.go:873:41 flow_is_method_string__elem_is.Is")
+	return flow_is_method_string__elem_odd(e.n)
+}
+
+func flow_is_method_string__elem_odd(v any) bool {rt.P("fixture.go:877:6 flow_is_method_string__elem_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func flow_is_method_string__elem() {rt.P("fixture.go:887:6 flow_is_method_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__elem_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type flow_is_method_string__ref_is struct{ n string }
+
+func (e flow_is_method_string__ref_is) Error() string {rt.P("fixture.go:906:40 flow_is_method_string__ref_is.Error")
+	return "is"
+}
+
+func (e flow_is_method_string__ref_is) Is(t error) bool {rt.P("fixture.go:910:40 flow_is_method_string__ref_is.Is")
+	return flow_is_method_string__ref_odd(e.n)
+}
+
+func flow_is_method_string__ref_odd(v any) bool {rt.P("fixture.go:914:6 flow_is_method_string__ref_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctxStoreSI(ctxP *string, ctxV string) {rt.P("fixture.go:924:6 ctxStoreSI")
+	*ctxP = ctxV
+}
+
+func flow_is_method_string__ref() {rt.P("fixture.go:928:6 flow_is_method_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSI(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	e := flow_is_method_string__ref_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type ctrl_2__call_is struct{ n string }
+
+func (e ctrl_2__call_is) Error() string {rt.P("fixture.go:948:26 ctrl_2__call_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__call_is) Is(t error) bool {rt.P("fixture.go:952:26 ctrl_2__call_is.Is")
+	return ctrl_2__call_odd(e.n)
+}
+
+func ctrl_2__call_odd(v any) bool {rt.P("fixture.go:956:6 ctrl_2__call_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:966:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__call_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:980:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+type ctrl_2__generic_is struct{ n string }
+
+func (e ctrl_2__generic_is) Error() string {rt.P("fixture.go:987:29 ctrl_2__generic_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__generic_is) Is(t error) bool {rt.P("fixture.go:991:29 ctrl_2__generic_is.Is")
+	return ctrl_2__generic_odd(e.n)
+}
+
+func ctrl_2__generic_odd(v any) bool {rt.P("fixture.go:995:6 ctrl_2__generic_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:1005:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:1010:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__generic_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type ctrl_2__file_is struct{ n string }
+
+func (e ctrl_2__file_is) Error() string {rt.P("fixture.go:1027:26 ctrl_2__file_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__file_is) Is(t error) bool {rt.P("fixture.go:1031:26 ctrl_2__file_is.Is")
+	return ctrl_2__file_odd(e.n)
+}
+
+func ctrl_2__file_odd(v any) bool {rt.P("fixture.go:1035:6 ctrl_2__file_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctrl_2__file() {rt.P("fixture.go:1045:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:1050:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+type ctrl_2__closure_is struct{ n string }
+
+func (e ctrl_2__closure_is) Error() string {rt.P("fixture.go:1057:29 ctrl_2__closure_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__closure_is) Is(t error) bool {rt.P("fixture.go:1061:29 ctrl_2__closure_is.Is")
+	return ctrl_2__closure_odd(e.n)
+}
+
+func ctrl_2__closure_odd(v any) bool {rt.P("fixture.go:1065:6 ctrl_2__closure_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:1075:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:1077:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		e := ctrl_2__closure_is{n: x}
+		target := errors.New("target")
+		ok := errors.Is(e, target)
+		r := 0
+		if ok {
+			r = 1
+		}
+		sink(r)
+	}
+	ctxCl()
+}
+
+type ctrl_2__iface_is struct{ n string }
+
+func (e ctrl_2__iface_is) Error() string {rt.P("fixture.go:1095:27 ctrl_2__iface_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__iface_is) Is(t error) bool {rt.P("fixture.go:1099:27 ctrl_2__iface_is.Is")
+	return ctrl_2__iface_odd(e.n)
+}
+
+func ctrl_2__iface_odd(v any) bool {rt.P("fixture.go:1103:6 ctrl_2__iface_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:1117:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__iface_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:1131:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctrl_2__field_is struct{ n string }
+
+func (e ctrl_2__field_is) Error() string {rt.P("fixture.go:1139:27 ctrl_2__field_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__field_is) Is(t error) bool {rt.P("fixture.go:1143:27 ctrl_2__field_is.Is")
+	return ctrl_2__field_odd(e.n)
+}
+
+func ctrl_2__field_odd(v any) bool {rt.P("fixture.go:1147:6 ctrl_2__field_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:1159:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__field_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type ctrl_2__elem_is struct{ n string }
+
+func (e ctrl_2__elem_is) Error() string {rt.P("fixture.go:1179:26 ctrl_2__elem_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__elem_is) Is(t error) bool {rt.P("fixture.go:1183:26 ctrl_2__elem_is.Is")
+	return ctrl_2__elem_odd(e.n)
+}
+
+func ctrl_2__elem_odd(v any) bool {rt.P("fixture.go:1187:6 ctrl_2__elem_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:1197:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__elem_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
+type ctrl_2__ref_is struct{ n string }
+
+func (e ctrl_2__ref_is) Error() string {rt.P("fixture.go:1216:25 ctrl_2__ref_is.Error")
+	return "is"
+}
+
+func (e ctrl_2__ref_is) Is(t error) bool {rt.P("fixture.go:1220:25 ctrl_2__ref_is.Is")
+	return ctrl_2__ref_odd(e.n)
+}
+
+func ctrl_2__ref_odd(v any) bool {rt.P("fixture.go:1224:6 ctrl_2__ref_odd")
+	switch t := v.(type) {
+	case int:
+		return t&1 == 1
+	case string:
+		return t[len(t)-1]&1 == 1
+	}
+	return false
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:1234:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:1238:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	e := ctrl_2__ref_is{n: x}
+	target := errors.New("target")
+	ok := errors.Is(e, target)
+	r := 0
+	if ok {
+		r = 1
+	}
+	sink(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_is_method__call": flow_is_method__call,
 	"flow_is_method__generic": flow_is_method__generic,
@@ -652,4 +1272,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_is_method_string__call": flow_is_method_string__call,
+	"flow_is_method_string__generic": flow_is_method_string__generic,
+	"flow_is_method_string__file": flow_is_method_string__file,
+	"flow_is_method_string__pkg": flow_is_method_string__pkg,
+	"flow_is_method_string__closure": flow_is_method_string__closure,
+	"flow_is_method_string__iface": flow_is_method_string__iface,
+	"flow_is_method_string__field": flow_is_method_string__field,
+	"flow_is_method_string__elem": flow_is_method_string__elem,
+	"flow_is_method_string__ref": flow_is_method_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

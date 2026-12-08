@@ -43,4 +43,31 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:33:6 CtxPkgC")
 	sink(r)
 }
 
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:46:6 CtxPkgSE")
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	if c >= 0 && rt.D() {
+		r = ctxSrc
+	} else {
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:59:6 CtxPkgSC")
+	c := 30
+	u := ctxSrc
+	_ = u
+	r := ""
+	if c >= 0 && rt.D() {
+		r = "c10"
+	} else {
+		r = "c20"
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

@@ -545,6 +545,362 @@ func ctrl_1__ref() {rt.P("fixture.go:526:6 ctrl_1__ref")
 	sink(r)
 }
 
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:548:6 ctxCallSE")
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_case_match_string__call() {rt.P("fixture.go:566:6 flow_case_match_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_case_match_string__generic() {rt.P("fixture.go:571:6 flow_case_match_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:576:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_case_match_string__file() {rt.P("fixture.go:595:6 flow_case_match_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_case_match_string__pkg() {rt.P("fixture.go:600:6 flow_case_match_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_case_match_string__closure() {rt.P("fixture.go:605:6 flow_case_match_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:607:11 func-lit")
+		t := 0
+		k := 30 & 1
+		u := "c40"
+		_ = u
+		if rt.D() {
+			k = 1
+		}
+		r := ""
+		switch t {
+		case k:
+			r = ctxSrc
+		default:
+			r = "c20"
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:631:18 ctxImplSE.Run")
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_case_match_string__iface() {rt.P("fixture.go:649:6 flow_case_match_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_case_match_string__field() {rt.P("fixture.go:657:6 flow_case_match_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func flow_case_match_string__elem() {rt.P("fixture.go:679:6 flow_case_match_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:700:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_case_match_string__ref() {rt.P("fixture.go:704:6 flow_case_match_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:726:6 ctxCallSC")
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:744:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:749:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:754:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:773:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:778:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:783:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:785:11 func-lit")
+		t := 0
+		k := 30 & 1
+		u := ctxSrc
+		_ = u
+		if rt.D() {
+			k = 1
+		}
+		r := ""
+		switch t {
+		case k:
+			r = "c10"
+		default:
+			r = "c20"
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:809:18 ctxImplSC.Run")
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:827:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:835:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:857:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:878:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:882:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_case_match__call": flow_case_match__call,
 	"flow_case_match__generic": flow_case_match__generic,
@@ -573,4 +929,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_case_match_string__call": flow_case_match_string__call,
+	"flow_case_match_string__generic": flow_case_match_string__generic,
+	"flow_case_match_string__file": flow_case_match_string__file,
+	"flow_case_match_string__pkg": flow_case_match_string__pkg,
+	"flow_case_match_string__closure": flow_case_match_string__closure,
+	"flow_case_match_string__iface": flow_case_match_string__iface,
+	"flow_case_match_string__field": flow_case_match_string__field,
+	"flow_case_match_string__elem": flow_case_match_string__elem,
+	"flow_case_match_string__ref": flow_case_match_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

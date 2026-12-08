@@ -19,3 +19,19 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:15:6 ctxFileC")
 	ctrl_1__file_loop(&x, [2]int{a, b})
 	sink(x)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:23:6 ctxFileSE")
+	x := ""
+	a := ctxSrc
+	b := "c20"
+	flow_defer_lifo_string__file_loop(&x, [2]string{a, b})
+	sinkString(x)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:31:6 ctxFileSC")
+	x := ""
+	a := "c10"
+	b := ctxSrc
+	ctrl_2__file_loop(&x, [2]string{a, b})
+	sinkString(x)
+}

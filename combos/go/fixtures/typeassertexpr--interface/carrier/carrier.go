@@ -46,4 +46,47 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:36:6 CtxPkgC")
 	sink(r)
 }
 
+type flowGetter_flow_assert_interface_string__pkg interface{ get() string }
+
+type flowG_flow_assert_interface_string__pkg struct{ n string }
+
+func (g flowG_flow_assert_interface_string__pkg) get() string {rt.P("carrier/carrier.go:53:50 flowG_flow_assert_interface_string__pkg.get")
+	return g.n
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:57:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var i any = flowG_flow_assert_interface_string__pkg{n: x}
+	s, ok := i.(flowGetter_flow_assert_interface_string__pkg)
+	r := "mark"
+	if ok {
+		r = s.get()
+	}
+	sinkString(r)
+}
+
+type flowGetter_ctrl_2__pkg interface{ get() string }
+
+type flowG_ctrl_2__pkg struct{ n string }
+
+func (g flowG_ctrl_2__pkg) get() string {rt.P("carrier/carrier.go:74:28 flowG_ctrl_2__pkg.get")
+	return g.n
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:78:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var i any = flowG_ctrl_2__pkg{n: x}
+	s, ok := i.(flowGetter_ctrl_2__pkg)
+	r := "mark"
+	if ok {
+		r = s.get()
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

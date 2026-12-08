@@ -325,6 +325,320 @@ func ctrl_1__ref() {rt.P("fixture.go:309:6 ctrl_1__ref")
 	sink(r)
 }
 
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:328:6 ctxCallSE")
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_nil_other_string__call() {rt.P("fixture.go:343:6 flow_nil_other_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_nil_other_string__generic() {rt.P("fixture.go:348:6 flow_nil_other_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:353:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_nil_other_string__file() {rt.P("fixture.go:369:6 flow_nil_other_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_nil_other_string__pkg() {rt.P("fixture.go:374:6 flow_nil_other_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_nil_other_string__closure() {rt.P("fixture.go:379:6 flow_nil_other_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:381:11 func-lit")
+		var none chan string
+		ch := make(chan string, 1)
+		a := ctxSrc
+		ch <- a
+		r := ""
+		select {
+		case v := <-none:
+			r = v + "c20"
+		case v := <-ch:
+			r = v
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:402:18 ctxImplSE.Run")
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_nil_other_string__iface() {rt.P("fixture.go:417:6 flow_nil_other_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_nil_other_string__field() {rt.P("fixture.go:425:6 flow_nil_other_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func flow_nil_other_string__elem() {rt.P("fixture.go:444:6 flow_nil_other_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:462:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_nil_other_string__ref() {rt.P("fixture.go:466:6 flow_nil_other_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	var none chan string
+	ch := make(chan string, 1)
+	a := ctxSrc
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + "c20"
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:485:6 ctxCallSC")
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:500:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:505:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:510:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:526:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:531:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:536:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:538:11 func-lit")
+		var none chan string
+		ch := make(chan string, 1)
+		a := "c10"
+		ch <- a
+		r := ""
+		select {
+		case v := <-none:
+			r = v + ctxSrc
+		case v := <-ch:
+			r = v
+		}
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:559:18 ctxImplSC.Run")
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:574:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:582:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:601:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:619:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:623:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	var none chan string
+	ch := make(chan string, 1)
+	a := "c10"
+	ch <- a
+	r := ""
+	select {
+	case v := <-none:
+		r = v + ctxSrc
+	case v := <-ch:
+		r = v
+	}
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_nil_other__call": flow_nil_other__call,
 	"flow_nil_other__generic": flow_nil_other__generic,
@@ -344,4 +658,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_nil_other_string__call": flow_nil_other_string__call,
+	"flow_nil_other_string__generic": flow_nil_other_string__generic,
+	"flow_nil_other_string__file": flow_nil_other_string__file,
+	"flow_nil_other_string__pkg": flow_nil_other_string__pkg,
+	"flow_nil_other_string__closure": flow_nil_other_string__closure,
+	"flow_nil_other_string__iface": flow_nil_other_string__iface,
+	"flow_nil_other_string__field": flow_nil_other_string__field,
+	"flow_nil_other_string__elem": flow_nil_other_string__elem,
+	"flow_nil_other_string__ref": flow_nil_other_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

@@ -3,6 +3,6 @@ func <<def:c=ctxCall{K}>>ctxCall{K}({PARAM} {TYPE}) {
 }
 
 func {FUNC}() {
-	ctxS := source()
+	ctxS := {SOURCE}()
 	<<hop:arg-param=c>>ctxCall{K}(ctxS)
 }

@@ -527,6 +527,520 @@ func ctrl_1__ref() {rt.P("fixture.go:515:6 ctrl_1__ref")
 	sink(r)
 }
 
+type flow_unwrap_method_string__call_n struct{ n string }
+
+func (e flow_unwrap_method_string__call_n) Error() string {rt.P("fixture.go:532:44 flow_unwrap_method_string__call_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__call_w struct{ inner error }
+
+func (w flow_unwrap_method_string__call_w) Error() string {rt.P("fixture.go:538:44 flow_unwrap_method_string__call_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__call_w) Unwrap() error {rt.P("fixture.go:542:44 flow_unwrap_method_string__call_w.Unwrap")
+	return w.inner
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:546:6 ctxCallSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__call_n{n: x}
+	w := flow_unwrap_method_string__call_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__call_n).n
+	sinkString(r)
+}
+
+func flow_unwrap_method_string__call() {rt.P("fixture.go:557:6 flow_unwrap_method_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+type flow_unwrap_method_string__generic_n struct{ n string }
+
+func (e flow_unwrap_method_string__generic_n) Error() string {rt.P("fixture.go:564:47 flow_unwrap_method_string__generic_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__generic_w struct{ inner error }
+
+func (w flow_unwrap_method_string__generic_w) Error() string {rt.P("fixture.go:570:47 flow_unwrap_method_string__generic_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__generic_w) Unwrap() error {rt.P("fixture.go:574:47 flow_unwrap_method_string__generic_w.Unwrap")
+	return w.inner
+}
+
+func flow_unwrap_method_string__generic() {rt.P("fixture.go:578:6 flow_unwrap_method_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:583:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__generic_n{n: x}
+	w := flow_unwrap_method_string__generic_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__generic_n).n
+	sinkString(r)
+}
+
+type flow_unwrap_method_string__file_n struct{ n string }
+
+func (e flow_unwrap_method_string__file_n) Error() string {rt.P("fixture.go:597:44 flow_unwrap_method_string__file_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__file_w struct{ inner error }
+
+func (w flow_unwrap_method_string__file_w) Error() string {rt.P("fixture.go:603:44 flow_unwrap_method_string__file_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__file_w) Unwrap() error {rt.P("fixture.go:607:44 flow_unwrap_method_string__file_w.Unwrap")
+	return w.inner
+}
+
+func flow_unwrap_method_string__file() {rt.P("fixture.go:611:6 flow_unwrap_method_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_unwrap_method_string__pkg() {rt.P("fixture.go:616:6 flow_unwrap_method_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+type flow_unwrap_method_string__closure_n struct{ n string }
+
+func (e flow_unwrap_method_string__closure_n) Error() string {rt.P("fixture.go:623:47 flow_unwrap_method_string__closure_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__closure_w struct{ inner error }
+
+func (w flow_unwrap_method_string__closure_w) Error() string {rt.P("fixture.go:629:47 flow_unwrap_method_string__closure_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__closure_w) Unwrap() error {rt.P("fixture.go:633:47 flow_unwrap_method_string__closure_w.Unwrap")
+	return w.inner
+}
+
+func flow_unwrap_method_string__closure() {rt.P("fixture.go:637:6 flow_unwrap_method_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:639:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		var inner error = flow_unwrap_method_string__closure_n{n: x}
+		w := flow_unwrap_method_string__closure_w{inner: inner}
+		got := errors.Unwrap(w)
+		r := got.(flow_unwrap_method_string__closure_n).n
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type flow_unwrap_method_string__iface_n struct{ n string }
+
+func (e flow_unwrap_method_string__iface_n) Error() string {rt.P("fixture.go:654:45 flow_unwrap_method_string__iface_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__iface_w struct{ inner error }
+
+func (w flow_unwrap_method_string__iface_w) Error() string {rt.P("fixture.go:660:45 flow_unwrap_method_string__iface_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__iface_w) Unwrap() error {rt.P("fixture.go:664:45 flow_unwrap_method_string__iface_w.Unwrap")
+	return w.inner
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:672:18 ctxImplSE.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__iface_n{n: x}
+	w := flow_unwrap_method_string__iface_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__iface_n).n
+	sinkString(r)
+}
+
+func flow_unwrap_method_string__iface() {rt.P("fixture.go:683:6 flow_unwrap_method_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type flow_unwrap_method_string__field_n struct{ n string }
+
+func (e flow_unwrap_method_string__field_n) Error() string {rt.P("fixture.go:691:45 flow_unwrap_method_string__field_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__field_w struct{ inner error }
+
+func (w flow_unwrap_method_string__field_w) Error() string {rt.P("fixture.go:697:45 flow_unwrap_method_string__field_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__field_w) Unwrap() error {rt.P("fixture.go:701:45 flow_unwrap_method_string__field_w.Unwrap")
+	return w.inner
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_unwrap_method_string__field() {rt.P("fixture.go:707:6 flow_unwrap_method_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__field_n{n: x}
+	w := flow_unwrap_method_string__field_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__field_n).n
+	sinkString(r)
+}
+
+type flow_unwrap_method_string__elem_n struct{ n string }
+
+func (e flow_unwrap_method_string__elem_n) Error() string {rt.P("fixture.go:724:44 flow_unwrap_method_string__elem_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__elem_w struct{ inner error }
+
+func (w flow_unwrap_method_string__elem_w) Error() string {rt.P("fixture.go:730:44 flow_unwrap_method_string__elem_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__elem_w) Unwrap() error {rt.P("fixture.go:734:44 flow_unwrap_method_string__elem_w.Unwrap")
+	return w.inner
+}
+
+func flow_unwrap_method_string__elem() {rt.P("fixture.go:738:6 flow_unwrap_method_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__elem_n{n: x}
+	w := flow_unwrap_method_string__elem_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__elem_n).n
+	sinkString(r)
+}
+
+type flow_unwrap_method_string__ref_n struct{ n string }
+
+func (e flow_unwrap_method_string__ref_n) Error() string {rt.P("fixture.go:754:43 flow_unwrap_method_string__ref_n.Error")
+	return "n"
+}
+
+type flow_unwrap_method_string__ref_w struct{ inner error }
+
+func (w flow_unwrap_method_string__ref_w) Error() string {rt.P("fixture.go:760:43 flow_unwrap_method_string__ref_w.Error")
+	return "w"
+}
+
+func (w flow_unwrap_method_string__ref_w) Unwrap() error {rt.P("fixture.go:764:43 flow_unwrap_method_string__ref_w.Unwrap")
+	return w.inner
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:768:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_unwrap_method_string__ref() {rt.P("fixture.go:772:6 flow_unwrap_method_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_unwrap_method_string__ref_n{n: x}
+	w := flow_unwrap_method_string__ref_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(flow_unwrap_method_string__ref_n).n
+	sinkString(r)
+}
+
+type ctrl_2__call_n struct{ n string }
+
+func (e ctrl_2__call_n) Error() string {rt.P("fixture.go:789:25 ctrl_2__call_n.Error")
+	return "n"
+}
+
+type ctrl_2__call_w struct{ inner error }
+
+func (w ctrl_2__call_w) Error() string {rt.P("fixture.go:795:25 ctrl_2__call_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__call_w) Unwrap() error {rt.P("fixture.go:799:25 ctrl_2__call_w.Unwrap")
+	return w.inner
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:803:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__call_n{n: x}
+	w := ctrl_2__call_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__call_n).n
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:814:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+type ctrl_2__generic_n struct{ n string }
+
+func (e ctrl_2__generic_n) Error() string {rt.P("fixture.go:821:28 ctrl_2__generic_n.Error")
+	return "n"
+}
+
+type ctrl_2__generic_w struct{ inner error }
+
+func (w ctrl_2__generic_w) Error() string {rt.P("fixture.go:827:28 ctrl_2__generic_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__generic_w) Unwrap() error {rt.P("fixture.go:831:28 ctrl_2__generic_w.Unwrap")
+	return w.inner
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:835:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:840:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__generic_n{n: x}
+	w := ctrl_2__generic_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__generic_n).n
+	sinkString(r)
+}
+
+type ctrl_2__file_n struct{ n string }
+
+func (e ctrl_2__file_n) Error() string {rt.P("fixture.go:854:25 ctrl_2__file_n.Error")
+	return "n"
+}
+
+type ctrl_2__file_w struct{ inner error }
+
+func (w ctrl_2__file_w) Error() string {rt.P("fixture.go:860:25 ctrl_2__file_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__file_w) Unwrap() error {rt.P("fixture.go:864:25 ctrl_2__file_w.Unwrap")
+	return w.inner
+}
+
+func ctrl_2__file() {rt.P("fixture.go:868:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:873:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+type ctrl_2__closure_n struct{ n string }
+
+func (e ctrl_2__closure_n) Error() string {rt.P("fixture.go:880:28 ctrl_2__closure_n.Error")
+	return "n"
+}
+
+type ctrl_2__closure_w struct{ inner error }
+
+func (w ctrl_2__closure_w) Error() string {rt.P("fixture.go:886:28 ctrl_2__closure_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__closure_w) Unwrap() error {rt.P("fixture.go:890:28 ctrl_2__closure_w.Unwrap")
+	return w.inner
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:894:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:896:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		var inner error = ctrl_2__closure_n{n: x}
+		w := ctrl_2__closure_w{inner: inner}
+		got := errors.Unwrap(w)
+		r := got.(ctrl_2__closure_n).n
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctrl_2__iface_n struct{ n string }
+
+func (e ctrl_2__iface_n) Error() string {rt.P("fixture.go:911:26 ctrl_2__iface_n.Error")
+	return "n"
+}
+
+type ctrl_2__iface_w struct{ inner error }
+
+func (w ctrl_2__iface_w) Error() string {rt.P("fixture.go:917:26 ctrl_2__iface_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__iface_w) Unwrap() error {rt.P("fixture.go:921:26 ctrl_2__iface_w.Unwrap")
+	return w.inner
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:929:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__iface_n{n: x}
+	w := ctrl_2__iface_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__iface_n).n
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:940:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctrl_2__field_n struct{ n string }
+
+func (e ctrl_2__field_n) Error() string {rt.P("fixture.go:948:26 ctrl_2__field_n.Error")
+	return "n"
+}
+
+type ctrl_2__field_w struct{ inner error }
+
+func (w ctrl_2__field_w) Error() string {rt.P("fixture.go:954:26 ctrl_2__field_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__field_w) Unwrap() error {rt.P("fixture.go:958:26 ctrl_2__field_w.Unwrap")
+	return w.inner
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:964:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__field_n{n: x}
+	w := ctrl_2__field_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__field_n).n
+	sinkString(r)
+}
+
+type ctrl_2__elem_n struct{ n string }
+
+func (e ctrl_2__elem_n) Error() string {rt.P("fixture.go:981:25 ctrl_2__elem_n.Error")
+	return "n"
+}
+
+type ctrl_2__elem_w struct{ inner error }
+
+func (w ctrl_2__elem_w) Error() string {rt.P("fixture.go:987:25 ctrl_2__elem_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__elem_w) Unwrap() error {rt.P("fixture.go:991:25 ctrl_2__elem_w.Unwrap")
+	return w.inner
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:995:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__elem_n{n: x}
+	w := ctrl_2__elem_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__elem_n).n
+	sinkString(r)
+}
+
+type ctrl_2__ref_n struct{ n string }
+
+func (e ctrl_2__ref_n) Error() string {rt.P("fixture.go:1011:24 ctrl_2__ref_n.Error")
+	return "n"
+}
+
+type ctrl_2__ref_w struct{ inner error }
+
+func (w ctrl_2__ref_w) Error() string {rt.P("fixture.go:1017:24 ctrl_2__ref_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__ref_w) Unwrap() error {rt.P("fixture.go:1021:24 ctrl_2__ref_w.Unwrap")
+	return w.inner
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:1025:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:1029:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__ref_n{n: x}
+	w := ctrl_2__ref_w{inner: inner}
+	got := errors.Unwrap(w)
+	r := got.(ctrl_2__ref_n).n
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_unwrap_method__call": flow_unwrap_method__call,
 	"flow_unwrap_method__generic": flow_unwrap_method__generic,
@@ -546,4 +1060,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_unwrap_method_string__call": flow_unwrap_method_string__call,
+	"flow_unwrap_method_string__generic": flow_unwrap_method_string__generic,
+	"flow_unwrap_method_string__file": flow_unwrap_method_string__file,
+	"flow_unwrap_method_string__pkg": flow_unwrap_method_string__pkg,
+	"flow_unwrap_method_string__closure": flow_unwrap_method_string__closure,
+	"flow_unwrap_method_string__iface": flow_unwrap_method_string__iface,
+	"flow_unwrap_method_string__field": flow_unwrap_method_string__field,
+	"flow_unwrap_method_string__elem": flow_unwrap_method_string__elem,
+	"flow_unwrap_method_string__ref": flow_unwrap_method_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

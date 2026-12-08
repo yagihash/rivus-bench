@@ -58,4 +58,41 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:43:6 CtxPkgC")
 	sink(r)
 }
 
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:61:6 CtxPkgSE")
+	t := 0
+	k := 30 & 1
+	u := "c40"
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = ctxSrc
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:79:6 CtxPkgSC")
+	t := 0
+	k := 30 & 1
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		k = 1
+	}
+	r := ""
+	switch t {
+	case k:
+		r = "c10"
+	default:
+		r = "c20"
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

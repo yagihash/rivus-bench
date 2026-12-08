@@ -21,3 +21,21 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:16:6 ctxFileC")
 	r := b.get()
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:25:6 ctxFileSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	b := flowBoxT[string]{v: x}
+	r := b.get()
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:34:6 ctxFileSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	b := flowBoxT[string]{v: x}
+	r := b.get()
+	sinkString(r)
+}

@@ -63,4 +63,63 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:53:6 CtxPkgC")
 	sink(r)
 }
 
+type flow_as_chain_string__pkg_n struct{ n string }
+
+func (e flow_as_chain_string__pkg_n) Error() string {rt.P("carrier/carrier.go:68:38 flow_as_chain_string__pkg_n.Error")
+	return "n"
+}
+
+type flow_as_chain_string__pkg_w struct{ inner error }
+
+func (w flow_as_chain_string__pkg_w) Error() string {rt.P("carrier/carrier.go:74:38 flow_as_chain_string__pkg_w.Error")
+	return "w"
+}
+
+func (w flow_as_chain_string__pkg_w) Unwrap() error {rt.P("carrier/carrier.go:78:38 flow_as_chain_string__pkg_w.Unwrap")
+	return w.inner
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:82:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var inner error = flow_as_chain_string__pkg_n{n: x}
+	w := flow_as_chain_string__pkg_w{inner: inner}
+	var target flow_as_chain_string__pkg_n
+	ok := errors.As(w, &target)
+	_ = ok
+	r := target.n
+	sinkString(r)
+}
+
+type ctrl_2__pkg_n struct{ n string }
+
+func (e ctrl_2__pkg_n) Error() string {rt.P("carrier/carrier.go:97:24 ctrl_2__pkg_n.Error")
+	return "n"
+}
+
+type ctrl_2__pkg_w struct{ inner error }
+
+func (w ctrl_2__pkg_w) Error() string {rt.P("carrier/carrier.go:103:24 ctrl_2__pkg_w.Error")
+	return "w"
+}
+
+func (w ctrl_2__pkg_w) Unwrap() error {rt.P("carrier/carrier.go:107:24 ctrl_2__pkg_w.Unwrap")
+	return w.inner
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:111:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var inner error = ctrl_2__pkg_n{n: x}
+	w := ctrl_2__pkg_w{inner: inner}
+	var target ctrl_2__pkg_n
+	ok := errors.As(w, &target)
+	_ = ok
+	r := target.n
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }
