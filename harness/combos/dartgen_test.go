@@ -81,18 +81,24 @@ func TestDartFixturesAreCurrent(t *testing.T) {
 
 func TestDartHoistForIn(t *testing.T) {
 	decls := "Iterable<String> gen(String v) sync* {\n  yield v;\n}\nIterable<int> outer(int v) sync* {}"
-	got := dartHoistForIn("  for (final x in gen(a)) {", decls, 0)
+	got, err := dartHoistForIn("  for (final x in gen(a)) {", decls, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	want := []string{"  final Iterable<String> ctxIt = gen(a);", "  for (final x in ctxIt) {"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got := dartHoistForIn("  for (var x in outer(a, b)) {", decls, 1); got[0] != "  final Iterable<int> ctxIt2 = outer(a, b);" || got[1] != "  for (var x in ctxIt2) {" {
+	if got, _ := dartHoistForIn("  for (var x in outer(a, b)) {", decls, 1); got[0] != "  final Iterable<int> ctxIt2 = outer(a, b);" || got[1] != "  for (var x in ctxIt2) {" {
 		t.Errorf("second hoist: %q", got)
 	}
-	for _, l := range []string{"  for (final x in items) {", "  for (final x in other(a)) {", "  r = gen(a);", "  for (final x in a.gen(b)) {"} {
-		if got := dartHoistForIn(l, decls, 0); len(got) != 1 || got[0] != l {
-			t.Errorf("%q must stay as it is, got %q", l, got)
+	for _, l := range []string{"  for (final x in items) {", "  r = gen(a);", "  for (final x in a.gen(b)) {"} {
+		if got, err := dartHoistForIn(l, decls, 0); err != nil || len(got) != 1 || got[0] != l {
+			t.Errorf("%q must stay as it is, got %q, %v", l, got, err)
 		}
+	}
+	if _, err := dartHoistForIn("  for (final x in other(a)) {", decls, 0); err == nil || !strings.Contains(err.Error(), "other") {
+		t.Errorf("a callee with no Iterable declaration must be reported, got %v", err)
 	}
 }
 
