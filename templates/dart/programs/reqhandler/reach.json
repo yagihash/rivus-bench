@@ -1,13 +1,39 @@
 {
-  "scenarios": ["req-ok"],
+  "scenarios": ["req-ok", "req-upd", "req-bad"],
   "uses": {
-    "kinds": ["MethodInvocation"],
-    "ctxs": ["call", "field", "elem", "pkg", "return"]
+    "kinds": ["IfStatement", "SwitchExpression", "TryStatement", "ConditionalExpression", "StringInterpolation", "MethodDeclaration", "ObjectPattern", "WhenClause", "EnumDeclaration", "ForStatement", "FunctionExpression", "RecordLiteral"],
+    "ctxs": ["call", "closure", "iface", "field", "elem", "file", "pkg", "return"]
   },
+  "layers": {"dec": "arg-param", "svc": "dispatch", "add": "arg-param", "upd": "arg-param", "hook-add": "closure-call", "hook-upd": "closure-call"},
+  "implicit_calls": ["tostring", "getter", "lazy-init"],
   "reach": [
-    {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": true, "ctxs": ["call", "elem", "field", "pkg", "return"]},
-    {"scenario": "req-ok", "from": "r-name", "to": "k-name", "reached": true, "ctxs": ["call", "elem", "field", "pkg", "return"]},
-    {"scenario": "req-ok", "from": "r-id", "to": "k-name", "reached": false, "reason": "other-field"},
-    {"scenario": "req-ok", "from": "r-name", "to": "k-status", "reached": false, "reason": "other-field"}
+    {"scenario": "req-ok", "from": "r-id", "to": "k-audit", "reached": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-body", "reached": true, "via": ["dec", "svc"], "ctxs": ["call", "elem", "field", "iface", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-audit", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-status", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-body", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-name", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-qty", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-hdr", "to": "k-push", "reached": true, "implicit": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-line", "to": "k-push", "reached": true, "via": ["svc"], "ctxs": ["call", "elem", "field", "file", "iface", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-name", "reached": true, "via": ["dec", "svc", "add", "hook-add"], "ctxs": ["call", "closure", "elem", "field", "iface", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-push", "reached": true, "via": ["dec", "svc"], "ctxs": ["call", "elem", "field", "iface", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-qty", "to": "k-qty", "reached": true, "via": ["dec", "svc", "add", "hook-add"], "ctxs": ["call", "closure", "elem", "field", "iface", "pkg", "return"]},
+    {"scenario": "req-upd", "from": "r-key", "to": "k-audit", "reached": true, "via": ["dec"], "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-upd", "from": "r-key", "to": "k-body", "reached": true, "via": ["dec", "svc"], "ctxs": ["call", "elem", "field", "iface", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-line", "to": "k-body", "reached": false, "reason": "sanitised"},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-ok", "from": "r-qty", "to": "k-status", "reached": false, "reason": "dead-branch"},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "req-ok", "from": "r-qty", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "req-upd", "from": "r-line", "to": "k-push", "reached": false, "reason": "overwritten"},
+    {"scenario": "req-upd", "from": "r-key", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "req-bad", "from": "r-id", "to": "k-audit", "reached": false, "reason": "other-request"},
+    {"scenario": "req-bad", "from": "r-hdr", "to": "k-audit", "reached": false, "reason": "other-request"},
+    {"scenario": "req-bad", "from": "r-name", "to": "k-push", "reached": false, "reason": "other-request"},
+    {"scenario": "req-bad", "from": "r-qty", "to": "k-qty", "reached": false, "reason": "other-request"},
+    {"scenario": "req-bad", "from": "r-line", "to": "k-push", "reached": false, "reason": "other-request"},
+    {"scenario": "req-bad", "from": "r-key", "to": "k-body", "reached": false, "reason": "other-request"}
   ]
 }
