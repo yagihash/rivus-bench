@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + programsSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + programsSection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -434,6 +434,7 @@ type Summary struct {
 	Combos     map[string]*ComboLang `json:"combos"`
 	CombosRet  map[string]*ComboLang `json:"combos_ret"`
 	Programs   map[string]*ProgLang  `json:"programs,omitempty"` // only the languages that have a programs/<lang> tree
+	Stdlib     map[string]*StdLang   `json:"stdlib,omitempty"`   // only the languages that have a stdlib/<lang> tree (G16)
 }
 
 // BuildSummary counts the rows of every language that has a table, in the order of Langs.
@@ -505,6 +506,14 @@ func BuildSummary(root string) (Summary, error) {
 				sum.Programs = map[string]*ProgLang{}
 			}
 			sum.Programs[l.Lang] = pl
+		}
+		if sl, err := buildStdlib(root, l.Lang); err != nil {
+			return sum, err
+		} else if sl != nil {
+			if sum.Stdlib == nil {
+				sum.Stdlib = map[string]*StdLang{}
+			}
+			sum.Stdlib[l.Lang] = sl
 		}
 	}
 	return sum, nil
