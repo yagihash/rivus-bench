@@ -1,0 +1,10 @@
+{
+  "scenarios": ["req-ok"],
+  "uses": {"kinds": ["FuncDecl", "CallExpr", "CompositeLit"], "ctxs": ["call", "field", "elem", "file"]},
+  "reach": [
+    {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": true, "ctxs": ["call", "elem", "field"]},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-body", "reached": true, "ctxs": ["call", "elem", "field", "file"]},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-body", "reached": false, "reason": "other-field"},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-status", "reached": false, "reason": "other-field"}
+  ]
+}

@@ -184,7 +184,9 @@ func TestGridCellsMatchRows(t *testing.T) {
 			cells[m[1]]++
 		}
 		for _, m := range rowIDRe.FindAllStringSubmatch(string(b), -1) {
-			rows[m[1]] = true
+			if !strings.Contains(m[1], "-prog-") { // the rows of the programs table (G15) are not cells of the grid
+				rows[m[1]] = true
+			}
 		}
 		if len(rows) == 0 || len(cells) != len(rows) {
 			t.Errorf("%s: %d cells, %d rows", name, len(cells), len(rows))

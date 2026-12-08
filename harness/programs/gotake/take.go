@@ -28,6 +28,10 @@ import (
 // Dir is where the Go programs and their truth are, below the root.
 const Dir = "programs/go"
 
+// stubs is the file of a program that holds stand-ins for what the driver defines (source, sink, d, main): the committed program then
+// compiles alone (go vet ./...), and a take builds it without this file.
+const stubs = "stubs.go"
+
 // Lang is the Go driver of the take.
 var Lang = ptake.Lang{Name: "go", Ext: ".go", Obs: obs, Resolve: resolve, Meta: truth.GoLang.Meta}
 
@@ -50,6 +54,7 @@ func source(id string) int          { return prog.SourceAt(id) }
 func sourceString(id string) string { return prog.SourceStringAt(id) }
 func sink(id string, v int)         { prog.SinkAt(id, v) }
 func sinkString(id, v string)       { prog.SinkStringAt(id, v) }
+func d() bool                       { return rt.D() }
 
 func main() {
 	flows := flag.String("flows", "", "")
@@ -108,6 +113,9 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 	replace := map[string]string{}
 	var names []string
 	for _, f := range ptake.SortedKeys(p.Srcs) {
+		if f == stubs { // the program's own stand-ins for the driver's functions, so that it builds and vets by itself: the driver replaces them
+			continue
+		}
 		pr, err := probe(f, p.Srcs)
 		if err != nil {
 			return "", err
@@ -136,6 +144,9 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 		return "", err
 	}
 	replace[filepath.Join(abs, Dir, p.Name, "zz_driver.go")] = drv
+	if _, ok := p.Srcs[stubs]; ok {
+		replace[filepath.Join(abs, Dir, p.Name, stubs)] = "" // an empty path deletes the file from the build
+	}
 	ov, _ := json.Marshal(map[string]map[string]string{"Replace": replace})
 	ovPath := filepath.Join(tmp, p.Name+".overlay.json")
 	if err := os.WriteFile(ovPath, ov, 0o644); err != nil {

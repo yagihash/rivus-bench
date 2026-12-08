@@ -1,0 +1,10 @@
+{"callee":"fakes/conn.go:20:16 Conn.Push","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:8:2"}
+{"callee":"fakes/conn.go:25:16 Conn.Read","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:9:7"}
+{"callee":"fakes/db.go:17:14 DB.Insert","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:11:2"}
+{"callee":"fakes/db.go:22:14 DB.Get","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:12:12"}
+{"callee":"fakes/fs.go:14:14 FS.find","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"fakes/fs.go:30:10"}
+{"callee":"fakes/fs.go:14:14 FS.find","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"fakes/fs.go:38:10"}
+{"callee":"fakes/fs.go:29:14 FS.ReadAll","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:16:23"}
+{"callee":"fakes/fs.go:29:14 FS.ReadAll","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"fakes/fs.go:47:20"}
+{"callee":"fakes/fs.go:37:14 FS.WriteFile","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"fakes/fs.go:47:2"}
+{"callee":"fakes/fs.go:46:14 FS.Append","fixture":"reqhandler","implicit":false,"prog":"go-prog-reqhandler","scenario":"req-ok","site":"entry.go:14:2"}

@@ -180,6 +180,9 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 	return errs
 }
 
+// readDir reads a template directory: the files of it, and the files of its subdirectories one level down (a package of the program),
+// keyed by their slash path ("req/types.go"). A name ends in .go.tmpl when its text is not valid Go until the markers are expanded: the
+// toolchain (go vet ./...) then does not read it; the suffix .tmpl is dropped.
 func readDir(dir string) (map[string][]byte, error) {
 	es, err := os.ReadDir(dir)
 	if err != nil {
@@ -188,9 +191,21 @@ func readDir(dir string) (map[string][]byte, error) {
 	out := map[string][]byte{}
 	for _, e := range es {
 		if e.IsDir() {
-			return nil, fmt.Errorf("%s: a program is flat: no directory %s", dir, e.Name())
+			sub, err := os.ReadDir(filepath.Join(dir, e.Name()))
+			if err != nil {
+				return nil, err
+			}
+			for _, f := range sub {
+				if f.IsDir() {
+					return nil, fmt.Errorf("%s: a package of a program is flat: no directory %s/%s", dir, e.Name(), f.Name())
+				}
+				if out[strings.TrimSuffix(e.Name()+"/"+f.Name(), ".tmpl")], err = os.ReadFile(filepath.Join(dir, e.Name(), f.Name())); err != nil {
+					return nil, err
+				}
+			}
+			continue
 		}
-		if out[e.Name()], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil {
+		if out[strings.TrimSuffix(e.Name(), ".tmpl")], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil {
 			return nil, err
 		}
 	}
