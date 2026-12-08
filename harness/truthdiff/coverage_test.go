@@ -224,3 +224,46 @@ func TestCoverageFilledCell(t *testing.T) {
 		t.Errorf("flow: got %+v", c)
 	}
 }
+
+func progDoc(state string, withProg bool) []byte {
+	if !withProg {
+		return []byte(`{"rows":[{"id":"go-x","kind":"stmt","state":"template"}]}`)
+	}
+	return []byte(`{"rows":[{"id":"go-x","kind":"stmt","state":"template"}],"programs":{"go":{"rows":[` +
+		`{"id":"go-prog-shop","program":"shop","state":"` + state + `","reason":"r","reached":3}]}}}`)
+}
+
+func progRows(t *testing.T, state string, with bool) []Row {
+	t.Helper()
+	rows, err := rowsOfJSON(progDoc(state, with))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows
+}
+
+func TestCoverageProgramsRead(t *testing.T) {
+	rows := progRows(t, "template", true)
+	if len(rows) != 2 || rows[1].Key != "go-prog-shop" || rows[1].Lang != "go" || rows[1].Fixture != "prog-shop" || rows[1].Kind != "coverage" {
+		t.Fatalf("got %+v", rows)
+	}
+	if got := progRows(t, "", false); len(got) != 1 || got[0].Key != "go-x" { // no programs: as before
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestCoverageProgramsAddedAndChanged(t *testing.T) {
+	k := kinds["coverage"]
+	cs := k.Pair(k, progRows(t, "", false), progRows(t, "template", true))
+	if len(cs) != 1 || cs[0].Class != Added || !progCoverage(cs[0]) {
+		t.Fatalf("added: %+v", cs)
+	}
+	cs = k.Pair(k, progRows(t, "todo", true), progRows(t, "template", true))
+	if len(cs) != 1 || cs[0].Class != Added || cs[0].Old["state"] != "todo" || !progCoverage(cs[0]) {
+		t.Fatalf("todo to template: %+v", cs)
+	}
+	cs = k.Pair(k, progRows(t, "template", true), progRows(t, "n/a", true))
+	if len(cs) != 1 || cs[0].Class == Added || cs[0].Key != "go-prog-shop" {
+		t.Fatalf("state change: %+v", cs)
+	}
+}
