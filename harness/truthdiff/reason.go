@@ -162,6 +162,9 @@ func (c Change) paths() []string {
 	if c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "combo-ret-"); ok {
+		return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-"); ok {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}

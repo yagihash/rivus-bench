@@ -153,3 +153,69 @@ func TestComboReleaseBodySize(t *testing.T) {
 		}
 	}
 }
+
+const retFlow = `{"fixture":"f","id":"x--closure","dir":"ret","combo":"go-f@closure:ret","ctx":"closure","flow":true,"func":"a","implicit":false,"sink":"c.go:5:1","source":"c.go:3:1","hops":[{"edge":"return","site":"c.go:4:1"}]}` + "\n"
+
+func retTree(t *testing.T, flow string) Tree {
+	return tree(t, map[string]string{"combos/go/return/truth/f.flow.jsonl": flow})
+}
+
+var retKinds = []string{"combo-flow", "combo-calls", "combo-ret-flow", "combo-ret-calls"}
+
+func TestComboRetAbsentIsNoChange(t *testing.T) {
+	cs, err := Diff(tree(t, nil), tree(t, map[string]string{"combos/go/return/_meta.json": "{}"}), retKinds)
+	if err != nil || len(cs) != 0 {
+		t.Fatalf("%v %v", cs, err)
+	}
+}
+
+func TestComboRetKindsAreApart(t *testing.T) {
+	calls := `{"site":"c.go:6:1","callee":"c.go:2:1 func-lit","implicit":false,"kind":"call","ctx":"closure","dir":"ret"}` + "\n"
+	n := tree(t, map[string]string{"combos/go/return/truth/f.flow.jsonl": retFlow, "combos/go/return/truth/f.calls.jsonl": calls})
+	cs, err := Diff(tree(t, nil), n, retKinds)
+	if err != nil || len(cs) != 2 {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	for _, c := range cs {
+		if c.Class != Added || (c.Kind != "combo-ret-flow" && c.Kind != "combo-ret-calls") || c.Ctx != "closure" {
+			t.Errorf("got %+v", c)
+		}
+		if got := structure(c, map[string]bool{}, nil); got != NewProgram {
+			t.Errorf("reason %q", got)
+		}
+	}
+	if cs[0].Kind == "combo-ret-flow" && cs[0].Key != "go/ret/f/x--closure" {
+		t.Errorf("key %q", cs[0].Key)
+	}
+}
+
+func TestComboRetCoverageID(t *testing.T) {
+	if ctx, ret, ok := comboCoverage("go-f@closure:ret"); ctx != "closure" || !ret || !ok {
+		t.Errorf("%q %v %v", ctx, ret, ok)
+	}
+	if ctx, ret, ok := comboCoverage("go-f@closure"); ctx != "closure" || ret || !ok {
+		t.Errorf("%q %v %v", ctx, ret, ok)
+	}
+	if _, _, ok := comboCoverage("go-f"); ok {
+		t.Error("a base cell is a combo")
+	}
+}
+
+func TestComboRetCheckKeys(t *testing.T) {
+	check := func(allow []KeyChange) []Change {
+		cs, err := Diff(retTree(t, retFlow), retTree(t, ""), retKinds)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return RemovedKeys(cs, allow)
+	}
+	if got := check(nil); len(got) != 1 {
+		t.Fatalf("lost key not reported: %+v", got)
+	}
+	for _, e := range []KeyChange{{Kind: "flow", Lang: "go", Fixture: "f"}, {Kind: "flow", Lang: "go", Fixture: "f", ID: "x"}} {
+		e.Reason = "r"
+		if got := check([]KeyChange{e}); len(got) != 0 {
+			t.Errorf("%+v: %+v", e, got)
+		}
+	}
+}

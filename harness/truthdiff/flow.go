@@ -36,10 +36,11 @@ func decodeLines(data []byte) ([]map[string]any, error) {
 }
 
 // readFlow reads truth/<lang>/<fixture>.flow.jsonl; the key is (lang, fixture, id).
-func readFlow(t Tree) ([]Row, error) { return readFlowAt(t, "flow", "truth/", 3) }
+func readFlow(t Tree) ([]Row, error) { return readFlowAt(t, "flow", "truth/", 3, "") }
 
 // readFlowAt reads <prefix><lang>/[truth/]<fixture>.flow.jsonl: depth is the number of path parts.
-func readFlowAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
+// A dir ("ret") is part of the key; the path must have "return" as its third part then.
+func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, error) {
 	files, err := t.Files(prefix)
 	if err != nil {
 		return nil, err
@@ -50,6 +51,9 @@ func readFlowAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
 		parts := strings.Split(f.Path, "/")
 		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".flow.jsonl") {
 			continue
+		}
+		if (dir == "") != (len(parts) < 3 || parts[2] != "return") && depth > 3 {
+			continue // the G13 kinds read nothing under return/, the G14 kinds only that
 		}
 		lang := parts[1]
 		recs, err := decodeLines(f.Data)
@@ -66,6 +70,9 @@ func readFlowAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
 				fixture = strings.TrimSuffix(path.Base(f.Path), ".flow.jsonl")
 			}
 			key := lang + "/" + fixture + "/" + id
+			if dir != "" {
+				key = lang + "/" + dir + "/" + fixture + "/" + id
+			}
 			if seen[key] {
 				return nil, fmt.Errorf("%s: duplicate flow key %s", f.Path, key)
 			}
