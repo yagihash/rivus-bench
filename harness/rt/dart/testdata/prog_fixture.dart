@@ -17,4 +17,4 @@ void s1() {
 
 void s2() {}
 
-Future<void> main(List<String> args) => runProgDriver(args, {'s1': s1, 's2': s2}, ['b', 'a'], files: ['prog_fixture.dart']);
+Future<void> main(List<String> args) => runProgDriver(args, {'s1': s1, 's2': s2}, ['b', 'a'], files: args.contains('--no-files') ? [] : ['prog_fixture.dart']);
