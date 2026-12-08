@@ -1,6 +1,14 @@
 // Package lexical is the one place that says which Rust Reference chapters are lexical
-// (DESIGN.md §1.3) and what the n/a reason of their rows is. The table check
-// (harness/table) and nothing else decides from it; a person does not choose the reason per row.
+// and what the n/a reason of their rows is. The table check (harness/table) and nothing else
+// decides from it; a person does not choose the reason per row.
+//
+// Lexical chapters are `n/a: lexical` mechanically. They are tokens, comments, identifiers, whitespace,
+// input-format, keywords and shebang (Chapters). `check-grammar -lang rust` fails when a row of those
+// chapters is not n/a with the fixed reason of this package, and when a row outside them claims that
+// reason. The RESERVED_* productions (tokens.RESERVED_*, identifiers.RESERVED_RAW_IDENTIFIER,
+// keywords.RESERVED_KEYWORDS) are a named exception that still counts as lexical: their fixed reason is
+// "a reserved form; using it does not compile in edition 2024". Lexical productions are kept in kinds.txt (the
+// lister stays mechanical). COVERAGE counts the lexical rows apart from the n/a rows a person decided.
 package lexical
 
 import "strings"

@@ -1,4 +1,4 @@
-// Package darttake takes the truth of the Dart programs (docs/G15-PLAN.md §3.1, §4.2): it fills the entry probes into a copy of each program of
+// Package darttake takes the truth of the Dart programs: it fills the entry probes into a copy of each program of
 // programs/dart, compiles it with a driver that runs the pass loop of harness/rt/dart/lib/prog.dart, and runs it. What no language changes
 // (the decision of which source reaches which sink, the check against reach.json, the rows) is in package ptake.
 //

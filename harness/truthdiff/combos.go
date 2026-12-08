@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The combo kinds (docs/G13-PLAN.md §4.2): the rows of combos/<lang>/truth/.
+// The combo kinds: the rows of combos/<lang>/truth/.
 // They are optional: a tree with no combos has no rows, and its summary,
 // digests and JSON are those of a tree before G13.
 func init() {
@@ -114,7 +114,7 @@ func ctxSummary(rows []Change) string {
 	return b.String()
 }
 
-// The program kinds (docs/G15-PLAN.md §4.3): the rows of programs/<lang>/truth/, optional as the combo kinds.
+// The program kinds: the rows of programs/<lang>/truth/, optional as the combo kinds.
 func init() {
 	Register(Kind{
 		Name:           "prog-flow",

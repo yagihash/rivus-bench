@@ -1,4 +1,4 @@
-// Package programs is the layout of the G15 programs (docs/G15-PLAN.md §1.3, §2, §3.2, §4.1): the template of a program
+// Package programs is the layout of the G15 programs: the template of a program
 // (templates/<lang>/programs/<name>/: its text with markers, and reach.json), the fakes shared by the programs of a language
 // (templates/<lang>/programs/_fakes/), the expansion of the markers and the checks of reach.json. The generator writes
 // programs/<lang>/<name>/: the expanded files, the fakes in fakes/, and program.json with the position of every marker.
@@ -64,7 +64,7 @@ type Reach struct {
 	Scenarios []string `json:"scenarios"`
 	Uses      Uses     `json:"uses"`
 	Reach     []Entry  `json:"reach"`
-	// Layers gives the edge (DESIGN.md §5b: arg-param, closure-call, dispatch, field-store, ...) of each {{layer}} marker that a reached
+	// Layers gives the edge (docs/SPEC.md §8: arg-param, closure-call, dispatch, field-store, ...) of each {{layer}} marker that a reached
 	// entry lists in via, and ImplicitCalls the implicit-call kinds of the program (the row's implicit_calls): the take's call check.
 	Layers        map[string]string `json:"layers,omitempty"`
 	ImplicitCalls []string          `json:"implicit_calls,omitempty"`

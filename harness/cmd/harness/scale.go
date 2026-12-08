@@ -12,7 +12,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/scale"
 )
 
-// runScale is gen-scale and check-scale (docs/G11-PLAN.md §2.2).
+// runScale is gen-scale and check-scale.
 //
 //	harness gen-scale -lang L -shape S -n N -out dir [-type int|string|both] [-per-file U] [-pkgs P] [-root .]
 //	harness gen-scale -committed -lang L [-root .]

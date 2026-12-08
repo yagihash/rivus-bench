@@ -42,7 +42,7 @@ func ValidateArch(root, lang string, rows []Row) []string {
 		case r.Arch != "" && !has:
 			errs = append(errs, r.ID()+": has arch "+r.Arch+" but its template has no "+archCfg+r.Arch+`")]`)
 		case r.Arch == "" && strings.Contains(src, archCfg):
-			errs = append(errs, r.ID()+": its template has a target_arch cfg, so the row needs arch (DESIGN.md §1)")
+			errs = append(errs, r.ID()+": its template has a target_arch cfg, so the row needs arch (docs/SPEC.md §7)")
 		}
 	}
 	return errs

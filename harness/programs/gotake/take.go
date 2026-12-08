@@ -1,4 +1,4 @@
-// Package gotake takes the truth of the Go programs (docs/G15-PLAN.md §3.1, §4.2): it builds each program of programs/go with its
+// Package gotake takes the truth of the Go programs: it builds each program of programs/go with its
 // scenarios and runs the pass loop of harness/rt/go/prog. What no language changes (the decision of which source reaches which sink, the
 // check against reach.json, the rows) is in package ptake. It is a package of its own, so that harness/truth (whose Go files the Rust
 // shared input hash covers) is used and not changed.

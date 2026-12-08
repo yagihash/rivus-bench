@@ -155,7 +155,7 @@ func readPerf(t Tree) ([]Row, error) {
 				}
 				seen[key] = true
 				if _, ok := m["type"]; !ok {
-					m["type"] = "int" // DESIGN.md §3: an absent type is int
+					m["type"] = "int" // docs/SPEC.md §5: an absent type is int
 				}
 				delete(m, "fixture")
 				delete(m, "id")

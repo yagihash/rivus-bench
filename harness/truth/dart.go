@@ -634,8 +634,38 @@ func DartProjections(src []byte, runs []rt.Run) (map[string][]rt.CFGRun, error) 
 	return project(spans, runs)
 }
 
-// BodilessCtorsFile is the list of the constructors of the fixtures that have no body (DESIGN.md §3). It is
+// BodilessCtorsFile is the list of the constructors of the fixtures that have no body (the format is docs/SPEC.md §2.2). It is
 // read from the source with the analyzer (grammar/dart/bin/bodiless_ctors.dart), sorted, and kept in truth/dart.
+//
+// Why it is read and not observed. A probe can only stand in a constructor with a body (edges are to probed functions), so a run
+// never reports a call to these constructors, whoever calls them (an explicit `Box()`, a `const`, an implicit `super()`): the
+// implicit default constructor of a class that declares none, a constructor with no body (`Box();`, `Tag(this.n);`), one with only
+// an initializer list, the implicit forwarding constructors of a mixin application, the representation constructor of an extension
+// type, and a primary constructor with no body. Factory constructors are not in this group (a redirecting factory has its
+// `redirect-ctor` row, and a factory with a body is probed like any function), and a generative constructor that redirects
+// (`: this(...)`) is left out too. Declared enum constructors are listed like a class's; only an enum's implicit constructor is left
+// out, because the constants run it as the enum is initialized and it is never called by name from the fixture. The position of an
+// entry is the one a callee id would use: the name after the dot of a named constructor, else the class name (for the implicit
+// default constructor the class name in its declaration; for an extension type its name; for a primary constructor the name after the
+// dot of a named one, else the type name).
+//
+// The calls to them are in the calls truth all the same, as rows marked "derived":"static" (DartDerivedCalls): read from the source
+// with the same analyzer read as the list (`bin/bodiless_ctors.dart --calls`, no types: a name is a constructor when the fixture
+// declares a type of that name with such a constructor in the list; nothing is run). Such a row can include a call in code that the
+// run never reaches: the derivation reads every call in the template part of the fixture, not the calls that ran, so a row is not
+// proof that the call ran. They use the callee ids of the list and the site a probed call at the same syntax has (checked against
+// every probed constructor call of the fixtures): a creation expression (`Box()`, `new Box()`, `const Cst(1)`, `Box.named()`,
+// `Pair<int>.of()`, `.new()`, a dot shorthand with a typed variable or a declared return type) is at the type name after `new`,
+// `const` or type arguments, else at the name after the dot of a named constructor, else at the type name, and a dot shorthand at its
+// period; an explicit `super(...)` or `this(...)` of an initializer list is at the keyword or at the name after the dot; an enum
+// constant is at its name, or at the name after the dot of `b.named(2)`; the implicit `super()` of a constructor, of a class that
+// declares none and of each forwarding constructor of a mixin application is a `super-ctor` row (`site` and `stmt` the constructor's
+// name in its declaration, or the class name); a creation of a redirecting factory whose target is in the list is a `redirect-ctor`
+// row. Only the template part of a fixture is read, not its value-flow variants (the run never calls them). What the derivation
+// cannot say: a call through a tear-off (`Box.new`) is placed where the function value is called, which a read of the source cannot
+// tell, so a tear-off of a constructor in the list gets no row (none of the fixtures has one; the script reports it on stderr).
+// `take-truth -lang dart` writes the list and adds the derived rows to the calls file of the fixture, and the Dart job's diff of
+// truth/dart fails when they are stale.
 const BodilessCtorsFile = "_bodiless_ctors.json"
 
 // DartBodilessCtors makes the list for the fixtures under root. It is not part of Take (the Rust inputs hash reads take.go);

@@ -165,7 +165,7 @@ func TestWriteDir(t *testing.T) {
 }
 
 // TestTruthDoesNotImportScale: harness/truth must never import harness/scale, or the Rust shared input hash would change with the
-// scale generator (DESIGN.md §6).
+// scale generator (docs/SPEC.md §6).
 func TestTruthDoesNotImportScale(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go not on PATH")

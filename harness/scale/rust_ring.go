@@ -7,7 +7,7 @@ func init() {
 	RegisterShape("rust", "scc", func(o Options) (Program, error) { return rustRing(o, "scc") })
 }
 
-// rustRing renders chain (PLAN §1.3) and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
+// rustRing renders chain and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
 // recording the first parameter. The rows come from the shape's meaning table (ShapeTables); this file only places the tokens.
 // Calls are always written with the module path (`crate::u0001::c1(x, y)`); the string lane takes `&str`.
 func rustRing(o Options, name string) (Program, error) {

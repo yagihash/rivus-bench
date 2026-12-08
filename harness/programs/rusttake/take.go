@@ -1,4 +1,4 @@
-// Package rusttake takes the truth of the Rust programs (docs/G15-PLAN.md §3.1, §4.2): it fills the entry probes into a copy of each program
+// Package rusttake takes the truth of the Rust programs: it fills the entry probes into a copy of each program
 // of programs/rust, builds it with a driver that runs the pass loop of harness/rt/rust/prog/progrt.rs (with rustc directly, as the combos
 // set does: no dependency), and runs it. What no language changes (the decision of which source reaches which sink, the check against
 // reach.json, the rows) is in package ptake.

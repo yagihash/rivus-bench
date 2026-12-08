@@ -4,7 +4,7 @@ import "fmt"
 
 func init() { RegisterShape("dart", "callsites", dartCallsites) }
 
-// dartCallsites is `callsites` (PLAN §1.5): one helper returns its argument, N units each sink the result of the helper called on
+// dartCallsites is `callsites`: one helper returns its argument, N units each sink the result of the helper called on
 // their own source. The meaning table: source i reaches sink i only; the control of sink i is source (i+1) mod N.
 func dartCallsites(o Options) (Program, error) {
 	lanes := dartLanes(o)

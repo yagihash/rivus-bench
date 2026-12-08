@@ -1,10 +1,10 @@
-// The runtime of the generated Rust fixtures and their driver (docs/DESIGN.md §2.1, §2.2,
-// §2.4). std only, no crates. It is one file that a fixture includes as `mod rt;`.
+// The runtime of the generated Rust fixtures and their driver (the flow of the take as a whole
+// is the doc of the Go package harness/truth; this header is what is Rust's own). std only, no crates. It is one file that a fixture includes as `mod rt;`.
 //
 // The state is per thread (`thread_local!`) and lives for one run. A fixture that spawns a
 // thread with `std::thread::spawn` and calls `t()` or `d()` there gets an error (outside a
 // run), never a lost mark. The fixture calls std, and take-truth's copy calls the wrappers
-// `spawn` and `scope` of this file in their place (harness/wrap, docs/DESIGN.md §2.7): the
+// `spawn` and `scope` of this file in their place (harness/wrap, "Threads" below): the
 // child gets a log of its own, which the joiner appends to its own at `join`.
 //
 // The driver writes one JSON document, the shape of the Go and Dart drivers:
@@ -12,9 +12,159 @@
 //   {"mode":"explore"|"seq","runs":[{"acts":[..],"answered":[..],"calls":[..],"end":"return"|"panic","lines":[..],"marks":[..]}]}
 //
 // "lines" are the fixture lines of the t() calls, parallel to "marks". "calls" and "acts" come
-// from the call probe p() (§2.3, §2.4), which reads std::backtrace::Backtrace; the frame
-// parser and the attribution rules are in the second half of this file and are described in
-// docs/RUST-BACKTRACE.md.
+// from the call probe p(), which reads std::backtrace::Backtrace; the frame
+// parser and the attribution rules are in the second half of this file and are described below.
+//
+// d(). The state is per thread (thread_local!). The driver wraps each run in std::panic::catch_unwind (the
+// panic hook is silenced, and installed by the driver, not by fixtures). The fixtures are compiled in debug
+// (panic = "unwind", no inlining, debug info on) so that the probes see real frames.
+//
+// # The call probe: what the backtrace gives, and where it does not
+//
+// Checked with rustc 1.100.0, edition 2024; the committed truth is made on macOS and checked on CI
+// (linux/amd64): the live tests of tests/probe.rs pass on Linux with the parser unchanged, and the truth taken
+// there equals the one from macOS. Verdict: workable. std::backtrace::Backtrace::force_capture() gives the
+// callee, the call site and the column on this toolchain. #[track_caller] is not used (it does not apply to
+// the implicit calls). The runtime fails when it cannot attribute, never guesses. Tests: `cargo test` here
+// (unit tests on texts captured from the toolchain in testdata/, and live tests in tests/probe.rs).
+//
+// How p() reads it. p(callee) captures Backtrace::force_capture() (no RUST_BACKTRACE involved:
+// Backtrace::capture() is Disabled without it, force_capture is not), parses the Display text with
+// parse_backtrace (the only place that reads text) and calls attribute:
+//
+//  1. Find the frame of p itself, by its symbol (<crate>::rt::p, from module_path!(); p is #[inline(never)]).
+//     Frames above it are std's Backtrace::create internals and are dropped.
+//  2. The next frame is the callee. It must be in the fixture file and have a line, else the run fails.
+//  3. Walk up. The first frame in the fixture file is the site (line and column). Frames before it are glue
+//     (skipped without `via`: core::ptr::drop_glue, drop_in_place, and <X as core::ops::function::Fn*>::call*
+//     with an optional ::{shim:..}: fn items, closures, &F, Box<dyn Fn*>) or std (sets via: "std").
+//  4. A frame of the runtime itself (module path of rt.rs followed by ::) before any fixture frame means the
+//     driver called the callee (the entry): file "", line and column 0, no via.
+//  5. No fixture and no driver frame, or a fixture frame with no line: error.
+//
+// An error is kept in the run and fails it at its end (like Go's runErr), not raised as a panic, because a
+// fixture can catch_unwind its own panics and an attribution error must not look like one.
+//
+// Findings.
+//
+//   - The text is not a stable API, so the parser is strict. Shape: `  N: symbol` and, below it, `at
+//     path:line:col` (precompiled std prints path:line with no column, and some frames such as ___rust_try
+//     have no `at` line). Frame numbers must count up, an `at` line must follow a frame without a position,
+//     and any other line is an error ("unknown backtrace line"). A toolchain bump that changes the shape
+//     fails the run. testdata/*.txt is what the pinned toolchain captured, from testdata/capture_*.rs.txt (a
+//     throwaway program whose p writes the text); after a bump they must be captured again. Another Linux
+//     libc or architecture is not checked.
+//   - Columns are available for the fixture's frames, with debug info (debuginfo=1, line tables, is enough; see
+//     harness/truth/rust.go for the settings that fail). The column is the start of the call's callee name:
+//     `direct();` gives the column of `direct`, and `v.sort_by(..)` gives the column of `sort_by` (not of `v`).
+//     For `a + b` on a type with Add it is the column of the expression. Without debug info the symbols stay
+//     but the positions do not, and attribute fails ("not called from a function of .. with a known
+//     position"). On macOS the debug info of a binary built by plain `rustc -g` is packed by dsymutil; where
+//     that cannot run (the cage sandbox) the positions were missing until -C split-debuginfo=unpacked was
+//     given (cargo's default for the dev profile is unpacked and works).
+//   - #[inline(always)] and release vs debug: the frame of an inlined function does not disappear: the debug
+//     info describes inlined frames and Backtrace prints them, so #[inline(always)] and #[inline] callees are
+//     still seen, with the right site; also with opt-level=3 plus debug info (the frame of p itself loses its
+//     position there, which is not read). The fixtures are built in debug: the configuration that was
+//     checked most, with no optimization to reorder things. Tail calls (`fn f() { probe() }`) keep their frame
+//     in debug and in release.
+//   - Closures and calls from inside std. A closure run by std (Iterator::map, Option::map, Result::map_err,
+//     sort_by) shows many std frames between the closure and the fixture. The first fixture frame above is
+//     the site, and via: "std" is set. The site is the call that drives the iteration, not the adapter: for
+//     `v.iter().map(f).collect()` it is the `collect`, not the `map`. Lazy adapters make that the honest
+//     answer; via_entry is taken from the source by the harness, never from these frames.
+//   - drop_in_place / drop_glue. On this toolchain it is core::ptr::drop_glue::<T> (core::ptr::drop_in_place
+//     is skipped as well, in case another toolchain prints it). The frame above it is the fixture function
+//     with the position of the closing brace of the scope (the `}` of the block or function), also while a
+//     panic unwinds. Drop::drop is therefore attributed to the line that ends the scope, with no via. A
+//     temporary dropped at the end of a statement is attributed to the `;` that ends it (also when the
+//     statement goes over several lines). The temporary of a block's tail expression (no `;`) is attributed
+//     to the last character of that expression; the temporaries of an `if let` condition, in the then and the
+//     else path alike, to the `}` that ends the then block. An explicit drop(x) shows std's
+//     core::mem::drop::<T> frame between the glue and the fixture, so the call is via: "std" and the site is
+//     the start of drop(x). (The meaning of each case for the truth is in harness/truth/rust.go.)
+//   - core::ops::function and std::rt. <f as core::ops::function::Fn*>::call* frames are the forwarding of
+//     calls through fn items, &F, &dyn Fn and Box<dyn Fn*> (also ::{shim:vtable#N}). They are skipped without
+//     via, because the source called the function value itself (`f()`): an explicit call, not a std call.
+//     std::rt::lang_start, __rust_begin_short_backtrace and std::panicking::catch_unwind frames are only above
+//     the driver or below main; the walk stops at the runtime frame or the fixture frame before it reaches
+//     them.
+//   - Cost: the first capture takes about 6 ms (loading the debug info), then about 60-80 us each.
+//
+// What can still be wrong (the fragility). The frame names of std (drop_glue, the core::ops::function shims,
+// the Box<dyn Fn> impl) are not an API. A std change can add a glue frame that is_glue does not know; the
+// effect is a via: "std" that the row's implicit_calls check reports (both ways), not a silent wrong site.
+// A Drop of a value inside a function that is itself being dropped, or a Drop that runs during a panic of
+// another fixture function, are attributed to the frame that holds them (the closing brace); not checked
+// against every template. The end of a call: the wrapper of the temporary copy is
+// `let _a = rt::p("<id>").guard();`; the guard says panic when the thread is unwinding and was not at the
+// entry, else return. A function that is left by std::process::exit or an abort does not end (and the run is
+// over anyway). An async body's end is not the function's: see the async notes in harness/truth/rust.go.
+// the template puts the probe in the body.
+//
+// # Threads
+//
+// State is per thread (thread_local!: the mark log, the activations, the open-call map, the decision
+// sequence, the panic message). t(), d() and p() go through with_state, which panics with "called outside a
+// run" on a thread where the driver did not start a run, so nothing is recorded quietly (an Act dropped on a
+// thread with no run does not panic: its end goes to the LATE list, and the run that finds it fails). Even
+// with the state handed over, a child's backtrace starts at std's thread entry and has no fixture frame above
+// the closure, so its first call would look as if the driver called it (empty file, line 0), with no edge
+// from the spawn site; the wrappers below supply the site.
+//
+// Rows that need a second thread. No grammar row does. AsyncBlockExpression, AwaitExpression and async fn
+// need an executor, not a thread (a hand-written block_on that polls on the current thread). Closures (also
+// move), StaticItem, ItemSafety (unsafe impl Send/Sync), traits with Send/Sync bounds, thread_local!, Mutex,
+// Arc and a channel with both ends on one thread only use or declare thread-related things. Only some std
+// traps need one: thread::spawn + JoinHandle::join (also a child that panics: join gives Err) and
+// thread::scope (the end of the scope joins) are `template` (hand-over); two producers on one mpsc channel,
+// a Mutex/Condvar/Barrier between two live threads, thread::Builder with live threads have no forced order
+// and are `nondeterministic`.
+//
+// The rule:
+//
+//  1. Same thread (the default). Every grammar row, and every trap that needs no second thread, runs on one
+//     thread: a move closure is called directly, async uses block_on. No change in this file.
+//  2. Hand-over, for spawn then join in order. This file provides a spawn and a scope wrapper. The committed
+//     fixture calls std::thread::spawn(..) and std::thread::scope(..) as a program would; take-truth replaces
+//     `std::thread` with `crate::rt` in those two calls of the copy it runs (harness/wrap: the copy keeps the
+//     line count, and a position the run reports is mapped back, so the spawn column is the committed one).
+//     Any other use of thread:: (a `use`, thread::Builder) cannot be wrapped by text and fails the take; no
+//     row has one. A check in `go test ./harness/gen` fails when a committed fixture holds rt::spawn or
+//     rt::scope. The wrapper gives the child a copy of the log, and join (or the end of scope) appends the
+//     child's marks, calls and activations to the parent's, in order, so the truth has the full `scope: run`
+//     order. The child's first call has the spawn site as its site (the wrapper records it, since the
+//     backtrace cannot), and the std entry the fixture would call is written as via_entry
+//     (std::thread::spawn, std::thread::scope). Determinism: join fixes the order only between the joiner
+//     and the child (all the child's marks come after the spawn and before join returns), so the template
+//     spawns and joins before it goes on and has one live thread at a time. d() is called in the spawner
+//     only (a child's call is an error), because a shared decision cursor would depend on the interleaving.
+//  3. nondeterministic, for two live threads. The row has a fixture and the deterministic truth, as Go's `go`
+//     statement: the `scope: func` sequences of each function and the calls; the run line is
+//     {"scope":"run","omitted":"nondeterministic",...}. Each function stays on one thread, d() is called in
+//     the spawner only, and the spawner waits until a child has started before the next spawn. Each child
+//     keeps a log of its own, as in 2, appended at join in the order of the joins, which is the order of the
+//     code and not of the run; the function lines and the calls do not depend on it, and the repeat runs
+//     (rt.Repeats) compare the runs without the order.
+//
+// The wrapper. rt::spawn(f) returns a rt::JoinHandle whose join appends the child's log and returns std's
+// Result; rt::scope(|s| ..) takes `s` by value (s.spawn(..), ScopedJoinHandle::join), joins the children left
+// over at its end in spawn order and panics if one of them did, as std does. The child keeps its own log even
+// if it panics, so join gives Err and the marks up to the panic are in the run. The runtime writes the
+// child's first call as via: "std" with the spawn site and a via_entry (std::thread::spawn or
+// std::thread::scope); a second spawn before the first join sets "nondeterministic":true on the run (the take
+// decides from the row's state), a d() on a child and a child not joined at the end of the run fail the run.
+// Not joined is checked also when the run ends in a panic: the marks of a child that was never joined are not
+// in the log, so the run is an error and not a quiet loss (rt::scope joins its children even when its body
+// panics, merges their logs, then rethrows). `nested` is per thread (an ActRec of a child is nested: false
+// when the spawner still has the same function open: the activations are of different threads, and the
+// check is of recursion on one stack). The spawn column is Location::caller() of rt::spawn(..) /
+// s.spawn(..), which is the span rustc also gives the backtrace for a call site: the start of the method
+// name for s.spawn(..), the start of the path for a path call such as rt::spawn(..); the fixtures call
+// std::thread::spawn(..) and the copy crate::rt::spawn(..), which start at the same column, so the site is
+// the start of the path in the committed text. The take reads the run's nondeterministic and the calls'
+// via_entry and fails if the run's flag and the row's state disagree, or the runtime's via_entry and the one
+// read from the source do.
 
 use std::any::Any;
 use std::backtrace::Backtrace;
@@ -398,7 +548,7 @@ pub fn sink(v: i64) {
     });
 }
 
-/// The string form of `source()` (DESIGN.md §4.3): "src" and the decimal of the source value
+/// The string form of `source()` (docs/SPEC.md §4): "src" and the decimal of the source value
 /// ("src-1" outside a flow check), so that it changes with it.
 pub fn source_string() -> String {
     format!("src{}", source())
@@ -428,7 +578,7 @@ pub fn run_flows(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64])
 }
 
 /// `run_flows`; with `calls` the result also has `"calls":{"flow_x":[..]}`: the calls the probes saw in each variant's runs, over all its
-/// source values, deduplicated in the order first seen (the combos set, docs/G13-PLAN.md §3.1).
+/// source values, deduplicated in the order first seen (the combos set).
 pub fn run_flows_calls(fixture: &str, variants: &[(&str, &dyn Fn())], sources: &[i64], calls: bool) -> Result<String, String> {
     // SOURCE goes back to -1 on every way out, an error included.
     struct Reset;
@@ -525,7 +675,7 @@ impl Frame {
     }
 }
 
-/// The other files of a combo fixture (docs/G13-PLAN.md §2.2), as paths below the fixture's directory: set by `driver_flows_in`, once
+/// The other files of a combo fixture, as paths below the fixture's directory: set by `driver_flows_in`, once
 /// per process. The library crate `ext/` calls the same runtime (one crate, so one thread-local state), and its frames are fixture frames.
 static EXTRA_FILES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
@@ -568,7 +718,7 @@ pub fn parse_backtrace(text: &str) -> Result<Vec<Frame>, String> {
 }
 
 fn bad(l: &str) -> String {
-    format!("rt: unknown backtrace line {l:?}: the parser is pinned to the shape of the checked toolchain (docs/RUST-BACKTRACE.md)")
+    format!("rt: unknown backtrace line {l:?}: the parser is pinned to the shape of the checked toolchain (see the header of rt.rs)")
 }
 
 /// Frames that only forward a call and are no std function the fixture called: the drop glue
@@ -609,7 +759,7 @@ pub fn attribute(frames: &[Frame], probe: &str, driver: &str, fixture: &str, cal
     }
     let mut call = Call { callee: callee.to_string(), file: String::new(), line: 0, col: 0, via_std: false, via_entry: String::new() };
     for f in &frames[at + 2..] {
-        // The shim that `#[global_allocator]` generates stands at the static, which is no call of the source: it is not the site (DESIGN.md §2.6).
+        // The shim that `#[global_allocator]` generates stands at the static, which is no call of the source: it is not the site.
         if is_alloc_shim(&f.symbol) {
             call.via_std = true;
             continue;
@@ -727,7 +877,7 @@ const PROBE: &str = concat!(module_path!(), "::p");
 const DRIVER: &str = concat!(module_path!(), "::");
 
 // ---------------------------------------------------------------------------------------
-// The gate of a `#[global_allocator]` (docs/DESIGN.md §2.6, `alloc` and `dealloc`). The runtime allocates all the time, for its own
+// The gate of a `#[global_allocator]` (`alloc` and `dealloc`). The runtime allocates all the time, for its own
 // bookkeeping, std's and the probes', so the fixture's allocator is called only while the fixture has armed the gate (`arm(true)`
 // .. `arm(false)`), and never from inside itself: whatever its probe allocates goes to `System`.
 
@@ -779,7 +929,7 @@ unsafe impl<A: std::alloc::GlobalAlloc> std::alloc::GlobalAlloc for Gate<A> {
 }
 
 // ---------------------------------------------------------------------------------------
-// Threads (docs/DESIGN.md §2.7). The wrappers `spawn` and `scope` give the child a state of
+// Threads. The wrappers `spawn` and `scope` give the child a state of
 // its own (same fixture, empty logs); `join`, or the end of `scope`, appends the child's marks,
 // calls and activations to the joiner's. One live child at a time is deterministic; a second
 // spawn before the first join marks the run `nondeterministic`.

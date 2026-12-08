@@ -77,7 +77,7 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 				return nil, fmt.Errorf("%s: duplicate flow key %s", f.Path, key)
 			}
 			seen[key] = true
-			// An absent type is int (DESIGN.md §3): a format change, not a row change.
+			// An absent type is int (docs/SPEC.md §5): a format change, not a row change.
 			if _, ok := m["type"]; !ok {
 				m["type"] = "int"
 			}

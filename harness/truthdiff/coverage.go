@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/coverage"
@@ -68,7 +69,7 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 				seen[id] = true
 				f := map[string]any{}
 				for k, val := range x {
-					// truth (the list of truth files) is not compared: G12-PLAN 1.1.
+					// truth (the list of truth files) is not compared.
 					if k != "id" && k != "truth" {
 						f[k] = val
 					}
@@ -90,8 +91,13 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 				rows = append(rows, Row{Kind: "coverage", Lang: rowLang(id), Fixture: fx, Key: id, Fields: f, Ctx: ctx})
 				return nil
 			}
-			for _, e := range x {
-				if err := walk(e); err != nil {
+			keys := make([]string, 0, len(x)) // sorted: map order must not reach the rows
+			for k := range x {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			for _, k := range keys {
+				if err := walk(x[k]); err != nil {
 					return err
 				}
 			}
@@ -101,6 +107,9 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 	if err := walk(doc); err != nil {
 		return nil, err
 	}
+	// Base rows first (file order), then the programs cells (sorted by language, then id).
+	isProgRow := func(r Row) bool { return strings.HasPrefix(r.Fixture, "prog-") }
+	sort.SliceStable(rows, func(i, j int) bool { return !isProgRow(rows[i]) && isProgRow(rows[j]) })
 	return rows, nil
 }
 

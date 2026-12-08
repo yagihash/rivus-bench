@@ -1,5 +1,5 @@
-// Package gen renders the Go fixtures from templates/go/*.tmpl and the table
-// (docs/DESIGN.md §2.1, §2.3, §5, §8.5). Stdlib only; output is deterministic.
+// Package gen renders the Go fixtures from templates/go/*.tmpl and the table.
+// Stdlib only; output is deterministic.
 package gen
 
 import (

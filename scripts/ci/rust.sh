@@ -5,12 +5,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `rust.sh combos` is the `combos-rust` job (docs/G13-PLAN.md §6.3); no argument is the `rust` job.
+# `rust.sh combos` is the `combos-rust` job; no argument is the `rust` job.
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
-  COMBOS_BATCH=30 combos_ret_mode rust # the return direction (docs/G14-PLAN.md, CI choice A)
-  programs_mode rust                   # the G15 programs (docs/G15-PLAN.md)
-  stdlib_mode rust   # the G16 std functions
+  COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
+  programs_mode rust                   # the G15 programs
+  stdlib_mode rust # the G16 std functions
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"
@@ -54,7 +54,7 @@ group "Check the Rust fixtures"
 git add -N fixtures/rust
 git diff --exit-code fixtures/rust
 
-# The scale programs (docs/G11-PLAN.md §4.2): the committed perf/rust programs are what the generator makes, and they build and have the truth they claim.
+# The scale programs: the committed perf/rust programs are what the generator makes, and they build and have the truth they claim.
 group "Check the Rust scale programs"
 "$HARNESS" gen-scale -committed -lang rust
 git add -N perf/rust
@@ -63,7 +63,7 @@ git diff --exit-code perf/rust
 group "Check the Rust scale truth by running"
 "$HARNESS" check-scale -lang rust
 
-# The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# The smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 group "Scale smoke: build every shape at N = 1000"
 smoke="$RUNNER_TEMP/scale-smoke-rust"
@@ -103,7 +103,7 @@ done
 # only against the committed files; the rows that are nondeterministic are handled in the harness, rt.Repeats). The truth of a row with `arch`
 # (inline assembly, x86_64 only) is taken only on its machine: here, not on a developer's Mac. A take on the Mac leaves those files as committed,
 # so a diff here that is only about them is committed from the patch in the log (check_clean in lib.sh).
-# Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/DESIGN.md §6):
+# Two modes (rust_take_mode in rust-mode.sh, from GITHUB_EVENT_NAME; docs/SPEC.md §6):
 #   pr:   `-verify-inputs` (the hashes in truth/rust agree with the inputs), then `-skip-unchanged`: only the fixtures whose input
 #         hash differs from the index are built and run, the rest stay as committed. A change to the harness, rt.rs or the toolchain changes
 #         the shared hash of the index, so it retakes everything: that is intended.

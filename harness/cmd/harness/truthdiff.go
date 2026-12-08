@@ -13,7 +13,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truthdiff"
 )
 
-// runTruthDiff is truth-diff (docs/G12-PLAN.md §3.1).
+// runTruthDiff is truth-diff.
 //
 //	harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file] [-kinds k,..] [-lang l,..] [-max-bytes n -trim-note text]
 //

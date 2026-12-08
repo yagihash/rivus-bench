@@ -4,7 +4,7 @@ import "fmt"
 
 func init() { RegisterShape("dart", "nest", dartNest) }
 
-// dartNest is `nest` (PLAN §1.6): classes T0..TN, T_i holds the T_(i-1) as inner and an own v. build makes the whole object from
+// dartNest is `nest`: classes T0..TN, T_i holds the T_(i-1) as inner and an own v. build makes the whole object from
 // the inside out with source i in level i; read goes down one level at a time through locals and sinks level j's v as sink j. The
 // meaning table is ShapeTables["nest"]. The levels are the units: class T_i lives in file i/perFile; build and read are in the last
 // file, which imports the others.

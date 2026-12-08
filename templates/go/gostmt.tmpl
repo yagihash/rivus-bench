@@ -7,7 +7,7 @@ import (
 {{else}}
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 {{end}}
-{{- /* Every variant but unsynchronized forces one order (DESIGN.md §2.1): the spawner blocks right after the go
+{{- /* Every variant but unsynchronized forces one order: the spawner blocks right after the go
 statement until the goroutine hands control back, and the goroutine makes no mark after it
 does. The release is the goroutine's last statement. */ -}}
 {{- if eq .Variant "basic"}}

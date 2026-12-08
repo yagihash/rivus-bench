@@ -1,4 +1,4 @@
-// Package ptake is the part of the take of the G15 programs that no language changes (docs/G15-PLAN.md §3.1, §4.2): the program and its
+// Package ptake is the part of the take of the G15 programs that no language changes: the program and its
 // reach.json, the decision of which source reaches which sink from the traces of the pass loop, the check of the run against reach.json both
 // ways, the flow and calls rows, and _meta.json. A language gives a Lang: how to build and run a program, and how to resolve the calls the
 // runs saw. The JSON of the pass loop is the same in every language (harness/rt/go/prog, harness/rt/dart/lib/prog.dart).

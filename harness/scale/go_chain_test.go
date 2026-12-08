@@ -16,7 +16,7 @@ func goShape(t *testing.T, shape string, o Options) Program {
 	return p
 }
 
-// TestGoChainText is the sketch of PLAN §1.3 at N = 3, both lanes.
+// TestGoChainText is the sketch at N = 3, both lanes.
 func TestGoChainText(t *testing.T) {
 	p := goShape(t, "chain", Options{N: 3})
 	u := text(p, "u0000.go")
@@ -44,7 +44,7 @@ func TestGoChainText(t *testing.T) {
 	}
 }
 
-// TestGoSccText is the sketch of PLAN §1.4 at N = 3.
+// TestGoSccText is the sketch at N = 3.
 func TestGoSccText(t *testing.T) {
 	p := goShape(t, "scc", Options{N: 3, Types: "int"})
 	if u := text(p, "u0000.go"); !strings.Contains(u, "func r2(x, y int, n int) int {\n\tsink(2, x)\n\tif n > 0 {\n\t\treturn r0(x, y, n-1)\n\t}\n\treturn x\n}\n") {
@@ -106,7 +106,7 @@ func TestGoRingCheckPasses(t *testing.T) {
 	}
 }
 
-// TestGoPkgs is the layout of -pkgs 3 (PLAN §1.10): the line of chain, the star of dispatch, positions in the split files, and
+// TestGoPkgs is the layout of -pkgs 3: the line of chain, the star of dispatch, positions in the split files, and
 // the refusals.
 func TestGoPkgs(t *testing.T) {
 	p := goShape(t, "chain", Options{N: 12, PerFile: 5, Pkgs: 3, Types: "int"})

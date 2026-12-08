@@ -11,7 +11,7 @@ func init() {
 }
 
 // rustPart is one unit file of a Rust program: the units lo..hi-1 live in it. With -pkgs 1 the files are u0000.rs ... at the crate
-// root; with -pkgs P the units are cut into P modules p0 ... p(P-1) (PLAN §1.10) whose files are p<k>/u0000.rs ..., each module
+// root; with -pkgs P the units are cut into P modules p0 ... p(P-1) whose files are p<k>/u0000.rs ..., each module
 // declared by p<k>/mod.rs and the crate's main.rs.
 type rustPart struct {
 	Pkg    int // -1 when the program is not split

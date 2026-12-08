@@ -1,4 +1,4 @@
-// The runtime of the G15 programs (docs/G15-PLAN.md §3.1), apart from src/rt.rs so that the runtime of the fixtures, and the shared input
+// The runtime of the G15 programs, apart from src/rt.rs so that the runtime of the fixtures, and the shared input
 // hash of the Rust truth, stay as they are. It uses the public API of rt.rs only and is included by the driver of a program as a module
 // of the crate root, next to `mod rt;`, as `progrt`.
 //

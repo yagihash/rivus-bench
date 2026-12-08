@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The truth-diff of a tag against the tag before it, as Markdown (docs/G12-PLAN.md §5.1).
+# The truth-diff of a tag against the tag before it, as Markdown.
 #   scripts/release-notes.sh <tag>             print it (trimmed to fit a release body)
 #   scripts/release-notes.sh <tag> --publish   put it in the release body of <tag>, between <!-- truth-diff --> markers
 # A rerun replaces the block, so the body does not grow. HARNESS overrides the command that runs the harness (the test uses it).

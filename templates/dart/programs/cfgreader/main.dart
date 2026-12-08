@@ -1,4 +1,4 @@
-// A config reader of the programs of docs/G15-PLAN.md §1: read the files, lex, parse, transform, write the result.
+// A config reader of the programs: read the files, lex, parse, transform, write the result.
 import 'emit.dart';
 import 'fakes/fs.dart';
 import 'fakes/net.dart';

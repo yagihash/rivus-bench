@@ -13,7 +13,7 @@ func init() {
 	RegisterShape("go", "scc", func(o Options) (Program, error) { return goRing(o, "scc") })
 }
 
-// goRing renders chain (PLAN §1.3) and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
+// goRing renders chain and scc (§1.4): N functions that call the next one (scc: the last calls the first), each
 // recording the first parameter. The rows come from the shape's meaning table (ShapeTables); this file only places the tokens.
 // All files are package main, so a call between files needs no import.
 func goRing(o Options, name string) (Program, error) {

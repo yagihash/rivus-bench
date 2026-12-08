@@ -1,4 +1,4 @@
-// The fake database (docs/G15-PLAN.md §2): the rows in insertion order, found by linear search. No map, no I/O, and no call of a source or a sink.
+// The fake database: the rows in insertion order, found by linear search. No map, no I/O, and no call of a source or a sink.
 
 /// Row is a row of the fake database: an int key and fields.
 #[derive(Clone)]

@@ -163,7 +163,7 @@ func sortByPos(rows []Row) {
 }
 
 // pairCalls pairs by exact key, then by rank within equal-count shapes
-// (section 1.3 of docs/G12-PLAN.md). Unequal counts are ambiguous.
+// (section 1.3). Unequal counts are ambiguous.
 func pairCalls(k Kind, old, new []Row) []Change {
 	var out []Change
 	oldBy := map[string]Row{}

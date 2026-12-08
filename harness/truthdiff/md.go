@@ -11,7 +11,7 @@ import (
 const maxShown = 10
 
 // NewField is a field that is new in the format of a kind, with the value the
-// old format implies: counted once per kind, not per row (G12-PLAN §1.1).
+// old format implies: counted once per kind, not per row.
 type NewField struct {
 	Kind, Field, Value string
 	Rows               int
@@ -26,7 +26,7 @@ type mdGroup struct {
 	rows          []Change
 }
 
-// WriteMarkdown writes the report for people (docs/G12-PLAN.md §3.1, §3.4).
+// WriteMarkdown writes the report for people.
 // An empty report is the one line "no truth change". No git, no I/O.
 func WriteMarkdown(w io.Writer, r Report) error {
 	return WriteMarkdownBudget(w, r, 0, "")
@@ -323,7 +323,7 @@ func toolchainLine(r Report) string {
 	for l := range r.Toolchains {
 		add(l)
 	}
-	rank := func(l string) int { // go, dart, rust as in docs/G12-PLAN.md section 3.4
+	rank := func(l string) int { // go, dart, rust
 		for i, x := range []string{"go", "dart", "rust"} {
 			if l == x {
 				return i

@@ -1,4 +1,4 @@
-// The runtime of the G15 programs (docs/G15-PLAN.md §3.1), apart from rt.dart so that the runtime of the fixtures stays as it is. It uses
+// The runtime of the G15 programs, apart from rt.dart so that the runtime of the fixtures stays as it is. It uses
 // the public API of rt.dart only.
 //
 // A program file imports this library: it exports the probe functions of rt.dart (p, pe, px, t, d) and adds a source and a sink per

@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// A context template (templates/<lang>/combos/<ctx>.tmpl, docs/G13-PLAN.md §2.2, §3.2) is the text of the context's
+// A context template (templates/<lang>/combos/<ctx>.tmpl) is the text of the context's
 // shape. It has the placeholders {TYPE} (the value type), {PARAM} (the parameter the body reads: the argument's
 // name), {BODY} (the body lines) and markers <<hop:NAME>> that the generator replaces by nothing and records the
 // position of (NAME is an edge of §3.2: arg-param, generic-bind, capture, closure-call, field-store, field-load,
@@ -41,7 +41,7 @@ func LoadTemplate(root, lang, ctx string) (*Template, error) {
 	return loadTemplate(filepath.Join(root, "templates", lang, "combos", ctx+".tmpl"), ctx)
 }
 
-// LoadRetTemplate reads templates/<lang>/combos/ret/<ctx>.tmpl (docs/G14-PLAN.md §2.1): it has {BODY} (the rewritten body) and {RET}
+// LoadRetTemplate reads templates/<lang>/combos/ret/<ctx>.tmpl: it has {BODY} (the rewritten body) and {RET}
 // (the result expression), and may use the hop return-result.
 func LoadRetTemplate(root, lang, ctx string) (*Template, error) {
 	t, err := loadTemplate(filepath.Join(root, "templates", lang, "combos", "ret", ctx+".tmpl"), ctx)

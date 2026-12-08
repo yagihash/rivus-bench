@@ -12,7 +12,7 @@ type Pos struct{ Line, Col int }
 func (p Pos) At(file string) string { return fmt.Sprintf("%s:%d:%d", file, p.Line, p.Col) }
 
 // Writer builds the text of one generated file and tells the position of every token it is asked about, so no line number is typed
-// anywhere (PLAN §3). Indent is the unit of one level (a tab in Go, two spaces in Dart, four in Rust).
+// anywhere. Indent is the unit of one level (a tab in Go, two spaces in Dart, four in Rust).
 type Writer struct {
 	Indent string
 	depth  int

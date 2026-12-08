@@ -4,12 +4,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `go.sh combos` is the `combos-go` job (docs/G13-PLAN.md §6.3); no argument is the `go` job.
+# `go.sh combos` is the `combos-go` job; no argument is the `go` job.
 if [ "${1:-}" = combos ]; then
   combos_mode go
-  combos_ret_mode go # the return direction (docs/G14-PLAN.md, CI choice A)
-  programs_mode go   # the G15 programs (docs/G15-PLAN.md)
-  stdlib_mode go   # the G16 std functions
+  combos_ret_mode go # the return direction (CI choice A)
+  programs_mode go   # the G15 programs
+  stdlib_mode go # the G16 std functions
   exit 0
 fi
 
@@ -68,7 +68,7 @@ git add -N grammar/go/
 git diff --exit-code grammar/go/
 "$HARNESS" check-grammar -lang go --no-todo
 
-# The ID rule (docs/G12-PLAN.md §2): a row key of the latest tag must still be there, or be listed in release/key-changes.json.
+# The ID rule: a row key of the latest tag must still be there, or be listed in release/key-changes.json.
 group "Check the row keys"
 tag=$(latest_tag)
 if [ -z "$tag" ]; then
@@ -77,7 +77,7 @@ else
   "$HARNESS" truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
 fi
 
-# The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed (docs/G12-PLAN.md §4). Other PRs pass.
+# The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed. Other PRs pass.
 group "Check the version of the release PR"
 ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
 
@@ -86,7 +86,7 @@ group "Check the fixtures"
 git add -N fixtures/
 git diff --exit-code fixtures/
 
-# The scale programs (docs/G11-PLAN.md §4.2): stale or hand-edited output shows as a diff, and the committed programs are built and run.
+# The scale programs: stale or hand-edited output shows as a diff, and the committed programs are built and run.
 group "Check the scale programs"
 "$HARNESS" gen-scale -committed -lang go
 git add -N perf/
@@ -95,7 +95,7 @@ git diff --exit-code perf/
 group "Check the scale truth by running"
 "$HARNESS" check-scale -lang go
 
-# The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# The smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
 group "Scale smoke: build every shape at N = 1000"
 smoke="$RUNNER_TEMP/scale-smoke-go"

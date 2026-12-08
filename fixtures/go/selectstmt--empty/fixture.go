@@ -3,7 +3,7 @@ package main
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
 
 // select {} blocks its goroutine for ever, so it is in a goroutine and the run goes on without
-// it: the goroutine ends as blocked (DESIGN.md §2.4), neither returning nor panicking. The
+// it: the goroutine ends as blocked, neither returning nor panicking. The
 // goroutine makes its last mark and tells the spawner before the select, so the order is forced.
 func fixture() {rt.P("fixture.go:8:6 fixture")
 	rt.T(1)

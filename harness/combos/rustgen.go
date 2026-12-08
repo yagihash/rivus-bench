@@ -14,7 +14,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The Rust generator of the combos set (docs/G13-PLAN.md §2): combos/rust/fixtures/<id>/{fixture.rs,main.rs,Cargo.toml,combo.json}. A
+// The Rust generator of the combos set: combos/rust/fixtures/<id>/{fixture.rs,main.rs,Cargo.toml,combo.json}. A
 // fixture has, for every representative (E, I, C of reps.json) and every context that has a template, one variant function: the row's
 // body, with the slot of the source replaced by the context's parameter, inside the context's shape. combo.json records the variants and
 // the position of every marker; take-truth reads it (harness/truth.ComboVariant), no position is typed.
@@ -37,7 +37,7 @@ type rustDir struct {
 	cargo    func(id string, ext bool) []byte                // the Cargo.toml of a fixture
 	extCargo string                                          // the Cargo.toml of the crate ext
 	asm      string                                          // the import of asm!, for x86_64 only
-	ret      bool                                            // the return direction: the sink moves to the caller (docs/G14-PLAN.md §2); int only
+	ret      bool                                            // the return direction: the sink moves to the caller; int only
 	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
 }
 

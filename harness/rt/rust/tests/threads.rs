@@ -1,4 +1,4 @@
-// Live tests of the thread wrappers (docs/DESIGN.md §2.7): this file plays the part of the fixture.
+// Live tests of the thread wrappers: this file plays the part of the fixture.
 use rivus_bench_rt::rt::{self, Call};
 
 const F: &str = "threads.rs";

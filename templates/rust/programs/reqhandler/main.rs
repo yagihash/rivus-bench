@@ -1,4 +1,4 @@
-// The entry of the request handler (docs/G15-PLAN.md §1): world and request make the input, serve runs the layers
+// The entry of the request handler: world and request make the input, serve runs the layers
 // decode -> validate -> service (a trait object) -> repo, and then respond and audit.
 use crate::audit::audit;
 use crate::fakes_conn::{Conn, Frame};

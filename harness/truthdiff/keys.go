@@ -8,7 +8,7 @@ import (
 )
 
 // KeyChange is one entry of release/key-changes.json: a removal of keys that
-// was intended because the meaning of the rows changed (docs/G12-PLAN.md §2.2).
+// was intended because the meaning of the rows changed.
 // A missing ID means the whole fixture.
 type KeyChange struct {
 	Kind    string `json:"kind"`

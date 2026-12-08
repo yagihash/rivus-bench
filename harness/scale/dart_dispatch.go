@@ -7,7 +7,7 @@ import (
 
 func init() { RegisterShape("dart", "dispatch", dartDispatch) }
 
-// dartDispatch is `dispatch` (PLAN §1.7): one interface with one method, N implementations each with its own constant field, N
+// dartDispatch is `dispatch`: one interface with one method, N implementations each with its own constant field, N
 // units that build implementation i as the interface and call it with source i. The meaning table: source i reaches sink i
 // through `apply` of implementation i only; the control of sink i is source (i+1) mod N. The string lane's names start with S_.
 func dartDispatch(o Options) (Program, error) {

@@ -1,4 +1,4 @@
-// The fake network (docs/G15-PLAN.md §2): an ordered inbox of frames that the scenario was given, and an outbox. No thread, no clock, no I/O, and no call of a source or a sink.
+// The fake network: an ordered inbox of frames that the scenario was given, and an outbox. No thread, no clock, no I/O, and no call of a source or a sink.
 
 /// Frame is one unit of the wire: a kind, a number and a text.
 #[derive(Clone)]

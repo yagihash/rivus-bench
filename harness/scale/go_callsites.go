@@ -6,7 +6,7 @@ func init() {
 	RegisterShape("go", "callsites", goCallsites)
 }
 
-// goCallsites renders callsites (PLAN §1.5): one helper that returns its argument, and N units, unit i sinking the helper's result
+// goCallsites renders callsites: one helper that returns its argument, and N units, unit i sinking the helper's result
 // of source i. Each unit holds the function of every lane; the helper and the entries are in run.go.
 func goCallsites(o Options) (Program, error) {
 	shape, _ := ShapeByName("callsites")

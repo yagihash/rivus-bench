@@ -1,4 +1,4 @@
-// The fake file system (docs/G15-PLAN.md §2): an ordered Vec of files with linear search. A missing path is a value, not a panic. No I/O, and no call of a source or a sink.
+// The fake file system: an ordered Vec of files with linear search. A missing path is a value, not a panic. No I/O, and no call of a source or a sink.
 
 /// File is a path and its content.
 pub struct File {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The release-PR version check (docs/G12-PLAN.md §4, option B): on the PR of tagpr (head ref `tagpr-from-*`, title `Release for vX.Y.Z`),
+# The release-PR version check: on the PR of tagpr (head ref `tagpr-from-*`, title `Release for vX.Y.Z`),
 # a patch while the truth changed since the latest tag fails, so does a minor while it did not, and so does a new major version. Every other PR passes.
 #   scripts/ci/release-version.sh <event.json> <latest-tag>
 # HARNESS overrides the command that runs the harness (the test uses it).
@@ -26,7 +26,7 @@ changed=0
 [ "$(jq '.changes | length' <<<"$report")" = 0 ] || changed=1
 if [ "${new[0]}.${new[1]}" = "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" ]; then kind="patch"; else kind="minor"; fi
 if [ "$kind" = patch ] && [ "$changed" = 1 ]; then
-  echo "::error::$title is a patch over $tag, but the truth changed: a tag that changes the truth is minor (docs/G12-PLAN.md §4). Add the minor label to a PR of the release." >&2
+  echo "::error::$title is a patch over $tag, but the truth changed: a tag that changes the truth is minor. Add the minor label to a PR of the release." >&2
   exit 1
 fi
 if [ "$kind" = minor ] && [ "$changed" = 0 ]; then

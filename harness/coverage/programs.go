@@ -12,7 +12,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/programs"
 )
 
-// ProgRow is one cell of the Programs (G15) matrix (docs/G15-PLAN.md §4.4): a program in one language.
+// ProgRow is one cell of the Programs (G15) matrix: a program in one language.
 type ProgRow struct {
 	ID        string         `json:"id"` // <lang>-prog-<name>
 	Program   string         `json:"program"`

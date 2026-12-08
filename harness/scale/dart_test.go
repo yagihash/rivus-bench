@@ -39,7 +39,7 @@ func TestDartLanes(t *testing.T) {
 	}
 }
 
-// TestDartCallsitesText is the sketch of PLAN §1.5 at N = 3, the int lane.
+// TestDartCallsitesText is the sketch at N = 3, the int lane.
 func TestDartCallsitesText(t *testing.T) {
 	p := dartGen(t, Options{N: 3, Types: "int"})
 	want := "import 'bench.dart';\n\nint id(int x) => x;\n\nvoid u0() {\n  sink(0, id(source(0)));\n}\n\nvoid u1() {\n  sink(1, id(source(1)));\n}\n\nvoid u2() {\n  sink(2, id(source(2)));\n}\n"
@@ -94,7 +94,7 @@ func TestDartCheckPasses(t *testing.T) {
 	}
 }
 
-// TestDartDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; the per-file split at N = 12 keeps the interface in the
+// TestDartDispatchText is the sketch at N = 3, the int lane; the per-file split at N = 12 keeps the interface in the
 // first file and the cross-file rows pointing at the right ones.
 func TestDartDispatchText(t *testing.T) {
 	gen := func(o Options) Program {

@@ -1,5 +1,105 @@
 // Package table loads and validates the coverage table (templates/<lang>/rows/<Kind>.json)
 // against the syntax kinds the toolchain lists (grammar/<lang>/kinds.txt).
+//
+// # Principle
+//
+// Every language gets one small lister that prints the kinds the toolchain knows, one per line, sorted, into
+// grammar/<lang>/kinds.txt (committed; how each is made is the doc of grammar/<lang>). The table
+// (templates/<lang>/rows/<Kind>.json, one file per kind) has a row for each kind or for each split of a kind.
+// A test fails if a listed kind has no row, or a row names a kind that is no longer listed. Only
+// <Kind>.json regular files (a kind is a letter, then letters, digits, `_ . -` and spaces) of the rows and
+// meaning directories are read (anything else there is ignored); a misnamed rows file shows as a listed kind
+// without rows, a misnamed meaning file as a row with neither a meaning entry nor a flow_reason.
+//
+// Every row has one of four states (docs/SPEC.md §7 for the contract): template (a fixture whose whole truth
+// is deterministic), nondeterministic (a fixture and the truth that is deterministic: the language does not
+// decide the order of some of its events; it needs a template and a reason that says what is not decided,
+// and has no `order`), todo (not written yet) and n/a (not executable, with a reason). Only n/a and todo
+// have no fixture.
+//
+// # Splits
+//
+// A kind with several meanings is split: `kind` -> `kind#variant`. A kind that is not split has one row with
+// variant `-`. The lister output is the source of truth for kind names. Every row has a `split` column with
+// one of two values:
+//
+//   - machine: the variants come from an enumeration the toolchain provides, and the generator makes the rows:
+//     Go go/token (the operator of BinaryExpr, UnaryExpr, AssignStmt, IncDecStmt; the keyword of BranchStmt
+//     and GenDecl), Dart analyzer's TokenType (the operators of BinaryExpression, PrefixExpression,
+//     PostfixExpression, AssignmentExpression), Rust the Reference's alternatives (grammar/rust). A short,
+//     reviewable "operator class" table (for example Go &&/|| short-circuit versus the rest) is used only to
+//     share a template between operators that behave alike; the rows stay one per operator (grouping rows
+//     would blunt what the machine enumeration is for).
+//   - hand: the split follows the meaning, which no enumeration gives (Go range by the ranged type, Dart's 3
+//     forms of for, CallExpr function / method / closure / ...). The table records the split and the reason,
+//     written once.
+//
+// COVERAGE.md shows the column, so a reader sees which rows a human chose.
+//
+// # arch
+//
+// A row whose template is in a `#[cfg(target_arch = "x86_64")]` block (Rust inline assembly, which is
+// supported on x86_64 only) carries "arch": "x86_64". The only value is x86_64; it is on template grammar
+// rows, and check-grammar checks it both ways (a row with arch has a template with that
+// #[cfg(target_arch = "..")], and a template with one belongs to a row with arch). It is not a state: the row
+// is template and has a fixture and truth like any other, and a machine that is not x86_64 simply does not
+// run it (the fixture compiles there with the block cfg'd out, and take-truth leaves the committed truth of
+// the row as it is). COVERAGE.md shows `template (x86_64 only)` in the state cell, and coverage.json has
+// `arch` on the row and the counts. The structural n/a parts of inline assembly need no mark.
+//
+// # Traps (source: trap)
+//
+// Some pitfalls are not a syntax kind: Rust std macros (println!, vec!, assert!, format!, ...), Go fmt calling
+// String(), sort calling Less, errors calling Is/Unwrap, Dart List.sort calling a comparator, Dart's cascade,
+// late, await for, and so on. They are rows of the same table, in the same files and with the same fields,
+// with source: trap. The row's kind is the trap's name (lowercase words joined by `-`, such as
+// null-aware-cascade), its variant is `-`, and the file is named after it. The only fields that grammar rows
+// lack are fixtures, fixture_implicit and grep. A trap row shows its trap in one of two ways:
+//
+//   - its own template (template set, fixtures empty): the fixture is fixtures/<lang>/<kind> like any row's,
+//     written by hand with its implicit_calls (Go's fmt-string, fmt-error, fmt-format, fmt-gostring,
+//     errors-is, errors-as, errors-unwrap, and the std callbacks sort-sort, sort-slice, sort-search,
+//     slices-sortfunc, slices-indexfunc and strings-map are of this kind: tostring or std-callback, the call
+//     of the std function being the site and via_entry);
+//   - the fixtures of other rows (fixtures set, template empty, state: template): the trap is a syntax some
+//     grammar rows' fixtures already contain (Dart's `?..` is in the fixture of CascadeExpression), so nothing
+//     is generated for it. `fixtures` lists the fixture ids, and `grep` is a regexp that the code of every one
+//     of them has to match (comments are cut off first; the committed fixtures have no wrapper). `go test
+//     ./harness/traps` fails when a fixture does not exist or does not match.
+//
+// The row's implicit_calls are the implicit-call kinds the trap makes (Dart: interpolation -> tostring, late ->
+// lazy-init, a call method -> call, await for over an async* generator -> await-for); a trap with none lists
+// none. `go test ./harness/traps` also fails when one of them is not an `implicit: true` line of that kind in
+// the committed truth/<lang>/<fixture>.calls.jsonl of every fixture the row names that expects it (a row with
+// its own template: its own fixture); a fixture that has the trap's syntax but not the call stays listed: the
+// optional fixture_implicit (fixture id -> kinds, possibly []) gives that fixture its own expected kinds in
+// place of the row's implicit_calls (the grep is kept: it shows that the fixture has the syntax, which the
+// truth alone does not). Both checks run for every language that has trap rows. In COVERAGE.md the `implicit`
+// column counts implicit_calls, and shows `+ N flow` for a row's flow_implicit_calls; the implicit column of a
+// pointer row shows the expected kinds (`-` when none) instead of a count. Trap rows are not counted in the
+// grammar coverage (the "every listed kind has a row" check looks only at source: grammar rows); coverage.json
+// counts them apart for the badges.
+//
+// # flow_implicit_calls (optional, any row)
+//
+// The kinds that only the value-flow bodies of the row make. The base take reads implicit_calls only, both
+// ways, and the combos take moves the flow bodies into other functions, where they make calls the template
+// part does not: it resolves with implicit_calls plus flow_implicit_calls (Row.ComboKinds). The rule stays
+// strict: a listed kind that nothing observed is allowed in a combos fixture (it has no fixture() part), and
+// an observed implicit call that no listed kind claims fails. A kind that fixture() itself makes belongs in
+// implicit_calls, not here (the base take would fail it as "listed but not observed" otherwise).
+//
+// # The three kinds of n/a, and the fixed reasons (part.go, lexical.go)
+//
+// (1) Lexical (Rust only): by the chapter of the production, automatic, the fixed reason of
+// grammar/rust/lexical. (2) Structural (every language): the row has "structural": true and one of two fixed
+// reasons (below); Go's FieldList and Field are `part of StructType, FuncType, InterfaceType: covered by the
+// row of StructType, FuncType, InterfaceType`. (3) Judged: every other n/a, with a free reason a person wrote.
+// ValidatePartReasons (for every language) fails when structural is on a row that is not an n/a grammar row or
+// whose reason is not one of the two fixed forms, and when an n/a row without structural has a reason worded
+// like a structural one (it starts with `alternation` or `part of `). COVERAGE.md and coverage.json count the
+// three apart per language: the n/a count is only the judged rows, with lexical (Rust) and structural beside
+// it, and a structural row's state reads `n/a: structural: <reason>`.
 package table
 
 import (
@@ -34,17 +134,17 @@ type Row struct {
 	FlowImplicitCalls []string `json:"flow_implicit_calls,omitempty"`
 	FreshProcess      bool     `json:"fresh_process"`
 	// Arch is set on a row whose template is in a #[cfg(target_arch = "<Arch>")] block (Rust inline
-	// assembly, DESIGN.md §2.6): its truth is taken only on that machine, in CI, and the take on
+	// assembly): its truth is taken only on that machine, in CI, and the take on
 	// another machine leaves the committed truth of the row as it is. Empty is every machine.
 	Arch string `json:"arch,omitempty"`
 	// Order is "forced" for a template that has goroutines and fixes their order with
-	// synchronization it owns (DESIGN.md §2.1); the truth records it.
+	// synchronization it owns; the truth records it.
 	Order string `json:"order,omitempty"`
 	// Ready is for a nondeterministic row whose template chooses among several ready cases: the
 	// ids (rt.Chose arguments) of the cases that are ready, from which the language may take any.
 	// The run check (harness/truth) fails when a run takes another one.
 	Ready []int `json:"ready,omitempty"`
-	// FlowReason says why a row has no value-flow truth (DESIGN.md §4.1, "Rows without a
+	// FlowReason says why a row has no value-flow truth (docs/SPEC.md §4, "Rows without a
 	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, on
 	// an n/a row (its reason is the n/a reason) and on a todo row (it has no template yet).
 	FlowReason string `json:"flow_reason,omitempty"`
@@ -79,7 +179,7 @@ func (r Row) ComboKinds() []string {
 }
 
 // Generated reports whether the row has a fixture: a template row, or a nondeterministic one
-// (a template whose run-scope order the language does not decide, DESIGN.md §2.1).
+// (a template whose run-scope order the language does not decide).
 func (r Row) Generated() bool { return r.State == "template" || r.State == "nondeterministic" }
 
 // Pointer reports whether the row shows its trap in fixtures of other rows.
@@ -123,10 +223,10 @@ func (r Row) ID() string {
 	return r.Kind + "#" + r.Variant
 }
 
-// FlowReasons is the fixed set of reasons for a row without value-flow truth (DESIGN.md §4.1).
+// FlowReasons is the fixed set of reasons for a row without value-flow truth (docs/SPEC.md §4).
 var FlowReasons = []string{"no-value", "same-path", "nondeterministic", "trap", "todo"}
 
-// weakReasons are reasons that say nothing (DESIGN.md §5); "hard" is not a reason.
+// weakReasons are reasons that say nothing (docs/SPEC.md §7); "hard" is not a reason.
 var weakReasons = map[string]bool{"hard": true, "complex": true, "difficult": true}
 
 // Parse decodes a table; unknown fields are an error.

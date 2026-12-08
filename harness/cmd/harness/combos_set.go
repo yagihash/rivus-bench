@@ -10,7 +10,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// runCombos is take-truth and check-grammar with -set combos (the fixtures of combos/<lang>/fixtures, docs/G13-PLAN.md §2.3) and -set combos-ret (combos/<lang>/return/fixtures, docs/G14-PLAN.md §4).
+// runCombos is take-truth and check-grammar with -set combos (the fixtures of combos/<lang>/fixtures) and -set combos-ret (combos/<lang>/return/fixtures).
 func runCombos(cmd, lang, root, only string, twice, ret bool, stdout, stderr *os.File) int {
 	name, comboLang, check, takeSet, write := "combos", truth.ComboLang, truth.CheckComboFiles, truth.TakeCombos, truth.WriteCombos
 	if ret {

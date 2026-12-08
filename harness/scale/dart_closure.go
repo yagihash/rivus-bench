@@ -4,7 +4,7 @@ import "fmt"
 
 func init() { RegisterShape("dart", "closure", dartClosure) }
 
-// dartClosure is `closure` (PLAN §1.8): one helper apply(f, x) calls f(x); unit i captures its own source in k, passes a closure
+// dartClosure is `closure`: one helper apply(f, x) calls f(x); unit i captures its own source in k, passes a closure
 // that adds k to its argument and sinks the result. The meaning table is ShapeTables["closure"]: source i reaches sink i only.
 func dartClosure(o Options) (Program, error) {
 	lanes := dartLanes(o)

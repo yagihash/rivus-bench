@@ -4,10 +4,10 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L   (docs/G11-PLAN.md §2.2)
+//	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L  
 //	harness check-scale -lang L [-only globs] | -dir dir
-//	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]   (docs/G12-PLAN.md §3.1)
-//	harness gen-programs -lang go|dart|rust [-root .]   (docs/G15-PLAN.md §1.3); check-grammar -set programs checks it
+//	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]  
+//	harness gen-programs -lang go|dart|rust [-root .]  ; check-grammar -set programs checks it
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
@@ -63,7 +63,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/<id>.inputs (the shared one: _inputs.json) and whose truth files exist")
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
-	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations of docs/G13-PLAN.md), \"combos-ret\" on combos/<lang>/return (the return direction, docs/G14-PLAN.md) instead of fixtures/<lang> and truth/<lang>")
+	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction) instead of fixtures/<lang> and truth/<lang>")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
@@ -216,7 +216,7 @@ func run(args []string, stdout, stderr *os.File) int {
 			}
 		}
 		if err == nil && *lang == "dart" {
-			// The calls to constructors without a body are read from the source, not observed (DESIGN.md §3, "derived").
+			// The calls to constructors without a body are read from the source, not observed (docs/SPEC.md §2.2).
 			var derived map[string][]string
 			if derived, err = truth.DartDerivedCalls(*root); err == nil {
 				err = truth.MergeDerivedCalls(files, derived)
@@ -329,7 +329,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		srErrs, srWarns := table.CheckStringReasons(rows, ms)
 		errs = append(errs, srErrs...)
 		if len(srWarns) > 0 {
-			// DESIGN.md §4.1: an error under --no-todo (coverage.CheckNoTodo), a warning otherwise
+			// docs/SPEC.md §4: an error under --no-todo (coverage.CheckNoTodo), a warning otherwise
 			fmt.Fprintf(stderr, "check-grammar %s: warning: %d rows have flow truth but neither a string flow nor string_reason (e.g. %s)\n", *lang, len(srWarns), srWarns[0])
 		}
 		errs = append(errs, truth.CheckFlowFiles(*root, *lang)...)

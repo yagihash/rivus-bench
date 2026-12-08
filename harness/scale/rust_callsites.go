@@ -4,7 +4,7 @@ import "fmt"
 
 func init() { RegisterShape("rust", "callsites", renderRustCallsites) }
 
-// renderRustCallsites is the shape `callsites` (PLAN §1.5): one helper, N functions that each call it with their own source and sink
+// renderRustCallsites is the shape `callsites`: one helper, N functions that each call it with their own source and sink
 // the result. Its meaning table: source i reaches sink i only; the control of sink i is source (i+1) mod N. No condition, so nothing
 // is implicit. The helper is written first in u0000.rs; every unit is `pub fn <prefix>u<i>()`.
 func renderRustCallsites(o Options) (Program, error) {

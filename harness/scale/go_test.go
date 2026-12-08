@@ -182,7 +182,7 @@ func TestCheckGoCatchesWrongTruth(t *testing.T) {
 	}
 }
 
-// TestGoDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; at N = 12 with -per-file 5 the interface stays in the first
+// TestGoDispatchText is the sketch at N = 3, the int lane; at N = 12 with -per-file 5 the interface stays in the first
 // file and the control rows cross files.
 func TestGoDispatchText(t *testing.T) {
 	gen := func(o Options) Program {
@@ -228,7 +228,7 @@ func goGen(t *testing.T, shape string, o Options) Program {
 	return p
 }
 
-// TestGoNestText is the sketch of PLAN §1.6 at N = 3, int lane; at N = 12 with -per-file 5 the types are split over three files and
+// TestGoNestText is the sketch at N = 3, int lane; at N = 12 with -per-file 5 the types are split over three files and
 // build.go (which holds every source and sink) is another file than the types.
 func TestGoNestText(t *testing.T) {
 	p := goGen(t, "nest", Options{N: 3, Types: "int"})
@@ -254,7 +254,7 @@ func TestGoNestText(t *testing.T) {
 	}
 }
 
-// TestGoClosureText is the sketch of PLAN §1.8 at N = 3, int lane (gofmt puts the closure on its own line); at N = 12 with
+// TestGoClosureText is the sketch at N = 3, int lane (gofmt puts the closure on its own line); at N = 12 with
 // -per-file 5 the helper is in run.go, so every unit calls across files.
 func TestGoClosureText(t *testing.T) {
 	p := goGen(t, "closure", Options{N: 3, Types: "int"})

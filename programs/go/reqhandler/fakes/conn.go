@@ -1,4 +1,4 @@
-// Package fakes holds the in-process stand-ins for the network, the file system and the database (docs/G15-PLAN.md §2). They are ordered
+// Package fakes holds the in-process stand-ins for the network, the file system and the database. They are ordered
 // slices with linear search: no map, no goroutine, no clock, no real I/O, and no call of a source or a sink.
 package fakes
 

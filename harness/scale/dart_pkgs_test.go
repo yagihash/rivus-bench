@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestDartPkgsLayout is the line of PLAN §1.10 at N = 12, P = 3, 5 units per file: p0..p2 with 4 units each.
+// TestDartPkgsLayout is the line at N = 12, P = 3, 5 units per file: p0..p2 with 4 units each.
 func TestDartPkgsLayout(t *testing.T) {
 	p := dartShape(t, "chain", Options{N: 12, PerFile: 5, Pkgs: 3, Types: "int"})
 	if u := srcText(p, "p0/u0000.dart"); !strings.HasPrefix(u, "import '../bench.dart';\nimport '../p1/u0000.dart';\n") || !strings.Contains(u, "  c4(x, y);\n") {

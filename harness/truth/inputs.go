@@ -17,9 +17,52 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The input hash of a Rust fixture (docs/DESIGN.md §6): a hash of everything that decides its truth, recorded in truth/rust: the shared one in
+// The input hash of a Rust fixture: a hash of everything that decides its truth, recorded in truth/rust: the shared one in
 // _inputs.json, a fixture's in <id>.inputs. -skip-unchanged takes only the fixtures whose hash differs from the recorded one, and -verify-inputs
-// checks the index against the files without building anything.
+// checks the index against the files without building anything. scripts/ci/lib.sh says how CI uses them.
+//
+// Two kinds of hash, both sha256. The shared hash is one for all fixtures: the Go files of the harness that take the truth (rustTakeGo),
+// harness/rt/rust/Cargo.toml and src/ (the runtime, rt.rs), CARGO_PROFILE_DEV_OVERFLOW_CHECKS, and the output of `rustc -vV` without its `host:`
+// line (the truth must be the same on the Mac that commits it and on the Linux that checks it, so the hash must be too). The fixture hash covers
+// only the fixture's own inputs: every file of fixtures/rust/<id>/, the row of the table (as JSON) and, if the row has flow variants, its meaning
+// table, and the RUSTFLAGS of the fixture. A change of a listed Go file, of the runtime or of the toolchain changes the shared hash and no fixture
+// hash, so a pull request that changes the harness rewrites the index's one line and a pull request that adds or changes a fixture rewrites only
+// that fixture's own hash file (two such pull requests do not conflict). -skip-unchanged and -verify-inputs read a changed shared hash as "every
+// fixture changed" (the truth is taken again for all, which is the point) and a changed fixture hash as that fixture only.
+//
+// Where it is recorded. The shared hash is in the committed index truth/rust/_inputs.json: {"schema":3,"shared":"<sha256>"}. Each fixture hash is
+// in a file of its own beside the fixture's truth, truth/rust/<id>.inputs: one line, the sha256, and a newline. Before schema 3 every fixture's
+// hash was in the index (schema 2, still read as it was), and an index of schema 1 (one hash per fixture that included the shared inputs) is read
+// as empty: everything is stale. The hash is not a field of each cfg file's header line because that would put a value that only says "when"
+// into the files that say "what"; the separate file shows in a diff as the fixtures that were taken again. It is written only by take-truth
+// (never by hand): a full take rewrites them all (the file of a fixture that is gone is removed, like its truth files); a take with -only or
+// -skip-unchanged updates the files of the fixtures it took and keeps the others, except that when the shared hash moved, the files of the
+// fixtures it did not take are removed (their truth is stale, so -verify-inputs reports them as having no hash file). -verify-inputs also reports
+// an <id>.inputs of a fixture that does not exist, like a stray truth file. A row of another machine (`arch`: its truth is taken only there and
+// the other machine leaves its files as committed) keeps its recorded hash, so a change of it shows as a mismatch on its machine; it gets the
+// current hash only when it has none.
+//
+// The flags. -only <globs> (any language) takes the fixtures whose directory name matches one of the comma-separated globs (path.Match); an error
+// if none matches; the truth files of the others are left as they are. -skip-unchanged: a fixture whose current hash equals the recorded one and
+// whose truth files exist is not built or run; its files stay as committed; the command says how many it took (on an unchanged tree 0; after a
+// change to one fixture file 1; after a change to a listed Go file, the runtime, the toolchain or a build flag, all). -verify-inputs recomputes the
+// hashes and fails when the index disagrees with the files (a fixture changed without its hash, a fixture without an entry, an entry of a fixture
+// that is gone); it builds nothing and takes under a second; a row of another machine is compared only on its own machine; this is the check for a
+// pull request. A change to a file of rustTakeGo needs the index regenerated with a full take, which a Mac does completely: the `arch` entries do
+// not depend on it. A full take stays the check of determinism: -skip-unchanged trusts the recorded hash, so it is never the check that a hash is
+// complete.
+//
+// Rows with `arch` in a pull request. The truth of those rows is taken only on linux/amd64, so a change to the shared inputs is checked there
+// instead: scripts/ci/rust.sh compares the `shared` hash in truth/rust/_inputs.json with the one of the pull request's base (HEAD^1 of the merge
+// commit that CI checks out; rust_shared_changed in scripts/ci/rust-mode.sh, tested by rust-mode_test.sh) and, when it differs, takes the truth of
+// every `arch` row again (take-truth -lang rust -arch-only). If a truth file of them changes, the job fails, names the files and prints the patch in
+// the log (check_clean, scripts/ci/apply-patch-from-log.sh); commit it. If none changes there is no second commit and the index stays as it is. If
+// `shared` did not change, the only addition is the hand-edit check: a truth file of the pull request (against HEAD^1) whose fixture's hash file
+// is the same as the base's fails the job, naming the fixtures (rust_hand_edited in scripts/ci/rust-mode.sh); a truth is a function of its inputs,
+// so it was edited by hand or is stale, and -skip-unchanged would leave it. A change to an `arch` fixture itself (its files, its row, its meaning
+// table) changes its own entry, which only a linux/amd64 take can renew: -verify-inputs then fails on linux/amd64 with `<id>: its inputs changed
+// since the hash in truth/rust/_inputs.json was recorded (take its truth: take-truth -lang rust -only <id>)`, and the second commit is the result
+// of that take-truth -only <ids> there (the patch of the log).
 
 // InputsFile is the name of the index, in truth/<lang>.
 const InputsFile = "_inputs.json"
@@ -41,7 +84,7 @@ var rustTakeGo = []string{
 
 var rustTakeGoNotUsed = []string{
 	"harness/gen/dart.go", "harness/gen/stdlib.go", "harness/table/stdlib.go", "harness/table/stringreason.go",
-	"harness/truth/combos.go", "harness/truth/dart.go", "harness/truth/dartstatic.go", "harness/truth/golang.go", "harness/truth/gostatic.go", "harness/truth/verify.go",
+	"harness/truth/combos.go", "harness/truth/dart.go", "harness/truth/doc.go", "harness/truth/dartstatic.go", "harness/truth/golang.go", "harness/truth/gostatic.go", "harness/truth/verify.go",
 	"harness/wrap/dart.go", "harness/wrap/go.go",
 }
 

@@ -13,7 +13,7 @@
 // "acts" are the activations of the probed functions in the order of entry (§2.4):
 // {"callee":..,"entry":<number of marks made before it>,"end":"return"|"panic"|"goexit"|"blocked","nested":true if
 // another activation of the callee was open}.
-// "-flows -1,6,-37" runs the value-flow variants instead (docs/DESIGN.md §4) and writes
+// "-flows -1,6,-37" runs the value-flow variants instead (docs/SPEC.md §4) and writes
 // {"flows":{"<variant>":[[[<sink values of one run>...]...] per source value]}}.
 // On an error nothing is written to stdout; the message goes to stderr, exit status 1.
 package main

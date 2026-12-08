@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// TestDartNestText is the sketch of PLAN §1.6 at N = 3, the int lane.
+// TestDartNestText is the sketch at N = 3, the int lane.
 func TestDartNestText(t *testing.T) {
 	p := dartShape(t, "nest", Options{N: 3, Types: "int"})
 	want := "import 'bench.dart';\n\nclass T0 {\n  final int v;\n  T0(this.v);\n}\n\nclass T1 {\n  final T0 inner;\n  final int v;\n  T1(this.inner, this.v);\n}\n\n" +
@@ -23,7 +23,7 @@ func TestDartNestText(t *testing.T) {
 	}
 }
 
-// TestDartClosureText is the sketch of PLAN §1.8 at N = 3, the int lane, and its string lane.
+// TestDartClosureText is the sketch at N = 3, the int lane, and its string lane.
 func TestDartClosureText(t *testing.T) {
 	p := dartShape(t, "closure", Options{N: 3})
 	u := srcText(p, "u0000.dart")

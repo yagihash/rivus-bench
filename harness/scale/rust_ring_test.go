@@ -16,7 +16,7 @@ func rustShape(t *testing.T, shape string, o Options) Program {
 	return p
 }
 
-// TestRustChainText is the sketch of PLAN §1.3 at N = 3, both lanes.
+// TestRustChainText is the sketch at N = 3, both lanes.
 func TestRustChainText(t *testing.T) {
 	p := rustShape(t, "chain", Options{N: 3})
 	u := rustText(p, "u0000.rs")
@@ -47,7 +47,7 @@ func TestRustChainText(t *testing.T) {
 	}
 }
 
-// TestRustSccText is the sketch of PLAN §1.4 at N = 3.
+// TestRustSccText is the sketch at N = 3.
 func TestRustSccText(t *testing.T) {
 	p := rustShape(t, "scc", Options{N: 3})
 	u := rustText(p, "u0000.rs")
