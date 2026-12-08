@@ -2,6 +2,10 @@
 # still shows which check failed. The group is closed when the script ends, also on a failure.
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
+# Build the harness once; the steps call this binary instead of `go run`, which links it again each time. RUNNER_TEMP is unset locally.
+HARNESS="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/harness"
+go build -o "$HARNESS" ./harness/cmd/harness
+
 _open=0
 group() {
   if [ "$_open" = 1 ]; then echo "::endgroup::"; fi
@@ -63,14 +67,14 @@ fetch_tags() {
 combos_take() {
   local lang=$1 set=$2 ids=$3
   if [ -z "${COMBOS_BATCH:-}" ]; then
-    go run ./harness/cmd/harness take-truth -lang "$lang" -set "$set" -twice=false
+    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false
     return
   fi
   local failed=0 batch
   while [ -n "$ids" ]; do
     batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
     ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
-    go run ./harness/cmd/harness take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || failed=1
+    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || failed=1
   done
   [ "$failed" = 0 ]
 }
@@ -81,7 +85,7 @@ combos_take() {
 combos_mode() {
   local lang=$1
   group "Check the combos files ($lang)"
-  go run ./harness/cmd/harness gen-combos -lang "$lang"
+  "$HARNESS" gen-combos -lang "$lang"
   check_clean "combos/$lang"
   if [ ! -d "combos/$lang/fixtures" ]; then
     echo "no combos/$lang/fixtures: nothing more to check"
@@ -95,7 +99,7 @@ combos_mode() {
   combos_take "$lang" combos "$(ls "combos/$lang/fixtures")"
   check_clean "combos/$lang"
   group "Check the combos grammar ($lang)"
-  go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos
+  "$HARNESS" check-grammar -lang "$lang" -set combos
 }
 
 # `combos_ret_mode <lang>`: the return group of the combos job (docs/G14-PLAN.md, CI choice A): the generated files of
@@ -104,7 +108,7 @@ combos_mode() {
 combos_ret_mode() {
   local lang=$1
   group "Check the return-direction combos files ($lang)"
-  go run ./harness/cmd/harness gen-combos -lang "$lang" -dir ret
+  "$HARNESS" gen-combos -lang "$lang" -dir ret
   check_clean "combos/$lang/return"
   if [ ! -d "combos/$lang/return/fixtures" ]; then
     echo "no combos/$lang/return/fixtures: nothing more to check"
@@ -114,5 +118,5 @@ combos_ret_mode() {
   combos_take "$lang" combos-ret "$(ls "combos/$lang/return/fixtures")"
   check_clean "combos/$lang/return"
   group "Check the return-direction combos grammar ($lang)"
-  go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos-ret
+  "$HARNESS" check-grammar -lang "$lang" -set combos-ret
 }

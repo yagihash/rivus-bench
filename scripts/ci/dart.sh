@@ -28,26 +28,26 @@ go test ./harness/rt/dart
 go test ./harness/truth -run Dart -skip TestTakeDartMatchesCommitted
 
 group "Check the Dart table"
-go run ./harness/cmd/harness check-grammar -lang dart --no-todo
+"$HARNESS" check-grammar -lang dart --no-todo
 
 # Rows marked `experimental <flag>` are n/a because the syntax is behind that experiment: fail when it ships.
 group "Check that the experiments are still experiments"
-go run ./harness/cmd/harness check-experiments -lang dart
+"$HARNESS" check-experiments -lang dart
 
 group "Check the Dart fixtures"
-go run ./harness/cmd/harness generate -lang dart
+"$HARNESS" generate -lang dart
 git add -N fixtures/dart
 git diff --exit-code fixtures/dart
 
 # The scale programs (docs/G11-PLAN.md §4.2): the committed perf/dart/ must be what the generator makes, and a build and run of each
 # must give the truth it claims.
 group "Check the Dart scale programs"
-go run ./harness/cmd/harness gen-scale -committed -lang dart
+"$HARNESS" gen-scale -committed -lang dart
 git add -N perf/
 git diff --exit-code perf/
 
 group "Check the Dart scale truth by running"
-go run ./harness/cmd/harness check-scale -lang dart
+"$HARNESS" check-scale -lang dart
 
 # The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
@@ -92,6 +92,6 @@ git diff --exit-code fixtures/dart
 
 # One take compared with the committed truth (no -twice): the diff is the determinism check, and a second take would double the longest step.
 group "Check the Dart truth"
-go run ./harness/cmd/harness take-truth -lang dart -twice=false
+"$HARNESS" take-truth -lang dart -twice=false
 git add -N truth/dart
 git diff --exit-code truth/dart
