@@ -1,6 +1,10 @@
 {"callee":"carrier.rs:11:8 ctx_file_c","combo":"rust-expressions-range-expr-rangetoexpr@file","ctx":"file","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:168:5"}
+{"callee":"carrier.rs:19:8 ctx_file_se","combo":"rust-expressions-range-expr-rangetoexpr@file","ctx":"file","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:289:5"}
+{"callee":"carrier.rs:27:8 ctx_file_sc","combo":"rust-expressions-range-expr-rangetoexpr@file","ctx":"file","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:410:5"}
 {"callee":"carrier.rs:3:8 ctx_file_e","combo":"rust-expressions-range-expr-rangetoexpr@file","ctx":"file","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:47:5"}
 {"callee":"ext/src/lib.rs:14:8 ctx_pkg_c","combo":"rust-expressions-range-expr-rangetoexpr@pkg","ctx":"pkg","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:174:5"}
+{"callee":"ext/src/lib.rs:22:8 ctx_pkg_se","combo":"rust-expressions-range-expr-rangetoexpr@pkg","ctx":"pkg","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:295:5"}
+{"callee":"ext/src/lib.rs:30:8 ctx_pkg_sc","combo":"rust-expressions-range-expr-rangetoexpr@pkg","ctx":"pkg","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:416:5"}
 {"callee":"ext/src/lib.rs:6:8 ctx_pkg_e","combo":"rust-expressions-range-expr-rangetoexpr@pkg","ctx":"pkg","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:53:5"}
 {"callee":"fixture.rs:119:8 ctx_store_e","combo":"rust-expressions-range-expr-rangetoexpr@ref","ctx":"ref","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:128:5"}
 {"callee":"fixture.rs:136:8 ctx_call_c","combo":"rust-expressions-range-expr-rangetoexpr@call","ctx":"call","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:147:5"}
@@ -9,6 +13,16 @@
 {"callee":"fixture.rs:180:18 closure","combo":"rust-expressions-range-expr-rangetoexpr@closure","ctx":"closure","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:187:5"}
 {"callee":"fixture.rs:197:8 CtxImplC::run","combo":"rust-expressions-range-expr-rangetoexpr@iface","ctx":"iface","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:210:11"}
 {"callee":"fixture.rs:240:8 ctx_store_c","combo":"rust-expressions-range-expr-rangetoexpr@ref","ctx":"ref","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:249:5"}
+{"callee":"fixture.rs:257:8 ctx_call_se","combo":"rust-expressions-range-expr-rangetoexpr@call","ctx":"call","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:268:5"}
+{"callee":"fixture.rs:277:8 ctx_gen_se","combo":"rust-expressions-range-expr-rangetoexpr@generic","ctx":"generic","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:274:5"}
+{"callee":"fixture.rs:301:18 closure","combo":"rust-expressions-range-expr-rangetoexpr@closure","ctx":"closure","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:308:5"}
+{"callee":"fixture.rs:318:8 CtxImplSE::run","combo":"rust-expressions-range-expr-rangetoexpr@iface","ctx":"iface","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:331:11"}
 {"callee":"fixture.rs:35:8 ctx_gen_e","combo":"rust-expressions-range-expr-rangetoexpr@generic","ctx":"generic","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:32:5"}
+{"callee":"fixture.rs:361:8 ctx_store_se","combo":"rust-expressions-range-expr-rangetoexpr@ref","ctx":"ref","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:370:5"}
+{"callee":"fixture.rs:378:8 ctx_call_sc","combo":"rust-expressions-range-expr-rangetoexpr@call","ctx":"call","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:389:5"}
+{"callee":"fixture.rs:398:8 ctx_gen_sc","combo":"rust-expressions-range-expr-rangetoexpr@generic","ctx":"generic","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:395:5"}
+{"callee":"fixture.rs:422:18 closure","combo":"rust-expressions-range-expr-rangetoexpr@closure","ctx":"closure","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:429:5"}
+{"callee":"fixture.rs:439:8 CtxImplSC::run","combo":"rust-expressions-range-expr-rangetoexpr@iface","ctx":"iface","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:452:11"}
+{"callee":"fixture.rs:482:8 ctx_store_sc","combo":"rust-expressions-range-expr-rangetoexpr@ref","ctx":"ref","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:491:5"}
 {"callee":"fixture.rs:59:18 closure","combo":"rust-expressions-range-expr-rangetoexpr@closure","ctx":"closure","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:66:5"}
 {"callee":"fixture.rs:76:8 CtxImplE::run","combo":"rust-expressions-range-expr-rangetoexpr@iface","ctx":"iface","fixture":"expressions-range-expr-rangetoexpr","implicit":false,"site":"fixture.rs:89:11"}
