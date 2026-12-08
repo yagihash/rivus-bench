@@ -1,0 +1,26 @@
+[
+  {
+    "row": "str::trim@s", "std": "str::trim", "pkg": "std::str", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["let s = {S};", "let r = s.trim();", "{SINK}(r);"],
+    "flows": [{"id": "trim", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]
+  },
+  {
+    "row": "str::split@s", "std": "str::split", "pkg": "std::str", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["let s = {S};", "let mut it = s.split('-');", "let o = it.next();", "let r = o.unwrap();", "{SINK}(r);"],
+    "flows": [{"id": "split", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "part"}]
+  },
+  {
+    "row": "str::len@s", "std": "str::len", "pkg": "std::str", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["let s = {S};", "let n = s.len() as i64;", "{SINK}(n);"],
+    "flows": [{"id": "len", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "derived"}]
+  },
+  {
+    "row": "str::starts_with@s", "std": "str::starts_with", "pkg": "std::str", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["let s = {S};", "let b = s.starts_with(\"src\");", "let n = if b { 1 } else { 0 };", "{SINK}(n);"],
+    "flows": [{"id": "starts-with", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "none"}]
+  }
+]

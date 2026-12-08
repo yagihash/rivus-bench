@@ -190,7 +190,7 @@ programs_mode() {
 }
 
 # `stdlib_mode <lang>`: the stdlib group of the combos job (G16): the generated stdlib/<lang> files are compared with the commit and the
-# set is checked, and (Go and Dart so far) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
+# set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
 stdlib_mode() {
   local lang=$1
   if [ ! -d "templates/$lang/stdlib" ]; then
@@ -200,11 +200,9 @@ stdlib_mode() {
   group "Check the stdlib files ($lang)"
   "$HARNESS" gen-stdlib -lang "$lang"
   check_clean "stdlib/$lang"
-  if [ "$lang" = go ] || [ "$lang" = dart ]; then
-    group "Check the stdlib truth ($lang)"
-    "$HARNESS" take-truth -lang "$lang" -set stdlib -twice=false
-    check_clean "stdlib/$lang"
-  fi
+  group "Check the stdlib truth ($lang)"
+  "$HARNESS" take-truth -lang "$lang" -set stdlib -twice=false
+  check_clean "stdlib/$lang"
   group "Check the stdlib grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set stdlib
 }
