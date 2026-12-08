@@ -64,18 +64,37 @@ func GenerateFixtures(root, lang string) error {
 	if lang == "rust" {
 		return GenerateRustFixtures(root)
 	}
-	return generateGoFixtures(root, lang, false)
+	return generateGoFixtures(root, lang, argDir(root, lang))
 }
 
-// generateGoFixtures is GenerateFixtures for Go; ret writes combos/go/return/fixtures from templates/go/combos/ret (docs/G14-PLAN.md):
+// goDir is one direction of the Go generator: the argument direction (G13) or the return direction (G14), chosen once from -dir.
+type goDir struct {
+	ret      bool                                               // the body is rewritten to return the sink's value, the sink is in the caller; int only
+	ctxs     []string                                           // the contexts that have a template
+	out      string                                             // the output set under combos/<lang>
+	set      string                                             // the same as the import path of the fixtures, <lang>[/return]/fixtures
+	load     func(root, lang, ctx string) (*Template, error)    // the template loader
+	na       func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
+	hopOrder map[string][]string                                // the order of the hops by context; nil keeps the text order
+}
+
+func argDir(root, lang string) goDir {
+	return goDir{ctxs: TemplateContexts(root, lang), out: filepath.Join("combos", lang), set: lang + "/fixtures", load: LoadTemplate,
+		na: func(string, string) (map[string]string, error) { return map[string]string{}, nil }}
+}
+
+func retDir(root, lang string) goDir {
+	return goDir{ret: true, ctxs: retTemplateContexts(root, lang), out: filepath.Join("combos", lang, "return"), set: lang + "/return/fixtures",
+		load: LoadRetTemplate, hopOrder: retHopOrder,
+		na: func(root, lang string) (map[string]string, error) {
+			return readReasons(root, lang, filepath.Join("ret", "na"))
+		}}
+}
+
+// generateGoFixtures is GenerateFixtures for Go; the return direction writes combos/go/return/fixtures from templates/go/combos/ret (docs/G14-PLAN.md):
 // int representatives only, the body rewritten to return the sink's value, the sink in the caller.
-func generateGoFixtures(root, lang string, ret bool) error {
-	ctxs := TemplateContexts(root, lang)
-	odir := filepath.Join("combos", lang)
-	if ret {
-		ctxs = retTemplateContexts(root, lang)
-		odir = filepath.Join("combos", lang, "return")
-	}
+func generateGoFixtures(root, lang string, d goDir) error {
+	ctxs := d.ctxs
 	if lang != "go" || len(ctxs) == 0 {
 		return nil
 	}
@@ -83,16 +102,14 @@ func generateGoFixtures(root, lang string, ret bool) error {
 	if err != nil {
 		return err
 	}
-	if ret {
+	if d.ret {
 		for id := range reps {
 			delete(reps[id], table.TypeString)
 		}
 	}
-	retNA := map[string]string{}
-	if ret {
-		if retNA, err = readReasons(root, lang, filepath.Join("ret", "na")); err != nil {
-			return err
-		}
+	retNA, err := d.na(root, lang)
+	if err != nil {
+		return err
 	}
 	na, err := readReasons(root, lang, "na")
 	if err != nil {
@@ -100,12 +117,7 @@ func generateGoFixtures(root, lang string, ret bool) error {
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
-		if ret {
-			tmpls[c], err = LoadRetTemplate(root, lang, c)
-		} else {
-			tmpls[c], err = LoadTemplate(root, lang, c)
-		}
-		if err != nil {
+		if tmpls[c], err = d.load(root, lang, c); err != nil {
 			return err
 		}
 	}
@@ -125,7 +137,7 @@ func generateGoFixtures(root, lang string, ret bool) error {
 	if err != nil {
 		return err
 	}
-	out := filepath.Join(root, odir, "fixtures")
+	out := filepath.Join(root, d.out, "fixtures")
 	var ids []string
 	for id := range reps {
 		ids = append(ids, id)
@@ -148,7 +160,7 @@ func generateGoFixtures(root, lang string, ret bool) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver, ret)
+		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver, d)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -256,7 +268,7 @@ func sourceFn(typ string) string {
 // source, of the value and of the sink.
 type repVariant struct{ role, base, from, k, src, val, sink string }
 
-func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, ret bool) (map[string][]byte, error) {
+func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, d goDir) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -365,7 +377,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			}
 			vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
 			decl := ""
-			if ret {
+			if d.ret {
 				rw, err := RewriteBody(lang, body)
 				if err != nil {
 					return nil, fmt.Errorf("%s: %w", fn, err)
@@ -379,8 +391,8 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			if err != nil {
 				return nil, err
 			}
-			if ret {
-				p.sortHops(retHopOrder[c])
+			if d.hopOrder != nil {
+				p.sortHops(d.hopOrder[c])
 			}
 			// the template's `//file: <path>` lines cut it into the files its parts go to
 			fileOf, local, blocks := []string{}, []int{}, map[string][]string{}
@@ -427,7 +439,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 				emitTo(f, "")
 			}
 			sl := p.BodyLine + sinkIdx
-			if ret { // the sink is in the caller: the one line of the placed text that calls it
+			if d.ret { // the sink is in the caller: the one line of the placed text that calls it
 				sl = -1
 				for i, l := range p.Lines {
 					if sinkAny.MatchString(l) {
@@ -475,11 +487,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		}
 	}
 	sort.Strings(extraNames)
-	set := lang + "/fixtures"
-	if ret {
-		set = lang + "/return/fixtures"
-	}
-	pkgImport, err := pkgImportsIn(set, id, extraNames)
+	pkgImport, err := pkgImportsIn(d.set, id, extraNames)
 	if err != nil {
 		return nil, err
 	}
@@ -631,13 +639,9 @@ func patchDriver(driver []byte, str bool) ([]byte, error) {
 	return append(driver, []byte("\n// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).\nfunc sourceString() string { return rt.SourceString() }\nfunc sinkString(v string) { rt.SinkString(v) }\n")...), nil
 }
 
-// pkgImports is the import lines of the subpackages that the files (paths relative to the fixture directory) are in, one for each
-// directory. Two directories with one base name would give one package name twice: that is an error.
-func pkgImports(lang, id string, files []string) (string, error) {
-	return pkgImportsIn(lang+"/fixtures", id, files)
-}
-
-// pkgImportsIn is pkgImports for the fixtures under combos/<set>: <lang>/fixtures, or <lang>/return/fixtures.
+// pkgImportsIn is the import lines of the subpackages that the files (paths relative to the fixture directory) are in, one for each
+// directory. Two directories with one base name would give one package name twice: that is an error. set is the fixtures under
+// combos/: <lang>/fixtures, or <lang>/return/fixtures.
 func pkgImportsIn(set, id string, files []string) (string, error) {
 	base := map[string]string{}
 	var dirs []string
