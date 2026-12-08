@@ -1,4 +1,4 @@
-use crate::rt::{p, d, sink};
+use crate::rt::{p, d, sink, sink_string};
 
 pub fn ctx_file_e(ctx_src: i64) {
     let _a = p("carrier.rs:3:8 ctx_file_e");
@@ -67,4 +67,50 @@ pub fn ctx_file_c(ctx_src: i64) {
         if crate::rt::d() { acc } else { x }
     });
     sink(total);
+}
+
+pub fn ctx_file_se(ctx_src: String) {
+    let _a = p("carrier.rs:72:8 ctx_file_se");
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("carrier.rs:79:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("carrier.rs:83:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("carrier.rs:88:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctx_file_sc(ctx_src: String) {
+    let _a = p("carrier.rs:95:8 ctx_file_sc");
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("carrier.rs:102:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("carrier.rs:106:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("carrier.rs:111:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
 }

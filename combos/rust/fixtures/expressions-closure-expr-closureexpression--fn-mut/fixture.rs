@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{d, sink, source};
+use crate::rt::{d, sink, sink_string, source, source_string};
 
 pub fn ctx_call_e(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_e");
@@ -350,4 +350,344 @@ pub fn ctrl_1_ref() {
     let a: i64 = 10;
     bump(a);
     sink(total);
+}
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:355:8 ctx_call_se");
+    let mut total: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:359:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = ctx_src;
+    bump(a);
+    sink_string(total);
+}
+
+pub fn flow_arg_into_capture_string_call() {
+    let _a = p("fixture.rs:370:8 flow_arg_into_capture_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+pub fn flow_arg_into_capture_string_generic() {
+    let _a = p("fixture.rs:376:8 flow_arg_into_capture_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:382:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    let mut total: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:387:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = ctx_src;
+    bump(a);
+    sink_string(total);
+}
+
+pub fn flow_arg_into_capture_string_file() {
+    let _a = p("fixture.rs:398:8 flow_arg_into_capture_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_arg_into_capture_string_pkg() {
+    let _a = p("fixture.rs:404:8 flow_arg_into_capture_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+pub fn flow_arg_into_capture_string_closure() {
+    let _a = p("fixture.rs:410:8 flow_arg_into_capture_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:413:18 closure");
+        let mut total: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let mut bump = |by: String| {
+            let _a = p("fixture.rs:417:24 closure");
+            if crate::rt::d() {
+                total = by;
+            }
+        };
+        let a: String = ctx_src;
+        bump(a);
+        sink_string(total);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:437:8 CtxImplSE::run");
+        let mut total: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let mut bump = |by: String| {
+            let _a = p("fixture.rs:441:24 closure");
+            if crate::rt::d() {
+                total = by;
+            }
+        };
+        let a: String = ctx_src;
+        bump(a);
+        sink_string(total);
+    }
+}
+
+pub fn flow_arg_into_capture_string_iface() {
+    let _a = p("fixture.rs:453:8 flow_arg_into_capture_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_arg_into_capture_string_field() {
+    let _a = p("fixture.rs:464:8 flow_arg_into_capture_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let mut total: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:472:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = ctx_src;
+    bump(a);
+    sink_string(total);
+}
+
+pub fn flow_arg_into_capture_string_elem() {
+    let _a = p("fixture.rs:483:8 flow_arg_into_capture_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let mut total: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:490:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = ctx_src;
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:501:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_arg_into_capture_string_ref() {
+    let _a = p("fixture.rs:506:8 flow_arg_into_capture_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let mut total: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:514:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = ctx_src;
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:525:8 ctx_call_sc");
+    let mut total: String = "c20".to_string();
+    let u: String = ctx_src;
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:529:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = "c10".to_string();
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:540:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:546:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:552:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    let mut total: String = "c20".to_string();
+    let u: String = ctx_src;
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:557:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = "c10".to_string();
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:568:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:574:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:580:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:583:18 closure");
+        let mut total: String = "c20".to_string();
+        let u: String = ctx_src;
+        let mut bump = |by: String| {
+            let _a = p("fixture.rs:587:24 closure");
+            if crate::rt::d() {
+                total = by;
+            }
+        };
+        let a: String = "c10".to_string();
+        bump(a);
+        sink_string(total);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:607:8 CtxImplSC::run");
+        let mut total: String = "c20".to_string();
+        let u: String = ctx_src;
+        let mut bump = |by: String| {
+            let _a = p("fixture.rs:611:24 closure");
+            if crate::rt::d() {
+                total = by;
+            }
+        };
+        let a: String = "c10".to_string();
+        bump(a);
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:623:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:634:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let mut total: String = "c20".to_string();
+    let u: String = ctx_src;
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:642:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = "c10".to_string();
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:653:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let mut total: String = "c20".to_string();
+    let u: String = ctx_src;
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:660:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = "c10".to_string();
+    bump(a);
+    sink_string(total);
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:671:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:676:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let mut total: String = "c20".to_string();
+    let u: String = ctx_src;
+    let mut bump = |by: String| {
+        let _a = p("fixture.rs:684:20 closure");
+        if crate::rt::d() {
+            total = by;
+        }
+    };
+    let a: String = "c10".to_string();
+    bump(a);
+    sink_string(total);
 }
