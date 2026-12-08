@@ -89,6 +89,21 @@
 </table>
 </div>
 {{- end}}{{end}}
+<h2 id="contexts-ret">Contexts, return direction (G14)</h2>
+{{- range $l := .Langs}}{{with .CombosRet}}
+<h3 id="combos-ret-{{$l.ID}}">{{$l.Title}}, return direction</h3>
+<p>{{comboLine .Counts}}</p>
+<div class="scroll" tabindex="0" role="region" aria-label="{{$l.Title}} contexts, return direction">
+<table class="combos">
+<thead><tr><th scope="col">Row</th>{{range .Contexts}}<th scope="col" data-ctx="{{.}}">{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{- range comboRows .}}
+<tr><th scope="row"><code>{{comboName (index . 0)}}</code></th>{{range .}}<td id="{{.ID}}" data-ctx="{{.Ctx}}" class="state c-{{if eq .State "n/a"}}na{{else}}{{.State}}{{end}}">{{.State}}{{if .Reason}}<span class="reason">{{.Reason}}</span>{{end}}</td>{{end}}</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}{{end}}
 </section>
 <section id="downloads">
 <h2>Downloads</h2>

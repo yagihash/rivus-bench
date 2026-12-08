@@ -48,7 +48,10 @@ type ComboLang struct {
 // naReasons reads templates/<lang>/combos/na.json: {"<ctx>": "reason"} for a whole context, or
 // {"<fixture>@<ctx>": "reason"} for one cell. A missing file is empty.
 func naReasons(root, lang string) (map[string]string, error) {
-	p := filepath.Join(root, "templates", lang, "combos", "na.json")
+	return readFlat(filepath.Join(root, "templates", lang, "combos", "na.json"))
+}
+
+func readFlat(p string) (map[string]string, error) {
 	data, err := os.ReadFile(p)
 	if os.IsNotExist(err) {
 		return nil, nil
@@ -97,6 +100,17 @@ func exists(path string) bool { _, err := os.Stat(path); return err == nil }
 // buildCombos computes the matrix of one language from combos/<lang>/reps.json and the committed tree.
 // names maps a fixture id to the kind and variant of its row.
 func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	return buildMatrix(root, lang, names, false)
+}
+
+// buildComboRet is the matrix of the return direction (docs/G14-PLAN.md §4): the same cells with the ids <cell>:ret,
+// filled from combos/<lang>/return. A cell inherits the n/a of its G13 cell; the fixtures of templates/<lang>/combos/ret/na.json
+// (form X) are n/a in every context.
+func buildComboRet(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	return buildMatrix(root, lang, names, true)
+}
+
+func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*ComboLang, error) {
 	reps, err := combos.Read(root, lang)
 	if err != nil {
 		return nil, err
@@ -104,6 +118,14 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 	na, err := naReasons(root, lang)
 	if err != nil {
 		return nil, err
+	}
+	var retNA map[string]string
+	suffix, dir := "", ""
+	if ret {
+		suffix, dir = ":ret", "return"
+		if retNA, err = readFlat(filepath.Join(root, "templates", lang, "combos", "ret", "na.json")); err != nil {
+			return nil, err
+		}
 	}
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
 	ctxs := combos.Contexts(lang)
@@ -121,7 +143,7 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 		}
 		return ids[i] < ids[j]
 	})
-	base := filepath.Join(root, "combos", lang)
+	base := filepath.Join(root, "combos", lang, dir)
 	c := &out.Counts
 	for _, id := range ids {
 		r := reps[id]
@@ -139,10 +161,13 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 		c.Reps += nr
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
 		for _, ctx := range ctxs {
-			cr := ComboRow{ID: lang + "-" + id + "@" + ctx.Name, Kind: kind, Variant: variant, Fixture: id, Ctx: ctx.Name, Reps: nr}
+			cr := ComboRow{ID: lang + "-" + id + "@" + ctx.Name + suffix, Kind: kind, Variant: variant, Fixture: id, Ctx: ctx.Name, Reps: nr}
 			reason, isNA := na[id+"@"+ctx.Name]
 			if !isNA {
 				reason, isNA = na[ctx.Name]
+			}
+			if !isNA {
+				reason, isNA = retNA[id]
 			}
 			if !isNA && ctx.NA != "" {
 				reason, isNA = ctx.NA, true
@@ -187,14 +212,23 @@ func (c ComboCounts) line() string {
 
 // combosSection renders the "Contexts (G13)" section; it is empty when no language has a combos tree.
 func combosSection(sum Summary) string {
+	return matrixSection(sum.Combos, "Contexts (G13)", "Each base row of combos/<lang>/reps.json in each context.")
+}
+
+// combosRetSection renders the "Contexts, return direction (G14)" section, in the same shape.
+func combosRetSection(sum Summary) string {
+	return matrixSection(sum.CombosRet, "Contexts, return direction (G14)", "The same cells in the return direction: the callee returns the value and the caller passes it to the sink (cells `<fixture>@<ctx>:ret`, from combos/<lang>/return).")
+}
+
+func matrixSection(m map[string]*ComboLang, title, intro string) string {
 	var b strings.Builder
 	for _, l := range Langs {
-		cl := sum.Combos[l.Lang]
+		cl := m[l.Lang]
 		if cl == nil || len(cl.Rows) == 0 {
 			continue
 		}
 		if b.Len() == 0 {
-			b.WriteString("\n## Contexts (G13)\n\nEach base row of combos/<lang>/reps.json in each context. A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.\n")
+			fmt.Fprintf(&b, "\n## %s\n\n%s A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.\n", title, intro)
 		}
 		fmt.Fprintf(&b, "\n### %s\n\n%s\n\n| Row | %s |\n|---|%s\n", l.Title, cl.Counts.line(), strings.Join(cl.Contexts, " | "), strings.Repeat("---|", len(cl.Contexts)))
 		for i := 0; i < len(cl.Rows); i += len(cl.Contexts) {

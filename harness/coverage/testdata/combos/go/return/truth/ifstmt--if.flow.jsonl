@@ -1,0 +1,2 @@
+{"id":"x--call--ret","combo":"go-ifstmt--if@call:ret","ctx":"call","dir":"ret"}
+{"id":"x--closure--ret","combo":"go-ifstmt--if@closure:ret","ctx":"closure","dir":"ret"}
