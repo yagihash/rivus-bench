@@ -596,9 +596,9 @@ func TestResolveRustDrop(t *testing.T) {
 	}
 }
 
-// Every kind in rustConstructs is a row of the table of implicit-call kinds in docs/DESIGN.md §2.6, so the table cannot drift.
+// Every kind in rustConstructs is a row of the table of implicit-call kinds in docs/SPEC.md §3, so the table cannot drift.
 func TestDesignListsEveryRustKind(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "DESIGN.md"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "SPEC.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -609,7 +609,7 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 		l = strings.TrimSpace(l)
 		switch {
 		case strings.HasPrefix(l, "### "):
-			sec, in = strings.HasPrefix(l, "### 2.6 "), false
+			sec, in = strings.HasPrefix(l, "### Rust implicit-call kinds"), false
 		case sec && strings.HasPrefix(l, "| kind |"):
 			in = true
 		case in && strings.HasPrefix(l, "|"):
@@ -620,11 +620,11 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 		}
 	}
 	if table.Len() == 0 {
-		t.Fatal("no kinds table in §2.6 of docs/DESIGN.md")
+		t.Fatal("no Rust kinds table in docs/SPEC.md")
 	}
 	for k := range rustConstructs {
 		if !strings.Contains(table.String(), "`"+k+"`") {
-			t.Errorf("kind %q is not in the table of Rust implicit-call kinds in docs/DESIGN.md", k)
+			t.Errorf("kind %q is not in the table of Rust implicit-call kinds in docs/SPEC.md", k)
 		}
 	}
 }
