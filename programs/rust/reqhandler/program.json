@@ -1,0 +1,60 @@
+{
+  "program": "reqhandler",
+  "lang": "rust",
+  "files": [
+    "main.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 7,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "r-key",
+      "file": "main.rs",
+      "line": 9,
+      "col": 26
+    },
+    {
+      "kind": "source",
+      "id": "r-qty",
+      "file": "main.rs",
+      "line": 11,
+      "col": 32
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "main.rs",
+      "line": 18,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-key",
+      "file": "main.rs",
+      "line": 20,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "IfExpr",
+      "StructExpr"
+    ],
+    "ctxs": [
+      "call",
+      "field",
+      "elem"
+    ]
+  },
+  "uses_kinds": "declared"
+}

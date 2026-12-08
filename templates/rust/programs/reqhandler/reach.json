@@ -1,0 +1,11 @@
+{
+  "scenarios": ["req-ok"],
+  "uses": {"kinds": ["IfExpr", "StructExpr"], "ctxs": ["call", "field", "elem"]},
+  "implicit_calls": [],
+  "reach": [
+    {"scenario": "req-ok", "from": "r-key", "to": "k-key", "reached": true, "ctxs": ["call", "elem", "field"]},
+    {"scenario": "req-ok", "from": "r-qty", "to": "k-qty", "reached": true, "ctxs": ["call", "elem", "field"]},
+    {"scenario": "req-ok", "from": "r-key", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "req-ok", "from": "r-qty", "to": "k-key", "reached": false, "reason": "other-field"}
+  ]
+}
