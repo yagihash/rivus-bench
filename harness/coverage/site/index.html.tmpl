@@ -89,7 +89,7 @@
 </table>
 </div>
 {{- end}}{{end}}
-<h2 id="contexts-ret">Contexts, return direction (G14)</h2>
+{{if .AnyRet}}<h2 id="contexts-ret">Contexts, return direction (G14)</h2>{{end}}
 {{- range $l := .Langs}}{{with .CombosRet}}
 <h3 id="combos-ret-{{$l.ID}}">{{$l.Title}}, return direction</h3>
 <p>{{comboLine .Counts}}</p>

@@ -27,6 +27,10 @@ func runGenCombos(args []string, stderr *os.File) int {
 		return 2
 	}
 	if *dir == "ret" {
+		if *typ != "int" {
+			fmt.Fprintln(stderr, "gen-combos: -dir ret has no -type", *typ, "(the return direction is int only)")
+			return 2
+		}
 		if err := combos.GenerateReturn(*root, *lang); err != nil {
 			fmt.Fprintln(stderr, "gen-combos:", err)
 			return 1
