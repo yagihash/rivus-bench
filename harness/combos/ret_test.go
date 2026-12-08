@@ -96,6 +96,10 @@ func TestReturnMetaContexts(t *testing.T) {
 	for _, lang := range []string{"go", "dart"} {
 		data, err := os.ReadFile(filepath.Join(repoRoot, "combos", lang, "return", "_meta.json"))
 		if err != nil {
+			if len(retTemplateContexts(repoRoot, lang)) == 0 {
+				continue // no return templates, no _meta.json
+			}
+			t.Errorf("%s: has return templates but %v", lang, err)
 			continue
 		}
 		var m struct {
