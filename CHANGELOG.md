@@ -1,5 +1,47 @@
 # Changelog
 
+## [v0.14.0](https://github.com/yagihash/rivus-bench/compare/v0.13.0...v0.14.0) - 2026-12-08
+
+### Features
+- feat(programs): Go fakes and the reqhandler skeleton (G15-GO-1, 1/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/553
+- feat(programs): Go reqhandler with the Go fakes (G15-GO-1, 2/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/556
+- feat(programs): Go cfgreader (G15-GO-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/560
+- feat(programs): Go eventloop (G15-GO-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/559
+- feat(programs): Dart fakes and the reqhandler skeleton (G15-DART-1, 1/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/562
+- feat(programs): Dart reqhandler with the Dart fakes (G15-DART-1, 2/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/563
+- feat(programs): Dart eventloop (G15-DART-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/567
+- feat(programs): Dart pipeline (G15-DART-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/569
+- feat(programs): Rust fakes and reqhandler skeleton (G15-RUST-1, 1/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/564
+- feat(programs): Dart cfgreader (G15-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/568
+- feat(programs): Rust reqhandler (G15-RUST-1, 2/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/565
+- feat(programs): Go pipeline (G15-GO-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/561
+- feat(programs): Rust cfgreader (G15-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/574
+- feat(programs): Rust eventloop (G15-RUST-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/573
+- feat(programs): Rust pipeline (G15-RUST-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/575
+### Bug Fixes
+- fix(programs): hops keep every callee of a call site and name the one the row's path takes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/570
+- fix(programs): name the svc callee in the Rust reqhandler reach table by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/572
+### Other changes
+- fix(truthdiff): count a newly filled coverage cell as added, not as a verdict change by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/542
+- docs(ci): which steps of the go job grew since G13, and the candidate fixes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/543
+- docs: G14 check in DESIGN.md §10 (G14-CHECK) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/541
+- ci: build the harness once in scripts/ci instead of go run by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/545
+- test(truthdiff): whole-tree tests share one read or read one language by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/546
+- docs: G15 plan (realistic synthetic programs per language) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/547
+- feat(programs): program templates, reach table and gen-programs (G15-FMT) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/549
+- feat(truthdiff): prog-flow and prog-calls kinds and programs coverage ids (G15-TD) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/550
+- ci: combos-<lang> path filters include programs/<lang> and templates/<lang>/programs (G15) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/548
+- feat(coverage): the Programs (G15) section in COVERAGE.md, coverage.json and the site (G15-COV) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/551
+- feat(truth): several-source reach check, take-truth -set programs (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/552
+- feat(rt): Dart runtime part for programs (G15-RUN-DART 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/554
+- refactor(truth): share the programs take in ptake (G15-RUN-DART 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/555
+- feat(truth): take-truth -set programs, Dart driver (G15-RUN-DART 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/557
+- feat(truth): take-truth -set programs, Rust driver (G15-RUN-RUST) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/558
+- fix(coverage): a program with no template in a language is not_built, not todo by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/566
+- fix(programs): Dart pipeline names the callee at multi-callee hop sites by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/576
+- docs: synthetic programs (G15) in DESIGN.md and README by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/577
+- fix(truth): Go resolver: a call through a func-typed field is explicit, not implicit tostring by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/571
+
 ## [v0.13.0](https://github.com/yagihash/rivus-bench/compare/v0.12.0...v0.13.0) - 2026-12-08
 
 ### Features
