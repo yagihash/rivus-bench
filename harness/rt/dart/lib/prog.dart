@@ -4,7 +4,7 @@
 // A program file imports this library: it exports the probe functions of rt.dart (p, pe, px, t, d) and adds a source and a sink per
 // call site. The driver of a program is
 //
-//   Future<void> main(List<String> args) => runProgDriver(args, {'req-ok': reqOk}, ['r-id', 'r-name']);
+//   Future<void> main(List<String> args) => runProgDriver(args, {'req-ok': reqOk}, ['r-id', 'r-name'], files: ['main.dart']);
 //
 // "--flows -1,6" is the pass loop: it writes one JSON document, the same shape as the Go driver (harness/rt/go/prog):
 //
@@ -67,6 +67,7 @@ Future<(List<Map<String, Object>>, List<Object>)> _explore(FutureOr<void> Functi
   }
 
   await walk([]);
+  // Dart only (Go has no counterpart): let the event loop turn once, so a record that outlives its run is reported before the re-run.
   await checkLate();
   final (again, _) = await one([]);
   if (jsonEncode(out[0]) != jsonEncode(again)) {
@@ -110,10 +111,11 @@ Future<Map<String, Object>> runProg(Map<String, FutureOr<void> Function()> scena
 }
 
 /// The driver of a program: "--flows -1,6" runs the pass loop and writes the result. On an error nothing goes to stdout; the message goes
-/// to stderr, exit status 1. [files] are the program's files (below its directory), for the frames that count as the program's.
-Future<void> runProgDriver(List<String> args, Map<String, FutureOr<void> Function()> scenarios, List<String> sources, {List<String> files = const []}) async {
-  configureFiles(files);
+/// to stderr, exit status 1 (also when [files] is empty). [files] are the program's files (below its directory), for the frames that count as the program's.
+Future<void> runProgDriver(List<String> args, Map<String, FutureOr<void> Function()> scenarios, List<String> sources, {required List<String> files}) async {
   try {
+    if (files.isEmpty) throw StateError('prog: files must list the program\'s files, the main file first');
+    configureFiles(files);
     final i = args.indexOf('--flows');
     if (i < 0 || i + 1 >= args.length) throw StateError('prog: --flows <values> is required');
     stdout.writeln(jsonEncode(await runProg(scenarios, sources, parseSources(args[i + 1]))));

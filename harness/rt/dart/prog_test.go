@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os/exec"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -76,5 +77,10 @@ func TestProgPass(t *testing.T) {
 	}
 	if _, se, err := runProg(t); err == nil || se == "" {
 		t.Errorf("no --flows: want an error, got %v %q", err, se)
+	}
+	// no files: the message on stderr and exit status 1, not an unhandled exception
+	_, se, err = runProg(t, "--flows", "1", "--no-files")
+	if ee, ok := err.(*exec.ExitError); !ok || ee.ExitCode() != 1 || !strings.Contains(se, "files must list") {
+		t.Errorf("--no-files: want exit 1 and a message, got %v %q", err, se)
 	}
 }
