@@ -1,0 +1,13 @@
+{
+  "scenarios": ["req-ok"],
+  "uses": {
+    "kinds": ["MethodInvocation"],
+    "ctxs": ["call", "field", "elem", "pkg", "return"]
+  },
+  "reach": [
+    {"scenario": "req-ok", "from": "r-id", "to": "k-status", "reached": true, "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-name", "reached": true, "ctxs": ["call", "elem", "field", "pkg", "return"]},
+    {"scenario": "req-ok", "from": "r-id", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-status", "reached": false, "reason": "other-field"}
+  ]
+}

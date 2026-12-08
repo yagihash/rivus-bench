@@ -1,0 +1,61 @@
+{
+  "program": "reqhandler",
+  "lang": "dart",
+  "files": [
+    "main.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 5,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "r-id",
+      "file": "main.dart",
+      "line": 7,
+      "col": 19
+    },
+    {
+      "kind": "source",
+      "id": "r-name",
+      "file": "main.dart",
+      "line": 7,
+      "col": 35
+    },
+    {
+      "kind": "sink",
+      "id": "k-status",
+      "file": "main.dart",
+      "line": 9,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "main.dart",
+      "line": 10,
+      "col": 3
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "MethodInvocation"
+    ],
+    "ctxs": [
+      "call",
+      "field",
+      "elem",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}

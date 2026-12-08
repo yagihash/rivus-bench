@@ -1,0 +1,3 @@
+{"callee":"fakes/net.dart:10:3 Frame.new","fixture":"reqhandler","implicit":false,"prog":"dart-prog-reqhandler","scenario":"req-ok","site":"main.dart:7:10"}
+{"callee":"fakes/net.dart:22:8 Conn.push","fixture":"reqhandler","implicit":false,"prog":"dart-prog-reqhandler","scenario":"req-ok","site":"main.dart:7:5"}
+{"callee":"fakes/net.dart:28:9 Conn.read","fixture":"reqhandler","implicit":false,"prog":"dart-prog-reqhandler","scenario":"req-ok","site":"main.dart:8:15"}
