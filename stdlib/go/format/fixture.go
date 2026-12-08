@@ -29,13 +29,13 @@ func ctrl_1_sprintf_arg() {rt.P("fixture.go:24:6 ctrl_1_sprintf_arg")
 
 func flow_sprintf_format() {rt.P("fixture.go:30:6 flow_sprintf_format")
 	s := sourceString()
-	r := fmt.Sprintf(s)
+	r := fmt.Sprintf(s, 1)
 	sinkString(r)
 }
 
 func ctrl_1_sprintf_format() {rt.P("fixture.go:36:6 ctrl_1_sprintf_format")
 	s := "c10"
-	r := fmt.Sprintf(s)
+	r := fmt.Sprintf(s, 1)
 	sinkString(r)
 }
 
