@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.10.0](https://github.com/yagihash/rivus-bench/compare/v0.9.0...v0.10.0) - 2026-12-08
+
+### Features
+- feat(combos): Dart string combos (G13-STR-DART) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/521
+### Other changes
+- fix(truthdiff): name the reason of :ret coverage cells by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/518
+- test(combos): string-path and patch-driver tests, reject -dir ret with -type string, guard the G14 site heading by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/517
+
 ## [v0.9.0](https://github.com/yagihash/rivus-bench/compare/v0.8.0...v0.9.0) - 2026-12-08
 
 ### Features
