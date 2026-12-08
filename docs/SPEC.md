@@ -15,6 +15,7 @@ This is the contract between the benchmark and a tool that reads its truth: wher
 ```
 fixtures/<lang>/<fixture-id>/   generated programs (fixture.<ext>, a driver, and for Rust Cargo.toml)
 truth/<lang>/                   the truth of the fixtures, taken by running them (§2)
+stdlib/<lang>/                  std functions, one fixture per kind (§10)
 combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction) (§8)
 programs/<lang>/                synthetic programs with several sources and sinks (§8)
 perf/<lang>/<shape>/<size>/     small scale programs with truth (§9)
@@ -186,6 +187,7 @@ Why a value moves, a closed set (a flow row's meaning entry has one; the truth r
 - `receiver` — the receiver of a method call
 - `recover` — the value of a `panic` that `recover()` returns
 - `return` — the value returned from a callee to its caller
+- `std-call` — a flow through one call of a standard-library function (the rows of `stdlib/`, §10)
 - `std-callback` — a flow through a function that the standard library calls (a closure, a comparator)
 - `throw` — a thrown value that reaches its handler
 - `tostring` — a value converted to a string by a `String()` / `toString()` / `Display` method
@@ -373,3 +375,18 @@ harness check-scale -dir DIR
 2. Sweep P: hold N and sweep `-pkgs` (1, 10, 100, 1000) to see what packages cost; a growth with P (or a fall in recall) is then caused by the packages.
 3. Run your tool on the directory as on any project. Sources are calls of `source` and `sourceString` (Rust `source_string`; Go packages form `bench.Source`, `bench.SourceString`), sinks are calls of `sink` and `sinkString` (Rust `sink_string`; Go packages `bench.Sink`, `bench.SinkString`). Measure time and memory with what you use.
 4. Score: turn the findings into `(source position, sink position)` pairs as `file:line:col` of the `source(` and `sink(` tokens, as `flow.jsonl` has them. Recall is positive rows found over positive rows; false positives are pairs reported that are not a positive row. Report both per lane (`type`), shape and size. A tool that merges the callee of `callsites`, `dispatch` or `closure` reports N-squared pairs, which are not in the truth. Control rows are samples of non-flows, not a list of them.
+
+## 10. Std functions (`stdlib/`)
+
+`stdlib/<lang>/<kind>/` has one fixture per kind (`strings`, `format`, `encoding`, `errors`; a closed list) with one variant per operand of each std function it covers: the call and nothing else. The tables are `templates/<lang>/stdlib/<kind>.json`; `harness gen-stdlib -lang <l>` writes the fixtures and `check-grammar -lang <l> -set stdlib` checks them. A language with no table for a kind has no fixture for it.
+
+A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-strings.ToUpper`, `go-stdlib-strings.ReplaceAll@old`), and it is stable. A row says its function (`std_func`, `std_pkg`, `std_kind`) and its `carry`, which every row has:
+
+| carry | the sink holds |
+|---|---|
+| `whole` | the source string (a string sink) |
+| `part` | a piece of it |
+| `derived` | an int that it decides (a length, an index; a bool is sunk as 0/1) |
+| `none` | nothing of it: the result is the same for every source (`flow` is false, `reason: no-dependence`) |
+
+A table's `carry` is a claim; the run decides (the number of distinct sink values over the four `flow_sources`) and a mismatch fails the take. Every kind has at least one row of each carry, and each `derived` row has a `none` control of its kind.

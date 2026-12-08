@@ -1,0 +1,26 @@
+[
+  {
+    "row": "strings.ToUpper@s", "std": "strings.ToUpper", "pkg": "strings", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["s := {S}", "r := strings.ToUpper(s)", "{SINK}(r)"],
+    "flows": [{"id": "to-upper", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]
+  },
+  {
+    "row": "strings.TrimSuffix@s", "std": "strings.TrimSuffix", "pkg": "strings", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["s := {S}", "r := strings.TrimSuffix(s, \"0\")", "{SINK}(r)"],
+    "flows": [{"id": "trim-suffix", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "part"}]
+  },
+  {
+    "row": "strings.Index@s", "std": "strings.Index", "pkg": "strings", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["s := {S}", "n := strings.Index(s, \"0\")", "{SINK}(n)"],
+    "flows": [{"id": "index", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "derived"}]
+  },
+  {
+    "row": "strings.HasPrefix@s", "std": "strings.HasPrefix", "pkg": "strings", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["s := {S}", "n := 0", "if strings.HasPrefix(s, \"src\") {", "\tn = 1", "}", "{SINK}(n)"],
+    "flows": [{"id": "has-prefix", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "none"}]
+  }
+]

@@ -9,6 +9,7 @@ if [ "${1:-}" = combos ]; then
   combos_mode go
   combos_ret_mode go # the return direction (CI choice A)
   programs_mode go   # the G15 programs
+  stdlib_mode go # the G16 std functions
   exit 0
 fi
 

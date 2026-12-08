@@ -40,6 +40,9 @@ func run(args []string, stdout, stderr *os.File) int {
 	if len(args) > 0 && args[0] == "gen-programs" {
 		return runGenPrograms(args[1:], stderr)
 	}
+	if len(args) > 0 && args[0] == "gen-stdlib" {
+		return runGenStdlib(args[1:], stderr)
+	}
 	if len(args) > 0 && args[0] == "gen-combos" {
 		return runGenCombos(args[1:], stderr)
 	}
@@ -76,6 +79,13 @@ func run(args []string, stdout, stderr *os.File) int {
 			return 2
 		}
 		return runCheckPrograms(*lang, *root, stdout, stderr)
+	}
+	if *set == "stdlib" {
+		if args[0] != "check-grammar" || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *only != "" {
+			fmt.Fprintln(stderr, args[0]+": -set stdlib is for check-grammar with -lang and -root")
+			return 2
+		}
+		return runCheckStdlib(*lang, *root, stdout, stderr)
 	}
 	if *set != "" {
 		if (*set != "combos" && *set != "combos-ret") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
