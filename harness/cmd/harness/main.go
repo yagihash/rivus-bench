@@ -7,6 +7,7 @@
 //	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L   (docs/G11-PLAN.md §2.2)
 //	harness check-scale -lang L [-only globs] | -dir dir
 //	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]   (docs/G12-PLAN.md §3.1)
+//	harness gen-programs -lang go|dart|rust [-root .]   (docs/G15-PLAN.md §1.3); check-grammar -set programs checks it
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
@@ -36,6 +37,9 @@ func run(args []string, stdout, stderr *os.File) int {
 	if len(args) > 0 && args[0] == "truth-diff" {
 		return runTruthDiff(args[1:], stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == "gen-programs" {
+		return runGenPrograms(args[1:], stderr)
+	}
 	if len(args) > 0 && args[0] == "gen-combos" {
 		return runGenCombos(args[1:], stderr)
 	}
@@ -62,6 +66,13 @@ func run(args []string, stdout, stderr *os.File) int {
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
+	}
+	if *set == "programs" {
+		if args[0] != "check-grammar" || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *only != "" || *timings != "" || *skip || *archOnly || *verify {
+			fmt.Fprintln(stderr, args[0]+": -set programs is for check-grammar with -lang and -root (take-truth is G15-RUN)")
+			return 2
+		}
+		return runCheckPrograms(*lang, *root, stdout, stderr)
 	}
 	if *set != "" {
 		if (*set != "combos" && *set != "combos-ret") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {

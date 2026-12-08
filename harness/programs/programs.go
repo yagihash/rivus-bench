@@ -1,0 +1,339 @@
+// Package programs is the layout of the G15 programs (docs/G15-PLAN.md §1.3, §2, §3.2, §4.1): the template of a program
+// (templates/<lang>/programs/<name>/: its text with markers, and reach.json), the fakes shared by the programs of a language
+// (templates/<lang>/programs/_fakes/), the expansion of the markers and the checks of reach.json. The generator writes
+// programs/<lang>/<name>/: the expanded files, the fakes in fakes/, and program.json with the position of every marker.
+package programs
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/combos"
+)
+
+// Reasons is the closed set of §3.2 for an unreached control.
+var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instance", "before-write", "dead-branch", "other-request"}
+
+var (
+	idRE     = regexp.MustCompile(`^[a-z0-9-]+$`)
+	markerRE = regexp.MustCompile(`\{\{(source|sink|layer) "([^"]*)"\}\}|\{\{(probe|fakes)\}\}`)
+)
+
+// Marker is a marker of a template; Line and Col (1-based, in bytes) are its position in the expanded file.
+type Marker struct {
+	Kind string `json:"kind"` // source, sink, layer, probe or fakes
+	ID   string `json:"id,omitempty"`
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Col  int    `json:"col"`
+}
+
+// Entry is one claim of reach.json.
+type Entry struct {
+	Scenario string   `json:"scenario"`
+	From     string   `json:"from"`
+	To       string   `json:"to"`
+	Reached  bool     `json:"reached"`
+	Implicit bool     `json:"implicit"`
+	Via      []string `json:"via,omitempty"`
+	Reason   string   `json:"reason,omitempty"`
+}
+
+// Uses is what a program says it contains: syntax kinds and G13 context names.
+type Uses struct {
+	Kinds []string `json:"kinds"`
+	Ctxs  []string `json:"ctxs"`
+}
+
+// Reach is reach.json.
+type Reach struct {
+	Scenarios []string `json:"scenarios"`
+	Uses      Uses     `json:"uses"`
+	Reach     []Entry  `json:"reach"`
+}
+
+// Meta is program.json.
+type Meta struct {
+	Program   string   `json:"program"`
+	Lang      string   `json:"lang"`
+	Files     []string `json:"files"`
+	Fakes     []string `json:"fakes"`
+	Markers   []Marker `json:"markers"`
+	Uses      Uses     `json:"uses"`
+	KindsFrom string   `json:"uses_kinds"` // "source" (checked against the program text) or "declared" (Rust: no parser of the source in the harness)
+}
+
+// Expand replaces the markers of a template file by nothing (they carry no program logic) and returns the text and the markers.
+func Expand(file string, src []byte) ([]byte, []Marker) {
+	var out []byte
+	var ms []Marker
+	last, line, lineStart := 0, 1, 0 // line and lineStart are those of the expanded text so far
+	for _, m := range markerRE.FindAllSubmatchIndex(src, -1) {
+		out = append(out, src[last:m[0]]...)
+		last = m[1]
+		line += bytes.Count(out[lineStart:], []byte("\n"))
+		if i := bytes.LastIndexByte(out, '\n'); i >= 0 {
+			lineStart = i + 1
+		}
+		mk := Marker{File: file, Line: line, Col: len(out) - lineStart + 1}
+		if m[2] >= 0 {
+			mk.Kind, mk.ID = string(src[m[2]:m[3]]), string(src[m[4]:m[5]])
+		} else {
+			mk.Kind = string(src[m[6]:m[7]])
+		}
+		ms = append(ms, mk)
+	}
+	return append(out, src[last:]...), ms
+}
+
+// LoadReach reads reach.json (unknown fields are an error).
+func LoadReach(path string) (*Reach, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	var r Reach
+	if err := dec.Decode(&r); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return &r, nil
+}
+
+// Check returns the problems of a reach table against the markers of the program, sorted.
+func (r *Reach) Check(lang string, ms []Marker) []string {
+	var errs []string
+	add := func(f string, a ...any) { errs = append(errs, fmt.Sprintf(f, a...)) }
+	ids := map[string]map[string]bool{"source": {}, "sink": {}, "layer": {}}
+	for _, m := range ms {
+		if m.ID == "" {
+			continue
+		}
+		if !idRE.MatchString(m.ID) {
+			add("%s marker id %q is not [a-z0-9-]", m.Kind, m.ID)
+		}
+		if ids[m.Kind][m.ID] {
+			add("%s marker id %q is used twice", m.Kind, m.ID)
+		}
+		ids[m.Kind][m.ID] = true
+	}
+	scen := map[string]bool{}
+	for _, s := range r.Scenarios {
+		if !idRE.MatchString(s) || scen[s] {
+			add("scenario %q is not [a-z0-9-] or is listed twice", s)
+		}
+		scen[s] = true
+	}
+	seen := map[string]bool{}
+	for _, e := range r.Reach {
+		key := e.Scenario + "--" + e.From + "--" + e.To
+		if seen[key] {
+			add("reach %s is listed twice", key)
+		}
+		seen[key] = true
+		if !scen[e.Scenario] {
+			add("reach %s: scenario %q is not in scenarios", key, e.Scenario)
+		}
+		if !ids["source"][e.From] {
+			add("reach %s: no {{source %q}} marker", key, e.From)
+		}
+		if !ids["sink"][e.To] {
+			add("reach %s: no {{sink %q}} marker", key, e.To)
+		}
+		for _, v := range e.Via {
+			if !ids["layer"][v] {
+				add("reach %s: via %q is not a {{layer}} marker", key, v)
+			}
+		}
+		switch {
+		case e.Reached && e.Reason != "":
+			add("reach %s: reached, so no reason", key)
+		case !e.Reached && !slices.Contains(Reasons, e.Reason):
+			add("reach %s: reason %q is not one of %v", key, e.Reason, Reasons)
+		case !e.Reached && len(e.Via) > 0:
+			add("reach %s: unreached, so no via", key)
+		}
+	}
+	ctxs := map[string]bool{"return": true} // the G14 return direction
+	for _, c := range combos.Contexts(lang) {
+		ctxs[c.Name] = c.NA == ""
+	}
+	for _, c := range r.Uses.Ctxs {
+		if !ctxs[c] {
+			add("uses.ctxs: %q is not a context of %s", c, lang)
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+func readDir(dir string) (map[string][]byte, error) {
+	es, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]byte{}
+	for _, e := range es {
+		if e.IsDir() {
+			return nil, fmt.Errorf("%s: a program is flat: no directory %s", dir, e.Name())
+		}
+		if out[e.Name()], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// Generate expands every program of templates/<lang>/programs and returns the files of programs/<lang>/<name>, by path relative to
+// root, with the problems of their reach tables. No program: no file.
+func Generate(root, lang string) (map[string][]byte, []string, error) {
+	base := filepath.Join(root, "templates", lang, "programs")
+	es, err := os.ReadDir(base)
+	if os.IsNotExist(err) {
+		return nil, nil, nil
+	} else if err != nil {
+		return nil, nil, err
+	}
+	fakes, err := readDir(filepath.Join(base, "_fakes"))
+	if err != nil && !os.IsNotExist(err) {
+		return nil, nil, err
+	}
+	files, problems := map[string][]byte{}, []string(nil)
+	for _, e := range es {
+		if name := e.Name(); e.IsDir() && !strings.HasPrefix(name, "_") {
+			errs, err := genOne(root, lang, name, fakes, files)
+			if err != nil {
+				return nil, nil, err
+			}
+			problems = append(problems, errs...)
+		}
+	}
+	return files, problems, nil
+}
+
+func genOne(root, lang, name string, fakes map[string][]byte, files map[string][]byte) ([]string, error) {
+	src, err := readDir(filepath.Join(root, "templates", lang, "programs", name))
+	if err != nil {
+		return nil, err
+	}
+	_, ok := src["reach.json"]
+	if !ok {
+		return nil, fmt.Errorf("templates/%s/programs/%s: no reach.json", lang, name)
+	}
+	delete(src, "reach.json")
+	r, err := LoadReach(filepath.Join(root, "templates", lang, "programs", name, "reach.json"))
+	if err != nil {
+		return nil, err
+	}
+	meta := Meta{Program: name, Lang: lang, Uses: r.Uses, KindsFrom: "source", Files: []string{}, Fakes: []string{}}
+	if lang == "rust" {
+		meta.KindsFrom = "declared"
+	}
+	dir := filepath.Join("programs", lang, name)
+	for _, f := range sortedKeys(src) {
+		text, ms := Expand(f, src[f])
+		files[filepath.Join(dir, f)] = text
+		meta.Files, meta.Markers = append(meta.Files, f), append(meta.Markers, ms...)
+	}
+	for _, f := range sortedKeys(fakes) {
+		files[filepath.Join(dir, "fakes", f)] = fakes[f]
+		meta.Fakes = append(meta.Fakes, f)
+	}
+	errs := r.Check(lang, meta.Markers)
+	errs = append(errs, checkKinds(root, lang, name, &meta, files)...)
+	for i, e := range errs {
+		errs[i] = fmt.Sprintf("programs/%s/%s: %s", lang, name, e)
+	}
+	data, err := json.MarshalIndent(meta, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	files[filepath.Join(dir, "program.json")] = append(data, '\n')
+	return errs, nil
+}
+
+func sortedKeys(m map[string][]byte) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+// Write writes the generated tree and removes the program directories that no template makes any more. The other entries of
+// programs/<lang> (_meta.json, truth/) belong to the other tasks of G15 and are left as they are.
+func Write(root, lang string, files map[string][]byte) error {
+	if err := removeStale(root, lang, files); err != nil {
+		return err
+	}
+	for _, p := range sortedKeys(files) {
+		path := filepath.Join(root, p)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, files[p], 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func removeStale(root, lang string, files map[string][]byte) error {
+	es, err := os.ReadDir(filepath.Join(root, "programs", lang))
+	if os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	for _, e := range es {
+		if !e.IsDir() || strings.HasPrefix(e.Name(), "_") || e.Name() == "truth" {
+			continue
+		}
+		prefix := filepath.Join("programs", lang, e.Name()) + string(filepath.Separator)
+		if !slices.ContainsFunc(sortedKeys(files), func(p string) bool { return strings.HasPrefix(p, prefix) }) {
+			if err := os.RemoveAll(filepath.Join(root, "programs", lang, e.Name())); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// CheckTree returns the problems of the templates and the differences between a fresh generation and the committed tree.
+func CheckTree(root, lang string) []string {
+	files, errs, err := Generate(root, lang)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	have := map[string]bool{}
+	for p, want := range files {
+		have[p] = true
+		got, err := os.ReadFile(filepath.Join(root, p))
+		if err != nil || !bytes.Equal(got, want) {
+			errs = append(errs, p+": differs from a fresh generation (run harness gen-programs -lang "+lang+")")
+		}
+	}
+	es, _ := os.ReadDir(filepath.Join(root, "programs", lang))
+	for _, e := range es {
+		if !e.IsDir() || strings.HasPrefix(e.Name(), "_") || e.Name() == "truth" {
+			continue
+		}
+		filepath.WalkDir(filepath.Join(root, "programs", lang, e.Name()), func(p string, d os.DirEntry, _ error) error {
+			if rel, _ := filepath.Rel(root, p); d != nil && !d.IsDir() && !have[rel] {
+				errs = append(errs, rel+": no template makes it")
+			}
+			return nil
+		})
+	}
+	sort.Strings(errs)
+	return errs
+}
