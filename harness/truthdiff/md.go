@@ -107,7 +107,7 @@ func WriteMarkdownBudget(w io.Writer, r Report, maxBytes int, where string) erro
 	for _, nf := range r.NewFields {
 		fmt.Fprintf(&b, "New field `%s` on %d %s rows, value `%s` (not counted as changes)\n", nf.Field, nf.Rows, nf.Kind, nf.Value)
 	}
-	b.WriteString("\nRows added only: a baseline can be extended. Rows removed or verdicts changed: the baseline needs a look. Moved rows only need their positions re-keyed.\n")
+	b.WriteString("\nRows added only: a baseline can be extended. Rows removed or verdicts changed: the baseline needs a look. Moved rows only need their positions re-keyed. A coverage cell newly filled (not_built or todo to template) counts as added: nothing measured before changed.\n")
 	b.WriteString("\n| kind | added | removed | moved | verdict | fields | reason | digest of new |\n|---|--:|--:|--:|--:|--:|---|---|\n")
 	for _, k := range kinds {
 		c := cells[k]
