@@ -593,3 +593,7 @@ The `go` job runs the G12 steps: the `truthdiff` tests with the real tags (fetch
 | the whole run | about 3 min 35 s | 3 min 8 s | 3 min 4 s | 3 min 46 s |
 
 **Compared with G12-PLAN §6** (estimate: +5 to +10 s in the `go` job, to 2 min 20 s; whole run about 3 min 35 s): the `go` job is about 20 s above the estimate on the latest run (+55 s over G11) (the real-tag tests took 7 s on a laptop, above; the rest of the difference is not attributed, since the step times are not readable). The whole run, 3 min 46 s, is about 10 s above the estimate. The longest job of every run in the table is Dart, so the `go` job did not lengthen the run. All are single runs, and the runner's spread is 20 s or more. The budget is 10 min: the run uses 38% of it. No change is proposed.
+
+## The Dart source-kind lister once per command (G15 follow-up 2; task 00464, 2026-12-08)
+
+`gen-programs -lang dart` and `check-grammar -lang dart -set programs` started one `dart run bin/source_kinds.dart` per program (about 37 s and 40 s in CI, per the G15 check, #578). They now start one process per command (`harness/programs/kinds.go`, grouped mode of the lister); locally each takes about 3.8 s. In CI (run 48082963698 on #580) the `combos-dart` job took 2 min 48 s (14:34:33 to 14:37:21), against 4 min 11 s before; the steps run inside one script step, so the times of the two commands alone cannot be read from the sandbox, only the job's. The whole run was about 4 min 40 s, now set by `combos-rust` (4 min 35 s).

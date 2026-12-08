@@ -234,31 +234,44 @@ func Generate(root, lang string) (map[string][]byte, []string, error) {
 		return nil, nil, err
 	}
 	files, problems := map[string][]byte{}, []string(nil)
+	var jobs []*kindsJob
 	for _, e := range es {
 		if name := e.Name(); e.IsDir() && !strings.HasPrefix(name, "_") {
-			errs, err := genOne(root, lang, name, fakes, files)
+			errs, job, err := genOne(root, lang, name, fakes, files)
 			if err != nil {
 				return nil, nil, err
 			}
 			problems = append(problems, errs...)
+			if job != nil {
+				jobs = append(jobs, job)
+			}
+		}
+	}
+	late, err := checkDartKinds(root, jobs)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, j := range jobs {
+		for _, e := range late[j.name] {
+			problems = append(problems, fmt.Sprintf("programs/%s/%s: %s", lang, j.name, e))
 		}
 	}
 	return files, problems, nil
 }
 
-func genOne(root, lang, name string, fakes map[string][]byte, files map[string][]byte) ([]string, error) {
+func genOne(root, lang, name string, fakes map[string][]byte, files map[string][]byte) ([]string, *kindsJob, error) {
 	src, err := readDir(filepath.Join(root, "templates", lang, "programs", name))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	_, ok := src["reach.json"]
 	if !ok {
-		return nil, fmt.Errorf("templates/%s/programs/%s: no reach.json", lang, name)
+		return nil, nil, fmt.Errorf("templates/%s/programs/%s: no reach.json", lang, name)
 	}
 	delete(src, "reach.json")
 	r, err := LoadReach(filepath.Join(root, "templates", lang, "programs", name, "reach.json"))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	meta := Meta{Program: name, Lang: lang, Uses: r.Uses, KindsFrom: "source", Files: []string{}, Fakes: []string{}}
 	if lang == "rust" {
@@ -275,16 +288,17 @@ func genOne(root, lang, name string, fakes map[string][]byte, files map[string][
 		meta.Fakes = append(meta.Fakes, f)
 	}
 	errs := r.Check(lang, meta.Markers)
-	errs = append(errs, checkKinds(root, lang, name, &meta, files)...)
+	kerrs, job := checkKinds(lang, name, &meta, files)
+	errs = append(errs, kerrs...)
 	for i, e := range errs {
 		errs[i] = fmt.Sprintf("programs/%s/%s: %s", lang, name, e)
 	}
 	data, err := json.MarshalIndent(meta, "", "  ")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	files[filepath.Join(dir, "program.json")] = append(data, '\n')
-	return errs, nil
+	return errs, job, nil
 }
 
 func sortedKeys(m map[string][]byte) []string {
