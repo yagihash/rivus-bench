@@ -47,6 +47,13 @@ String _fixtureFile = 'fixture.dart';
 // (docs/G13-PLAN.md §2.2): a frame in one of them is a fixture frame, and a call site there carries that path as its file.
 List<String> _extraFiles = const [];
 
+/// Sets the files of the program that a frame must be in to count as the program's (harness/rt/dart/lib/prog.dart): paths below the
+/// directory of the main file, which is the first of them. runDriver does the same for a fixture.
+void configureFiles(List<String> files) {
+  _fixtureFile = files.first;
+  _extraFiles = files.sublist(1);
+}
+
 /// The run the caller belongs to; null (and a recorded problem) if that run has
 /// ended. Outside any run it is an error.
 _Run? _current(String what) {

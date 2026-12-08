@@ -1,0 +1,420 @@
+// Package ptake is the part of the take of the G15 programs that no language changes (docs/G15-PLAN.md §3.1, §4.2): the program and its
+// reach.json, the decision of which source reaches which sink from the traces of the pass loop, the check of the run against reach.json both
+// ways, the flow and calls rows, and _meta.json. A language gives a Lang: how to build and run a program, and how to resolve the calls the
+// runs saw. The JSON of the pass loop is the same in every language (harness/rt/go/prog, harness/rt/dart/lib/prog.dart).
+package ptake
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/programs"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
+	"github.com/yagihash/rivus-bench/harness/truth"
+)
+
+// Lang is what a language gives the take.
+type Lang struct {
+	Name string // go, dart
+	Ext  string // the extension of a program's source files, with the dot
+	// Obs builds the program and runs the pass loop with the values of truth.FlowSources.
+	Obs func(p *Program, root, tmp string) (prog.Obs, error)
+	// Resolve resolves the calls that the runs of one scenario saw (a NotObservedError is allowed).
+	Resolve func(p *Program, scenario string, calls []rt.Call) ([]truth.Resolved, error)
+	Meta    func(root string) ([]byte, error) // _meta.json of the language, to which the programs' counts are added
+}
+
+// Dir is where the programs of a language and their truth are, below the root.
+func (l Lang) Dir() string { return "programs/" + l.Name }
+
+// hopsWithCall are the edges that are a call: their (site, callee) must be a line of the calls truth (as in the combos set).
+var hopsWithCall = map[string]bool{"arg-param": true, "dispatch": true, "closure-call": true, "return-result": true}
+
+// FuncName is the entry function of a scenario id: req-ok is reqOk.
+func FuncName(id string) string {
+	ps := strings.Split(id, "-")
+	for i := 1; i < len(ps); i++ {
+		ps[i] = strings.ToUpper(ps[i][:1]) + ps[i][1:]
+	}
+	return strings.Join(ps, "")
+}
+
+// Quote is the list of the strings as quoted, separated by commas.
+func Quote(ss []string) string {
+	var q []string
+	for _, s := range ss {
+		q = append(q, fmt.Sprintf("%q", s))
+	}
+	return strings.Join(q, ", ")
+}
+
+// Program is a generated program, loaded.
+type Program struct {
+	Name   string
+	Meta   programs.Meta
+	Reach  *programs.Reach
+	Srcs   map[string][]byte // by path below the program: its files and fakes/<f>
+	Marker map[string]programs.Marker
+}
+
+// Load reads programs/<lang>/<name> and the reach.json of its template.
+func Load(root string, l Lang, name string) (*Program, error) {
+	p := &Program{Name: name, Srcs: map[string][]byte{}, Marker: map[string]programs.Marker{}}
+	dir := filepath.Join(root, l.Dir(), name)
+	b, err := os.ReadFile(filepath.Join(dir, "program.json"))
+	if err == nil {
+		err = json.Unmarshal(b, &p.Meta)
+	}
+	if err == nil {
+		p.Reach, err = programs.LoadReach(filepath.Join(root, "templates", l.Name, "programs", name, "reach.json"))
+	}
+	if err != nil {
+		return nil, fmt.Errorf("program %s: %w", name, err)
+	}
+	files := append([]string{}, p.Meta.Files...)
+	for _, f := range p.Meta.Fakes {
+		files = append(files, "fakes/"+f)
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f, l.Ext) {
+			if p.Srcs[f], err = os.ReadFile(filepath.Join(dir, f)); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for _, m := range p.Meta.Markers {
+		if m.ID != "" {
+			p.Marker[m.Kind+" "+m.ID] = m
+		}
+	}
+	return p, nil
+}
+
+// IDs are the sorted ids of the markers of a kind (source, sink or layer).
+func (p *Program) IDs(kind string) (out []string) {
+	for _, m := range p.Meta.Markers {
+		if m.Kind == kind {
+			out = append(out, m.ID)
+		}
+	}
+	sort.Strings(out)
+	return
+}
+
+var callRE = regexp.MustCompile(`^(source|sink)(String)?\(["']([^"']*)["']`)
+
+// callAt checks that the text at a source or sink marker is its call, with the marker's id: the runtime takes the id from the call, so the
+// two cannot differ. It returns the position and the type of the call.
+func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
+	m := p.Marker[kind+" "+id]
+	lines := strings.Split(string(p.Srcs[m.File]), "\n")
+	if m.Line < 1 || m.Line > len(lines) || m.Col < 1 || m.Col > len(lines[m.Line-1]) {
+		return "", "", fmt.Errorf("%s %q: its position %s:%d:%d is not in the file", kind, id, m.File, m.Line, m.Col)
+	}
+	g := callRE.FindStringSubmatch(lines[m.Line-1][m.Col-1:])
+	if g == nil || g[1] != kind || g[3] != id {
+		return "", "", fmt.Errorf("%s:%d:%d: {{%s %q}} must be followed by the call %s(%q ...)", m.File, m.Line, m.Col, kind, id, kind, id)
+	}
+	typ = "int"
+	if g[2] != "" {
+		typ = "string"
+	}
+	return fmt.Sprintf("%s:%d:%d", m.File, m.Line, m.Col), typ, nil
+}
+
+// reaches says whether the sink's traces change with the source's value, and, if so, whether the value itself reaches it: in some
+// decision sequence that every value answers, the traces of the sink tell all the values apart. Else only the branch decides (implicit).
+func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
+	var traces [][][]string
+	bySeq := map[string][]string{}
+	for _, runs := range perVal {
+		var ts [][]string
+		for _, r := range runs {
+			t := []string{}
+			for _, s := range r.Sinks {
+				if s.ID == sink {
+					t = append(t, s.Val)
+				}
+			}
+			ts = append(ts, t)
+			k := rt.FormatSeq(r.Seq)
+			bySeq[k] = append(bySeq[k], strings.Join(t, "\x00"))
+		}
+		traces = append(traces, ts)
+	}
+	for _, ts := range bySeq {
+		set := map[string]bool{}
+		for _, t := range ts {
+			set[t] = true
+		}
+		explicit = explicit || (len(ts) == len(perVal) && len(set) == len(ts))
+	}
+	return truth.ChangesString(traces), explicit
+}
+
+type unit struct {
+	flow, calls []byte
+	unrelated   int
+	pairs       int
+}
+
+func (p *Program) take(l Lang, root, tmp string) (*unit, error) {
+	obs, err := l.Obs(p, root, tmp)
+	if err != nil {
+		return nil, fmt.Errorf("program %s: %w", p.Name, err)
+	}
+	var errs []string
+	fail := func(f string, a ...any) {
+		errs = append(errs, fmt.Sprintf("program %s: ", p.Name)+fmt.Sprintf(f, a...))
+	}
+	listed := map[string]programs.Entry{}
+	for _, e := range p.Reach.Reach {
+		listed[e.Scenario+"--"+e.From+"--"+e.To] = e
+	}
+	u := &unit{}
+	for _, s := range p.Reach.Scenarios {
+		for _, src := range p.IDs("source") {
+			for _, snk := range p.IDs("sink") {
+				id := s + "--" + src + "--" + snk
+				changed, explicit := reaches(obs.Flows[s][src], snk)
+				e, ok := listed[id]
+				u.pairs++
+				switch {
+				case ok && e.Reached && !changed:
+					fail("%s is listed as reached, but the sink's traces do not change with the source's value", id)
+				case ok && !e.Reached && changed:
+					fail("%s is listed as unreached (%s), but the sink's traces change with the source's value", id, e.Reason)
+				case ok && e.Reached && e.Implicit == explicit:
+					fail("%s is listed with implicit=%v, but the run sees the %s dependence", id, e.Implicit, map[bool]string{true: "explicit (the value reaches the sink)", false: "implicit (only a branch decides)"}[explicit])
+				case !ok && changed:
+					fail("%s: the run sees the source reach the sink, and reach.json does not list it as reached", id)
+				case !ok:
+					u.unrelated++
+				}
+			}
+		}
+	}
+	if len(errs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
+	}
+	calls, hops, err := p.calls(l, obs)
+	if err != nil {
+		return nil, fmt.Errorf("program %s: %w", p.Name, err)
+	}
+	u.calls = calls
+	var rows []string
+	for _, e := range p.Reach.Reach {
+		row, err := p.row(l, e, hops[e.Scenario])
+		if err != nil {
+			return nil, fmt.Errorf("program %s: %w", p.Name, err)
+		}
+		rows = append(rows, row)
+	}
+	sort.Strings(rows)
+	u.flow = []byte(strings.Join(rows, ""))
+	return u, nil
+}
+
+type hop struct {
+	Edge   string `json:"edge"`
+	Site   string `json:"site"`
+	Callee string `json:"callee,omitempty"`
+}
+
+func (p *Program) row(l Lang, e programs.Entry, calls map[string]string) (string, error) {
+	id := e.Scenario + "--" + e.From + "--" + e.To
+	so, st, err := p.callAt("source", e.From)
+	if err != nil {
+		return "", err
+	}
+	si, kt, err := p.callAt("sink", e.To)
+	if err != nil {
+		return "", err
+	}
+	row := map[string]any{"fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "func": FuncName(e.Scenario), "id": id, "flow": e.Reached, "implicit": e.Implicit,
+		"type": st, "source": so, "sink": si, "source_id": e.From, "sink_id": e.To}
+	if kt != st {
+		row["sink_type"] = kt
+	}
+	if !e.Reached {
+		row["reason"] = e.Reason
+		row["implicit"] = false
+		return line(row)
+	}
+	hops := []hop{}
+	for _, la := range e.Via {
+		m := p.Marker["layer "+la]
+		h := hop{Edge: p.Reach.Layers[la], Site: fmt.Sprintf("%s:%d:%d", m.File, m.Line, m.Col)}
+		if h.Edge == "" {
+			return "", fmt.Errorf("%s: the layer %q has no edge in reach.json layers", id, la)
+		}
+		if hopsWithCall[h.Edge] {
+			if h.Callee = calls[h.Site]; h.Callee == "" {
+				return "", fmt.Errorf("%s: the %s hop at %s is not a call the runs of %s saw", id, h.Edge, h.Site, e.Scenario)
+			}
+		}
+		hops = append(hops, h)
+	}
+	ctxs := append([]string{}, e.Ctxs...)
+	sort.Strings(ctxs)
+	row["hops"], row["ctxs"] = hops, ctxs
+	return line(row)
+}
+
+func line(m map[string]any) (string, error) {
+	b, err := truth.Canon(m)
+	return string(b), err
+}
+
+// calls resolves the calls the runs of each scenario saw (the take of G13: from the flow runs) and returns the calls lines, and per
+// scenario the callee of each site, for the hop check.
+func (p *Program) calls(l Lang, obs prog.Obs) ([]byte, map[string]map[string]string, error) {
+	var lines []string
+	bySite := map[string]map[string]string{}
+	for _, s := range p.Reach.Scenarios {
+		res, err := l.Resolve(p, s, obs.Calls[s])
+		if ne := (*truth.NotObservedError)(nil); errors.As(err, &ne) {
+			err = nil // a listed kind that this scenario does not observe is allowed; an observed one that no kind claims is not
+		}
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", s, err)
+		}
+		bySite[s] = map[string]string{}
+		for _, r := range res {
+			site := fmt.Sprintf("%s:%d:%d", r.File, r.Line, r.Col)
+			m := map[string]any{"callee": r.Callee, "fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "scenario": s, "implicit": r.Implicit, "site": site}
+			if r.Kind != "" {
+				m["kind"] = r.Kind
+			}
+			if r.Stmt != 0 {
+				m["stmt"] = fmt.Sprintf("%s:%d:%d", r.File, r.Stmt, r.StmtCol)
+			}
+			if r.Via != "" {
+				m["via"] = r.Via
+				if r.ViaEntry != "" {
+					m["via_entry"] = r.ViaEntry
+				}
+			}
+			ln, err := line(m)
+			if err != nil {
+				return nil, nil, err
+			}
+			lines = append(lines, ln)
+			bySite[s][site] = r.Callee
+		}
+	}
+	sort.Strings(lines)
+	return []byte(strings.Join(lines, "")), bySite, nil
+}
+
+// SortedKeys are the keys of m, sorted.
+func SortedKeys[V any](m map[string]V) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+// Take takes the truth of every program of programs/<lang> (those that match one of the globs of only, if any; the files of the others stay
+// as committed) and returns the files below it: truth/<name>.flow.jsonl, truth/<name>.calls.jsonl and _meta.json. No tree: no files.
+func Take(root string, l Lang, only []string) (map[string][]byte, error) {
+	es, err := os.ReadDir(filepath.Join(root, l.Dir()))
+	if os.IsNotExist(err) {
+		return map[string][]byte{}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	var old map[string]any
+	if b, err := os.ReadFile(filepath.Join(root, l.Dir(), "_meta.json")); err == nil {
+		json.Unmarshal(b, &old)
+	}
+	oldProgs, _ := old["programs"].(map[string]any)
+	progs := map[string]any{}
+	files := map[string][]byte{}
+	tmp, err := os.MkdirTemp("", "take-programs-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(tmp)
+	var errs []string
+	for _, e := range es {
+		name := e.Name()
+		if !e.IsDir() || strings.HasPrefix(name, "_") || name == "truth" {
+			continue
+		}
+		sel := len(only) == 0
+		for _, g := range only {
+			ok, err := path.Match(g, name)
+			if err != nil {
+				return nil, err
+			}
+			sel = sel || ok
+		}
+		if !sel {
+			for _, ext := range []string{".flow.jsonl", ".calls.jsonl"} {
+				if b, err := os.ReadFile(filepath.Join(root, l.Dir(), "truth", name+ext)); err == nil {
+					files["truth/"+name+ext] = b
+				}
+			}
+			progs[name] = oldProgs[name]
+			continue
+		}
+		p, err := Load(root, l, name)
+		var u *unit
+		if err == nil {
+			u, err = p.take(l, root, tmp)
+		}
+		if err != nil {
+			errs = append(errs, err.Error())
+			continue
+		}
+		files["truth/"+name+".flow.jsonl"], files["truth/"+name+".calls.jsonl"] = u.flow, u.calls
+		progs[name] = map[string]any{"pairs": u.pairs, "unrelated": u.unrelated}
+	}
+	if len(errs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))
+	}
+	meta, err := l.Meta(root)
+	if err != nil {
+		return nil, err
+	}
+	var m map[string]any
+	if err := json.Unmarshal(meta, &m); err != nil {
+		return nil, err
+	}
+	m["programs"] = progs
+	if files["_meta.json"], err = truth.Canon(m); err != nil {
+		return nil, err
+	}
+	return files, nil
+}
+
+// Write writes the files of Take below programs/<lang> and removes the truth files of a program that is gone.
+func Write(root string, l Lang, files map[string][]byte) error {
+	dir := filepath.Join(root, l.Dir())
+	if err := os.MkdirAll(filepath.Join(dir, "truth"), 0o755); err != nil {
+		return err
+	}
+	old, _ := filepath.Glob(filepath.Join(dir, "truth", "*.jsonl"))
+	for _, f := range old {
+		if files["truth/"+filepath.Base(f)] == nil {
+			os.Remove(f)
+		}
+	}
+	for n, b := range files {
+		if err := os.WriteFile(filepath.Join(dir, n), b, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
