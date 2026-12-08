@@ -47,6 +47,12 @@ type Entry struct {
 	Reason   string   `json:"reason,omitempty"`
 }
 
+// SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
+func SplitVia(v string) (layer, callee string) {
+	layer, callee, _ = strings.Cut(v, "=")
+	return
+}
+
 // Uses is what a program says it contains: syntax kinds and G13 context names.
 type Uses struct {
 	Kinds []string `json:"kinds"`
@@ -154,6 +160,7 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("reach %s: no {{sink %q}} marker", key, e.To)
 		}
 		for _, v := range e.Via {
+			v, _ = SplitVia(v)
 			if !ids["layer"][v] {
 				add("reach %s: via %q is not a {{layer}} marker", key, v)
 			}
