@@ -24,23 +24,27 @@ import (
 // `whole` for a string sink and `derived` for an int sink (a length, an index; a bool is sunk as 0/1). The entry's `carry` is a claim: when the
 // run says another, the take fails, in either direction, and neither is accepted silently (fix the template's constants or the claim). The
 // row's `verbatim` is observed too: every string the sink received contains the source string of its pass. A `none` row has flow false and
-// reason no-dependence. The control of each entry (ctrl_<id>) is checked as a control, but has no row: one row per variant is the contract.
+// reason no-dependence. The control of each entry (ctrl_1_<id>) is checked as a control, but has no row: one row per variant is the contract.
 //
-// The take runs the Go and the Dart driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
-// not read by the take: dartBuildIn writes the package configuration). Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
+// The take runs the Go, the Dart and the Rust driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
+// not read by the take: dartBuildIn writes the package configuration; Rust builds each kind's crate stdlib/rust/<kind> (its package is named <kind>) in the layout of a fixture,
+// as the other sets do). Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
 
 // StdlibMeta is the name of the record of the toolchain of the set, in stdlib/<lang>.
 const StdlibMeta = "_meta.json"
 
 // StdlibLang is the language l for the fixtures of stdlib/<lang>.
 func StdlibLang(l Lang) (Lang, error) {
-	if (l.Name != "go" && l.Name != "dart") || l.FlowCalls == nil {
-		return l, fmt.Errorf("the stdlib set is for -lang go and dart only so far")
+	if l.FlowCalls == nil || (l.Name != "go" && l.Name != "dart" && l.Name != "rust") {
+		return l, fmt.Errorf("the stdlib set is for -lang go, dart and rust only")
 	}
 	in := filepath.Join("stdlib", l.Name)
 	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
-		if l.Name == "dart" {
+		switch l.Name {
+		case "dart":
 			return dartBuildIn(in, root, id, tmp, wrapped, nil)
+		case "rust":
+			return rustBuildIn(in, root, id, tmp, wrapped, nil)
 		}
 		return goBuildIn(in, root, id, tmp, wrapped)
 	}
@@ -248,7 +252,7 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow, c
 			return fail("%s: carry is claimed %s, the runs say %s (%d distinct sink values of %d; fix the constants of the body or the claim)", m.Row, f.Carry, got, n, len(FlowSources))
 		}
 		// the control of the entry: its sink is called and does not change with the source
-		ctrl := "ctrl_" + strings.TrimPrefix(fn, "flow_")
+		ctrl := "ctrl_1_" + strings.TrimPrefix(fn, "flow_")
 		for _, c := range table.Controls(m) {
 			if c.Name == table.CtrlName {
 				if msg := checkFlow(m.Row, ctrl, false, c.Sink, obs, strs); msg != "" {

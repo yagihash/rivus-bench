@@ -65,8 +65,8 @@ func StdlibFiles(root, lang string) (files map[string][]byte, tables map[string]
 		errs = append(errs, table.CheckStdlib(kind, ms)...)
 		var variants []string
 		for _, m := range ms {
-			// the control of every entry is ctrl_1, and a kind's fixture has many entries: ctrl_<flow id> tells them apart
-			ctrl := "ctrl_" + strings.TrimPrefix(table.FuncName(m.Flows[0].ID), "flow_")
+			// the control of every entry is ctrl_1, and a kind's fixture has many entries: ctrl_1_<flow id> tells them apart (Rust's driver finds a control by ctrl_<digits>[_name])
+			ctrl := "ctrl_1_" + strings.TrimPrefix(table.FuncName(m.Flows[0].ID), "flow_")
 			for _, v := range VariantsOf(lang, m) {
 				variants = append(variants, strings.ReplaceAll(v, table.CtrlName, ctrl))
 			}
@@ -84,7 +84,7 @@ func StdlibFiles(root, lang string) (files map[string][]byte, tables map[string]
 			files[kind+"/"+name] = data
 		}
 		if lang == "rust" {
-			files[kind+"/Cargo.toml"] = cargoToml("stdlib-"+kind, nil)
+			files[kind+"/Cargo.toml"] = cargoToml(kind, nil)
 		}
 	}
 	if lang == "dart" && len(files) > 0 {
