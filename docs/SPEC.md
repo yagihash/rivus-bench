@@ -99,7 +99,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 
 ## 3. Implicit-call kinds
 
-`kind` of an implicit call, with the `site` and `stmt` it has. A row of the coverage table lists the kinds its template triggers (`implicit_calls`); the rule is one-way: a listed kind that the run did not observe is allowed, and an observed implicit call that no listed kind claims fails the take.
+`kind` of an implicit call, with the `site` and `stmt` it has. A row of the coverage table lists the kinds its template triggers (`implicit_calls`); for a fixture the check goes both ways: every observed implicit call must be claimed by a listed kind, and every listed kind must be observed. In combos and programs (§8), a listed kind that the run does not observe is allowed; an observed implicit call that no listed kind claims fails there too.
 
 **Go** (`site`: the line the runtime reports, with the column restored from the AST).
 
