@@ -25,3 +25,29 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:29:6 ctxPkgSE');
+  final u = "c30";
+  final String? n = d() ? "c20" : null;
+  String x;
+  try {
+    x = n ?? (throw ctxSrc);
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSC');
+  final u = ctxSrc;
+  final String? n = d() ? "c20" : null;
+  String x;
+  try {
+    x = n ?? (throw "c10");
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}

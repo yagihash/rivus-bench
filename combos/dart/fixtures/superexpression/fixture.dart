@@ -422,4 +422,416 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_super_method_arg__call': flow_super_method_arg__call, 'flow_super_method_arg__generic': flow_super_method_arg__generic, 'flow_super_method_arg__file': flow_super_method_arg__file, 'flow_super_method_arg__pkg': flow_super_method_arg__pkg, 'flow_super_method_arg__closure': flow_super_method_arg__closure, 'flow_super_method_arg__iface': flow_super_method_arg__iface, 'flow_super_method_arg__field': flow_super_method_arg__field, 'flow_super_method_arg__elem': flow_super_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Upflow_super_method_arg_string__call {
+  String pass(String x) {
+    p('fixture.dart:426:10 Upflow_super_method_arg_string__call.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__call extends Upflow_super_method_arg_string__call {
+  @override
+  String pass(String x) {
+    p('fixture.dart:433:10 Downflow_super_method_arg_string__call.pass');
+    return super.pass(x);
+  }
+}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:439:6 ctxCallSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_super_method_arg_string__call();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+void flow_super_method_arg_string__call() {
+  p('fixture.dart:448:6 flow_super_method_arg_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Upflow_super_method_arg_string__generic {
+  String pass(String x) {
+    p('fixture.dart:455:10 Upflow_super_method_arg_string__generic.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__generic extends Upflow_super_method_arg_string__generic {
+  @override
+  String pass(String x) {
+    p('fixture.dart:462:10 Downflow_super_method_arg_string__generic.pass');
+    return super.pass(x);
+  }
+}
+
+void flow_super_method_arg_string__generic() {
+  p('fixture.dart:468:6 flow_super_method_arg_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:474:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_super_method_arg_string__generic();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upflow_super_method_arg_string__file {
+  String pass(String x) {
+    p('fixture.dart:485:10 Upflow_super_method_arg_string__file.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__file extends Upflow_super_method_arg_string__file {
+  @override
+  String pass(String x) {
+    p('fixture.dart:492:10 Downflow_super_method_arg_string__file.pass');
+    return super.pass(x);
+  }
+}
+
+void flow_super_method_arg_string__file() {
+  p('fixture.dart:498:6 flow_super_method_arg_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_super_method_arg_string__pkg() {
+  p('fixture.dart:504:6 flow_super_method_arg_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Upflow_super_method_arg_string__closure {
+  String pass(String x) {
+    p('fixture.dart:511:10 Upflow_super_method_arg_string__closure.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__closure extends Upflow_super_method_arg_string__closure {
+  @override
+  String pass(String x) {
+    p('fixture.dart:518:10 Downflow_super_method_arg_string__closure.pass');
+    return super.pass(x);
+  }
+}
+
+void flow_super_method_arg_string__closure() {
+  p('fixture.dart:524:6 flow_super_method_arg_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:527:17 func-lit');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Downflow_super_method_arg_string__closure();
+    final r = o.pass(a);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Upflow_super_method_arg_string__iface {
+  String pass(String x) {
+    p('fixture.dart:539:10 Upflow_super_method_arg_string__iface.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__iface extends Upflow_super_method_arg_string__iface {
+  @override
+  String pass(String x) {
+    p('fixture.dart:546:10 Downflow_super_method_arg_string__iface.pass');
+    return super.pass(x);
+  }
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:557:8 CtxImplSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Downflow_super_method_arg_string__iface();
+    final r = o.pass(a);
+    sinkString(r);
+  }
+}
+
+void flow_super_method_arg_string__iface() {
+  p('fixture.dart:567:6 flow_super_method_arg_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Upflow_super_method_arg_string__field {
+  String pass(String x) {
+    p('fixture.dart:575:10 Upflow_super_method_arg_string__field.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__field extends Upflow_super_method_arg_string__field {
+  @override
+  String pass(String x) {
+    p('fixture.dart:582:10 Downflow_super_method_arg_string__field.pass');
+    return super.pass(x);
+  }
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_super_method_arg_string__field() {
+  p('fixture.dart:592:6 flow_super_method_arg_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_super_method_arg_string__field();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upflow_super_method_arg_string__elem {
+  String pass(String x) {
+    p('fixture.dart:606:10 Upflow_super_method_arg_string__elem.pass');
+    return x;
+  }
+}
+class Downflow_super_method_arg_string__elem extends Upflow_super_method_arg_string__elem {
+  @override
+  String pass(String x) {
+    p('fixture.dart:613:10 Downflow_super_method_arg_string__elem.pass');
+    return super.pass(x);
+  }
+}
+
+void flow_super_method_arg_string__elem() {
+  p('fixture.dart:619:6 flow_super_method_arg_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_super_method_arg_string__elem();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upctrl_2__call {
+  String pass(String x) {
+    p('fixture.dart:632:10 Upctrl_2__call.pass');
+    return x;
+  }
+}
+class Downctrl_2__call extends Upctrl_2__call {
+  @override
+  String pass(String x) {
+    p('fixture.dart:639:10 Downctrl_2__call.pass');
+    return super.pass(x);
+  }
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:645:6 ctxCallSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__call();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:654:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Upctrl_2__generic {
+  String pass(String x) {
+    p('fixture.dart:661:10 Upctrl_2__generic.pass');
+    return x;
+  }
+}
+class Downctrl_2__generic extends Upctrl_2__generic {
+  @override
+  String pass(String x) {
+    p('fixture.dart:668:10 Downctrl_2__generic.pass');
+    return super.pass(x);
+  }
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:674:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:680:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__generic();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upctrl_2__file {
+  String pass(String x) {
+    p('fixture.dart:691:10 Upctrl_2__file.pass');
+    return x;
+  }
+}
+class Downctrl_2__file extends Upctrl_2__file {
+  @override
+  String pass(String x) {
+    p('fixture.dart:698:10 Downctrl_2__file.pass');
+    return super.pass(x);
+  }
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:704:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:710:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Upctrl_2__closure {
+  String pass(String x) {
+    p('fixture.dart:717:10 Upctrl_2__closure.pass');
+    return x;
+  }
+}
+class Downctrl_2__closure extends Upctrl_2__closure {
+  @override
+  String pass(String x) {
+    p('fixture.dart:724:10 Downctrl_2__closure.pass');
+    return super.pass(x);
+  }
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:730:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:733:17 func-lit');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Downctrl_2__closure();
+    final r = o.pass(a);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Upctrl_2__iface {
+  String pass(String x) {
+    p('fixture.dart:745:10 Upctrl_2__iface.pass');
+    return x;
+  }
+}
+class Downctrl_2__iface extends Upctrl_2__iface {
+  @override
+  String pass(String x) {
+    p('fixture.dart:752:10 Downctrl_2__iface.pass');
+    return super.pass(x);
+  }
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:763:8 CtxImplSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Downctrl_2__iface();
+    final r = o.pass(a);
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:773:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Upctrl_2__field {
+  String pass(String x) {
+    p('fixture.dart:781:10 Upctrl_2__field.pass');
+    return x;
+  }
+}
+class Downctrl_2__field extends Upctrl_2__field {
+  @override
+  String pass(String x) {
+    p('fixture.dart:788:10 Downctrl_2__field.pass');
+    return super.pass(x);
+  }
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:798:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__field();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+class Upctrl_2__elem {
+  String pass(String x) {
+    p('fixture.dart:812:10 Upctrl_2__elem.pass');
+    return x;
+  }
+}
+class Downctrl_2__elem extends Upctrl_2__elem {
+  @override
+  String pass(String x) {
+    p('fixture.dart:819:10 Downctrl_2__elem.pass');
+    return super.pass(x);
+  }
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:825:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__elem();
+  final r = o.pass(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_super_method_arg__call': flow_super_method_arg__call, 'flow_super_method_arg__generic': flow_super_method_arg__generic, 'flow_super_method_arg__file': flow_super_method_arg__file, 'flow_super_method_arg__pkg': flow_super_method_arg__pkg, 'flow_super_method_arg__closure': flow_super_method_arg__closure, 'flow_super_method_arg__iface': flow_super_method_arg__iface, 'flow_super_method_arg__field': flow_super_method_arg__field, 'flow_super_method_arg__elem': flow_super_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_super_method_arg_string__call': flow_super_method_arg_string__call, 'flow_super_method_arg_string__generic': flow_super_method_arg_string__generic, 'flow_super_method_arg_string__file': flow_super_method_arg_string__file, 'flow_super_method_arg_string__pkg': flow_super_method_arg_string__pkg, 'flow_super_method_arg_string__closure': flow_super_method_arg_string__closure, 'flow_super_method_arg_string__iface': flow_super_method_arg_string__iface, 'flow_super_method_arg_string__field': flow_super_method_arg_string__field, 'flow_super_method_arg_string__elem': flow_super_method_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

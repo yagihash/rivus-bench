@@ -643,4 +643,426 @@ void ctrl_1__elem() {
   sink(r ?? 0);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field__call': flow_null_aware_field__call, 'flow_null_aware_field__generic': flow_null_aware_field__generic, 'flow_null_aware_field__file': flow_null_aware_field__file, 'flow_null_aware_field__pkg': flow_null_aware_field__pkg, 'flow_null_aware_field__closure': flow_null_aware_field__closure, 'flow_null_aware_field__iface': flow_null_aware_field__iface, 'flow_null_aware_field__field': flow_null_aware_field__field, 'flow_null_aware_field__elem': flow_null_aware_field__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__file': flow_null_aware_cond__file, 'flow_null_aware_cond__pkg': flow_null_aware_cond__pkg, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Gxflow_null_aware_field_string__call {
+  final String _v;
+  Gxflow_null_aware_field_string__call(this._v);
+  String get v {
+    p('fixture.dart:649:14 Gxflow_null_aware_field_string__call.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:653:14 Gxflow_null_aware_field_string__call.w');
+    return _v + _v;
+  }
+}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:659:6 ctxCallSE');
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final base = Gxflow_null_aware_field_string__call(a);
+  final Gxflow_null_aware_field_string__call? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+void flow_null_aware_field_string__call() {
+  p('fixture.dart:670:6 flow_null_aware_field_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Gxflow_null_aware_field_string__generic {
+  final String _v;
+  Gxflow_null_aware_field_string__generic(this._v);
+  String get v {
+    p('fixture.dart:679:14 Gxflow_null_aware_field_string__generic.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:683:14 Gxflow_null_aware_field_string__generic.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field_string__generic() {
+  p('fixture.dart:689:6 flow_null_aware_field_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:695:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final base = Gxflow_null_aware_field_string__generic(a);
+  final Gxflow_null_aware_field_string__generic? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxflow_null_aware_field_string__file {
+  final String _v;
+  Gxflow_null_aware_field_string__file(this._v);
+  String get v {
+    p('fixture.dart:710:14 Gxflow_null_aware_field_string__file.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:714:14 Gxflow_null_aware_field_string__file.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field_string__file() {
+  p('fixture.dart:720:6 flow_null_aware_field_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_null_aware_field_string__pkg() {
+  p('fixture.dart:726:6 flow_null_aware_field_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Gxflow_null_aware_field_string__closure {
+  final String _v;
+  Gxflow_null_aware_field_string__closure(this._v);
+  String get v {
+    p('fixture.dart:735:14 Gxflow_null_aware_field_string__closure.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:739:14 Gxflow_null_aware_field_string__closure.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field_string__closure() {
+  p('fixture.dart:745:6 flow_null_aware_field_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:748:17 func-lit');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final base = Gxflow_null_aware_field_string__closure(a);
+    final Gxflow_null_aware_field_string__closure? o = c >= 0 && d() ? base : null;
+    final r = o?.v;
+    sinkString(r ?? "");
+  };
+  ctxCl();
+}
+
+class Gxflow_null_aware_field_string__iface {
+  final String _v;
+  Gxflow_null_aware_field_string__iface(this._v);
+  String get v {
+    p('fixture.dart:764:14 Gxflow_null_aware_field_string__iface.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:768:14 Gxflow_null_aware_field_string__iface.w');
+    return _v + _v;
+  }
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:779:8 CtxImplSE.run');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final base = Gxflow_null_aware_field_string__iface(a);
+    final Gxflow_null_aware_field_string__iface? o = c >= 0 && d() ? base : null;
+    final r = o?.v;
+    sinkString(r ?? "");
+  }
+}
+
+void flow_null_aware_field_string__iface() {
+  p('fixture.dart:791:6 flow_null_aware_field_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Gxflow_null_aware_field_string__field {
+  final String _v;
+  Gxflow_null_aware_field_string__field(this._v);
+  String get v {
+    p('fixture.dart:801:14 Gxflow_null_aware_field_string__field.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:805:14 Gxflow_null_aware_field_string__field.w');
+    return _v + _v;
+  }
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_null_aware_field_string__field() {
+  p('fixture.dart:815:6 flow_null_aware_field_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final base = Gxflow_null_aware_field_string__field(a);
+  final Gxflow_null_aware_field_string__field? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxflow_null_aware_field_string__elem {
+  final String _v;
+  Gxflow_null_aware_field_string__elem(this._v);
+  String get v {
+    p('fixture.dart:833:14 Gxflow_null_aware_field_string__elem.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:837:14 Gxflow_null_aware_field_string__elem.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field_string__elem() {
+  p('fixture.dart:843:6 flow_null_aware_field_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final base = Gxflow_null_aware_field_string__elem(a);
+  final Gxflow_null_aware_field_string__elem? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxctrl_2__call {
+  final String _v;
+  Gxctrl_2__call(this._v);
+  String get v {
+    p('fixture.dart:860:14 Gxctrl_2__call.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:864:14 Gxctrl_2__call.w');
+    return _v + _v;
+  }
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:870:6 ctxCallSC');
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final base = Gxctrl_2__call(a);
+  final Gxctrl_2__call? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:881:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Gxctrl_2__generic {
+  final String _v;
+  Gxctrl_2__generic(this._v);
+  String get v {
+    p('fixture.dart:890:14 Gxctrl_2__generic.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:894:14 Gxctrl_2__generic.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:900:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:906:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final base = Gxctrl_2__generic(a);
+  final Gxctrl_2__generic? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxctrl_2__file {
+  final String _v;
+  Gxctrl_2__file(this._v);
+  String get v {
+    p('fixture.dart:921:14 Gxctrl_2__file.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:925:14 Gxctrl_2__file.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:931:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:937:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Gxctrl_2__closure {
+  final String _v;
+  Gxctrl_2__closure(this._v);
+  String get v {
+    p('fixture.dart:946:14 Gxctrl_2__closure.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:950:14 Gxctrl_2__closure.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:956:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:959:17 func-lit');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final base = Gxctrl_2__closure(a);
+    final Gxctrl_2__closure? o = c >= 0 && d() ? base : null;
+    final r = o?.v;
+    sinkString(r ?? "");
+  };
+  ctxCl();
+}
+
+class Gxctrl_2__iface {
+  final String _v;
+  Gxctrl_2__iface(this._v);
+  String get v {
+    p('fixture.dart:975:14 Gxctrl_2__iface.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:979:14 Gxctrl_2__iface.w');
+    return _v + _v;
+  }
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:990:8 CtxImplSC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final base = Gxctrl_2__iface(a);
+    final Gxctrl_2__iface? o = c >= 0 && d() ? base : null;
+    final r = o?.v;
+    sinkString(r ?? "");
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:1002:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Gxctrl_2__field {
+  final String _v;
+  Gxctrl_2__field(this._v);
+  String get v {
+    p('fixture.dart:1012:14 Gxctrl_2__field.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:1016:14 Gxctrl_2__field.w');
+    return _v + _v;
+  }
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:1026:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final base = Gxctrl_2__field(a);
+  final Gxctrl_2__field? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+class Gxctrl_2__elem {
+  final String _v;
+  Gxctrl_2__elem(this._v);
+  String get v {
+    p('fixture.dart:1044:14 Gxctrl_2__elem.v');
+    return _v;
+  }
+  String get w {
+    p('fixture.dart:1048:14 Gxctrl_2__elem.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:1054:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final base = Gxctrl_2__elem(a);
+  final Gxctrl_2__elem? o = c >= 0 && d() ? base : null;
+  final r = o?.v;
+  sinkString(r ?? "");
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field__call': flow_null_aware_field__call, 'flow_null_aware_field__generic': flow_null_aware_field__generic, 'flow_null_aware_field__file': flow_null_aware_field__file, 'flow_null_aware_field__pkg': flow_null_aware_field__pkg, 'flow_null_aware_field__closure': flow_null_aware_field__closure, 'flow_null_aware_field__iface': flow_null_aware_field__iface, 'flow_null_aware_field__field': flow_null_aware_field__field, 'flow_null_aware_field__elem': flow_null_aware_field__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__file': flow_null_aware_cond__file, 'flow_null_aware_cond__pkg': flow_null_aware_cond__pkg, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_null_aware_field_string__call': flow_null_aware_field_string__call, 'flow_null_aware_field_string__generic': flow_null_aware_field_string__generic, 'flow_null_aware_field_string__file': flow_null_aware_field_string__file, 'flow_null_aware_field_string__pkg': flow_null_aware_field_string__pkg, 'flow_null_aware_field_string__closure': flow_null_aware_field_string__closure, 'flow_null_aware_field_string__iface': flow_null_aware_field_string__iface, 'flow_null_aware_field_string__field': flow_null_aware_field_string__field, 'flow_null_aware_field_string__elem': flow_null_aware_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

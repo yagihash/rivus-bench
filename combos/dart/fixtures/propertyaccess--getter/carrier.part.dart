@@ -19,3 +19,23 @@ void ctxFileC(int ctxSrc) {
   final y = Gxctrl_1__file(b).w;
   sink(x + y);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:23:6 ctxFileSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final x = Gxflow_getter_field_string__file(a).v;
+  final y = Gxflow_getter_field_string__file(b).w;
+  sinkString(x + y);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:33:6 ctxFileSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final x = Gxctrl_2__file(a).v;
+  final y = Gxctrl_2__file(b).w;
+  sinkString(x + y);
+}

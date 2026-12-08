@@ -298,4 +298,292 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_primary_arg_field__call': flow_primary_arg_field__call, 'flow_primary_arg_field__generic': flow_primary_arg_field__generic, 'flow_primary_arg_field__file': flow_primary_arg_field__file, 'flow_primary_arg_field__pkg': flow_primary_arg_field__pkg, 'flow_primary_arg_field__closure': flow_primary_arg_field__closure, 'flow_primary_arg_field__iface': flow_primary_arg_field__iface, 'flow_primary_arg_field__field': flow_primary_arg_field__field, 'flow_primary_arg_field__elem': flow_primary_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Pdflow_primary_arg_field_string__call(final String x, var String y) {
+  this {
+    p('fixture.dart:302:3 Pdflow_primary_arg_field_string__call');
+  }
+}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:307:6 ctxCallSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Pdflow_primary_arg_field_string__call(a, "mark").x;
+  sinkString(r);
+}
+
+void flow_primary_arg_field_string__call() {
+  p('fixture.dart:315:6 flow_primary_arg_field_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Pdflow_primary_arg_field_string__generic(final String x, var String y) {
+  this {
+    p('fixture.dart:322:3 Pdflow_primary_arg_field_string__generic');
+  }
+}
+
+void flow_primary_arg_field_string__generic() {
+  p('fixture.dart:327:6 flow_primary_arg_field_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:333:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Pdflow_primary_arg_field_string__generic(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdflow_primary_arg_field_string__file(final String x, var String y) {
+  this {
+    p('fixture.dart:343:3 Pdflow_primary_arg_field_string__file');
+  }
+}
+
+void flow_primary_arg_field_string__file() {
+  p('fixture.dart:348:6 flow_primary_arg_field_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_primary_arg_field_string__pkg() {
+  p('fixture.dart:354:6 flow_primary_arg_field_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Pdflow_primary_arg_field_string__closure(final String x, var String y) {
+  this {
+    p('fixture.dart:361:3 Pdflow_primary_arg_field_string__closure');
+  }
+}
+
+void flow_primary_arg_field_string__closure() {
+  p('fixture.dart:366:6 flow_primary_arg_field_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:369:17 func-lit');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = Pdflow_primary_arg_field_string__closure(a, "mark").x;
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Pdflow_primary_arg_field_string__iface(final String x, var String y) {
+  this {
+    p('fixture.dart:380:3 Pdflow_primary_arg_field_string__iface');
+  }
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:390:8 CtxImplSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = Pdflow_primary_arg_field_string__iface(a, "mark").x;
+    sinkString(r);
+  }
+}
+
+void flow_primary_arg_field_string__iface() {
+  p('fixture.dart:399:6 flow_primary_arg_field_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Pdflow_primary_arg_field_string__field(final String x, var String y) {
+  this {
+    p('fixture.dart:407:3 Pdflow_primary_arg_field_string__field');
+  }
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_primary_arg_field_string__field() {
+  p('fixture.dart:416:6 flow_primary_arg_field_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Pdflow_primary_arg_field_string__field(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdflow_primary_arg_field_string__elem(final String x, var String y) {
+  this {
+    p('fixture.dart:429:3 Pdflow_primary_arg_field_string__elem');
+  }
+}
+
+void flow_primary_arg_field_string__elem() {
+  p('fixture.dart:434:6 flow_primary_arg_field_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Pdflow_primary_arg_field_string__elem(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdctrl_2__call(final String x, var String y) {
+  this {
+    p('fixture.dart:446:3 Pdctrl_2__call');
+  }
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:451:6 ctxCallSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Pdctrl_2__call(a, "mark").x;
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:459:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Pdctrl_2__generic(final String x, var String y) {
+  this {
+    p('fixture.dart:466:3 Pdctrl_2__generic');
+  }
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:471:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:477:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Pdctrl_2__generic(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdctrl_2__file(final String x, var String y) {
+  this {
+    p('fixture.dart:487:3 Pdctrl_2__file');
+  }
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:492:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:498:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Pdctrl_2__closure(final String x, var String y) {
+  this {
+    p('fixture.dart:505:3 Pdctrl_2__closure');
+  }
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:510:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:513:17 func-lit');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = Pdctrl_2__closure(a, "mark").x;
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Pdctrl_2__iface(final String x, var String y) {
+  this {
+    p('fixture.dart:524:3 Pdctrl_2__iface');
+  }
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:534:8 CtxImplSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = Pdctrl_2__iface(a, "mark").x;
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:543:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Pdctrl_2__field(final String x, var String y) {
+  this {
+    p('fixture.dart:551:3 Pdctrl_2__field');
+  }
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:560:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Pdctrl_2__field(a, "mark").x;
+  sinkString(r);
+}
+
+class Pdctrl_2__elem(final String x, var String y) {
+  this {
+    p('fixture.dart:573:3 Pdctrl_2__elem');
+  }
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:578:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Pdctrl_2__elem(a, "mark").x;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_primary_arg_field__call': flow_primary_arg_field__call, 'flow_primary_arg_field__generic': flow_primary_arg_field__generic, 'flow_primary_arg_field__file': flow_primary_arg_field__file, 'flow_primary_arg_field__pkg': flow_primary_arg_field__pkg, 'flow_primary_arg_field__closure': flow_primary_arg_field__closure, 'flow_primary_arg_field__iface': flow_primary_arg_field__iface, 'flow_primary_arg_field__field': flow_primary_arg_field__field, 'flow_primary_arg_field__elem': flow_primary_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_primary_arg_field_string__call': flow_primary_arg_field_string__call, 'flow_primary_arg_field_string__generic': flow_primary_arg_field_string__generic, 'flow_primary_arg_field_string__file': flow_primary_arg_field_string__file, 'flow_primary_arg_field_string__pkg': flow_primary_arg_field_string__pkg, 'flow_primary_arg_field_string__closure': flow_primary_arg_field_string__closure, 'flow_primary_arg_field_string__iface': flow_primary_arg_field_string__iface, 'flow_primary_arg_field_string__field': flow_primary_arg_field_string__field, 'flow_primary_arg_field_string__elem': flow_primary_arg_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

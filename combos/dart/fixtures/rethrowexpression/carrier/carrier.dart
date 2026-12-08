@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:35:6 ctxPkgSE');
+  final u = "c30";
+  var x = "c20";
+  try {
+    try {
+      throw ctxSrc;
+    } catch (e) {
+      rethrow;
+    }
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:51:6 ctxPkgSC');
+  final u = "c30";
+  var x = ctxSrc;
+  try {
+    try {
+      throw "c10";
+    } catch (e) {
+      rethrow;
+    }
+  } on String catch (e) {
+    x = e;
+  }
+  sinkString(x);
+}

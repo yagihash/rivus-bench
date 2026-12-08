@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   final r = Qbctrl_1__pkg(a).y;
   sink(r);
 }
+
+class Qbflow_body_init_field_string__pkg(final String x) {
+  final String y;
+
+  this : y = x {
+    p('carrier/carrier.dart:38:3 Qbflow_body_init_field_string__pkg');
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:43:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Qbflow_body_init_field_string__pkg(a).y;
+  sinkString(r);
+}
+
+class Qbctrl_2__pkg(final String x) {
+  final String y;
+
+  this : y = x {
+    p('carrier/carrier.dart:54:3 Qbctrl_2__pkg');
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:59:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Qbctrl_2__pkg(a).y;
+  sinkString(r);
+}

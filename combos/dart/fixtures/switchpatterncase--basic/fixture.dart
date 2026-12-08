@@ -478,4 +478,316 @@ void ctrl_1__elem() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patcase_or__call': flow_patcase_or__call, 'flow_patcase_or__generic': flow_patcase_or__generic, 'flow_patcase_or__file': flow_patcase_or__file, 'flow_patcase_or__pkg': flow_patcase_or__pkg, 'flow_patcase_or__closure': flow_patcase_or__closure, 'flow_patcase_or__iface': flow_patcase_or__iface, 'flow_patcase_or__field': flow_patcase_or__field, 'flow_patcase_or__elem': flow_patcase_or__elem, 'flow_patcase_scrutinee__call': flow_patcase_scrutinee__call, 'flow_patcase_scrutinee__generic': flow_patcase_scrutinee__generic, 'flow_patcase_scrutinee__file': flow_patcase_scrutinee__file, 'flow_patcase_scrutinee__pkg': flow_patcase_scrutinee__pkg, 'flow_patcase_scrutinee__closure': flow_patcase_scrutinee__closure, 'flow_patcase_scrutinee__iface': flow_patcase_scrutinee__iface, 'flow_patcase_scrutinee__field': flow_patcase_scrutinee__field, 'flow_patcase_scrutinee__elem': flow_patcase_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:481:6 ctxCallSE');
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = ctxSrc;
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_patcase_or_string__call() {
+  p('fixture.dart:498:6 flow_patcase_or_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+void flow_patcase_or_string__generic() {
+  p('fixture.dart:504:6 flow_patcase_or_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:510:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = ctxSrc;
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_patcase_or_string__file() {
+  p('fixture.dart:528:6 flow_patcase_or_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_patcase_or_string__pkg() {
+  p('fixture.dart:534:6 flow_patcase_or_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+void flow_patcase_or_string__closure() {
+  p('fixture.dart:540:6 flow_patcase_or_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:543:17 func-lit');
+    var x = "";
+    final s = 40;
+    final u = "c50";
+    final v = d() ? s : (d() ? 2 : 0);
+    switch (v) {
+      case 1 || 2:
+        x = ctxSrc;
+      case > 5:
+        x = "c20";
+      default:
+        x = "c30";
+    }
+    sinkString(x);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:567:8 CtxImplSE.run');
+    var x = "";
+    final s = 40;
+    final u = "c50";
+    final v = d() ? s : (d() ? 2 : 0);
+    switch (v) {
+      case 1 || 2:
+        x = ctxSrc;
+      case > 5:
+        x = "c20";
+      default:
+        x = "c30";
+    }
+    sinkString(x);
+  }
+}
+
+void flow_patcase_or_string__iface() {
+  p('fixture.dart:585:6 flow_patcase_or_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_patcase_or_string__field() {
+  p('fixture.dart:596:6 flow_patcase_or_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = ctxSrc;
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void flow_patcase_or_string__elem() {
+  p('fixture.dart:617:6 flow_patcase_or_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  var x = "";
+  final s = 40;
+  final u = "c50";
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = ctxSrc;
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:637:6 ctxCallSC');
+  var x = "";
+  final s = 40;
+  final u = ctxSrc;
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:654:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:660:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:666:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  var x = "";
+  final s = 40;
+  final u = ctxSrc;
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:684:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:690:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:696:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:699:17 func-lit');
+    var x = "";
+    final s = 40;
+    final u = ctxSrc;
+    final v = d() ? s : (d() ? 2 : 0);
+    switch (v) {
+      case 1 || 2:
+        x = "c10";
+      case > 5:
+        x = "c20";
+      default:
+        x = "c30";
+    }
+    sinkString(x);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:723:8 CtxImplSC.run');
+    var x = "";
+    final s = 40;
+    final u = ctxSrc;
+    final v = d() ? s : (d() ? 2 : 0);
+    switch (v) {
+      case 1 || 2:
+        x = "c10";
+      case > 5:
+        x = "c20";
+      default:
+        x = "c30";
+    }
+    sinkString(x);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:741:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:752:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  var x = "";
+  final s = 40;
+  final u = ctxSrc;
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:773:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  var x = "";
+  final s = 40;
+  final u = ctxSrc;
+  final v = d() ? s : (d() ? 2 : 0);
+  switch (v) {
+    case 1 || 2:
+      x = "c10";
+    case > 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patcase_or__call': flow_patcase_or__call, 'flow_patcase_or__generic': flow_patcase_or__generic, 'flow_patcase_or__file': flow_patcase_or__file, 'flow_patcase_or__pkg': flow_patcase_or__pkg, 'flow_patcase_or__closure': flow_patcase_or__closure, 'flow_patcase_or__iface': flow_patcase_or__iface, 'flow_patcase_or__field': flow_patcase_or__field, 'flow_patcase_or__elem': flow_patcase_or__elem, 'flow_patcase_scrutinee__call': flow_patcase_scrutinee__call, 'flow_patcase_scrutinee__generic': flow_patcase_scrutinee__generic, 'flow_patcase_scrutinee__file': flow_patcase_scrutinee__file, 'flow_patcase_scrutinee__pkg': flow_patcase_scrutinee__pkg, 'flow_patcase_scrutinee__closure': flow_patcase_scrutinee__closure, 'flow_patcase_scrutinee__iface': flow_patcase_scrutinee__iface, 'flow_patcase_scrutinee__field': flow_patcase_scrutinee__field, 'flow_patcase_scrutinee__elem': flow_patcase_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_patcase_or_string__call': flow_patcase_or_string__call, 'flow_patcase_or_string__generic': flow_patcase_or_string__generic, 'flow_patcase_or_string__file': flow_patcase_or_string__file, 'flow_patcase_or_string__pkg': flow_patcase_or_string__pkg, 'flow_patcase_or_string__closure': flow_patcase_or_string__closure, 'flow_patcase_or_string__iface': flow_patcase_or_string__iface, 'flow_patcase_or_string__field': flow_patcase_or_string__field, 'flow_patcase_or_string__elem': flow_patcase_or_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

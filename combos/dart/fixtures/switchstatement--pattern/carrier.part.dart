@@ -50,3 +50,37 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:54:6 ctxFileSE');
+  String x;
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = "c50";
+  switch (s) {
+    case < 0:
+      x = ctxSrc;
+    case >= 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:71:6 ctxFileSC');
+  String x;
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = ctxSrc;
+  switch (s) {
+    case < 0:
+      x = "c10";
+    case >= 5:
+      x = "c20";
+    default:
+      x = "c30";
+  }
+  sinkString(x);
+}

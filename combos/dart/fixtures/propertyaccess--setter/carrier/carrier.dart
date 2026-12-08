@@ -43,3 +43,47 @@ void ctxPkgC(int ctxSrc) {
   final r = b.v;
   sink(r);
 }
+
+class Bxflow_set_get_string__pkg {
+  String _v = "";
+  String get v {
+    p('carrier/carrier.dart:49:14 Bxflow_set_get_string__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:53:7 Bxflow_set_get_string__pkg.v');
+    _v = x;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:59:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final b = Bxflow_set_get_string__pkg();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}
+
+class Bxctrl_2__pkg {
+  String _v = "";
+  String get v {
+    p('carrier/carrier.dart:71:14 Bxctrl_2__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:75:7 Bxctrl_2__pkg.v');
+    _v = x;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:81:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final b = Bxctrl_2__pkg();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}

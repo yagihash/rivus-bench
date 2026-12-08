@@ -26,3 +26,21 @@ void ctxFileC(int ctxSrc) {
   final m = {k & 1: a, 2: 0};
   sink(m[0] ?? -5);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final k = 20;
+  final m = {k & 1: a, 2: ""};
+  sinkString(m[0] ?? "mark");
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:39:6 ctxFileSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final k = 20;
+  final m = {k & 1: a, 2: ""};
+  sinkString(m[0] ?? "mark");
+}

@@ -19,3 +19,23 @@ void ctxFileC(int ctxSrc) {
   final r = b.v;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:23:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final b = Bxflow_set_get_string__file();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:33:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final b = Bxctrl_2__file();
+  b.v = a;
+  final r = b.v;
+  sinkString(r);
+}
