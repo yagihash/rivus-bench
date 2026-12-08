@@ -9,6 +9,7 @@ set -euo pipefail
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=20 combos_mode dart
   COMBOS_BATCH=20 combos_ret_mode dart # the return direction (docs/G14-PLAN.md, CI choice A)
+  programs_mode dart                   # the G15 programs (docs/G15-PLAN.md)
   exit 0
 fi
 

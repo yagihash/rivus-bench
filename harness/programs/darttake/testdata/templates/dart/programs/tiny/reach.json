@@ -1,0 +1,13 @@
+{
+  "implicit_calls": ["tostring"],
+  "scenarios": ["req-ok", "req-ow"],
+  "uses": {"kinds": [], "ctxs": ["call", "return"]},
+  "layers": {"svc": "arg-param", "dead": "arg-param"},
+  "reach": [
+    {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"], "ctxs": ["return", "call"]},
+    {"scenario": "req-ok", "from": "r-name", "to": "k-str", "reached": true},
+    {"scenario": "req-ok", "from": "r-k", "to": "k-aud", "reached": true, "implicit": true},
+    {"scenario": "req-ow", "from": "r-id2", "to": "k-ow", "reached": false, "reason": "overwritten"},
+    {"scenario": "req-ow", "from": "r-san", "to": "k-san", "reached": false, "reason": "sanitised"}
+  ]
+}
