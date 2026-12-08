@@ -18,11 +18,22 @@ func runGenCombos(args []string, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	typ := fs.String("type", "int", "with string: write only combos/<lang>/reps-string.json (G13-STR); the fixtures and the truth are not generated from it yet")
+	dir := fs.String("dir", "", "with ret: the return direction (docs/G14-PLAN.md), combos/<lang>/return; empty: the argument direction (G13)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	if *lang != "go" && *lang != "dart" && *lang != "rust" {
 		fmt.Fprintln(stderr, "gen-combos: -lang go, dart or rust is required")
+		return 2
+	}
+	if *dir == "ret" {
+		if err := combos.GenerateReturn(*root, *lang); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+		return 0
+	} else if *dir != "" {
+		fmt.Fprintln(stderr, "gen-combos: -dir ret or empty")
 		return 2
 	}
 	if *typ == "string" {
