@@ -1,4 +1,4 @@
-// The entry of the config reader (docs/G15-PLAN.md §1): load reads the files, read lexes and parses them, prepare renames, defaults and merges,
+// The entry of the config reader: load reads the files, read lexes and parses them, prepare renames, defaults and merges,
 // and emit writes the result.
 use crate::emit::{emit, report};
 use crate::fakes_conn::Conn;

@@ -25,7 +25,7 @@ func TestMarkdownEmpty(t *testing.T) {
 
 var tcs = map[string]ToolchainInfo{"go": {"go1.27.4", "go1.27"}, "dart": {"Dart 3.14.1 (stable)", "3.14"}, "rust": {"rustc 1.100.0", "1.100"}}
 
-// v0.4.0 -> v0.5.0 of docs/G12-PLAN.md §3.4: 116 Dart calls rows added.
+// v0.4.0 -> v0.5.0: 116 Dart calls rows added.
 func TestMarkdownV040V050(t *testing.T) {
 	r := Report{
 		Old: "v0.4.0", New: "v0.5.0",

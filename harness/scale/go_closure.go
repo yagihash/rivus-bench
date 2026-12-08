@@ -6,7 +6,7 @@ func init() {
 	RegisterShape("go", "closure", goClosure)
 }
 
-// goClosure renders closure (PLAN §1.8): one helper apply(f, x) that calls f(x), and N units; unit i captures source i in a local,
+// goClosure renders closure: one helper apply(f, x) that calls f(x), and N units; unit i captures source i in a local,
 // makes a closure that adds it to its argument and passes the closure to apply. The helper is in run.go. The closure's step is the
 // lane's Step (x + k; for strings, concatenation of the two).
 func goClosure(o Options) (Program, error) {

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// The reasons of the real tags (DESIGN.md section 10, "G12 check"). A checkout without the
+// The reasons of the real tags (the real tags of the repository). A checkout without the
 // tags (a shallow one) skips the test.
 func TestRealTagsReasons(t *testing.T) {
 	root := "../.."

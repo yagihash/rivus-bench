@@ -1,4 +1,4 @@
-// The entry of the batch pipeline (docs/G15-PLAN.md §1): ingest -> stages built from closures -> fan-out to the receivers (store, push,
+// The entry of the batch pipeline: ingest -> stages built from closures -> fan-out to the receivers (store, push,
 // aggregate) -> the sinks that read back from the database, the wire and the aggregate.
 use crate::fakes_conn::{Conn, Frame};
 use crate::fakes_db::{Db, Row};

@@ -16,7 +16,7 @@ type dartFile struct {
 	Lo, Hi int
 }
 
-// dartLayout places the n units (PLAN §1.10). With one package the files are u0000.dart, ... at the root, perFile units each. With
+// dartLayout places the n units. With one package the files are u0000.dart, ... at the root, perFile units each. With
 // pkgs > 1 the units go to the directories p0 ... p(pkgs-1), about n/pkgs each (the first n%pkgs get one more), and each directory
 // is split into files of perFile units: p3/u0000.dart.
 func dartLayout(n, perFile, pkgs int) []dartFile {

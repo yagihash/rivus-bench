@@ -138,8 +138,8 @@ class _Run {
 int _runIds = 0;
 final Set<String> _late = {};
 String _fixtureFile = 'fixture.dart';
-// The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory
-// (docs/G13-PLAN.md §2.2): a frame in one of them is a fixture frame, and a call site there carries that path as its file.
+// The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory:
+// a frame in one of them is a fixture frame, and a call site there carries that path as its file.
 List<String> _extraFiles = const [];
 
 /// Sets the files of the program that a frame must be in to count as the program's (harness/rt/dart/lib/prog.dart): paths below the
@@ -425,13 +425,13 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
     final fi = args.indexOf('--flows');
     if (fi >= 0) {
       final strings = <String, Object>{};
-      // "--flows 6:flow_x" is the fresh-process form (DESIGN.md §4.3): one source value and one variant.
+      // "--flows 6:flow_x" is the fresh-process form (docs/SPEC.md §4): one source value and one variant.
       final spec = args[fi + 1].split(':');
       var variants = flows ?? {};
       if (spec.length == 2) {
         variants = {for (final e in variants.entries) if (e.key == spec[1]) e.key: e.value};
       }
-      // "--flow-calls" also prints the calls the probes saw in each variant's runs (the combos set, docs/G13-PLAN.md §3.1).
+      // "--flow-calls" also prints the calls the probes saw in each variant's runs (the combos set).
       final calls = args.contains('--flow-calls') ? <String, Object>{} : null;
       final out = await runFlows(variants, parseSources(spec[0]), strings, calls);
       stdout.writeln(jsonEncode({'flows': out, if (strings.isNotEmpty) 'strings': strings, if (calls != null) 'calls': calls}));
@@ -498,7 +498,7 @@ int source() => _sourceValue;
 /// The sink of the value-flow variants: records what it receives in the run.
 void sink(int v) => _current('sink')?.sinks.add(v);
 
-/// The string form of [source] (DESIGN.md §4.3): "src" and the decimal of the source value
+/// The string form of [source] (docs/SPEC.md §4): "src" and the decimal of the source value
 /// ("src-1" outside a flow check), so that it changes with it.
 String sourceString() => 'src$_sourceValue';
 

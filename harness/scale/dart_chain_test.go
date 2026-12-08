@@ -16,7 +16,7 @@ func dartShape(t *testing.T, shape string, o Options) Program {
 	return p
 }
 
-// TestDartChainText is the sketch of PLAN §1.3 at N = 3, both lanes.
+// TestDartChainText is the sketch at N = 3, both lanes.
 func TestDartChainText(t *testing.T) {
 	p := dartShape(t, "chain", Options{N: 3})
 	u := srcText(p, "u0000.dart")
@@ -47,7 +47,7 @@ func TestDartChainText(t *testing.T) {
 	}
 }
 
-// TestDartSccText is the sketch of PLAN §1.4 at N = 3.
+// TestDartSccText is the sketch at N = 3.
 func TestDartSccText(t *testing.T) {
 	p := dartShape(t, "scc", Options{N: 3, Types: "int"})
 	u := srcText(p, "u0000.dart")

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// The Rust base of G11 (docs/G11-PLAN.md §2.4, §5a): the Lane values, the support file, the file splitter, run.rs, main.rs and
+// The Rust base of G11: the Lane values, the support file, the file splitter, run.rs, main.rs and
 // Cargo.toml. The shapes are in rust_<shape>.go and the check in rust_check.go.
 
 func init() { RegisterLang("rust", checkRust) }

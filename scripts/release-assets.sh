@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The release assets of <tag>: the full truth-diff against the tag before it (docs/G12-PLAN.md §5.1), written to <outdir>.
+# The release assets of <tag>: the full truth-diff against the tag before it, written to <outdir>.
 #   scripts/release-assets.sh <tag> <outdir>
 # Files: truth-diff-<prev>-<tag>.md (the full Markdown), truth-diff-<prev>-<tag>.json (the JSON), and
 # truth-diff-<prev>-<tag>_checksums.txt (sha256 of the two). Called by the build job of .github/workflows/tagpr.yml, which uploads them to

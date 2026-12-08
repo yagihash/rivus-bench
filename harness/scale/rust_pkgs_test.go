@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// TestRustPkgsLayout is PLAN §1.10 at N = 12, P = 3: the modules, their files, the imports and the places of the rows.
+// TestRustPkgsLayout is the layout at N = 12, P = 3: the modules, their files, the imports and the places of the rows.
 func TestRustPkgsLayout(t *testing.T) {
 	for _, shape := range []string{"chain", "dispatch"} {
 		p := rustShape(t, shape, Options{N: 12, PerFile: 5, Pkgs: 3})

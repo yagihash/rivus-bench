@@ -4,7 +4,7 @@ import "fmt"
 
 func init() { RegisterShape("rust", "closure", renderRustClosure) }
 
-// renderRustClosure is the shape `closure` (PLAN §1.8): one helper `apply(f: &dyn Fn(T) -> T, x: T) -> T` (one instance, a trait
+// renderRustClosure is the shape `closure`: one helper `apply(f: &dyn Fn(T) -> T, x: T) -> T` (one instance, a trait
 // object) and N functions that each capture their own source in a local, build a closure that adds it to its argument and pass the
 // closure to the helper. The meaning table is ShapeTables' closure: source i reaches sink i only. The helper is in u0000.rs.
 func renderRustClosure(o Options) (Program, error) {

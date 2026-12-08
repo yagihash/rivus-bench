@@ -6,7 +6,7 @@ func init() {
 	RegisterShape("go", "nest", goNest)
 }
 
-// goNest renders nest (PLAN §1.6): types T0..TN, T_i holding a pointer to T_(i-1) (inner) and an own value v. The types are the units
+// goNest renders nest: types T0..TN, T_i holding a pointer to T_(i-1) (inner) and an own value v. The types are the units
 // and go in the unit files. build.go has build, which makes the object from the inside out with source i in level i, and read, which
 // goes down one level at a time through locals and sinks level j's v as sink j.
 func goNest(o Options) (Program, error) {

@@ -1,4 +1,4 @@
-// A request handler of the programs of docs/G15-PLAN.md §1: decode, validate, service, repository, answer, audit.
+// A request handler of the programs: decode, validate, service, repository, answer, audit.
 import 'audit.dart';
 import 'decode.dart';
 import 'fakes/db.dart';

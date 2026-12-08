@@ -5,7 +5,7 @@ import (
 )
 
 // StringReasons is the closed set of reasons for a row that has value-flow truth but no
-// `type: string` flow (DESIGN.md §4.1, "Rows without a string flow"). Each needs a reason text.
+// `type: string` flow (docs/SPEC.md §4, "Rows without a string flow"). Each needs a reason text.
 var StringReasons = []string{"int-only"}
 
 // HasStringFlow reports whether a meaning entry has a flow of type string, or whose sink type is

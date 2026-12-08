@@ -7,7 +7,7 @@ import (
 
 func init() { RegisterShape("rust", "nest", renderRustNest) }
 
-// renderRustNest is the shape `nest` (PLAN §1.6): types T0..TN, level i holds source i in `v` and Box<T(i-1)> in `inner`; `build`
+// renderRustNest is the shape `nest`: types T0..TN, level i holds source i in `v` and Box<T(i-1)> in `inner`; `build`
 // makes the whole object from the inside out, `read` goes down one level at a time and sinks level j's v with sink j. The types are
 // spread over the unit files (N+1 units); build and read are in the last file. The string lane's names start with S (ST3, s_build).
 func renderRustNest(o Options) (Program, error) {

@@ -142,7 +142,7 @@ const (
 	// `panic` (recover() gives nil), so the truth says what happened (§2.4).
 	EndGoexit = "goexit"
 	// EndBlocked is the end of a call in a goroutine that blocks for ever in `select {}`: it
-	// never returns, panics or exits, and the run goes on without it (DESIGN.md §2.4).
+	// never returns, panics or exits, and the run goes on without it.
 	EndBlocked = "blocked"
 )
 
@@ -157,7 +157,7 @@ var (
 
 // Chose records which case of a choice the language made (select among several ready cases):
 // not a mark, so that the truth stays what the language decides. The run check compares it
-// with the row's ready set (DESIGN.md §2.1).
+// with the row's ready set.
 func Chose(n int) {
 	mu.Lock()
 	defer mu.Unlock()

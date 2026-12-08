@@ -134,17 +134,17 @@ type Row struct {
 	FlowImplicitCalls []string `json:"flow_implicit_calls,omitempty"`
 	FreshProcess      bool     `json:"fresh_process"`
 	// Arch is set on a row whose template is in a #[cfg(target_arch = "<Arch>")] block (Rust inline
-	// assembly, DESIGN.md §2.6): its truth is taken only on that machine, in CI, and the take on
+	// assembly): its truth is taken only on that machine, in CI, and the take on
 	// another machine leaves the committed truth of the row as it is. Empty is every machine.
 	Arch string `json:"arch,omitempty"`
 	// Order is "forced" for a template that has goroutines and fixes their order with
-	// synchronization it owns (DESIGN.md §2.1); the truth records it.
+	// synchronization it owns; the truth records it.
 	Order string `json:"order,omitempty"`
 	// Ready is for a nondeterministic row whose template chooses among several ready cases: the
 	// ids (rt.Chose arguments) of the cases that are ready, from which the language may take any.
 	// The run check (harness/truth) fails when a run takes another one.
 	Ready []int `json:"ready,omitempty"`
-	// FlowReason says why a row has no value-flow truth (DESIGN.md §4.1, "Rows without a
+	// FlowReason says why a row has no value-flow truth (docs/SPEC.md §4, "Rows without a
 	// meaning entry"): one of FlowReasons. Empty on a row that has a meaning entry, on
 	// an n/a row (its reason is the n/a reason) and on a todo row (it has no template yet).
 	FlowReason string `json:"flow_reason,omitempty"`
@@ -179,7 +179,7 @@ func (r Row) ComboKinds() []string {
 }
 
 // Generated reports whether the row has a fixture: a template row, or a nondeterministic one
-// (a template whose run-scope order the language does not decide, DESIGN.md §2.1).
+// (a template whose run-scope order the language does not decide).
 func (r Row) Generated() bool { return r.State == "template" || r.State == "nondeterministic" }
 
 // Pointer reports whether the row shows its trap in fixtures of other rows.
@@ -223,10 +223,10 @@ func (r Row) ID() string {
 	return r.Kind + "#" + r.Variant
 }
 
-// FlowReasons is the fixed set of reasons for a row without value-flow truth (DESIGN.md §4.1).
+// FlowReasons is the fixed set of reasons for a row without value-flow truth (docs/SPEC.md §4).
 var FlowReasons = []string{"no-value", "same-path", "nondeterministic", "trap", "todo"}
 
-// weakReasons are reasons that say nothing (DESIGN.md §5); "hard" is not a reason.
+// weakReasons are reasons that say nothing (docs/SPEC.md §7); "hard" is not a reason.
 var weakReasons = map[string]bool{"hard": true, "complex": true, "difficult": true}
 
 // Parse decodes a table; unknown fields are an error.

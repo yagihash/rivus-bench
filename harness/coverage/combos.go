@@ -12,7 +12,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/combos"
 )
 
-// ComboRow is one cell of the matrix of docs/G13-PLAN.md §4.1: a base row in one context.
+// ComboRow is one cell of the matrix: a base row in one context.
 type ComboRow struct {
 	ID        string `json:"id"` // <lang>-<fixture>@<ctx>
 	Kind      string `json:"kind"`
@@ -121,7 +121,7 @@ func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, err
 	return buildMatrix(root, lang, names, false)
 }
 
-// buildComboRet is the matrix of the return direction (docs/G14-PLAN.md §4): the same cells with the ids <cell>:ret,
+// buildComboRet is the matrix of the return direction: the same cells with the ids <cell>:ret,
 // filled from combos/<lang>/return. A cell inherits the n/a of its G13 cell; the fixtures of templates/<lang>/combos/ret/na.json
 // (form X) are n/a in every context.
 func buildComboRet(root, lang string, names map[string][2]string) (*ComboLang, error) {

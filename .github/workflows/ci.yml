@@ -81,7 +81,7 @@ jobs:
               - 'truth/go/**'
               - 'templates/**'
               - 'README.md'
-              - 'docs/DESIGN.md' # read by a test of harness/truth
+              - 'docs/SPEC.md' # read by a test of harness/truth
             dart:
               - *common
               - 'scripts/ci/dart.sh'
@@ -97,15 +97,15 @@ jobs:
               - 'fixtures/rust/**'
               - 'truth/rust/**'
               - 'templates/rust/**'
-              - 'docs/DESIGN.md' # read by a test of harness/truth
+              - 'docs/SPEC.md' # read by a test of harness/truth
 
-            # The combos jobs (docs/G13-PLAN.md §6.3): the combos of the language, its templates, and the harness (in common).
+            # The combos jobs: the combos of the language, its templates, and the harness (in common).
             combos-go:
               - *common
               - 'scripts/ci/go.sh'
               - 'combos/go/**'
               - 'templates/go/combos/**'
-              - 'programs/go/**' # G15 programs run in this job (docs/G15-PLAN.md §4.1)
+              - 'programs/go/**' # G15 programs run in this job
               - 'templates/go/programs/**'
               - 'templates/go/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
               - 'truth/go/**' # and the flow truth (truth/go/*.flow.jsonl) of the rows
@@ -115,7 +115,7 @@ jobs:
               - 'grammar/dart/**'
               - 'combos/dart/**'
               - 'templates/dart/combos/**'
-              - 'programs/dart/**' # G15 programs run in this job (docs/G15-PLAN.md §4.1)
+              - 'programs/dart/**' # G15 programs run in this job
               - 'templates/dart/programs/**'
               - 'templates/dart/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
               - 'truth/dart/**' # and the flow truth (truth/dart/*.flow.jsonl) of the rows
@@ -125,7 +125,7 @@ jobs:
               - 'rust-toolchain.toml'
               - 'combos/rust/**'
               - 'templates/rust/combos/**'
-              - 'programs/rust/**' # G15 programs run in this job (docs/G15-PLAN.md §4.1)
+              - 'programs/rust/**' # G15 programs run in this job
               - 'templates/rust/programs/**'
               - 'templates/rust/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
               - 'truth/rust/**' # and the flow truth (truth/rust/*.flow.jsonl) of the rows
@@ -267,7 +267,7 @@ jobs:
       - name: Run the Go checks
         run: ./scripts/ci/go.sh
 
-  # G13: the combinations of a syntax and a context (docs/G13-PLAN.md §6.3). One job per language, in parallel with the job of the same
+  # G13: the combinations of a syntax and a context. One job per language, in parallel with the job of the same
   # language; what each checks is the `combos` mode of scripts/ci/<lang>.sh.
   combos-go:
     needs: changes

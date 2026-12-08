@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// The Lane values of Go (PLAN §5a). Step takes the constant as text without quotes.
+// The Lane values of Go. Step takes the constant as text without quotes.
 var (
 	GoInt = Lane{Name: "int", Type: "int", Source: "source", Sink: "sink", Lit: "1", Zero: "0",
 		Step: func(x, c string) string { return x + " + " + c },
@@ -40,7 +40,7 @@ func goUnitFile(f int) string { return fmt.Sprintf("u%04d.go", f) }
 func goFileOf(i, perFile int) int { return i / perFile }
 func goFiles(n, perFile int) int  { return (n + perFile - 1) / perFile }
 
-// goBench is the support file, the same text for every shape (PLAN §2.4): the selection state, the sources and sinks, and main.
+// goBench is the support file, the same text for every shape: the selection state, the sources and sinks, and main.
 // run.go has `var lanes` (the lanes that exist, their source counts and entries).
 const goBench = `package main
 
@@ -167,7 +167,7 @@ func goMod(o Options) (Source, error) {
 	return Source{"go.mod", []byte("module scalebench\n\ngo " + strings.TrimPrefix(ver, "go") + "\n")}, nil
 }
 
-// checkGo builds the directory and runs it once, then once per source value with -flows, and checks the truth (PLAN §4.3).
+// checkGo builds the directory and runs it once, then once per source value with -flows, and checks the truth.
 func checkGo(dir string, m Meta) error {
 	tmp, err := os.MkdirTemp("", "scalebench")
 	if err != nil {

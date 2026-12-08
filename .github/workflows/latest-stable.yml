@@ -1,7 +1,7 @@
 name: latest-stable
 
 # Weekly check that the lists of syntax kinds still match the committed ones under the latest stable Go, Dart and Rust, so a toolchain
-# release is noticed before the pinned toolchain is bumped (DESIGN.md §6). It is outside the 10-minute budget of ci.yml. It writes
+# release is noticed before the pinned toolchain is bumped (docs/SPEC.md §6). It is outside the 10-minute budget of ci.yml. It writes
 # nothing and opens nothing: a failed run is the signal.
 on:
   schedule:

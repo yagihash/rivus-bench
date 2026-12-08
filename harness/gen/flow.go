@@ -108,7 +108,7 @@ func variant(lang string, m table.Meaning, name, from string, k kinds) string {
 		return b.String() + "}\n"
 	}
 	sig := "void " + name + "() {"
-	if lang == "rust" { // pub: the driver of the take's copy calls it (DESIGN.md §4.2)
+	if lang == "rust" { // pub: the driver of the take's copy calls it (docs/SPEC.md §4)
 		sig = "pub fn " + name + "() {"
 	} else if m.Async {
 		sig = "Future<void> " + name + "() async {"

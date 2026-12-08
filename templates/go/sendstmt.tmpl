@@ -1,7 +1,7 @@
 package main
 
 import rt "github.com/yagihash/rivus-bench/harness/rt/go"
-{{- /* The buffered variant keeps to one goroutine. The others but competing-senders force one order (DESIGN.md
+{{- /* The buffered variant keeps to one goroutine. The others but competing-senders force one order
 §2.1): the sender blocks on done and the receiver makes no mark after it releases done;
 handoff alternates the marks with the ack channel. */ -}}
 {{- if eq .Variant "buffered"}}

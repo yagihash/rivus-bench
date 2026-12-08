@@ -20,7 +20,7 @@ var (
 )
 
 // FlowCallsEnv names a file that RunFlows writes the call log of the variants to, as JSON: per variant, the calls the probes saw in
-// all its runs for all source values, without repeats, in the order first seen (the combos set, docs/G13-PLAN.md §3.1). With the
+// all its runs for all source values, without repeats, in the order first seen (the combos set). With the
 // variable unset nothing is written, so the driver's output and a fixture's text are the same as before.
 const FlowCallsEnv = "RIVUS_BENCH_FLOW_CALLS"
 
@@ -55,7 +55,7 @@ func Sink(v int) {
 	sinks = append(sinks, v)
 }
 
-// SourceString is the string form of Source (DESIGN.md §4.3): "src" and the decimal of the
+// SourceString is the string form of Source (docs/SPEC.md §4): "src" and the decimal of the
 // source value of the current pass ("src-1" outside the check), so that it changes with it.
 func SourceString() string { return "src" + strconv.Itoa(sourceValue) }
 
@@ -68,7 +68,7 @@ func SinkString(v string) {
 }
 
 // StringFlows is what the last RunFlows recorded with SinkString, in the shape of RunFlows' result
-// (DESIGN.md §4.3): per variant that called SinkString in some run, and per source value, the string
+// (docs/SPEC.md §4): per variant that called SinkString in some run, and per source value, the string
 // traces of its runs. The driver of a fixture with string variants prints it as "strings".
 func StringFlows() map[string][][][]string { return stringFlows }
 

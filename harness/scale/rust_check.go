@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// checkRust is check-scale for Rust (PLAN §4.3): build with rustc the way take-truth does (the command line of a fixture with no
+// checkRust is check-scale for Rust: build with rustc the way take-truth does (the command line of a fixture with no
 // dependency), run `-flows` with the source values of the meta, and compare the sinks that changed with the positive rows.
 func checkRust(dir string, m Meta) error {
 	tmp, err := os.MkdirTemp("", "scale-rust-")

@@ -1,4 +1,4 @@
-// The fake network (docs/G15-PLAN.md §2): an ordered inbox of frames that a scenario was given, and an outbox. No socket, no clock, no
+// The fake network: an ordered inbox of frames that a scenario was given, and an outbox. No socket, no clock, no
 // call of a source or a sink.
 
 /// One unit of the wire: a kind, a number and a text.

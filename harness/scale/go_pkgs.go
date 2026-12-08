@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// The -pkgs form of Go (PLAN §1.10): chain as a line of packages p0 ... p(P-1) and dispatch as a star (api holds the interface, p<k>
+// The -pkgs form of Go: chain as a line of packages p0 ... p(P-1) and dispatch as a star (api holds the interface, p<k>
 // the implementations, the entry package main imports all). Module scalebench; every name that crosses a package is exported
 // (C0, SC0 for the string lane); the support code is the package bench. The rows are those of the unsplit shape, at the positions
 // of the split files (`p1/u0000.go:3:2`).

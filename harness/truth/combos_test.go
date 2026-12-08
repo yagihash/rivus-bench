@@ -483,7 +483,7 @@ func replaceIn(t *testing.T, file, from, to string) func(string, string) string 
 	}
 }
 
-// A return-direction row has dir "ret", the id and combo of G14-PLAN §4, and the hops of §3 ending in return-result.
+// A return-direction row has dir "ret", the id and combo of a combo row, and the hops ending in return-result.
 func TestTakeCombosRet(t *testing.T) {
 	root := retRoot(t, nil)
 	files, err := takeRet(t, root)

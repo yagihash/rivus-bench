@@ -25,7 +25,7 @@ func rustText(p Program, name string) string {
 	return ""
 }
 
-// The lanes of Rust: names and the two bodies that differ (PLAN §5a).
+// The lanes of Rust: names and the two bodies that differ.
 func TestRustLanes(t *testing.T) {
 	for _, c := range []struct {
 		l                Lane
@@ -41,7 +41,7 @@ func TestRustLanes(t *testing.T) {
 	}
 }
 
-// callsites at N = 3 is the sketch of PLAN §1.5: one helper, one function per source, nothing else.
+// callsites at N = 3 is the sketch: one helper, one function per source, nothing else.
 func TestRustCallsitesText(t *testing.T) {
 	p := rustProgram(t, 3, 250, "int")
 	want := `use crate::bench::{sink, source};
@@ -136,7 +136,7 @@ func TestRustCommittedCheck(t *testing.T) {
 	}
 }
 
-// TestRustDispatchText is the sketch of PLAN §1.7 at N = 3, the int lane; at N = 12 with -per-file 5 the trait stays in u0000.rs and
+// TestRustDispatchText is the sketch at N = 3, the int lane; at N = 12 with -per-file 5 the trait stays in u0000.rs and
 // the later files use it.
 func TestRustDispatchText(t *testing.T) {
 	gen := func(o Options) Program {

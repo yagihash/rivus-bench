@@ -13,7 +13,7 @@ import (
 )
 
 // runGenPrograms is `harness gen-programs -lang L [-root dir]`: it writes programs/<lang> from templates/<lang>/programs
-// (docs/G15-PLAN.md §1.3). With no program template it writes nothing.
+//. With no program template it writes nothing.
 func runGenPrograms(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-programs", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -63,7 +63,7 @@ func joinLines(ss []string) string {
 	return s
 }
 
-// runTakePrograms is take-truth -lang go|dart|rust -set programs: the truth of programs/<lang> (docs/G15-PLAN.md §3.1, §4.2). With no
+// runTakePrograms is take-truth -lang go|dart|rust -set programs: the truth of programs/<lang>. With no
 // programs/<lang> it does nothing, so that a CI step can run it before the first program exists.
 func runTakePrograms(lang, root, only string, twice bool, stderr *os.File) int {
 	take, write := gotake.Take, gotake.Write

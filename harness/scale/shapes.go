@@ -2,7 +2,7 @@ package scale
 
 import "fmt"
 
-// The language-neutral tables of the six shapes of docs/G11-PLAN.md §1 (the packages form of §1.10 reuses chain and dispatch).
+// The language-neutral tables of the six shapes (the packages form reuses chain and dispatch).
 // A shape is a short "meaning table": how many sources, sinks, functions and types a size N has, which sinks each unit holds, and
 // which source reaches which sink. A renderer writes the code from the same table, and Rows turns the reach into the rows of
 // flow.jsonl, so the truth and the code come from one loop. There is no language text here.
@@ -114,7 +114,7 @@ func ShapeByName(name string) (Shape, bool) {
 
 // Rows makes the rows of one lane (its name, "int" or "string") without positions: the positives, one control per sink, and the
 // implicit flag of the reach. The control of sink j is the first source after the lowest source that reaches j, in cyclic id
-// order, that does not reach j (PLAN §1.1). The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
+// order, that does not reach j. The renderer fills Fixture, Func, Source and Sink from its writer; Generate sorts.
 func (s Shape) Rows(n int, lane string) []Flow {
 	reach := s.Reach(n)
 	reaches := make(map[[2]int]bool) // lookup only, never ranged over

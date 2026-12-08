@@ -58,7 +58,7 @@ func looksStructural(reason string) bool {
 	return strings.HasPrefix(reason, "alternation") || strings.HasPrefix(reason, partPrefix)
 }
 
-// ValidatePartReasons checks the structural rows (DESIGN.md §1.3): a row with structural set is
+// ValidatePartReasons checks the structural rows (docs/SPEC.md §7): a row with structural set is
 // an n/a grammar row whose reason is AlternationReason or exactly the part form, and each row
 // id a part reason names exists and is not itself n/a (a kind without a variant needs one of
 // its rows that is not n/a). An n/a row without structural has no reason of that form.

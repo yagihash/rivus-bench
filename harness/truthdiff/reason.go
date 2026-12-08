@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// Reason classes (docs/G12-PLAN.md section 3.3).
+// Reason classes.
 const (
 	NewSyntax       = "new-syntax"
 	NewVariant      = "new-variant"

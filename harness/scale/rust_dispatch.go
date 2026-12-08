@@ -7,7 +7,7 @@ import (
 
 func init() { RegisterShape("rust", "dispatch", renderRustDispatch) }
 
-// renderRustDispatch is the shape `dispatch` (PLAN §1.7): one trait with one method, N impls each with its own constant field, N
+// renderRustDispatch is the shape `dispatch`: one trait with one method, N impls each with its own constant field, N
 // units that take implementation i as `&dyn` of the trait and call it with source i. Its meaning table: source i reaches sink i
 // through `apply` of implementation i only; the control of sink i is source (i+1) mod N. The trait is in u0000.rs, the other
 // files `use` it. The string lane's types start with S_.

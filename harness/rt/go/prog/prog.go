@@ -1,4 +1,4 @@
-// Package prog is the runtime of the G15 programs (docs/G15-PLAN.md §3.1): a source and a sink per call site, and the pass loop that runs
+// Package prog is the runtime of the G15 programs: a source and a sink per call site, and the pass loop that runs
 // every scenario once per source and per source value. It uses the exported API of package rt only (a separate package, so that the files
 // that the Rust shared input hash covers stay as they are).
 package prog

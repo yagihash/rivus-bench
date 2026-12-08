@@ -13,7 +13,7 @@
   ],
   "packageRules": [
     {
-      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/DESIGN.md section 6).",
+      "description": "The Dart kind list follows the analyzer version, so the SDK and analyzer move together (docs/SPEC.md §6).",
       "matchPackageNames": ["dart", "analyzer"],
       "groupName": "dart sdk and analyzer"
     }

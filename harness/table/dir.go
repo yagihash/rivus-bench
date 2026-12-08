@@ -157,7 +157,7 @@ func CheckFlowReasons(rows []Row, ms []Meaning) []string {
 	return errs
 }
 
-// CheckFlowSameAs checks flow_same_as (DESIGN.md §4.1): it is only on a row whose flow_reason is
+// CheckFlowSameAs checks flow_same_as (docs/SPEC.md §4): it is only on a row whose flow_reason is
 // same-path, and each id it names is a row of the language that has a meaning entry. Those are
 // errors, and so is a same-path row without flow_same_as. The errors are returned sorted.
 func CheckFlowSameAs(rows []Row, ms []Meaning) (errs []string) {

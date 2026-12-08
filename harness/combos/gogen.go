@@ -18,7 +18,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
-// The Go generator of the combos set (docs/G13-PLAN.md §2): combos/go/fixtures/<id>/{fixture.go,main.go,combo.json}. A fixture has,
+// The Go generator of the combos set: combos/go/fixtures/<id>/{fixture.go,main.go,combo.json}. A fixture has,
 // for every representative (E, I, C of reps.json) and every context that has a template, one variant function: the row's body, with
 // the slot of the source replaced by the context's parameter, inside the context's shape. combo.json is the generator's record of the
 // variants and of the position of each marker, which take-truth reads (harness/truth.ComboVariant); no position is typed.
@@ -93,7 +93,7 @@ func retDir(root, lang string) goDir {
 		}}
 }
 
-// generateGoFixtures is GenerateFixtures for Go; the return direction writes combos/go/return/fixtures from templates/go/combos/ret (docs/G14-PLAN.md):
+// generateGoFixtures is GenerateFixtures for Go; the return direction writes combos/go/return/fixtures from templates/go/combos/ret:
 // int representatives only, the body rewritten to return the sink's value, the sink in the caller.
 func generateGoFixtures(root, lang string, d goDir) error {
 	ctxs := d.ctxs

@@ -1,4 +1,4 @@
-// The entry of the event loop (docs/G15-PLAN.md §1): a queue of events, a table of handlers wrapped by middleware, a session, effects.
+// The entry of the event loop: a queue of events, a table of handlers wrapped by middleware, a session, effects.
 use crate::dispatch::{run, Dispatch};
 use crate::fakes_conn::{Conn, Frame};
 use crate::fakes_fs::Fs;
