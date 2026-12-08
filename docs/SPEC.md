@@ -198,6 +198,7 @@ Why a value moves, a closed set (a flow row's meaning entry has one; the truth r
 - A map key reaches the variable `range` gives for it (`key`); a key that selects which entry a read returns is an implicit flow `index-select`, written only where the run shows the sink change.
 - A comparison result is an explicit flow (`operand`, `call`, `compare`); a flow is implicit only where the code branches on the result before the sink.
 - Value flow through `Drop::drop` is `via: deref` and `implicit: true`.
+- `fresh_process` (a meaning entry field) is for a value that is set once per process (a package-level or lazy initializer): the flow check runs each variant of the entry in a process of its own for each source value, so one run does not hide another.
 - Flows across two live threads, or an order the language does not decide (`select` with several ready cases), have no truth (`nondeterministic`).
 
 ### `flow_reason`
