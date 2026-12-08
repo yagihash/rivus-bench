@@ -192,3 +192,25 @@ func TestComboCellTruthBeatsTables(t *testing.T) {
 		t.Errorf("%s #%d, want %s #5", got.Reason, got.PR, MethodChange)
 	}
 }
+
+// A :ret cell (G14, any language) is named by the return direction's tables, fixtures and truth.
+func TestRetCellReason(t *testing.T) {
+	cell := Change{Kind: "coverage", Lang: "rust", Fixture: "f", Ctx: "call", Key: "rust-f@call:ret", Class: Verdict}
+	for _, p := range []string{"templates/rust/combos/ret/na.json", "templates/rust/combos/ret/todo.json", "combos/rust/return/fixtures/f"} {
+		g := pathGit{fakeGit{log: map[string][]Commit{p: {mergeCommit("m", 7, "feat(combos): x")}}}}
+		if got := classify(t, cell, Context{Git: g}); got.Reason != MethodChange || got.PR != 7 {
+			t.Errorf("%s: %s #%d, want %s #7", p, got.Reason, got.PR, MethodChange)
+		}
+	}
+	g := pathGit{fakeGit{log: map[string][]Commit{"combos/rust/return/truth/f.*": {mergeCommit("a", 5, "fix(combos): x")}}}}
+	if got := classify(t, cell, Context{Git: g}); got.Reason != TemplateFix || got.PR != 5 {
+		t.Errorf("truth: %s #%d, want %s #5", got.Reason, got.PR, TemplateFix)
+	}
+	// The forward cell of the same fixture does not look at the return tables.
+	fwd := cell
+	fwd.Key = "rust-f@call"
+	g = pathGit{fakeGit{log: map[string][]Commit{"templates/rust/combos/ret/na.json": {mergeCommit("m", 7, "feat(combos): x")}}}}
+	if got := classify(t, fwd, Context{Git: g}); got.Reason != Unknown {
+		t.Errorf("forward cell: %s, want unknown", got.Reason)
+	}
+}
