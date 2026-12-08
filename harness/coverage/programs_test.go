@@ -68,6 +68,33 @@ func TestProgramsCells(t *testing.T) {
 	}
 }
 
+// a language with 1 of 4 programs passes --no-todo; a template without truth still fails.
+func TestProgramsNotBuilt(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "programs/go/_meta.json", "{}")
+	for _, n := range []string{"a", "b", "c", "d"} {
+		writeFile(t, root, "templates/dart/programs/"+n+"/reach.json", reachJSON)
+	}
+	writeFile(t, root, "templates/go/programs/a/reach.json", reachJSON)
+	writeFile(t, root, "programs/go/a/program.json", "{}")
+	writeFile(t, root, "programs/go/truth/a.flow.jsonl", `{"flow":true}`+"\n")
+	sum := progSummary(t, root)
+	rows := sum.Programs["go"].Rows
+	if len(rows) != 4 || rows[0].State != "template" || rows[1].State != "not_built" || rows[3].State != "not_built" {
+		t.Errorf("rows: %+v", rows)
+	}
+	if errs := CheckProgramsNoTodo(root, "go"); len(errs) != 0 {
+		t.Errorf("1 of 4: %v", errs)
+	}
+	if md := programsSection(sum); !strings.Contains(md, "`go-prog-b` | not_built: no template in go") {
+		t.Errorf("section:\n%s", md)
+	}
+	os.Remove(filepath.Join(root, "programs/go/truth/a.flow.jsonl"))
+	if errs := CheckProgramsNoTodo(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "go-prog-a: state todo") {
+		t.Errorf("template without truth: %v", errs)
+	}
+}
+
 // with no programs/ tree nothing of G15 is written.
 func TestProgramsAbsent(t *testing.T) {
 	sum := progSummary(t, "testdata")
