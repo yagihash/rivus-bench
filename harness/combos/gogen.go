@@ -475,7 +475,11 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		}
 	}
 	sort.Strings(extraNames)
-	pkgImport, err := pkgImports(lang, id, extraNames)
+	set := lang + "/fixtures"
+	if ret {
+		set = lang + "/return/fixtures"
+	}
+	pkgImport, err := pkgImportsIn(set, id, extraNames)
 	if err != nil {
 		return nil, err
 	}
@@ -630,6 +634,11 @@ func patchDriver(driver []byte, str bool) ([]byte, error) {
 // pkgImports is the import lines of the subpackages that the files (paths relative to the fixture directory) are in, one for each
 // directory. Two directories with one base name would give one package name twice: that is an error.
 func pkgImports(lang, id string, files []string) (string, error) {
+	return pkgImportsIn(lang+"/fixtures", id, files)
+}
+
+// pkgImportsIn is pkgImports for the fixtures under combos/<set>: <lang>/fixtures, or <lang>/return/fixtures.
+func pkgImportsIn(set, id string, files []string) (string, error) {
 	base := map[string]string{}
 	var dirs []string
 	for _, f := range files {
@@ -649,7 +658,7 @@ func pkgImports(lang, id string, files []string) (string, error) {
 	sort.Strings(dirs)
 	var b strings.Builder
 	for _, d := range dirs {
-		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+lang+"/fixtures/"+id+"/"+d) + "\n")
+		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+set+"/"+id+"/"+d) + "\n")
 	}
 	return b.String(), nil
 }

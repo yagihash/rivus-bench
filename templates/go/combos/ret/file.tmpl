@@ -1,0 +1,11 @@
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxR := <<hop:arg-param=c>><<hop:return-result=c>>ctxFile{K}(ctxS)
+	sink(ctxR)
+}
+
+//file: carrier.go
+func <<def:c=ctxFile{K}>>ctxFile{K}({PARAM} {TYPE}) {TYPE} {
+	{BODY}
+	return {RET}
+}
