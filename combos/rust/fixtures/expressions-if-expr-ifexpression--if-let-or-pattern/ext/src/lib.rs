@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, d, sink};
+use rivus_bench_rt::rt::{p, d, sink, sink_string};
 
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
@@ -47,4 +47,50 @@ pub fn ctx_pkg_c(ctx_src: i64) {
         0
     };
     sink(x);
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:52:8 ctx_pkg_se");
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: String = "c30".to_string();
+    let x: String = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        String::new()
+    };
+    sink_string(x);
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:75:8 ctx_pkg_sc");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let r: Result<String, String> = if d() {
+        Ok(a)
+    } else {
+        Err(b)
+    };
+    let o: Option<Result<String, String>> = if d() {
+        Some(r)
+    } else {
+        None
+    };
+    let _u: String = ctx_src;
+    let x: String = if let Some(Ok(v) | Err(v)) = o {
+        v
+    } else {
+        String::new()
+    };
+    sink_string(x);
 }
