@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -58,6 +59,11 @@ func goBuildExtra(root, id, tmp string, wrapped []byte, _ map[string][]byte) (st
 // come back in the order given. srcs are the sources by path, main is the fixture's own file.
 func ResolveGoFiles(srcs map[string][]byte, main string, kinds []string, edges []Edge) ([]Resolved, error) {
 	out := make([]Resolved, len(edges))
+	var all [][]byte
+	for _, f := range sortedKeys(srcs) {
+		all = append(all, srcs[f])
+	}
+	fields := funcFields(token.NewFileSet(), all...)
 	byFile := map[string][]int{}
 	for i, e := range edges {
 		f := e.File
@@ -75,7 +81,7 @@ func ResolveGoFiles(srcs map[string][]byte, main string, kinds []string, edges [
 		for _, i := range byFile[f] {
 			es = append(es, edges[i])
 		}
-		rs, err := Resolve(src, kinds, es)
+		rs, err := resolveGo(src, kinds, es, fields)
 		if ne := (*NotObservedError)(nil); errors.As(err, &ne) {
 			err = nil // a kind another file uses is observed there
 		}
