@@ -64,7 +64,7 @@ go run ./grammar/go > grammar/go/kinds.txt
 go run ./grammar/go -operators > grammar/go/operators.txt
 git add -N grammar/go/
 git diff --exit-code grammar/go/
-go run ./harness/cmd/harness check-grammar -lang go --no-todo
+"$HARNESS" check-grammar -lang go --no-todo
 
 # The ID rule (docs/G12-PLAN.md §2): a row key of the latest tag must still be there, or be listed in release/key-changes.json.
 group "Check the row keys"
@@ -72,7 +72,7 @@ tag=$(latest_tag)
 if [ -z "$tag" ]; then
   echo "no v* tag on origin (a fork?): skipped"
 else
-  go run ./harness/cmd/harness truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
+  "$HARNESS" truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
 fi
 
 # The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed (docs/G12-PLAN.md §4). Other PRs pass.
@@ -80,18 +80,18 @@ group "Check the version of the release PR"
 ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
 
 group "Check the fixtures"
-go run ./harness/cmd/harness generate -lang go
+"$HARNESS" generate -lang go
 git add -N fixtures/
 git diff --exit-code fixtures/
 
 # The scale programs (docs/G11-PLAN.md §4.2): stale or hand-edited output shows as a diff, and the committed programs are built and run.
 group "Check the scale programs"
-go run ./harness/cmd/harness gen-scale -committed -lang go
+"$HARNESS" gen-scale -committed -lang go
 git add -N perf/
 git diff --exit-code perf/
 
 group "Check the scale truth by running"
-go run ./harness/cmd/harness check-scale -lang go
+"$HARNESS" check-scale -lang go
 
 # The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
@@ -130,11 +130,11 @@ done
 
 # COVERAGE.md is not committed (it is published after merge); here it only has to render.
 group "Check that the coverage renders"
-go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
+"$HARNESS" coverage -o "$RUNNER_TEMP/coverage"
 
 # One take compared with the committed files (no -twice): the diff is the determinism check, and a second take on the same machine would double the
 # step without seeing more (the nondeterministic rows are handled in the harness, rt.Repeats).
 group "Check the truth"
-go run ./harness/cmd/harness take-truth -lang go -twice=false
+"$HARNESS" take-truth -lang go -twice=false
 git add -N truth/
 git diff --exit-code truth/

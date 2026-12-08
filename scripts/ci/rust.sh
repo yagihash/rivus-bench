@@ -25,7 +25,7 @@ git add -N grammar/rust/
 git diff --exit-code grammar/rust/
 
 group "Check the Rust table"
-go run ./harness/cmd/harness check-grammar -lang rust --no-todo
+"$HARNESS" check-grammar -lang rust --no-todo
 
 # The Rust runtime (unit tests of rt.rs and the driver), on the toolchain installed by the job. The go job does not run it.
 group "Test the Rust runtime"
@@ -48,18 +48,18 @@ RUSTUP_TOOLCHAIN=$toolchain go test ./harness/wrap -run Rust
 RUSTUP_TOOLCHAIN=$toolchain go test ./harness/traps
 
 group "Check the Rust fixtures"
-go run ./harness/cmd/harness generate -lang rust
+"$HARNESS" generate -lang rust
 git add -N fixtures/rust
 git diff --exit-code fixtures/rust
 
 # The scale programs (docs/G11-PLAN.md §4.2): the committed perf/rust programs are what the generator makes, and they build and have the truth they claim.
 group "Check the Rust scale programs"
-go run ./harness/cmd/harness gen-scale -committed -lang rust
+"$HARNESS" gen-scale -committed -lang rust
 git add -N perf/rust
 git diff --exit-code perf/rust
 
 group "Check the Rust scale truth by running"
-go run ./harness/cmd/harness check-scale -lang rust
+"$HARNESS" check-scale -lang rust
 
 # The smoke build (docs/G11-PLAN.md §8, G11-SMOKE): every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
 # generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
@@ -113,15 +113,15 @@ echo "Rust truth mode: $mode (GITHUB_EVENT_NAME=${GITHUB_EVENT_NAME:-})"
 timings="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/rust-timings.jsonl"
 rm -f "$timings"
 if [ "$mode" = pr ]; then
-  go run ./harness/cmd/harness take-truth -lang rust -verify-inputs
-  go run ./harness/cmd/harness take-truth -lang rust -twice=false -skip-unchanged -timings "$timings"
+  "$HARNESS" take-truth -lang rust -verify-inputs
+  "$HARNESS" take-truth -lang rust -twice=false -skip-unchanged -timings "$timings"
   # The `arch` rows are taken only on linux/amd64, and their index entries do not depend on the shared hash, so a change of the harness,
   # the runtime or the toolchain (the `shared` hash of the index differs from the base's) is checked here: take their truth again.
   # The checkout of a pull request is the merge commit; its first parent is the base.
   git show HEAD^1:truth/rust/_inputs.json > "$RUNNER_TEMP/base-inputs.json" 2>/dev/null || : > "$RUNNER_TEMP/base-inputs.json"
   if rust_shared_changed "$RUNNER_TEMP/base-inputs.json" truth/rust/_inputs.json; then
     group "The shared inputs changed: take the truth of the arch rows again"
-    go run ./harness/cmd/harness take-truth -lang rust -twice=false -arch-only
+    "$HARNESS" take-truth -lang rust -twice=false -arch-only
     git add -N truth/rust
     if ! git diff --quiet -- truth/rust; then
       echo "The shared inputs (the harness, rt.rs or the toolchain) changed and the truth of these arch rows changed with them; these files:"
@@ -138,7 +138,7 @@ if [ "$mode" = pr ]; then
     fi
   fi
 else
-  go run ./harness/cmd/harness take-truth -lang rust -twice=false -timings "$timings"
+  "$HARNESS" take-truth -lang rust -twice=false -timings "$timings"
 fi
 check_clean truth/rust
 
@@ -154,5 +154,5 @@ fi
 
 # COVERAGE.md is not committed; here it only has to render, with the Rust section.
 group "Check that the coverage renders with the Rust section"
-go run ./harness/cmd/harness coverage -o "$RUNNER_TEMP/coverage"
+"$HARNESS" coverage -o "$RUNNER_TEMP/coverage"
 grep -q '^## Rust$' "$RUNNER_TEMP/coverage/COVERAGE.md"
