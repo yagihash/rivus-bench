@@ -38,4 +38,39 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:24:6 CtxPkgC")
 	sink(r)
 }
 
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:41:6 CtxPkgSE")
+	ch := make(chan string, 1)
+	other := make(chan string, 1)
+	a := ctxSrc
+	b := "c20"
+	_ = b
+	ch <- a
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	case <-other:
+		r = "mark"
+	}
+	sinkString(r)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:58:6 CtxPkgSC")
+	ch := make(chan string, 1)
+	other := make(chan string, 1)
+	a := "c10"
+	b := ctxSrc
+	_ = b
+	ch <- a
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	case <-other:
+		r = "mark"
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

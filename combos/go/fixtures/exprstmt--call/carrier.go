@@ -21,3 +21,21 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:16:6 ctxFileC")
 	ctrl_1__file_work(&x, a)
 	sink(x)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:25:6 ctxFileSE")
+	x := ""
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	flow_call_effect_string__file_work(&x, a)
+	sinkString(x)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:34:6 ctxFileSC")
+	x := ""
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	ctrl_2__file_work(&x, a)
+	sinkString(x)
+}

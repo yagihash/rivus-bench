@@ -69,4 +69,69 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:60:6 CtxPkgC")
 	sink(r)
 }
 
+func flow_map_callback_string__pkg_str(v string) string {rt.P("carrier/carrier.go:72:6 flow_map_callback_string__pkg_str")
+	switch t := any(v).(type) {
+	case int:
+		b := []byte{byte(t & 63)}
+		return string(b)
+	case string:
+		return t
+	}
+	return ""
+}
+
+func flow_map_callback_string__pkg_out(m string) string {rt.P("carrier/carrier.go:83:6 flow_map_callback_string__pkg_out")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any(m).(string)
+	}
+	n := int(m[0])
+	return any(n).(string)
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:92:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := flow_map_callback_string__pkg_str(x)
+	m := strings.Map(func(r rune) rune {rt.P("carrier/carrier.go:97:19 func-lit")
+		return r + 1
+	}, s)
+	r := flow_map_callback_string__pkg_out(m)
+	sinkString(r)
+}
+
+func ctrl_2__pkg_str(v string) string {rt.P("carrier/carrier.go:104:6 ctrl_2__pkg_str")
+	switch t := any(v).(type) {
+	case int:
+		b := []byte{byte(t & 63)}
+		return string(b)
+	case string:
+		return t
+	}
+	return ""
+}
+
+func ctrl_2__pkg_out(m string) string {rt.P("carrier/carrier.go:115:6 ctrl_2__pkg_out")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any(m).(string)
+	}
+	n := int(m[0])
+	return any(n).(string)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:124:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := ctrl_2__pkg_str(x)
+	m := strings.Map(func(r rune) rune {rt.P("carrier/carrier.go:129:19 func-lit")
+		return r + 1
+	}, s)
+	r := ctrl_2__pkg_out(m)
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

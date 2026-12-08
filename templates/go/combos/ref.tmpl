@@ -3,7 +3,7 @@ func <<def:c=ctxStore{K}>>ctxStore{K}(ctxP *{TYPE}, ctxV {TYPE}) {
 }
 
 func {FUNC}() {
-	ctxS := source()
+	ctxS := {SOURCE}()
 	var ctxSlot {TYPE}
 	<<hop:ref-store=c>>ctxStore{K}(&ctxSlot, ctxS)
 	{PARAM} := <<hop:ref-load>>ctxSlot

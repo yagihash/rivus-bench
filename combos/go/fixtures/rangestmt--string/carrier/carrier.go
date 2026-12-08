@@ -45,4 +45,29 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:36:6 CtxPkgC")
 	sink(r)
 }
 
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:48:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := flowAsStringstring(x)
+	r := ""
+	for _, ch := range s {
+		r = flowAddRunestring(r, ch)
+	}
+	sinkString(r)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:60:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := flowAsStringstring(x)
+	r := ""
+	for _, ch := range s {
+		r = flowAddRunestring(r, ch)
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

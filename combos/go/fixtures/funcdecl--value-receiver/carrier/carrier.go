@@ -48,4 +48,49 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:40:6 CtxPkgC")
 	sink(r)
 }
 
+type flowVal_flow_receiver_copy_string__pkg struct{ n string }
+
+func (c flowVal_flow_receiver_copy_string__pkg) get() string {rt.P("carrier/carrier.go:53:49 flowVal_flow_receiver_copy_string__pkg.get")
+	return c.n
+}
+
+func (c flowVal_flow_receiver_copy_string__pkg) bump(d string) string {rt.P("carrier/carrier.go:57:49 flowVal_flow_receiver_copy_string__pkg.bump")
+	c.n += d
+	return c.n
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:62:6 CtxPkgSE")
+	c := flowVal_flow_receiver_copy_string__pkg{n: ctxSrc}
+	d := "c20"
+	r := c.get()
+	if rt.D() {
+		_ = c.bump(d)
+		r = c.n
+	}
+	sinkString(r)
+}
+
+type flowVal_ctrl_2__pkg struct{ n string }
+
+func (c flowVal_ctrl_2__pkg) get() string {rt.P("carrier/carrier.go:75:30 flowVal_ctrl_2__pkg.get")
+	return c.n
+}
+
+func (c flowVal_ctrl_2__pkg) bump(d string) string {rt.P("carrier/carrier.go:79:30 flowVal_ctrl_2__pkg.bump")
+	c.n += d
+	return c.n
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:84:6 CtxPkgSC")
+	c := flowVal_ctrl_2__pkg{n: "c10"}
+	d := ctxSrc
+	r := c.get()
+	if rt.D() {
+		_ = c.bump(d)
+		r = c.n
+	}
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

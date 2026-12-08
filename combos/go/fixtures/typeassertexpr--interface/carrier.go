@@ -29,3 +29,29 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:20:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:33:6 ctxFileSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	var i any = flowG_flow_assert_interface_string__file{n: x}
+	s, ok := i.(flowGetter_flow_assert_interface_string__file)
+	r := "mark"
+	if ok {
+		r = s.get()
+	}
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:46:6 ctxFileSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	var i any = flowG_ctrl_2__file{n: x}
+	s, ok := i.(flowGetter_ctrl_2__file)
+	r := "mark"
+	if ok {
+		r = s.get()
+	}
+	sinkString(r)
+}

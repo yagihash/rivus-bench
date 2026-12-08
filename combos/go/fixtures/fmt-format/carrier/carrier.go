@@ -67,4 +67,67 @@ func CtxPkgC(ctxSrc int) {rt.P("carrier/carrier.go:60:6 CtxPkgC")
 	sink(r)
 }
 
+type flow_fmt_format_method_string__pkg_f struct{ n string }
+
+func (t flow_fmt_format_method_string__pkg_f) Format(f fmt.State, verb rune) {rt.P("carrier/carrier.go:72:47 flow_fmt_format_method_string__pkg_f.Format")
+	txt := flow_fmt_format_method_string__pkg_text(t.n)
+	b := []byte(txt)
+	f.Write(b)
+}
+
+func flow_fmt_format_method_string__pkg_text(v string) string {rt.P("carrier/carrier.go:78:6 flow_fmt_format_method_string__pkg_text")
+	return fmt.Sprint(v)
+}
+
+func flow_fmt_format_method_string__pkg_view(s string) string {rt.P("carrier/carrier.go:82:6 flow_fmt_format_method_string__pkg_view")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any(s).(string)
+	}
+	n := len(s)
+	return any(n).(string)
+}
+
+func CtxPkgSE(ctxSrc string) {rt.P("carrier/carrier.go:91:6 CtxPkgSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	t := flow_fmt_format_method_string__pkg_f{n: x}
+	s := fmt.Sprint(t)
+	r := flow_fmt_format_method_string__pkg_view(s)
+	sinkString(r)
+}
+
+type ctrl_2__pkg_f struct{ n string }
+
+func (t ctrl_2__pkg_f) Format(f fmt.State, verb rune) {rt.P("carrier/carrier.go:103:24 ctrl_2__pkg_f.Format")
+	txt := ctrl_2__pkg_text(t.n)
+	b := []byte(txt)
+	f.Write(b)
+}
+
+func ctrl_2__pkg_text(v string) string {rt.P("carrier/carrier.go:109:6 ctrl_2__pkg_text")
+	return fmt.Sprint(v)
+}
+
+func ctrl_2__pkg_view(s string) string {rt.P("carrier/carrier.go:113:6 ctrl_2__pkg_view")
+	var z string
+	if _, ok := any(z).(string); ok {
+		return any(s).(string)
+	}
+	n := len(s)
+	return any(n).(string)
+}
+
+func CtxPkgSC(ctxSrc string) {rt.P("carrier/carrier.go:122:6 CtxPkgSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	t := ctrl_2__pkg_f{n: x}
+	s := fmt.Sprint(t)
+	r := ctrl_2__pkg_view(s)
+	sinkString(r)
+}
+
 func sink(v int) { rt.Sink(v) }
+func sinkString(v string) { rt.SinkString(v) }

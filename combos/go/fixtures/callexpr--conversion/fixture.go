@@ -273,6 +273,268 @@ func ctrl_1__ref() {rt.P("fixture.go:263:6 ctrl_1__ref")
 	sink(y)
 }
 
+type flowTflow_convert_string__call string
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:278:6 ctxCallSE")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__call(x)
+	y := string(r)
+	sinkString(y)
+}
+
+func flow_convert_string__call() {rt.P("fixture.go:287:6 flow_convert_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+type flowTflow_convert_string__generic string
+
+func flow_convert_string__generic() {rt.P("fixture.go:294:6 flow_convert_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:299:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__generic(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTflow_convert_string__file string
+
+func flow_convert_string__file() {rt.P("fixture.go:311:6 flow_convert_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_convert_string__pkg() {rt.P("fixture.go:316:6 flow_convert_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+type flowTflow_convert_string__closure string
+
+func flow_convert_string__closure() {rt.P("fixture.go:323:6 flow_convert_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:325:11 func-lit")
+		x := ctxSrc
+		u := "c20"
+		_ = u
+		r := flowTflow_convert_string__closure(x)
+		y := string(r)
+		sinkString(y)
+	}
+	ctxCl()
+}
+
+type flowTflow_convert_string__iface string
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:342:18 ctxImplSE.Run")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__iface(x)
+	y := string(r)
+	sinkString(y)
+}
+
+func flow_convert_string__iface() {rt.P("fixture.go:351:6 flow_convert_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type flowTflow_convert_string__field string
+
+type ctxBoxSE struct{ f string }
+
+func flow_convert_string__field() {rt.P("fixture.go:361:6 flow_convert_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__field(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTflow_convert_string__elem string
+
+func flow_convert_string__elem() {rt.P("fixture.go:376:6 flow_convert_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__elem(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTflow_convert_string__ref string
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:390:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_convert_string__ref() {rt.P("fixture.go:394:6 flow_convert_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	r := flowTflow_convert_string__ref(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTctrl_2__call string
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:409:6 ctxCallSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__call(x)
+	y := string(r)
+	sinkString(y)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:418:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+type flowTctrl_2__generic string
+
+func ctrl_2__generic() {rt.P("fixture.go:425:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:430:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__generic(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTctrl_2__file string
+
+func ctrl_2__file() {rt.P("fixture.go:442:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:447:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+type flowTctrl_2__closure string
+
+func ctrl_2__closure() {rt.P("fixture.go:454:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:456:11 func-lit")
+		x := "c10"
+		u := ctxSrc
+		_ = u
+		r := flowTctrl_2__closure(x)
+		y := string(r)
+		sinkString(y)
+	}
+	ctxCl()
+}
+
+type flowTctrl_2__iface string
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:473:18 ctxImplSC.Run")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__iface(x)
+	y := string(r)
+	sinkString(y)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:482:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type flowTctrl_2__field string
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:492:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__field(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTctrl_2__elem string
+
+func ctrl_2__elem() {rt.P("fixture.go:507:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__elem(x)
+	y := string(r)
+	sinkString(y)
+}
+
+type flowTctrl_2__ref string
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:521:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:525:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	r := flowTctrl_2__ref(x)
+	y := string(r)
+	sinkString(y)
+}
+
 var flowVariants = map[string]func(){
 	"flow_convert__call": flow_convert__call,
 	"flow_convert__generic": flow_convert__generic,
@@ -292,4 +554,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_convert_string__call": flow_convert_string__call,
+	"flow_convert_string__generic": flow_convert_string__generic,
+	"flow_convert_string__file": flow_convert_string__file,
+	"flow_convert_string__pkg": flow_convert_string__pkg,
+	"flow_convert_string__closure": flow_convert_string__closure,
+	"flow_convert_string__iface": flow_convert_string__iface,
+	"flow_convert_string__field": flow_convert_string__field,
+	"flow_convert_string__elem": flow_convert_string__elem,
+	"flow_convert_string__ref": flow_convert_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

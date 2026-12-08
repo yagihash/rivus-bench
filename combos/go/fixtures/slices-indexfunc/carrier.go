@@ -26,3 +26,25 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:19:6 ctxFileC")
 	})
 	sink(i)
 }
+
+func ctxFileSI(ctxSrc string) {rt.P("carrier.go:30:6 ctxFileSI")
+	x := ctxSrc
+	u := "c20"
+	_ = u
+	s := []string{flow_indexfunc_predicate_string__file_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("carrier.go:35:27 func-lit")
+		return flow_indexfunc_predicate_string__file_neg(v)
+	})
+	sink(i)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:41:6 ctxFileSC")
+	x := "c10"
+	u := ctxSrc
+	_ = u
+	s := []string{ctrl_2__file_seven(), x}
+	i := slices.IndexFunc(s, func(v string) bool {rt.P("carrier.go:46:27 func-lit")
+		return ctrl_2__file_neg(v)
+	})
+	sink(i)
+}

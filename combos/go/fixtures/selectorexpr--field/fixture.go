@@ -315,6 +315,310 @@ func ctrl_1__ref() {rt.P("fixture.go:302:6 ctrl_1__ref")
 	sink(r)
 }
 
+type flowPt_flow_field_keep_string__call struct{ x, y string }
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:320:6 ctxCallSE")
+	s := flowPt_flow_field_keep_string__call{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+func flow_field_keep_string__call() {rt.P("fixture.go:332:6 flow_field_keep_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+type flowPt_flow_field_keep_string__generic struct{ x, y string }
+
+func flow_field_keep_string__generic() {rt.P("fixture.go:339:6 flow_field_keep_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:344:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	s := flowPt_flow_field_keep_string__generic{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_flow_field_keep_string__file struct{ x, y string }
+
+func flow_field_keep_string__file() {rt.P("fixture.go:359:6 flow_field_keep_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_field_keep_string__pkg() {rt.P("fixture.go:364:6 flow_field_keep_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+type flowPt_flow_field_keep_string__closure struct{ x, y string }
+
+func flow_field_keep_string__closure() {rt.P("fixture.go:371:6 flow_field_keep_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:373:11 func-lit")
+		s := flowPt_flow_field_keep_string__closure{x: ctxSrc, y: "c20"}
+		c := "c30"
+		p := &s
+		q := p
+		if rt.D() {
+			q.x = c
+		}
+		r := p.x
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type flowPt_flow_field_keep_string__iface struct{ x, y string }
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:393:18 ctxImplSE.Run")
+	s := flowPt_flow_field_keep_string__iface{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+func flow_field_keep_string__iface() {rt.P("fixture.go:405:6 flow_field_keep_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type flowPt_flow_field_keep_string__field struct{ x, y string }
+
+type ctxBoxSE struct{ f string }
+
+func flow_field_keep_string__field() {rt.P("fixture.go:415:6 flow_field_keep_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	s := flowPt_flow_field_keep_string__field{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_flow_field_keep_string__elem struct{ x, y string }
+
+func flow_field_keep_string__elem() {rt.P("fixture.go:433:6 flow_field_keep_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	s := flowPt_flow_field_keep_string__elem{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_flow_field_keep_string__ref struct{ x, y string }
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:450:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_field_keep_string__ref() {rt.P("fixture.go:454:6 flow_field_keep_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	s := flowPt_flow_field_keep_string__ref{x: ctxSrc, y: "c20"}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_ctrl_2__call struct{ x, y string }
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:472:6 ctxCallSC")
+	s := flowPt_ctrl_2__call{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:484:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+type flowPt_ctrl_2__generic struct{ x, y string }
+
+func ctrl_2__generic() {rt.P("fixture.go:491:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:496:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	s := flowPt_ctrl_2__generic{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_ctrl_2__file struct{ x, y string }
+
+func ctrl_2__file() {rt.P("fixture.go:511:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:516:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+type flowPt_ctrl_2__closure struct{ x, y string }
+
+func ctrl_2__closure() {rt.P("fixture.go:523:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:525:11 func-lit")
+		s := flowPt_ctrl_2__closure{x: "c10", y: ctxSrc}
+		c := "c30"
+		p := &s
+		q := p
+		if rt.D() {
+			q.x = c
+		}
+		r := p.x
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type flowPt_ctrl_2__iface struct{ x, y string }
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:545:18 ctxImplSC.Run")
+	s := flowPt_ctrl_2__iface{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:557:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type flowPt_ctrl_2__field struct{ x, y string }
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:567:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	s := flowPt_ctrl_2__field{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_ctrl_2__elem struct{ x, y string }
+
+func ctrl_2__elem() {rt.P("fixture.go:585:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	s := flowPt_ctrl_2__elem{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
+type flowPt_ctrl_2__ref struct{ x, y string }
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:602:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:606:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	s := flowPt_ctrl_2__ref{x: "c10", y: ctxSrc}
+	c := "c30"
+	p := &s
+	q := p
+	if rt.D() {
+		q.x = c
+	}
+	r := p.x
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_field_keep__call": flow_field_keep__call,
 	"flow_field_keep__generic": flow_field_keep__generic,
@@ -334,4 +638,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_field_keep_string__call": flow_field_keep_string__call,
+	"flow_field_keep_string__generic": flow_field_keep_string__generic,
+	"flow_field_keep_string__file": flow_field_keep_string__file,
+	"flow_field_keep_string__pkg": flow_field_keep_string__pkg,
+	"flow_field_keep_string__closure": flow_field_keep_string__closure,
+	"flow_field_keep_string__iface": flow_field_keep_string__iface,
+	"flow_field_keep_string__field": flow_field_keep_string__field,
+	"flow_field_keep_string__elem": flow_field_keep_string__elem,
+	"flow_field_keep_string__ref": flow_field_keep_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

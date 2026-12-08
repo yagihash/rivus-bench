@@ -15,3 +15,15 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:13:6 ctxFileC")
 	r := s.y
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:19:6 ctxFileSE")
+	s := flowPt_flow_field_key_string__file{y: ctxSrc, x: "c20"}
+	r := s.y
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:25:6 ctxFileSC")
+	s := flowPt_ctrl_2__file{y: "c10", x: ctxSrc}
+	r := s.y
+	sinkString(r)
+}

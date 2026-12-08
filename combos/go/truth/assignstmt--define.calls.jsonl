@@ -1,6 +1,10 @@
 {"callee":"carrier.go:25:6 ctxFileC","combo":"go-assignstmt--define@file","ctx":"file","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:241:2"}
+{"callee":"carrier.go:43:6 ctxFileSE","combo":"go-assignstmt--define@file","ctx":"file","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:419:2"}
+{"callee":"carrier.go:61:6 ctxFileSC","combo":"go-assignstmt--define@file","ctx":"file","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:597:2"}
 {"callee":"carrier.go:7:6 ctxFileE","combo":"go-assignstmt--define@file","ctx":"file","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:63:2"}
 {"callee":"carrier/carrier.go:25:6 CtxPkgC","combo":"go-assignstmt--define@pkg","ctx":"pkg","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:246:2"}
+{"callee":"carrier/carrier.go:43:6 CtxPkgSE","combo":"go-assignstmt--define@pkg","ctx":"pkg","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:424:2"}
+{"callee":"carrier/carrier.go:61:6 CtxPkgSC","combo":"go-assignstmt--define@pkg","ctx":"pkg","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:602:2"}
 {"callee":"carrier/carrier.go:7:6 CtxPkgE","combo":"go-assignstmt--define@pkg","ctx":"pkg","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:68:2"}
 {"callee":"fixture.go:14:6 ctxCallE","combo":"go-assignstmt--define@call","ctx":"call","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:34:2"}
 {"callee":"fixture.go:166:6 ctxStoreE","combo":"go-assignstmt--define@ref","ctx":"ref","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:173:2"}
@@ -9,6 +13,16 @@
 {"callee":"fixture.go:251:11 func-lit","combo":"go-assignstmt--define@closure","ctx":"closure","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:268:2"}
 {"callee":"fixture.go:275:17 ctxImplC.Run","combo":"go-assignstmt--define@iface","ctx":"iface","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:296:2"}
 {"callee":"fixture.go:344:6 ctxStoreC","combo":"go-assignstmt--define@ref","ctx":"ref","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:351:2"}
+{"callee":"fixture.go:370:6 ctxCallSE","combo":"go-assignstmt--define@call","ctx":"call","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:390:2"}
+{"callee":"fixture.go:398:6 ctxGenSE","combo":"go-assignstmt--define@generic","ctx":"generic","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:395:2"}
+{"callee":"fixture.go:429:11 func-lit","combo":"go-assignstmt--define@closure","ctx":"closure","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:446:2"}
 {"callee":"fixture.go:42:6 ctxGenE","combo":"go-assignstmt--define@generic","ctx":"generic","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:39:2"}
+{"callee":"fixture.go:453:18 ctxImplSE.Run","combo":"go-assignstmt--define@iface","ctx":"iface","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:474:2"}
+{"callee":"fixture.go:522:6 ctxStoreSE","combo":"go-assignstmt--define@ref","ctx":"ref","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:529:2"}
+{"callee":"fixture.go:548:6 ctxCallSC","combo":"go-assignstmt--define@call","ctx":"call","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:568:2"}
+{"callee":"fixture.go:576:6 ctxGenSC","combo":"go-assignstmt--define@generic","ctx":"generic","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:573:2"}
+{"callee":"fixture.go:607:11 func-lit","combo":"go-assignstmt--define@closure","ctx":"closure","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:624:2"}
+{"callee":"fixture.go:631:18 ctxImplSC.Run","combo":"go-assignstmt--define@iface","ctx":"iface","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:652:2"}
+{"callee":"fixture.go:700:6 ctxStoreSC","combo":"go-assignstmt--define@ref","ctx":"ref","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:707:2"}
 {"callee":"fixture.go:73:11 func-lit","combo":"go-assignstmt--define@closure","ctx":"closure","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:90:2"}
 {"callee":"fixture.go:97:17 ctxImplE.Run","combo":"go-assignstmt--define@iface","ctx":"iface","fixture":"assignstmt--define","implicit":false,"site":"fixture.go:118:2"}

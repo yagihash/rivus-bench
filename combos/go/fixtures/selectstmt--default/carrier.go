@@ -39,3 +39,39 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:25:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:43:6 ctxFileSE")
+	ch := make(chan string, 1)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	default:
+		r = "mark"
+	}
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:61:6 ctxFileSC")
+	ch := make(chan string, 1)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	if rt.D() {
+		ch <- a
+	}
+	r := ""
+	select {
+	case v := <-ch:
+		r = v
+	default:
+		r = "mark"
+	}
+	sinkString(r)
+}

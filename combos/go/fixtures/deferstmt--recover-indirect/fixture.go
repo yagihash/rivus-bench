@@ -483,6 +483,478 @@ func ctrl_1__ref() {rt.P("fixture.go:474:6 ctrl_1__ref")
 	sink(r)
 }
 
+func flow_indirect_recover_string__call_try() any {rt.P("fixture.go:486:6 flow_indirect_recover_string__call_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__call_indirect(a string) (r string) {rt.P("fixture.go:490:6 flow_indirect_recover_string__call_indirect")
+	defer func() {rt.P("fixture.go:491:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:495:8 func-lit")
+		x := flow_indirect_recover_string__call_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:502:6 ctxCallSE")
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__call_indirect(a)
+	sinkString(r)
+}
+
+func flow_indirect_recover_string__call() {rt.P("fixture.go:510:6 flow_indirect_recover_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+func flow_indirect_recover_string__generic_try() any {rt.P("fixture.go:515:6 flow_indirect_recover_string__generic_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__generic_indirect(a string) (r string) {rt.P("fixture.go:519:6 flow_indirect_recover_string__generic_indirect")
+	defer func() {rt.P("fixture.go:520:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:524:8 func-lit")
+		x := flow_indirect_recover_string__generic_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func flow_indirect_recover_string__generic() {rt.P("fixture.go:531:6 flow_indirect_recover_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:536:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__generic_indirect(a)
+	sinkString(r)
+}
+
+func flow_indirect_recover_string__file_try() any {rt.P("fixture.go:545:6 flow_indirect_recover_string__file_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__file_indirect(a string) (r string) {rt.P("fixture.go:549:6 flow_indirect_recover_string__file_indirect")
+	defer func() {rt.P("fixture.go:550:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:554:8 func-lit")
+		x := flow_indirect_recover_string__file_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func flow_indirect_recover_string__file() {rt.P("fixture.go:561:6 flow_indirect_recover_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_indirect_recover_string__pkg() {rt.P("fixture.go:566:6 flow_indirect_recover_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+func flow_indirect_recover_string__closure_try() any {rt.P("fixture.go:571:6 flow_indirect_recover_string__closure_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__closure_indirect(a string) (r string) {rt.P("fixture.go:575:6 flow_indirect_recover_string__closure_indirect")
+	defer func() {rt.P("fixture.go:576:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:580:8 func-lit")
+		x := flow_indirect_recover_string__closure_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func flow_indirect_recover_string__closure() {rt.P("fixture.go:587:6 flow_indirect_recover_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:589:11 func-lit")
+		a := ctxSrc
+		u := "c20"
+		_ = u
+		r := flow_indirect_recover_string__closure_indirect(a)
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func flow_indirect_recover_string__iface_try() any {rt.P("fixture.go:599:6 flow_indirect_recover_string__iface_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__iface_indirect(a string) (r string) {rt.P("fixture.go:603:6 flow_indirect_recover_string__iface_indirect")
+	defer func() {rt.P("fixture.go:604:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:608:8 func-lit")
+		x := flow_indirect_recover_string__iface_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:619:18 ctxImplSE.Run")
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__iface_indirect(a)
+	sinkString(r)
+}
+
+func flow_indirect_recover_string__iface() {rt.P("fixture.go:627:6 flow_indirect_recover_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+func flow_indirect_recover_string__field_try() any {rt.P("fixture.go:633:6 flow_indirect_recover_string__field_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__field_indirect(a string) (r string) {rt.P("fixture.go:637:6 flow_indirect_recover_string__field_indirect")
+	defer func() {rt.P("fixture.go:638:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:642:8 func-lit")
+		x := flow_indirect_recover_string__field_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_indirect_recover_string__field() {rt.P("fixture.go:651:6 flow_indirect_recover_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__field_indirect(a)
+	sinkString(r)
+}
+
+func flow_indirect_recover_string__elem_try() any {rt.P("fixture.go:663:6 flow_indirect_recover_string__elem_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__elem_indirect(a string) (r string) {rt.P("fixture.go:667:6 flow_indirect_recover_string__elem_indirect")
+	defer func() {rt.P("fixture.go:668:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:672:8 func-lit")
+		x := flow_indirect_recover_string__elem_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func flow_indirect_recover_string__elem() {rt.P("fixture.go:679:6 flow_indirect_recover_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__elem_indirect(a)
+	sinkString(r)
+}
+
+func flow_indirect_recover_string__ref_try() any {rt.P("fixture.go:690:6 flow_indirect_recover_string__ref_try")
+	return recover()
+}
+
+func flow_indirect_recover_string__ref_indirect(a string) (r string) {rt.P("fixture.go:694:6 flow_indirect_recover_string__ref_indirect")
+	defer func() {rt.P("fixture.go:695:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:699:8 func-lit")
+		x := flow_indirect_recover_string__ref_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:706:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_indirect_recover_string__ref() {rt.P("fixture.go:710:6 flow_indirect_recover_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	a := ctxSrc
+	u := "c20"
+	_ = u
+	r := flow_indirect_recover_string__ref_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__call_try() any {rt.P("fixture.go:722:6 ctrl_2__call_try")
+	return recover()
+}
+
+func ctrl_2__call_indirect(a string) (r string) {rt.P("fixture.go:726:6 ctrl_2__call_indirect")
+	defer func() {rt.P("fixture.go:727:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:731:8 func-lit")
+		x := ctrl_2__call_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:738:6 ctxCallSC")
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__call_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:746:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+func ctrl_2__generic_try() any {rt.P("fixture.go:751:6 ctrl_2__generic_try")
+	return recover()
+}
+
+func ctrl_2__generic_indirect(a string) (r string) {rt.P("fixture.go:755:6 ctrl_2__generic_indirect")
+	defer func() {rt.P("fixture.go:756:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:760:8 func-lit")
+		x := ctrl_2__generic_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:767:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:772:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__generic_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__file_try() any {rt.P("fixture.go:781:6 ctrl_2__file_try")
+	return recover()
+}
+
+func ctrl_2__file_indirect(a string) (r string) {rt.P("fixture.go:785:6 ctrl_2__file_indirect")
+	defer func() {rt.P("fixture.go:786:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:790:8 func-lit")
+		x := ctrl_2__file_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctrl_2__file() {rt.P("fixture.go:797:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:802:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+func ctrl_2__closure_try() any {rt.P("fixture.go:807:6 ctrl_2__closure_try")
+	return recover()
+}
+
+func ctrl_2__closure_indirect(a string) (r string) {rt.P("fixture.go:811:6 ctrl_2__closure_indirect")
+	defer func() {rt.P("fixture.go:812:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:816:8 func-lit")
+		x := ctrl_2__closure_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:823:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:825:11 func-lit")
+		a := "c10"
+		u := ctxSrc
+		_ = u
+		r := ctrl_2__closure_indirect(a)
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+func ctrl_2__iface_try() any {rt.P("fixture.go:835:6 ctrl_2__iface_try")
+	return recover()
+}
+
+func ctrl_2__iface_indirect(a string) (r string) {rt.P("fixture.go:839:6 ctrl_2__iface_indirect")
+	defer func() {rt.P("fixture.go:840:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:844:8 func-lit")
+		x := ctrl_2__iface_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:855:18 ctxImplSC.Run")
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__iface_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:863:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+func ctrl_2__field_try() any {rt.P("fixture.go:869:6 ctrl_2__field_try")
+	return recover()
+}
+
+func ctrl_2__field_indirect(a string) (r string) {rt.P("fixture.go:873:6 ctrl_2__field_indirect")
+	defer func() {rt.P("fixture.go:874:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:878:8 func-lit")
+		x := ctrl_2__field_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:887:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__field_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__elem_try() any {rt.P("fixture.go:899:6 ctrl_2__elem_try")
+	return recover()
+}
+
+func ctrl_2__elem_indirect(a string) (r string) {rt.P("fixture.go:903:6 ctrl_2__elem_indirect")
+	defer func() {rt.P("fixture.go:904:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:908:8 func-lit")
+		x := ctrl_2__elem_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:915:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__elem_indirect(a)
+	sinkString(r)
+}
+
+func ctrl_2__ref_try() any {rt.P("fixture.go:926:6 ctrl_2__ref_try")
+	return recover()
+}
+
+func ctrl_2__ref_indirect(a string) (r string) {rt.P("fixture.go:930:6 ctrl_2__ref_indirect")
+	defer func() {rt.P("fixture.go:931:8 func-lit")
+		v := recover()
+		r = v.(string)
+	}()
+	defer func() {rt.P("fixture.go:935:8 func-lit")
+		x := ctrl_2__ref_try()
+		_ = x
+	}()
+	panic(a)
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:942:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:946:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	a := "c10"
+	u := ctxSrc
+	_ = u
+	r := ctrl_2__ref_indirect(a)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_indirect_recover__call": flow_indirect_recover__call,
 	"flow_indirect_recover__generic": flow_indirect_recover__generic,
@@ -502,4 +974,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_indirect_recover_string__call": flow_indirect_recover_string__call,
+	"flow_indirect_recover_string__generic": flow_indirect_recover_string__generic,
+	"flow_indirect_recover_string__file": flow_indirect_recover_string__file,
+	"flow_indirect_recover_string__pkg": flow_indirect_recover_string__pkg,
+	"flow_indirect_recover_string__closure": flow_indirect_recover_string__closure,
+	"flow_indirect_recover_string__iface": flow_indirect_recover_string__iface,
+	"flow_indirect_recover_string__field": flow_indirect_recover_string__field,
+	"flow_indirect_recover_string__elem": flow_indirect_recover_string__elem,
+	"flow_indirect_recover_string__ref": flow_indirect_recover_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }

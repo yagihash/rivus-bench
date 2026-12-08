@@ -42,3 +42,29 @@ func ctxFileC(ctxSrc int) {rt.P("carrier.go:33:6 ctxFileC")
 	}
 	sink(r)
 }
+
+func ctxFileSE(ctxSrc string) {rt.P("carrier.go:46:6 ctxFileSE")
+	c := 30
+	u := "c40"
+	_ = u
+	r := ""
+	if c >= 0 && rt.D() {
+		r = ctxSrc
+	} else {
+		r = "c20"
+	}
+	sinkString(r)
+}
+
+func ctxFileSC(ctxSrc string) {rt.P("carrier.go:59:6 ctxFileSC")
+	c := 30
+	u := ctxSrc
+	_ = u
+	r := ""
+	if c >= 0 && rt.D() {
+		r = "c10"
+	} else {
+		r = "c20"
+	}
+	sinkString(r)
+}

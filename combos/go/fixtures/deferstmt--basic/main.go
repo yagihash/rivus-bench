@@ -71,7 +71,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		b, _ := json.Marshal(map[string]any{"flows": o})
+		b, _ := json.Marshal(map[string]any{"flows": o, "strings": rt.StringFlows()})
 		fmt.Println(string(b))
 		return
 	}
@@ -112,6 +112,10 @@ func main() {
 	b, _ := json.Marshal(out)
 	fmt.Println(string(b))
 }
+
+// sourceString and sinkString are the ends of the string variants (rt.SourceString, rt.SinkString).
+func sourceString() string { return rt.SourceString() }
+func sinkString(v string) { rt.SinkString(v) }
 
 // the other files of the fixture are fixture files for the call probe
 var _ = rt.SetExtraFiles("carrier.go", "carrier/carrier.go")

@@ -521,6 +521,516 @@ func ctrl_1__ref() {rt.P("fixture.go:507:6 ctrl_1__ref")
 	sink(r)
 }
 
+type flow_dynamic_first_string__call_get interface{ get() string }
+
+type flow_dynamic_first_string__call_x struct{ n string }
+
+func (x flow_dynamic_first_string__call_x) get() string {rt.P("fixture.go:528:44 flow_dynamic_first_string__call_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__call_y struct{ n string }
+
+func (y flow_dynamic_first_string__call_y) get() string {rt.P("fixture.go:534:44 flow_dynamic_first_string__call_y.get")
+	return y.n + "mark"
+}
+
+func ctxCallSE(ctxSrc string) {rt.P("fixture.go:538:6 ctxCallSE")
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__call_get = flow_dynamic_first_string__call_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__call_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+func flow_dynamic_first_string__call() {rt.P("fixture.go:551:6 flow_dynamic_first_string__call")
+	ctxS := sourceString()
+	ctxCallSE(ctxS)
+}
+
+type flow_dynamic_first_string__generic_get interface{ get() string }
+
+type flow_dynamic_first_string__generic_x struct{ n string }
+
+func (x flow_dynamic_first_string__generic_x) get() string {rt.P("fixture.go:560:47 flow_dynamic_first_string__generic_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__generic_y struct{ n string }
+
+func (y flow_dynamic_first_string__generic_y) get() string {rt.P("fixture.go:566:47 flow_dynamic_first_string__generic_y.get")
+	return y.n + "mark"
+}
+
+func flow_dynamic_first_string__generic() {rt.P("fixture.go:570:6 flow_dynamic_first_string__generic")
+	ctxS := sourceString()
+	ctxGenSE(ctxS)
+}
+
+func ctxGenSE[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:575:6 ctxGenSE")
+	ctxSrc := string(ctxP)
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__generic_get = flow_dynamic_first_string__generic_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__generic_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type flow_dynamic_first_string__file_get interface{ get() string }
+
+type flow_dynamic_first_string__file_x struct{ n string }
+
+func (x flow_dynamic_first_string__file_x) get() string {rt.P("fixture.go:593:44 flow_dynamic_first_string__file_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__file_y struct{ n string }
+
+func (y flow_dynamic_first_string__file_y) get() string {rt.P("fixture.go:599:44 flow_dynamic_first_string__file_y.get")
+	return y.n + "mark"
+}
+
+func flow_dynamic_first_string__file() {rt.P("fixture.go:603:6 flow_dynamic_first_string__file")
+	ctxS := sourceString()
+	ctxFileSE(ctxS)
+}
+
+func flow_dynamic_first_string__pkg() {rt.P("fixture.go:608:6 flow_dynamic_first_string__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSE(ctxS)
+}
+
+type flow_dynamic_first_string__closure_get interface{ get() string }
+
+type flow_dynamic_first_string__closure_x struct{ n string }
+
+func (x flow_dynamic_first_string__closure_x) get() string {rt.P("fixture.go:617:47 flow_dynamic_first_string__closure_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__closure_y struct{ n string }
+
+func (y flow_dynamic_first_string__closure_y) get() string {rt.P("fixture.go:623:47 flow_dynamic_first_string__closure_y.get")
+	return y.n + "mark"
+}
+
+func flow_dynamic_first_string__closure() {rt.P("fixture.go:627:6 flow_dynamic_first_string__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:629:11 func-lit")
+		x := ctxSrc
+		y := "c20"
+		u := "c30"
+		_ = u
+		var i flow_dynamic_first_string__closure_get = flow_dynamic_first_string__closure_x{n: x}
+		if rt.D() {
+			i = flow_dynamic_first_string__closure_y{n: y}
+		}
+		r := i.get()
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type flow_dynamic_first_string__iface_get interface{ get() string }
+
+type flow_dynamic_first_string__iface_x struct{ n string }
+
+func (x flow_dynamic_first_string__iface_x) get() string {rt.P("fixture.go:648:45 flow_dynamic_first_string__iface_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__iface_y struct{ n string }
+
+func (y flow_dynamic_first_string__iface_y) get() string {rt.P("fixture.go:654:45 flow_dynamic_first_string__iface_y.get")
+	return y.n + "mark"
+}
+
+type ctxRunnerSE interface{ Run(src string) }
+
+type ctxImplSE struct{}
+
+func (ctxImplSE) Run(ctxSrc string) {rt.P("fixture.go:662:18 ctxImplSE.Run")
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__iface_get = flow_dynamic_first_string__iface_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__iface_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+func flow_dynamic_first_string__iface() {rt.P("fixture.go:675:6 flow_dynamic_first_string__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSE = ctxImplSE{}
+	ctxR.Run(ctxS)
+}
+
+type flow_dynamic_first_string__field_get interface{ get() string }
+
+type flow_dynamic_first_string__field_x struct{ n string }
+
+func (x flow_dynamic_first_string__field_x) get() string {rt.P("fixture.go:685:45 flow_dynamic_first_string__field_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__field_y struct{ n string }
+
+func (y flow_dynamic_first_string__field_y) get() string {rt.P("fixture.go:691:45 flow_dynamic_first_string__field_y.get")
+	return y.n + "mark"
+}
+
+type ctxBoxSE struct{ f string }
+
+func flow_dynamic_first_string__field() {rt.P("fixture.go:697:6 flow_dynamic_first_string__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSE
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__field_get = flow_dynamic_first_string__field_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__field_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type flow_dynamic_first_string__elem_get interface{ get() string }
+
+type flow_dynamic_first_string__elem_x struct{ n string }
+
+func (x flow_dynamic_first_string__elem_x) get() string {rt.P("fixture.go:718:44 flow_dynamic_first_string__elem_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__elem_y struct{ n string }
+
+func (y flow_dynamic_first_string__elem_y) get() string {rt.P("fixture.go:724:44 flow_dynamic_first_string__elem_y.get")
+	return y.n + "mark"
+}
+
+func flow_dynamic_first_string__elem() {rt.P("fixture.go:728:6 flow_dynamic_first_string__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__elem_get = flow_dynamic_first_string__elem_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__elem_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type flow_dynamic_first_string__ref_get interface{ get() string }
+
+type flow_dynamic_first_string__ref_x struct{ n string }
+
+func (x flow_dynamic_first_string__ref_x) get() string {rt.P("fixture.go:748:43 flow_dynamic_first_string__ref_x.get")
+	return x.n
+}
+
+type flow_dynamic_first_string__ref_y struct{ n string }
+
+func (y flow_dynamic_first_string__ref_y) get() string {rt.P("fixture.go:754:43 flow_dynamic_first_string__ref_y.get")
+	return y.n + "mark"
+}
+
+func ctxStoreSE(ctxP *string, ctxV string) {rt.P("fixture.go:758:6 ctxStoreSE")
+	*ctxP = ctxV
+}
+
+func flow_dynamic_first_string__ref() {rt.P("fixture.go:762:6 flow_dynamic_first_string__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSE(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := ctxSrc
+	y := "c20"
+	u := "c30"
+	_ = u
+	var i flow_dynamic_first_string__ref_get = flow_dynamic_first_string__ref_x{n: x}
+	if rt.D() {
+		i = flow_dynamic_first_string__ref_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type ctrl_2__call_get interface{ get() string }
+
+type ctrl_2__call_x struct{ n string }
+
+func (x ctrl_2__call_x) get() string {rt.P("fixture.go:783:25 ctrl_2__call_x.get")
+	return x.n
+}
+
+type ctrl_2__call_y struct{ n string }
+
+func (y ctrl_2__call_y) get() string {rt.P("fixture.go:789:25 ctrl_2__call_y.get")
+	return y.n + "mark"
+}
+
+func ctxCallSC(ctxSrc string) {rt.P("fixture.go:793:6 ctxCallSC")
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__call_get = ctrl_2__call_x{n: x}
+	if rt.D() {
+		i = ctrl_2__call_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+func ctrl_2__call() {rt.P("fixture.go:806:6 ctrl_2__call")
+	ctxS := sourceString()
+	ctxCallSC(ctxS)
+}
+
+type ctrl_2__generic_get interface{ get() string }
+
+type ctrl_2__generic_x struct{ n string }
+
+func (x ctrl_2__generic_x) get() string {rt.P("fixture.go:815:28 ctrl_2__generic_x.get")
+	return x.n
+}
+
+type ctrl_2__generic_y struct{ n string }
+
+func (y ctrl_2__generic_y) get() string {rt.P("fixture.go:821:28 ctrl_2__generic_y.get")
+	return y.n + "mark"
+}
+
+func ctrl_2__generic() {rt.P("fixture.go:825:6 ctrl_2__generic")
+	ctxS := sourceString()
+	ctxGenSC(ctxS)
+}
+
+func ctxGenSC[ctxT ~string](ctxP ctxT) {rt.P("fixture.go:830:6 ctxGenSC")
+	ctxSrc := string(ctxP)
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__generic_get = ctrl_2__generic_x{n: x}
+	if rt.D() {
+		i = ctrl_2__generic_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type ctrl_2__file_get interface{ get() string }
+
+type ctrl_2__file_x struct{ n string }
+
+func (x ctrl_2__file_x) get() string {rt.P("fixture.go:848:25 ctrl_2__file_x.get")
+	return x.n
+}
+
+type ctrl_2__file_y struct{ n string }
+
+func (y ctrl_2__file_y) get() string {rt.P("fixture.go:854:25 ctrl_2__file_y.get")
+	return y.n + "mark"
+}
+
+func ctrl_2__file() {rt.P("fixture.go:858:6 ctrl_2__file")
+	ctxS := sourceString()
+	ctxFileSC(ctxS)
+}
+
+func ctrl_2__pkg() {rt.P("fixture.go:863:6 ctrl_2__pkg")
+	ctxS := sourceString()
+	carrier.CtxPkgSC(ctxS)
+}
+
+type ctrl_2__closure_get interface{ get() string }
+
+type ctrl_2__closure_x struct{ n string }
+
+func (x ctrl_2__closure_x) get() string {rt.P("fixture.go:872:28 ctrl_2__closure_x.get")
+	return x.n
+}
+
+type ctrl_2__closure_y struct{ n string }
+
+func (y ctrl_2__closure_y) get() string {rt.P("fixture.go:878:28 ctrl_2__closure_y.get")
+	return y.n + "mark"
+}
+
+func ctrl_2__closure() {rt.P("fixture.go:882:6 ctrl_2__closure")
+	ctxSrc := sourceString()
+	ctxCl := func() {rt.P("fixture.go:884:11 func-lit")
+		x := "c10"
+		y := "c20"
+		u := ctxSrc
+		_ = u
+		var i ctrl_2__closure_get = ctrl_2__closure_x{n: x}
+		if rt.D() {
+			i = ctrl_2__closure_y{n: y}
+		}
+		r := i.get()
+		sinkString(r)
+	}
+	ctxCl()
+}
+
+type ctrl_2__iface_get interface{ get() string }
+
+type ctrl_2__iface_x struct{ n string }
+
+func (x ctrl_2__iface_x) get() string {rt.P("fixture.go:903:26 ctrl_2__iface_x.get")
+	return x.n
+}
+
+type ctrl_2__iface_y struct{ n string }
+
+func (y ctrl_2__iface_y) get() string {rt.P("fixture.go:909:26 ctrl_2__iface_y.get")
+	return y.n + "mark"
+}
+
+type ctxRunnerSC interface{ Run(src string) }
+
+type ctxImplSC struct{}
+
+func (ctxImplSC) Run(ctxSrc string) {rt.P("fixture.go:917:18 ctxImplSC.Run")
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__iface_get = ctrl_2__iface_x{n: x}
+	if rt.D() {
+		i = ctrl_2__iface_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+func ctrl_2__iface() {rt.P("fixture.go:930:6 ctrl_2__iface")
+	ctxS := sourceString()
+	var ctxR ctxRunnerSC = ctxImplSC{}
+	ctxR.Run(ctxS)
+}
+
+type ctrl_2__field_get interface{ get() string }
+
+type ctrl_2__field_x struct{ n string }
+
+func (x ctrl_2__field_x) get() string {rt.P("fixture.go:940:26 ctrl_2__field_x.get")
+	return x.n
+}
+
+type ctrl_2__field_y struct{ n string }
+
+func (y ctrl_2__field_y) get() string {rt.P("fixture.go:946:26 ctrl_2__field_y.get")
+	return y.n + "mark"
+}
+
+type ctxBoxSC struct{ f string }
+
+func ctrl_2__field() {rt.P("fixture.go:952:6 ctrl_2__field")
+	ctxS := sourceString()
+	var ctxB ctxBoxSC
+	ctxB.f = ctxS
+	ctxSrc := ctxB.f
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__field_get = ctrl_2__field_x{n: x}
+	if rt.D() {
+		i = ctrl_2__field_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type ctrl_2__elem_get interface{ get() string }
+
+type ctrl_2__elem_x struct{ n string }
+
+func (x ctrl_2__elem_x) get() string {rt.P("fixture.go:973:25 ctrl_2__elem_x.get")
+	return x.n
+}
+
+type ctrl_2__elem_y struct{ n string }
+
+func (y ctrl_2__elem_y) get() string {rt.P("fixture.go:979:25 ctrl_2__elem_y.get")
+	return y.n + "mark"
+}
+
+func ctrl_2__elem() {rt.P("fixture.go:983:6 ctrl_2__elem")
+	ctxS := sourceString()
+	ctxE := []string{ctxS}
+	ctxSrc := ctxE[0]
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__elem_get = ctrl_2__elem_x{n: x}
+	if rt.D() {
+		i = ctrl_2__elem_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
+type ctrl_2__ref_get interface{ get() string }
+
+type ctrl_2__ref_x struct{ n string }
+
+func (x ctrl_2__ref_x) get() string {rt.P("fixture.go:1003:24 ctrl_2__ref_x.get")
+	return x.n
+}
+
+type ctrl_2__ref_y struct{ n string }
+
+func (y ctrl_2__ref_y) get() string {rt.P("fixture.go:1009:24 ctrl_2__ref_y.get")
+	return y.n + "mark"
+}
+
+func ctxStoreSC(ctxP *string, ctxV string) {rt.P("fixture.go:1013:6 ctxStoreSC")
+	*ctxP = ctxV
+}
+
+func ctrl_2__ref() {rt.P("fixture.go:1017:6 ctrl_2__ref")
+	ctxS := sourceString()
+	var ctxSlot string
+	ctxStoreSC(&ctxSlot, ctxS)
+	ctxSrc := ctxSlot
+	x := "c10"
+	y := "c20"
+	u := ctxSrc
+	_ = u
+	var i ctrl_2__ref_get = ctrl_2__ref_x{n: x}
+	if rt.D() {
+		i = ctrl_2__ref_y{n: y}
+	}
+	r := i.get()
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_dynamic_first__call": flow_dynamic_first__call,
 	"flow_dynamic_first__generic": flow_dynamic_first__generic,
@@ -540,4 +1050,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1__field": ctrl_1__field,
 	"ctrl_1__elem": ctrl_1__elem,
 	"ctrl_1__ref": ctrl_1__ref,
+	"flow_dynamic_first_string__call": flow_dynamic_first_string__call,
+	"flow_dynamic_first_string__generic": flow_dynamic_first_string__generic,
+	"flow_dynamic_first_string__file": flow_dynamic_first_string__file,
+	"flow_dynamic_first_string__pkg": flow_dynamic_first_string__pkg,
+	"flow_dynamic_first_string__closure": flow_dynamic_first_string__closure,
+	"flow_dynamic_first_string__iface": flow_dynamic_first_string__iface,
+	"flow_dynamic_first_string__field": flow_dynamic_first_string__field,
+	"flow_dynamic_first_string__elem": flow_dynamic_first_string__elem,
+	"flow_dynamic_first_string__ref": flow_dynamic_first_string__ref,
+	"ctrl_2__call": ctrl_2__call,
+	"ctrl_2__generic": ctrl_2__generic,
+	"ctrl_2__file": ctrl_2__file,
+	"ctrl_2__pkg": ctrl_2__pkg,
+	"ctrl_2__closure": ctrl_2__closure,
+	"ctrl_2__iface": ctrl_2__iface,
+	"ctrl_2__field": ctrl_2__field,
+	"ctrl_2__elem": ctrl_2__elem,
+	"ctrl_2__ref": ctrl_2__ref,
 }
