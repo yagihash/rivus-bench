@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -12,13 +15,13 @@ class Tagflow_to_string__call {
   Tagflow_to_string__call(this.n);
   @override
   String toString() {
-    p('fixture.dart:14:10 Tagflow_to_string__call.toString');
+    p('fixture.dart:17:10 Tagflow_to_string__call.toString');
     return 'tag$n';
   }
 }
 
 int ctxCallI(int ctxSrc) {
-  p('fixture.dart:20:5 ctxCallI');
+  p('fixture.dart:23:5 ctxCallI');
   final a = ctxSrc;
   final u = 20;
   final o = Tagflow_to_string__call(a);
@@ -29,7 +32,7 @@ int ctxCallI(int ctxSrc) {
 }
 
 void flow_to_string__call() {
-  p('fixture.dart:31:6 flow_to_string__call');
+  p('fixture.dart:34:6 flow_to_string__call');
   final ctxS = source();
   final ctxR = ctxCallI(ctxS);
   sink(ctxR);
@@ -40,20 +43,20 @@ class Tagflow_to_string__generic {
   Tagflow_to_string__generic(this.n);
   @override
   String toString() {
-    p('fixture.dart:42:10 Tagflow_to_string__generic.toString');
+    p('fixture.dart:45:10 Tagflow_to_string__generic.toString');
     return 'tag$n';
   }
 }
 
 void flow_to_string__generic() {
-  p('fixture.dart:48:6 flow_to_string__generic');
+  p('fixture.dart:51:6 flow_to_string__generic');
   final ctxS = source();
   final ctxR = ctxGenI(ctxS);
   sink(ctxR);
 }
 
 int ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:55:5 ctxGenI');
+  p('fixture.dart:58:5 ctxGenI');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -64,21 +67,45 @@ int ctxGenI<T extends int>(T ctxP) {
   return r;
 }
 
+class Tagflow_to_string__file {
+  final int n;
+  Tagflow_to_string__file(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:74:10 Tagflow_to_string__file.toString');
+    return 'tag$n';
+  }
+}
+
+void flow_to_string__file() {
+  p('fixture.dart:80:6 flow_to_string__file');
+  final ctxS = source();
+  final ctxR = ctxFileI(ctxS);
+  sink(ctxR);
+}
+
+void flow_to_string__pkg() {
+  p('fixture.dart:87:6 flow_to_string__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgI(ctxS);
+  sink(ctxR);
+}
+
 class Tagflow_to_string__closure {
   final int n;
   Tagflow_to_string__closure(this.n);
   @override
   String toString() {
-    p('fixture.dart:71:10 Tagflow_to_string__closure.toString');
+    p('fixture.dart:98:10 Tagflow_to_string__closure.toString');
     return 'tag$n';
   }
 }
 
 void flow_to_string__closure() {
-  p('fixture.dart:77:6 flow_to_string__closure');
+  p('fixture.dart:104:6 flow_to_string__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:80:17 func-lit');
+    p('fixture.dart:107:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     final o = Tagflow_to_string__closure(a);
@@ -96,7 +123,7 @@ class Tagflow_to_string__iface {
   Tagflow_to_string__iface(this.n);
   @override
   String toString() {
-    p('fixture.dart:98:10 Tagflow_to_string__iface.toString');
+    p('fixture.dart:125:10 Tagflow_to_string__iface.toString');
     return 'tag$n';
   }
 }
@@ -107,7 +134,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   int run(int ctxSrc) {
-    p('fixture.dart:109:7 CtxImplI.run');
+    p('fixture.dart:136:7 CtxImplI.run');
     final a = ctxSrc;
     final u = 20;
     final o = Tagflow_to_string__iface(a);
@@ -119,7 +146,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_to_string__iface() {
-  p('fixture.dart:121:6 flow_to_string__iface');
+  p('fixture.dart:148:6 flow_to_string__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   final ctxV = ctxR.run(ctxS);
@@ -131,7 +158,7 @@ class Tagflow_to_string__field {
   Tagflow_to_string__field(this.n);
   @override
   String toString() {
-    p('fixture.dart:133:10 Tagflow_to_string__field.toString');
+    p('fixture.dart:160:10 Tagflow_to_string__field.toString');
     return 'tag$n';
   }
 }
@@ -140,7 +167,7 @@ class CtxBoxI {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:142:8 CtxBoxI.run');
+    p('fixture.dart:169:8 CtxBoxI.run');
     final a = ctxSrc;
     final u = 20;
     final o = Tagflow_to_string__field(a);
@@ -152,7 +179,7 @@ class CtxBoxI {
 }
 
 void flow_to_string__field() {
-  p('fixture.dart:154:6 flow_to_string__field');
+  p('fixture.dart:181:6 flow_to_string__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.run(ctxS);
@@ -165,13 +192,13 @@ class Tagflow_to_string__elem {
   Tagflow_to_string__elem(this.n);
   @override
   String toString() {
-    p('fixture.dart:167:10 Tagflow_to_string__elem.toString');
+    p('fixture.dart:194:10 Tagflow_to_string__elem.toString');
     return 'tag$n';
   }
 }
 
 List<int> ctxElemI(int ctxSrc) {
-  p('fixture.dart:173:11 ctxElemI');
+  p('fixture.dart:200:11 ctxElemI');
   final a = ctxSrc;
   final u = 20;
   final o = Tagflow_to_string__elem(a);
@@ -182,7 +209,7 @@ List<int> ctxElemI(int ctxSrc) {
 }
 
 void flow_to_string__elem() {
-  p('fixture.dart:184:6 flow_to_string__elem');
+  p('fixture.dart:211:6 flow_to_string__elem');
   final ctxS = source();
   final ctxE = ctxElemI(ctxS);
   final ctxR = ctxE[0];
@@ -194,13 +221,13 @@ class Tagctrl_1__call {
   Tagctrl_1__call(this.n);
   @override
   String toString() {
-    p('fixture.dart:196:10 Tagctrl_1__call.toString');
+    p('fixture.dart:223:10 Tagctrl_1__call.toString');
     return 'tag$n';
   }
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:202:5 ctxCallC');
+  p('fixture.dart:229:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   final o = Tagctrl_1__call(a);
@@ -211,7 +238,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:213:6 ctrl_1__call');
+  p('fixture.dart:240:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -222,20 +249,20 @@ class Tagctrl_1__generic {
   Tagctrl_1__generic(this.n);
   @override
   String toString() {
-    p('fixture.dart:224:10 Tagctrl_1__generic.toString');
+    p('fixture.dart:251:10 Tagctrl_1__generic.toString');
     return 'tag$n';
   }
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:230:6 ctrl_1__generic');
+  p('fixture.dart:257:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:237:5 ctxGenC');
+  p('fixture.dart:264:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -246,21 +273,45 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+class Tagctrl_1__file {
+  final int n;
+  Tagctrl_1__file(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:280:10 Tagctrl_1__file.toString');
+    return 'tag$n';
+  }
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:286:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:293:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 class Tagctrl_1__closure {
   final int n;
   Tagctrl_1__closure(this.n);
   @override
   String toString() {
-    p('fixture.dart:253:10 Tagctrl_1__closure.toString');
+    p('fixture.dart:304:10 Tagctrl_1__closure.toString');
     return 'tag$n';
   }
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:259:6 ctrl_1__closure');
+  p('fixture.dart:310:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:262:17 func-lit');
+    p('fixture.dart:313:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     final o = Tagctrl_1__closure(a);
@@ -278,7 +329,7 @@ class Tagctrl_1__iface {
   Tagctrl_1__iface(this.n);
   @override
   String toString() {
-    p('fixture.dart:280:10 Tagctrl_1__iface.toString');
+    p('fixture.dart:331:10 Tagctrl_1__iface.toString');
     return 'tag$n';
   }
 }
@@ -289,7 +340,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:291:7 CtxImplC.run');
+    p('fixture.dart:342:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     final o = Tagctrl_1__iface(a);
@@ -301,7 +352,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:303:6 ctrl_1__iface');
+  p('fixture.dart:354:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -313,7 +364,7 @@ class Tagctrl_1__field {
   Tagctrl_1__field(this.n);
   @override
   String toString() {
-    p('fixture.dart:315:10 Tagctrl_1__field.toString');
+    p('fixture.dart:366:10 Tagctrl_1__field.toString');
     return 'tag$n';
   }
 }
@@ -322,7 +373,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:324:8 CtxBoxC.run');
+    p('fixture.dart:375:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     final o = Tagctrl_1__field(a);
@@ -334,7 +385,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:336:6 ctrl_1__field');
+  p('fixture.dart:387:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -347,13 +398,13 @@ class Tagctrl_1__elem {
   Tagctrl_1__elem(this.n);
   @override
   String toString() {
-    p('fixture.dart:349:10 Tagctrl_1__elem.toString');
+    p('fixture.dart:400:10 Tagctrl_1__elem.toString');
     return 'tag$n';
   }
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:355:11 ctxElemC');
+  p('fixture.dart:406:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   final o = Tagctrl_1__elem(a);
@@ -364,11 +415,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:366:6 ctrl_1__elem');
+  p('fixture.dart:417:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_to_string__call': flow_to_string__call, 'flow_to_string__generic': flow_to_string__generic, 'flow_to_string__closure': flow_to_string__closure, 'flow_to_string__iface': flow_to_string__iface, 'flow_to_string__field': flow_to_string__field, 'flow_to_string__elem': flow_to_string__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_to_string__call': flow_to_string__call, 'flow_to_string__generic': flow_to_string__generic, 'flow_to_string__file': flow_to_string__file, 'flow_to_string__pkg': flow_to_string__pkg, 'flow_to_string__closure': flow_to_string__closure, 'flow_to_string__iface': flow_to_string__iface, 'flow_to_string__field': flow_to_string__field, 'flow_to_string__elem': flow_to_string__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
