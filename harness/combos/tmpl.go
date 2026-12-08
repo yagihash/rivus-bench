@@ -34,11 +34,24 @@ type Marker struct {
 var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z0-9]+)=([^>]+))>>`)
 
 var hopNames = map[string]bool{"arg-param": true, "generic-bind": true, "capture": true, "closure-call": true, "dispatch": true,
-	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true}
+	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true, "return-result": true}
 
 // LoadTemplate reads templates/<lang>/combos/<ctx>.tmpl.
 func LoadTemplate(root, lang, ctx string) (*Template, error) {
-	path := filepath.Join(root, "templates", lang, "combos", ctx+".tmpl")
+	return loadTemplate(filepath.Join(root, "templates", lang, "combos", ctx+".tmpl"), ctx)
+}
+
+// LoadRetTemplate reads templates/<lang>/combos/ret/<ctx>.tmpl (docs/G14-PLAN.md §2.1): it has {BODY} (the rewritten body) and {RET}
+// (the result expression), and may use the hop return-result.
+func LoadRetTemplate(root, lang, ctx string) (*Template, error) {
+	t, err := loadTemplate(filepath.Join(root, "templates", lang, "combos", "ret", ctx+".tmpl"), ctx)
+	if err == nil && !strings.Contains(t.Text, "{RET}") {
+		return nil, fmt.Errorf("templates/%s/combos/ret/%s.tmpl: no {RET}", lang, ctx)
+	}
+	return t, err
+}
+
+func loadTemplate(path, ctx string) (*Template, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
