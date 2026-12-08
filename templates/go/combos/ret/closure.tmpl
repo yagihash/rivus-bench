@@ -1,0 +1,9 @@
+func {FUNC}() {
+	{PARAM} := {SOURCE}()
+	ctxCl := <<hop:capture>><<def:c=func-lit>>func() {TYPE} {
+		{BODY}
+		return {RET}
+	}
+	ctxR := <<hop:closure-call=c>><<hop:return-result=c>>ctxCl()
+	sink(ctxR)
+}

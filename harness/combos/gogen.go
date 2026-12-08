@@ -64,7 +64,18 @@ func GenerateFixtures(root, lang string) error {
 	if lang == "rust" {
 		return GenerateRustFixtures(root)
 	}
+	return generateGoFixtures(root, lang, false)
+}
+
+// generateGoFixtures is GenerateFixtures for Go; ret writes combos/go/return/fixtures from templates/go/combos/ret (docs/G14-PLAN.md):
+// int representatives only, the body rewritten to return the sink's value, the sink in the caller.
+func generateGoFixtures(root, lang string, ret bool) error {
 	ctxs := TemplateContexts(root, lang)
+	odir := filepath.Join("combos", lang)
+	if ret {
+		ctxs = retTemplateContexts(root, lang)
+		odir = filepath.Join("combos", lang, "return")
+	}
 	if lang != "go" || len(ctxs) == 0 {
 		return nil
 	}
@@ -72,13 +83,29 @@ func GenerateFixtures(root, lang string) error {
 	if err != nil {
 		return err
 	}
+	if ret {
+		for id := range reps {
+			delete(reps[id], table.TypeString)
+		}
+	}
+	retNA := map[string]string{}
+	if ret {
+		if retNA, err = readReasons(root, lang, filepath.Join("ret", "na")); err != nil {
+			return err
+		}
+	}
 	na, err := readReasons(root, lang, "na")
 	if err != nil {
 		return err
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
-		if tmpls[c], err = LoadTemplate(root, lang, c); err != nil {
+		if ret {
+			tmpls[c], err = LoadRetTemplate(root, lang, c)
+		} else {
+			tmpls[c], err = LoadTemplate(root, lang, c)
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -98,7 +125,7 @@ func GenerateFixtures(root, lang string) error {
 	if err != nil {
 		return err
 	}
-	out := filepath.Join(root, "combos", lang, "fixtures")
+	out := filepath.Join(root, odir, "fixtures")
 	var ids []string
 	for id := range reps {
 		ids = append(ids, id)
@@ -114,14 +141,14 @@ func GenerateFixtures(root, lang string) error {
 		}
 		var use []string
 		for _, c := range ctxs {
-			if na[id+"@"+c] == "" {
+			if na[id+"@"+c] == "" && retNA[id] == "" {
 				use = append(use, c)
 			}
 		}
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver)
+		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver, ret)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -229,7 +256,7 @@ func sourceFn(typ string) string {
 // source, of the value and of the sink.
 type repVariant struct{ role, base, from, k, src, val, sink string }
 
-func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, ret bool) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -336,9 +363,24 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			if Assigns(body, ParamName) {
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}, body, "")
+			vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
+			decl := ""
+			if ret {
+				rw, err := RewriteBody(lang, body)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", fn, err)
+				}
+				if rw.Form == FormX {
+					return nil, fmt.Errorf("%s: the sink is in a nested item (form X)", fn)
+				}
+				body, decl, vars["RET"] = rw.Body, rw.Decl, rw.Ret
+			}
+			p, err := tmpls[c].Place(vars, body, decl)
 			if err != nil {
 				return nil, err
+			}
+			if ret {
+				p.sortHops(retHopOrder[c])
 			}
 			// the template's `//file: <path>` lines cut it into the files its parts go to
 			fileOf, local, blocks := []string{}, []int{}, map[string][]string{}
@@ -385,6 +427,20 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 				emitTo(f, "")
 			}
 			sl := p.BodyLine + sinkIdx
+			if ret { // the sink is in the caller: the one line of the placed text that calls it
+				sl = -1
+				for i, l := range p.Lines {
+					if sinkAny.MatchString(l) {
+						if sl >= 0 {
+							return nil, fmt.Errorf("%s: two sink calls in the placed text", fn)
+						}
+						sl = i
+					}
+				}
+				if sl < 0 {
+					return nil, fmt.Errorf("%s: no sink call in the template %s", fn, c)
+				}
+			}
 			sf := fileOf[sl]
 			col := sinkAny.FindStringIndex(fl[sf][base[sf]+local[sl]])[0] + 1
 			pv := pendingVariant{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: pos{sf, base[sf] + local[sl] + 1, col}}

@@ -1,0 +1,10 @@
+func <<def:c=ctxCall{K}>>ctxCall{K}({PARAM} {TYPE}) {TYPE} {
+	{BODY}
+	return {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxR := <<hop:arg-param=c>><<hop:return-result=c>>ctxCall{K}(ctxS)
+	sink(ctxR)
+}
