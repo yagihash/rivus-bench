@@ -1,6 +1,6 @@
 # Row keys of the truth
 
-A row's key does not change unless its meaning changes (docs/G12-PLAN.md §2). CI runs `harness truth-diff -check-keys` against the latest tag, and fails when a key of that tag is missing from the tree.
+A row's key does not change unless its meaning changes (docs/SPEC.md §5 "Row ids"). CI runs `harness truth-diff -check-keys` against the latest tag, and fails when a key of that tag is missing from the tree.
 
 - **The meaning changed** when:
   - a flow or perf row's variant now tests another syntax or another path;
