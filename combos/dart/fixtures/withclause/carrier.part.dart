@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = h.pass(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Whflow_mixin_super_arg_string__file();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Whctrl_2__file();
+  final r = h.pass(a);
+  sinkString(r);
+}

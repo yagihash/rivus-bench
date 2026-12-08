@@ -31,3 +31,35 @@ void ctxFileC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:35:6 ctxFileSE');
+  Iterable<String> gen(String v) sync* {
+    p('carrier.part.dart:37:20 gen');
+    yield v;
+  }
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  final Iterable<String> ctxIt = gen(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:51:6 ctxFileSC');
+  Iterable<String> gen(String v) sync* {
+    p('carrier.part.dart:53:20 gen');
+    yield v;
+  }
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  final Iterable<String> ctxIt = gen(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}

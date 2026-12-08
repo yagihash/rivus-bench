@@ -39,3 +39,43 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:43:6 ctxPkgSE');
+  Iterable<String> inner(String v) sync* {
+    p('carrier/carrier.dart:45:20 inner');
+    yield v;
+  }
+  Iterable<String> outer(String v) sync* {
+    p('carrier/carrier.dart:49:20 outer');
+    yield* inner(v);
+  }
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  final Iterable<String> ctxIt = outer(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:63:6 ctxPkgSC');
+  Iterable<String> inner(String v) sync* {
+    p('carrier/carrier.dart:65:20 inner');
+    yield v;
+  }
+  Iterable<String> outer(String v) sync* {
+    p('carrier/carrier.dart:69:20 outer');
+    yield* inner(v);
+  }
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  final Iterable<String> ctxIt = outer(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}

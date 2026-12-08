@@ -31,3 +31,35 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:35:6 ctxPkgSE');
+  Iterable<String> gen(String v) sync* {
+    p('carrier/carrier.dart:37:20 gen');
+    yield v;
+  }
+  final a = ctxSrc;
+  final u = "c20";
+  var r = "";
+  final Iterable<String> ctxIt = gen(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:51:6 ctxPkgSC');
+  Iterable<String> gen(String v) sync* {
+    p('carrier/carrier.dart:53:20 gen');
+    yield v;
+  }
+  final a = "c10";
+  final u = ctxSrc;
+  var r = "";
+  final Iterable<String> ctxIt = gen(a);
+  for (final x in ctxIt) {
+    r = x;
+  }
+  sinkString(r);
+}
