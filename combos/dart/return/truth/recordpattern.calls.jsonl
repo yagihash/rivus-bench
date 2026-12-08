@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:10:5 ctxCallE","combo":"dart-recordpattern@call:ret","ctx":"call","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:21:16"}
+{"callee":"fixture.dart:114:5 ctxCallC","combo":"dart-recordpattern@call:ret","ctx":"call","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:125:16"}
+{"callee":"fixture.dart:136:5 ctxGenC","combo":"dart-recordpattern@generic:ret","ctx":"generic","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:132:16"}
+{"callee":"fixture.dart:148:17 func-lit","combo":"dart-recordpattern@closure:ret","ctx":"closure","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:155:21"}
+{"callee":"fixture.dart:164:7 CtxImplC.run","combo":"dart-recordpattern@iface:ret","ctx":"iface","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:177:21"}
+{"callee":"fixture.dart:184:8 CtxBoxC.run","combo":"dart-recordpattern@field:ret","ctx":"field","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:197:8"}
+{"callee":"fixture.dart:202:11 ctxElemC","combo":"dart-recordpattern@elem:ret","ctx":"elem","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:213:16"}
+{"callee":"fixture.dart:32:5 ctxGenE","combo":"dart-recordpattern@generic:ret","ctx":"generic","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:28:16"}
+{"callee":"fixture.dart:44:17 func-lit","combo":"dart-recordpattern@closure:ret","ctx":"closure","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:51:21"}
+{"callee":"fixture.dart:60:7 CtxImplE.run","combo":"dart-recordpattern@iface:ret","ctx":"iface","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:73:21"}
+{"callee":"fixture.dart:80:8 CtxBoxE.run","combo":"dart-recordpattern@field:ret","ctx":"field","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:93:8"}
+{"callee":"fixture.dart:98:11 ctxElemE","combo":"dart-recordpattern@elem:ret","ctx":"elem","dir":"ret","fixture":"recordpattern","implicit":false,"site":"fixture.dart:109:16"}
