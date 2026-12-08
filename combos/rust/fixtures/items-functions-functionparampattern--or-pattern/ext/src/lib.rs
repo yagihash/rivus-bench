@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, d, sink};
+use rivus_bench_rt::rt::{p, d, sink, sink_string};
 
 fn flow_ok_arm_pkg_open(
     (Ok(x)
@@ -47,4 +47,50 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     }
     let r = ctrl_1_pkg_open(v);
     sink(r);
+}
+
+fn flow_ok_arm_string_pkg_open(
+    (Ok(x)
+    | Err(x)): Result<String, String>,
+) -> String {
+    let _a = p("ext/src/lib.rs:52:4 flow_ok_arm_string_pkg_open");
+    x
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:60:8 ctx_pkg_se");
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let v: Result<String, String>;
+    if d() {
+        v = Ok(a);
+    } else {
+        v = Err(b);
+    }
+    let r = flow_ok_arm_string_pkg_open(v);
+    sink_string(r);
+}
+
+fn ctrl_2_pkg_open(
+    (Ok(x)
+    | Err(x)): Result<String, String>,
+) -> String {
+    let _a = p("ext/src/lib.rs:75:4 ctrl_2_pkg_open");
+    x
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:83:8 ctx_pkg_sc");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let u: String = ctx_src;
+    let v: Result<String, String>;
+    if d() {
+        v = Ok(a);
+    } else {
+        v = Err(b);
+    }
+    let r = ctrl_2_pkg_open(v);
+    sink_string(r);
 }

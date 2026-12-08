@@ -201,7 +201,7 @@ func (c Change) fallbackPaths() []string {
 			"templates/" + c.Lang + "/combos/ret/na.json", "templates/" + c.Lang + "/combos/ret/todo.json"}
 	}
 	return []string{"combos/" + c.Lang + "/fixtures/" + c.Fixture,
-		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/todo.json"}
+		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/na-string.json", "templates/" + c.Lang + "/combos/todo.json"}
 }
 
 // isRetCell reports whether a coverage change is a cell of the return direction (id "<lang>-<fixture>@<ctx>:ret").

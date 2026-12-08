@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, sink};
+use rivus_bench_rt::rt::{p, sink, sink_string};
 
 #[allow(improper_ctypes_definitions)]
 #[unsafe(export_name = "flow_arg_pkg_id")]
@@ -47,4 +47,50 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let u: i64 = ctx_src;
     let r = ctrl_1_pkg_ffi::ctrl_1_pkg_id(a);
     sink(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "flow_arg_string_pkg_id")]
+extern "C"
+fn flow_arg_string_pkg_id(x: String) -> String {
+    let _a = p("ext/src/lib.rs:55:4 flow_arg_string_pkg_id");
+    x
+}
+
+mod flow_arg_string_pkg_ffi {
+    #[allow(improper_ctypes)]
+    unsafe extern "C" {
+        pub safe fn flow_arg_string_pkg_id(x: String) -> String;
+    }
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:67:8 ctx_pkg_se");
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = flow_arg_string_pkg_ffi::flow_arg_string_pkg_id(a);
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+#[unsafe(export_name = "ctrl_2_pkg_id")]
+extern "C"
+fn ctrl_2_pkg_id(x: String) -> String {
+    let _a = p("ext/src/lib.rs:78:4 ctrl_2_pkg_id");
+    x
+}
+
+mod ctrl_2_pkg_ffi {
+    #[allow(improper_ctypes)]
+    unsafe extern "C" {
+        pub safe fn ctrl_2_pkg_id(x: String) -> String;
+    }
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:90:8 ctx_pkg_sc");
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = ctrl_2_pkg_ffi::ctrl_2_pkg_id(a);
+    sink_string(r);
 }

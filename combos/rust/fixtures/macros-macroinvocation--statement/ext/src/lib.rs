@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, sink};
+use rivus_bench_rt::rt::{p, sink, sink_string};
 
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
@@ -25,4 +25,28 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let out;
     store!(out, x, y);
     sink(out);
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:30:8 ctx_pkg_se");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: String = ctx_src;
+    let y: String = "c20".to_string();
+    let out;
+    store!(out, x, y);
+    sink_string(out);
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:42:8 ctx_pkg_sc");
+    macro_rules! store {
+        ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+    }
+    let x: String = "c10".to_string();
+    let y: String = ctx_src;
+    let out;
+    store!(out, x, y);
+    sink_string(out);
 }

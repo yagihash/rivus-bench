@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{d, sink, source};
+use crate::rt::{d, sink, sink_string, source, source_string};
 
 pub fn ctx_call_e(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_e");
@@ -952,4 +952,946 @@ pub fn ctrl_1_ref() {
         r = w.fl_get();
     }
     sink(r);
+}
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:957:8 ctx_call_se");
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:961:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:967:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:980:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:987:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:996:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: ctx_src };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = "c30".to_string();
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn flow_dog_impl_string_call() {
+    let _a = p("fixture.rs:1015:8 flow_dog_impl_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+pub fn flow_dog_impl_string_generic() {
+    let _a = p("fixture.rs:1021:8 flow_dog_impl_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:1027:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1032:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1038:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1051:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1058:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1067:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: ctx_src };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = "c30".to_string();
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn flow_dog_impl_string_file() {
+    let _a = p("fixture.rs:1086:8 flow_dog_impl_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_dog_impl_string_pkg() {
+    let _a = p("fixture.rs:1092:8 flow_dog_impl_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+pub fn flow_dog_impl_string_closure() {
+    let _a = p("fixture.rs:1098:8 flow_dog_impl_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:1101:18 closure");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1105:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1111:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1124:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1131:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlWrap<T> {
+            t: T,
+        }
+        impl<T: FlN> FlWrap<T> {
+            fn fl_get(&self) -> T::Out {
+                let _a = p("fixture.rs:1140:16 FlWrap::fl_get");
+                self.t.fl_n()
+            }
+        }
+        let dog = FlDog { v: ctx_src };
+        let cat = FlCat { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            let w = FlWrap { t: dog };
+            r = w.fl_get();
+        } else {
+            let w = FlWrap { t: cat };
+            r = w.fl_get();
+        }
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1168:8 CtxImplSE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1172:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1178:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1191:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1198:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlWrap<T> {
+            t: T,
+        }
+        impl<T: FlN> FlWrap<T> {
+            fn fl_get(&self) -> T::Out {
+                let _a = p("fixture.rs:1207:16 FlWrap::fl_get");
+                self.t.fl_n()
+            }
+        }
+        let dog = FlDog { v: ctx_src };
+        let cat = FlCat { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            let w = FlWrap { t: dog };
+            r = w.fl_get();
+        } else {
+            let w = FlWrap { t: cat };
+            r = w.fl_get();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn flow_dog_impl_string_iface() {
+    let _a = p("fixture.rs:1227:8 flow_dog_impl_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_dog_impl_string_field() {
+    let _a = p("fixture.rs:1238:8 flow_dog_impl_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1246:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1252:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1265:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1272:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1281:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: ctx_src };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = "c30".to_string();
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn flow_dog_impl_string_elem() {
+    let _a = p("fixture.rs:1300:8 flow_dog_impl_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1307:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1313:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1326:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1333:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1342:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: ctx_src };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = "c30".to_string();
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:1361:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_dog_impl_string_ref() {
+    let _a = p("fixture.rs:1366:8 flow_dog_impl_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1374:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1380:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1393:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1400:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1409:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: ctx_src };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = "c30".to_string();
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:1428:8 ctx_call_sc");
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1432:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1438:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1451:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1458:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1467:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: "c10".to_string() };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = ctx_src;
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:1486:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:1492:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:1498:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1503:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1509:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1522:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1529:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1538:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: "c10".to_string() };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = ctx_src;
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:1557:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:1563:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:1569:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:1572:18 closure");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1576:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1582:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1595:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1602:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlWrap<T> {
+            t: T,
+        }
+        impl<T: FlN> FlWrap<T> {
+            fn fl_get(&self) -> T::Out {
+                let _a = p("fixture.rs:1611:16 FlWrap::fl_get");
+                self.t.fl_n()
+            }
+        }
+        let dog = FlDog { v: "c10".to_string() };
+        let cat = FlCat { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            let w = FlWrap { t: dog };
+            r = w.fl_get();
+        } else {
+            let w = FlWrap { t: cat };
+            r = w.fl_get();
+        }
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1639:8 CtxImplSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1643:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1649:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1662:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1669:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlWrap<T> {
+            t: T,
+        }
+        impl<T: FlN> FlWrap<T> {
+            fn fl_get(&self) -> T::Out {
+                let _a = p("fixture.rs:1678:16 FlWrap::fl_get");
+                self.t.fl_n()
+            }
+        }
+        let dog = FlDog { v: "c10".to_string() };
+        let cat = FlCat { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            let w = FlWrap { t: dog };
+            r = w.fl_get();
+        } else {
+            let w = FlWrap { t: cat };
+            r = w.fl_get();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:1698:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:1709:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1717:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1723:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1736:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1743:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1752:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: "c10".to_string() };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = ctx_src;
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:1771:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1778:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1784:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1797:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1804:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1813:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: "c10".to_string() };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = ctx_src;
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:1832:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:1837:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+    impl Acc for i64 {
+        fn acc(&self, v: &i64) -> i64 {
+            let _a = p("fixture.rs:1845:12 acc");
+            self * 100000 + v
+        }
+    }
+    impl Acc for String {
+        fn acc(&self, v: &String) -> String {
+            let _a = p("fixture.rs:1851:12 acc");
+            format!("{}{}", self, v)
+        }
+    }
+    trait FlN {
+        type Out;
+        fn fl_n(&self) -> Self::Out;
+    }
+    struct FlDog<V> { v: V }
+    struct FlCat<V> { v: V }
+    impl<V: Acc + Clone> FlN for FlDog<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1864:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<V: Acc + Clone> FlN for FlCat<V> {
+        type Out = V;
+        fn fl_n(&self) -> V {
+            let _a = p("fixture.rs:1871:12 FlCat::fl_n");
+            self.v.acc(&self.v)
+        }
+    }
+    struct FlWrap<T> {
+        t: T,
+    }
+    impl<T: FlN> FlWrap<T> {
+        fn fl_get(&self) -> T::Out {
+            let _a = p("fixture.rs:1880:12 FlWrap::fl_get");
+            self.t.fl_n()
+        }
+    }
+    let dog = FlDog { v: "c10".to_string() };
+    let cat = FlCat { v: "c20".to_string() };
+    let u: String = ctx_src;
+    let r;
+    if crate::rt::d() {
+        let w = FlWrap { t: dog };
+        r = w.fl_get();
+    } else {
+        let w = FlWrap { t: cat };
+        r = w.fl_get();
+    }
+    sink_string(r);
 }

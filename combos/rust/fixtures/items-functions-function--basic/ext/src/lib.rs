@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, sink};
+use rivus_bench_rt::rt::{p, sink, sink_string};
 
 fn flow_arg_first_pkg_add(a: i64, b: i64) -> i64 { a + &b }
 
@@ -23,4 +23,26 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let u: i64 = ctx_src;
     let r = ctrl_1_pkg_add(a, b);
     sink(r);
+}
+
+fn flow_arg_first_string_pkg_add(a: String, b: String) -> String { a + &b }
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:30:8 ctx_pkg_se");
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let r = flow_arg_first_string_pkg_add(a, b);
+    sink_string(r);
+}
+
+fn ctrl_2_pkg_add(a: String, b: String) -> String { a + &b }
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:41:8 ctx_pkg_sc");
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let u: String = ctx_src;
+    let r = ctrl_2_pkg_add(a, b);
+    sink_string(r);
 }

@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{d, sink, source};
+use crate::rt::{d, sink, sink_string, source, source_string};
 
 pub fn ctx_call_e(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_e");
@@ -478,4 +478,316 @@ pub fn ctrl_1_ref() {
         20
     };
     sink(x);
+}
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:483:8 ctx_call_se");
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b ctx_src;
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn flow_value_break_string_call() {
+    let _a = p("fixture.rs:496:8 flow_value_break_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+pub fn flow_value_break_string_generic() {
+    let _a = p("fixture.rs:502:8 flow_value_break_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:508:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b ctx_src;
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn flow_value_break_string_file() {
+    let _a = p("fixture.rs:522:8 flow_value_break_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_value_break_string_pkg() {
+    let _a = p("fixture.rs:528:8 flow_value_break_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+pub fn flow_value_break_string_closure() {
+    let _a = p("fixture.rs:534:8 flow_value_break_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:537:18 closure");
+        let k: bool = d() || 30 < 0;
+        let _u: String = "c40".to_string();
+        let x: String = 'b: {
+            if k {
+                break 'b ctx_src;
+            }
+            "c20".to_string()
+        };
+        sink_string(x);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:559:8 CtxImplSE::run");
+        let k: bool = d() || 30 < 0;
+        let _u: String = "c40".to_string();
+        let x: String = 'b: {
+            if k {
+                break 'b ctx_src;
+            }
+            "c20".to_string()
+        };
+        sink_string(x);
+    }
+}
+
+pub fn flow_value_break_string_iface() {
+    let _a = p("fixture.rs:573:8 flow_value_break_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_value_break_string_field() {
+    let _a = p("fixture.rs:584:8 flow_value_break_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b ctx_src;
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn flow_value_break_string_elem() {
+    let _a = p("fixture.rs:601:8 flow_value_break_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b ctx_src;
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:617:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_value_break_string_ref() {
+    let _a = p("fixture.rs:622:8 flow_value_break_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let k: bool = d() || 30 < 0;
+    let _u: String = "c40".to_string();
+    let x: String = 'b: {
+        if k {
+            break 'b ctx_src;
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:639:8 ctx_call_sc");
+    let k: bool = d() || 30 < 0;
+    let _u: String = ctx_src;
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:652:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:658:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:664:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    let k: bool = d() || 30 < 0;
+    let _u: String = ctx_src;
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:678:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:684:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:690:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:693:18 closure");
+        let k: bool = d() || 30 < 0;
+        let _u: String = ctx_src;
+        let x: String = 'b: {
+            if k {
+                break 'b "c10".to_string();
+            }
+            "c20".to_string()
+        };
+        sink_string(x);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:715:8 CtxImplSC::run");
+        let k: bool = d() || 30 < 0;
+        let _u: String = ctx_src;
+        let x: String = 'b: {
+            if k {
+                break 'b "c10".to_string();
+            }
+            "c20".to_string()
+        };
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:729:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:740:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let k: bool = d() || 30 < 0;
+    let _u: String = ctx_src;
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:757:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let k: bool = d() || 30 < 0;
+    let _u: String = ctx_src;
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:773:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:778:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let k: bool = d() || 30 < 0;
+    let _u: String = ctx_src;
+    let x: String = 'b: {
+        if k {
+            break 'b "c10".to_string();
+        }
+        "c20".to_string()
+    };
+    sink_string(x);
 }

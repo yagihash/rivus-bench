@@ -1,6 +1,6 @@
 pub fn {FUNC}() {
     @@PROBE {FUNC}|{FUNC}@@
-    let ctx_s = source();
+    let ctx_s = {SOURCE}();
     <<hop:arg-param=c>>ext::ctx_pkg_{k}(ctx_s);
 }
 <<file:ext/src/lib.rs>>

@@ -1,4 +1,4 @@
-use crate::rt::{p, sink};
+use crate::rt::{p, sink, sink_string};
 
 const fn flow_arg_file_id(a: i64) -> i64 { a }
 
@@ -18,4 +18,24 @@ pub fn ctx_file_c(ctx_src: i64) {
     let u: i64 = ctx_src;
     let r = ctrl_1_file_id(a);
     sink(r);
+}
+
+const fn flow_arg_string_file_id(a: String) -> String { a }
+
+pub fn ctx_file_se(ctx_src: String) {
+    let _a = p("carrier.rs:25:8 ctx_file_se");
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = flow_arg_string_file_id(a);
+    sink_string(r);
+}
+
+const fn ctrl_2_file_id(a: String) -> String { a }
+
+pub fn ctx_file_sc(ctx_src: String) {
+    let _a = p("carrier.rs:35:8 ctx_file_sc");
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = ctrl_2_file_id(a);
+    sink_string(r);
 }

@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, d, sink};
+use rivus_bench_rt::rt::{p, d, sink, sink_string};
 
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
@@ -21,4 +21,24 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let mut t = (a, b);
     t.1 = c;
     sink(if crate::rt::d() { t.0 } else { t.1 });
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:26:8 ctx_pkg_se");
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let c: String = "c30".to_string();
+    let mut t = (a, b);
+    t.1 = c;
+    sink_string(if crate::rt::d() { t.0 } else { t.1 });
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:36:8 ctx_pkg_sc");
+    let a: String = "c10".to_string();
+    let b: String = ctx_src;
+    let c: String = "c30".to_string();
+    let mut t = (a, b);
+    t.1 = c;
+    sink_string(if crate::rt::d() { t.0 } else { t.1 });
 }

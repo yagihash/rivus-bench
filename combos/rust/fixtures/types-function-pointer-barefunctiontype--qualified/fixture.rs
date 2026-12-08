@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 #[allow(improper_ctypes_definitions)]
 extern "C" fn flow_arg_call_ext(x: i64) -> i64 { x }
@@ -322,4 +322,316 @@ pub fn ctrl_1_ref() {
     let f: unsafe extern "C" fn(i64) -> i64 = ctrl_1_ref_ext;
     let r = unsafe { f(a) };
     sink(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_call_ext(x: String) -> String { x }
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:330:8 ctx_call_se");
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = flow_arg_string_call_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+pub fn flow_arg_string_call() {
+    let _a = p("fixture.rs:340:8 flow_arg_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_generic_ext(x: String) -> String { x }
+
+pub fn flow_arg_string_generic() {
+    let _a = p("fixture.rs:349:8 flow_arg_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:355:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = flow_arg_string_generic_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+pub fn flow_arg_string_file() {
+    let _a = p("fixture.rs:366:8 flow_arg_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_arg_string_pkg() {
+    let _a = p("fixture.rs:372:8 flow_arg_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_closure_ext(x: String) -> String { x }
+
+pub fn flow_arg_string_closure() {
+    let _a = p("fixture.rs:381:8 flow_arg_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:384:18 closure");
+        let a: String = ctx_src;
+        let u: String = "c20".to_string();
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(String) -> String = flow_arg_string_closure_ext;
+        let r = unsafe { f(a) };
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_iface_ext(x: String) -> String { x }
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:406:8 CtxImplSE::run");
+        let a: String = ctx_src;
+        let u: String = "c20".to_string();
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(String) -> String = flow_arg_string_iface_ext;
+        let r = unsafe { f(a) };
+        sink_string(r);
+    }
+}
+
+pub fn flow_arg_string_iface() {
+    let _a = p("fixture.rs:417:8 flow_arg_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_field_ext(x: String) -> String { x }
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_arg_string_field() {
+    let _a = p("fixture.rs:431:8 flow_arg_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = flow_arg_string_field_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_elem_ext(x: String) -> String { x }
+
+pub fn flow_arg_string_elem() {
+    let _a = p("fixture.rs:448:8 flow_arg_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = flow_arg_string_elem_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_string_ref_ext(x: String) -> String { x }
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:464:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_arg_string_ref() {
+    let _a = p("fixture.rs:469:8 flow_arg_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = flow_arg_string_ref_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_call_ext(x: String) -> String { x }
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:486:8 ctx_call_sc");
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = ctrl_2_call_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:496:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_generic_ext(x: String) -> String { x }
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:505:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:511:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = ctrl_2_generic_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:522:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:528:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_closure_ext(x: String) -> String { x }
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:537:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:540:18 closure");
+        let a: String = "c10".to_string();
+        let u: String = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(String) -> String = ctrl_2_closure_ext;
+        let r = unsafe { f(a) };
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_iface_ext(x: String) -> String { x }
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:562:8 CtxImplSC::run");
+        let a: String = "c10".to_string();
+        let u: String = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(String) -> String = ctrl_2_iface_ext;
+        let r = unsafe { f(a) };
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:573:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_field_ext(x: String) -> String { x }
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:587:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = ctrl_2_field_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_elem_ext(x: String) -> String { x }
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:604:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = ctrl_2_elem_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_2_ref_ext(x: String) -> String { x }
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:620:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:625:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    #[allow(improper_ctypes_definitions)]
+    let f: unsafe extern "C" fn(String) -> String = ctrl_2_ref_ext;
+    let r = unsafe { f(a) };
+    sink_string(r);
 }

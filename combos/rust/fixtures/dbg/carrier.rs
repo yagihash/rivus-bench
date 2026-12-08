@@ -1,4 +1,4 @@
-use crate::rt::{p, sink};
+use crate::rt::{p, sink, sink_string};
 
 pub fn ctx_file_e(ctx_src: i64) {
     let _a = p("carrier.rs:3:8 ctx_file_e");
@@ -52,6 +52,64 @@ pub fn ctx_file_c(ctx_src: i64) {
     let dz = i64::default();
     let a: i64 = 10;
     let b: i64 = 20;
+    let x = P { v: a, tag: b };
+    let z = P { v: ctx_src, tag: dz };
+    let y = dbg!(x);
+    rec(y.v);
+}
+
+pub fn ctx_file_se(ctx_src: String) {
+    let _a = p("carrier.rs:61:8 ctx_file_se");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("carrier.rs:64:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+        tag: String,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("carrier.rs:73:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let dz = String::default();
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let x = P { v: a, tag: b };
+    let z = P { v: "c30".to_string(), tag: dz };
+    let y = dbg!(x);
+    rec(y.v);
+}
+
+pub fn ctx_file_sc(ctx_src: String) {
+    let _a = p("carrier.rs:90:8 ctx_file_sc");
+    use std::fmt;
+    fn rec(v: String) {
+        let _a = p("carrier.rs:93:8 rec");
+        sink_string(v);
+    }
+    struct P {
+        v: String,
+        tag: String,
+    }
+    impl fmt::Debug for P {
+        fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            let _a = p("carrier.rs:102:12 fmt");
+            let s = self.tag.to_string();
+            let c = self.tag.clone();
+            rec(c);
+            f.write_str(&s)
+        }
+    }
+    let dz = String::default();
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
     let x = P { v: a, tag: b };
     let z = P { v: ctx_src, tag: dz };
     let y = dbg!(x);

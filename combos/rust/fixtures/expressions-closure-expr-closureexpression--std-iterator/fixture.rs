@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{d, sink, source};
+use crate::rt::{d, sink, sink_string, source, source_string};
 
 pub fn ctx_call_e(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_e");
@@ -688,4 +688,456 @@ pub fn ctrl_1_ref() {
         if crate::rt::d() { acc } else { x }
     });
     sink(total);
+}
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:693:8 ctx_call_se");
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:700:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:704:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:709:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn flow_item_first_string_call() {
+    let _a = p("fixture.rs:716:8 flow_item_first_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+pub fn flow_item_first_string_generic() {
+    let _a = p("fixture.rs:722:8 flow_item_first_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:728:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:736:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:740:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:745:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn flow_item_first_string_file() {
+    let _a = p("fixture.rs:752:8 flow_item_first_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_item_first_string_pkg() {
+    let _a = p("fixture.rs:758:8 flow_item_first_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+pub fn flow_item_first_string_closure() {
+    let _a = p("fixture.rs:764:8 flow_item_first_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:767:18 closure");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:774:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:778:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:783:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:799:8 CtxImplSE::run");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:806:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:810:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:815:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn flow_item_first_string_iface() {
+    let _a = p("fixture.rs:823:8 flow_item_first_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_item_first_string_field() {
+    let _a = p("fixture.rs:834:8 flow_item_first_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:845:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:849:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:854:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn flow_item_first_string_elem() {
+    let _a = p("fixture.rs:861:8 flow_item_first_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:871:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:875:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:880:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:887:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_item_first_string_ref() {
+    let _a = p("fixture.rs:892:8 flow_item_first_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let i1: String = ctx_src;
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = "c40".to_string();
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:903:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:907:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:912:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:919:8 ctx_call_sc");
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:926:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:930:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:935:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:942:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:948:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:954:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:962:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:966:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:971:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:978:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:984:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:990:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:993:18 closure");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1000:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1004:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1009:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1025:8 CtxImplSC::run");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1032:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1036:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1041:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:1049:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:1060:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:1071:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:1075:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:1080:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:1087:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:1097:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:1101:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:1106:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:1113:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:1118:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    let i1: String = "c20".to_string();
+    let i2: String = "c30".to_string();
+    let items: [String; 2] = [i1, i2];
+    let u: String = ctx_src;
+    let it = items.iter();
+    let kept = it.filter(|x| {
+        let _a = p("fixture.rs:1129:26 closure");
+        10 < 25 && **x == **x
+    });
+    let mapped = kept.map(|x| {
+        let _a = p("fixture.rs:1133:27 closure");
+        x.clone()
+    });
+    let z: String = String::new();
+    let total = mapped.fold(z, |acc, x| {
+        let _a = p("fixture.rs:1138:32 closure");
+        if crate::rt::d() { acc } else { x }
+    });
+    sink_string(total);
 }

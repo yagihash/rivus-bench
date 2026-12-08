@@ -32,11 +32,17 @@ func GenerateRustFixtures(root string) error {
 	if len(ctxs) == 0 {
 		return nil
 	}
-	reps, err := Read(root, lang)
+	reps, err := readAllReps(root, lang)
 	if err != nil {
 		return err
 	}
 	na, err := readReasons(root, lang, "na")
+	if err != nil {
+		return err
+	}
+	// templates/rust/combos/na-string.json: {"<fixture>": reason}, the fixtures whose string variants the language cannot build (the int
+	// variants stay); a String is moved by the body, and a body that moves it in a loop does not compile (E0382).
+	naString, err := readReasons(root, lang, "na-string")
 	if err != nil {
 		return err
 	}
@@ -94,7 +100,7 @@ func GenerateRustFixtures(root string) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := rustFixtureFiles(id, m, reps[id], use, tmpls, driver)
+		files, err := rustFixtureFiles(id, m, withoutString(reps[id], naString[id] != ""), use, tmpls, driver)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -131,25 +137,69 @@ func GenerateRustFixtures(root string) error {
 	return nil
 }
 
-// rustFill is the entry's line with the slots filled for an int variant (as harness/gen does): the source slot is the parameter, the sink
-// slot `sink`, the other slots the constant 10*(i+1) of their position, {V} the variant's name.
-func rustFill(m table.Meaning, l, name, from, param string) string {
-	l = strings.NewReplacer("{TYPE}", "i64", "{ZERO}", "0", "{MARK}", "-5").Replace(l)
+// rustFill is the entry's line with the slots filled for a variant of value type val and sink type sink (as harness/gen does): the source
+// slot is the parameter, the sink slot the sink function of its type, the other slots the constant 10*(i+1) of their position (a string
+// constant is `"c10".to_string()`, a `&str` literal is not a `String`), {V} the variant's name.
+func rustFill(m table.Meaning, l, name, from, param, val, sink string) string {
+	zero, mark := "0", "-5"
+	if val == table.TypeString {
+		zero, mark = "String::new()", `"mark".to_string()`
+	}
+	l = strings.NewReplacer("{TYPE}", rustType(val), "{ZERO}", zero, "{MARK}", mark).Replace(l)
 	for i, s := range m.Slots {
 		v := strconv.Itoa(10 * (i + 1))
+		if val == table.TypeString && !table.IntSlot(m, s) {
+			v = `"c` + v + `".to_string()`
+		}
 		if s == from {
 			v = param
 		} else if s == "SINK" {
-			v = "sink"
+			v = rustSinkFn(sink)
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
-	return strings.ReplaceAll(l, "{V}", name)
+	l = strings.ReplaceAll(l, "{V}", name)
+	if sink == table.TypeString { // a body that writes `sink(` itself gets the string sink too
+		l = sinkCall.ReplaceAllString(l, "sink_string(")
+	}
+	return l
 }
 
-var rustUseRe = map[string]*regexp.Regexp{"d": regexp.MustCompile(`\bd\(\)`), "sink": regexp.MustCompile(`\bsink\(`), "source": regexp.MustCompile(`\bsource\(`)}
+// rustType is the Rust name of a value type.
+func rustType(typ string) string {
+	if typ == table.TypeString {
+		return "String"
+	}
+	return "i64"
+}
 
-func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func rustZero(typ string) string {
+	if typ == table.TypeString {
+		return "String::new()"
+	}
+	return "0"
+}
+
+func rustSinkFn(typ string) string {
+	if typ == table.TypeString {
+		return "sink_string"
+	}
+	return "sink"
+}
+
+func rustSourceFn(typ string) string {
+	if typ == table.TypeString {
+		return "source_string"
+	}
+	return "source"
+}
+
+var rustSinkAny = regexp.MustCompile(`\bsink(_string)?\(`)
+
+var rustUseRe = map[string]*regexp.Regexp{"d": regexp.MustCompile(`\bd\(\)`), "sink": regexp.MustCompile(`\bsink\(`), "source": regexp.MustCompile(`\bsource\(`),
+	"sink_string": regexp.MustCompile(`\bsink_string\(`), "source_string": regexp.MustCompile(`\bsource_string\(`)}
+
+func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set")
 	}
@@ -157,18 +207,37 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 	for _, f := range m.Flows {
 		flows[f.ID] = f
 	}
-	type repVariant struct{ role, k, base, from string }
+	ctrls := map[string]table.Control{}
+	for _, c := range table.Controls(m) {
+		ctrls[c.ID] = c
+	}
 	var reps []repVariant
-	for i, r := range []string{rep.E, rep.I, rep.C} {
-		role, k := rustRoles[i].role, rustRoles[i].k
-		switch f, ok := flows[r]; {
-		case r == "":
-		case role == "C":
-			reps = append(reps, repVariant{role, k, r, m.Control})
-		case ok && table.FlowType(f) == table.TypeInt && table.SinkType(f) == table.TypeInt:
-			reps = append(reps, repVariant{role, k, r, f.From})
-		default:
-			return nil, fmt.Errorf("representative %s is not an int flow with an int sink", r)
+	for _, typ := range []string{table.TypeInt, table.TypeString} {
+		rep, ok := repsOf[typ]
+		if !ok {
+			continue
+		}
+		k := ""
+		if typ == table.TypeString {
+			k = "S"
+		}
+		for i, id := range []string{rep.E, rep.I, rep.C} {
+			if id == "" {
+				continue
+			}
+			role := rustRoles[i].role
+			var rv repVariant
+			if c, ok := ctrls[id]; role == "C" && ok && c.Value == typ {
+				rv = repVariant{role, id, m.Control, k + role, table.ControlSource(m, c), c.Value, c.Sink}
+			} else if f, ok := flows[id]; role != "C" && ok && table.FlowType(f) == typ {
+				rv = repVariant{role, id, f.From, k + role, table.FlowType(f), table.ValueType(f), table.SinkType(f)}
+			} else {
+				return nil, fmt.Errorf("representative %s is not a %s flow or control", id, typ)
+			}
+			if typ == table.TypeInt && (rv.val != table.TypeInt || rv.sink != table.TypeInt) {
+				return nil, fmt.Errorf("representative %s is not an int flow with an int sink", id)
+			}
+			reps = append(reps, rv)
 		}
 	}
 	var lines []string
@@ -178,7 +247,7 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 	var shared []string
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
 		for _, l := range m.Decls {
-			shared = append(shared, strings.Split(rustFill(m, l, "", "", RustParam), "\n")...)
+			shared = append(shared, strings.Split(rustFill(m, l, "", "", RustParam, table.Controls(m)[0].Value, table.Controls(m)[0].Sink), "\n")...)
 		}
 	}
 	type pos struct {
@@ -198,14 +267,14 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 		for _, c := range ctxs {
 			fn := table.FuncName(rv.base)
 			if rv.role == "C" {
-				fn = table.CtrlName
+				fn = ctrls[rv.base].Name
 			}
 			fn += "_" + c
 			var body []string
 			sinkIdx := -1
 			for _, l := range m.Body {
-				l = rustFill(m, l, fn, rv.from, RustParam)
-				if strings.Contains(l, "sink(") {
+				l = rustFill(m, l, fn, rv.from, RustParam, rv.val, rv.sink)
+				if rustSinkAny.MatchString(l) {
 					if sinkIdx >= 0 {
 						return nil, fmt.Errorf("%s: two sink calls in the body", fn)
 					}
@@ -225,7 +294,7 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			for i := range body {
 				body[i] = rustAsyncRename(fn, body[i])
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": "i64", "PARAM": RustParam, "K": rv.role, "k": rv.k, "FUNC": fn}, body, "")
+			p, err := tmpls[c].Place(map[string]string{"TYPE": rustType(rv.src), "SOURCE": rustSourceFn(rv.src), "ZERO": rustZero(rv.src), "ELEM_LET": rustElemLet(rv.src), "ELEM_IDX": rustElemIdx(rv.src), "PARAM": RustParam, "K": rv.k, "k": strings.ToLower(rv.k), "FUNC": fn}, body, "")
 			if err != nil {
 				return nil, err
 			}
@@ -246,7 +315,7 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
-					ds = append(ds, rustFill(m, l, fn, rv.from, RustParam))
+					ds = append(ds, rustFill(m, l, fn, rv.from, RustParam, rv.val, rv.sink))
 				}
 				declAsync = rustAsyncUse(strings.Join(ds, "\n"))
 				for i := range ds {
@@ -289,7 +358,7 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 			}
 			sl := p.BodyLine + sinkIdx
 			sp := at(sl)
-			sp.col = strings.Index(p.Lines[sl], "sink(") + 1
+			sp.col = rustSinkAny.FindStringIndex(p.Lines[sl])[0] + 1
 			pv := pending{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: sp}
 			for _, h := range p.Hops {
 				pv.v.Hops = append(pv.v.Hops, comboHop{Edge: h.Name})
@@ -313,7 +382,7 @@ func rustFixtureFiles(id string, m table.Meaning, rep Rep, ctxs []string, tmpls 
 	}
 	text := strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n"
 	names := []string{}
-	for _, n := range []string{"d", "sink", "source"} {
+	for _, n := range []string{"d", "sink", "sink_string", "source", "source_string"} {
 		if rustUseRe[n].MatchString(text) {
 			names = append(names, n)
 		}
@@ -448,7 +517,7 @@ var rustModuleOf = map[string]string{"carrier.rs": "carrier_file"}
 // the crate's module for a file of the crate.
 func rustExHeader(name, text string) string {
 	names := []string{"p"}
-	for _, n := range []string{"d", "sink"} {
+	for _, n := range []string{"d", "sink", "sink_string"} {
 		if rustUseRe[n].MatchString(text) {
 			names = append(names, n)
 		}
@@ -505,4 +574,34 @@ debug = 1
 incremental = false
 panic = "unwind"
 `)
+}
+
+// rustElemLet and rustElemIdx are the load of the elem context: an int is read as `ctx_e[0]`; a String cannot move out of an index (E0508),
+// so it is taken out of the array by a pattern, `let [ctx_src] = ctx_e;`, which calls nothing.
+func rustElemLet(typ string) string {
+	if typ == table.TypeString {
+		return "let [" + RustParam + "] = "
+	}
+	return "let " + RustParam + " = "
+}
+
+func rustElemIdx(typ string) string {
+	if typ == table.TypeString {
+		return ""
+	}
+	return "[0]"
+}
+
+// withoutString drops the string representatives of a fixture that is in na-string.json.
+func withoutString(reps map[string]Rep, drop bool) map[string]Rep {
+	if !drop {
+		return reps
+	}
+	out := map[string]Rep{}
+	for t, r := range reps {
+		if t != table.TypeString {
+			out[t] = r
+		}
+	}
+	return out
 }

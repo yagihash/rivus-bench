@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, sink};
+use rivus_bench_rt::rt::{p, sink, sink_string};
 
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
@@ -31,4 +31,34 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let other = pick!(u);
     let r = pick!(x, y);
     sink(r);
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:36:8 ctx_pkg_se");
+    macro_rules! pick {
+        () => { String::new() };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + &$b };
+    }
+    let x: String = ctx_src;
+    let y: String = "c20".to_string();
+    let u: String = "c30".to_string();
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink_string(r);
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:51:8 ctx_pkg_sc");
+    macro_rules! pick {
+        () => { String::new() };
+        ($a:expr) => { $a };
+        ($a:expr, $b:expr) => { $a + &$b };
+    }
+    let x: String = "c10".to_string();
+    let y: String = "c20".to_string();
+    let u: String = ctx_src;
+    let other = pick!(u);
+    let r = pick!(x, y);
+    sink_string(r);
 }

@@ -5,6 +5,6 @@ pub fn <<def:c=ctx_call_{k}>>ctx_call_{k}({PARAM}: {TYPE}) {
 
 pub fn {FUNC}() {
     @@PROBE {FUNC}|{FUNC}@@
-    let ctx_s = source();
+    let ctx_s = {SOURCE}();
     <<hop:arg-param=c>>ctx_call_{k}(ctx_s);
 }
