@@ -1,5 +1,23 @@
 # Changelog
 
+## [v0.9.0](https://github.com/yagihash/rivus-bench/compare/v0.8.0...v0.9.0) - 2026-12-08
+
+### Features
+- feat(combos): Go string combos (G13-STR-GO) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/510
+### Bug Fixes
+- fix(truth): write combos/<lang>/_meta.json for Go and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/504
+- fix(truthdiff): name the reason of combos coverage cell rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/505
+### Other changes
+- docs: G12 follow-up 6: the release bodies of the G13 releases are readable by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/507
+- feat(combos): string-typed representatives (G13-STR-CORE) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/508
+- docs: G14 plan (docs/G14-PLAN.md): return-direction combos, sink-to-return rewrite, contexts, row ids, estimates, task list by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/509
+- feat(combos): the sink-to-return rewrite (forms T, V, X) and the return-direction generator core by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/512
+- feat(truthdiff): combo-ret-flow, combo-ret-calls and :ret coverage ids (G14-TD) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/511
+- feat(coverage): the return-direction matrix in COVERAGE.md and coverage.json (G14-COV) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/513
+- feat(truth): take-truth -set combos-ret, the dir field, the return-result hop (G14-TRUTH) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/514
+- docs: the return direction (G14) in DESIGN.md and README by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/515
+- fix(truthdiff): return readers read only truth dirs, a plain guard helper, -set error names combos-ret by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/516
+
 ## [v0.8.0](https://github.com/yagihash/rivus-bench/compare/v0.7.0...v0.8.0) - 2026-12-07
 
 ### Features
