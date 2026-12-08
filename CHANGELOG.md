@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.12.0](https://github.com/yagihash/rivus-bench/compare/v0.11.0...v0.12.0) - 2026-12-08
+
+### Features
+- feat(combos): Rust string combos (G13-STR-RUST) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/527
+- feat(combos): Dart return direction, in-file contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/530
+- feat(combos): Dart return direction, file and pkg contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/531
+### Other changes
+- refactor(combos): Rust generator takes a direction struct (argument direction only) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/529
+
 ## [v0.11.0](https://github.com/yagihash/rivus-bench/compare/v0.10.0...v0.11.0) - 2026-12-08
 
 ### Other changes
