@@ -1,0 +1,103 @@
+package programs
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestExpand(t *testing.T) {
+	text, ms := Expand("a.go", []byte("x\n  {{source \"s\"}}f({{sink \"k\"}}y)\n{{probe}}"))
+	if string(text) != "x\n  f(y)\n" {
+		t.Fatalf("text %q", text)
+	}
+	want := []Marker{{"source", "s", "a.go", 2, 3}, {"sink", "k", "a.go", 2, 5}, {"probe", "", "a.go", 3, 1}}
+	if len(ms) != 3 || ms[0] != want[0] || ms[1] != want[1] || ms[2] != want[2] {
+		t.Fatalf("markers %+v", ms)
+	}
+}
+
+func TestGenerateTiny(t *testing.T) {
+	files, errs, err := Generate("testdata", "go")
+	if err != nil || len(errs) > 0 {
+		t.Fatal(err, errs)
+	}
+	for _, p := range []string{"main.go", "program.json", "fakes/conn.go"} {
+		if _, ok := files[filepath.Join("programs/go/tiny", p)]; !ok {
+			t.Errorf("no %s in %v", p, sortedKeys(files))
+		}
+	}
+	if strings.Contains(string(files["programs/go/tiny/main.go"]), "{{") {
+		t.Error("a marker is left")
+	}
+	if !strings.Contains(string(files["programs/go/tiny/program.json"]), `"uses_kinds": "source"`) {
+		t.Error("program.json")
+	}
+	if _, errs, _ := Generate("testdata", "rust"); errs != nil {
+		t.Error(errs)
+	}
+}
+
+func TestCheck(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "sink", ID: "b"}, {Kind: "layer", ID: "l"}, {Kind: "layer", ID: "L"}, {Kind: "layer", ID: "l"}}
+	r := &Reach{Scenarios: []string{"s"}, Uses: Uses{Ctxs: []string{"call", "nope", "ref"}}, Reach: []Entry{
+		{Scenario: "s", From: "a", To: "b", Reached: true, Via: []string{"l", "zz"}},
+		{Scenario: "t", From: "x", To: "y", Reason: "magic"},
+		{Scenario: "s", From: "a", To: "b", Reached: true, Reason: "sanitised"},
+	}}
+	got := strings.Join(r.Check("dart", ms), "\n")
+	for _, w := range []string{`id "L"`, `id "l" is used twice`, `scenario "t"`, `no {{source "x"}}`, `no {{sink "y"}}`, `via "zz"`, `reason "magic"`, `listed twice`, `reached, so no reason`, `"nope"`, `"ref" is not a context of dart`} {
+		if !strings.Contains(got, w) {
+			t.Errorf("no %q in\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, `"call"`) {
+		t.Error("call is a context")
+	}
+}
+
+func TestKindsAndTree(t *testing.T) {
+	root := t.TempDir()
+	cp := func(rel string) {
+		b, err := os.ReadFile(filepath.Join("testdata", rel))
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
+		os.WriteFile(filepath.Join(root, rel), b, 0o644)
+	}
+	for _, f := range []string{"reach.json", "main.go"} {
+		cp("templates/go/programs/tiny/" + f)
+	}
+	if errs := CheckTree(root, "go"); len(errs) == 0 || !strings.Contains(errs[0], "differs from a fresh generation") {
+		t.Fatalf("an empty tree: %v", errs)
+	}
+	files, _, _ := Generate(root, "go")
+	if err := Write(root, "go", files); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckTree(root, "go"); len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	os.WriteFile(filepath.Join(root, "programs/go/tiny/extra.txt"), nil, 0o644)
+	if errs := CheckTree(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "no template makes it") {
+		t.Fatalf("%v", errs)
+	}
+	// a kind that the text lacks
+	r := filepath.Join(root, "templates/go/programs/tiny/reach.json")
+	b, _ := os.ReadFile(r)
+	os.WriteFile(r, []byte(strings.Replace(string(b), "CallExpr", "SwitchStmt", 1)), 0o644)
+	if errs := CheckTree(root, "go"); !strings.Contains(strings.Join(errs, "\n"), "SwitchStmt is not in the program text") {
+		t.Fatalf("%v", errs)
+	}
+	// a template removed: the program directory goes
+	os.RemoveAll(filepath.Join(root, "templates/go/programs"))
+	files, _, _ = Generate(root, "go")
+	if err := Write(root, "go", files); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "programs/go/tiny")); !os.IsNotExist(err) {
+		t.Error("stale program kept")
+	}
+}

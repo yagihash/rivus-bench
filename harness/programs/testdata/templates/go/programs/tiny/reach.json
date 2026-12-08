@@ -1,0 +1,8 @@
+{
+  "scenarios": ["req-ok", "req-2"],
+  "uses": {"kinds": ["FuncDecl", "CallExpr"], "ctxs": ["call", "return"]},
+  "reach": [
+    {"scenario": "req-ok", "from": "r-id", "to": "k-out", "reached": true, "via": ["svc"]},
+    {"scenario": "req-2", "from": "r-id", "to": "k-out", "reached": false, "reason": "sanitised"}
+  ]
+}
