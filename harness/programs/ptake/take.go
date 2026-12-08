@@ -30,6 +30,8 @@ type Lang struct {
 	// Resolve resolves the calls that the runs of one scenario saw (a NotObservedError is allowed).
 	Resolve func(p *Program, scenario string, calls []rt.Call) ([]truth.Resolved, error)
 	Meta    func(root string) ([]byte, error) // _meta.json of the language, to which the programs' counts are added
+	// Func is the entry function of a scenario id in the programs of the language; nil is FuncName (Rust: req_ok).
+	Func func(scenario string) string
 }
 
 // Dir is where the programs of a language and their truth are, below the root.
@@ -109,7 +111,7 @@ func (p *Program) IDs(kind string) (out []string) {
 	return
 }
 
-var callRE = regexp.MustCompile(`^(source|sink)(String)?\(["']([^"']*)["']`)
+var callRE = regexp.MustCompile(`^(source|sink)(String|_string)?(?:_at)?\(["']([^"']*)["']`)
 
 // callAt checks that the text at a source or sink marker is its call, with the marker's id: the runtime takes the id from the call, so the
 // two cannot differ. It returns the position and the type of the call.
@@ -239,7 +241,11 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string]string) (string
 	if err != nil {
 		return "", err
 	}
-	row := map[string]any{"fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "func": FuncName(e.Scenario), "id": id, "flow": e.Reached, "implicit": e.Implicit,
+	fn := FuncName
+	if l.Func != nil {
+		fn = l.Func
+	}
+	row := map[string]any{"fixture": p.Name, "prog": l.Name + "-prog-" + p.Name, "func": fn(e.Scenario), "id": id, "flow": e.Reached, "implicit": e.Implicit,
 		"type": st, "source": so, "sink": si, "source_id": e.From, "sink_id": e.To}
 	if kt != st {
 		row["sink_type"] = kt
