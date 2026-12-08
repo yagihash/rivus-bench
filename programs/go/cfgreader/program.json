@@ -1,0 +1,190 @@
+{
+  "program": "cfgreader",
+  "lang": "go",
+  "files": [
+    "conf/lex.go",
+    "conf/parse.go",
+    "emit.go",
+    "entry.go",
+    "stubs.go",
+    "xform/transform.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-host",
+      "file": "emit.go",
+      "line": 13,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-port",
+      "file": "emit.go",
+      "line": 15,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "emit.go",
+      "line": 17,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ttl",
+      "file": "emit.go",
+      "line": 18,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-mode",
+      "file": "emit.go",
+      "line": 19,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-err",
+      "file": "emit.go",
+      "line": 25,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "c-def",
+      "file": "entry.go",
+      "line": 13,
+      "col": 79
+    },
+    {
+      "kind": "layer",
+      "id": "read",
+      "file": "entry.go",
+      "line": 18,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "lex",
+      "file": "entry.go",
+      "line": 19,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "parse",
+      "file": "entry.go",
+      "line": 20,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "apply",
+      "file": "entry.go",
+      "line": 24,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "merge",
+      "file": "entry.go",
+      "line": 39,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "report",
+      "file": "entry.go",
+      "line": 48,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "emit",
+      "file": "entry.go",
+      "line": 51,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "c-name",
+      "file": "entry.go",
+      "line": 58,
+      "col": 22
+    },
+    {
+      "kind": "source",
+      "id": "c-host",
+      "file": "entry.go",
+      "line": 60,
+      "col": 24
+    },
+    {
+      "kind": "source",
+      "id": "c-port",
+      "file": "entry.go",
+      "line": 62,
+      "col": 35
+    },
+    {
+      "kind": "source",
+      "id": "c-ttl",
+      "file": "entry.go",
+      "line": 64,
+      "col": 34
+    },
+    {
+      "kind": "source",
+      "id": "c-mode",
+      "file": "entry.go",
+      "line": 66,
+      "col": 22
+    },
+    {
+      "kind": "source",
+      "id": "c-oport",
+      "file": "entry.go",
+      "line": 68,
+      "col": 35
+    },
+    {
+      "kind": "source",
+      "id": "c-bad",
+      "file": "entry.go",
+      "line": 70,
+      "col": 22
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ForStmt",
+      "SwitchStmt",
+      "SliceExpr",
+      "IndexExpr",
+      "BranchStmt",
+      "ReturnStmt",
+      "KeyValueExpr",
+      "CompositeLit",
+      "SelectorExpr",
+      "StarExpr"
+    ],
+    "ctxs": [
+      "call",
+      "field",
+      "elem",
+      "file",
+      "pkg",
+      "ref",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
