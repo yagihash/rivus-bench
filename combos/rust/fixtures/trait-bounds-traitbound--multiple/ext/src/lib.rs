@@ -1,7 +1,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub use rivus_bench_rt::rt; // a body that says `crate::rt::..` finds it here, as in the fixture's crate
-use rivus_bench_rt::rt::{p, sink};
+use rivus_bench_rt::rt::{p, sink, sink_string};
 
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
@@ -81,4 +81,84 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let u: i64 = ctx_src;
     let r = fl_both(&dog);
     sink(r);
+}
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:86:8 ctx_pkg_se");
+    trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for String {
+        fn fl_mix(self, o: String) -> String {
+            let _a = p("ext/src/lib.rs:91:12 FlMix::fl_mix");
+            format!("{}{}", self, o)
+        }
+    }
+    
+    trait FlN<T> { fn fl_n(&self) -> T; }
+    trait FlLoud<T> { fn fl_l(&self) -> T; }
+    struct FlDog<T> { v: T, w: T }
+    impl<T: Clone> FlN<T> for FlDog<T> {
+        fn fl_n(&self) -> T {
+            let _a = p("ext/src/lib.rs:101:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<T: Clone> FlLoud<T> for FlDog<T> {
+        fn fl_l(&self) -> T {
+            let _a = p("ext/src/lib.rs:107:12 FlDog::fl_l");
+            self.w.clone()
+        }
+    }
+    fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+        let _a = p("ext/src/lib.rs:112:8 fl_both");
+        let a = x.fl_n();
+        let b = x.fl_l();
+        a.fl_mix(b)
+    }
+    let a: String = ctx_src;
+    let b: String = "c20".to_string();
+    let dog = FlDog { v: a, w: b };
+    let u: String = "c30".to_string();
+    let r = fl_both(&dog);
+    sink_string(r);
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:126:8 ctx_pkg_sc");
+    trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for String {
+        fn fl_mix(self, o: String) -> String {
+            let _a = p("ext/src/lib.rs:131:12 FlMix::fl_mix");
+            format!("{}{}", self, o)
+        }
+    }
+    
+    trait FlN<T> { fn fl_n(&self) -> T; }
+    trait FlLoud<T> { fn fl_l(&self) -> T; }
+    struct FlDog<T> { v: T, w: T }
+    impl<T: Clone> FlN<T> for FlDog<T> {
+        fn fl_n(&self) -> T {
+            let _a = p("ext/src/lib.rs:141:12 FlDog::fl_n");
+            self.v.clone()
+        }
+    }
+    impl<T: Clone> FlLoud<T> for FlDog<T> {
+        fn fl_l(&self) -> T {
+            let _a = p("ext/src/lib.rs:147:12 FlDog::fl_l");
+            self.w.clone()
+        }
+    }
+    fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+        let _a = p("ext/src/lib.rs:152:8 fl_both");
+        let a = x.fl_n();
+        let b = x.fl_l();
+        a.fl_mix(b)
+    }
+    let a: String = "c10".to_string();
+    let b: String = "c20".to_string();
+    let dog = FlDog { v: a, w: b };
+    let u: String = ctx_src;
+    let r = fl_both(&dog);
+    sink_string(r);
 }
