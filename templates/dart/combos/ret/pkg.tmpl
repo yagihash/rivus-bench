@@ -1,0 +1,12 @@
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxR = {AWAIT}carrier.<<hop:arg-param=c>><<hop:return-result=c>>ctxPkg{K}(ctxS);
+  sink(ctxR);
+}
+<<file:carrier/carrier.dart>>
+{RTYPE} <<def:c=ctxPkg{K}>>ctxPkg{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxPkg{K}|ctxPkg{K}@@
+  {BODY}
+  return {RET};
+}

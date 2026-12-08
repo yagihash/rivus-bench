@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -11,7 +14,7 @@ class Spflow_superformal_arg_field__call {
   final int a;
 
   Spflow_superformal_arg_field__call(this.a) {
-    p('fixture.dart:13:3 Spflow_superformal_arg_field__call');
+    p('fixture.dart:16:3 Spflow_superformal_arg_field__call');
   }
 }
 
@@ -20,7 +23,7 @@ class Sqflow_superformal_arg_field__call extends Spflow_superformal_arg_field__c
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:22:5 ctxCallE');
+  p('fixture.dart:25:5 ctxCallE');
   final a = ctxSrc;
   final u = 20;
   final r = Sqflow_superformal_arg_field__call(a).a;
@@ -28,7 +31,7 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_superformal_arg_field__call() {
-  p('fixture.dart:30:6 flow_superformal_arg_field__call');
+  p('fixture.dart:33:6 flow_superformal_arg_field__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
@@ -38,7 +41,7 @@ class Spflow_superformal_arg_field__generic {
   final int a;
 
   Spflow_superformal_arg_field__generic(this.a) {
-    p('fixture.dart:40:3 Spflow_superformal_arg_field__generic');
+    p('fixture.dart:43:3 Spflow_superformal_arg_field__generic');
   }
 }
 
@@ -47,14 +50,14 @@ class Sqflow_superformal_arg_field__generic extends Spflow_superformal_arg_field
 }
 
 void flow_superformal_arg_field__generic() {
-  p('fixture.dart:49:6 flow_superformal_arg_field__generic');
+  p('fixture.dart:52:6 flow_superformal_arg_field__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:56:5 ctxGenE');
+  p('fixture.dart:59:5 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -62,11 +65,37 @@ int ctxGenE<T extends int>(T ctxP) {
   return r;
 }
 
+class Spflow_superformal_arg_field__file {
+  final int a;
+
+  Spflow_superformal_arg_field__file(this.a) {
+    p('fixture.dart:71:3 Spflow_superformal_arg_field__file');
+  }
+}
+
+class Sqflow_superformal_arg_field__file extends Spflow_superformal_arg_field__file {
+  Sqflow_superformal_arg_field__file(super.a);
+}
+
+void flow_superformal_arg_field__file() {
+  p('fixture.dart:80:6 flow_superformal_arg_field__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_superformal_arg_field__pkg() {
+  p('fixture.dart:87:6 flow_superformal_arg_field__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
+}
+
 class Spflow_superformal_arg_field__closure {
   final int a;
 
   Spflow_superformal_arg_field__closure(this.a) {
-    p('fixture.dart:68:3 Spflow_superformal_arg_field__closure');
+    p('fixture.dart:97:3 Spflow_superformal_arg_field__closure');
   }
 }
 
@@ -75,10 +104,10 @@ class Sqflow_superformal_arg_field__closure extends Spflow_superformal_arg_field
 }
 
 void flow_superformal_arg_field__closure() {
-  p('fixture.dart:77:6 flow_superformal_arg_field__closure');
+  p('fixture.dart:106:6 flow_superformal_arg_field__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:80:17 func-lit');
+    p('fixture.dart:109:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     final r = Sqflow_superformal_arg_field__closure(a).a;
@@ -92,7 +121,7 @@ class Spflow_superformal_arg_field__iface {
   final int a;
 
   Spflow_superformal_arg_field__iface(this.a) {
-    p('fixture.dart:94:3 Spflow_superformal_arg_field__iface');
+    p('fixture.dart:123:3 Spflow_superformal_arg_field__iface');
   }
 }
 
@@ -106,7 +135,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:108:7 CtxImplE.run');
+    p('fixture.dart:137:7 CtxImplE.run');
     final a = ctxSrc;
     final u = 20;
     final r = Sqflow_superformal_arg_field__iface(a).a;
@@ -115,7 +144,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_superformal_arg_field__iface() {
-  p('fixture.dart:117:6 flow_superformal_arg_field__iface');
+  p('fixture.dart:146:6 flow_superformal_arg_field__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -126,7 +155,7 @@ class Spflow_superformal_arg_field__field {
   final int a;
 
   Spflow_superformal_arg_field__field(this.a) {
-    p('fixture.dart:128:3 Spflow_superformal_arg_field__field');
+    p('fixture.dart:157:3 Spflow_superformal_arg_field__field');
   }
 }
 
@@ -138,7 +167,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:140:8 CtxBoxE.run');
+    p('fixture.dart:169:8 CtxBoxE.run');
     final a = ctxSrc;
     final u = 20;
     final r = Sqflow_superformal_arg_field__field(a).a;
@@ -147,7 +176,7 @@ class CtxBoxE {
 }
 
 void flow_superformal_arg_field__field() {
-  p('fixture.dart:149:6 flow_superformal_arg_field__field');
+  p('fixture.dart:178:6 flow_superformal_arg_field__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -159,7 +188,7 @@ class Spflow_superformal_arg_field__elem {
   final int a;
 
   Spflow_superformal_arg_field__elem(this.a) {
-    p('fixture.dart:161:3 Spflow_superformal_arg_field__elem');
+    p('fixture.dart:190:3 Spflow_superformal_arg_field__elem');
   }
 }
 
@@ -168,7 +197,7 @@ class Sqflow_superformal_arg_field__elem extends Spflow_superformal_arg_field__e
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:170:11 ctxElemE');
+  p('fixture.dart:199:11 ctxElemE');
   final a = ctxSrc;
   final u = 20;
   final r = Sqflow_superformal_arg_field__elem(a).a;
@@ -176,7 +205,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_superformal_arg_field__elem() {
-  p('fixture.dart:178:6 flow_superformal_arg_field__elem');
+  p('fixture.dart:207:6 flow_superformal_arg_field__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -187,7 +216,7 @@ class Spctrl_1__call {
   final int a;
 
   Spctrl_1__call(this.a) {
-    p('fixture.dart:189:3 Spctrl_1__call');
+    p('fixture.dart:218:3 Spctrl_1__call');
   }
 }
 
@@ -196,7 +225,7 @@ class Sqctrl_1__call extends Spctrl_1__call {
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:198:5 ctxCallC');
+  p('fixture.dart:227:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   final r = Sqctrl_1__call(a).a;
@@ -204,7 +233,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:206:6 ctrl_1__call');
+  p('fixture.dart:235:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -214,7 +243,7 @@ class Spctrl_1__generic {
   final int a;
 
   Spctrl_1__generic(this.a) {
-    p('fixture.dart:216:3 Spctrl_1__generic');
+    p('fixture.dart:245:3 Spctrl_1__generic');
   }
 }
 
@@ -223,14 +252,14 @@ class Sqctrl_1__generic extends Spctrl_1__generic {
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:225:6 ctrl_1__generic');
+  p('fixture.dart:254:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:232:5 ctxGenC');
+  p('fixture.dart:261:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -238,11 +267,37 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+class Spctrl_1__file {
+  final int a;
+
+  Spctrl_1__file(this.a) {
+    p('fixture.dart:273:3 Spctrl_1__file');
+  }
+}
+
+class Sqctrl_1__file extends Spctrl_1__file {
+  Sqctrl_1__file(super.a);
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:282:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:289:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 class Spctrl_1__closure {
   final int a;
 
   Spctrl_1__closure(this.a) {
-    p('fixture.dart:244:3 Spctrl_1__closure');
+    p('fixture.dart:299:3 Spctrl_1__closure');
   }
 }
 
@@ -251,10 +306,10 @@ class Sqctrl_1__closure extends Spctrl_1__closure {
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:253:6 ctrl_1__closure');
+  p('fixture.dart:308:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:256:17 func-lit');
+    p('fixture.dart:311:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     final r = Sqctrl_1__closure(a).a;
@@ -268,7 +323,7 @@ class Spctrl_1__iface {
   final int a;
 
   Spctrl_1__iface(this.a) {
-    p('fixture.dart:270:3 Spctrl_1__iface');
+    p('fixture.dart:325:3 Spctrl_1__iface');
   }
 }
 
@@ -282,7 +337,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:284:7 CtxImplC.run');
+    p('fixture.dart:339:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     final r = Sqctrl_1__iface(a).a;
@@ -291,7 +346,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:293:6 ctrl_1__iface');
+  p('fixture.dart:348:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -302,7 +357,7 @@ class Spctrl_1__field {
   final int a;
 
   Spctrl_1__field(this.a) {
-    p('fixture.dart:304:3 Spctrl_1__field');
+    p('fixture.dart:359:3 Spctrl_1__field');
   }
 }
 
@@ -314,7 +369,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:316:8 CtxBoxC.run');
+    p('fixture.dart:371:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     final r = Sqctrl_1__field(a).a;
@@ -323,7 +378,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:325:6 ctrl_1__field');
+  p('fixture.dart:380:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -335,7 +390,7 @@ class Spctrl_1__elem {
   final int a;
 
   Spctrl_1__elem(this.a) {
-    p('fixture.dart:337:3 Spctrl_1__elem');
+    p('fixture.dart:392:3 Spctrl_1__elem');
   }
 }
 
@@ -344,7 +399,7 @@ class Sqctrl_1__elem extends Spctrl_1__elem {
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:346:11 ctxElemC');
+  p('fixture.dart:401:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   final r = Sqctrl_1__elem(a).a;
@@ -352,11 +407,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:354:6 ctrl_1__elem');
+  p('fixture.dart:409:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field__call': flow_superformal_arg_field__call, 'flow_superformal_arg_field__generic': flow_superformal_arg_field__generic, 'flow_superformal_arg_field__closure': flow_superformal_arg_field__closure, 'flow_superformal_arg_field__iface': flow_superformal_arg_field__iface, 'flow_superformal_arg_field__field': flow_superformal_arg_field__field, 'flow_superformal_arg_field__elem': flow_superformal_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field__call': flow_superformal_arg_field__call, 'flow_superformal_arg_field__generic': flow_superformal_arg_field__generic, 'flow_superformal_arg_field__file': flow_superformal_arg_field__file, 'flow_superformal_arg_field__pkg': flow_superformal_arg_field__pkg, 'flow_superformal_arg_field__closure': flow_superformal_arg_field__closure, 'flow_superformal_arg_field__iface': flow_superformal_arg_field__iface, 'flow_superformal_arg_field__field': flow_superformal_arg_field__field, 'flow_superformal_arg_field__elem': flow_superformal_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

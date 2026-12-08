@@ -1,19 +1,22 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 int growflow_default_kept_arg__call(int x, [int y = -5]) {
-  p('fixture.dart:10:5 growflow_default_kept_arg__call');
+  p('fixture.dart:13:5 growflow_default_kept_arg__call');
   return x + y;
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:15:5 ctxCallE');
+  p('fixture.dart:18:5 ctxCallE');
   final a = ctxSrc;
   final b = 20;
   final u = 30;
@@ -24,26 +27,26 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_default_kept_arg__call() {
-  p('fixture.dart:26:6 flow_default_kept_arg__call');
+  p('fixture.dart:29:6 flow_default_kept_arg__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
 }
 
 int growflow_default_kept_arg__generic(int x, [int y = -5]) {
-  p('fixture.dart:33:5 growflow_default_kept_arg__generic');
+  p('fixture.dart:36:5 growflow_default_kept_arg__generic');
   return x + y;
 }
 
 void flow_default_kept_arg__generic() {
-  p('fixture.dart:38:6 flow_default_kept_arg__generic');
+  p('fixture.dart:41:6 flow_default_kept_arg__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:45:5 ctxGenE');
+  p('fixture.dart:48:5 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final b = 20;
@@ -54,16 +57,35 @@ int ctxGenE<T extends int>(T ctxP) {
   return r;
 }
 
+int growflow_default_kept_arg__file(int x, [int y = -5]) {
+  p('fixture.dart:60:5 growflow_default_kept_arg__file');
+  return x + y;
+}
+
+void flow_default_kept_arg__file() {
+  p('fixture.dart:65:6 flow_default_kept_arg__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_default_kept_arg__pkg() {
+  p('fixture.dart:72:6 flow_default_kept_arg__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
+}
+
 int growflow_default_kept_arg__closure(int x, [int y = -5]) {
-  p('fixture.dart:57:5 growflow_default_kept_arg__closure');
+  p('fixture.dart:79:5 growflow_default_kept_arg__closure');
   return x + y;
 }
 
 void flow_default_kept_arg__closure() {
-  p('fixture.dart:62:6 flow_default_kept_arg__closure');
+  p('fixture.dart:84:6 flow_default_kept_arg__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:65:17 func-lit');
+    p('fixture.dart:87:17 func-lit');
     final a = ctxSrc;
     final b = 20;
     final u = 30;
@@ -77,7 +99,7 @@ void flow_default_kept_arg__closure() {
 }
 
 int growflow_default_kept_arg__iface(int x, [int y = -5]) {
-  p('fixture.dart:79:5 growflow_default_kept_arg__iface');
+  p('fixture.dart:101:5 growflow_default_kept_arg__iface');
   return x + y;
 }
 
@@ -87,7 +109,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:89:7 CtxImplE.run');
+    p('fixture.dart:111:7 CtxImplE.run');
     final a = ctxSrc;
     final b = 20;
     final u = 30;
@@ -99,7 +121,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_default_kept_arg__iface() {
-  p('fixture.dart:101:6 flow_default_kept_arg__iface');
+  p('fixture.dart:123:6 flow_default_kept_arg__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -107,7 +129,7 @@ void flow_default_kept_arg__iface() {
 }
 
 int growflow_default_kept_arg__field(int x, [int y = -5]) {
-  p('fixture.dart:109:5 growflow_default_kept_arg__field');
+  p('fixture.dart:131:5 growflow_default_kept_arg__field');
   return x + y;
 }
 
@@ -115,7 +137,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:117:8 CtxBoxE.run');
+    p('fixture.dart:139:8 CtxBoxE.run');
     final a = ctxSrc;
     final b = 20;
     final u = 30;
@@ -127,7 +149,7 @@ class CtxBoxE {
 }
 
 void flow_default_kept_arg__field() {
-  p('fixture.dart:129:6 flow_default_kept_arg__field');
+  p('fixture.dart:151:6 flow_default_kept_arg__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -136,12 +158,12 @@ void flow_default_kept_arg__field() {
 }
 
 int growflow_default_kept_arg__elem(int x, [int y = -5]) {
-  p('fixture.dart:138:5 growflow_default_kept_arg__elem');
+  p('fixture.dart:160:5 growflow_default_kept_arg__elem');
   return x + y;
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:143:11 ctxElemE');
+  p('fixture.dart:165:11 ctxElemE');
   final a = ctxSrc;
   final b = 20;
   final u = 30;
@@ -152,7 +174,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_default_kept_arg__elem() {
-  p('fixture.dart:154:6 flow_default_kept_arg__elem');
+  p('fixture.dart:176:6 flow_default_kept_arg__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -160,12 +182,12 @@ void flow_default_kept_arg__elem() {
 }
 
 int growctrl_1__call(int x, [int y = -5]) {
-  p('fixture.dart:162:5 growctrl_1__call');
+  p('fixture.dart:184:5 growctrl_1__call');
   return x + y;
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:167:5 ctxCallC');
+  p('fixture.dart:189:5 ctxCallC');
   final a = 10;
   final b = 20;
   final u = ctxSrc;
@@ -176,26 +198,26 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:178:6 ctrl_1__call');
+  p('fixture.dart:200:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
 }
 
 int growctrl_1__generic(int x, [int y = -5]) {
-  p('fixture.dart:185:5 growctrl_1__generic');
+  p('fixture.dart:207:5 growctrl_1__generic');
   return x + y;
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:190:6 ctrl_1__generic');
+  p('fixture.dart:212:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:197:5 ctxGenC');
+  p('fixture.dart:219:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final b = 20;
@@ -206,16 +228,35 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+int growctrl_1__file(int x, [int y = -5]) {
+  p('fixture.dart:231:5 growctrl_1__file');
+  return x + y;
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:236:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:243:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 int growctrl_1__closure(int x, [int y = -5]) {
-  p('fixture.dart:209:5 growctrl_1__closure');
+  p('fixture.dart:250:5 growctrl_1__closure');
   return x + y;
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:214:6 ctrl_1__closure');
+  p('fixture.dart:255:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:217:17 func-lit');
+    p('fixture.dart:258:17 func-lit');
     final a = 10;
     final b = 20;
     final u = ctxSrc;
@@ -229,7 +270,7 @@ void ctrl_1__closure() {
 }
 
 int growctrl_1__iface(int x, [int y = -5]) {
-  p('fixture.dart:231:5 growctrl_1__iface');
+  p('fixture.dart:272:5 growctrl_1__iface');
   return x + y;
 }
 
@@ -239,7 +280,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:241:7 CtxImplC.run');
+    p('fixture.dart:282:7 CtxImplC.run');
     final a = 10;
     final b = 20;
     final u = ctxSrc;
@@ -251,7 +292,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:253:6 ctrl_1__iface');
+  p('fixture.dart:294:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -259,7 +300,7 @@ void ctrl_1__iface() {
 }
 
 int growctrl_1__field(int x, [int y = -5]) {
-  p('fixture.dart:261:5 growctrl_1__field');
+  p('fixture.dart:302:5 growctrl_1__field');
   return x + y;
 }
 
@@ -267,7 +308,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:269:8 CtxBoxC.run');
+    p('fixture.dart:310:8 CtxBoxC.run');
     final a = 10;
     final b = 20;
     final u = ctxSrc;
@@ -279,7 +320,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:281:6 ctrl_1__field');
+  p('fixture.dart:322:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -288,12 +329,12 @@ void ctrl_1__field() {
 }
 
 int growctrl_1__elem(int x, [int y = -5]) {
-  p('fixture.dart:290:5 growctrl_1__elem');
+  p('fixture.dart:331:5 growctrl_1__elem');
   return x + y;
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:295:11 ctxElemC');
+  p('fixture.dart:336:11 ctxElemC');
   final a = 10;
   final b = 20;
   final u = ctxSrc;
@@ -304,11 +345,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:306:6 ctrl_1__elem');
+  p('fixture.dart:347:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_default_kept_arg__call': flow_default_kept_arg__call, 'flow_default_kept_arg__generic': flow_default_kept_arg__generic, 'flow_default_kept_arg__closure': flow_default_kept_arg__closure, 'flow_default_kept_arg__iface': flow_default_kept_arg__iface, 'flow_default_kept_arg__field': flow_default_kept_arg__field, 'flow_default_kept_arg__elem': flow_default_kept_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_default_kept_arg__call': flow_default_kept_arg__call, 'flow_default_kept_arg__generic': flow_default_kept_arg__generic, 'flow_default_kept_arg__file': flow_default_kept_arg__file, 'flow_default_kept_arg__pkg': flow_default_kept_arg__pkg, 'flow_default_kept_arg__closure': flow_default_kept_arg__closure, 'flow_default_kept_arg__iface': flow_default_kept_arg__iface, 'flow_default_kept_arg__field': flow_default_kept_arg__field, 'flow_default_kept_arg__elem': flow_default_kept_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

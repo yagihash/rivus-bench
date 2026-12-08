@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -16,13 +19,13 @@ enum Lvflow_enum_method_arg__call {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:18:7 Lvflow_enum_method_arg__call.bump');
+    p('fixture.dart:21:7 Lvflow_enum_method_arg__call.bump');
     return rank + by;
   }
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:24:5 ctxCallE');
+  p('fixture.dart:27:5 ctxCallE');
   final a = ctxSrc;
   final u = 20;
   final l = Lvflow_enum_method_arg__call.low;
@@ -31,7 +34,7 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_enum_method_arg__call() {
-  p('fixture.dart:33:6 flow_enum_method_arg__call');
+  p('fixture.dart:36:6 flow_enum_method_arg__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
@@ -46,26 +49,54 @@ enum Lvflow_enum_method_arg__generic {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:48:7 Lvflow_enum_method_arg__generic.bump');
+    p('fixture.dart:51:7 Lvflow_enum_method_arg__generic.bump');
     return rank + by;
   }
 }
 
 void flow_enum_method_arg__generic() {
-  p('fixture.dart:54:6 flow_enum_method_arg__generic');
+  p('fixture.dart:57:6 flow_enum_method_arg__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:61:5 ctxGenE');
+  p('fixture.dart:64:5 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
   final l = Lvflow_enum_method_arg__generic.low;
   final r = l.bump(a);
   return r;
+}
+
+enum Lvflow_enum_method_arg__file {
+  low(0),
+  high(-5);
+
+  const Lvflow_enum_method_arg__file(this.rank);
+
+  final int rank;
+
+  int bump(int by) {
+    p('fixture.dart:82:7 Lvflow_enum_method_arg__file.bump');
+    return rank + by;
+  }
+}
+
+void flow_enum_method_arg__file() {
+  p('fixture.dart:88:6 flow_enum_method_arg__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_enum_method_arg__pkg() {
+  p('fixture.dart:95:6 flow_enum_method_arg__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
 }
 
 enum Lvflow_enum_method_arg__closure {
@@ -77,16 +108,16 @@ enum Lvflow_enum_method_arg__closure {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:79:7 Lvflow_enum_method_arg__closure.bump');
+    p('fixture.dart:110:7 Lvflow_enum_method_arg__closure.bump');
     return rank + by;
   }
 }
 
 void flow_enum_method_arg__closure() {
-  p('fixture.dart:85:6 flow_enum_method_arg__closure');
+  p('fixture.dart:116:6 flow_enum_method_arg__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:88:17 func-lit');
+    p('fixture.dart:119:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     final l = Lvflow_enum_method_arg__closure.low;
@@ -106,7 +137,7 @@ enum Lvflow_enum_method_arg__iface {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:108:7 Lvflow_enum_method_arg__iface.bump');
+    p('fixture.dart:139:7 Lvflow_enum_method_arg__iface.bump');
     return rank + by;
   }
 }
@@ -117,7 +148,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:119:7 CtxImplE.run');
+    p('fixture.dart:150:7 CtxImplE.run');
     final a = ctxSrc;
     final u = 20;
     final l = Lvflow_enum_method_arg__iface.low;
@@ -127,7 +158,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_enum_method_arg__iface() {
-  p('fixture.dart:129:6 flow_enum_method_arg__iface');
+  p('fixture.dart:160:6 flow_enum_method_arg__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -143,7 +174,7 @@ enum Lvflow_enum_method_arg__field {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:145:7 Lvflow_enum_method_arg__field.bump');
+    p('fixture.dart:176:7 Lvflow_enum_method_arg__field.bump');
     return rank + by;
   }
 }
@@ -152,7 +183,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:154:8 CtxBoxE.run');
+    p('fixture.dart:185:8 CtxBoxE.run');
     final a = ctxSrc;
     final u = 20;
     final l = Lvflow_enum_method_arg__field.low;
@@ -162,7 +193,7 @@ class CtxBoxE {
 }
 
 void flow_enum_method_arg__field() {
-  p('fixture.dart:164:6 flow_enum_method_arg__field');
+  p('fixture.dart:195:6 flow_enum_method_arg__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -179,13 +210,13 @@ enum Lvflow_enum_method_arg__elem {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:181:7 Lvflow_enum_method_arg__elem.bump');
+    p('fixture.dart:212:7 Lvflow_enum_method_arg__elem.bump');
     return rank + by;
   }
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:187:11 ctxElemE');
+  p('fixture.dart:218:11 ctxElemE');
   final a = ctxSrc;
   final u = 20;
   final l = Lvflow_enum_method_arg__elem.low;
@@ -194,7 +225,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_enum_method_arg__elem() {
-  p('fixture.dart:196:6 flow_enum_method_arg__elem');
+  p('fixture.dart:227:6 flow_enum_method_arg__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -210,13 +241,13 @@ enum Lvctrl_1__call {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:212:7 Lvctrl_1__call.bump');
+    p('fixture.dart:243:7 Lvctrl_1__call.bump');
     return rank + by;
   }
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:218:5 ctxCallC');
+  p('fixture.dart:249:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   final l = Lvctrl_1__call.low;
@@ -225,7 +256,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:227:6 ctrl_1__call');
+  p('fixture.dart:258:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -240,26 +271,54 @@ enum Lvctrl_1__generic {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:242:7 Lvctrl_1__generic.bump');
+    p('fixture.dart:273:7 Lvctrl_1__generic.bump');
     return rank + by;
   }
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:248:6 ctrl_1__generic');
+  p('fixture.dart:279:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:255:5 ctxGenC');
+  p('fixture.dart:286:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
   final l = Lvctrl_1__generic.low;
   final r = l.bump(a);
   return r;
+}
+
+enum Lvctrl_1__file {
+  low(0),
+  high(-5);
+
+  const Lvctrl_1__file(this.rank);
+
+  final int rank;
+
+  int bump(int by) {
+    p('fixture.dart:304:7 Lvctrl_1__file.bump');
+    return rank + by;
+  }
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:310:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:317:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
 }
 
 enum Lvctrl_1__closure {
@@ -271,16 +330,16 @@ enum Lvctrl_1__closure {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:273:7 Lvctrl_1__closure.bump');
+    p('fixture.dart:332:7 Lvctrl_1__closure.bump');
     return rank + by;
   }
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:279:6 ctrl_1__closure');
+  p('fixture.dart:338:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:282:17 func-lit');
+    p('fixture.dart:341:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     final l = Lvctrl_1__closure.low;
@@ -300,7 +359,7 @@ enum Lvctrl_1__iface {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:302:7 Lvctrl_1__iface.bump');
+    p('fixture.dart:361:7 Lvctrl_1__iface.bump');
     return rank + by;
   }
 }
@@ -311,7 +370,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:313:7 CtxImplC.run');
+    p('fixture.dart:372:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     final l = Lvctrl_1__iface.low;
@@ -321,7 +380,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:323:6 ctrl_1__iface');
+  p('fixture.dart:382:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -337,7 +396,7 @@ enum Lvctrl_1__field {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:339:7 Lvctrl_1__field.bump');
+    p('fixture.dart:398:7 Lvctrl_1__field.bump');
     return rank + by;
   }
 }
@@ -346,7 +405,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:348:8 CtxBoxC.run');
+    p('fixture.dart:407:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     final l = Lvctrl_1__field.low;
@@ -356,7 +415,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:358:6 ctrl_1__field');
+  p('fixture.dart:417:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -373,13 +432,13 @@ enum Lvctrl_1__elem {
   final int rank;
 
   int bump(int by) {
-    p('fixture.dart:375:7 Lvctrl_1__elem.bump');
+    p('fixture.dart:434:7 Lvctrl_1__elem.bump');
     return rank + by;
   }
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:381:11 ctxElemC');
+  p('fixture.dart:440:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   final l = Lvctrl_1__elem.low;
@@ -388,11 +447,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:390:6 ctrl_1__elem');
+  p('fixture.dart:449:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg__call': flow_enum_method_arg__call, 'flow_enum_method_arg__generic': flow_enum_method_arg__generic, 'flow_enum_method_arg__closure': flow_enum_method_arg__closure, 'flow_enum_method_arg__iface': flow_enum_method_arg__iface, 'flow_enum_method_arg__field': flow_enum_method_arg__field, 'flow_enum_method_arg__elem': flow_enum_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_method_arg__call': flow_enum_method_arg__call, 'flow_enum_method_arg__generic': flow_enum_method_arg__generic, 'flow_enum_method_arg__file': flow_enum_method_arg__file, 'flow_enum_method_arg__pkg': flow_enum_method_arg__pkg, 'flow_enum_method_arg__closure': flow_enum_method_arg__closure, 'flow_enum_method_arg__iface': flow_enum_method_arg__iface, 'flow_enum_method_arg__field': flow_enum_method_arg__field, 'flow_enum_method_arg__elem': flow_enum_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

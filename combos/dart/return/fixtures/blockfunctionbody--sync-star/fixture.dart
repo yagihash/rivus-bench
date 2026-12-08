@@ -1,19 +1,22 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 Iterable<int> giveflow_sync_star_yield__call(int v) sync* {
-  p('fixture.dart:10:15 giveflow_sync_star_yield__call');
+  p('fixture.dart:13:15 giveflow_sync_star_yield__call');
   yield v;
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:15:5 ctxCallE');
+  p('fixture.dart:18:5 ctxCallE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
@@ -25,26 +28,26 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_sync_star_yield__call() {
-  p('fixture.dart:27:6 flow_sync_star_yield__call');
+  p('fixture.dart:30:6 flow_sync_star_yield__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
 }
 
 Iterable<int> giveflow_sync_star_yield__generic(int v) sync* {
-  p('fixture.dart:34:15 giveflow_sync_star_yield__generic');
+  p('fixture.dart:37:15 giveflow_sync_star_yield__generic');
   yield v;
 }
 
 void flow_sync_star_yield__generic() {
-  p('fixture.dart:39:6 flow_sync_star_yield__generic');
+  p('fixture.dart:42:6 flow_sync_star_yield__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:46:5 ctxGenE');
+  p('fixture.dart:49:5 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -56,16 +59,35 @@ int ctxGenE<T extends int>(T ctxP) {
   return r;
 }
 
+Iterable<int> giveflow_sync_star_yield__file(int v) sync* {
+  p('fixture.dart:62:15 giveflow_sync_star_yield__file');
+  yield v;
+}
+
+void flow_sync_star_yield__file() {
+  p('fixture.dart:67:6 flow_sync_star_yield__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_sync_star_yield__pkg() {
+  p('fixture.dart:74:6 flow_sync_star_yield__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
+}
+
 Iterable<int> giveflow_sync_star_yield__closure(int v) sync* {
-  p('fixture.dart:59:15 giveflow_sync_star_yield__closure');
+  p('fixture.dart:81:15 giveflow_sync_star_yield__closure');
   yield v;
 }
 
 void flow_sync_star_yield__closure() {
-  p('fixture.dart:64:6 flow_sync_star_yield__closure');
+  p('fixture.dart:86:6 flow_sync_star_yield__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:67:17 func-lit');
+    p('fixture.dart:89:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -80,7 +102,7 @@ void flow_sync_star_yield__closure() {
 }
 
 Iterable<int> giveflow_sync_star_yield__iface(int v) sync* {
-  p('fixture.dart:82:15 giveflow_sync_star_yield__iface');
+  p('fixture.dart:104:15 giveflow_sync_star_yield__iface');
   yield v;
 }
 
@@ -90,7 +112,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:92:7 CtxImplE.run');
+    p('fixture.dart:114:7 CtxImplE.run');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -103,7 +125,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_sync_star_yield__iface() {
-  p('fixture.dart:105:6 flow_sync_star_yield__iface');
+  p('fixture.dart:127:6 flow_sync_star_yield__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -111,7 +133,7 @@ void flow_sync_star_yield__iface() {
 }
 
 Iterable<int> giveflow_sync_star_yield__field(int v) sync* {
-  p('fixture.dart:113:15 giveflow_sync_star_yield__field');
+  p('fixture.dart:135:15 giveflow_sync_star_yield__field');
   yield v;
 }
 
@@ -119,7 +141,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:121:8 CtxBoxE.run');
+    p('fixture.dart:143:8 CtxBoxE.run');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -132,7 +154,7 @@ class CtxBoxE {
 }
 
 void flow_sync_star_yield__field() {
-  p('fixture.dart:134:6 flow_sync_star_yield__field');
+  p('fixture.dart:156:6 flow_sync_star_yield__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -141,12 +163,12 @@ void flow_sync_star_yield__field() {
 }
 
 Iterable<int> giveflow_sync_star_yield__elem(int v) sync* {
-  p('fixture.dart:143:15 giveflow_sync_star_yield__elem');
+  p('fixture.dart:165:15 giveflow_sync_star_yield__elem');
   yield v;
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:148:11 ctxElemE');
+  p('fixture.dart:170:11 ctxElemE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
@@ -158,7 +180,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_sync_star_yield__elem() {
-  p('fixture.dart:160:6 flow_sync_star_yield__elem');
+  p('fixture.dart:182:6 flow_sync_star_yield__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -166,12 +188,12 @@ void flow_sync_star_yield__elem() {
 }
 
 Iterable<int> givectrl_1__call(int v) sync* {
-  p('fixture.dart:168:15 givectrl_1__call');
+  p('fixture.dart:190:15 givectrl_1__call');
   yield v;
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:173:5 ctxCallC');
+  p('fixture.dart:195:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
@@ -183,26 +205,26 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:185:6 ctrl_1__call');
+  p('fixture.dart:207:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
 }
 
 Iterable<int> givectrl_1__generic(int v) sync* {
-  p('fixture.dart:192:15 givectrl_1__generic');
+  p('fixture.dart:214:15 givectrl_1__generic');
   yield v;
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:197:6 ctrl_1__generic');
+  p('fixture.dart:219:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:204:5 ctxGenC');
+  p('fixture.dart:226:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -214,16 +236,35 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+Iterable<int> givectrl_1__file(int v) sync* {
+  p('fixture.dart:239:15 givectrl_1__file');
+  yield v;
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:244:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:251:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 Iterable<int> givectrl_1__closure(int v) sync* {
-  p('fixture.dart:217:15 givectrl_1__closure');
+  p('fixture.dart:258:15 givectrl_1__closure');
   yield v;
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:222:6 ctrl_1__closure');
+  p('fixture.dart:263:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:225:17 func-lit');
+    p('fixture.dart:266:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -238,7 +279,7 @@ void ctrl_1__closure() {
 }
 
 Iterable<int> givectrl_1__iface(int v) sync* {
-  p('fixture.dart:240:15 givectrl_1__iface');
+  p('fixture.dart:281:15 givectrl_1__iface');
   yield v;
 }
 
@@ -248,7 +289,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:250:7 CtxImplC.run');
+    p('fixture.dart:291:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -261,7 +302,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:263:6 ctrl_1__iface');
+  p('fixture.dart:304:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -269,7 +310,7 @@ void ctrl_1__iface() {
 }
 
 Iterable<int> givectrl_1__field(int v) sync* {
-  p('fixture.dart:271:15 givectrl_1__field');
+  p('fixture.dart:312:15 givectrl_1__field');
   yield v;
 }
 
@@ -277,7 +318,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:279:8 CtxBoxC.run');
+    p('fixture.dart:320:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -290,7 +331,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:292:6 ctrl_1__field');
+  p('fixture.dart:333:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -299,12 +340,12 @@ void ctrl_1__field() {
 }
 
 Iterable<int> givectrl_1__elem(int v) sync* {
-  p('fixture.dart:301:15 givectrl_1__elem');
+  p('fixture.dart:342:15 givectrl_1__elem');
   yield v;
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:306:11 ctxElemC');
+  p('fixture.dart:347:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
@@ -316,11 +357,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:318:6 ctrl_1__elem');
+  p('fixture.dart:359:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_sync_star_yield__call': flow_sync_star_yield__call, 'flow_sync_star_yield__generic': flow_sync_star_yield__generic, 'flow_sync_star_yield__closure': flow_sync_star_yield__closure, 'flow_sync_star_yield__iface': flow_sync_star_yield__iface, 'flow_sync_star_yield__field': flow_sync_star_yield__field, 'flow_sync_star_yield__elem': flow_sync_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_sync_star_yield__call': flow_sync_star_yield__call, 'flow_sync_star_yield__generic': flow_sync_star_yield__generic, 'flow_sync_star_yield__file': flow_sync_star_yield__file, 'flow_sync_star_yield__pkg': flow_sync_star_yield__pkg, 'flow_sync_star_yield__closure': flow_sync_star_yield__closure, 'flow_sync_star_yield__iface': flow_sync_star_yield__iface, 'flow_sync_star_yield__field': flow_sync_star_yield__field, 'flow_sync_star_yield__elem': flow_sync_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

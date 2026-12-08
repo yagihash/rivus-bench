@@ -1,7 +1,10 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
@@ -11,17 +14,17 @@ class Gxflow_null_aware_field__call {
   final int _v;
   Gxflow_null_aware_field__call(this._v);
   int get v {
-    p('fixture.dart:13:11 Gxflow_null_aware_field__call.v');
+    p('fixture.dart:16:11 Gxflow_null_aware_field__call.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:17:11 Gxflow_null_aware_field__call.w');
+    p('fixture.dart:20:11 Gxflow_null_aware_field__call.w');
     return _v + _v;
   }
 }
 
 int ctxCallE(int ctxSrc) {
-  p('fixture.dart:23:5 ctxCallE');
+  p('fixture.dart:26:5 ctxCallE');
   final c = 20;
   final u = 30;
   final a = ctxSrc;
@@ -32,7 +35,7 @@ int ctxCallE(int ctxSrc) {
 }
 
 void flow_null_aware_field__call() {
-  p('fixture.dart:34:6 flow_null_aware_field__call');
+  p('fixture.dart:37:6 flow_null_aware_field__call');
   final ctxS = source();
   final ctxR = ctxCallE(ctxS);
   sink(ctxR);
@@ -42,24 +45,24 @@ class Gxflow_null_aware_field__generic {
   final int _v;
   Gxflow_null_aware_field__generic(this._v);
   int get v {
-    p('fixture.dart:44:11 Gxflow_null_aware_field__generic.v');
+    p('fixture.dart:47:11 Gxflow_null_aware_field__generic.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:48:11 Gxflow_null_aware_field__generic.w');
+    p('fixture.dart:51:11 Gxflow_null_aware_field__generic.w');
     return _v + _v;
   }
 }
 
 void flow_null_aware_field__generic() {
-  p('fixture.dart:54:6 flow_null_aware_field__generic');
+  p('fixture.dart:57:6 flow_null_aware_field__generic');
   final ctxS = source();
   final ctxR = ctxGenE(ctxS);
   sink(ctxR);
 }
 
 int ctxGenE<T extends int>(T ctxP) {
-  p('fixture.dart:61:5 ctxGenE');
+  p('fixture.dart:64:5 ctxGenE');
   final int ctxSrc = ctxP;
   final c = 20;
   final u = 30;
@@ -70,24 +73,51 @@ int ctxGenE<T extends int>(T ctxP) {
   return r ?? 0;
 }
 
+class Gxflow_null_aware_field__file {
+  final int _v;
+  Gxflow_null_aware_field__file(this._v);
+  int get v {
+    p('fixture.dart:79:11 Gxflow_null_aware_field__file.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:83:11 Gxflow_null_aware_field__file.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_field__file() {
+  p('fixture.dart:89:6 flow_null_aware_field__file');
+  final ctxS = source();
+  final ctxR = ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+void flow_null_aware_field__pkg() {
+  p('fixture.dart:96:6 flow_null_aware_field__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgE(ctxS);
+  sink(ctxR);
+}
+
 class Gxflow_null_aware_field__closure {
   final int _v;
   Gxflow_null_aware_field__closure(this._v);
   int get v {
-    p('fixture.dart:76:11 Gxflow_null_aware_field__closure.v');
+    p('fixture.dart:106:11 Gxflow_null_aware_field__closure.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:80:11 Gxflow_null_aware_field__closure.w');
+    p('fixture.dart:110:11 Gxflow_null_aware_field__closure.w');
     return _v + _v;
   }
 }
 
 void flow_null_aware_field__closure() {
-  p('fixture.dart:86:6 flow_null_aware_field__closure');
+  p('fixture.dart:116:6 flow_null_aware_field__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:89:17 func-lit');
+    p('fixture.dart:119:17 func-lit');
     final c = 20;
     final u = 30;
     final a = ctxSrc;
@@ -104,11 +134,11 @@ class Gxflow_null_aware_field__iface {
   final int _v;
   Gxflow_null_aware_field__iface(this._v);
   int get v {
-    p('fixture.dart:106:11 Gxflow_null_aware_field__iface.v');
+    p('fixture.dart:136:11 Gxflow_null_aware_field__iface.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:110:11 Gxflow_null_aware_field__iface.w');
+    p('fixture.dart:140:11 Gxflow_null_aware_field__iface.w');
     return _v + _v;
   }
 }
@@ -119,7 +149,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   int run(int ctxSrc) {
-    p('fixture.dart:121:7 CtxImplE.run');
+    p('fixture.dart:151:7 CtxImplE.run');
     final c = 20;
     final u = 30;
     final a = ctxSrc;
@@ -131,7 +161,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 void flow_null_aware_field__iface() {
-  p('fixture.dart:133:6 flow_null_aware_field__iface');
+  p('fixture.dart:163:6 flow_null_aware_field__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = ctxR.run(ctxS);
@@ -142,11 +172,11 @@ class Gxflow_null_aware_field__field {
   final int _v;
   Gxflow_null_aware_field__field(this._v);
   int get v {
-    p('fixture.dart:144:11 Gxflow_null_aware_field__field.v');
+    p('fixture.dart:174:11 Gxflow_null_aware_field__field.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:148:11 Gxflow_null_aware_field__field.w');
+    p('fixture.dart:178:11 Gxflow_null_aware_field__field.w');
     return _v + _v;
   }
 }
@@ -155,7 +185,7 @@ class CtxBoxE {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:157:8 CtxBoxE.run');
+    p('fixture.dart:187:8 CtxBoxE.run');
     final c = 20;
     final u = 30;
     final a = ctxSrc;
@@ -167,7 +197,7 @@ class CtxBoxE {
 }
 
 void flow_null_aware_field__field() {
-  p('fixture.dart:169:6 flow_null_aware_field__field');
+  p('fixture.dart:199:6 flow_null_aware_field__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   ctxB.run(ctxS);
@@ -179,17 +209,17 @@ class Gxflow_null_aware_field__elem {
   final int _v;
   Gxflow_null_aware_field__elem(this._v);
   int get v {
-    p('fixture.dart:181:11 Gxflow_null_aware_field__elem.v');
+    p('fixture.dart:211:11 Gxflow_null_aware_field__elem.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:185:11 Gxflow_null_aware_field__elem.w');
+    p('fixture.dart:215:11 Gxflow_null_aware_field__elem.w');
     return _v + _v;
   }
 }
 
 List<int> ctxElemE(int ctxSrc) {
-  p('fixture.dart:191:11 ctxElemE');
+  p('fixture.dart:221:11 ctxElemE');
   final c = 20;
   final u = 30;
   final a = ctxSrc;
@@ -200,7 +230,7 @@ List<int> ctxElemE(int ctxSrc) {
 }
 
 void flow_null_aware_field__elem() {
-  p('fixture.dart:202:6 flow_null_aware_field__elem');
+  p('fixture.dart:232:6 flow_null_aware_field__elem');
   final ctxS = source();
   final ctxE = ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -211,17 +241,17 @@ class Gxflow_null_aware_cond__call {
   final int _v;
   Gxflow_null_aware_cond__call(this._v);
   int get v {
-    p('fixture.dart:213:11 Gxflow_null_aware_cond__call.v');
+    p('fixture.dart:243:11 Gxflow_null_aware_cond__call.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:217:11 Gxflow_null_aware_cond__call.w');
+    p('fixture.dart:247:11 Gxflow_null_aware_cond__call.w');
     return _v + _v;
   }
 }
 
 int ctxCallI(int ctxSrc) {
-  p('fixture.dart:223:5 ctxCallI');
+  p('fixture.dart:253:5 ctxCallI');
   final c = ctxSrc;
   final u = 30;
   final a = 10;
@@ -232,7 +262,7 @@ int ctxCallI(int ctxSrc) {
 }
 
 void flow_null_aware_cond__call() {
-  p('fixture.dart:234:6 flow_null_aware_cond__call');
+  p('fixture.dart:264:6 flow_null_aware_cond__call');
   final ctxS = source();
   final ctxR = ctxCallI(ctxS);
   sink(ctxR);
@@ -242,24 +272,24 @@ class Gxflow_null_aware_cond__generic {
   final int _v;
   Gxflow_null_aware_cond__generic(this._v);
   int get v {
-    p('fixture.dart:244:11 Gxflow_null_aware_cond__generic.v');
+    p('fixture.dart:274:11 Gxflow_null_aware_cond__generic.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:248:11 Gxflow_null_aware_cond__generic.w');
+    p('fixture.dart:278:11 Gxflow_null_aware_cond__generic.w');
     return _v + _v;
   }
 }
 
 void flow_null_aware_cond__generic() {
-  p('fixture.dart:254:6 flow_null_aware_cond__generic');
+  p('fixture.dart:284:6 flow_null_aware_cond__generic');
   final ctxS = source();
   final ctxR = ctxGenI(ctxS);
   sink(ctxR);
 }
 
 int ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:261:5 ctxGenI');
+  p('fixture.dart:291:5 ctxGenI');
   final int ctxSrc = ctxP;
   final c = ctxSrc;
   final u = 30;
@@ -270,24 +300,51 @@ int ctxGenI<T extends int>(T ctxP) {
   return r ?? 0;
 }
 
+class Gxflow_null_aware_cond__file {
+  final int _v;
+  Gxflow_null_aware_cond__file(this._v);
+  int get v {
+    p('fixture.dart:306:11 Gxflow_null_aware_cond__file.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:310:11 Gxflow_null_aware_cond__file.w');
+    return _v + _v;
+  }
+}
+
+void flow_null_aware_cond__file() {
+  p('fixture.dart:316:6 flow_null_aware_cond__file');
+  final ctxS = source();
+  final ctxR = ctxFileI(ctxS);
+  sink(ctxR);
+}
+
+void flow_null_aware_cond__pkg() {
+  p('fixture.dart:323:6 flow_null_aware_cond__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgI(ctxS);
+  sink(ctxR);
+}
+
 class Gxflow_null_aware_cond__closure {
   final int _v;
   Gxflow_null_aware_cond__closure(this._v);
   int get v {
-    p('fixture.dart:276:11 Gxflow_null_aware_cond__closure.v');
+    p('fixture.dart:333:11 Gxflow_null_aware_cond__closure.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:280:11 Gxflow_null_aware_cond__closure.w');
+    p('fixture.dart:337:11 Gxflow_null_aware_cond__closure.w');
     return _v + _v;
   }
 }
 
 void flow_null_aware_cond__closure() {
-  p('fixture.dart:286:6 flow_null_aware_cond__closure');
+  p('fixture.dart:343:6 flow_null_aware_cond__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:289:17 func-lit');
+    p('fixture.dart:346:17 func-lit');
     final c = ctxSrc;
     final u = 30;
     final a = 10;
@@ -304,11 +361,11 @@ class Gxflow_null_aware_cond__iface {
   final int _v;
   Gxflow_null_aware_cond__iface(this._v);
   int get v {
-    p('fixture.dart:306:11 Gxflow_null_aware_cond__iface.v');
+    p('fixture.dart:363:11 Gxflow_null_aware_cond__iface.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:310:11 Gxflow_null_aware_cond__iface.w');
+    p('fixture.dart:367:11 Gxflow_null_aware_cond__iface.w');
     return _v + _v;
   }
 }
@@ -319,7 +376,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   int run(int ctxSrc) {
-    p('fixture.dart:321:7 CtxImplI.run');
+    p('fixture.dart:378:7 CtxImplI.run');
     final c = ctxSrc;
     final u = 30;
     final a = 10;
@@ -331,7 +388,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_null_aware_cond__iface() {
-  p('fixture.dart:333:6 flow_null_aware_cond__iface');
+  p('fixture.dart:390:6 flow_null_aware_cond__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   final ctxV = ctxR.run(ctxS);
@@ -342,11 +399,11 @@ class Gxflow_null_aware_cond__field {
   final int _v;
   Gxflow_null_aware_cond__field(this._v);
   int get v {
-    p('fixture.dart:344:11 Gxflow_null_aware_cond__field.v');
+    p('fixture.dart:401:11 Gxflow_null_aware_cond__field.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:348:11 Gxflow_null_aware_cond__field.w');
+    p('fixture.dart:405:11 Gxflow_null_aware_cond__field.w');
     return _v + _v;
   }
 }
@@ -355,7 +412,7 @@ class CtxBoxI {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:357:8 CtxBoxI.run');
+    p('fixture.dart:414:8 CtxBoxI.run');
     final c = ctxSrc;
     final u = 30;
     final a = 10;
@@ -367,7 +424,7 @@ class CtxBoxI {
 }
 
 void flow_null_aware_cond__field() {
-  p('fixture.dart:369:6 flow_null_aware_cond__field');
+  p('fixture.dart:426:6 flow_null_aware_cond__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.run(ctxS);
@@ -379,17 +436,17 @@ class Gxflow_null_aware_cond__elem {
   final int _v;
   Gxflow_null_aware_cond__elem(this._v);
   int get v {
-    p('fixture.dart:381:11 Gxflow_null_aware_cond__elem.v');
+    p('fixture.dart:438:11 Gxflow_null_aware_cond__elem.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:385:11 Gxflow_null_aware_cond__elem.w');
+    p('fixture.dart:442:11 Gxflow_null_aware_cond__elem.w');
     return _v + _v;
   }
 }
 
 List<int> ctxElemI(int ctxSrc) {
-  p('fixture.dart:391:11 ctxElemI');
+  p('fixture.dart:448:11 ctxElemI');
   final c = ctxSrc;
   final u = 30;
   final a = 10;
@@ -400,7 +457,7 @@ List<int> ctxElemI(int ctxSrc) {
 }
 
 void flow_null_aware_cond__elem() {
-  p('fixture.dart:402:6 flow_null_aware_cond__elem');
+  p('fixture.dart:459:6 flow_null_aware_cond__elem');
   final ctxS = source();
   final ctxE = ctxElemI(ctxS);
   final ctxR = ctxE[0];
@@ -411,17 +468,17 @@ class Gxctrl_1__call {
   final int _v;
   Gxctrl_1__call(this._v);
   int get v {
-    p('fixture.dart:413:11 Gxctrl_1__call.v');
+    p('fixture.dart:470:11 Gxctrl_1__call.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:417:11 Gxctrl_1__call.w');
+    p('fixture.dart:474:11 Gxctrl_1__call.w');
     return _v + _v;
   }
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:423:5 ctxCallC');
+  p('fixture.dart:480:5 ctxCallC');
   final c = 20;
   final u = ctxSrc;
   final a = 10;
@@ -432,7 +489,7 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:434:6 ctrl_1__call');
+  p('fixture.dart:491:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
@@ -442,24 +499,24 @@ class Gxctrl_1__generic {
   final int _v;
   Gxctrl_1__generic(this._v);
   int get v {
-    p('fixture.dart:444:11 Gxctrl_1__generic.v');
+    p('fixture.dart:501:11 Gxctrl_1__generic.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:448:11 Gxctrl_1__generic.w');
+    p('fixture.dart:505:11 Gxctrl_1__generic.w');
     return _v + _v;
   }
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:454:6 ctrl_1__generic');
+  p('fixture.dart:511:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:461:5 ctxGenC');
+  p('fixture.dart:518:5 ctxGenC');
   final int ctxSrc = ctxP;
   final c = 20;
   final u = ctxSrc;
@@ -470,24 +527,51 @@ int ctxGenC<T extends int>(T ctxP) {
   return r ?? 0;
 }
 
+class Gxctrl_1__file {
+  final int _v;
+  Gxctrl_1__file(this._v);
+  int get v {
+    p('fixture.dart:533:11 Gxctrl_1__file.v');
+    return _v;
+  }
+  int get w {
+    p('fixture.dart:537:11 Gxctrl_1__file.w');
+    return _v + _v;
+  }
+}
+
+void ctrl_1__file() {
+  p('fixture.dart:543:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:550:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 class Gxctrl_1__closure {
   final int _v;
   Gxctrl_1__closure(this._v);
   int get v {
-    p('fixture.dart:476:11 Gxctrl_1__closure.v');
+    p('fixture.dart:560:11 Gxctrl_1__closure.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:480:11 Gxctrl_1__closure.w');
+    p('fixture.dart:564:11 Gxctrl_1__closure.w');
     return _v + _v;
   }
 }
 
 void ctrl_1__closure() {
-  p('fixture.dart:486:6 ctrl_1__closure');
+  p('fixture.dart:570:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:489:17 func-lit');
+    p('fixture.dart:573:17 func-lit');
     final c = 20;
     final u = ctxSrc;
     final a = 10;
@@ -504,11 +588,11 @@ class Gxctrl_1__iface {
   final int _v;
   Gxctrl_1__iface(this._v);
   int get v {
-    p('fixture.dart:506:11 Gxctrl_1__iface.v');
+    p('fixture.dart:590:11 Gxctrl_1__iface.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:510:11 Gxctrl_1__iface.w');
+    p('fixture.dart:594:11 Gxctrl_1__iface.w');
     return _v + _v;
   }
 }
@@ -519,7 +603,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:521:7 CtxImplC.run');
+    p('fixture.dart:605:7 CtxImplC.run');
     final c = 20;
     final u = ctxSrc;
     final a = 10;
@@ -531,7 +615,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:533:6 ctrl_1__iface');
+  p('fixture.dart:617:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -542,11 +626,11 @@ class Gxctrl_1__field {
   final int _v;
   Gxctrl_1__field(this._v);
   int get v {
-    p('fixture.dart:544:11 Gxctrl_1__field.v');
+    p('fixture.dart:628:11 Gxctrl_1__field.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:548:11 Gxctrl_1__field.w');
+    p('fixture.dart:632:11 Gxctrl_1__field.w');
     return _v + _v;
   }
 }
@@ -555,7 +639,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:557:8 CtxBoxC.run');
+    p('fixture.dart:641:8 CtxBoxC.run');
     final c = 20;
     final u = ctxSrc;
     final a = 10;
@@ -567,7 +651,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:569:6 ctrl_1__field');
+  p('fixture.dart:653:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -579,17 +663,17 @@ class Gxctrl_1__elem {
   final int _v;
   Gxctrl_1__elem(this._v);
   int get v {
-    p('fixture.dart:581:11 Gxctrl_1__elem.v');
+    p('fixture.dart:665:11 Gxctrl_1__elem.v');
     return _v;
   }
   int get w {
-    p('fixture.dart:585:11 Gxctrl_1__elem.w');
+    p('fixture.dart:669:11 Gxctrl_1__elem.w');
     return _v + _v;
   }
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:591:11 ctxElemC');
+  p('fixture.dart:675:11 ctxElemC');
   final c = 20;
   final u = ctxSrc;
   final a = 10;
@@ -600,11 +684,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:602:6 ctrl_1__elem');
+  p('fixture.dart:686:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field__call': flow_null_aware_field__call, 'flow_null_aware_field__generic': flow_null_aware_field__generic, 'flow_null_aware_field__closure': flow_null_aware_field__closure, 'flow_null_aware_field__iface': flow_null_aware_field__iface, 'flow_null_aware_field__field': flow_null_aware_field__field, 'flow_null_aware_field__elem': flow_null_aware_field__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_field__call': flow_null_aware_field__call, 'flow_null_aware_field__generic': flow_null_aware_field__generic, 'flow_null_aware_field__file': flow_null_aware_field__file, 'flow_null_aware_field__pkg': flow_null_aware_field__pkg, 'flow_null_aware_field__closure': flow_null_aware_field__closure, 'flow_null_aware_field__iface': flow_null_aware_field__iface, 'flow_null_aware_field__field': flow_null_aware_field__field, 'flow_null_aware_field__elem': flow_null_aware_field__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__file': flow_null_aware_cond__file, 'flow_null_aware_cond__pkg': flow_null_aware_cond__pkg, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

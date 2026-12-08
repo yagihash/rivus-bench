@@ -1,19 +1,22 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 Stream<int> giveflow_async_star_yield__call(int v) async* {
-  p('fixture.dart:10:13 giveflow_async_star_yield__call');
+  p('fixture.dart:13:13 giveflow_async_star_yield__call');
   yield v;
 }
 
 Future<int> ctxCallE(int ctxSrc) async {
-  p('fixture.dart:15:13 ctxCallE');
+  p('fixture.dart:18:13 ctxCallE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
@@ -24,26 +27,26 @@ Future<int> ctxCallE(int ctxSrc) async {
 }
 
 Future<void> flow_async_star_yield__call() async {
-  p('fixture.dart:26:14 flow_async_star_yield__call');
+  p('fixture.dart:29:14 flow_async_star_yield__call');
   final ctxS = source();
   final ctxR = await ctxCallE(ctxS);
   sink(ctxR);
 }
 
 Stream<int> giveflow_async_star_yield__generic(int v) async* {
-  p('fixture.dart:33:13 giveflow_async_star_yield__generic');
+  p('fixture.dart:36:13 giveflow_async_star_yield__generic');
   yield v;
 }
 
 Future<void> flow_async_star_yield__generic() async {
-  p('fixture.dart:38:14 flow_async_star_yield__generic');
+  p('fixture.dart:41:14 flow_async_star_yield__generic');
   final ctxS = source();
   final ctxR = await ctxGenE(ctxS);
   sink(ctxR);
 }
 
 Future<int> ctxGenE<T extends int>(T ctxP) async {
-  p('fixture.dart:45:13 ctxGenE');
+  p('fixture.dart:48:13 ctxGenE');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -54,16 +57,35 @@ Future<int> ctxGenE<T extends int>(T ctxP) async {
   return r;
 }
 
+Stream<int> giveflow_async_star_yield__file(int v) async* {
+  p('fixture.dart:60:13 giveflow_async_star_yield__file');
+  yield v;
+}
+
+Future<void> flow_async_star_yield__file() async {
+  p('fixture.dart:65:14 flow_async_star_yield__file');
+  final ctxS = source();
+  final ctxR = await ctxFileE(ctxS);
+  sink(ctxR);
+}
+
+Future<void> flow_async_star_yield__pkg() async {
+  p('fixture.dart:72:14 flow_async_star_yield__pkg');
+  final ctxS = source();
+  final ctxR = await carrier.ctxPkgE(ctxS);
+  sink(ctxR);
+}
+
 Stream<int> giveflow_async_star_yield__closure(int v) async* {
-  p('fixture.dart:57:13 giveflow_async_star_yield__closure');
+  p('fixture.dart:79:13 giveflow_async_star_yield__closure');
   yield v;
 }
 
 Future<void> flow_async_star_yield__closure() async {
-  p('fixture.dart:62:14 flow_async_star_yield__closure');
+  p('fixture.dart:84:14 flow_async_star_yield__closure');
   final ctxSrc = source();
   final ctxCl = () async {
-    p('fixture.dart:65:17 func-lit');
+    p('fixture.dart:87:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -77,7 +99,7 @@ Future<void> flow_async_star_yield__closure() async {
 }
 
 Stream<int> giveflow_async_star_yield__iface(int v) async* {
-  p('fixture.dart:79:13 giveflow_async_star_yield__iface');
+  p('fixture.dart:101:13 giveflow_async_star_yield__iface');
   yield v;
 }
 
@@ -87,7 +109,7 @@ abstract class CtxRunnerE {
 
 class CtxImplE implements CtxRunnerE {
   Future<int> run(int ctxSrc) async {
-    p('fixture.dart:89:15 CtxImplE.run');
+    p('fixture.dart:111:15 CtxImplE.run');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -99,7 +121,7 @@ class CtxImplE implements CtxRunnerE {
 }
 
 Future<void> flow_async_star_yield__iface() async {
-  p('fixture.dart:101:14 flow_async_star_yield__iface');
+  p('fixture.dart:123:14 flow_async_star_yield__iface');
   final ctxS = source();
   final CtxRunnerE ctxR = CtxImplE();
   final ctxV = await ctxR.run(ctxS);
@@ -107,7 +129,7 @@ Future<void> flow_async_star_yield__iface() async {
 }
 
 Stream<int> giveflow_async_star_yield__field(int v) async* {
-  p('fixture.dart:109:13 giveflow_async_star_yield__field');
+  p('fixture.dart:131:13 giveflow_async_star_yield__field');
   yield v;
 }
 
@@ -115,7 +137,7 @@ class CtxBoxE {
   int f = 0;
 
   Future<void> run(int ctxSrc) async {
-    p('fixture.dart:117:16 CtxBoxE.run');
+    p('fixture.dart:139:16 CtxBoxE.run');
     final a = ctxSrc;
     final u = 20;
     var r = 0;
@@ -127,7 +149,7 @@ class CtxBoxE {
 }
 
 Future<void> flow_async_star_yield__field() async {
-  p('fixture.dart:129:14 flow_async_star_yield__field');
+  p('fixture.dart:151:14 flow_async_star_yield__field');
   final ctxS = source();
   final ctxB = CtxBoxE();
   await ctxB.run(ctxS);
@@ -136,12 +158,12 @@ Future<void> flow_async_star_yield__field() async {
 }
 
 Stream<int> giveflow_async_star_yield__elem(int v) async* {
-  p('fixture.dart:138:13 giveflow_async_star_yield__elem');
+  p('fixture.dart:160:13 giveflow_async_star_yield__elem');
   yield v;
 }
 
 Future<List<int>> ctxElemE(int ctxSrc) async {
-  p('fixture.dart:143:19 ctxElemE');
+  p('fixture.dart:165:19 ctxElemE');
   final a = ctxSrc;
   final u = 20;
   var r = 0;
@@ -152,7 +174,7 @@ Future<List<int>> ctxElemE(int ctxSrc) async {
 }
 
 Future<void> flow_async_star_yield__elem() async {
-  p('fixture.dart:154:14 flow_async_star_yield__elem');
+  p('fixture.dart:176:14 flow_async_star_yield__elem');
   final ctxS = source();
   final ctxE = await ctxElemE(ctxS);
   final ctxR = ctxE[0];
@@ -160,12 +182,12 @@ Future<void> flow_async_star_yield__elem() async {
 }
 
 Stream<int> givectrl_1__call(int v) async* {
-  p('fixture.dart:162:13 givectrl_1__call');
+  p('fixture.dart:184:13 givectrl_1__call');
   yield v;
 }
 
 Future<int> ctxCallC(int ctxSrc) async {
-  p('fixture.dart:167:13 ctxCallC');
+  p('fixture.dart:189:13 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
@@ -176,26 +198,26 @@ Future<int> ctxCallC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__call() async {
-  p('fixture.dart:178:14 ctrl_1__call');
+  p('fixture.dart:200:14 ctrl_1__call');
   final ctxS = source();
   final ctxR = await ctxCallC(ctxS);
   sink(ctxR);
 }
 
 Stream<int> givectrl_1__generic(int v) async* {
-  p('fixture.dart:185:13 givectrl_1__generic');
+  p('fixture.dart:207:13 givectrl_1__generic');
   yield v;
 }
 
 Future<void> ctrl_1__generic() async {
-  p('fixture.dart:190:14 ctrl_1__generic');
+  p('fixture.dart:212:14 ctrl_1__generic');
   final ctxS = source();
   final ctxR = await ctxGenC(ctxS);
   sink(ctxR);
 }
 
 Future<int> ctxGenC<T extends int>(T ctxP) async {
-  p('fixture.dart:197:13 ctxGenC');
+  p('fixture.dart:219:13 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -206,16 +228,35 @@ Future<int> ctxGenC<T extends int>(T ctxP) async {
   return r;
 }
 
+Stream<int> givectrl_1__file(int v) async* {
+  p('fixture.dart:231:13 givectrl_1__file');
+  yield v;
+}
+
+Future<void> ctrl_1__file() async {
+  p('fixture.dart:236:14 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = await ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+Future<void> ctrl_1__pkg() async {
+  p('fixture.dart:243:14 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = await carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 Stream<int> givectrl_1__closure(int v) async* {
-  p('fixture.dart:209:13 givectrl_1__closure');
+  p('fixture.dart:250:13 givectrl_1__closure');
   yield v;
 }
 
 Future<void> ctrl_1__closure() async {
-  p('fixture.dart:214:14 ctrl_1__closure');
+  p('fixture.dart:255:14 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () async {
-    p('fixture.dart:217:17 func-lit');
+    p('fixture.dart:258:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -229,7 +270,7 @@ Future<void> ctrl_1__closure() async {
 }
 
 Stream<int> givectrl_1__iface(int v) async* {
-  p('fixture.dart:231:13 givectrl_1__iface');
+  p('fixture.dart:272:13 givectrl_1__iface');
   yield v;
 }
 
@@ -239,7 +280,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   Future<int> run(int ctxSrc) async {
-    p('fixture.dart:241:15 CtxImplC.run');
+    p('fixture.dart:282:15 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -251,7 +292,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 Future<void> ctrl_1__iface() async {
-  p('fixture.dart:253:14 ctrl_1__iface');
+  p('fixture.dart:294:14 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = await ctxR.run(ctxS);
@@ -259,7 +300,7 @@ Future<void> ctrl_1__iface() async {
 }
 
 Stream<int> givectrl_1__field(int v) async* {
-  p('fixture.dart:261:13 givectrl_1__field');
+  p('fixture.dart:302:13 givectrl_1__field');
   yield v;
 }
 
@@ -267,7 +308,7 @@ class CtxBoxC {
   int f = 0;
 
   Future<void> run(int ctxSrc) async {
-    p('fixture.dart:269:16 CtxBoxC.run');
+    p('fixture.dart:310:16 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     var r = 0;
@@ -279,7 +320,7 @@ class CtxBoxC {
 }
 
 Future<void> ctrl_1__field() async {
-  p('fixture.dart:281:14 ctrl_1__field');
+  p('fixture.dart:322:14 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   await ctxB.run(ctxS);
@@ -288,12 +329,12 @@ Future<void> ctrl_1__field() async {
 }
 
 Stream<int> givectrl_1__elem(int v) async* {
-  p('fixture.dart:290:13 givectrl_1__elem');
+  p('fixture.dart:331:13 givectrl_1__elem');
   yield v;
 }
 
 Future<List<int>> ctxElemC(int ctxSrc) async {
-  p('fixture.dart:295:19 ctxElemC');
+  p('fixture.dart:336:19 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   var r = 0;
@@ -304,11 +345,11 @@ Future<List<int>> ctxElemC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__elem() async {
-  p('fixture.dart:306:14 ctrl_1__elem');
+  p('fixture.dart:347:14 ctrl_1__elem');
   final ctxS = source();
   final ctxE = await ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield__call': flow_async_star_yield__call, 'flow_async_star_yield__generic': flow_async_star_yield__generic, 'flow_async_star_yield__closure': flow_async_star_yield__closure, 'flow_async_star_yield__iface': flow_async_star_yield__iface, 'flow_async_star_yield__field': flow_async_star_yield__field, 'flow_async_star_yield__elem': flow_async_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield__call': flow_async_star_yield__call, 'flow_async_star_yield__generic': flow_async_star_yield__generic, 'flow_async_star_yield__file': flow_async_star_yield__file, 'flow_async_star_yield__pkg': flow_async_star_yield__pkg, 'flow_async_star_yield__closure': flow_async_star_yield__closure, 'flow_async_star_yield__iface': flow_async_star_yield__iface, 'flow_async_star_yield__field': flow_async_star_yield__field, 'flow_async_star_yield__elem': flow_async_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

@@ -1,0 +1,45 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+class Stflow_setter_arg_field__pkg {
+  int _s = 0;
+  set s(int v) {
+    p('carrier/carrier.dart:5:7 Stflow_setter_arg_field__pkg.s=');
+    _s = v;
+  }
+  int get s {
+    p('carrier/carrier.dart:9:11 Stflow_setter_arg_field__pkg.s');
+    return _s;
+  }
+}
+
+int ctxPkgE(int ctxSrc) {
+  p('carrier/carrier.dart:15:5 ctxPkgE');
+  final a = ctxSrc;
+  final u = 20;
+  final o = Stflow_setter_arg_field__pkg();
+  o.s = a;
+  final r = o.s;
+  return r;
+}
+
+class Stctrl_1__pkg {
+  int _s = 0;
+  set s(int v) {
+    p('carrier/carrier.dart:27:7 Stctrl_1__pkg.s=');
+    _s = v;
+  }
+  int get s {
+    p('carrier/carrier.dart:31:11 Stctrl_1__pkg.s');
+    return _s;
+  }
+}
+
+int ctxPkgC(int ctxSrc) {
+  p('carrier/carrier.dart:37:5 ctxPkgC');
+  final a = 10;
+  final u = ctxSrc;
+  final o = Stctrl_1__pkg();
+  o.s = a;
+  final r = o.s;
+  return r;
+}
