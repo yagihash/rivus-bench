@@ -55,7 +55,7 @@ func TestCoverageStateChange(t *testing.T) {
 	a := Row{Kind: "coverage", Key: todo, Fields: map[string]any{"state": "todo", "reason": "r"}}
 	b := Row{Kind: "coverage", Key: todo, Fields: map[string]any{"state": "template", "reason": "r"}}
 	cs := k.Pair(k, []Row{a}, []Row{b})
-	if len(cs) != 1 || cs[0].Class != Verdict || cs[0].Old["state"] != "todo" || cs[0].New["state"] != "template" {
+	if len(cs) != 1 || cs[0].Class != Added || cs[0].Old["state"] != "todo" || cs[0].New["state"] != "template" {
 		t.Fatalf("got %+v", cs)
 	}
 }
@@ -178,5 +178,38 @@ func TestCoverageTags(t *testing.T) {
 	changed := n[Verdict] + n[Fields] + n[Moved]
 	if n[Removed] != 1 || n[Added] != 11 || changed != 608 {
 		t.Fatalf("got %v", n)
+	}
+}
+
+func TestCoverageFilledCell(t *testing.T) {
+	k := kinds["coverage"]
+	cases := []struct {
+		from, to string
+		want     string
+	}{
+		{"not_built", "template", Added},
+		{"todo", "template", Added},
+		{"template", "todo", Verdict},
+		{"template", "not_built", Verdict},
+		{"template", "n/a", Verdict},
+		{"n/a", "template", Verdict},
+		{"todo", "n/a", Verdict},
+		{"n/a", "todo", Verdict},
+		{"not_built", "todo", Verdict},
+	}
+	for _, c := range cases {
+		a := Row{Kind: "coverage", Key: "go-x", Fields: map[string]any{"state": c.from}}
+		b := Row{Kind: "coverage", Key: "go-x", Fields: map[string]any{"state": c.to}}
+		cs := k.Pair(k, []Row{a}, []Row{b})
+		if len(cs) != 1 || cs[0].Class != c.want {
+			t.Errorf("%s -> %s: got %+v, want %s", c.from, c.to, cs, c.want)
+		}
+	}
+	// The rule is for coverage only.
+	f := kinds["flow"]
+	a := Row{Kind: "flow", Key: "k", Fields: map[string]any{"state": "todo"}}
+	b := Row{Kind: "flow", Key: "k", Fields: map[string]any{"state": "template"}}
+	if c, ok := Compare(f, a, b); !ok || c.Class == Added {
+		t.Errorf("flow: got %+v", c)
 	}
 }
