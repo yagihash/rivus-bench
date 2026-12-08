@@ -22,3 +22,21 @@ void ctxPkgC(int ctxSrc) {
   final r = f(a);
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:26:6 ctxPkgSE');
+  final u = "c20";
+  final a = ctxSrc;
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:35:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final f = sameg<String>;
+  final r = f(a);
+  sinkString(r);
+}

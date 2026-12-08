@@ -27,3 +27,31 @@ void ctxPkgC(int ctxSrc) {
   final r = mixctrl_1__pkg(a, q: b);
   sink(r);
 }
+
+String mixflow_list_positional_string__pkg(String x, {String q = "mark"}) {
+  p('carrier/carrier.dart:31:8 mixflow_list_positional_string__pkg');
+  return x + q;
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:36:6 ctxPkgSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final r = mixflow_list_positional_string__pkg(a, q: b);
+  sinkString(r);
+}
+
+String mixctrl_2__pkg(String x, {String q = "mark"}) {
+  p('carrier/carrier.dart:45:8 mixctrl_2__pkg');
+  return x + q;
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:50:6 ctxPkgSC');
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final r = mixctrl_2__pkg(a, q: b);
+  sinkString(r);
+}

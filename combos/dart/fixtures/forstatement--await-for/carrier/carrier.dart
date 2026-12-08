@@ -65,3 +65,47 @@ Future<void> ctxPkgC(int ctxSrc) async {
   }
   sink(x);
 }
+
+Stream<String> genflow_awaitfor_first_string__pkg(String a, String b) async* {
+  p('carrier/carrier.dart:69:16 genflow_awaitfor_first_string__pkg');
+  yield a;
+  yield b;
+}
+
+Future<void> ctxPkgSE(String ctxSrc) async {
+  p('carrier/carrier.dart:75:14 ctxPkgSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final c = 30;
+  final u = "c40";
+  var x = "";
+  await for (final e in genflow_awaitfor_first_string__pkg(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sinkString(x);
+}
+
+Stream<String> genctrl_2__pkg(String a, String b) async* {
+  p('carrier/carrier.dart:91:16 genctrl_2__pkg');
+  yield a;
+  yield b;
+}
+
+Future<void> ctxPkgSC(String ctxSrc) async {
+  p('carrier/carrier.dart:97:14 ctxPkgSC');
+  final a = "c10";
+  final b = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  var x = "";
+  await for (final e in genctrl_2__pkg(a, b)) {
+    x = e;
+    if (c >= 0 && d()) {
+      break;
+    }
+  }
+  sinkString(x);
+}

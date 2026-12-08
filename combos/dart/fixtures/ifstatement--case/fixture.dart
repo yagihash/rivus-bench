@@ -388,4 +388,256 @@ void ctrl_1__elem() {
   sink(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_ifcase_bound__call': flow_ifcase_bound__call, 'flow_ifcase_bound__generic': flow_ifcase_bound__generic, 'flow_ifcase_bound__file': flow_ifcase_bound__file, 'flow_ifcase_bound__pkg': flow_ifcase_bound__pkg, 'flow_ifcase_bound__closure': flow_ifcase_bound__closure, 'flow_ifcase_bound__iface': flow_ifcase_bound__iface, 'flow_ifcase_bound__field': flow_ifcase_bound__field, 'flow_ifcase_bound__elem': flow_ifcase_bound__elem, 'flow_ifcase_cond__call': flow_ifcase_cond__call, 'flow_ifcase_cond__generic': flow_ifcase_cond__generic, 'flow_ifcase_cond__file': flow_ifcase_cond__file, 'flow_ifcase_cond__pkg': flow_ifcase_cond__pkg, 'flow_ifcase_cond__closure': flow_ifcase_cond__closure, 'flow_ifcase_cond__iface': flow_ifcase_cond__iface, 'flow_ifcase_cond__field': flow_ifcase_cond__field, 'flow_ifcase_cond__elem': flow_ifcase_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:391:6 ctxCallSE');
+  final a = ctxSrc;
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void flow_ifcase_bound_string__call() {
+  p('fixture.dart:403:6 flow_ifcase_bound_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+void flow_ifcase_bound_string__generic() {
+  p('fixture.dart:409:6 flow_ifcase_bound_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:415:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void flow_ifcase_bound_string__file() {
+  p('fixture.dart:428:6 flow_ifcase_bound_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_ifcase_bound_string__pkg() {
+  p('fixture.dart:434:6 flow_ifcase_bound_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+void flow_ifcase_bound_string__closure() {
+  p('fixture.dart:440:6 flow_ifcase_bound_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:443:17 func-lit');
+    final a = ctxSrc;
+    var x = "c20";
+    final c = 30;
+    final u = "c40";
+    if (a case final n when c >= 0 && d()) {
+      x = n;
+    }
+    sinkString(x);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:462:8 CtxImplSE.run');
+    final a = ctxSrc;
+    var x = "c20";
+    final c = 30;
+    final u = "c40";
+    if (a case final n when c >= 0 && d()) {
+      x = n;
+    }
+    sinkString(x);
+  }
+}
+
+void flow_ifcase_bound_string__iface() {
+  p('fixture.dart:475:6 flow_ifcase_bound_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_ifcase_bound_string__field() {
+  p('fixture.dart:486:6 flow_ifcase_bound_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void flow_ifcase_bound_string__elem() {
+  p('fixture.dart:502:6 flow_ifcase_bound_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  var x = "c20";
+  final c = 30;
+  final u = "c40";
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:517:6 ctxCallSC');
+  final a = "c10";
+  var x = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:529:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:535:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:541:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  var x = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:554:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:560:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:566:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:569:17 func-lit');
+    final a = "c10";
+    var x = "c20";
+    final c = 30;
+    final u = ctxSrc;
+    if (a case final n when c >= 0 && d()) {
+      x = n;
+    }
+    sinkString(x);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:588:8 CtxImplSC.run');
+    final a = "c10";
+    var x = "c20";
+    final c = 30;
+    final u = ctxSrc;
+    if (a case final n when c >= 0 && d()) {
+      x = n;
+    }
+    sinkString(x);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:601:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:612:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  var x = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:628:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  var x = "c20";
+  final c = 30;
+  final u = ctxSrc;
+  if (a case final n when c >= 0 && d()) {
+    x = n;
+  }
+  sinkString(x);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_ifcase_bound__call': flow_ifcase_bound__call, 'flow_ifcase_bound__generic': flow_ifcase_bound__generic, 'flow_ifcase_bound__file': flow_ifcase_bound__file, 'flow_ifcase_bound__pkg': flow_ifcase_bound__pkg, 'flow_ifcase_bound__closure': flow_ifcase_bound__closure, 'flow_ifcase_bound__iface': flow_ifcase_bound__iface, 'flow_ifcase_bound__field': flow_ifcase_bound__field, 'flow_ifcase_bound__elem': flow_ifcase_bound__elem, 'flow_ifcase_cond__call': flow_ifcase_cond__call, 'flow_ifcase_cond__generic': flow_ifcase_cond__generic, 'flow_ifcase_cond__file': flow_ifcase_cond__file, 'flow_ifcase_cond__pkg': flow_ifcase_cond__pkg, 'flow_ifcase_cond__closure': flow_ifcase_cond__closure, 'flow_ifcase_cond__iface': flow_ifcase_cond__iface, 'flow_ifcase_cond__field': flow_ifcase_cond__field, 'flow_ifcase_cond__elem': flow_ifcase_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_ifcase_bound_string__call': flow_ifcase_bound_string__call, 'flow_ifcase_bound_string__generic': flow_ifcase_bound_string__generic, 'flow_ifcase_bound_string__file': flow_ifcase_bound_string__file, 'flow_ifcase_bound_string__pkg': flow_ifcase_bound_string__pkg, 'flow_ifcase_bound_string__closure': flow_ifcase_bound_string__closure, 'flow_ifcase_bound_string__iface': flow_ifcase_bound_string__iface, 'flow_ifcase_bound_string__field': flow_ifcase_bound_string__field, 'flow_ifcase_bound_string__elem': flow_ifcase_bound_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

@@ -35,3 +35,39 @@ void ctxPkgC(int ctxSrc) {
   final Dshctrl_1__pkg b = .make(a);
   sink(b.n);
 }
+
+class Dshflow_static_call_string__pkg {
+  final String n;
+  Dshflow_static_call_string__pkg(this.n);
+  static Dshflow_static_call_string__pkg make(String n) {
+    p('carrier/carrier.dart:42:42 Dshflow_static_call_string__pkg.make');
+    final r = Dshflow_static_call_string__pkg(n);
+    return r;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:49:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final Dshflow_static_call_string__pkg b = .make(a);
+  sinkString(b.n);
+}
+
+class Dshctrl_2__pkg {
+  final String n;
+  Dshctrl_2__pkg(this.n);
+  static Dshctrl_2__pkg make(String n) {
+    p('carrier/carrier.dart:60:25 Dshctrl_2__pkg.make');
+    final r = Dshctrl_2__pkg(n);
+    return r;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:67:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final Dshctrl_2__pkg b = .make(a);
+  sinkString(b.n);
+}

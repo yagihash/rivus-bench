@@ -41,3 +41,45 @@ void ctxPkgC(int ctxSrc) {
   final r = EoExtctrl_1__pkg(b).peek;
   sink(r);
 }
+
+class Eoflow_extension_override_getter_string__pkg {
+  String v = "";
+}
+
+extension EoExtflow_extension_override_getter_string__pkg on Eoflow_extension_override_getter_string__pkg {
+  String get peek {
+    p('carrier/carrier.dart:50:14 EoExtflow_extension_override_getter_string__pkg.peek');
+    return v;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:56:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final b = Eoflow_extension_override_getter_string__pkg();
+  b.v = a;
+  final r = EoExtflow_extension_override_getter_string__pkg(b).peek;
+  sinkString(r);
+}
+
+class Eoctrl_2__pkg {
+  String v = "";
+}
+
+extension EoExtctrl_2__pkg on Eoctrl_2__pkg {
+  String get peek {
+    p('carrier/carrier.dart:71:14 EoExtctrl_2__pkg.peek');
+    return v;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:77:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final b = Eoctrl_2__pkg();
+  b.v = a;
+  final r = EoExtctrl_2__pkg(b).peek;
+  sinkString(r);
+}

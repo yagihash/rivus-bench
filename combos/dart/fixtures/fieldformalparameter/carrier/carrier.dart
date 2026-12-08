@@ -25,3 +25,29 @@ void ctxPkgC(int ctxSrc) {
   final r = Ffctrl_1__pkg(a).a;
   sink(r);
 }
+
+class Ffflow_formal_arg_field_string__pkg {
+  final String a;
+  Ffflow_formal_arg_field_string__pkg(this.a);
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:34:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = Ffflow_formal_arg_field_string__pkg(a).a;
+  sinkString(r);
+}
+
+class Ffctrl_2__pkg {
+  final String a;
+  Ffctrl_2__pkg(this.a);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:47:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = Ffctrl_2__pkg(a).a;
+  sinkString(r);
+}

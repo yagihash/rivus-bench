@@ -23,3 +23,27 @@ void ctxFileC(int ctxSrc) {
   final r = pass(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:27:6 ctxFileSE');
+  String pass(String v) {
+    p('carrier.part.dart:29:10 pass');
+    return v;
+  }
+  final a = ctxSrc;
+  final u = "c20";
+  final r = pass(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:39:6 ctxFileSC');
+  String pass(String v) {
+    p('carrier.part.dart:41:10 pass');
+    return v;
+  }
+  final a = "c10";
+  final u = ctxSrc;
+  final r = pass(a);
+  sinkString(r);
+}

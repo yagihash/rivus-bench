@@ -23,3 +23,19 @@ void ctxPkgC(int ctxSrc) {
   final l = [10, if (c >= 0 && d()) 20];
   sink(l.last);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:27:6 ctxPkgSE');
+  final c = 30;
+  final u = "c40";
+  final l = ["c10", if (c >= 0 && d()) ctxSrc];
+  sinkString(l.last);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:35:6 ctxPkgSC');
+  final c = 30;
+  final u = ctxSrc;
+  final l = ["c10", if (c >= 0 && d()) "c20"];
+  sinkString(l.last);
+}

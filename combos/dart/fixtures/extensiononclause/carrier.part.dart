@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = s.addSub(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final s = Sqflow_extension_on_sub_method_arg_string__file();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final s = Sqctrl_2__file();
+  final r = s.addSub(a);
+  sinkString(r);
+}

@@ -37,3 +37,41 @@ void ctxPkgC(int ctxSrc) {
   final r = o.take();
   sink(r);
 }
+
+class Upflow_extends_inherited_field_string__pkg {
+  String s = "";
+  String take() {
+    p('carrier/carrier.dart:43:10 Upflow_extends_inherited_field_string__pkg.take');
+    return s;
+  }
+}
+class Downflow_extends_inherited_field_string__pkg extends Upflow_extends_inherited_field_string__pkg {}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:50:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Downflow_extends_inherited_field_string__pkg();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}
+
+class Upctrl_2__pkg {
+  String s = "";
+  String take() {
+    p('carrier/carrier.dart:62:10 Upctrl_2__pkg.take');
+    return s;
+  }
+}
+class Downctrl_2__pkg extends Upctrl_2__pkg {}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:69:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Downctrl_2__pkg();
+  o.s = a;
+  final r = o.take();
+  sinkString(r);
+}

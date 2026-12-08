@@ -352,4 +352,232 @@ void ctrl_1__elem() {
   sink(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_for_in_elem__call': flow_for_in_elem__call, 'flow_for_in_elem__generic': flow_for_in_elem__generic, 'flow_for_in_elem__file': flow_for_in_elem__file, 'flow_for_in_elem__pkg': flow_for_in_elem__pkg, 'flow_for_in_elem__closure': flow_for_in_elem__closure, 'flow_for_in_elem__iface': flow_for_in_elem__iface, 'flow_for_in_elem__field': flow_for_in_elem__field, 'flow_for_in_elem__elem': flow_for_in_elem__elem, 'flow_for_in_cond__call': flow_for_in_cond__call, 'flow_for_in_cond__generic': flow_for_in_cond__generic, 'flow_for_in_cond__file': flow_for_in_cond__file, 'flow_for_in_cond__pkg': flow_for_in_cond__pkg, 'flow_for_in_cond__closure': flow_for_in_cond__closure, 'flow_for_in_cond__iface': flow_for_in_cond__iface, 'flow_for_in_cond__field': flow_for_in_cond__field, 'flow_for_in_cond__elem': flow_for_in_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:355:6 ctxCallSE');
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void flow_for_in_elem_string__call() {
+  p('fixture.dart:365:6 flow_for_in_elem_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+void flow_for_in_elem_string__generic() {
+  p('fixture.dart:371:6 flow_for_in_elem_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:377:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void flow_for_in_elem_string__file() {
+  p('fixture.dart:388:6 flow_for_in_elem_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_for_in_elem_string__pkg() {
+  p('fixture.dart:394:6 flow_for_in_elem_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+void flow_for_in_elem_string__closure() {
+  p('fixture.dart:400:6 flow_for_in_elem_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:403:17 func-lit');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final src = c >= 0 && d() ? [a] : <String>[];
+    final l = ["", for (final x in src) x];
+    sinkString(l.last);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:420:8 CtxImplSE.run');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final src = c >= 0 && d() ? [a] : <String>[];
+    final l = ["", for (final x in src) x];
+    sinkString(l.last);
+  }
+}
+
+void flow_for_in_elem_string__iface() {
+  p('fixture.dart:431:6 flow_for_in_elem_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_for_in_elem_string__field() {
+  p('fixture.dart:442:6 flow_for_in_elem_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void flow_for_in_elem_string__elem() {
+  p('fixture.dart:456:6 flow_for_in_elem_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:469:6 ctxCallSC');
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:479:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:485:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:491:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:502:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:508:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:514:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:517:17 func-lit');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final src = c >= 0 && d() ? [a] : <String>[];
+    final l = ["", for (final x in src) x];
+    sinkString(l.last);
+  };
+  ctxCl();
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:534:8 CtxImplSC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final src = c >= 0 && d() ? [a] : <String>[];
+    final l = ["", for (final x in src) x];
+    sinkString(l.last);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:545:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:556:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:570:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final src = c >= 0 && d() ? [a] : <String>[];
+  final l = ["", for (final x in src) x];
+  sinkString(l.last);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_in_elem__call': flow_for_in_elem__call, 'flow_for_in_elem__generic': flow_for_in_elem__generic, 'flow_for_in_elem__file': flow_for_in_elem__file, 'flow_for_in_elem__pkg': flow_for_in_elem__pkg, 'flow_for_in_elem__closure': flow_for_in_elem__closure, 'flow_for_in_elem__iface': flow_for_in_elem__iface, 'flow_for_in_elem__field': flow_for_in_elem__field, 'flow_for_in_elem__elem': flow_for_in_elem__elem, 'flow_for_in_cond__call': flow_for_in_cond__call, 'flow_for_in_cond__generic': flow_for_in_cond__generic, 'flow_for_in_cond__file': flow_for_in_cond__file, 'flow_for_in_cond__pkg': flow_for_in_cond__pkg, 'flow_for_in_cond__closure': flow_for_in_cond__closure, 'flow_for_in_cond__iface': flow_for_in_cond__iface, 'flow_for_in_cond__field': flow_for_in_cond__field, 'flow_for_in_cond__elem': flow_for_in_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_for_in_elem_string__call': flow_for_in_elem_string__call, 'flow_for_in_elem_string__generic': flow_for_in_elem_string__generic, 'flow_for_in_elem_string__file': flow_for_in_elem_string__file, 'flow_for_in_elem_string__pkg': flow_for_in_elem_string__pkg, 'flow_for_in_elem_string__closure': flow_for_in_elem_string__closure, 'flow_for_in_elem_string__iface': flow_for_in_elem_string__iface, 'flow_for_in_elem_string__field': flow_for_in_elem_string__field, 'flow_for_in_elem_string__elem': flow_for_in_elem_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

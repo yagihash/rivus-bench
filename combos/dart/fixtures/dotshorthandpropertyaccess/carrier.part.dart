@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final Dshctrl_1__file b = .last;
   sink(b.n);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  Dshflow_static_field_string__file.last = Dshflow_static_field_string__file(a);
+  final Dshflow_static_field_string__file b = .last;
+  sinkString(b.n);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  Dshctrl_2__file.last = Dshctrl_2__file(a);
+  final Dshctrl_2__file b = .last;
+  sinkString(b.n);
+}

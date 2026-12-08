@@ -17,3 +17,21 @@ void ctxPkgC(int ctxSrc) {
   final l = [0, for (var i = 0; i < 1; i++) a + b];
   sink(l.last);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:21:6 ctxPkgSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:30:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}

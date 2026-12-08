@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final l = [0, for (var i = 0; i < 1; i++) a + b];
   sink(l.last);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final l = ["", for (var i = 0; i < 1; i++) a + b];
+  sinkString(l.last);
+}

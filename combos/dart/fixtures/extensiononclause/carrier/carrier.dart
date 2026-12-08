@@ -43,3 +43,47 @@ void ctxPkgC(int ctxSrc) {
   final r = s.addSub(a);
   sink(r);
 }
+
+class Bqflow_extension_on_sub_method_arg_string__pkg {
+  String v = "";
+}
+
+class Sqflow_extension_on_sub_method_arg_string__pkg extends Bqflow_extension_on_sub_method_arg_string__pkg {}
+
+extension SqExtflow_extension_on_sub_method_arg_string__pkg on Sqflow_extension_on_sub_method_arg_string__pkg {
+  String addSub(String by) {
+    p('carrier/carrier.dart:54:10 SqExtflow_extension_on_sub_method_arg_string__pkg.addSub');
+    return v + by;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:60:6 ctxPkgSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final s = Sqflow_extension_on_sub_method_arg_string__pkg();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+class Bqctrl_2__pkg {
+  String v = "";
+}
+
+class Sqctrl_2__pkg extends Bqctrl_2__pkg {}
+
+extension SqExtctrl_2__pkg on Sqctrl_2__pkg {
+  String addSub(String by) {
+    p('carrier/carrier.dart:76:10 SqExtctrl_2__pkg.addSub');
+    return v + by;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:82:6 ctxPkgSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final s = Sqctrl_2__pkg();
+  final r = s.addSub(a);
+  sinkString(r);
+}

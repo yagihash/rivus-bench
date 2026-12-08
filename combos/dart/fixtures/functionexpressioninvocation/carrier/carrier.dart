@@ -53,3 +53,39 @@ void ctxPkgC(int ctxSrc) {
   final r = (g)(a);
   sink(r);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:57:6 ctxPkgSE');
+  final c = 20;
+  final u = "c30";
+  final a = ctxSrc;
+  final f1 = (String x) {
+    p('carrier/carrier.dart:62:14 func-lit');
+    return x + "mark";
+  };
+  final f2 = (String x) {
+    p('carrier/carrier.dart:66:14 func-lit');
+    return x;
+  };
+  final g = c >= 0 && d() ? f1 : f2;
+  final r = (g)(a);
+  sinkString(r);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:75:6 ctxPkgSC');
+  final c = 20;
+  final u = ctxSrc;
+  final a = "c10";
+  final f1 = (String x) {
+    p('carrier/carrier.dart:80:14 func-lit');
+    return x + "mark";
+  };
+  final f2 = (String x) {
+    p('carrier/carrier.dart:84:14 func-lit');
+    return x;
+  };
+  final g = c >= 0 && d() ? f1 : f2;
+  final r = (g)(a);
+  sinkString(r);
+}
