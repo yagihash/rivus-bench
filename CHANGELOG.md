@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.11.0](https://github.com/yagihash/rivus-bench/compare/v0.10.0...v0.11.0) - 2026-12-08
+
+### Other changes
+- ci: combos-<lang> path filters list the meaning templates and the language truth by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/520
+- feat(combos): Go, the return direction (7 contexts) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/523
+- feat(combos): Go, the return direction (file and pkg) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/524
+- refactor(combos): Go generator takes one direction struct instead of if-ret branches; drop the pkgImports wrapper by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/525
+- refactor(combos): Dart generator takes a direction struct (argument direction only) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/526
+
 ## [v0.10.0](https://github.com/yagihash/rivus-bench/compare/v0.9.0...v0.10.0) - 2026-12-08
 
 ### Features
