@@ -8,6 +8,7 @@ import (
 	"github.com/yagihash/rivus-bench/harness/programs"
 	"github.com/yagihash/rivus-bench/harness/programs/darttake"
 	"github.com/yagihash/rivus-bench/harness/programs/gotake"
+	"github.com/yagihash/rivus-bench/harness/programs/rusttake"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
@@ -62,12 +63,15 @@ func joinLines(ss []string) string {
 	return s
 }
 
-// runTakePrograms is take-truth -lang go|dart -set programs: the truth of programs/<lang> (docs/G15-PLAN.md §3.1, §4.2). With no
+// runTakePrograms is take-truth -lang go|dart|rust -set programs: the truth of programs/<lang> (docs/G15-PLAN.md §3.1, §4.2). With no
 // programs/<lang> it does nothing, so that a CI step can run it before the first program exists.
 func runTakePrograms(lang, root, only string, twice bool, stderr *os.File) int {
 	take, write := gotake.Take, gotake.Write
-	if lang == "dart" {
+	switch lang {
+	case "dart":
 		take, write = darttake.Take, darttake.Write
+	case "rust":
+		take, write = rusttake.Take, rusttake.Write
 	}
 	files, err := take(root, truth.SplitOnly(only))
 	if err == nil && twice {
