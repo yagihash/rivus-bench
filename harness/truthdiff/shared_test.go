@@ -47,7 +47,7 @@ type onlyLang struct {
 
 func (o onlyLang) Files(prefixes ...string) ([]File, error) {
 	if len(prefixes) == 0 {
-		prefixes = []string{"truth/", "perf/", "combos/"}
+		prefixes = []string{"truth/", "perf/", "combos/", "programs/"}
 	}
 	var ps []string
 	for _, p := range prefixes {

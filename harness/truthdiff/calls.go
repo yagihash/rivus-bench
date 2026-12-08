@@ -17,7 +17,7 @@ func init() {
 }
 
 // callFields are the compared fields of a calls row; calls rows have no verdict.
-var callFields = []string{"kind", "via", "via_entry", "via_syntax", "order", "modes", "derived", "ctx"} // ctx: combo rows only
+var callFields = []string{"kind", "via", "via_entry", "via_syntax", "order", "modes", "derived", "ctx", "prog"} // ctx: combo rows only
 
 // Pos is a source position "file:line:col".
 type Pos struct {

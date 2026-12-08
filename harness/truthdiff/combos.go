@@ -113,3 +113,21 @@ func ctxSummary(rows []Change) string {
 	}
 	return b.String()
 }
+
+// The program kinds (docs/G15-PLAN.md §4.3): the rows of programs/<lang>/truth/, optional as the combo kinds.
+func init() {
+	Register(Kind{
+		Name:           "prog-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "prog-flow", "programs/", 4, "") },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "reason"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "prog-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "prog-calls", "programs/", 4, "") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
+}
