@@ -71,7 +71,7 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 					}
 				}
 				fx, _ := x["fixture"].(string)
-				ctx, isCombo := comboCoverage(id)
+				ctx, _, isCombo := comboCoverage(id)
 				if isCombo { // a G13 cell: only these fields are compared
 					g := map[string]any{}
 					for _, n := range comboFields {

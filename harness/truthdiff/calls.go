@@ -61,10 +61,10 @@ func ParseCallee(s string) (Pos, string, error) {
 	return p, name, err
 }
 
-func readCalls(t Tree) ([]Row, error) { return readCallsAt(t, "calls", "truth/", 3) }
+func readCalls(t Tree) ([]Row, error) { return readCallsAt(t, "calls", "truth/", 3, "") }
 
 // readCallsAt reads <prefix><lang>/[truth/]<fixture>.calls.jsonl: depth is the number of path parts.
-func readCallsAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
+func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, error) {
 	files, err := t.Files(prefix)
 	if err != nil {
 		return nil, err
@@ -75,6 +75,9 @@ func readCallsAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
 		parts := strings.Split(f.Path, "/")
 		if len(parts) != depth || !strings.HasSuffix(parts[depth-1], ".calls.jsonl") {
 			continue
+		}
+		if (dir == "") != (len(parts) < 3 || parts[2] != "return") && depth > 3 {
+			continue // the G13 kinds read nothing under return/, the G14 kinds only that
 		}
 		lang := parts[1]
 		recs, err := decodeLines(f.Data)
@@ -97,6 +100,9 @@ func readCallsAt(t Tree, kind, prefix string, depth int) ([]Row, error) {
 			}
 			_, name, _ := ParseCallee(callee)
 			key := fmt.Sprintf("%s/%s/%s/%s/%v/%s", lang, fixture, site, callee, m["implicit"], stmt)
+			if dir != "" {
+				key = lang + "/" + dir + "/" + key[len(lang)+1:]
+			}
 			if seen[key] {
 				return nil, fmt.Errorf("%s: duplicate calls key %s", f.Path, key)
 			}

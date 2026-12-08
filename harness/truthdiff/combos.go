@@ -12,14 +12,28 @@ import (
 func init() {
 	Register(Kind{
 		Name:           "combo-flow",
-		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4) },
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4, "") },
 		PositionFields: []string{"source", "sink", "hop_sites"},
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
 	Register(Kind{
+		Name:           "combo-ret-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-ret-flow", "combos/", 5, "ret") },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-ret-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
+	Register(Kind{
 		Name:           "combo-calls",
-		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-calls", "combos/", 4) },
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-calls", "combos/", 4, "") },
 		Pair:           pairCalls,
 		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
@@ -54,10 +68,14 @@ func splitHops(m map[string]any) {
 	m["hops"], m["hop_sites"] = edges, sites
 }
 
-// comboCoverage reports whether a coverage row id is a G13 cell: <lang>-<fixture>@<ctx>.
-func comboCoverage(id string) (ctx string, ok bool) {
+// comboCoverage reports whether a coverage row id is a combo cell: <lang>-<fixture>@<ctx>
+// (G13), or <lang>-<fixture>@<ctx>:ret (G14, the return direction: ret is true).
+func comboCoverage(id string) (ctx string, ret, ok bool) {
 	_, ctx, ok = strings.Cut(id, "@")
-	return ctx, ok
+	if c, found := strings.CutSuffix(ctx, ":ret"); found {
+		ctx, ret = c, true
+	}
+	return ctx, ret, ok
 }
 
 // comboFields are the compared fields of a coverage cell of combos.
@@ -68,7 +86,7 @@ func fillCtx(cs []Change, ctxs map[string]string) {
 	for i := range cs {
 		if ctx, ok := ctxs[cs[i].Kind+"\x00"+cs[i].Key]; ok {
 			cs[i].Ctx = ctx
-		} else if ctx, ok := comboCoverage(cs[i].Key); ok && cs[i].Kind == "coverage" {
+		} else if ctx, _, ok := comboCoverage(cs[i].Key); ok && cs[i].Kind == "coverage" {
 			cs[i].Ctx = ctx
 		}
 	}
