@@ -2,15 +2,49 @@ package main
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 )
 
+// referenceCopy copies testdata/reference to a temporary directory and turns each {{NBSP}}
+// placeholder into U+00A0, so the repository holds no invisible character (see
+// harness/hiddenunicode). The Rust Reference's HTML has a no-break space before the arrow.
+func referenceCopy(t *testing.T) string {
+	t.Helper()
+	dst := t.TempDir()
+	src := "testdata/reference"
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		out := filepath.Join(dst, rel)
+		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(out, bytes.ReplaceAll(b, []byte("{{NBSP}}"), []byte("\u00a0")), 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dst, "loop-expr.html"))
+	if err != nil || !strings.Contains(string(b), "\u00a0") {
+		t.Fatalf("the copy has no U+00A0: %v", err)
+	}
+	return dst
+}
+
 func TestProductions(t *testing.T) {
-	got, err := productions("testdata/reference")
+	got, err := productions(referenceCopy(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +92,7 @@ func TestKinds(t *testing.T) {
 // TestOnlyDefinitions: an id `grammar-…` is a production only when it is the left-hand side of a
 // `→` rule; a heading anchor (notation.html's grammar-visualizations) and a plain span are not.
 func TestOnlyDefinitions(t *testing.T) {
-	got, err := productions("testdata/reference")
+	got, err := productions(referenceCopy(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +127,7 @@ func TestSplitList(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("got %q\nwant %q", got, want)
 	}
-	if _, err := splitList("testdata/reference"); err == nil {
+	if _, err := splitList(referenceCopy(t)); err == nil {
 		t.Error("no error for a Reference without the split productions")
 	}
 }
