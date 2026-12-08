@@ -38,3 +38,29 @@ void ctxPkgC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:42:6 ctxPkgSE');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  try {
+    assert(c >= 0 && d(), ctxSrc);
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:55:6 ctxPkgSC');
+  var x = "c10";
+  final c = 30;
+  final u = ctxSrc;
+  try {
+    assert(c >= 0 && d(), "c20");
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}

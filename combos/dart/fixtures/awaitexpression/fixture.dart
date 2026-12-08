@@ -214,4 +214,208 @@ Future<void> ctrl_1__elem() async {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value__call': flow_await_future_value__call, 'flow_await_future_value__generic': flow_await_future_value__generic, 'flow_await_future_value__file': flow_await_future_value__file, 'flow_await_future_value__pkg': flow_await_future_value__pkg, 'flow_await_future_value__closure': flow_await_future_value__closure, 'flow_await_future_value__iface': flow_await_future_value__iface, 'flow_await_future_value__field': flow_await_future_value__field, 'flow_await_future_value__elem': flow_await_future_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+Future<void> ctxCallSE(String ctxSrc) async {
+  p('fixture.dart:217:14 ctxCallSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> flow_await_future_value_string__call() async {
+  p('fixture.dart:225:14 flow_await_future_value_string__call');
+  final ctxS = sourceString();
+  await ctxCallSE(ctxS);
+}
+
+Future<void> flow_await_future_value_string__generic() async {
+  p('fixture.dart:231:14 flow_await_future_value_string__generic');
+  final ctxS = sourceString();
+  await ctxGenSE(ctxS);
+}
+
+Future<void> ctxGenSE<T extends String>(T ctxP) async {
+  p('fixture.dart:237:14 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> flow_await_future_value_string__file() async {
+  p('fixture.dart:246:14 flow_await_future_value_string__file');
+  final ctxS = sourceString();
+  await ctxFileSE(ctxS);
+}
+
+Future<void> flow_await_future_value_string__pkg() async {
+  p('fixture.dart:252:14 flow_await_future_value_string__pkg');
+  final ctxS = sourceString();
+  await carrier.ctxPkgSE(ctxS);
+}
+
+Future<void> flow_await_future_value_string__closure() async {
+  p('fixture.dart:258:14 flow_await_future_value_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () async {
+    p('fixture.dart:261:17 func-lit');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = await Future<String>.value(a);
+    sinkString(r);
+  };
+  await ctxCl();
+}
+
+abstract class CtxRunnerSE {
+  Future<void> run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:276:16 CtxImplSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = await Future<String>.value(a);
+    sinkString(r);
+  }
+}
+
+Future<void> flow_await_future_value_string__iface() async {
+  p('fixture.dart:285:14 flow_await_future_value_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  await ctxR.run(ctxS);
+}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+Future<void> flow_await_future_value_string__field() async {
+  p('fixture.dart:296:14 flow_await_future_value_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> flow_await_future_value_string__elem() async {
+  p('fixture.dart:308:14 flow_await_future_value_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = "c20";
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> ctxCallSC(String ctxSrc) async {
+  p('fixture.dart:319:14 ctxCallSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> ctrl_2__call() async {
+  p('fixture.dart:327:14 ctrl_2__call');
+  final ctxS = sourceString();
+  await ctxCallSC(ctxS);
+}
+
+Future<void> ctrl_2__generic() async {
+  p('fixture.dart:333:14 ctrl_2__generic');
+  final ctxS = sourceString();
+  await ctxGenSC(ctxS);
+}
+
+Future<void> ctxGenSC<T extends String>(T ctxP) async {
+  p('fixture.dart:339:14 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> ctrl_2__file() async {
+  p('fixture.dart:348:14 ctrl_2__file');
+  final ctxS = sourceString();
+  await ctxFileSC(ctxS);
+}
+
+Future<void> ctrl_2__pkg() async {
+  p('fixture.dart:354:14 ctrl_2__pkg');
+  final ctxS = sourceString();
+  await carrier.ctxPkgSC(ctxS);
+}
+
+Future<void> ctrl_2__closure() async {
+  p('fixture.dart:360:14 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () async {
+    p('fixture.dart:363:17 func-lit');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = await Future<String>.value(a);
+    sinkString(r);
+  };
+  await ctxCl();
+}
+
+abstract class CtxRunnerSC {
+  Future<void> run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:378:16 CtxImplSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = await Future<String>.value(a);
+    sinkString(r);
+  }
+}
+
+Future<void> ctrl_2__iface() async {
+  p('fixture.dart:387:14 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  await ctxR.run(ctxS);
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+Future<void> ctrl_2__field() async {
+  p('fixture.dart:398:14 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+Future<void> ctrl_2__elem() async {
+  p('fixture.dart:410:14 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final u = ctxSrc;
+  final r = await Future<String>.value(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value__call': flow_await_future_value__call, 'flow_await_future_value__generic': flow_await_future_value__generic, 'flow_await_future_value__file': flow_await_future_value__file, 'flow_await_future_value__pkg': flow_await_future_value__pkg, 'flow_await_future_value__closure': flow_await_future_value__closure, 'flow_await_future_value__iface': flow_await_future_value__iface, 'flow_await_future_value__field': flow_await_future_value__field, 'flow_await_future_value__elem': flow_await_future_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_await_future_value_string__call': flow_await_future_value_string__call, 'flow_await_future_value_string__generic': flow_await_future_value_string__generic, 'flow_await_future_value_string__file': flow_await_future_value_string__file, 'flow_await_future_value_string__pkg': flow_await_future_value_string__pkg, 'flow_await_future_value_string__closure': flow_await_future_value_string__closure, 'flow_await_future_value_string__iface': flow_await_future_value_string__iface, 'flow_await_future_value_string__field': flow_await_future_value_string__field, 'flow_await_future_value_string__elem': flow_await_future_value_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};

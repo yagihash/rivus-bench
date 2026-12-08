@@ -38,3 +38,29 @@ void ctxFileC(int ctxSrc) {
   }
   sink(x);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:42:6 ctxFileSE');
+  var x = "c10";
+  final c = 30;
+  final u = "c40";
+  try {
+    assert(c >= 0 && d(), ctxSrc);
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:55:6 ctxFileSC');
+  var x = "c10";
+  final c = 30;
+  final u = ctxSrc;
+  try {
+    assert(c >= 0 && d(), "c20");
+  } on AssertionError catch (e) {
+    x = e.message as String;
+  }
+  sinkString(x);
+}

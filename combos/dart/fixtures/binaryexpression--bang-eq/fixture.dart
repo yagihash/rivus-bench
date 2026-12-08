@@ -348,4 +348,342 @@ void ctrl_1__elem() {
   sink(r ? 1 : 0);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_left__call': flow_left__call, 'flow_left__generic': flow_left__generic, 'flow_left__file': flow_left__file, 'flow_left__pkg': flow_left__pkg, 'flow_left__closure': flow_left__closure, 'flow_left__iface': flow_left__iface, 'flow_left__field': flow_left__field, 'flow_left__elem': flow_left__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+String kflow_left_string__call(String v) {
+  p('fixture.dart:351:8 kflow_left_string__call');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctxCallSI(String ctxSrc) {
+  p('fixture.dart:358:6 ctxCallSI');
+  final u = "c30";
+  final l0 = ctxSrc;
+  final r0 = "c20";
+  final l = kflow_left_string__call(l0);
+  final rr = kflow_left_string__call(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+void flow_left_string__call() {
+  p('fixture.dart:369:6 flow_left_string__call');
+  final ctxS = sourceString();
+  ctxCallSI(ctxS);
+}
+
+String kflow_left_string__generic(String v) {
+  p('fixture.dart:375:8 kflow_left_string__generic');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void flow_left_string__generic() {
+  p('fixture.dart:382:6 flow_left_string__generic');
+  final ctxS = sourceString();
+  ctxGenSI(ctxS);
+}
+
+void ctxGenSI<T extends String>(T ctxP) {
+  p('fixture.dart:388:6 ctxGenSI');
+  final String ctxSrc = ctxP;
+  final u = "c30";
+  final l0 = ctxSrc;
+  final r0 = "c20";
+  final l = kflow_left_string__generic(l0);
+  final rr = kflow_left_string__generic(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+String kflow_left_string__file(String v) {
+  p('fixture.dart:400:8 kflow_left_string__file');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void flow_left_string__file() {
+  p('fixture.dart:407:6 flow_left_string__file');
+  final ctxS = sourceString();
+  ctxFileSI(ctxS);
+}
+
+void flow_left_string__pkg() {
+  p('fixture.dart:413:6 flow_left_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSI(ctxS);
+}
+
+String kflow_left_string__closure(String v) {
+  p('fixture.dart:419:8 kflow_left_string__closure');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void flow_left_string__closure() {
+  p('fixture.dart:426:6 flow_left_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:429:17 func-lit');
+    final u = "c30";
+    final l0 = ctxSrc;
+    final r0 = "c20";
+    final l = kflow_left_string__closure(l0);
+    final rr = kflow_left_string__closure(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  };
+  ctxCl();
+}
+
+String kflow_left_string__iface(String v) {
+  p('fixture.dart:442:8 kflow_left_string__iface');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+abstract class CtxRunnerSI {
+  void run(String src);
+}
+
+class CtxImplSI implements CtxRunnerSI {
+  void run(String ctxSrc) {
+    p('fixture.dart:454:8 CtxImplSI.run');
+    final u = "c30";
+    final l0 = ctxSrc;
+    final r0 = "c20";
+    final l = kflow_left_string__iface(l0);
+    final rr = kflow_left_string__iface(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+void flow_left_string__iface() {
+  p('fixture.dart:466:6 flow_left_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSI ctxR = CtxImplSI();
+  ctxR.run(ctxS);
+}
+
+String kflow_left_string__field(String v) {
+  p('fixture.dart:473:8 kflow_left_string__field');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+class CtxBoxSI {
+  String f = "";
+}
+
+void flow_left_string__field() {
+  p('fixture.dart:484:6 flow_left_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSI();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final u = "c30";
+  final l0 = ctxSrc;
+  final r0 = "c20";
+  final l = kflow_left_string__field(l0);
+  final rr = kflow_left_string__field(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+String kflow_left_string__elem(String v) {
+  p('fixture.dart:499:8 kflow_left_string__elem');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void flow_left_string__elem() {
+  p('fixture.dart:506:6 flow_left_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final u = "c30";
+  final l0 = ctxSrc;
+  final r0 = "c20";
+  final l = kflow_left_string__elem(l0);
+  final rr = kflow_left_string__elem(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+String kctrl_2__call(String v) {
+  p('fixture.dart:520:8 kctrl_2__call');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:527:6 ctxCallSC');
+  final u = ctxSrc;
+  final l0 = "c10";
+  final r0 = "c20";
+  final l = kctrl_2__call(l0);
+  final rr = kctrl_2__call(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:538:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+String kctrl_2__generic(String v) {
+  p('fixture.dart:544:8 kctrl_2__generic');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctrl_2__generic() {
+  p('fixture.dart:551:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:557:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final u = ctxSrc;
+  final l0 = "c10";
+  final r0 = "c20";
+  final l = kctrl_2__generic(l0);
+  final rr = kctrl_2__generic(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+String kctrl_2__file(String v) {
+  p('fixture.dart:569:8 kctrl_2__file');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctrl_2__file() {
+  p('fixture.dart:576:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:582:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+String kctrl_2__closure(String v) {
+  p('fixture.dart:588:8 kctrl_2__closure');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctrl_2__closure() {
+  p('fixture.dart:595:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:598:17 func-lit');
+    final u = ctxSrc;
+    final l0 = "c10";
+    final r0 = "c20";
+    final l = kctrl_2__closure(l0);
+    final rr = kctrl_2__closure(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  };
+  ctxCl();
+}
+
+String kctrl_2__iface(String v) {
+  p('fixture.dart:611:8 kctrl_2__iface');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:623:8 CtxImplSC.run');
+    final u = ctxSrc;
+    final l0 = "c10";
+    final r0 = "c20";
+    final l = kctrl_2__iface(l0);
+    final rr = kctrl_2__iface(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:635:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+String kctrl_2__field(String v) {
+  p('fixture.dart:642:8 kctrl_2__field');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:653:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final u = ctxSrc;
+  final l0 = "c10";
+  final r0 = "c20";
+  final l = kctrl_2__field(l0);
+  final rr = kctrl_2__field(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+String kctrl_2__elem(String v) {
+  p('fixture.dart:668:8 kctrl_2__elem');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+void ctrl_2__elem() {
+  p('fixture.dart:675:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final u = ctxSrc;
+  final l0 = "c10";
+  final r0 = "c20";
+  final l = kctrl_2__elem(l0);
+  final rr = kctrl_2__elem(r0);
+  final r = l != rr;
+  sink(r ? 1 : 0);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_left__call': flow_left__call, 'flow_left__generic': flow_left__generic, 'flow_left__file': flow_left__file, 'flow_left__pkg': flow_left__pkg, 'flow_left__closure': flow_left__closure, 'flow_left__iface': flow_left__iface, 'flow_left__field': flow_left__field, 'flow_left__elem': flow_left__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_left_string__call': flow_left_string__call, 'flow_left_string__generic': flow_left_string__generic, 'flow_left_string__file': flow_left_string__file, 'flow_left_string__pkg': flow_left_string__pkg, 'flow_left_string__closure': flow_left_string__closure, 'flow_left_string__iface': flow_left_string__iface, 'flow_left_string__field': flow_left_string__field, 'flow_left_string__elem': flow_left_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
