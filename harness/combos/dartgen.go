@@ -44,6 +44,29 @@ func dartNA(root string) (map[string]string, error) { return readReasons(root, "
 // fixture and no n/a cell, so they are `todo` in the coverage.
 func dartTodo(root string) (map[string]string, error) { return readReasons(root, "dart", "todo") }
 
+// dartDir is one direction of the Dart generator (the argument direction today; G14 adds the return one): what differs by direction,
+// built once by argDartDir.
+type dartDir struct {
+	ctxs []string                                        // the contexts that have a template and are not n/a as a whole
+	na   map[string]string                               // templates/dart/combos/na.json: whole contexts and `<fixture>@<ctx>` cells
+	todo map[string]string                               // the fixtures that take-truth cannot take yet, by id
+	out  string                                          // the output set under the root
+	load func(root, lang, ctx string) (*Template, error) // the template loader
+}
+
+// argDartDir is the argument direction: combos/dart/fixtures from templates/dart/combos.
+func argDartDir(root string) (dartDir, error) {
+	na, err := dartNA(root)
+	if err != nil {
+		return dartDir{}, err
+	}
+	todo, err := dartTodo(root)
+	if err != nil {
+		return dartDir{}, err
+	}
+	return dartDir{ctxs: DartContexts(root, na), na: na, todo: todo, out: filepath.Join("combos", "dart", "fixtures"), load: LoadTemplate}, nil
+}
+
 // DartContexts lists the contexts of Dart that have a template and are not n/a as a whole, in the order of Contexts.
 func DartContexts(root string, na map[string]string) []string {
 	var out []string
@@ -74,29 +97,30 @@ func DartMeta(root string, meta []byte) (map[string]any, error) {
 	if err := json.Unmarshal(meta, &m); err != nil {
 		return nil, err
 	}
-	na, err := dartNA(root)
+	d, err := argDartDir(root)
 	if err != nil {
 		return nil, err
 	}
-	m["contexts"] = DartContexts(root, na)
+	m["contexts"] = d.ctxs
 	return m, nil
 }
 
 // GenerateDartFixtures writes combos/dart/fixtures from reps.json and the templates in templates/dart/combos. A cell of na.json is
 // skipped; a fixture whose cells are all n/a has no fixture.
 func GenerateDartFixtures(root string) error {
-	na, err := dartNA(root)
+	d, err := argDartDir(root)
 	if err != nil {
 		return err
 	}
-	todo, err := dartTodo(root)
-	if err != nil {
-		return err
-	}
-	ctxs := DartContexts(root, na)
+	return generateDartFixtures(root, d)
+}
+
+func generateDartFixtures(root string, d dartDir) error {
+	ctxs, na, todo := d.ctxs, d.na, d.todo
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
-		if tmpls[c], err = LoadTemplate(root, "dart", c); err != nil {
+		var err error
+		if tmpls[c], err = d.load(root, "dart", c); err != nil {
 			return err
 		}
 	}
@@ -124,7 +148,7 @@ func GenerateDartFixtures(root string) error {
 		return err
 	}
 	driver = []byte(strings.Replace(string(driver), "runDriver(args, fixture)", "runDriver(args, fixture, flows: flowVariants)", 1))
-	out := filepath.Join(root, "combos", "dart", "fixtures")
+	out := filepath.Join(root, d.out)
 	var ids, errs []string
 	for id := range reps {
 		ids = append(ids, id)

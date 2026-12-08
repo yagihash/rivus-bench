@@ -2,8 +2,10 @@ package combos
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -91,5 +93,27 @@ func TestDartHoistForIn(t *testing.T) {
 		if got := dartHoistForIn(l, decls, 0); len(got) != 1 || got[0] != l {
 			t.Errorf("%q must stay as it is, got %q", l, got)
 		}
+	}
+}
+
+// The argument-direction struct lists the contexts that combos/dart/_meta.json lists.
+func TestArgDartDirMatchesMeta(t *testing.T) {
+	root := filepath.Join("..", "..")
+	d, err := argDartDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(root, "combos", "dart", "_meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct {
+		Contexts []string `json:"contexts"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(d.ctxs, m.Contexts) || len(d.ctxs) == 0 {
+		t.Errorf("argDartDir contexts %v, _meta.json %v", d.ctxs, m.Contexts)
 	}
 }
