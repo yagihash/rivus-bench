@@ -66,6 +66,10 @@ Each base row of combos/<lang>/reps.json in each context. A cell is `template` (
 
 The same cells in the return direction: the callee returns the value and the caller passes it to the sink (cells `<fixture>@<ctx>:ret`, from combos/<lang>/return). A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.
 
+Contexts not built yet (no return template; they are not in the matrix below):
+
+- Rust: call, generic, file, pkg, closure, iface, field, elem, ref
+
 ### Go
 
 2 base rows, 18 cells: 8 template, 10 n/a, 0 todo; 5 reps, 2 flow rows, 1 calls rows.

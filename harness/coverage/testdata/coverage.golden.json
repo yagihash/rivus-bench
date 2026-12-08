@@ -774,7 +774,8 @@
       }
     },
     "rust": {
-      "contexts": [
+      "contexts": [],
+      "not_built": [
         "call",
         "generic",
         "file",

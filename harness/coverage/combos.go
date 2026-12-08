@@ -40,7 +40,10 @@ type ComboCounts struct {
 
 // ComboLang is the "combos" entry of one language in coverage.json.
 type ComboLang struct {
-	Contexts []string    `json:"contexts"`
+	Contexts []string `json:"contexts"`
+	// NotBuilt (return direction only) names the contexts that have no return template yet; they are left out of
+	// Contexts, Rows and Counts.
+	NotBuilt []string    `json:"not_built,omitempty"`
 	Rows     []ComboRow  `json:"rows"`
 	Counts   ComboCounts `json:"counts"`
 }
@@ -129,6 +132,20 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 	}
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
 	ctxs := combos.Contexts(lang)
+	if ret {
+		// A context is part of the return matrix once its return template exists. A context that is n/a as a whole
+		// (inherited from G13) stays, whatever its template.
+		var built []combos.Context
+		for _, c := range ctxs {
+			_, wholeNA := na[c.Name]
+			if c.NA != "" || wholeNA || exists(filepath.Join(root, "templates", lang, "combos", "ret", c.Name+".tmpl")) {
+				built = append(built, c)
+			} else {
+				out.NotBuilt = append(out.NotBuilt, c.Name)
+			}
+		}
+		ctxs = built
+	}
 	for _, c := range ctxs {
 		out.Contexts = append(out.Contexts, c.Name)
 	}
@@ -221,14 +238,25 @@ func combosRetSection(sum Summary) string {
 }
 
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
-	var b strings.Builder
+	var b, nb strings.Builder
+	for _, l := range Langs {
+		if cl := m[l.Lang]; cl != nil && len(cl.NotBuilt) > 0 {
+			fmt.Fprintf(&nb, "- %s: %s\n", l.Title, strings.Join(cl.NotBuilt, ", "))
+		}
+	}
 	for _, l := range Langs {
 		cl := m[l.Lang]
-		if cl == nil || len(cl.Rows) == 0 {
+		if cl == nil || len(cl.Rows) == 0 && len(cl.NotBuilt) == 0 {
 			continue
 		}
 		if b.Len() == 0 {
 			fmt.Fprintf(&b, "\n## %s\n\n%s A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.\n", title, intro)
+			if nb.Len() > 0 {
+				fmt.Fprintf(&b, "\nContexts not built yet (no return template; they are not in the matrix below):\n\n%s", nb.String())
+			}
+		}
+		if len(cl.Rows) == 0 {
+			continue
 		}
 		fmt.Fprintf(&b, "\n### %s\n\n%s\n\n| Row | %s |\n|---|%s\n", l.Title, cl.Counts.line(), strings.Join(cl.Contexts, " | "), strings.Repeat("---|", len(cl.Contexts)))
 		for i := 0; i < len(cl.Rows); i += len(cl.Contexts) {
