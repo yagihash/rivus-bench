@@ -168,6 +168,8 @@ func Compare(k Kind, o, n Row) (Change, bool) {
 		}
 	}
 	switch {
+	case verdict && filledCell(n.Kind, c.Old["state"], c.New["state"]):
+		c.Class = Added // a cell newly filled: nothing measured before changed
 	case verdict:
 		c.Class = Verdict
 	case other:
@@ -178,6 +180,12 @@ func Compare(k Kind, o, n Row) (Change, bool) {
 		return c, false
 	}
 	return c, true
+}
+
+// filledCell reports a coverage cell that went from not_built or todo to
+// template: it is counted as added, not as a verdict change.
+func filledCell(kind string, from, to any) bool {
+	return kind == "coverage" && (from == "not_built" || from == "todo") && to == "template"
 }
 
 // sameJSON compares two values by their JSON encodings, so 1 and "1", or
