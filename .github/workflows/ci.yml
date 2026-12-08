@@ -105,18 +105,24 @@ jobs:
               - 'scripts/ci/go.sh'
               - 'combos/go/**'
               - 'templates/go/combos/**'
+              - 'templates/go/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
+              - 'truth/go/**' # and the flow truth (truth/go/*.flow.jsonl) of the rows
             combos-dart:
               - *common
               - 'scripts/ci/dart.sh'
               - 'grammar/dart/**'
               - 'combos/dart/**'
               - 'templates/dart/combos/**'
+              - 'templates/dart/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
+              - 'truth/dart/**' # and the flow truth (truth/dart/*.flow.jsonl) of the rows
             combos-rust:
               - *common
               - 'scripts/ci/rust.sh'
               - 'rust-toolchain.toml'
               - 'combos/rust/**'
               - 'templates/rust/combos/**'
+              - 'templates/rust/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
+              - 'truth/rust/**' # and the flow truth (truth/rust/*.flow.jsonl) of the rows
 
   check-actions-security:
     needs: changes
