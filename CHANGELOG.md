@@ -1,5 +1,18 @@
 # Changelog
 
+## [v0.13.0](https://github.com/yagihash/rivus-bench/compare/v0.12.0...v0.13.0) - 2026-12-08
+
+### Features
+- feat(combos): Rust return direction, in-file contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/537
+- feat(combos): Rust return direction, file and pkg contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/538
+### Other changes
+- fix(combos): Dart for-in hoist reports a skipped callee, package-level regexp, stale comment by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/532
+- fix(coverage): a return-direction cell is template only when its context has a ret template by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/533
+- refactor(combos): Go and Dart generator tidy-ups from #525/#526 by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/535
+- fix(coverage): check-grammar --no-todo covers return cells, vanished return contexts fail, site shows not_built by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/536
+- refactor(ci): one batching helper for the combos and combos-ret takes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/539
+- fix(combos): Rust string combos keep the control of the 4 loop fixtures, and shared decls take the int type explicitly by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/540
+
 ## [v0.12.0](https://github.com/yagihash/rivus-bench/compare/v0.11.0...v0.12.0) - 2026-12-08
 
 ### Features
