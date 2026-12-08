@@ -1,0 +1,354 @@
+{
+  "scenarios": [
+    "batch-ok",
+    "batch-bad"
+  ],
+  "uses": {
+    "kinds": [
+      "TypeParameterList",
+      "GenericFunctionType",
+      "FunctionDeclarationStatement",
+      "ForEachPartsWithDeclaration",
+      "ListLiteral",
+      "MethodInvocation",
+      "IfElement",
+      "ConditionalExpression",
+      "StringInterpolation",
+      "RecordLiteral",
+      "ForPartsWithDeclarations",
+      "ClassDeclaration"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "file",
+      "generic",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "layers": {
+    "ing": "arg-param",
+    "stg": "closure-call",
+    "fan": "dispatch"
+  },
+  "implicit_calls": [
+    "call",
+    "tostring",
+    "getter"
+  ],
+  "reach": [
+    {
+      "scenario": "batch-ok",
+      "from": "p-bonus",
+      "to": "k-total",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-hdr",
+      "to": "k-msg",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-hdr",
+      "to": "k-row-note",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-id",
+      "to": "k-names",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-key",
+      "to": "k-seq",
+      "reached": true,
+      "via": [],
+      "ctxs": [
+        "pkg"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-name",
+      "to": "k-names",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-qty",
+      "to": "k-msg",
+      "reached": true,
+      "implicit": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-qty",
+      "to": "k-row-qty",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-qty",
+      "to": "k-total",
+      "reached": true,
+      "via": [
+        "ing",
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-tag",
+      "to": "k-msg",
+      "reached": true,
+      "via": [
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return",
+        "file"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-tag",
+      "to": "k-row-note",
+      "reached": true,
+      "via": [
+        "stg",
+        "fan"
+      ],
+      "ctxs": [
+        "call",
+        "closure",
+        "elem",
+        "generic",
+        "iface",
+        "pkg",
+        "return",
+        "file"
+      ]
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-key",
+      "to": "k-seq",
+      "reached": true,
+      "via": [],
+      "ctxs": [
+        "pkg"
+      ]
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-id",
+      "to": "k-msg",
+      "reached": false,
+      "reason": "sanitised"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-name",
+      "to": "k-msg",
+      "reached": false,
+      "reason": "overwritten"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-name",
+      "to": "k-row-qty",
+      "reached": false,
+      "reason": "other-field"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-qty",
+      "to": "k-row-note",
+      "reached": false,
+      "reason": "other-field"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-id",
+      "to": "k-row-note",
+      "reached": false,
+      "reason": "other-field"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-qty",
+      "to": "k-last",
+      "reached": false,
+      "reason": "wrong-instance"
+    },
+    {
+      "scenario": "batch-ok",
+      "from": "p-id",
+      "to": "k-total",
+      "reached": false,
+      "reason": "dead-branch"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-hdr",
+      "to": "k-msg",
+      "reached": false,
+      "reason": "other-request"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-qty",
+      "to": "k-total",
+      "reached": false,
+      "reason": "other-request"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-name",
+      "to": "k-names",
+      "reached": false,
+      "reason": "other-request"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-tag",
+      "to": "k-msg",
+      "reached": false,
+      "reason": "other-request"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-bonus",
+      "to": "k-total",
+      "reached": false,
+      "reason": "other-request"
+    },
+    {
+      "scenario": "batch-bad",
+      "from": "p-qty",
+      "to": "k-row-qty",
+      "reached": false,
+      "reason": "other-request"
+    }
+  ]
+}
