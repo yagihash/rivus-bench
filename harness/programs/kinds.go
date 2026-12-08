@@ -14,12 +14,20 @@ import (
 	"strings"
 )
 
+// kindsJob is one program whose uses.kinds wait for the lister: Dart starts one process for all programs of a command.
+type kindsJob struct {
+	name  string
+	kinds []string
+	text  map[string][]byte
+}
+
 // checkKinds checks uses.kinds against the generated text: Go with go/ast, Dart with grammar/dart/bin/source_kinds.dart (the pinned
-// analyzer). Rust has no parser of the source in the harness: its kinds stay a declared list (Meta.KindsFrom says so).
-func checkKinds(root, lang, name string, m *Meta, files map[string][]byte) []string {
+// analyzer). Rust has no parser of the source in the harness: its kinds stay a declared list (Meta.KindsFrom says so). For Dart the
+// check is deferred: it returns a job for checkDartKinds.
+func checkKinds(lang, name string, m *Meta, files map[string][]byte) ([]string, *kindsJob) {
 	ext := map[string]string{"go": ".go", "dart": ".dart"}[lang]
 	if ext == "" || len(m.Uses.Kinds) == 0 {
-		return nil
+		return nil, nil
 	}
 	text := map[string][]byte{} // the program's own files, not the fakes
 	for _, f := range m.Files {
@@ -27,18 +35,19 @@ func checkKinds(root, lang, name string, m *Meta, files map[string][]byte) []str
 			text[f] = files[filepath.Join("programs", lang, name, f)]
 		}
 	}
-	var have []string
-	var err error
-	if lang == "go" {
-		have, err = goKinds(text)
-	} else {
-		have, err = dartKinds(root, text)
+	if lang == "dart" {
+		return nil, &kindsJob{name, m.Uses.Kinds, text}
 	}
+	have, err := goKinds(text)
+	return compareKinds(m.Uses.Kinds, have, err), nil
+}
+
+func compareKinds(want, have []string, err error) []string {
 	if err != nil {
 		return []string{"uses.kinds: " + err.Error()}
 	}
 	var errs []string
-	for _, k := range m.Uses.Kinds {
+	for _, k := range want {
 		if !slices.Contains(have, k) {
 			errs = append(errs, fmt.Sprintf("uses.kinds: %s is not in the program text", k))
 		}
@@ -69,8 +78,13 @@ func goKinds(text map[string][]byte) ([]string, error) {
 	return ks, nil
 }
 
-// dartKinds runs the lister on a copy of the files in a temporary directory, because the generated tree may not be written yet.
-func dartKinds(root string, text map[string][]byte) ([]string, error) {
+// checkDartKinds runs the lister once on a copy of the files of all jobs in a temporary directory (the generated tree may not be
+// written yet) and returns the problems by program name.
+func checkDartKinds(root string, jobs []*kindsJob) (map[string][]string, error) {
+	out := map[string][]string{}
+	if len(jobs) == 0 {
+		return out, nil
+	}
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return nil, err
@@ -80,21 +94,38 @@ func dartKinds(root string, text map[string][]byte) ([]string, error) {
 		return nil, err
 	}
 	defer os.RemoveAll(dir)
-	var args []string
-	for f, b := range text {
-		p := filepath.Join(dir, f)
-		if err := os.WriteFile(p, b, 0o644); err != nil {
+	args := []string{"run", "bin/source_kinds.dart"}
+	for i, j := range jobs {
+		d := filepath.Join(dir, fmt.Sprint(i))
+		if err := os.Mkdir(d, 0o755); err != nil {
 			return nil, err
 		}
-		args = append(args, p)
+		var fs []string
+		for f, b := range j.text {
+			p := filepath.Join(d, f)
+			if err := os.WriteFile(p, b, 0o644); err != nil {
+				return nil, err
+			}
+			fs = append(fs, p)
+		}
+		sort.Strings(fs)
+		args = append(append(args, fs...), "--")
 	}
-	sort.Strings(args)
-	cmd := exec.Command("dart", append([]string{"run", "bin/source_kinds.dart"}, args...)...)
+	cmd := exec.Command("dart", args...)
 	cmd.Dir = filepath.Join(abs, "grammar", "dart")
-	var out, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &stderr
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		return nil, fmt.Errorf("source_kinds.dart (run `dart pub get` in grammar/dart first): %w\n%s", err, stderr.String())
 	}
-	return strings.Fields(out.String()), nil
+	groups := strings.Split(stdout.String(), "--\n")
+	if len(groups) != len(jobs)+1 {
+		return nil, fmt.Errorf("source_kinds.dart printed %d groups for %d programs", len(groups)-1, len(jobs))
+	}
+	for i, j := range jobs {
+		if e := compareKinds(j.kinds, strings.Fields(groups[i]), nil); len(e) > 0 {
+			out[j.name] = e
+		}
+	}
+	return out, nil
 }

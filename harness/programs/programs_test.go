@@ -2,6 +2,7 @@ package programs
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -99,5 +100,23 @@ func TestKindsAndTree(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "programs/go/tiny")); !os.IsNotExist(err) {
 		t.Error("stale program kept")
+	}
+}
+
+// TestDartKindsBatch: one lister process serves several programs, and each program is still checked on its own text.
+func TestDartKindsBatch(t *testing.T) {
+	if _, err := exec.LookPath("dart"); err != nil {
+		t.Skip("no dart")
+	}
+	jobs := []*kindsJob{
+		{"a", []string{"ForStatement", "WhileStatement"}, map[string][]byte{"a.dart": []byte("void f() { for (;;) {} }\n")}},
+		{"b", []string{"WhileStatement"}, map[string][]byte{"b.dart": []byte("void g() { while (true) {} }\n")}},
+	}
+	got, err := checkDartKinds("../..", jobs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || len(got["a"]) != 1 || !strings.Contains(got["a"][0], "WhileStatement is not in the program text") {
+		t.Fatalf("%v", got)
 	}
 }
