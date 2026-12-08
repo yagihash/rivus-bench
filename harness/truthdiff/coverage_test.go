@@ -244,8 +244,20 @@ func progRows(t *testing.T, state string, with bool) []Row {
 
 func TestCoverageProgramsRead(t *testing.T) {
 	rows := progRows(t, "template", true)
-	if len(rows) != 2 || rows[1].Key != "go-prog-shop" || rows[1].Lang != "go" || rows[1].Fixture != "prog-shop" || rows[1].Kind != "coverage" {
+	var p *Row
+	for i := range rows {
+		if rows[i].Key == "go-prog-shop" {
+			p = &rows[i]
+		}
+	}
+	if len(rows) != 2 || p == nil || p.Lang != "go" || p.Fixture != "prog-shop" || p.Kind != "coverage" {
 		t.Fatalf("got %+v", rows)
+	}
+	for i := 0; i < 50; i++ { // the order is the same every time: base rows first
+		again := progRows(t, "template", true)
+		if again[0].Key != "go-x" || again[1].Key != "go-prog-shop" {
+			t.Fatalf("run %d: order %s, %s", i, again[0].Key, again[1].Key)
+		}
 	}
 	if got := progRows(t, "", false); len(got) != 1 || got[0].Key != "go-x" { // no programs: as before
 		t.Fatalf("got %+v", got)
