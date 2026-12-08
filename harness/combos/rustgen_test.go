@@ -194,3 +194,24 @@ func TestArgRustDirContexts(t *testing.T) {
 		t.Fatalf("argRustDir contexts %v, _meta.json %v", d.ctxs, meta.Contexts)
 	}
 }
+
+// The shared declarations take the int type when the fixture has an int variant, whatever the first control is.
+func TestSharedDeclType(t *testing.T) {
+	m := table.Meaning{}
+	s := repVariant{role: "C", src: table.TypeString, val: table.TypeString, sink: table.TypeString}
+	i := repVariant{role: "E", src: table.TypeInt, val: table.TypeInt, sink: table.TypeInt}
+	if got, err := sharedDeclType(m, []repVariant{s, i}); err != nil || got.value != table.TypeInt {
+		t.Errorf("mixed: got %v, %v", got, err)
+	}
+	if got, err := sharedDeclType(m, []repVariant{s}); err != nil || got.value != table.TypeString {
+		t.Errorf("string only: got %v, %v", got, err)
+	}
+	s2 := s
+	s2.sink = table.TypeInt
+	if _, err := sharedDeclType(m, []repVariant{s, s2}); err == nil {
+		t.Error("disagreeing variants: want an error")
+	}
+	if _, err := sharedDeclType(m, nil); err == nil {
+		t.Error("no variant: want an error")
+	}
+}

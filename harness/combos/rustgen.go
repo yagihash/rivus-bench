@@ -293,8 +293,12 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 	// helper would otherwise be seen from every context, and a call has one context (take-truth checks it).
 	var shared []string
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
+		sharedTy, err := sharedDeclType(m, reps)
+		if err != nil {
+			return nil, err
+		}
 		for _, l := range m.Decls {
-			shared = append(shared, strings.Split(rustFill(m, l, "", "", RustParam, table.Controls(m)[0].Value, table.Controls(m)[0].Sink), "\n")...)
+			shared = append(shared, strings.Split(rustFill(m, l, "", "", RustParam, sharedTy.value, sharedTy.sink), "\n")...)
 		}
 	}
 	type pos struct {
@@ -671,16 +675,41 @@ func rustElemIdx(typ string) string {
 	return "[0]"
 }
 
-// withoutString drops the string representatives of a fixture that is in na-string.json.
+// withoutString drops the explicit string representatives (E, and I) of a fixture that is in na-string.json: a String moved in a loop is
+// E0382 there, but the control C has its source outside the loop and compiles, so it stays.
 func withoutString(reps map[string]Rep, drop bool) map[string]Rep {
 	if !drop {
 		return reps
 	}
 	out := map[string]Rep{}
 	for t, r := range reps {
-		if t != table.TypeString {
-			out[t] = r
+		if t == table.TypeString {
+			r.E, r.I = "", ""
+			if r.C == "" {
+				continue
+			}
 		}
+		out[t] = r
 	}
 	return out
+}
+
+type declType struct{ value, sink string }
+
+// sharedDeclType is the type the shared declarations are filled with: int when the fixture has an int variant (the shared decls are
+// the int ones, whatever the row's first control is), else the type of the variants, which must agree.
+func sharedDeclType(m table.Meaning, reps []repVariant) (declType, error) {
+	if len(reps) == 0 {
+		return declType{}, fmt.Errorf("shared declarations but no variant")
+	}
+	t := declType{reps[0].val, reps[0].sink}
+	for _, rv := range reps {
+		if rv.src == table.TypeInt {
+			return declType{table.TypeInt, table.TypeInt}, nil
+		}
+		if rv.val != t.value || rv.sink != t.sink {
+			return declType{}, fmt.Errorf("shared declarations: the variants differ in type (%s/%s vs %s/%s)", t.value, t.sink, rv.val, rv.sink)
+		}
+	}
+	return t, nil
 }

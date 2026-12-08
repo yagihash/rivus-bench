@@ -1,4 +1,4 @@
-use crate::rt::{p, d, sink};
+use crate::rt::{p, d, sink, sink_string};
 
 pub fn ctx_file_e(ctx_src: i64) {
     let _a = p("carrier.rs:3:8 ctx_file_e");
@@ -46,4 +46,20 @@ pub fn ctx_file_c(ctx_src: i64) {
         x = 10;
     }
     sink(x);
+}
+
+pub fn ctx_file_sc(ctx_src: String) {
+    let _a = p("carrier.rs:51:8 ctx_file_sc");
+    let k: bool = d() || 30 < 0;
+    let mut x: String = "c20".to_string();
+    let _u: String = ctx_src;
+    let mut i: i64 = 0;
+    while i < 2 {
+        i += 1;
+        if k {
+            continue;
+        }
+        x = "c10".to_string();
+    }
+    sink_string(x);
 }
