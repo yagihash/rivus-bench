@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn ctx_call_e(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_e");
@@ -322,4 +322,316 @@ pub fn ctrl_1_ref() {
     let u: i64 = ctx_src;
     let r = inner(a, u);
     sink(r);
+}
+
+pub fn ctx_call_se(ctx_src: String) {
+    let _a = p("fixture.rs:327:8 ctx_call_se");
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:329:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn flow_item_call_string_call() {
+    let _a = p("fixture.rs:340:8 flow_item_call_string_call");
+    let ctx_s = source_string();
+    ctx_call_se(ctx_s);
+}
+
+pub fn flow_item_call_string_generic() {
+    let _a = p("fixture.rs:346:8 flow_item_call_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_se(ctx_s);
+}
+
+pub fn ctx_gen_se<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:352:8 ctx_gen_se");
+    let ctx_src: String = ctx_p.into();
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:355:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn flow_item_call_string_file() {
+    let _a = p("fixture.rs:366:8 flow_item_call_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_se(ctx_s);
+}
+
+pub fn flow_item_call_string_pkg() {
+    let _a = p("fixture.rs:372:8 flow_item_call_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_se(ctx_s);
+}
+
+pub fn flow_item_call_string_closure() {
+    let _a = p("fixture.rs:378:8 flow_item_call_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:381:18 closure");
+        fn inner(v: String, w: String) -> String {
+            let _a = p("fixture.rs:383:12 inner");
+            let _w = w;
+            v
+        }
+        let a: String = ctx_src;
+        let u: String = "c20".to_string();
+        let r = inner(a, u);
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSE;
+
+impl CtxRunnerSE for CtxImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:403:8 CtxImplSE::run");
+        fn inner(v: String, w: String) -> String {
+            let _a = p("fixture.rs:405:12 inner");
+            let _w = w;
+            v
+        }
+        let a: String = ctx_src;
+        let u: String = "c20".to_string();
+        let r = inner(a, u);
+        sink_string(r);
+    }
+}
+
+pub fn flow_item_call_string_iface() {
+    let _a = p("fixture.rs:417:8 flow_item_call_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSE = &CtxImplSE;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSE {
+    f: String,
+}
+
+pub fn flow_item_call_string_field() {
+    let _a = p("fixture.rs:428:8 flow_item_call_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSE { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:434:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn flow_item_call_string_elem() {
+    let _a = p("fixture.rs:445:8 flow_item_call_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:450:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctx_store_se(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:461:8 ctx_store_se");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_item_call_string_ref() {
+    let _a = p("fixture.rs:466:8 flow_item_call_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_se(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:472:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = ctx_src;
+    let u: String = "c20".to_string();
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:483:8 ctx_call_sc");
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:485:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:496:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:502:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:508:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:511:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:522:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:528:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:534:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:537:18 closure");
+        fn inner(v: String, w: String) -> String {
+            let _a = p("fixture.rs:539:12 inner");
+            let _w = w;
+            v
+        }
+        let a: String = "c10".to_string();
+        let u: String = ctx_src;
+        let r = inner(a, u);
+        sink_string(r);
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:559:8 CtxImplSC::run");
+        fn inner(v: String, w: String) -> String {
+            let _a = p("fixture.rs:561:12 inner");
+            let _w = w;
+            v
+        }
+        let a: String = "c10".to_string();
+        let u: String = ctx_src;
+        let r = inner(a, u);
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:573:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:584:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:590:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:601:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:606:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = inner(a, u);
+    sink_string(r);
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:617:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:622:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    fn inner(v: String, w: String) -> String {
+        let _a = p("fixture.rs:628:8 inner");
+        let _w = w;
+        v
+    }
+    let a: String = "c10".to_string();
+    let u: String = ctx_src;
+    let r = inner(a, u);
+    sink_string(r);
 }
