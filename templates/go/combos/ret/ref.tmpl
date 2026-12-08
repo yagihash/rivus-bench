@@ -1,0 +1,12 @@
+func <<def:c=ctxOut{K}>>ctxOut{K}({PARAM} {TYPE}, ctxO *{TYPE}) {
+	{BODY}
+	<<hop:ref-store>>*ctxO = {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	var ctxSlot {TYPE}
+	<<hop:arg-param=c>>ctxOut{K}(ctxS, &ctxSlot)
+	ctxR := <<hop:ref-load>>ctxSlot
+	sink(ctxR)
+}

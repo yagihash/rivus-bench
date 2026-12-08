@@ -1,0 +1,14 @@
+type ctxBox{K} struct{ f {TYPE} }
+
+func (ctxB *ctxBox{K}) <<def:c=ctxBox{K}.Run>>Run({PARAM} {TYPE}) {
+	{BODY}
+	<<hop:field-store>>ctxB.f = {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	var ctxB ctxBox{K}
+	<<hop:arg-param=c>>ctxB.Run(ctxS)
+	ctxR := <<hop:field-load>>ctxB.f
+	sink(ctxR)
+}

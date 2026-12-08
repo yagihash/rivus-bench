@@ -1,0 +1,11 @@
+func <<def:c=ctxElem{K}>>ctxElem{K}({PARAM} {TYPE}) []{TYPE} {
+	{BODY}
+	return []{TYPE}{<<hop:elem-store>>{RET}}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxE := <<hop:arg-param=c>>ctxElem{K}(ctxS)
+	ctxR := <<hop:elem-load>>ctxE[0]
+	sink(ctxR)
+}

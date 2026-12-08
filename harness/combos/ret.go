@@ -2,6 +2,7 @@ package combos
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -222,11 +223,47 @@ func CheckReturn(root, lang string) []string {
 	return errs
 }
 
-// GenerateReturn is gen-combos -dir ret: it checks the forms, then writes combos/<lang>/return from the templates under
-// templates/<lang>/combos/ret. There is no such template yet (G14-CORE), so it writes nothing.
+// GenerateReturn is gen-combos -dir ret: it checks the forms, then writes combos/<lang>/return/fixtures from the templates under
+// templates/<lang>/combos/ret. Only Go has them so far; the other languages write nothing.
 func GenerateReturn(root, lang string) error {
 	if errs := CheckReturn(root, lang); len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
+	if lang == "go" {
+		return generateGoFixtures(root, lang, true)
+	}
 	return nil
+}
+
+// retHopOrder is the order of the hops of a return-direction variant, by context (docs/G14-PLAN.md §3; the same as the check of
+// harness/truth). A template writes the markers where the text has them; the caller comes before the callee there, so the
+// generator puts them in this order.
+var retHopOrder = map[string][]string{
+	"call": {"arg-param", "return-result"}, "file": {"arg-param", "return-result"}, "pkg": {"arg-param", "return-result"},
+	"generic": {"arg-param", "generic-bind", "return-result"}, "closure": {"capture", "closure-call", "return-result"},
+	"iface": {"arg-param", "dispatch", "return-result"}, "field": {"arg-param", "field-store", "field-load"},
+	"elem": {"arg-param", "elem-store", "elem-load"}, "ref": {"arg-param", "ref-store", "ref-load"},
+}
+
+// sortHops puts the hops in the order of names (a stable sort: two hops of one name keep their text order).
+func (p *Placed) sortHops(names []string) {
+	rank := map[string]int{}
+	for i, n := range names {
+		rank[n] = i
+	}
+	sort.SliceStable(p.Hops, func(i, j int) bool { return rank[p.Hops[i].Name] < rank[p.Hops[j].Name] })
+}
+
+// retTemplateContexts lists the contexts of the language that have a return template under templates/<lang>/combos/ret.
+func retTemplateContexts(root, lang string) []string {
+	var out []string
+	for _, c := range Contexts(lang) {
+		if c.NA != "" {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", "ret", c.Name+".tmpl")); err == nil {
+			out = append(out, c.Name)
+		}
+	}
+	return out
 }

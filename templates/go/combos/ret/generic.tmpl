@@ -1,0 +1,11 @@
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxR := <<hop:arg-param=c>><<hop:return-result=c>>ctxGen{K}(ctxS)
+	sink(ctxR)
+}
+
+func <<def:c=ctxGen{K}>>ctxGen{K}[ctxT ~{TYPE}](ctxP ctxT) {TYPE} {
+	{PARAM} := <<hop:generic-bind>>{TYPE}(ctxP)
+	{BODY}
+	return {RET}
+}

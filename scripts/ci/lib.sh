@@ -92,3 +92,22 @@ combos_mode() {
   group "Check the combos grammar ($lang)"
   go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos
 }
+
+# `combos_ret_mode <lang>`: the return group of the combos job (docs/G14-PLAN.md, CI choice A): the generated files of
+# combos/<lang>/return are compared with the commit, then their truth is taken and compared. Nothing to do while the language has
+# no combos/<lang>/return/fixtures.
+combos_ret_mode() {
+  local lang=$1
+  group "Check the return-direction combos files ($lang)"
+  go run ./harness/cmd/harness gen-combos -lang "$lang" -dir ret
+  check_clean "combos/$lang/return"
+  if [ ! -d "combos/$lang/return/fixtures" ]; then
+    echo "no combos/$lang/return/fixtures: nothing more to check"
+    return 0
+  fi
+  group "Check the return-direction combos truth ($lang)"
+  go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false
+  check_clean "combos/$lang/return"
+  group "Check the return-direction combos grammar ($lang)"
+  go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos-ret
+}

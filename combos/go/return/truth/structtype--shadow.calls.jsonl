@@ -1,0 +1,14 @@
+{"callee":"fixture.go:123:22 ctxBoxE.Run","combo":"go-structtype--shadow@field:ret","ctx":"field","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:137:2"}
+{"callee":"fixture.go:149:6 ctxElemE","combo":"go-structtype--shadow@elem:ret","ctx":"elem","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:162:10"}
+{"callee":"fixture.go:174:6 ctxOutE","combo":"go-structtype--shadow@ref:ret","ctx":"ref","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:188:2"}
+{"callee":"fixture.go:200:6 ctxCallC","combo":"go-structtype--shadow@call:ret","ctx":"call","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:213:10"}
+{"callee":"fixture.go:20:6 ctxCallE","combo":"go-structtype--shadow@call:ret","ctx":"call","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:33:10"}
+{"callee":"fixture.go:230:6 ctxGenC","combo":"go-structtype--shadow@generic:ret","ctx":"generic","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:226:10"}
+{"callee":"fixture.go:251:11 func-lit","combo":"go-structtype--shadow@closure:ret","ctx":"closure","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:261:10"}
+{"callee":"fixture.go:276:17 ctxImplC.Run","combo":"go-structtype--shadow@iface:ret","ctx":"iface","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:290:10"}
+{"callee":"fixture.go:303:22 ctxBoxC.Run","combo":"go-structtype--shadow@field:ret","ctx":"field","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:317:2"}
+{"callee":"fixture.go:329:6 ctxElemC","combo":"go-structtype--shadow@elem:ret","ctx":"elem","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:342:10"}
+{"callee":"fixture.go:354:6 ctxOutC","combo":"go-structtype--shadow@ref:ret","ctx":"ref","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:368:2"}
+{"callee":"fixture.go:50:6 ctxGenE","combo":"go-structtype--shadow@generic:ret","ctx":"generic","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:46:10"}
+{"callee":"fixture.go:71:11 func-lit","combo":"go-structtype--shadow@closure:ret","ctx":"closure","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:81:10"}
+{"callee":"fixture.go:96:17 ctxImplE.Run","combo":"go-structtype--shadow@iface:ret","ctx":"iface","dir":"ret","fixture":"structtype--shadow","implicit":false,"site":"fixture.go:110:10"}

@@ -7,6 +7,7 @@ set -euo pipefail
 # `go.sh combos` is the `combos-go` job (docs/G13-PLAN.md §6.3); no argument is the `go` job.
 if [ "${1:-}" = combos ]; then
   combos_mode go
+  combos_ret_mode go # the return direction (docs/G14-PLAN.md, CI choice A)
   exit 0
 fi
 
