@@ -1,0 +1,42 @@
+{
+  "scenarios": ["batch-ok", "batch-seed"],
+  "uses": {
+    "kinds": ["Implementation", "TraitObjectType", "ClosureExpression", "IteratorLoopExpression", "MatchExpression", "StructBase", "IfExpression", "GenericParams"],
+    "ctxs": ["call", "closure", "iface", "elem", "file", "pkg", "generic", "return"]
+  },
+  "layers": {"ingest": "arg-param", "chain": "arg-param", "run": "arg-param", "step": "closure-call", "fan": "arg-param", "take": "dispatch", "lbl": "arg-param", "pfx": "arg-param", "zip": "arg-param", "report": "return-result"},
+  "implicit_calls": ["fmt", "drop", "for-into-iter", "for-next"],
+  "reach": [
+    {"scenario": "batch-ok", "from": "p-id", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-bias", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-name", "to": "k-name", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-name", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "pfx", "step=in:pfxfn", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-tag", "to": "k-name", "reached": true, "via": ["run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "file", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-tag", "to": "k-push", "reached": true, "via": ["run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "pfx", "step=in:pfxfn", "zip"], "ctxs": ["call", "closure", "elem", "file", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-qty", "to": "k-qty", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-qty", "to": "k-total", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Tally::take", "report"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-qty", "to": "k-note", "reached": true, "implicit": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take", "lbl", "step=in:lblfn"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-cut", "to": "k-qty", "reached": true, "via": ["run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-cut", "to": "k-total", "reached": true, "via": ["run", "step=in:clip", "fan", "take=Tally::take", "report"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-cut", "to": "k-note", "reached": true, "implicit": true, "via": ["run", "step=in:clip", "fan", "take=Store::take", "lbl", "step=in:lblfn"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-note", "to": "k-push", "reached": true, "via": ["pfx", "step=in:pfxfn", "zip"], "ctxs": ["call", "closure", "elem", "generic", "pkg"]},
+    {"scenario": "batch-seed", "from": "p-bias", "to": "k-push", "reached": true, "via": ["ingest", "chain", "run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "zip"], "ctxs": ["call", "closure", "elem", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-seed", "from": "p-tag", "to": "k-name", "reached": true, "via": ["run", "step=in:norm", "run", "step=in:clip", "fan", "take=Store::take"], "ctxs": ["call", "closure", "elem", "file", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-seed", "from": "p-tag", "to": "k-push", "reached": true, "via": ["run", "step=in:norm", "run", "step=in:clip", "fan", "take=Push::take", "pfx", "step=in:pfxfn", "zip"], "ctxs": ["call", "closure", "elem", "file", "generic", "iface", "pkg", "return"]},
+    {"scenario": "batch-ok", "from": "p-id", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-id", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-qty", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-name", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-name", "to": "k-note", "reached": false, "reason": "sanitised"},
+    {"scenario": "batch-ok", "from": "p-tag", "to": "k-note", "reached": false, "reason": "sanitised"},
+    {"scenario": "batch-ok", "from": "p-tag", "to": "k-total", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-note", "to": "k-note", "reached": false, "reason": "wrong-instance"},
+    {"scenario": "batch-ok", "from": "p-cut", "to": "k-name", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-ok", "from": "p-bias", "to": "k-qty", "reached": false, "reason": "other-field"},
+    {"scenario": "batch-seed", "from": "p-id", "to": "k-push", "reached": false, "reason": "other-request"},
+    {"scenario": "batch-seed", "from": "p-qty", "to": "k-qty", "reached": false, "reason": "other-request"},
+    {"scenario": "batch-seed", "from": "p-name", "to": "k-name", "reached": false, "reason": "other-request"},
+    {"scenario": "batch-seed", "from": "p-cut", "to": "k-qty", "reached": false, "reason": "other-request"},
+    {"scenario": "batch-seed", "from": "p-note", "to": "k-push", "reached": false, "reason": "other-request"}
+  ]
+}

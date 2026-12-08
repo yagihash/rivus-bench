@@ -1,0 +1,380 @@
+{
+  "program": "pipeline",
+  "lang": "rust",
+  "files": [
+    "main.rs",
+    "out/push.rs",
+    "out/store.rs",
+    "pipe/ingest.rs",
+    "pipe/stage.rs",
+    "pipe/types.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "p-bias",
+      "file": "main.rs",
+      "line": 17,
+      "col": 31
+    },
+    {
+      "kind": "source",
+      "id": "p-tag",
+      "file": "main.rs",
+      "line": 20,
+      "col": 32
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 27,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "p-id",
+      "file": "main.rs",
+      "line": 29,
+      "col": 32
+    },
+    {
+      "kind": "source",
+      "id": "p-name",
+      "file": "main.rs",
+      "line": 29,
+      "col": 57
+    },
+    {
+      "kind": "source",
+      "id": "p-qty",
+      "file": "main.rs",
+      "line": 30,
+      "col": 32
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 43,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 50,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 59,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "norm",
+      "file": "main.rs",
+      "line": 61,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 62,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "clip",
+      "file": "main.rs",
+      "line": 67,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 68,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "pfxfn",
+      "file": "main.rs",
+      "line": 80,
+      "col": 21
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 81,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lblfn",
+      "file": "main.rs",
+      "line": 85,
+      "col": 20
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 86,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "ingest",
+      "file": "main.rs",
+      "line": 97,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "chain",
+      "file": "main.rs",
+      "line": 99,
+      "col": 21
+    },
+    {
+      "kind": "layer",
+      "id": "fan",
+      "file": "main.rs",
+      "line": 100,
+      "col": 13
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "main.rs",
+      "line": 104,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "main.rs",
+      "line": 105,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-note",
+      "file": "main.rs",
+      "line": 106,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-push",
+      "file": "main.rs",
+      "line": 109,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "report",
+      "file": "main.rs",
+      "line": 111,
+      "col": 26
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "main.rs",
+      "line": 112,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 118,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "p-cut",
+      "file": "main.rs",
+      "line": 121,
+      "col": 38
+    },
+    {
+      "kind": "source",
+      "id": "p-note",
+      "file": "main.rs",
+      "line": 121,
+      "col": 58
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 125,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "out/push.rs",
+      "line": 14,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "pfx",
+      "file": "out/push.rs",
+      "line": 15,
+      "col": 32
+    },
+    {
+      "kind": "layer",
+      "id": "zip",
+      "file": "out/push.rs",
+      "line": 16,
+      "col": 18
+    },
+    {
+      "kind": "probe",
+      "file": "out/store.rs",
+      "line": 14,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lbl",
+      "file": "out/store.rs",
+      "line": 15,
+      "col": 31
+    },
+    {
+      "kind": "probe",
+      "file": "out/store.rs",
+      "line": 22,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/ingest.rs",
+      "line": 16,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/ingest.rs",
+      "line": 22,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 12,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 18,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 26,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 33,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "step",
+      "file": "pipe/stage.rs",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 39,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "run",
+      "file": "pipe/stage.rs",
+      "line": 41,
+      "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/stage.rs",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/types.rs",
+      "line": 20,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "take",
+      "file": "pipe/types.rs",
+      "line": 22,
+      "col": 11
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/types.rs",
+      "line": 35,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/types.rs",
+      "line": 47,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "pipe/types.rs",
+      "line": 56,
+      "col": 9
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "Implementation",
+      "TraitObjectType",
+      "ClosureExpression",
+      "IteratorLoopExpression",
+      "MatchExpression",
+      "StructBase",
+      "IfExpression",
+      "GenericParams"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "elem",
+      "file",
+      "pkg",
+      "generic",
+      "return"
+    ]
+  },
+  "uses_kinds": "declared"
+}
