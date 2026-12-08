@@ -289,6 +289,29 @@ func TestCombosRetNotBuilt(t *testing.T) {
 	if err := os.Remove(filepath.Join(tmp, "templates", "go", "combos", "ret", "iface.tmpl")); err != nil {
 		t.Fatal(err)
 	}
+	fp := filepath.Join(tmp, "combos", "go", "return", "truth", "ifstmt--if.flow.jsonl")
+	data, _ := os.ReadFile(fp)
+	if err := os.WriteFile(fp, append(data, []byte(`{"id":"x--iface--ret","combo":"go-ifstmt--if@iface:ret","ctx":"iface","dir":"ret"}`+"\n")...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// the committed truth of the context is still there: the build fails and names the language and context
+	_, err := BuildSummary(tmp)
+	if err == nil || !strings.Contains(err.Error(), `combos/go/return holds truth for context "iface"`) {
+		t.Fatalf("a return context with truth and no template: %v", err)
+	}
+	files, _ := filepath.Glob(filepath.Join(tmp, "combos", "go", "return", "truth", "*.jsonl"))
+	for _, f := range files {
+		data, _ := os.ReadFile(f)
+		var keep []string
+		for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			if l != "" && !strings.Contains(l, `"ctx":"iface"`) {
+				keep = append(keep, l)
+			}
+		}
+		if err := os.WriteFile(f, []byte(strings.Join(keep, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	sum, err := BuildSummary(tmp)
 	if err != nil {
 		t.Fatal(err)

@@ -292,3 +292,18 @@ func TestRetHeadingGuarded(t *testing.T) {
 		t.Errorf("the G14 heading is missing with a return matrix: %v", err)
 	}
 }
+
+// A language whose return matrix has no rows still shows its section, with the contexts not built.
+func TestRetSectionNotBuilt(t *testing.T) {
+	sum := testSummary()
+	sum.CombosRet = map[string]*ComboLang{"rust": {Contexts: []string{}, NotBuilt: []string{"call", "iface"}}}
+	b, err := HTML(sum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"Contexts, return direction (G14)", `id="combos-ret-rust"`, "Contexts not built yet (no return template): call, iface."} {
+		if !strings.Contains(string(b), w) {
+			t.Errorf("missing %q", w)
+		}
+	}
+}

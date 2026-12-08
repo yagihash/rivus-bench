@@ -98,6 +98,21 @@ func countRows(path, ctx string) (int, error) {
 	return n, nil
 }
 
+// hasReturnTruth reports whether a truth file of dir has a row of context ctx. A missing dir has none.
+func hasReturnTruth(dir, ctx string) (bool, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "*.jsonl"))
+	if err != nil {
+		return false, err
+	}
+	for _, f := range files {
+		n, err := countRows(f, ctx)
+		if err != nil || n > 0 {
+			return n > 0, err
+		}
+	}
+	return false, nil
+}
+
 func exists(path string) bool { _, err := os.Stat(path); return err == nil }
 
 // buildCombos computes the matrix of one language from combos/<lang>/reps.json and the committed tree.
@@ -141,6 +156,11 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 			if c.NA != "" || wholeNA || exists(filepath.Join(root, "templates", lang, "combos", "ret", c.Name+".tmpl")) {
 				built = append(built, c)
 			} else {
+				if have, err := hasReturnTruth(filepath.Join(root, "combos", lang, "return", "truth"), c.Name); err != nil {
+					return nil, err
+				} else if have {
+					return nil, fmt.Errorf("combos/%s/return holds truth for context %q, but templates/%s/combos/ret/%s.tmpl does not exist (and the context is not n/a): the committed return cells would vanish from the coverage", lang, c.Name, lang, c.Name)
+				}
 				out.NotBuilt = append(out.NotBuilt, c.Name)
 			}
 		}
@@ -276,14 +296,15 @@ func matrixSection(m map[string]*ComboLang, title, intro string) string {
 }
 
 // CheckCombosNoTodo is the combos part of check-grammar --no-todo: it reads the cells the same way the Contexts
-// section and coverage.json do (BuildSummary), and returns one problem for each cell of lang that is todo or n/a
-// without a reason.
+// sections and coverage.json do (BuildSummary), and returns one problem for each cell of lang, in the argument
+// direction (<fixture>@<ctx>) and in the return direction (<fixture>@<ctx>:ret), that is todo or n/a without a reason.
+// A context listed in not_built has no cells, so it is not reported.
 func CheckCombosNoTodo(root, lang string) []string {
 	sum, err := BuildSummary(root)
 	if err != nil {
 		return []string{err.Error()}
 	}
-	return checkComboCells(sum.Combos[lang])
+	return append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...)
 }
 
 func checkComboCells(cl *ComboLang) []string {

@@ -44,8 +44,7 @@ func dartNA(root string) (map[string]string, error) { return readReasons(root, "
 // fixture and no n/a cell, so they are `todo` in the coverage.
 func dartTodo(root string) (map[string]string, error) { return readReasons(root, "dart", "todo") }
 
-// dartDir is one direction of the Dart generator (the argument direction today; G14 adds the return one): what differs by direction,
-// built once by argDartDir.
+// dartDir is one direction of the Dart generator (the argument direction by argDartDir, the return one by retDartDir): what differs by direction.
 type dartDir struct {
 	ctxs       []string                                        // the contexts that have a template and are not n/a as a whole
 	na         map[string]string                               // templates/dart/combos/na.json: whole contexts and `<fixture>@<ctx>` cells
