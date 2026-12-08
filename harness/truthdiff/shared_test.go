@@ -1,6 +1,7 @@
 package truthdiff
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
@@ -72,4 +73,34 @@ func commitTree(t *testing.T, dir string) {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
 	}
+}
+
+// diffAllKinds diffs all kinds. The coverage kind reads only DirTree and
+// GitTree, so it gets the wrapped trees; any warning is an error, as Diff
+// would skip the kind without notice.
+func diffAllKinds(o, n Tree) ([]Change, error) {
+	raw := func(t Tree) Tree {
+		if m, ok := t.(*memTree); ok {
+			return m.Tree
+		}
+		return t
+	}
+	var rest []string
+	for _, k := range Kinds() {
+		if k != "coverage" {
+			rest = append(rest, k)
+		}
+	}
+	cs, ws, err := DiffW(o, n, rest)
+	if err != nil {
+		return nil, err
+	}
+	cc, ws2, err := DiffW(raw(o), raw(n), []string{"coverage"})
+	if err != nil {
+		return nil, err
+	}
+	if ws = append(ws, ws2...); len(ws) > 0 {
+		return nil, fmt.Errorf("warnings: %+v", ws)
+	}
+	return append(cs, cc...), nil
 }

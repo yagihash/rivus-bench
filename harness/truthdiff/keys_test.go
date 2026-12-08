@@ -73,7 +73,7 @@ func TestV020ToWorktreePasses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cs, err := Diff(GitTree{Ref: "v0.2.0", Dir: "../.."}, worktree, nil)
+	cs, err := diffAllKinds(GitTree{Ref: "v0.2.0", Dir: "../.."}, worktree)
 	if err != nil {
 		t.Fatal(err)
 	}
