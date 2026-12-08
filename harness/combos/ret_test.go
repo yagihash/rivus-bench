@@ -1,6 +1,7 @@
 package combos
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -87,5 +88,22 @@ func TestLoadRetTemplate(t *testing.T) {
 	}
 	if _, err := LoadRetTemplate(root, "go", "bad"); err == nil {
 		t.Error("a template without {RET} loaded")
+	}
+}
+
+// combos/go/return/_meta.json lists exactly the contexts that the return direction generates.
+func TestReturnMetaContexts(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(repoRoot, "combos", "go", "return", "_meta.json"))
+	if err != nil {
+		t.Skip("no combos/go/return/_meta.json")
+	}
+	var m struct {
+		Contexts []string `json:"contexts"`
+	}
+	if err := json.Unmarshal(data, &m); err != nil {
+		t.Fatal(err)
+	}
+	if want := retTemplateContexts(repoRoot, "go"); !reflect.DeepEqual(m.Contexts, want) {
+		t.Errorf("_meta.json contexts %v, the generated contexts %v", m.Contexts, want)
 	}
 }

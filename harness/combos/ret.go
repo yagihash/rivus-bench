@@ -230,7 +230,7 @@ func GenerateReturn(root, lang string) error {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
 	if lang == "go" {
-		return generateGoFixtures(root, lang, true)
+		return generateGoFixtures(root, lang, retDir(root, lang))
 	}
 	return nil
 }

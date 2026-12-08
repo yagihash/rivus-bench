@@ -263,11 +263,11 @@ func TestCheckOfString(t *testing.T) {
 }
 
 func TestPkgImports(t *testing.T) {
-	got, err := pkgImports("go", "x", []string{"b/b.go", "a/a.go", "a/a2.go", "m.go"})
+	got, err := pkgImportsIn("go/fixtures", "x", []string{"b/b.go", "a/a.go", "a/a2.go", "m.go"})
 	if err != nil || got != "\ta \"github.com/yagihash/rivus-bench/combos/go/fixtures/x/a\"\n\tb \"github.com/yagihash/rivus-bench/combos/go/fixtures/x/b\"\n" {
 		t.Errorf("%q %v", got, err)
 	}
-	if _, err := pkgImports("go", "x", []string{"a/p/p.go", "b/p/p.go"}); err == nil {
+	if _, err := pkgImportsIn("go/fixtures", "x", []string{"a/p/p.go", "b/p/p.go"}); err == nil {
 		t.Error("two subpackages of one name must fail")
 	}
 }
