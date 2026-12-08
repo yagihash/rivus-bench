@@ -1,0 +1,327 @@
+{
+  "program": "reqhandler",
+  "lang": "rust",
+  "files": [
+    "audit.rs",
+    "main.rs",
+    "req/decode.rs",
+    "req/types.rs",
+    "req/validate.rs",
+    "respond.rs",
+    "svc/repo.rs",
+    "svc/service.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "audit.rs",
+      "line": 13,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "audit.rs",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "audit.rs",
+      "line": 23,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 16,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "r-key",
+      "file": "main.rs",
+      "line": 18,
+      "col": 26
+    },
+    {
+      "kind": "source",
+      "id": "r-line",
+      "file": "main.rs",
+      "line": 20,
+      "col": 29
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "r-hdr",
+      "file": "main.rs",
+      "line": 28,
+      "col": 58
+    },
+    {
+      "kind": "source",
+      "id": "r-qty",
+      "file": "main.rs",
+      "line": 29,
+      "col": 33
+    },
+    {
+      "kind": "source",
+      "id": "r-name",
+      "file": "main.rs",
+      "line": 29,
+      "col": 59
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 42,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 46,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "main.rs",
+      "line": 47,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "main.rs",
+      "line": 48,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dec",
+      "file": "main.rs",
+      "line": 50,
+      "col": 21
+    },
+    {
+      "kind": "layer",
+      "id": "svc",
+      "file": "main.rs",
+      "line": 56,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 67,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "r-id",
+      "file": "main.rs",
+      "line": 69,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 74,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 84,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "req/decode.rs",
+      "line": 18,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "req/decode.rs",
+      "line": 25,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "req/decode.rs",
+      "line": 31,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "req/decode.rs",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "req/types.rs",
+      "line": 23,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "req/validate.rs",
+      "line": 14,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "req/validate.rs",
+      "line": 24,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "req/validate.rs",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "respond.rs",
+      "line": 6,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-status",
+      "file": "respond.rs",
+      "line": 8,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-body",
+      "file": "respond.rs",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-push",
+      "file": "respond.rs",
+      "line": 13,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/repo.rs",
+      "line": 12,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/repo.rs",
+      "line": 18,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/repo.rs",
+      "line": 29,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "hook-add",
+      "file": "svc/repo.rs",
+      "line": 32,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/repo.rs",
+      "line": 37,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "hook-upd",
+      "file": "svc/repo.rs",
+      "line": 40,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/service.rs",
+      "line": 23,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "svc/service.rs",
+      "line": 36,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "svc/service.rs",
+      "line": 39,
+      "col": 35
+    },
+    {
+      "kind": "layer",
+      "id": "add",
+      "file": "svc/service.rs",
+      "line": 42,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "svc/service.rs",
+      "line": 50,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "svc/service.rs",
+      "line": 60,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "IfExpression",
+      "MatchExpression",
+      "TryPropagationExpression",
+      "StructBase",
+      "TraitObjectType",
+      "ClosureExpression",
+      "Implementation",
+      "Enumeration"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "field",
+      "elem",
+      "file",
+      "pkg",
+      "ref",
+      "return"
+    ]
+  },
+  "uses_kinds": "declared"
+}
