@@ -1,5 +1,5 @@
-// The runtime of the generated Dart fixtures and their driver
-// (docs/DESIGN.md §2.1, §2.2, §2.3, §2.4). SDK only, no packages.
+// The runtime of the generated Dart fixtures and their driver. SDK only, no packages. The flow of the take as a whole (marks, d(), exploring, probes, activations, the cfg
+// truth) is the doc of the Go package harness/truth; this header is what is Dart's own.
 //
 // The driver of a fixture is
 //
@@ -14,6 +14,101 @@
 //
 // "--seq 1,0,1" runs that one sequence (for fresh_process rows). On an error
 // nothing is written to stdout; the message goes to stderr, exit status 1.
+//
+// d() and the driver. The state is top-level, reached through a zone value. Uncaught exceptions are caught in the
+// driver with runZonedGuarded and recorded as end "throw". An async fixture: the driver awaits the fixture's
+// returned Future. `assert`: the truth is taken with --enable-asserts (the analyzer-style view, where `assert`
+// is a branch to a throw); both modes are recorded when they differ: the cfg line always has `runs` from the
+// asserts-enabled run (the primary truth), and only when the merged runs of the two modes differ it also has
+// "modes":{"asserts":[runs],"no_asserts":[runs]}. A calls line seen in one mode only has "modes":["asserts"]
+// or ["no_asserts"]. `_meta.json` has "asserts":"enabled". Each fixture is compiled once (`dart compile
+// kernel`) and the kernel file is run in both modes (and once per sequence for fresh_process rows).
+//
+// Call sites. The probe p('<id>') captures StackTrace.current and parses it with a regular expression: Dart
+// stack frames contain file:line:col, both for explicit and implicit calls (getter, setter, toString() in
+// interpolation, call(), operators, async resumption points), with one exception: the frame of a `late`
+// accessor that calls its initializer has no position (checked on the Dart 3 VM, source and kernel alike). The
+// probe in an async function reports the resumption frame; the truth contains the entry call only. For a call
+// made from inside the SDK, all frames of StackTrace.current are parsed and the first fixture frame is the
+// site (`via: "std"`; see the doc of package harness/truth). The `site` and `stmt` of each implicit-call kind
+// follow from the stack of the run and the source, never from a tool (the kinds themselves are docs/SPEC.md §3):
+//
+//   - lazy-init (the initializer of a `late` variable, and also of any top-level variable or static field, which
+//     the VM initializes lazily at the first read through the same accessor frames): `site` is the read that
+//     triggered the initializer (the first positioned fixture frame below the accessor frames); `stmt` is the
+//     declaration: the run gives the line of the initializer expression, and the harness restores the column
+//     of the declaration on that line, its `late` keyword if it has one, else its first token (the
+//     declaration must be on that one line, else the harness fails). The initializer runs once, so the one call
+//     has the first read as `site`. A local `late` variable has no accessor frame of its own, so its read has
+//     no position at all (the nearest positioned frame would be wrong): the harness fails on it, and a table
+//     row for it is n/a with that reason. Top-level and field `late` are observable.
+//   - getter, setter, call (calling an object with call()), operator: `site` is the expression that the stack
+//     reports (the name of the getter or setter, the `(` of call through its object, the operator token); no
+//     `stmt`, the cause is the site itself.
+//   - pattern-getter (a field of an object pattern, `A(x: var v)`, `A(:var v)`): the getter's `site` is the `:`
+//     of the field, not its name (checked); no `stmt`.
+//   - tostring: `site` is the string literal that is interpolated (the caller is the SDK, so `via: "std"`; no API
+//     is called in the source, so no `via_entry` and `via_syntax: "interpolation"`); no `stmt`.
+//   - std-callback: a fixture function that the SDK calls: a closure, a constructor tear-off, a comparator
+//     (List.forEach, List.sort, toList on a mapped iterable), or the body of a `sync*` generator consumed by an
+//     SDK function (o.toList(), `via_entry: "Iterable.toList"`). `site` is the call of the SDK function in the
+//     fixture, `via: "std"`, `via_entry` is that SDK function; no `stmt`.
+//   - sync-star-iterate: the body of a `sync*` generator, which runs when a for-in asks the iterator for its
+//     first element. `site` is the iterable of the loop, `via: "std"`, no `via_entry` (the source calls no API)
+//     and `via_syntax: "sync-star-iteration"`; no `stmt`.
+//   - await-for: the body of an `async*` generator, which runs when an `await for` listens to its stream. `site`
+//     is the `await` of the loop; no `via`, no `stmt`.
+//   - yield-star: the body of an `async*` generator that a `yield*` of another `async*` generator runs. `site` is
+//     the `yield*`; no `via`, no `stmt`. It is only the async* case: in a `sync*` generator the inner body runs
+//     from the SDK's iterator, so it is recorded like the outer one (std-callback at the consumer, or
+//     sync-star-iterate under a for-in), with no yield-star edge.
+//   - await-std: the body of an `async*` generator that an SDK stream consumer (`await s.toList()`) starts. The
+//     stack of the run ends at the `await` where the function is suspended, so that is the `site`;
+//     `via: "std"`, `via_entry` is the consumer (Stream.toList, from the source); no `stmt`.
+//   - Calling a generator (sync* / async*) is not itself a call edge: the call only creates the iterable or
+//     stream, and the body runs later at the consumer. The edge recorded is the consumer's one above, never an
+//     edge at the call that created it.
+//   - super-ctor (the implicit super() of a generative constructor, also with super parameters): the callee is
+//     the superclass constructor; no `via`. `site` and `stmt` are the subclass constructor's name in its
+//     declaration (the part after the dot of a named one), or the class name when the class has no written
+//     constructor; `stmt` is the same position as `site`, because the cause of the call is that constructor. The
+//     frame of such a constructor has no position in the stack (only its name, `new Sub`), so the driver reports
+//     the constructor (`ctor`, e.g. Sub, Sub.named) and the harness restores the position from the source (the
+//     class declaration, then the first constructor declaration in its body). An explicit super(...) in an
+//     initializer list has a position in the stack and stays an explicit call at it.
+//   - redirect-ctor (the target of a redirecting factory): `site` is the creation expression that started it, at
+//     the constructor's name (the part after the dot of a named one); no `via`, no `stmt`. A redirecting factory
+//     has no body and no frame, so no function stands as its caller and the caller of the target is the function
+//     that wrote the creation expression; this(...) and this.named(...) in a generative constructor are
+//     explicit calls at their own position (fixture redirectingconstructorinvocation), and so are super(...)
+//     and super.named(...), which call the superclass only (superconstructorinvocation).
+//   - finally: not an implicit-call kind. The compiler copies the finally block to each exit, and a call in it
+//     shows as an ordinary call at its own position (checked), so the truth records an explicit call there and
+//     the control flow is in the cfg truth.
+//   - Async resumption: not an edge (the entry call only, above).
+//
+// Callee ids and the ends of activations. The committed fixture has only the entry probe `p('<id>');` as the
+// first statement of a body; a function written with `=>` is left as the template wrote it, with its probe
+// recorded in a comment at the end of its line, `// @p <from>-<to> <id>` (the byte range of the expression in
+// the line). take-truth adds the wrapper to a copy (harness/wrap): `final $a = p('<id>'); try {` as the first
+// line of a body, `} catch (_) { pe($a, 'throw'); rethrow; } finally { pe($a, 'return'); }` in front of the
+// body's closing brace, and `px(p('<id>'), () => <expr>)` around an expression body. The copy has the same
+// line count; the columns after an edit on a line move, and the harness maps every call-site column back to the
+// committed fixture (it subtracts the characters added before it on its line), so the truth holds positions of
+// the committed fixture. A position inside text the wrapper added is an error.
+//
+// Which function a mark is in: the first fixture frame of StackTrace.current at each t() is written as `lines`
+// in the driver output, and the harness finds the body by the probe line with strings and comments stripped
+// and braces matched from it (harness/truth/dart.go, no analyzer).
+//
+// Static reads of the source (nothing here is observed). Everything above is taken from a run. Two things are
+// read from the source with the pinned `analyzer` package instead (grammar/dart/bin), because a run cannot
+// show them:
+//
+//   - via_entry of a call made from the SDK: the static type of the receiver and the method name
+//     (harness/truth/dartstatic.go; see the doc of package harness/truth).
+//   - the calls to constructors without a body (harness/truth/dart.go, BodilessCtorsFile).
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

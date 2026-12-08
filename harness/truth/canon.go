@@ -1,5 +1,3 @@
-// Package truth takes the ground truth of the Go fixtures by running them
-// (docs/DESIGN.md §2.3, §2.4, §3). Stdlib only.
 package truth
 
 import (

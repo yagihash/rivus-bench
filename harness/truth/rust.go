@@ -23,10 +23,278 @@ import (
 	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
-// The Rust truth is taken like the Dart one (§2.3, §2.4): the driver (harness/rt/rust/src/rt.rs)
-// reports the real column of every call site from std's Backtrace (docs/RUST-BACKTRACE.md), so
-// nothing is restored from the source. Each fixture is a package of its own (fixtures/rust/<id>);
-// take-truth builds a copy of it with the wrapped fixture.rs in a temporary tree, in debug.
+// How the Rust truth is taken. The flow as a whole is the doc of this package (doc.go); this is what is
+// Rust's own. The driver (harness/rt/rust/src/rt.rs) reports the real column of every call site from std's
+// Backtrace (see its header), so nothing is restored from the source. Each fixture is a package of its own
+// (fixtures/rust/<id>; harness/gen/rust.go says how it is generated).
+//
+// Build. For each fixture take-truth copies Cargo.toml and main.rs into a temporary tree with the layout of
+// the repository (a link to harness/ makes the driver's #[path] hold), writes the wrapped fixture.rs there and
+// builds it in debug (cargo build --offline, a target directory per fixture; a fixture with no dependency
+// goes through rustcArgs directly). The wrapper (harness/wrap/rust.go) is one edit per function:
+// `let _a = p("<id>");` becomes `let _a = p("<id>").guard();`. The guard is dropped when the function is left
+// and ends the activation as `return`, or as `panic` when a panic that began inside the function is
+// unwinding (rt.rs). No line moves, and the edit is on the probe's line, after the call of p, where no call
+// site is; the map back to the committed columns is still applied.
+//
+// Modes and runs. One mode (`run`). The driver explores the decision sequences in the process, or runs one
+// --seq per process for a fresh_process row. The function of a mark is found from the line of its t() call
+// (Location::caller()) and the body whose first statement is `let _a = p("<id>");`.
+//
+// Calls. Positions are those of the backtrace: the column is the start of the callee's name, the site of a
+// call made from inside std is the first fixture frame above it, and `via: "std"` is set. A call is explicit
+// when it has no `via` and the source at its position is `name(`, `name::<T>(` or a path ending in the name,
+// or a call `f(` of a variable that an earlier `let f = name;` or `f = name;` binds to the function (a
+// function pointer) or of the alias of `use path::name as f;`; every other call is implicit and exactly one
+// kind in the row's implicit_calls must claim it, and each listed kind must be observed (both ways; see the
+// doc of the package). `via_entry` and `stmt` are never read from the frames: a kind is added to
+// rustConstructs together with the template that needs it and with the static reading of the call
+// expression at the site (as written, std only). An implicit call that no listed kind claims fails the take
+// instead of being guessed.
+//
+// Notes on kinds (the kinds and their site/stmt/via are docs/SPEC.md §3; the shape each one reads from the
+// source is next to its entry in rustConstructs):
+//
+//   - for-into-iter, for-next, for-iter-callback: the site is the iterable of the loop and stmt its `for`
+//     keyword, both read from the source line; the into_iter and next of std's own types are no edges.
+//   - try-from: the From::from that `?` on a Result calls to convert the error is made from std's
+//     FromResidual::from_residual (checked on the toolchain), so it is via std with via_syntax
+//     "try-operator"; the site is the start of the operand (`step()?`) and stmt is the `?`. Limit: the
+//     operand is read up to the first `;`, `{`, `}` or `"` of the line and must hold one `?`; a nested
+//     operand (`a()?.b()?`) would give the inner `?` as stmt, so the take fails until a template needs it.
+//     Only a From impl written in the fixture is observed: the conversion of `?` between std's own types is
+//     a std impl and the probe sees no function of the fixture in it, so TryPropagationExpression#result uses
+//     two error types of the fixture and its `From<Low> for High` is the call in the truth, on the error path
+//     only. `?` on an Option calls only std's FromResidual: it has no call in the truth, only the control
+//     flow (the early return of None).
+//   - Operators on a fixture type (op-binary, op-compound, op-unary, op-deref, op-comparison): a row lists one
+//     when its template has a type with its own impl of the operator's trait and applies the operator to it,
+//     next to the same operator on integers of std, where nothing of the fixture is called (the built-in
+//     operation is no call). `==` calls eq and `!=` calls the provided ne of std, which calls the eq of the
+//     fixture (via std); `<`, `<=`, `>`, `>=` call the provided lt, le, gt or ge of std, which call the
+//     partial_cmp of the fixture, the only method of PartialOrd that the fixture writes. What is recorded is
+//     what is observed: the call that the fixture's own method makes into std (`self.v.partial_cmp(&o.v)`) is
+//     no edge. The site is the start of the expression (its left operand, as the backtrace says), stmt is
+//     the operator, and there is no via_entry because the source calls no API. via_syntax is written only
+//     when the call has a via (`!=`, `<`, ... on a fixture type); `==` and every arithmetic operator on a
+//     fixture type are called by the fixture itself. `*` on a reference or a Box of std is built in and calls
+//     nothing (DereferenceExpression#builtin). The binary kinds claim a call only when the source from the
+//     site is `operand OP operand` and the callee is the method that OP names (the table rustOpKind).
+//   - A call through a function pointer is explicit (CallExpression#fn-pointer): the source writes `f(x)`,
+//     the callee is the function that `f` holds. The site is the start of `f`, which is not the callee's
+//     name, so the resolver also takes `ident(` as the call when an earlier line binds the variable to it
+//     (`let f: fn(i32) -> i32 = double;`); a call the source does not show as a call (`for x in make()`) is
+//     not read this way. A closure called through its variable is explicit too (ClosureExpression#fn,
+//     #fn-mut, #fn-once, #move): the callee's id is `fixture.rs:L:C closure` (the position of its opening
+//     `|`), and the resolver takes `ident(` as the call when an earlier line binds the variable to a closure;
+//     the mark order shows the capture (`move` copies a Copy value, so the original is unchanged). A
+//     closure's probe stands in its block body (a closure with an expression body is a generator error). A
+//     call written `<Dog as Named>::id(x)` (site: the `<`) or through a parameter of the enclosing function
+//     (`f(1)` in `fn apply<F: Fn(i32)>(f: F)`) is explicit, like a call through a function pointer. A
+//     tuple-struct or enum-variant constructor (`W(x)`) calls no function of the fixture, so it has no edge.
+//   - extern-symbol (trap row): a `#[unsafe(no_mangle)] extern "C" fn` is declared again in an
+//     `unsafe extern "C"` block of the same crate and called as `unsafe { ffi::greet() }`. The source reaches
+//     only the declaration (an item with no body); the linker connects it to the definition. The probe
+//     stands in the definition, so the callee is the observed frame (the definition's position), never read
+//     from the syntax, and the site is the call in the fixture; ResolveRust claims an edge for it when the
+//     callee's definition has no_mangle among the attributes above it and the source at the site is a call
+//     of its name, which would otherwise read as an explicit call.
+//   - auto-deref and op-index: auto-deref is the Deref::deref (or DerefMut::deref_mut) that a field access
+//     `w.f` or a method call `w.m()` makes when `w` is a fixture type that derefs to the type that has the
+//     field or the method (FieldExpression#deref, MethodCallExpression#auto-deref); the method `m` itself is
+//     an explicit call as any other. The site is the start of the expression (`w`), stmt is the `.`, and
+//     there is no via. op-index is the Index::index or IndexMut::index_mut of a fixture type that `b[i]`
+//     calls; the backtrace gives the `[` as the site, which is also the stmt. Indexing an array or a slice of
+//     std is built in and calls nothing; an index out of bounds panics (IndexExpression#array-oob,
+//     end "panic"). A `panic!` that ends a call is recorded as end "panic" of the call and of the run (the
+//     driver's catch_unwind): ReturnExpression#return-value has one. `panic!` itself is a std macro (a trap
+//     row) and makes no edge.
+//   - derive (TraitImpl#derive-clone, #derive-partial-eq, #derive-debug): `#[derive(T)]` makes the compiler
+//     write `impl T for S`; the function it writes has no probe, so it is no edge, and the call it makes to the
+//     field type's own impl (Id::clone) is the edge the probe sees. See rustDeriveTraits for the positions.
+//     stmt is the trait named in the `#[derive(..)]` above the type (for Debug, the site), found in the
+//     source; a derive that is not there fails the take. Only the traits of rustDeriveTraits are read; a
+//     derived trait outside it needs its own entry there. A cfg_attr(pred, derive(..)) is read when pred
+//     holds, evaluated for true, false, debug_assertions and all/any/not of them (the vocabulary of the
+//     fixtures; an inactive one above an active one is skipped, and any other predicate is not the derive,
+//     so the take fails).
+//   - drop (group "drop and temporaries"): the call is made by drop glue (core::ptr::drop_glue::<T>, which
+//     the probe skips as glue), and the frame above the glue is the fixture function itself, so the call has
+//     no via (checked on the toolchain): the site is the end of whatever owned the value, as the backtrace
+//     gives it, and stmt is the same position, since the end is the cause and the source names nothing
+//     earlier that is not a guess (the `let` of the value cannot be told from the `}`). The static reading of
+//     the site, from the source line, is one of: a `}` (the end of a block or function: locals in the
+//     reverse order of their declaration, the fields of a struct in the order of its declaration, a
+//     parameter at the end of the function it was moved into, the values owned by a scope that a panic
+//     unwinds, the temporaries of the condition of an `if let`, which end at the `}` of its then block, and
+//     the temporary of a `match` scrutinee, which ends at the `}` of the `match`), or a `;` (the end of the
+//     statement whose temporary it is: its column is that `;`, a position inside the line), or the start of
+//     an assignment `place = new` (the old value of the place is dropped there, after the right operand was
+//     evaluated: AssignmentExpression#drop-old; the reading is the place followed by a single `=`, so a
+//     comparison or a compound assignment is not claimed), or the last character of the tail expression of a
+//     block that has no `;` (its temporary ends there, before the locals of the block: edition 2024,
+//     BlockExpression#tail-temporary; the reading is a single character that ends its line). So a binding
+//     that moves a value out of its owner (a pattern by value) shows as a drop at the end of the arm, and a
+//     `ref` binding as a drop at the end of the owner's scope. An explicit `drop(x)`, `mem::drop(x)` or
+//     `std::mem::drop(x)` is the call of std's function that takes the value: via std, the site is the
+//     start of the call, and via_entry is std::mem::drop (a site spelled core::mem::drop(..), or
+//     `mem::drop(..)` / `drop(..)` with a `use core::mem..` in the source, gives core::mem::drop; read from
+//     the source, not from the frames). via_syntax is not written for drop (the writer writes it with via).
+//     Edition 2024 timing is in the truth as the order of the marks and the site: the temporary of an
+//     `if let` scrutinee is dropped before the `else` branch (IfExpression#if-let-temporary: the marks of
+//     drop come before those of the else branch, and in the then branch after them; the site is the `}` that
+//     ends the then block in both), and the temporary of a block's tail expression is dropped before the
+//     block's locals (BlockExpression#tail-temporary). The `match` scrutinee did not change in edition 2024,
+//     and MatchExpression#scrutinee-temporary is the counterpart of if-let-temporary: its temporary lives to
+//     the end of the whole match, so the mark of drop comes after the arm body in both runs, and the site is
+//     the `}` that ends the match. In a let chain (IfExpression#let-chain, each condition failing once) the
+//     temporaries of the lets are dropped in reverse order of their evaluation, at the same `}` whichever
+//     condition failed. A panic that unwinds a scope drops its values at the `}` of the scope
+//     (BlockExpression#drop-unwind, end "panic"). A value that was moved away has no drop at the end of its
+//     scope: its drop is the one at its new owner's end (the callee's `}`, or the `drop(x)`), and the cfg
+//     marks placed in drop give the order. A conditional move leaves both: one run drops at the `drop(x)`,
+//     the other at the `}`. What is not claimed fails the take (a Vec or Box of values drops its elements
+//     from a Drop of std: via std at a `}`, which no kind claims).
+//   - Inline assembly (inline-assembly.*, x86_64 only, kind asm-call; checked on the toolchain). Every
+//     template is in `#[cfg(target_arch = "x86_64")]` blocks and its row has `arch`: this is the one use of a
+//     predicate that depends on the target, and the reason that the truth of these rows is taken in CI
+//     (linux x86_64) and not on a developer's machine, where the block is not compiled (the rest of the
+//     fixture, t(1) and t(9), is). The block is code that the compiler does not read: an asm! is one statement
+//     with operands, and what the truth can see of it is what the operands say. A `label { .. }` operand is a
+//     block of Rust the assembly can jump to: the statements in it are in the same function, so the edge is
+//     only in the marks (a `jnz` that d() decides makes the marks of the block appear in one run and not in
+//     the other). A `sym f` operand names a function that the template calls with `call {f}`: the probe of f
+//     sees a caller frame with no frame of its own for the block, so the frame above it is the function that
+//     holds the asm!, at the start of the `asm!(` macro (the position the backtrace gives for the whole
+//     block, not the line of the call instruction), and the source has no call expression there: asm-call,
+//     site and stmt the start of `asm!(`, no via. The take reads the source for it: the asm! at the site (its
+//     operands one per line, ending at the line `);`) must have a sym operand that names the callee, or the
+//     take fails (rustAsmSym). `options(noreturn)` ends the run at the block: nothing after it runs, and the
+//     template leaves through a label operand that returns. The operands in, out, lateout, inout, inlateout
+//     and const only move values in and out, and the options, clobber_abi, the register classes and the
+//     template string forms change what the compiler may assume or how the template is written, not what
+//     runs, so the truth is the same cfg and calls as for any function. The structural n/a rows are
+//     AsmOperand and RegSpec (alternations); AsmArgs has a template of its own.
+//   - Conditional compilation (CfgAttribute, CfgAttrAttribute, CfgSelect; no new kind). A false cfg removes
+//     the item, statement, arm or cfg_attr before anything else reads it, so the truth only has the calls and
+//     marks of what is left (two functions with one name under opposite cfgs are one function; `cfg!` is a
+//     bool in an expression and both branches stay in the program, cfg_select! keeps the first arm whose
+//     predicate holds). The truth is committed from macOS and checked on linux, so a predicate that differs
+//     by target (target_os, unix, windows, target_pointer_width, feature) is never used in a fixture; the
+//     templates use debug_assertions (the fixtures are built in debug), true, false and all/any/not of them.
+//     CheckRust (harness/gen/rust.go) does not count an attribute line's all(, any(, not( or cfg( as calls.
+//   - Other attributes. The plain attributes are rows of attributes.OuterAttribute, one variant each: derive,
+//     track-caller and must-use have templates, and the rest are n/a with the reason that they change the
+//     diagnostics, the layout, the symbol or the build, not what runs. #[inline], #[inline(always)] and
+//     #[inline(never)] (InlineAttribute#hint, #always, #never) are templates that show the truth is the same
+//     with each, also `always` in a debug build (checked on the toolchain: the probe finds the function at the
+//     same position, and the sites do not move); a diff between the three files would be a bug.
+//     #[global_allocator] (OuterAttribute#global-allocator, kinds alloc and dealloc) makes std call the
+//     static's alloc and dealloc for every allocation of the process, the runtime's own and the probes'
+//     included, so the fixture's allocator is rt::Gate(Counting): the gate (rt.rs) forwards to Counting only
+//     between arm(true) and arm(false) and never from inside itself (a thread-local flag: what a probe
+//     allocates goes to System; arm is per thread too, so a fixture must not allocate from another thread
+//     while armed), and the region has one Box::new(1) and its drop. The truth has the two calls and nothing
+//     else; the site and the stmt are the line of the fixture that allocates or frees, the call of std,
+//     via std and a via_entry taken from the source at the site. The shim (__rustc::__rust_alloc,
+//     __rust_dealloc) that the attribute generates stands at the static, in the fixture file, so it is the
+//     nearest fixture frame (checked on the toolchain), but the source has no call there; the probe skips it
+//     and takes the first frame that is the fixture's own code (`attribute` in rt.rs, unit test
+//     skips_the_global_allocator_shim). #[must_use] changes only the warnings. #[track_caller]
+//     (OuterAttribute#track-caller) changes what Location::caller() gives, not the frames: tracked() reads
+//     the line of its call and the same function without the attribute reads its own line, and the fixture
+//     records the number as a mark. The calls of the truth are not moved by it.
+//   - macro-expansion (group "attributes and macros"). A macro_rules! call is expanded before anything runs,
+//     so the call that its transcriber writes (`step($n)`) is a call written once, in the definition, and made
+//     from every invocation. What the backtrace gives for it is the debug info of the expansion, and that is a
+//     choice of the macro (#[collapse_debuginfo], CollapseDebuginfoAttribute, checked on the toolchain): with
+//     `no`, which is what a macro has without the attribute, the position is the call's own tokens in the
+//     transcriber (an explicit call, and all invocations share the edge); with `yes` it is the invocation,
+//     `name!(` (the delimiter may be (, [ or {), where the source writes no call: the kind macro-expansion,
+//     site and stmt the start of the path of the macro, no via. The macros of the templates under
+//     macros-by-example and macros say `yes`, so that the truth has the expanded calls at the invocation
+//     site (one edge for each invocation, however many calls the transcriber has with that callee). A call
+//     in an argument of an invocation (`twice!(step(2))`) keeps its own tokens and its own position in either
+//     case: it is an explicit call, called once for each time the transcriber pastes it (`$e` is not
+//     evaluated once; the marks show it). The collapse is for what a macro expands to in a body (an
+//     expression or statements): the body of a function that a macro in item position declares keeps the
+//     positions of its own tokens in the transcriber even with `yes` (MacroInvocation#item, checked on the
+//     toolchain), so a call there is an explicit call. Only a macro of the fixture is read this way; the
+//     macros of std are trap rows.
+//   - Procedural macros (ProcMacroDeriveAttribute, kind proc-macro-derive; checked on the toolchain and in the
+//     sandbox). A procedural macro has to be a crate of its own (proc-macro = true), and a local path crate
+//     that uses only proc_macro of the toolchain works in the fixture layout and in the sandbox: no registry,
+//     no syn, no quote (the macros of the templates read tokens with proc_macro::TokenTree and build the
+//     output from text with str::parse), and cargo build --offline needs nothing else. So a fixture can bring
+//     crates: the lines of its template after `//file: pm/Cargo.toml` and `//file: pm/src/lib.rs` are the
+//     files of the crate pm/ in the fixture directory (`ext/` is the other directory allowed, a library
+//     crate), generate writes a path dependency for each crate into the fixture's Cargo.toml, and take-truth
+//     copies the whole directory but fixture.rs into the build tree. The crates are not wrapped and make no
+//     marks. The code that a derive returns is made from text, so its tokens have the span of the call site,
+//     and the backtrace puts the calls it makes at the derive macro's name in the `#[derive(...)]` list
+//     (column of `Hello` in `#[derive(Hello)]`): site and stmt are that position, no via. The kind reads the
+//     position from the source (a name in a derive list where no call is written) and does not tell two
+//     derive macros of one list apart. CollapseDebuginfoAttribute#external uses the ext/ crate: a
+//     macro_rules! of another crate that says `external` is collapsed to its invocation, and one of the
+//     fixture's own crate that says `external` is not (the site is its transcriber). What is not done:
+//     attribute-like and function-like procedural macros (no row of the Reference grammar is about them),
+//     and a macro whose output is not made from text (Span::mixed_site(), Span::def_site(), tokens of the
+//     input with their own spans).
+//   - async. The executor is written in the fixture (std only, one thread): block_on boxes the future, polls
+//     it in a loop with Waker::noop() (std's no-op waker) and a Context, and returns the Ready value; a
+//     fixture future (Yield) is Pending on its first poll and Ready on the second, so the loop polls again and
+//     the executor's t() in the loop counts the polls. The body of an async fn or async block is a function
+//     with the probe as its first statement: it is entered at its first poll (async-poll, site the `poll(`
+//     call of block_on; the Pin forwarding frames are glue, so no via), and its later resumptions are not
+//     edges. An .await that polls a fixture future or an inner async body is await-poll (site the `await`
+//     keyword). A block_on that polls the same body again adds no edge, so the order of the await points is
+//     in the marks of the cfg (scope: run). AwaitExpression, AsyncBlockExpression#block/#move and
+//     Function#async-fn use async.tmpl.
+//
+// Rows with `arch`. take-truth runs a row only when its `arch` is the machine's (GOARCH amd64 is x86_64);
+// for another machine it copies the committed cfg, calls and flow files of the fixture into the result
+// unchanged, so that neither the take nor -twice changes or deletes them, and a row whose truth is not
+// committed yet has none. The truth is taken in CI (linux x86_64, scripts/ci/rust.sh), as a developer's Mac
+// cannot run x86_64 asm!. Getting it into the repository: CI's "Check the Rust truth" step takes the truth
+// like for every row, and when truth/rust differs from the commit it fails and prints the patch that makes
+// it match (gzip and base64 between -----BEGIN PATCH----- and -----END PATCH-----, check_clean of
+// scripts/ci/lib.sh); the developer runs `gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`
+// and commits the result, and the next run finds no diff. No workflow file or secret is involved, and
+// nothing writes to a branch from CI.
+//
+// _meta.json has "lang":"rust", "lang_version":"2024" and "edition":"2024" (the same value: the edition is the
+// language version), "toolchain" as `rustc --version` gives it without the `rustc` word, "overflow_checks":true
+// and "flow_sources" (the source values of the value-flow check). Overflow checks: the generated profile does
+// not set overflow-checks, so the dev default holds: on. Arithmetic overflow panics only then, so the cfg
+// truth (the panic branch and end "panic") of the rows that overflow depends on it, as Dart's assert depends
+// on --enable-asserts: ArithmeticOrLogicalExpression + and *, CompoundAssignmentExpression += and *=, and
+// NegationExpression - (`-i32::MIN`); with checks off they would wrap and run to the end with no panic.
+// `_meta.json` records it from the profile (gen.RustOverflowChecks, and CARGO_PROFILE_DEV_OVERFLOW_CHECKS if
+// set), and take-truth fails if it is off unless the committed _meta.json already says false.
+//
+// The flow check. For a row with a meaning entry, take-truth gives the copy it builds a main.rs whose
+// rt::driver call is rt::driver_flows with the fixture's `pub fn flow_*` / ctrl_1 functions (the committed
+// main.rs is unchanged), runs it with --flows once per source value and applies the shared check
+// (flowcheck.go). A row with an `arch` is checked only where it is taken.
+//
+// Environment. On macOS, take-truth sets DEVELOPER_DIR=/Library/Developer/CommandLineTools and an SDKROOT for
+// the builds (rustsdk.go), because the default developer dir resolves through /var/select/developer_dir,
+// which the sandbox cannot read, and the Command Line Tools' ld can be older than the newest SDK next to it,
+// whose .tbd files list architectures it rejects (`unknown architecture arm64e.x1-macos`). The SDK is chosen
+// by trying: MacOSX.sdk, then the other MacOSX*.sdk from newest to oldest; each is tried by linking a tiny
+// program with rustc, once per process, and the first that links is used. If none does, the take fails with
+// a message naming both causes. To override, set DEVELOPER_DIR or SDKROOT yourself: if either is set, nothing
+// is set. Linux (CI) is untouched. CARGO_HOME is the caller's (a directory under $TMPDIR in the sandbox).
+//
+// Debug info of the build. A fixture with no dependency is built by rustc directly (rustcArgs), with
+// -C debuginfo=1 (the same as debug = 1 of the committed [profile.dev]), and -C split-debuginfo=unpacked on
+// macOS (cargo's dev default; rustc's own default, packed, runs dsymutil, which the sandbox cannot). The
+// fixtures with a path dependency still go through cargo. Checked on rustc 1.100.0, aarch64-apple-darwin:
+// -C debuginfo=line-directives-only fails ("was not called from a function of fixture.rs with a known
+// position": lines only, no column); line-tables-only fails ("no frame `<crate>::rt::p` in the backtrace":
+// the symbol of the frames is not there); 1 works, and its object is the same size as line-tables-only, so
+// a smaller setting would not have saved build time either. split-debuginfo=off and packed fail on the Mac
+// of the sandbox; nothing smaller than 1 works, so the setting is kept.
 
 // RustLang is the Rust part of the truth flow.
 var RustLang = Lang{
@@ -524,7 +792,7 @@ func rustCalleeIs(e Edge, name string) bool {
 
 // rustCallRe returns the regexp of the call of a callee named name at the start of the text of a
 // site: `name(`, `name::<T>(`, with the path of a call written in full in front of it. The column
-// the backtrace gives is the start of the callee's name (docs/RUST-BACKTRACE.md), which for a path
+// the backtrace gives is the start of the callee's name (see the header of harness/rt/rust/src/rt.rs), which for a path
 // call may be the start of the path, and for a qualified path (`<Dog as Named>::name(`) the `<`. The type of a qualified path and the
 // arguments of a turbofish may have parentheses (`<(A, B) as Trait>::f(`, `f::<(A, B)>(`); they are read up to the `>` that is followed by `::` or `(`.
 func rustCallRe(name string) *regexp.Regexp {
@@ -977,7 +1245,7 @@ func rustCheckManifest(toml []byte, id string) error {
 	return nil
 }
 
-// rustDebuginfo is the `-C debuginfo` of the build (docs/RUST-BACKTRACE.md): the same as `debug = 1` of the fixtures' [profile.dev].
+// rustDebuginfo is the `-C debuginfo` of the build (see "Debug info of the build" above): the same as `debug = 1` of the fixtures' [profile.dev].
 const rustDebuginfo = "1"
 
 // rustcArgs is the command line of rustc for a fixture with no dependency: what cargo passes for its Cargo.toml (edition 2024, a bin

@@ -1,13 +1,122 @@
-// Package rt is the runtime of the generated Go fixtures and their driver
-// (docs/DESIGN.md §2.1, §2.2, §2.3, §2.4). Stdlib only.
+// Package rt is the runtime of the generated Go fixtures and their driver. Stdlib only. The flow of the
+// take as a whole (marks, d(), exploring, probes, activations, the cfg truth) is the doc of package
+// harness/truth; this is what is Go's own.
 //
-// The call probe P reads the stack, so fixtures and tests that use it must be
-// built with inlining off, including the standard library:
+// The call probe P reads the stack, so fixtures and tests that use it must be built with inlining off,
+// including the standard library:
 //
 //	go test -gcflags=all=-l ./...
 //
-// Otherwise frames of inlined functions (the callee, or std functions such as
-// fmt.Println) may be missing and the sites change.
+// Otherwise frames of inlined functions (the callee, or std functions such as fmt.Println) may be missing
+// and the sites change. Fixtures are built with -gcflags=all=-l for that reason.
+//
+// # d(), marks and panics
+//
+// Package rt keeps `var seq []bool; var cur int`; marks are rt.T(n). Panics from the fixture are recovered
+// by the driver and recorded as the end of the run (end: "panic"), so a sequence that panics is still a
+// sequence.
+//
+// # Call sites and their columns
+//
+// Probes. The probe is a call statement rt.P("<id>") as the first statement of every function declaration,
+// function literal and the body of every range-over-func loop (rt.PB, below). The generator finds the
+// range-over-func loops by type-checking the fixture, with the standard library resolved from GOROOT so
+// that `for v := range slices.Values(s)` counts too (any other import stays unresolved); a range
+// expression whose type is unknown is a generator error, and gen.Unprobed plus a test over the committed
+// fixtures fail on any function left without a probe.
+//
+// Go does not report columns: runtime.Caller(2) inside P gives the caller file and line. (For a call made
+// from inside std, runtime.Callers and runtime.CallersFrames are used, not runtime.Caller(2); see the doc of
+// package truth.) The generator puts at most one call (or implicit-call construct) per source line in the
+// fixtures, so the line identifies the site, and the harness restores the real column from the go/ast
+// position of that one construct (harness/truth/columns.go; the template row says which node it is). The
+// truth therefore holds a real column, like the other languages.
+//
+// Implicit calls the runtime makes:
+//
+//   - A deferred call, and a method value called by the runtime, report the line of the function exit or
+//     closing brace (Go sets that for deferred calls on return). The call of a range-over-func iterator
+//     reports the loop line (kind range-func); the loop body, a synthesized function the iterator calls
+//     through yield, is an ordinary callee at the yield(...) call.
+//   - Deferred calls also record `stmt`, the position of the `defer` statement that registered them.
+//     take-truth adds `; defer rt.S(<line>)` after every defer statement of the temporary copy
+//     (harness/wrap; the committed fixture has none, so its defers are the template's); the marker runs
+//     just before the deferred call (deferred calls are last in first out), and the next probe called by
+//     the same frame takes that line. This is how a deferred call is told from an explicit call of the same
+//     function at the same line (open-coded defers run in the function's own frame, so the stack alone
+//     cannot): the classification comes from the observed run, not from the line's syntax. The harness
+//     restores the column of `stmt` from the one defer statement on that line. A deferred callee must be a
+//     function defined in the fixture (a function literal is probed too).
+//   - A `go` statement is an implicit call too (kind go): the first frame of a goroutine has no caller, so
+//     take-truth writes `rt.G(<line>); ` in front of every go statement of the copy and the goroutine's
+//     first probe takes that line as its `site` (no `stmt`: the cause is the site itself; the harness
+//     restores the column of the `go` keyword, and the call written after it is not an explicit call). The
+//     template keeps the order forced: the spawner blocks right after the statement, the goroutine's last
+//     statement is the release, and the run waits for the exit hooks of the goroutines it started before it
+//     reads the activations.
+//
+// # Package initialization
+//
+// The initialization of the fixture's package runs before the driver's main, so P records it before the
+// first run. The runtime keeps what it recorded (marks, calls, activations) as the prelude and starts
+// every run with it; D() in the initialization is an error, since it runs once and cannot be explored.
+// These rows are fresh_process. Three implicit kinds come from it, all implicit: true and all marked `init`
+// by the runtime (the immediate caller is main.init, the compiler's initializer of the package variables,
+// or the runtime itself): var-init, a call in the initializer of a package-level var outside any function
+// literal (the dependency order of the variables, not the source order, says when it runs): `site` is that
+// call, `stmt` the value spec it initializes; init-func, a `func init()` the runtime runs, which has no
+// call in the source: `site` is the declaration of the init function (its callee id gives the position), no
+// `stmt`; and import-init, the `func init()` of a package the template adds to the fixture directory: the
+// lines after a `//file: dep/dep.go` line of the template are that file ({{.Pkg}} is the import path of the
+// directory), whose ids carry the path (`dep/dep.go:9:6 init`); `site` is the import in fixture.go, no
+// `stmt`. Such a package makes no mark (a mark's line is taken to be a line of fixture.go), and take-truth
+// wraps its files too.
+//
+// # Ends of activations
+//
+// The committed fixture has only the entry probe, a plain call statement rt.P("<id>") (a range-over-func
+// body gets rt.PB("<id>")); `go test ./harness/gen` fails if an rt.S or rt.G is committed. take-truth makes
+// the probe `defer rt.P("<id>")()` in a copy (harness/wrap, built with `go build -overlay`; the text goes
+// on the probe's own line, so no position moves; the `rt.G(<line>); ` in front of a go statement moves the
+// rest of its line, which the map restores). P runs at once and returns the exit hook, which the deferred
+// call runs when the function exits: it calls recover(), records `panic` and raises the same panic again if
+// there was one, else records `return`. The probe's defer is the function's first, so it runs after the
+// function's own deferred calls, one of which may have recovered the panic (then the call returned).
+//
+// Range-over-func bodies. The body of a range-over-func loop is a function (an activation of `range-body`),
+// but a defer written in it belongs to the enclosing function, so its probe is rt.PB, which records only
+// the entry. An open body activation ends as `return` at the first of: the next entry of the same body; the
+// next mark made while the body is not on the stack (a mark of the iterator or of the enclosing function:
+// the body cannot run while those run); the exit of a function that started it, when that function is not
+// unwinding by a panic. It ends as `panic` when a function that started it exits by panic while the body is
+// on the stack (Go does not let an iterator swallow a body's panic). The one case these events cannot tell
+// apart, the body returned and then the iterator panicked with no mark in between, fails the run: every
+// iterator in the Go templates has a mark right after each yield call. The end is never inferred from the
+// mark sequence. A body entered while another activation of the same body is on the stack fails the run as
+// well. A body whose iterator is not a probed function (a standard-library iterator such as slices.Values:
+// no fixture frame lies between the body and the function with the loop) has no exit hook of its own that
+// sees a panic of the body, so a body that returned and one that panicked and was recovered by the
+// enclosing function would both be open when that function returns; the run fails if such a body is still
+// open then. A mark after the loop (any rt.T) closes it as `return`, so a template that ranges over a std
+// iterator puts a mark after the loop.
+//
+// `select {}`. A select with no cases blocks its goroutine for ever, so a run could never end if the
+// fixture waited for it. The template puts it in a goroutine (the goroutine makes its last mark and tells
+// the spawner before the select, so the order is forced), and the run ends without it. The goroutine's
+// activations that are open on its stack end as `blocked` (not `return`: the function never returned; not
+// `goexit`: nothing unwinds it), and WaitGoroutines counts the goroutine as done instead of waiting for an
+// exit hook that never comes. take-truth writes `rt.B(); ` in front of each case-less select of the copy
+// (like rt.G; the committed fixture has none); B ends the activations whose function is on the goroutine's
+// stack, so a function that blocks in it runs in one goroutine at a time. A `select {}` in the run's own
+// goroutine is an error (it would block the run itself). The run's end stays `return`; `blocked` is only
+// the end of an activation.
+//
+// runtime.Goexit. Goexit runs the deferred calls and stops the goroutine; recover() gives nil, so it looks
+// like a return to the exit hook. It is recorded as its own end, `goexit` (not `return`: the function never
+// reached its return; not `panic`: nothing unwinds with a value that a deferred call could recover), for
+// every activation it unwinds and for the run. The hook tells it by its caller on the stack,
+// runtime.Goexit. A deferred call that returns normally while Goexit unwinds still ends as `return`. The
+// driver runs the fixture in a goroutine of its own, so the exit ends the run, not the process.
 package rt
 
 import (

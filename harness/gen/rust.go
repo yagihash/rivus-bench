@@ -14,6 +14,31 @@ var driverRust []byte
 
 const rustFile = "fixture.rs"
 
+// How a Rust fixture is generated. `harness generate -lang rust` renders templates/rust/*.tmpl for the rows in state `template` into
+// fixtures/rust/<fixture-id>/: Cargo.toml, main.rs (the driver) and fixture.rs (the template's code with the probes). It follows the shape of
+// Dart's generator, where it differs:
+//
+//   - A Cargo package per fixture, not one workspace. The package has no dependency (std only; a template can bring path crates, see
+//     harness/truth/rust.go), edition 2024 (RustEdition) and the profile the call probe needs: opt-level = 0, debug = 1 (line tables are
+//     enough), panic = "unwind", incremental = false. Overflow checks: the profile does not set overflow-checks, so the dev default holds: on
+//     (see RustOverflowChecks and "_meta.json" in harness/truth/rust.go). Why not a workspace with a crate per fixture: take-truth builds a
+//     copy with the wrapped fixture.rs, so a workspace would be copied and rebuilt as a whole for each fixture, or all the copies would be
+//     built by one `cargo build` that stops at the first failing fixture and puts every build behind one lock on the target directory. A
+//     package of its own is built in parallel with the others (one target directory each), its failure names its fixture, and a workspace
+//     would not save a compilation: rt.rs is a module of each fixture's crate (`#[path = "../../../harness/rt/rust/src/rt.rs"] mod rt;`,
+//     so there is no copy of it in fixtures/) and is compiled once per fixture either way.
+//   - Probes. A template writes `{{probe "name" "token"}}` alone on the first line of a function body, as for Dart; the generator turns it
+//     into `let _a = p("fixture.rs:<line>:<col> <name>");`, where the position is the first whole-word `token` of the declaration above (the
+//     closure's opening `|` for a closure). The committed fixture has no `.guard()`: harness/wrap adds it on the copy. The generator fails
+//     on a function or closure with a block body that has no probe (except a `const fn`, whose body cannot call p: it has none, so a fixture
+//     must not call one at run time, where the call would be missing from the truth; it uses it in a constant, whose compile-time evaluation
+//     is not a call), and on a closure whose body is an expression (it has no statement for a probe; write a block). Marks and decisions
+//     are t(n) and d() of rt.rs.
+//   - Checks on the template (CheckRust), as for Dart and Go: at most 6 d() per run with each loop counted twice, at most one call on a line
+//     besides t/d/p, a loop body is a block, and a line is read with its strings, chars and `//` comment removed; block comments, raw
+//     strings with `#` (a raw string without `#`, r"...", is read: it has no escapes) and a string over several lines are not understood
+//     and fail.
+
 // RustEdition is the edition of every fixture's Cargo.toml: the language version of the Rust
 // fixtures (docs/DESIGN.md §0.1).
 const RustEdition = "2024"
@@ -45,7 +70,7 @@ func RustOverflowChecks() bool {
 // cargoToml is the Cargo.toml of one fixture: a package of its own, with the crates it brings (rustCrateDirs) as its dependencies: crates are the
 // directories of the fixture that have a Cargo.toml. The
 // profile is the one the call probe needs (debug build, line tables, no inlining, unwinding
-// panics, docs/RUST-BACKTRACE.md); incremental builds are off because every build is a clean one.
+// panics, see the header of harness/rt/rust/src/rt.rs); incremental builds are off because every build is a clean one.
 func cargoToml(id string, crates []string) []byte {
 	deps := ""
 	if len(crates) > 0 {

@@ -10,6 +10,33 @@
 // `BranchStmt <keyword>` or `BranchStmt <keyword>:label` per keyword of go/token
 // and label presence that Go accepts (see branches), and one line
 // `BinaryExpr <op>` or `UnaryExpr <op>` per operator the parser reads as that node (see exprOps).
+//
+// Why go/ast, and what the table does with it. The lister imports go/ast (through go/importer with the
+// "source" compiler, and go/types) and lists every exported struct type in the package that has a Pos()
+// method (that is, implements ast.Node): 58 types on go1.27.4. This avoids parsing go/ast source and depends
+// on nothing outside the stdlib. It follows the toolchain: a new node in go/ast appears in the list
+// automatically, and `go test ./grammar/go` fails when kinds.txt no longer matches. Not syntax a user
+// writes, and recorded as n/a with a reason by the table: Comment, CommentGroup, Directive, File, Package,
+// Object, BadDecl, BadExpr, BadStmt (the parser's error nodes), and FieldList / Field (parts of other kinds,
+// covered by the kinds that contain them: struct types, signatures; these are structural n/a rows, see
+// harness/table).
+//
+// Splits (the table records each, harness/table): BinaryExpr by operator class (arithmetic, comparison,
+// short-circuit && / ||, shift, string +); UnaryExpr (&x, <-ch, -x / !x / ^x); CallExpr (function, method,
+// interface method, func value / closure, builtin, type conversion, generic instantiation, defer / go
+// operand); RangeStmt by ranged type (slice, array, pointer to array, string, map, channel, integer, func
+// iterator); AssignStmt (=, :=, op=, tuple assignment, comma-ok forms); BranchStmt (break, continue, goto,
+// fallthrough, each with and without label); CaseClause (expression switch / type switch); CommClause (send /
+// receive / default); GenDecl (var, const with iota, type, import); FuncDecl (function / method / init);
+// SelectorExpr (field, method value, method expression, promoted through embedding, package qualifier);
+// TypeSpec (definition, alias, generic); IndexExpr (array / slice / map / string, generic instantiation);
+// IncDecStmt; TypeAssertExpr (single value, comma-ok).
+//
+// operators.txt. One line per form of BranchStmt that Go accepts: `BranchStmt <keyword>` or
+// `BranchStmt <keyword>:label`. For every keyword of go/token and with and without a label, the lister
+// parses and type-checks a one-statement program and keeps the form when the node is a BranchStmt of that
+// keyword and label presence. The table has one `split: machine` row per line (break, break-label, ...);
+// check-grammar fails when they differ.
 package main
 
 import (

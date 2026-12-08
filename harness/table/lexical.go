@@ -9,7 +9,7 @@ import (
 
 // ValidateLexical checks the Rust rows against the lexical chapters (grammar/rust/lexical): a row
 // of a lexical chapter is n/a with the reason lexical.ReasonFor gives, and no other row has one
-// of those reasons. The reason is not the person's choice (DESIGN.md §1.3).
+// of those reasons. The reason is not the person's choice (see the doc of grammar/rust/lexical).
 func ValidateLexical(rows []Row) []string {
 	var errs []string
 	for _, r := range rows {
