@@ -2,8 +2,15 @@
   "program": "reqhandler",
   "lang": "go",
   "files": [
+    "audit.go",
     "entry.go",
-    "stubs.go"
+    "req/decode.go",
+    "req/types.go",
+    "req/validate.go",
+    "respond.go",
+    "stubs.go",
+    "svc/repo.go",
+    "svc/service.go"
   ],
   "fakes": [
     "conn.go",
@@ -12,45 +19,154 @@
   ],
   "markers": [
     {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "audit.go",
+      "line": 18,
+      "col": 2
+    },
+    {
       "kind": "source",
-      "id": "r-id",
+      "id": "r-key",
       "file": "entry.go",
-      "line": 8,
-      "col": 33
+      "line": 12,
+      "col": 27
+    },
+    {
+      "kind": "source",
+      "id": "r-line",
+      "file": "entry.go",
+      "line": 14,
+      "col": 24
+    },
+    {
+      "kind": "source",
+      "id": "r-hdr",
+      "file": "entry.go",
+      "line": 21,
+      "col": 47
+    },
+    {
+      "kind": "source",
+      "id": "r-qty",
+      "file": "entry.go",
+      "line": 22,
+      "col": 31
     },
     {
       "kind": "source",
       "id": "r-name",
       "file": "entry.go",
-      "line": 8,
-      "col": 55
+      "line": 22,
+      "col": 54
+    },
+    {
+      "kind": "layer",
+      "id": "dec",
+      "file": "entry.go",
+      "line": 38,
+      "col": 6
+    },
+    {
+      "kind": "sink",
+      "id": "k-qty",
+      "file": "entry.go",
+      "line": 44,
+      "col": 4
+    },
+    {
+      "kind": "sink",
+      "id": "k-name",
+      "file": "entry.go",
+      "line": 45,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "svc",
+      "file": "entry.go",
+      "line": 47,
+      "col": 9
+    },
+    {
+      "kind": "source",
+      "id": "r-id",
+      "file": "entry.go",
+      "line": 57,
+      "col": 16
     },
     {
       "kind": "sink",
       "id": "k-status",
-      "file": "entry.go",
-      "line": 15,
+      "file": "respond.go",
+      "line": 11,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-body",
-      "file": "entry.go",
+      "file": "respond.go",
+      "line": 13,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-push",
+      "file": "respond.go",
       "line": 16,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "hook-add",
+      "file": "svc/repo.go",
+      "line": 34,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "hook-upd",
+      "file": "svc/repo.go",
+      "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "svc/service.go",
+      "line": 45,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "add",
+      "file": "svc/service.go",
+      "line": 48,
       "col": 2
     }
   ],
   "uses": {
     "kinds": [
-      "FuncDecl",
-      "CallExpr",
-      "CompositeLit"
+      "IfStmt",
+      "SwitchStmt",
+      "DeferStmt",
+      "CompositeLit",
+      "SelectorExpr",
+      "StarExpr",
+      "InterfaceType",
+      "RangeStmt",
+      "FuncLit"
     ],
     "ctxs": [
       "call",
+      "closure",
+      "iface",
       "field",
       "elem",
-      "file"
+      "file",
+      "pkg",
+      "ref",
+      "return"
     ]
   },
   "uses_kinds": "source"
