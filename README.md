@@ -66,6 +66,15 @@ grep -l '@closure"' combos/go/truth/*.jsonl                             # every 
 
 The combos come one language at a time, each language with its own minor tag, so widen a ratchet one language at a time: take a tag, add the `combos/<lang>/` rows of that language to the baseline (`added` rows are new to it, and the `combo` string is the key to match on), and leave the other languages until their tag. A combo row of a later tag is never a re-keyed old row: base rows do not change when combos are added. The first tag that has combos for a language reports them as `added` rows of the combo kinds with the reason `new-program`.
 
+**Return direction (G14).** `combos/<lang>/return/` holds the same representatives with the value going the other way: the callee runs the syntax and returns the result, and the caller passes it to the sink. A row has the fields of a combo row and also `dir` (`"ret"`; a G13 row has no `dir`), its `combo` ends in `:ret` (`go-ifstmt--if@closure:ret`) and its `hops` end with `return-result` (the `field`, `elem` and `ref` contexts store the result and read it back instead). `truth-diff` reports them as the kinds `combo-ret-flow` and `combo-ret-calls`; the coverage cells are `<lang>-<fixture>@<ctx>:ret` in `coverage.json` under `combos_ret`. The 14 Rust fixtures whose value reaches the sink only through `fmt` or `Drop` are `n/a`, and so is Dart `ref`. What they are and how they are made: docs/DESIGN.md §5c.
+
+```
+grep -h '"combo":"go-arraytype@closure:ret"' combos/go/return/truth/*.jsonl    # flow and calls rows of one construct in one context, return direction
+grep -l ':ret"' combos/go/return/truth/*.jsonl                                  # every construct that has a return combo
+```
+
+These may find nothing until the rows of a language are released: they come one language at a time, Go, then Dart, then Rust, each with its own minor tag, and the same advice as for the combos holds (widen a ratchet one language at a time; the `combo` string, with its `:ret`, is the key). `grep '@closure"'` finds the argument direction only.
+
 Scale generators (programs of a chosen size N with value-flow truth): [docs/SCALE.md](docs/SCALE.md).
 
 Following new stable Go, Dart and Rust releases (the `latest-stable` workflow, the pins, new kinds): [docs/LATEST-STABLE.md](docs/LATEST-STABLE.md).

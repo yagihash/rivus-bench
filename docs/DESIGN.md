@@ -662,6 +662,8 @@ templates/<lang>/combos/na.json    the n/a cells with reasons: {"<ctx>": r} for 
 - `combo`: `<lang>-<fixture>@<ctx>` (`go-arraytype@closure`), the same string as the coverage id of the cell. The `@` cannot occur in a fixture id, so it never collides with the id of an old row.
 - `hops`: the edges between the source and the sink in the order the value takes them, each `{"edge", "site", "callee"}` (`callee` only on a call edge; `site` is `file:line:col` of the committed fixture, with the path for `file` and `pkg`). Positions are recorded by the generator where it wrote each marker, never typed.
 
+A row of the return direction (§5c) also has `dir` (`"ret"`; absent means the argument direction), its `combo` ends in `:ret`, and its `hops` end with `return-result` (or are the store and load of `field`, `elem` and `ref`).
+
 | ctx | hops, in order |
 |---|---|
 | `call`, `file`, `pkg` | `arg-param` |
@@ -686,6 +688,63 @@ Every calls row of a combo has `ctx` and `combo` too (a site is in exactly one v
 The coverage rows of the cells (`<lang>-<fixture>@<ctx>`) are rows of the `coverage` kind. An added row of a combo kind or a `@` coverage row has the reason `new-program` (they are new generated programs, not new syntax), so no `Truth-Reason:` trailer or `reasons.json` entry is needed. `-check-keys` reads the old tag's `combos/` tree too: once a tag has combos, a lost key is an error unless allowed; the first release with combos finds no `combos/` on the old side. A `release/key-changes.json` entry of a base fixture (`{"kind": "flow", ...}`) covers that fixture's `combo-flow` rows as well; with an `id` of a flow row it covers the rows `<id>--<ctx>`.
 
 **COVERAGE.md and coverage.json.** `COVERAGE.md` gets a section `## Contexts (G13)` after the row table, written only when some language has a `combos/` tree: for each language a summary line and a matrix, one row per base row of `reps.json`, one column per context, each cell `template`, `n/a: <reason>` or `todo`. The state is computed: `template` when the fixture and its truth are committed, `n/a` when `na.json` has a reason (for the cell or the whole context), `todo` otherwise. `coverage.json` keeps `categories` as it is and has one more top-level key, `combos`, per language `{"contexts": [...], "rows": [{"id", "kind", "variant", "fixture", "ctx", "state", "reason", "reps", "flow_rows", "calls_rows"}], "counts": {...}}`, `id` being `<lang>-<fixture>@<ctx>`. The badges read `categories` only.
+
+## 5c. Return direction (G14): the callee returns the value and the caller sinks it
+
+Planned in `docs/G14-PLAN.md`; this section describes what is on main and says only what differs from §5b. Everything else of §5b holds: the representatives and `combos/<lang>/reps.json` (shared, read only), type `int`, the nine contexts and their names, the G13 `n/a` cells, how the truth is taken (marks by running, the flow check, calls from the flow runs), one fixture per base row.
+
+**What moves.** In G13 the sink is in the callee body. In G14 the source is in the caller, the syntax is in the callee body, the body **returns** the value that G13 passed to the sink, and the **sink is in the caller** (`sink(ctxCall(s))`). A control is the base control in the same shape.
+
+**State on main (2026-12-08).** The rewrite, the check, the take, the truth-diff kinds and the coverage matrix are in; the context templates `templates/<lang>/combos/ret/<ctx>.tmpl` and the generated `combos/<lang>/return/` trees are not yet (`harness gen-combos -dir ret` checks the forms and writes nothing, `combos.GenerateReturn`). The rows come one language at a time, Go, then Dart, then Rust, each with its own minor tag; until a language's tag, that language has no `return/` tree, its cells in the return matrix are `todo`, and `grep ':ret"'` finds nothing there.
+
+**The rewrite of the sink line** (`harness/combos/ret.go`, `RewriteBody`; the same rule for the three languages). A representative body has exactly one `sink(...)` call (none or two is an error). Its form is one of:
+
+| form | when | rewrite |
+|---|---|---|
+| **T** (tail) | the sink call is the last statement of the body, at its top level | the line is removed and its argument is the result: Go `return RET`, Dart `return RET;`, Rust the final expression `RET` |
+| **V** (result variable) | the sink is nested (a block, a branch, a loop, a cfg-attributed block) or statements follow it | a result variable is declared before the body (`ctxRes := 0`, `var ctxRes = 0;`, `let mut ctx_res: i64 = 0;`), the sink call becomes `ctxRes = RET`, and the variable is the result |
+| **X** (nested item) | the sink call is inside a nested `fn`, `impl`, `trait` or `mod` item of the body (Rust only) | not rewritten |
+
+The context template (`templates/<lang>/combos/ret/<ctx>.tmpl`, read by `combos.LoadRetTemplate`) has `{BODY}` (the rewritten body) and `{RET}` (the result expression) and may use the hop `return-result`.
+
+**Form X.** The value of an X body reaches the sink only through an implicit callee whose signature the language fixes (Rust `fmt` returns `fmt::Result`, `drop` returns `()`), from a nested item that cannot capture a local; it cannot leave through a return, and a global written by the item and read by the body would measure a global, not a return. So an X fixture is `n/a` in every context, with the language reason, as an entry of `templates/rust/combos/ret/na.json` (key: the fixture id; `combos.CheckReturn`, run by `gen-combos -dir ret`, fails on an X body with no entry, on an entry for a body that is not X, and on an entry for no fixture). On main these are the 14 Rust fixtures of the `fmt` and `Drop` rows (`assert`, `assert-eq`, `dbg`, `format`, `panic`, `println`, `write` and seven `drop` rows). A cell the harness cannot take (a rewrite that does not compile, a body whose sink runs more than once per run, below) is `todo` with its reason, never `n/a`, as in §5; the matrix computes `todo` for any cell with no fixture and truth that is not `n/a`.
+
+**The contexts.** All nine have a return direction (Dart eight: `ref` stays `n/a`, as in §5b, because Dart has no pointer or reference argument). Six leave by `return`. `field`, `elem` and `ref` are "store and return" forms: the value leaves the callee by the other ways a function hands one back.
+
+| ctx | the result leaves by | hops, in order |
+|---|---|---|
+| `call`, `file`, `pkg` | `return` of the function | `arg-param`, `return-result` |
+| `generic` | `return` of the generic function | `arg-param`, `generic-bind`, `return-result` |
+| `closure` | `return` from the closure | `capture`, `closure-call`, `return-result` |
+| `iface` | `return` of the method called through the interface | `arg-param`, `dispatch`, `return-result` |
+| `field` | the callee stores the result in a field of its receiver, the caller reads the field: `b.Run(s); sink(b.f)` | `arg-param`, `field-store`, `field-load` |
+| `elem` | the callee returns a one-element collection, the caller indexes it: `sink(ctxElem(s)[0])` (Rust an array `[RET]`, Dart `<int>[RET]`) | `arg-param`, `elem-store`, `elem-load` |
+| `ref` | the callee writes through an out-parameter, the caller reads the variable: `ctxOut(s, &slot); sink(slot)` (Rust `&mut i32`) | `arg-param`, `ref-store`, `ref-load` |
+
+The hops are in `retHops` (`harness/truth/combos.go`). `return-result` is a call edge, like `arg-param`: its `(site, callee)` is the call of the function that returned the value. The flow row's `source` and `sink` are both in the caller.
+
+**The tree, the id and the fields.**
+
+```
+combos/<lang>/return/_meta.json            as combos/<lang>/_meta.json
+combos/<lang>/return/fixtures/<id>/        as combos/<lang>/fixtures/<id>/ (fixture, driver, combo.json)
+combos/<lang>/return/truth/<id>.flow.jsonl
+combos/<lang>/return/truth/<id>.calls.jsonl
+templates/<lang>/combos/ret/<ctx>.tmpl     the return shapes
+templates/<lang>/combos/ret/na.json        the X fixtures, {"<fixture>": reason}
+```
+
+The files of §5b are not touched. The row id (the `combo` string and the coverage id) is `<lang>-<fixture>@<ctx>:ret` (`go-ifstmt--if@closure:ret`); the G13 id has no suffix and means the argument direction. The flow id is `<flow id>--<ctx>--ret`. Every flow and calls row of the return direction has `"dir":"ret"`; a G13 row has no `dir`, and a missing `dir` means the argument direction (as a missing `type` means `int`). `:` cannot occur in a fixture id or a context name, so `grep '"combo":"go-ifstmt--if@closure"'` finds the argument direction only, `grep '@closure:ret"'` the return direction only, and `grep '@closure'` both. The other fields (`ctx`, `combo`, `hops`) are as in §5b.
+
+**Commands.** `harness gen-combos -lang <lang> -dir ret`; `harness take-truth -lang <lang> -set combos-ret [-only <globs>]` and `harness check-grammar -lang <lang> -set combos-ret` (`harness/cmd/harness/combos_set.go`; the truth package reads `combos/<lang>/return/fixtures`, `truth.TakeCombosRet`). `check-grammar -set combos-ret` fails on a return row without `dir: "ret"` or whose `combo` does not end in `:ret` (`truth.CheckComboRetFiles`).
+
+**The checks of the take** (`harness/truth/combos.go`). The flow check of §5b runs as it is. The hop check of §5b also covers `return-result`: its `(site, callee)` has to be a line of the taken calls truth (`hopsWithCall`). In addition `checkRet` fails the take when a variant's hops are not those of its context in the order of the table above, and when the sink is called **more than once in one run** (the rewrite keeps one result, so a second call would lose a value; such a row is `todo` until the rewrite is extended). The calls truth is taken from the flow runs as in §5b.
+
+**`truth-diff` (§5a).** Two more kinds, optional like the combo kinds: `combo-ret-flow` and `combo-ret-calls`. They read `combos/<lang>/return/truth/*` (five path segments), the key of a flow row is `lang`, `fixture`, `id`, a calls row is paired by shape as `combo-calls` (`harness/truthdiff/combos.go`). The G13 kinds read four segments and so never see `return/`; no G13 row can change. The coverage rows with ids ending `:ret` are rows of the `coverage` kind. An added row of these kinds has the reason `new-program`, so no trailer or `reasons.json` entry is needed. `-check-keys` reads the old tag's `return/` tree too: the latest tag before the first return release has none, afterwards a lost key is an error unless allowed; a `release/key-changes.json` entry of a base fixture covers the fixture's `combo-ret-*` rows as well as its `combo-*` rows (`keys.go`).
+
+**COVERAGE.md and coverage.json.** `COVERAGE.md` has a section `## Contexts, return direction (G14)` after the G13 section, in the same shape (a matrix of `template`, `n/a: <reason>` or `todo`, cells `<fixture>@<ctx>:ret`). A cell is `n/a` when its G13 cell is (so Dart `ref` and the G13 cells) or when its fixture is in `ret/na.json`; `template` when the fixture and truth under `return/` are committed; else `todo`. `coverage.json` has the key `combos_ret`, per language as `combos` (ids `<lang>-<fixture>@<ctx>:ret`); the `combos` key and section are unchanged (`harness/coverage/combos.go`).
+
+**Differences from the plan.** The plan said `gen-combos -dir ret` writes the fixtures; on main it only checks the forms, and the writing comes with the language tasks. The plan put the X reasons in `na.json` per fixture; main does the same, and a harness-limit cell has no file of its own (it is `todo` by the matrix).
 
 ## 6. CI
 
