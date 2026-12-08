@@ -1,0 +1,26 @@
+[
+  {
+    "row": "String.trim@s", "std": "String.trim", "pkg": "dart:core", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["var s = {S};", "var r = s.trim();", "{SINK}(r);"],
+    "flows": [{"id": "trim", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "whole"}]
+  },
+  {
+    "row": "String.split@s", "std": "String.split", "pkg": "dart:core", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["var s = {S};", "var r = s.split('-').first;", "{SINK}(r);"],
+    "flows": [{"id": "split", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "carry": "part"}]
+  },
+  {
+    "row": "String.length@s", "std": "String.length", "pkg": "dart:core", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["var s = {S};", "var n = s.length;", "{SINK}(n);"],
+    "flows": [{"id": "length", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "derived"}]
+  },
+  {
+    "row": "String.startsWith@s", "std": "String.startsWith", "pkg": "dart:core", "kind": "strings",
+    "slots": ["S", "X", "SINK"], "control": "X",
+    "body": ["var s = {S};", "var n = 0;", "if (s.startsWith('src')) {", "  n = 1;", "}", "{SINK}(n);"],
+    "flows": [{"id": "starts-with", "from": "S", "to": "SINK", "via": "std-call", "type": "string", "sink_type": "int", "carry": "none"}]
+  }
+]
