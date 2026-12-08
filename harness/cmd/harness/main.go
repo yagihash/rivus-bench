@@ -68,11 +68,11 @@ func run(args []string, stdout, stderr *os.File) int {
 		return 2
 	}
 	if *set == "programs" {
-		if args[0] == "take-truth" && *lang == "go" && !*noTodo && *timings == "" && !*skip && !*archOnly && !*verify {
-			return runTakePrograms(*root, *only, *twice, stderr)
+		if args[0] == "take-truth" && (*lang == "go" || *lang == "dart") && !*noTodo && *timings == "" && !*skip && !*archOnly && !*verify {
+			return runTakePrograms(*lang, *root, *only, *twice, stderr)
 		}
 		if args[0] != "check-grammar" || (*lang != "go" && *lang != "dart" && *lang != "rust") || *noTodo || *only != "" || *timings != "" || *skip || *archOnly || *verify {
-			fmt.Fprintln(stderr, args[0]+": -set programs is for check-grammar with -lang and -root, and for take-truth -lang go with -root, -only and -twice (Dart and Rust: G15-RUN-DART, G15-RUN-RUST)")
+			fmt.Fprintln(stderr, args[0]+": -set programs is for check-grammar with -lang and -root, and for take-truth -lang go or dart with -root, -only and -twice (Rust: G15-RUN-RUST)")
 			return 2
 		}
 		return runCheckPrograms(*lang, *root, stdout, stderr)

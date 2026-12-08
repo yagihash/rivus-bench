@@ -122,7 +122,7 @@ combos_ret_mode() {
 }
 
 # `programs_mode <lang>`: the programs group of the combos job (docs/G15-PLAN.md §4.1): the generated programs are compared with the
-# commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Only Go has a take so far.
+# commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Go and Dart have a take so far.
 programs_mode() {
   local lang=$1
   if [ ! -d "programs/$lang" ]; then

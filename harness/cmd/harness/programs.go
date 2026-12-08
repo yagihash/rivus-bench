@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
+	"github.com/yagihash/rivus-bench/harness/programs/darttake"
 	"github.com/yagihash/rivus-bench/harness/programs/gotake"
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
@@ -61,21 +62,25 @@ func joinLines(ss []string) string {
 	return s
 }
 
-// runTakePrograms is take-truth -lang go -set programs: the truth of programs/go (docs/G15-PLAN.md §3.1, §4.2). With no programs/go it
-// does nothing, so that a CI step can run it before the first program exists.
-func runTakePrograms(root, only string, twice bool, stderr *os.File) int {
-	files, err := gotake.Take(root, truth.SplitOnly(only))
+// runTakePrograms is take-truth -lang go|dart -set programs: the truth of programs/<lang> (docs/G15-PLAN.md §3.1, §4.2). With no
+// programs/<lang> it does nothing, so that a CI step can run it before the first program exists.
+func runTakePrograms(lang, root, only string, twice bool, stderr *os.File) int {
+	take, write := gotake.Take, gotake.Write
+	if lang == "dart" {
+		take, write = darttake.Take, darttake.Write
+	}
+	files, err := take(root, truth.SplitOnly(only))
 	if err == nil && twice {
 		var again map[string][]byte
-		if again, err = gotake.Take(root, truth.SplitOnly(only)); err == nil {
+		if again, err = take(root, truth.SplitOnly(only)); err == nil {
 			err = truth.Same(files, again)
 		}
 	}
 	if err == nil && len(files) > 0 {
-		err = gotake.Write(root, files)
+		err = write(root, files)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "take-truth go -set programs:", err)
+		fmt.Fprintln(stderr, "take-truth "+lang+" -set programs:", err)
 		return 1
 	}
 	return 0
