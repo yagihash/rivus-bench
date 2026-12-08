@@ -1,14 +1,17 @@
 import 'package:rivus_bench_rt/rt.dart';
+import 'carrier/carrier.dart' as carrier;
+
+part 'carrier.part.dart';
 
 void fixture() {
-  p('fixture.dart:3:6 fixture');
+  p('fixture.dart:6:6 fixture');
   t(1);
 }
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
 int ctxCallI(int ctxSrc) {
-  p('fixture.dart:10:5 ctxCallI');
+  p('fixture.dart:13:5 ctxCallI');
   final a = ctxSrc;
   final u = 20;
   final s = 'v' '${a}';
@@ -18,21 +21,21 @@ int ctxCallI(int ctxSrc) {
 }
 
 void flow_joined__call() {
-  p('fixture.dart:20:6 flow_joined__call');
+  p('fixture.dart:23:6 flow_joined__call');
   final ctxS = source();
   final ctxR = ctxCallI(ctxS);
   sink(ctxR);
 }
 
 void flow_joined__generic() {
-  p('fixture.dart:27:6 flow_joined__generic');
+  p('fixture.dart:30:6 flow_joined__generic');
   final ctxS = source();
   final ctxR = ctxGenI(ctxS);
   sink(ctxR);
 }
 
 int ctxGenI<T extends int>(T ctxP) {
-  p('fixture.dart:34:5 ctxGenI');
+  p('fixture.dart:37:5 ctxGenI');
   final int ctxSrc = ctxP;
   final a = ctxSrc;
   final u = 20;
@@ -42,11 +45,25 @@ int ctxGenI<T extends int>(T ctxP) {
   return r;
 }
 
+void flow_joined__file() {
+  p('fixture.dart:48:6 flow_joined__file');
+  final ctxS = source();
+  final ctxR = ctxFileI(ctxS);
+  sink(ctxR);
+}
+
+void flow_joined__pkg() {
+  p('fixture.dart:55:6 flow_joined__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgI(ctxS);
+  sink(ctxR);
+}
+
 void flow_joined__closure() {
-  p('fixture.dart:45:6 flow_joined__closure');
+  p('fixture.dart:62:6 flow_joined__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:48:17 func-lit');
+    p('fixture.dart:65:17 func-lit');
     final a = ctxSrc;
     final u = 20;
     final s = 'v' '${a}';
@@ -64,7 +81,7 @@ abstract class CtxRunnerI {
 
 class CtxImplI implements CtxRunnerI {
   int run(int ctxSrc) {
-    p('fixture.dart:66:7 CtxImplI.run');
+    p('fixture.dart:83:7 CtxImplI.run');
     final a = ctxSrc;
     final u = 20;
     final s = 'v' '${a}';
@@ -75,7 +92,7 @@ class CtxImplI implements CtxRunnerI {
 }
 
 void flow_joined__iface() {
-  p('fixture.dart:77:6 flow_joined__iface');
+  p('fixture.dart:94:6 flow_joined__iface');
   final ctxS = source();
   final CtxRunnerI ctxR = CtxImplI();
   final ctxV = ctxR.run(ctxS);
@@ -86,7 +103,7 @@ class CtxBoxI {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:88:8 CtxBoxI.run');
+    p('fixture.dart:105:8 CtxBoxI.run');
     final a = ctxSrc;
     final u = 20;
     final s = 'v' '${a}';
@@ -97,7 +114,7 @@ class CtxBoxI {
 }
 
 void flow_joined__field() {
-  p('fixture.dart:99:6 flow_joined__field');
+  p('fixture.dart:116:6 flow_joined__field');
   final ctxS = source();
   final ctxB = CtxBoxI();
   ctxB.run(ctxS);
@@ -106,7 +123,7 @@ void flow_joined__field() {
 }
 
 List<int> ctxElemI(int ctxSrc) {
-  p('fixture.dart:108:11 ctxElemI');
+  p('fixture.dart:125:11 ctxElemI');
   final a = ctxSrc;
   final u = 20;
   final s = 'v' '${a}';
@@ -116,7 +133,7 @@ List<int> ctxElemI(int ctxSrc) {
 }
 
 void flow_joined__elem() {
-  p('fixture.dart:118:6 flow_joined__elem');
+  p('fixture.dart:135:6 flow_joined__elem');
   final ctxS = source();
   final ctxE = ctxElemI(ctxS);
   final ctxR = ctxE[0];
@@ -124,7 +141,7 @@ void flow_joined__elem() {
 }
 
 int ctxCallC(int ctxSrc) {
-  p('fixture.dart:126:5 ctxCallC');
+  p('fixture.dart:143:5 ctxCallC');
   final a = 10;
   final u = ctxSrc;
   final s = 'v' '${a}';
@@ -134,21 +151,21 @@ int ctxCallC(int ctxSrc) {
 }
 
 void ctrl_1__call() {
-  p('fixture.dart:136:6 ctrl_1__call');
+  p('fixture.dart:153:6 ctrl_1__call');
   final ctxS = source();
   final ctxR = ctxCallC(ctxS);
   sink(ctxR);
 }
 
 void ctrl_1__generic() {
-  p('fixture.dart:143:6 ctrl_1__generic');
+  p('fixture.dart:160:6 ctrl_1__generic');
   final ctxS = source();
   final ctxR = ctxGenC(ctxS);
   sink(ctxR);
 }
 
 int ctxGenC<T extends int>(T ctxP) {
-  p('fixture.dart:150:5 ctxGenC');
+  p('fixture.dart:167:5 ctxGenC');
   final int ctxSrc = ctxP;
   final a = 10;
   final u = ctxSrc;
@@ -158,11 +175,25 @@ int ctxGenC<T extends int>(T ctxP) {
   return r;
 }
 
+void ctrl_1__file() {
+  p('fixture.dart:178:6 ctrl_1__file');
+  final ctxS = source();
+  final ctxR = ctxFileC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__pkg() {
+  p('fixture.dart:185:6 ctrl_1__pkg');
+  final ctxS = source();
+  final ctxR = carrier.ctxPkgC(ctxS);
+  sink(ctxR);
+}
+
 void ctrl_1__closure() {
-  p('fixture.dart:161:6 ctrl_1__closure');
+  p('fixture.dart:192:6 ctrl_1__closure');
   final ctxSrc = source();
   final ctxCl = () {
-    p('fixture.dart:164:17 func-lit');
+    p('fixture.dart:195:17 func-lit');
     final a = 10;
     final u = ctxSrc;
     final s = 'v' '${a}';
@@ -180,7 +211,7 @@ abstract class CtxRunnerC {
 
 class CtxImplC implements CtxRunnerC {
   int run(int ctxSrc) {
-    p('fixture.dart:182:7 CtxImplC.run');
+    p('fixture.dart:213:7 CtxImplC.run');
     final a = 10;
     final u = ctxSrc;
     final s = 'v' '${a}';
@@ -191,7 +222,7 @@ class CtxImplC implements CtxRunnerC {
 }
 
 void ctrl_1__iface() {
-  p('fixture.dart:193:6 ctrl_1__iface');
+  p('fixture.dart:224:6 ctrl_1__iface');
   final ctxS = source();
   final CtxRunnerC ctxR = CtxImplC();
   final ctxV = ctxR.run(ctxS);
@@ -202,7 +233,7 @@ class CtxBoxC {
   int f = 0;
 
   void run(int ctxSrc) {
-    p('fixture.dart:204:8 CtxBoxC.run');
+    p('fixture.dart:235:8 CtxBoxC.run');
     final a = 10;
     final u = ctxSrc;
     final s = 'v' '${a}';
@@ -213,7 +244,7 @@ class CtxBoxC {
 }
 
 void ctrl_1__field() {
-  p('fixture.dart:215:6 ctrl_1__field');
+  p('fixture.dart:246:6 ctrl_1__field');
   final ctxS = source();
   final ctxB = CtxBoxC();
   ctxB.run(ctxS);
@@ -222,7 +253,7 @@ void ctrl_1__field() {
 }
 
 List<int> ctxElemC(int ctxSrc) {
-  p('fixture.dart:224:11 ctxElemC');
+  p('fixture.dart:255:11 ctxElemC');
   final a = 10;
   final u = ctxSrc;
   final s = 'v' '${a}';
@@ -232,11 +263,11 @@ List<int> ctxElemC(int ctxSrc) {
 }
 
 void ctrl_1__elem() {
-  p('fixture.dart:234:6 ctrl_1__elem');
+  p('fixture.dart:265:6 ctrl_1__elem');
   final ctxS = source();
   final ctxE = ctxElemC(ctxS);
   final ctxR = ctxE[0];
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_joined__call': flow_joined__call, 'flow_joined__generic': flow_joined__generic, 'flow_joined__closure': flow_joined__closure, 'flow_joined__iface': flow_joined__iface, 'flow_joined__field': flow_joined__field, 'flow_joined__elem': flow_joined__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+final Map<String, dynamic Function()> flowVariants = {'flow_joined__call': flow_joined__call, 'flow_joined__generic': flow_joined__generic, 'flow_joined__file': flow_joined__file, 'flow_joined__pkg': flow_joined__pkg, 'flow_joined__closure': flow_joined__closure, 'flow_joined__iface': flow_joined__iface, 'flow_joined__field': flow_joined__field, 'flow_joined__elem': flow_joined__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
