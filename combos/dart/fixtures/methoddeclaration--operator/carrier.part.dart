@@ -21,3 +21,25 @@ void ctxFileC(int ctxSrc) {
   final r = o + b;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:25:6 ctxFileSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__file();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:36:6 ctxFileSC');
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__file();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}

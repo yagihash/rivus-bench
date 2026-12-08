@@ -19,3 +19,23 @@ void ctxFileC(int ctxSrc) {
   final r = o.s;
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:23:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Stflow_setter_arg_field_string__file();
+  o.s = a;
+  final r = o.s;
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:33:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Stctrl_2__file();
+  o.s = a;
+  final r = o.s;
+  sinkString(r);
+}

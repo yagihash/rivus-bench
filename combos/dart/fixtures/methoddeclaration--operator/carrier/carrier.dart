@@ -37,3 +37,41 @@ void ctxPkgC(int ctxSrc) {
   final r = o + b;
   sink(r);
 }
+
+class Opflow_operator_receiver_field_string__pkg {
+  String n = "";
+  String operator +(String o) {
+    p('carrier/carrier.dart:43:19 Opflow_operator_receiver_field_string__pkg.+');
+    return n + o;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:49:6 ctxPkgSE');
+  final a = ctxSrc;
+  final b = "c20";
+  final u = "c30";
+  final o = Opflow_operator_receiver_field_string__pkg();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}
+
+class Opctrl_2__pkg {
+  String n = "";
+  String operator +(String o) {
+    p('carrier/carrier.dart:62:19 Opctrl_2__pkg.+');
+    return n + o;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:68:6 ctxPkgSC');
+  final a = "c10";
+  final b = "c20";
+  final u = ctxSrc;
+  final o = Opctrl_2__pkg();
+  o.n = a;
+  final r = o + b;
+  sinkString(r);
+}

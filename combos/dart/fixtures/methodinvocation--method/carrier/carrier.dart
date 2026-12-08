@@ -83,3 +83,87 @@ void ctxPkgC(int ctxSrc) {
   final r = o.addf(a);
   sink(r);
 }
+
+class Fxflow_method_arg_string__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxflow_method_arg_string__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:92:14 Fxflow_method_arg_string__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:96:7 Fxflow_method_arg_string__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:100:8 Fxflow_method_arg_string__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:104:10 Fxflow_method_arg_string__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:108:10 Fxflow_method_arg_string__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:112:10 Fxflow_method_arg_string__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:118:6 ctxPkgSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final o = Fxflow_method_arg_string__pkg();
+  o.f = b;
+  final r = o.addf(a);
+  sinkString(r);
+}
+
+class Fxctrl_2__pkg {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxctrl_2__pkg? next;
+  String get v {
+    p('carrier/carrier.dart:134:14 Fxctrl_2__pkg.v');
+    return _v;
+  }
+  set v(String x) {
+    p('carrier/carrier.dart:138:7 Fxctrl_2__pkg.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('carrier/carrier.dart:142:8 Fxctrl_2__pkg.put');
+    h = a;
+  }
+  String m(String a) {
+    p('carrier/carrier.dart:146:10 Fxctrl_2__pkg.m');
+    return a;
+  }
+  String addf(String a) {
+    p('carrier/carrier.dart:150:10 Fxctrl_2__pkg.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('carrier/carrier.dart:154:10 Fxctrl_2__pkg.call');
+    return a;
+  }
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:160:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final o = Fxctrl_2__pkg();
+  o.f = b;
+  final r = o.addf(a);
+  sinkString(r);
+}

@@ -27,3 +27,31 @@ void ctxPkgC(int ctxSrc) {
   final r = area2ctrl_1__pkg(h: a, w: b);
   sink(r);
 }
+
+String area2flow_named_h_string__pkg({String w = "", String h = ""}) {
+  p('carrier/carrier.dart:31:8 area2flow_named_h_string__pkg');
+  return h + w;
+}
+
+void ctxPkgSE(String ctxSrc) {
+  p('carrier/carrier.dart:36:6 ctxPkgSE');
+  final u = "c30";
+  final a = ctxSrc;
+  final b = "c20";
+  final r = area2flow_named_h_string__pkg(h: a, w: b);
+  sinkString(r);
+}
+
+String area2ctrl_2__pkg({String w = "", String h = ""}) {
+  p('carrier/carrier.dart:45:8 area2ctrl_2__pkg');
+  return h + w;
+}
+
+void ctxPkgSC(String ctxSrc) {
+  p('carrier/carrier.dart:50:6 ctxPkgSC');
+  final u = ctxSrc;
+  final a = "c10";
+  final b = "c20";
+  final r = area2ctrl_2__pkg(h: a, w: b);
+  sinkString(r);
+}
