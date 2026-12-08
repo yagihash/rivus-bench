@@ -1,0 +1,124 @@
+// The runtime of the G15 programs (docs/G15-PLAN.md §3.1), apart from rt.dart so that the runtime of the fixtures stays as it is. It uses
+// the public API of rt.dart only.
+//
+// A program file imports this library: it exports the probe functions of rt.dart (p, pe, px, t, d) and adds a source and a sink per
+// call site. The driver of a program is
+//
+//   Future<void> main(List<String> args) => runProgDriver(args, {'req-ok': reqOk}, ['r-id', 'r-name']);
+//
+// "--flows -1,6" is the pass loop: it writes one JSON document, the same shape as the Go driver (harness/rt/go/prog):
+//
+//   {"flows":{scenario:{source:[per value: [{"seq":[..],"sinks":[{"id":..,"val":..}]}]]}},"calls":{scenario:[call..]}}
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'rt.dart';
+
+export 'rt.dart' show p, pe, px, t, d;
+
+String _active = ''; // the source of the current pass
+int _value = 0; // its value
+List<String> _ids = [];
+List<Map<String, String>> _records = [];
+
+int _constant(String id) {
+  final k = _ids.indexOf(id);
+  if (k < 0) throw StateError('prog: source "$id" is not one of the program\'s sources $_ids');
+  return 10 * (k + 1);
+}
+
+/// The int source of the call site [id]: the pass value in the pass of this source, else the constant 10*(k+1) of the site.
+int source(String id) => id == _active ? _value : _constant(id);
+
+/// The string form of [source]: "src" and the decimal of the value.
+String sourceString(String id) => 'src${source(id)}';
+
+/// Records (id, v) for the sink at call site [id]; the value is the decimal of an int.
+void sink(String id, int v) => _records.add({'id': id, 'val': '$v'});
+
+/// [sink] for a string.
+void sinkString(String id, String v) => _records.add({'id': id, 'val': v});
+
+/// Walks all decision sequences of [f] like rt.dart's explore, with what the sinks got in each run; the all-false run is run again last
+/// and must agree with the first (the isolation check).
+Future<(List<Map<String, Object>>, List<Object>)> _explore(FutureOr<void> Function() f) async {
+  final out = <Map<String, Object>>[];
+  final calls = <Object>[];
+  final seen = <String>{};
+  Future<(Map<String, Object>, List<Object>)> one(List<bool> prefix) async {
+    final r = await runSeq(prefix, () {
+      _records = [];
+      return f();
+    });
+    return ({'seq': r['answered']!, 'sinks': _records}, r['calls'] as List<Object>);
+  }
+
+  Future<void> walk(List<bool> prefix) async {
+    final (run, cs) = await one(prefix);
+    out.add(run);
+    for (final c in cs) {
+      if (seen.add(jsonEncode(c))) calls.add(c);
+    }
+    final ans = run['seq'] as List<bool>;
+    for (var i = prefix.length; i < ans.length; i++) {
+      await walk([...ans.sublist(0, i), true]);
+    }
+  }
+
+  await walk([]);
+  await checkLate();
+  final (again, _) = await one([]);
+  if (jsonEncode(out[0]) != jsonEncode(again)) {
+    throw StateError('prog: isolation check failed: the all-false run differs between first and last (state leaks between runs)');
+  }
+  return (out, calls);
+}
+
+/// The pass loop: for each scenario, each source of [sources] and each value of [vals], it walks all decision sequences with that source
+/// taking the value and every other source its own constant. [sources] are the ids of every source call site of the program.
+Future<Map<String, Object>> runProg(Map<String, FutureOr<void> Function()> scenarios, List<String> sources, List<int> vals) async {
+  _ids = [...sources]..sort();
+  final flows = <String, Object>{};
+  final calls = <String, Object>{};
+  for (final n in scenarios.keys.toList()..sort()) {
+    final perSource = <String, Object>{};
+    final log = <Object>[];
+    final seen = <String>{};
+    for (final s in _ids) {
+      final perValue = <Object>[];
+      for (final v in vals) {
+        _active = s;
+        _value = v;
+        try {
+          final (runs, cs) = await _explore(scenarios[n]!);
+          perValue.add(runs);
+          for (final c in cs) {
+            if (seen.add(jsonEncode(c))) log.add(c);
+          }
+        } catch (e) {
+          throw StateError('$n (source $s = $v): $e');
+        }
+      }
+      perSource[s] = perValue;
+    }
+    flows[n] = perSource;
+    calls[n] = log;
+  }
+  _active = '';
+  return {'flows': flows, 'calls': calls};
+}
+
+/// The driver of a program: "--flows -1,6" runs the pass loop and writes the result. On an error nothing goes to stdout; the message goes
+/// to stderr, exit status 1. [files] are the program's files (below its directory), for the frames that count as the program's.
+Future<void> runProgDriver(List<String> args, Map<String, FutureOr<void> Function()> scenarios, List<String> sources, {List<String> files = const []}) async {
+  configureFiles(files);
+  try {
+    final i = args.indexOf('--flows');
+    if (i < 0 || i + 1 >= args.length) throw StateError('prog: --flows <values> is required');
+    stdout.writeln(jsonEncode(await runProg(scenarios, sources, parseSources(args[i + 1]))));
+  } catch (e) {
+    stderr.writeln(e);
+    exit(1);
+  }
+}
