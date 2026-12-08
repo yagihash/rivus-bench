@@ -1,0 +1,284 @@
+package truth
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+	"github.com/yagihash/rivus-bench/harness/table"
+)
+
+// The stdlib set (docs/SPEC.md §10): stdlib/<lang>/<kind>/ is one fixture per kind, made by gen-stdlib from templates/<lang>/stdlib/<kind>.json,
+// and its truth is stdlib/<lang>/truth/<kind>.flow.jsonl (one row per entry, that is per operand of a std function) and <kind>.calls.jsonl.
+// The take is the one of combos: the fixture is built once, its variants run with the four FlowSources (the string lane of §4.3, every
+// decision sequence), and the calls truth is what the probes saw in those runs. What is new is `carry`, which the run decides.
+//
+// carry. Over the four source strings (FlowSources as "src-1", "src6", "src-37", "src1000") the take counts the distinct sink values of the
+// variant: 1 is `none` (the result is the same for every source); 2 or 3 is `part` (a piece of the source: some sources collapse); 4 is
+// `whole` for a string sink and `derived` for an int sink (a length, an index; a bool is sunk as 0/1). The entry's `carry` is a claim: when the
+// run says another, the take fails, in either direction, and neither is accepted silently (fix the template's constants or the claim). The
+// row's `verbatim` is observed too: every string the sink received contains the source string of its pass. A `none` row has flow false and
+// reason no-dependence. The control of each entry (ctrl_<id>) is checked as a control, but has no row: one row per variant is the contract.
+//
+// The take runs the Go driver only so far. Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
+
+// StdlibMeta is the name of the record of the toolchain of the set, in stdlib/<lang>.
+const StdlibMeta = "_meta.json"
+
+// StdlibLang is the language l for the fixtures of stdlib/<lang>.
+func StdlibLang(l Lang) (Lang, error) {
+	if l.Name != "go" || l.FlowCalls == nil {
+		return l, fmt.Errorf("the stdlib set is for -lang go only so far")
+	}
+	l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
+		return goBuildIn(filepath.Join("stdlib", l.Name), root, id, tmp, wrapped)
+	}
+	return l, nil
+}
+
+// StdlibDir is stdlib/<lang>/truth, where the truth of the set is.
+func StdlibDir(root, lang string) string { return filepath.Join(root, "stdlib", lang, "truth") }
+
+// WriteStdlib writes the files of TakeStdlib to stdlib/<lang>/truth, and, when all is true (a take of every kind), the record of the toolchain.
+func WriteStdlib(root string, l Lang, files map[string][]byte, all bool) error {
+	if err := writeDir(StdlibDir(root, l.Name), files); err != nil || !all {
+		return err
+	}
+	b, err := l.Meta(root)
+	if err != nil {
+		return err
+	}
+	var m map[string]any
+	if err = json.Unmarshal(b, &m); err != nil {
+		return err
+	}
+	meta := map[string]any{"flow_sources": FlowSources, "schema": 1}
+	for _, k := range []string{"lang", "lang_version", "toolchain"} {
+		meta[k] = m[k]
+	}
+	if b, err = Canon(meta); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(root, "stdlib", l.Name, StdlibMeta), b, 0o644)
+}
+
+// TakeStdlib takes the truth of the kinds of stdlib/<l.Name> that have a table (only the ones opt.Only selects; the files of the other
+// kinds are kept as committed): <kind>.flow.jsonl and <kind>.calls.jsonl. l is the result of StdlibLang.
+func TakeStdlib(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	var kinds []string
+	for _, k := range table.StdKinds {
+		if _, err := os.Stat(filepath.Join(root, "templates", l.Name, "stdlib", k+".json")); err == nil {
+			kinds = append(kinds, k)
+		}
+	}
+	if len(kinds) == 0 {
+		return nil, fmt.Errorf("no table in templates/%s/stdlib", l.Name)
+	}
+	sel := make([]bool, len(kinds))
+	for i := range sel {
+		sel[i] = true
+	}
+	var err error
+	if len(opt.Only) > 0 {
+		if sel, err = selectIDs(kinds, opt.Only); err != nil {
+			return nil, err
+		}
+	}
+	tmp := ""
+	if opt.Builds != nil {
+		tmp = opt.Builds.dir
+	} else {
+		if tmp, err = os.MkdirTemp("", "take-stdlib-"); err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(tmp)
+	}
+	files, errs := map[string][]byte{}, make([]error, len(kinds))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for i, kind := range kinds {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			var flow, calls []byte
+			var err error
+			if sel[i] {
+				flow, calls, err = takeStdKind(root, l, kind, tmp, opt.Builds)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if !sel[i] {
+				errs[i] = keepCommittedIn(StdlibDir(root, l.Name), kind, files)
+			} else {
+				files[kind+".flow.jsonl"], files[kind+".calls.jsonl"], errs[i] = flow, calls, err
+			}
+			if opt.Stats != nil {
+				if sel[i] {
+					opt.Stats.Taken++
+				} else {
+					opt.Stats.Left++
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	var msgs []string
+	for _, e := range errs {
+		if e != nil {
+			msgs = append(msgs, e.Error())
+		}
+	}
+	if len(msgs) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
+	}
+	return files, nil
+}
+
+// stdCarry is the carry the run decides: the number of distinct sink values over the four sources, and the type of the sink.
+func stdCarry(distinct int, sink string) string {
+	switch {
+	case distinct <= 1:
+		return "none"
+	case distinct < len(FlowSources):
+		return "part"
+	case sink == table.TypeInt:
+		return "derived"
+	}
+	return "whole"
+}
+
+// distinctSinks is the number of different sink values over the sources: the value of one source is the set of the traces of its runs.
+func distinctSinks[T int | string](perSource [][][]T) int {
+	seen := map[string]bool{}
+	for _, traces := range perSource {
+		set := map[string]bool{}
+		for _, t := range traces {
+			b, _ := json.Marshal(t)
+			set[string(b)] = true
+		}
+		var keys []string
+		for k := range set {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		seen[strings.Join(keys, ";")] = true
+	}
+	return len(seen)
+}
+
+// verbatim reports whether every string the sink received, in every run, holds the source string of its pass.
+func verbatim(perSource [][][]string) bool {
+	any := false
+	for i, traces := range perSource {
+		for _, t := range traces {
+			for _, s := range t {
+				if any = true; !strings.Contains(s, "src"+strconv.Itoa(FlowSources[i])) {
+					return false
+				}
+			}
+		}
+	}
+	return any
+}
+
+func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow, calls []byte, err error) {
+	id := "stdlib-" + kind
+	fail := func(format string, a ...any) ([]byte, []byte, error) {
+		return nil, nil, fmt.Errorf("%s %s: %s", id, l.Name, fmt.Sprintf(format, a...))
+	}
+	ms, err := table.LoadStdlib(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"), kind)
+	if err != nil {
+		return nil, nil, err
+	}
+	if errs := table.CheckStdlib(kind, ms); len(errs) > 0 {
+		return fail("%s", strings.Join(errs, "\n"))
+	}
+	src, err := os.ReadFile(filepath.Join(root, "stdlib", l.Name, kind, l.File))
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w (gen-stdlib writes it)", id, err)
+	}
+	wrapped, back, err := l.Wrap(src)
+	if err != nil {
+		return fail("wrap: %v", err)
+	}
+	art, err := builds.build(id, func() (string, error) { return l.Build(root, kind, tmp, wrapped) })
+	if err != nil {
+		return fail("%v", err)
+	}
+	obs, strs, log, err := l.FlowCalls(art, FlowSources)
+	if err != nil {
+		return fail("%v", err)
+	}
+	lines := strings.Split(string(src), "\n")
+	var rows []string
+	var union []Edge
+	for _, m := range ms {
+		f := m.Flows[0]
+		fn, sinkT := table.FuncName(f.ID), table.SinkType(f)
+		per, ok := obs[fn]
+		if !ok || len(per) != len(FlowSources) {
+			return fail("%s: %s was not run with %d source values", m.Row, fn, len(FlowSources))
+		}
+		n, vb, called := 0, false, sinkCalled(per)
+		if sinkT == table.TypeString {
+			sp := strs[fn]
+			if sp == nil {
+				sp = make([][][]string, len(FlowSources))
+			}
+			n, vb, called = distinctSinks(sp), verbatim(sp), sinkCalled(sp)
+		} else {
+			n = distinctSinks(per)
+		}
+		if !called {
+			return fail("%s: the sink of %s is never called, so it tests nothing", m.Row, fn)
+		}
+		got := stdCarry(n, sinkT)
+		if got != f.Carry {
+			return fail("%s: carry is claimed %s, the runs say %s (%d distinct sink values of %d; fix the constants of the body or the claim)", m.Row, f.Carry, got, n, len(FlowSources))
+		}
+		// the control of the entry: its sink is called and does not change with the source
+		ctrl := "ctrl_" + strings.TrimPrefix(fn, "flow_")
+		for _, c := range table.Controls(m) {
+			if c.Name == table.CtrlName {
+				if msg := checkFlow(m.Row, ctrl, false, c.Sink, obs, strs); msg != "" {
+					return fail("%s", msg)
+				}
+			}
+		}
+		row, err := flowRow(kind, l.File, lines, nil, false, fn, table.StdlibID(l.Name, m.Row), table.FlowType(f), sinkT, "", got != "none", false)
+		if err != nil {
+			return fail("%v", err)
+		}
+		row["std_func"], row["std_pkg"], row["std_kind"], row["carry"], row["verbatim"] = m.Std, m.Pkg, m.Kind, got, vb
+		if got == "none" {
+			row["reason"] = "no-dependence"
+		}
+		line, err := Canon(row)
+		if err != nil {
+			return fail("%v", err)
+		}
+		rows = append(rows, string(line))
+		cs := log[fn]
+		if err = MapBack([]rt.Run{{Calls: cs}}, back); err != nil {
+			return fail("%s: %v", fn, err)
+		}
+		es, _ := edgesOf([]rt.Run{{Calls: cs}})
+		union = append(union, es...)
+	}
+	// the calls the probes saw in the runs of every variant; no kind is listed, so an implicit call observed here fails
+	res, err := l.Resolve(src, nil, union)
+	if err != nil {
+		return fail("%v", err)
+	}
+	if calls, err = callLines(id, l.File, res, nil); err != nil {
+		return fail("%v", err)
+	}
+	sort.Strings(rows)
+	return []byte(strings.Join(rows, "")), calls, nil
+}

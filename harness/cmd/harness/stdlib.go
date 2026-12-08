@@ -4,8 +4,11 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/toolver"
+	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
 // runGenStdlib is `harness gen-stdlib -lang L [-root dir]`: it writes stdlib/<lang>/<kind>/ from templates/<lang>/stdlib/<kind>.json.
@@ -37,5 +40,42 @@ func runCheckStdlib(lang, root string, stdout, stderr *os.File) int {
 		return 1
 	}
 	fmt.Fprintf(stdout, "check-grammar %s -set stdlib: ok\n", lang)
+	return 0
+}
+
+// runTakeStdlib is take-truth -lang L -set stdlib [-only kinds] [-twice]: the truth of stdlib/<lang>/truth (truth.TakeStdlib).
+func runTakeStdlib(lang, root, only string, twice bool, stderr *os.File) int {
+	fail := func(err error) int {
+		fmt.Fprintln(stderr, "take-truth "+lang+" -set stdlib:", err)
+		return 1
+	}
+	l, err := truth.StdlibLang(truth.Langs[lang])
+	if err != nil {
+		fmt.Fprintln(stderr, "take-truth:", err)
+		return 2
+	}
+	toolver.Warn(stderr, lang, filepath.Join(root, "stdlib", lang, truth.StdlibMeta))
+	opt := truth.TakeOptions{Only: truth.SplitOnly(only), Stats: &truth.TakeStats{}}
+	if twice {
+		b, err := truth.NewBuilds()
+		if err != nil {
+			return fail(err)
+		}
+		defer b.Close()
+		opt.Builds = b
+	}
+	files, err := truth.TakeStdlib(root, l, opt)
+	if err == nil && twice {
+		var again map[string][]byte
+		if again, err = truth.TakeStdlib(root, l, opt); err == nil {
+			err = truth.Same(files, again)
+		}
+	}
+	if err == nil {
+		err = truth.WriteStdlib(root, l, files, len(opt.Only) == 0)
+	}
+	if err != nil {
+		return fail(err)
+	}
 	return 0
 }
