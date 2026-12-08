@@ -34,6 +34,7 @@ git submodule add https://github.com/yagihash/rivus-bench bench && git -C bench 
 A commit between tags (a fix that is not released yet) is pinned by its SHA: `git -C bench checkout <40-hex-sha>`, or `https://github.com/yagihash/rivus-bench/archive/<sha>.tar.gz`. A tag and a SHA do not move (releases are not re-tagged); a branch does, so do not pin `main`.
 
 What to read: `truth/<lang>/` (the rows), `perf/` (the scale programs) and `truth/<lang>/_meta.json` (the toolchain the truth was taken with).
+`programs/<lang>/` has the synthetic programs (layers stacked, several sources and sinks each) with their flow and calls truth in `programs/<lang>/truth/`; DESIGN.md §5d says what a row means.
 
 To see what changed between two pins, read the release body of the newer tag, or run it for any two refs (needs Go and git, no network):
 

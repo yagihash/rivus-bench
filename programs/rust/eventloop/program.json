@@ -1,0 +1,369 @@
+{
+  "program": "eventloop",
+  "lang": "rust",
+  "files": [
+    "dispatch.rs",
+    "effects.rs",
+    "h/counter.rs",
+    "h/notes.rs",
+    "main.rs",
+    "mw.rs",
+    "queue.rs",
+    "session.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "dispatch.rs",
+      "line": 13,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.rs",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.rs",
+      "line": 25,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.rs",
+      "line": 37,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "dispatch.rs",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "fire",
+      "file": "dispatch.rs",
+      "line": 45,
+      "col": 30
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 13,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 24,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-label",
+      "file": "effects.rs",
+      "line": 26,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 30,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-code",
+      "file": "effects.rs",
+      "line": 32,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 36,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-total",
+      "file": "effects.rs",
+      "line": 38,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 42,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.rs",
+      "line": 44,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 48,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-flush",
+      "file": "effects.rs",
+      "line": 50,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "h/counter.rs",
+      "line": 8,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "h/counter.rs",
+      "line": 17,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "h/counter.rs",
+      "line": 25,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "h/notes.rs",
+      "line": 8,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "h/notes.rs",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "h/notes.rs",
+      "line": 22,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "e-conf",
+      "file": "main.rs",
+      "line": 15,
+      "col": 28
+    },
+    {
+      "kind": "source",
+      "id": "e-id",
+      "file": "main.rs",
+      "line": 16,
+      "col": 18
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 21,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 28,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 37,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "e-n",
+      "file": "main.rs",
+      "line": 46,
+      "col": 21
+    },
+    {
+      "kind": "source",
+      "id": "e-text",
+      "file": "main.rs",
+      "line": 47,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "e-tick",
+      "file": "main.rs",
+      "line": 48,
+      "col": 21
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 53,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "e-other",
+      "file": "main.rs",
+      "line": 56,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 62,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 16,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 28,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 30,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "next",
+      "file": "mw.rs",
+      "line": 34,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 40,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 42,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "queue.rs",
+      "line": 13,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "queue.rs",
+      "line": 27,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "queue.rs",
+      "line": 39,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "queue.rs",
+      "line": 48,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "session.rs",
+      "line": 29,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "session.rs",
+      "line": 40,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "session.rs",
+      "line": 47,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "session.rs",
+      "line": 54,
+      "col": 9
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ClosureExpression",
+      "TraitObjectType",
+      "Implementation",
+      "IteratorLoopExpression",
+      "MatchExpression",
+      "IfExpression",
+      "StructBase",
+      "Enumeration"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "iface",
+      "field",
+      "elem",
+      "file",
+      "ref",
+      "return"
+    ]
+  },
+  "uses_kinds": "declared"
+}

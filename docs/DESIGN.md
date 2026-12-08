@@ -558,6 +558,7 @@ COVERAGE.md            generated, git-ignored, published after merge (not commit
 release/               key-changes.json (the allow list of the ID rule, §3 "Row keys") and reasons.json (reason overrides),
                        written by hand and reviewed; harness/truthdiff and `truth-diff` use them (§5a)
 perf/<lang>/<shape>/   generated scale programs (committed at n3, n12 and n12-p3 only) with flow.jsonl and meta.json (§7.1)
+programs/<lang>/       generated synthetic programs (G15) with truth/ and _meta.json; templates in templates/<lang>/programs/ (§5d)
 docs/DESIGN.md         this
 docs/SCALE.md          how to use the scale generators
 ```
@@ -745,6 +746,78 @@ The files of §5b are not touched. The row id (the `combo` string and the covera
 **COVERAGE.md and coverage.json.** `COVERAGE.md` has a section `## Contexts, return direction (G14)` after the G13 section, in the same shape (a matrix of `template`, `n/a: <reason>` or `todo`, cells `<fixture>@<ctx>:ret`). A cell is `n/a` when its G13 cell is (so Dart `ref` and the G13 cells) or when its fixture is in `ret/na.json`; `template` when the fixture and truth under `return/` are committed; else `todo`. `coverage.json` has the key `combos_ret`, per language as `combos` (ids `<lang>-<fixture>@<ctx>:ret`); the `combos` key and section are unchanged (`harness/coverage/combos.go`).
 
 **Differences from the plan.** The plan said `gen-combos -dir ret` writes the fixtures; on main it only checks the forms, and the writing comes with the language tasks. The plan put the X reasons in `na.json` per fixture; main does the same, and a harness-limit cell has no file of its own (it is `todo` by the matrix).
+
+## 5d. Synthetic programs (G15): layers stacked, several sources and sinks in one program
+
+Planned in `docs/G15-PLAN.md`; this section describes what is on main. G13 and G14 add one context to one flow; a program stacks them. A program has a fixed size and a different structure in each layer, and the truth says which source reaches which sink and which does not. It is not G11 (§7.1): the scale generators make one regular shape at a chosen N, a program does not.
+
+**The programs.** Four designs, written by hand once per language as templates (`templates/<lang>/programs/<name>/`), not translated by a tool:
+
+| program | shape | layers, outermost first |
+|---|---|---|
+| `reqhandler` | a request handler | read, decode, validate, service (behind an interface), repository, respond, audit |
+| `cfgreader` | a config reader that transforms | file read, lexer, parser, transform, emit |
+| `eventloop` | an event loop that dispatches to callbacks | queue, dispatch, middleware (closures wrapping closures), handler (state in a struct), effects |
+| `pipeline` | a batch pipeline of generic stages with fan-out | ingest, stage, fan-out, aggregate, store and push |
+
+Go and Dart have all four; Rust has `reqhandler`, `cfgreader` and `eventloop` (the plan said four for Rust: `pipeline` has no Rust template, and its Rust cell is `not_built`, below). A program says which contexts (§5b names, plus `return` of §5c) and syntax kinds it contains in `uses` of its `reach.json`; it is a test of what happens when they are met together, not a second coverage of the grammar.
+
+**The fakes.** Network, file and database I/O are in-process fakes, plain code that is committed with the program: one shared template per language (`templates/<lang>/programs/_fakes/`: Go `conn.go`, `fs.go`, `db.go`; Dart `net.dart`, `fs.dart`, `db.dart`; Rust `conn.rs`, `fs.rs`, `db.rs`) copied into `programs/<lang>/<name>/fakes/` of every program (no import across programs). A fake is an ordered inbox/outbox or an ordered slice with linear search: no map iteration, no thread, no clock, no real I/O, no third-party code. A fake carries no `source` or `sink` call, so a value reaches the program through a store and a load of the fake, and that is part of the path. The implicit calls of the programs (Go `defer` and `String()`, Dart `toString()`, Rust `Display`/`Drop`, ...) are kept: `implicit_calls` of `reach.json` lists their kinds, and the check is the one-way rule of §2.3 (a listed kind that is not observed is allowed, an observed implicit call that no listed kind claims fails the take).
+
+**Markers.** A template is the program text with a few markers that the generator (`harness gen-programs -lang <lang>`, `harness/programs`) removes and records in `program.json` with their positions (never typed): `{{source "<id>"}}` and `{{sink "<id>"}}`, placed just before the call `source(...)`/`sink(...)` (Go `source("<id>")`, a string one `sourceString("<id>")`, Dart the same, Rust `source_at`, `source_string_at`, `sink_at`, ...; the call has to carry the same id: the runtime takes the id from the call, and the take checks the text at the marker); `{{layer "<id>"}}`, a hop marker at a call site that a flow crosses, as in §5b; `{{probe}}` (the entry probe of §2.3) and `{{fakes}}` (listed by the generator and recorded like the others; the fakes themselves are copied into `fakes/`). Ids are `[a-z0-9-]` and unique per kind. A Go template file that is not valid Go until the markers are expanded ends in `.go.tmpl` (so `go vet ./...` skips it), a Go package of a program is one directory level.
+
+**`reach.json`** is the one hand-written claim of a program, next to its template (25 to 40 lines of entries, like a meaning table): `scenarios` (an entry function each: `req-ok` is `reqOk`, in Rust `req_ok`), `uses` (`kinds`, `ctxs`), `layers` (the edge of each layer id: `arg-param`, `closure-call`, `dispatch`, `return-result`, ... of §5b/§5c), `implicit_calls`, and `reach`: one entry per listed pair `{"scenario", "from", "to", "reached", "implicit", "via", "ctxs", "reason"}`.
+
+- A **reached** entry lists in `via` the layers its flow crosses, in order, and the contexts on the path in `ctxs`. At a call site with several callees (an interface or closure call that the scenarios resolve to more than one function), the layer is written `layer=Name`, with `Name` the callee's name as it follows the position in the row (`svc=saver.Handle`), or `layer=in:<other layer>` for a callee with no name of its own (a function literal: the one that starts last at or before that layer's marker). A site with several callees and no `=` fails the take, naming the callees it saw (#570). `layer=Name` that matches none or several of them fails too.
+- An **unreached** entry is a control and has a `reason` of a closed set (`harness/programs`, `Reasons`): `sanitised` (the value really does not change the sink, for example both arms of a branch write the same constant), `overwritten`, `other-field`, `wrong-instance`, `before-write`, `dead-branch`, `other-request` (a value of one scenario that another does not read). No reason names a tool's rule. An unreached entry has no `via`.
+- `check-grammar -lang <lang> -set programs` checks the table against the markers (every `from`, `to` and `via` is a marker, every `scenario` is listed, no pair twice, the reason is in the set, `uses.ctxs` are contexts of the language that are not `n/a`), `uses.kinds` against the program text (Go with `go/ast`, Dart with `grammar/dart/bin/source_kinds.dart`), and the committed `programs/<lang>/` against a fresh generation. **Rust has no parser of the source in the harness:** its `uses.kinds` is a declared list that is not checked, and `_meta.json` says so (`programs_uses`).
+
+**The take: the several-source reach check and the hop check** (`take-truth -lang <lang> -set programs [-only <name>]`; `harness/programs/ptake` for what no language changes, `gotake`, `darttake`, `rusttake` for building and running; the pass loop is `harness/rt/go/prog`, `harness/rt/dart/lib/prog.dart`, `harness/rt/rust/prog`). The source ids of a program are those of its `{{source}}` markers. In one pass exactly one source takes the pass value of `flow_sources` (`-1, 6, -37, 1000`; a string source the string form `src<value>`) and every other source returns its own constant `10*(k+1)`; each sink call records `(sink id, value)`. For each scenario, source and value the driver walks all decision sequences (§2.1), and a source **reaches** a sink when the sink's traces change with the value (the rule of §4, per pair). The take then fails, for every pair of a scenario, source and sink, when:
+
+1. an entry is `reached` and the sink's traces do not change;
+2. an entry is unreached and they change;
+3. a pair that is not listed changes (the table lists every reach);
+4. `implicit` does not match the run: it is `false` only when, in some decision sequence, the traces of the sink tell all the values apart (the value itself reaches the sink), and a flow that only a branch decides has to say `implicit: true`.
+
+A pair that is not listed and does not change is **checked and has no row**; the meta counts it (below). The take never loosens the table to match a run: a failure is fixed in the program or in `reach.json`. The **hop check** then makes the rows: each hop of a reached entry takes its `edge` from `layers` and its `site` from the layer's marker; for the edges that are a call (`arg-param`, `dispatch`, `closure-call`, `return-result`) the site has to be a call the runs of that scenario saw, and the callee is the one the runs saw there (the label of `layer=...` picks it among several). The calls truth is taken from the same runs as in §5b (the Dart and Rust resolvers as for the combos). `-twice` (the default) runs the take two times and compares.
+
+**Tree and files.**
+
+```
+templates/<lang>/programs/<name>/        the program template and reach.json
+templates/<lang>/programs/_fakes/        the fakes
+templates/<lang>/programs/na.json        optional: {"<name>": "reason"}, an n/a of the language
+programs/<lang>/<name>/                  generated: the program's files, fakes/, program.json (files, fakes, markers with positions, uses)
+programs/<lang>/truth/<name>.flow.jsonl  one row per reach entry
+programs/<lang>/truth/<name>.calls.jsonl the calls taken from the flow runs, per scenario
+programs/<lang>/_meta.json               toolchain, flow_sources, max_d, k_loop_bound, and the counts of each program
+```
+
+`fixtures/`, `truth/`, `perf/` and `combos/` are not touched. CI's `combos-<lang>` jobs run `gen-programs`, `take-truth -set programs` and `check-grammar -set programs` and fail on a diff of `programs/<lang>` (`programs_mode` in `scripts/ci/lib.sh`).
+
+**The rows.** A flow row has the base fields (`fixture` is the program name, `func` the scenario's entry function, `flow`, `implicit`, `type`, `source`, `sink`: the positions of the `source(` and `sink(` tokens, `sink_type` when it differs) and:
+
+- `id`: `<scenario>--<source id>--<sink id>`, chosen in the table and stable (the key of a row is `lang`, `fixture`, `id`);
+- `prog`: `<lang>-prog-<name>`, also in every calls row and the id of the coverage cell;
+- `source_id`, `sink_id`; `reason` for a control (`flow: false`; `implicit` is then `false`);
+- `hops` for a reached row, `{"edge", "site", "callee"}` per layer crossed (`callee` only for the edges that are a call), and `ctxs` (sorted).
+
+```
+{"fixture":"reqhandler","flow":true,"func":"reqOk","id":"req-ok--r-line--k-push","implicit":false,"prog":"go-prog-reqhandler","source_id":"r-line","sink_id":"k-push","source":"entry.go:14:24","sink":"respond.go:16:3","type":"string","ctxs":["call","elem","field","file","iface","pkg","ref","return"],"hops":[{"callee":"svc/service.go:41:17 saver.Handle","edge":"dispatch","site":"entry.go:47:9"}]}
+{"fixture":"reqhandler","flow":false,"func":"reqBad","id":"req-bad--r-hdr--k-audit","implicit":false,"prog":"go-prog-reqhandler","reason":"other-request","source_id":"r-hdr","sink_id":"k-audit","source":"entry.go:21:47","sink":"audit.go:18:2","type":"string"}
+```
+
+(Fields are written in sorted order in the files.) A calls row is `callee`, `fixture`, `implicit`, `prog`, `scenario`, `site`, and `kind`, `stmt`, `via` for an implicit call, as the combos' rows. There is no cfg truth for programs.
+
+**`truth-diff` and `-check-keys` (§5a).** Two optional kinds, like the combo kinds: `prog-flow` (`programs/*/truth/*.flow.jsonl`, key `lang`, `fixture`, `id`; verdict fields `flow`, `implicit`, `type`, `reason`; the positions in `hops` are `hop_sites`, so a move is `moved`) and `prog-calls` (paired by shape as `calls`, a program's scenarios call the same sites, so the scenario is part of the key). A tree with no `programs/` gives the same summary as before. The coverage rows `<lang>-prog-<name>` are rows of `coverage`. An added row has the reason `new-program`, so no trailer or `reasons.json` entry is needed. `-check-keys` reads the old tag's `programs/` tree too: once a tag has programs, a lost key is an error unless `release/key-changes.json` allows it (rule: `.claude/rules/truth-keys.md`). Renaming a source, sink or scenario id changes the meaning of a row and needs an entry; moving positions or correcting a verdict keeps the key. The ids are written by hand in the table, so a program is edited rarely.
+
+**Coverage.** `COVERAGE.md` has a section `## Programs (G15)` and `coverage.json` a key `programs`, only for a language that has a `programs/<lang>` tree: one cell per program name (the names of `templates/*/programs/` of any language) and language, with sources, sinks, reached rows, unreached rows by reason, calls rows, contexts and kinds. The state is computed: `template` (the program, its `program.json` and its truth are committed), `n/a: <reason>` (an entry of `templates/<lang>/programs/na.json`, only for a reason the language causes), `not_built: <reason>` (a program that another language has and this one has no template for: not a `todo`, as in the G14 matrix; today `rust-prog-pipeline`, #533), and `todo: <reason>` (no `reach.json`, program not generated, or no truth taken: a limit of the harness). `check-grammar --no-todo` fails on a `todo` cell and on an `n/a` without a real reason; `not_built` passes. The existing keys and sections do not change.
+
+**The meta counts.** `_meta.json` has `programs`: for each program `{"pairs": N, "unrelated": M}`, `pairs` being the scenarios × sources × sinks that the take checked, and `unrelated` those of them that are not listed and that the run saw do not change. So a program has `pairs - unrelated` rows: `reqhandler` of Go has 108 pairs and 80 unrelated, and 28 flow rows (14 reached, 14 controls). The pairs that were checked and have no row are counted, not left out (the user's decision on the plan's question 3: reached entries plus designed controls, not the full matrix).
+
+**Versions.** The plan releases the programs of a language as one minor of that language. A pull request gets the `minor` label only when `truth-diff` shows rows added, removed or changed, so the harness, tool, coverage and docs pull requests of G15 have no label. Never `major`.
+
+**Differences from the plan.** Rust has three programs, not four (the `pipeline` cell is `not_built`). The plan said the contexts are checked by their hop markers for Rust; the harness checks `uses.ctxs` against the language's context names and the hop sites against the runs, and Rust's `uses.kinds` is declared. The plan's `via` entry was a layer id; at a multi-callee site it is `layer=Name` (#570). `reach.json` has two fields the plan did not list, `layers` and `implicit_calls`, and `na.json` is read by the coverage only.
 
 ## 6. CI
 
