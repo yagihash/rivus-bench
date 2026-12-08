@@ -1245,3 +1245,51 @@ The whole run is 18 s above the plan's estimate and well inside the budget; the 
 6. **The release of the Rust combos (v0.8.0)** is the first body that can show the last G13 numbers; the operator's check of the release body (G12 follow-up above) should be done on it.
 
 No question is open for the user.
+
+### G14 check follow-up: why the `go` job grew from about 3 to about 5 minutes (measured 2026-12-08)
+
+The `go` job was about 2.7 min at v0.8.0 (end of G13) and is about 4.5 min at v0.13.0; a whole run (first job start to last job end) went from 3.7 to 4.9 min, against the 6-minute budget. The `go` job is the longest of the three, so it sets the run time.
+
+**How it was measured.** The `go` job of three successful runs of `ci.yml` on main near each tag was read once (`gh api .../actions/runs/<id>/jobs`); the per-group times of the `go` script come from the log of two of those runs each (`gh api .../actions/jobs/<id>/logs`; `::group::` lines carry the timestamps). Runs: v0.8.0 47896258406, 47899174202, 47946094817; v0.11.0 47991773213, 47993104789, 47997012662; v0.12.0 47998158495, 48004722298, 48006030552; v0.13.0 48010510239, 48025357750, 48027059116. A run varies by about ±20% on its own (the same commit is 169 s to 282 s in the v0.12.0 runs), so read the table as the order of magnitude.
+
+| Job (mean of 3 runs, s) | v0.8.0 | v0.11.0 | v0.12.0 | v0.13.0 |
+|---|---|---|---|---|
+| `go` | 164 | 243 | 211 | 267 |
+| `dart` | 187 | 173 | 195 | 189 |
+| `rust` | 148 | 151 | 126 | 153 |
+| `combos-go` | 58 | 115 | 120 | 118 |
+| `combos-dart` | 88 | 93 | 115 | 159 |
+| `combos-rust` | 118 | 141 | 154 | 190 |
+| whole run | 222 | 268 | 256 | 291 |
+
+| Group of `go.sh` (mean of 2 runs, s) | v0.8.0 | v0.11.0 | v0.12.0 | v0.13.0 | Growth |
+|---|---|---|---|---|---|
+| `Test` (`go test` of `./harness/...` and `./grammar/...`) | 50 | 81 | 85 | 104 | **+54** |
+| `Check the truth` (`take-truth -lang go`) | 38 | 49 | 42 | 50 | +12 |
+| `Vet` (`go vet ./...`) | 9 | 17 | 18 | 19 | +10 |
+| `Check the row keys` (`truth-diff -check-keys`) | 5 | 8 | 9 | 11 | +6 |
+| real-tag tests, `-race` runtime tests, scale smoke, grammar, fixtures, scale, coverage render (each) | 2 to 13 | | | | +1 to +3 each, +9 together |
+| setup (sensor, checkout, setup-go, rustup) | 28 | 30 | 30 | 30 | 0 |
+
+The groups add up to the growth of the job (+103 s). `dart`, `rust` and `changes` did not grow. The three `combos-*` jobs grew by 60 to 70 s, but they run in parallel with `go` and are not the longest (`combos-rust` at 190 s is the closest).
+
+**What grew, and why.**
+- **The tree that the tests and the checks read doubled in one place.** Between v0.8.0 and v0.13.0 `fixtures/`, `truth/` and `perf/` did not change in file count (1,976 fixture files, 2,902 truth and perf files); `combos/` went from 4,724 to 9,326 files, because the return direction (G14, `combos/<lang>/return/`) was added next to the G13 combos. Nothing else of the repository's data grew.
+- **`Test`: 43 s to 94 s of test time** (the sum of the tests' own times, measured here with the tests of the real tags left out; the CI checkout is shallow, so they skip there). The packages that grew in CI are `harness/coverage` (about 24 s to 60 to 88 s), `harness/cmd/harness` (25 s to 50 to 80 s), `harness/truthdiff` (18 s to 47 to 69 s) and `harness/truth` (27 s to 37 to 53 s); they run in parallel on 4 vCPU, so each is slower than its own time. The tests behind it (own time, v0.8.0 to now, on one machine): `TestTruthDiffMarkdownEmpty` 4.3 to 13.6 s, `TestTruthDiffLangHeader` 2.9 to 7.3 s, `TestOwnTruthIsDeterministic` 2.8 to 6.2 s, `TestWriteSite` 1.9 to 5.8 s, `TestCommittedCombosNoTodo` 1.7 to 5.4 s, and two tests that were not run at v0.8.0 in this measurement because a plain archive has no `HEAD`: `TestDirTreeMatchesGitTree` 11 s and `TestCoverageGitTree` 4.6 s. They all read the whole tree: `truth-diff` reads the truth of the combos (four readers in `harness/truthdiff/combos.go`) of the worktree or of `HEAD`, and the coverage render reads the combos' truth and fixtures for its two combos sections. Five tests (`TestTruthDiffMarkdownEmpty`, `TestTruthDiffLangHeader`, `TestOwnTruthIsDeterministic`, `TestDirTreeMatchesGitTree`, `TestCoverageGitTree`) are about 43 s of the 94 s.
+- **`Vet`: +10 s.** `go vet ./...` also vets the generated Go packages of the combos: 328 packages at v0.8.0, 656 now (the return direction doubled them), next to 223 under `fixtures/`.
+- **`Check the truth`: +12 s.** The Go truth files did not change in number (609); this is the harness taking more checks per fixture (flow, calls and the G14 harness code), and it is also within the noise of a run (38 to 56 s in the same version). No single cause was found.
+- **`Check the row keys`: +6 s.** `truth-diff -check-keys` reads the tag and the worktree, and the combos' truth is part of it now.
+- **Not a cause:** the coverage render (2 s to 3 to 5 s), the scale checks, the real-tag tests (about 5 to 8 s), the `-race` runtime tests, and the toolchain setup did not move.
+
+**Candidate fixes.** None is made in this pull request: each one either changes what a test covers or what `go vet` looks at, which the user decides.
+
+| Candidate | Where | Saving (estimate) | Cost |
+|---|---|---|---|
+| The five whole-tree truth-diff tests share one read, or the ones that only check a property of the output (`TestTruthDiffMarkdownEmpty`, `TestTruthDiffLangHeader`) pass `-kinds` and `-lang` so that they do not read the combos of the other languages | `harness/truthdiff`, `harness/cmd/harness` tests | 20 to 30 s of wall time in `Test` (about 43 s of test time of 94 s, divided over 4 vCPU and the other packages) | the all-language, all-kind path of `truth-diff` is then checked by `Check the row keys` and one test only |
+| `go vet` skips the combos (the package list of `go list ./...` without `/combos/`) in `scripts/ci/go.sh` | `scripts/ci/go.sh` | 8 to 10 s | the generated combos programs are not vetted any more; the combos jobs still build and run them, and the same templates are vetted through `fixtures/` |
+| `TestDirTreeMatchesGitTree` and `TestCoverageGitTree` read only `truth/go/` and `combos/go/` (or one language) | `harness/truthdiff` tests | 8 to 12 s of test time (part of the first row) | they check the reader, not all three languages; the other languages are the same code |
+| `harness` built once (`go build -o "$RUNNER_TEMP/harness"`) and called by the nine `go run ./harness/cmd/harness` steps | `scripts/ci/go.sh` | 3 to 6 s (each `go run` links the binary again; the compile is cached) | none to speak of |
+| Split `Test` into two jobs (the tests that read the tree, and the rest) | `ci.yml` (needs approval) | about 40 s of the job's wall time, +1 runner per run | a new job, its setup (about 30 s) on a parallel runner; the run is shorter, the work is not |
+| Stop doubling the combos' reads: `combos/` reads in the tests behind a shared, cached tree reader per test binary | `harness/truthdiff`, `harness/coverage` | 10 to 20 s | a code change of the readers, outside this task |
+
+The first row is the one that pays most for the least change. The second is one line with a real loss of coverage. Together the first, second and fourth rows are estimated at 30 to 45 s, which takes the `go` job back to about 3.5 min and the run to about 4 min. G15 will add combos again (the same readers), so the first row should be done before it.
