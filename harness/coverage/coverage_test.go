@@ -2,6 +2,7 @@ package coverage
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -259,7 +260,7 @@ func TestCombosRetCells(t *testing.T) {
 	if c := cl.Counts; c.Template != 8 || c.Todo != 0 || c.NA != 10 || c.Cells != 18 {
 		t.Errorf("counts = %+v", c)
 	}
-	// with no return tree, every cell that is not n/a is todo
+	// with no return template, no context is in the return matrix: all are listed as not built, none is todo
 	tmp := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(tmp, "combos", "go"), 0o755); err != nil {
 		t.Fatal(err)
@@ -269,14 +270,58 @@ func TestCombosRetCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	empty, err := buildComboRet(tmp, "go", map[string][2]string{"basiclit": {"BasicLit", "-"}, "ifstmt--if": {"IfStmt", "if"}})
-	if err != nil || empty.Counts.Todo != 18 || empty.Counts.Template != 0 {
-		t.Errorf("no return tree: %v %+v", err, empty.Counts)
+	if err != nil || empty.Counts.Todo != 0 || empty.Counts.Cells != 0 || len(empty.Rows) != 0 || len(empty.NotBuilt) != 9 {
+		t.Errorf("no return tree: %v %+v %v", err, empty.Counts, empty.NotBuilt)
 	}
 	for _, r := range sum.Combos["go"].Rows {
 		if strings.Contains(r.ID, ":ret") {
 			t.Errorf("G13 matrix has a return cell %s", r.ID)
 		}
 	}
+}
+
+// A context with a fixture and truth but no return template is not built: it is out of the matrix and listed.
+func TestCombosRetNotBuilt(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(tmp, "templates", "go", "combos", "ret", "iface.tmpl")); err != nil {
+		t.Fatal(err)
+	}
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cl := sum.CombosRet["go"]
+	if len(cl.NotBuilt) != 1 || cl.NotBuilt[0] != "iface" || len(cl.Contexts) != 8 || cl.Counts.Cells != 16 || cl.Counts.Todo != 0 {
+		t.Errorf("not built = %v, contexts %v, counts %+v", cl.NotBuilt, cl.Contexts, cl.Counts)
+	}
+	for _, r := range cl.Rows {
+		if r.Ctx == "iface" {
+			t.Errorf("cell %s of a context with no template", r.ID)
+		}
+	}
+	if !strings.Contains(combosRetSection(sum), "- Go: iface\n") {
+		t.Error("COVERAGE.md does not name the context that is not built")
+	}
+}
+
+func copyTree(src, dst string) error {
+	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		if d.IsDir() {
+			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(dst, rel), data, 0o644)
+	})
 }
 
 // harness/truth is the input of the Rust shared hash: it must not reach the coverage or the combos code.
