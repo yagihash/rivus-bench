@@ -103,7 +103,7 @@ func GenerateDartFixtures(root string) error {
 	if len(ctxs) == 0 {
 		return nil
 	}
-	reps, err := Read(root, "dart")
+	reps, err := readAllReps(root, "dart")
 	if err != nil {
 		return err
 	}
@@ -188,18 +188,29 @@ func GenerateDartFixtures(root string) error {
 
 // dartFill is the entry's line with the slots filled for an int variant: the source slot is the parameter, the sink slot `sink`, the
 // other slots the constant 10*(i+1) of their position (as harness/gen does), {V} the variant's name.
-func dartFill(m table.Meaning, l, name, from string) string {
-	l = strings.NewReplacer("{TYPE}", "int", "{ZERO}", "0", "{MARK}", "-5").Replace(l)
+func dartFill(m table.Meaning, l, name, from, val, sink string) string {
+	zero, mark := "0", "-5"
+	if val == table.TypeString {
+		zero, mark = `""`, `"mark"`
+	}
+	l = strings.NewReplacer("{TYPE}", dartType(val), "{ZERO}", zero, "{MARK}", mark).Replace(l)
 	for i, s := range m.Slots {
 		v := strconv.Itoa(10 * (i + 1))
+		if val == table.TypeString && !table.IntSlot(m, s) {
+			v = `"c` + v + `"`
+		}
 		if s == from {
 			v = dartParam
 		} else if s == "SINK" {
-			v = "sink"
+			v = sinkFn(sink)
 		}
 		l = strings.ReplaceAll(l, "{"+s+"}", v)
 	}
-	return strings.ReplaceAll(l, "{V}", name)
+	l = strings.ReplaceAll(l, "{V}", name)
+	if sink == table.TypeString { // a body that writes `sink(` itself gets the string sink too
+		l = sinkCall.ReplaceAllString(l, "sinkString(")
+	}
+	return l
 }
 
 var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+)\((.*)\)\) \{$`)
@@ -224,7 +235,15 @@ func dartHoistForIn(l, decls string, n int) []string {
 	return []string{m[1] + "final Iterable<" + d[1] + "> " + name + " = " + m[4] + "(" + m[5] + ");", m[1] + "for (" + m[2] + " " + m[3] + " in " + name + ") {"}
 }
 
-var dartSinkRe = regexp.MustCompile(`\bsink\(`)
+// dartType is the Dart name of a value type.
+func dartType(typ string) string {
+	if typ == table.TypeString {
+		return "String"
+	}
+	return typ
+}
+
+var dartSinkRe = sinkAny
 
 // dartPos is a position in one file of the fixture: file "" is fixture.dart; line and column are 1-based in the lines of that file as
 // the generator collects them (before the header the file gets).
@@ -264,7 +283,7 @@ func dartHeader(name string) string {
 	return "import 'package:rivus_bench_rt/rt.dart';\n\n"
 }
 
-func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
+func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set (add its cells to templates/dart/combos/na.json)")
 	}
@@ -272,19 +291,36 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	for _, f := range m.Flows {
 		flows[f.ID] = f
 	}
-	type repVariant struct{ role, base, from string }
+	ctrls := map[string]table.Control{}
+	for _, c := range table.Controls(m) {
+		ctrls[c.ID] = c
+	}
 	var reps []repVariant
-	for i, id := range []string{rep.E, rep.I, rep.C} {
-		switch {
-		case id == "":
-		case dartRoles[i] == "C":
-			reps = append(reps, repVariant{"C", id, m.Control})
-		default:
-			f, ok := flows[id]
-			if !ok || table.FlowType(f) != table.TypeInt || table.SinkType(f) != table.TypeInt {
+	for _, typ := range []string{table.TypeInt, table.TypeString} {
+		rep, ok := repsOf[typ]
+		if !ok {
+			continue
+		}
+		k := ""
+		if typ == table.TypeString {
+			k = "S"
+		}
+		for i, id := range []string{rep.E, rep.I, rep.C} {
+			if id == "" {
+				continue
+			}
+			var rv repVariant
+			if c, ok := ctrls[id]; dartRoles[i] == "C" && ok && c.Value == typ {
+				rv = repVariant{"C", id, m.Control, k + "C", table.ControlSource(m, c), c.Value, c.Sink}
+			} else if f, ok := flows[id]; dartRoles[i] != "C" && ok && table.FlowType(f) == typ {
+				rv = repVariant{dartRoles[i], id, f.From, k + dartRoles[i], table.FlowType(f), table.ValueType(f), table.SinkType(f)}
+			} else {
+				return nil, fmt.Errorf("representative %s is not a %s flow or control", id, typ)
+			}
+			if typ == table.TypeInt && (rv.val != table.TypeInt || rv.sink != table.TypeInt) {
 				return nil, fmt.Errorf("representative %s is not an int flow with an int sink", id)
 			}
-			reps = append(reps, repVariant{dartRoles[i], id, f.From})
+			reps = append(reps, rv)
 		}
 	}
 	var lines []string
@@ -293,7 +329,7 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 	if len(m.Decls) > 0 && !table.PerVariantDecls(m) {
 		var ds []string
 		for _, l := range m.Decls {
-			ds = append(ds, dartFill(m, l, "", ""))
+			ds = append(ds, dartFill(m, l, "", "", table.Controls(m)[0].Value, table.Controls(m)[0].Sink))
 		}
 		shared = strings.Join(ds, "\n")
 		emit(shared)
@@ -331,19 +367,19 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 		for _, c := range ctxs {
 			fn := table.FuncName(rv.base)
 			if rv.role == "C" {
-				fn = table.CtrlName
+				fn = ctrls[rv.base].Name
 			}
 			fn += "__" + c
 			var declLines []string
 			for _, l := range append(append([]string{}, m.Decls...), m.Body...) {
-				declLines = append(declLines, dartFill(m, l, fn, rv.from))
+				declLines = append(declLines, dartFill(m, l, fn, rv.from, rv.val, rv.sink))
 			}
 			declText := strings.Join(declLines, "\n")
 			var body []string
 			hoisted := 0
 			sinkIdx := -1
 			for _, l := range m.Body {
-				l = dartFill(m, l, fn, rv.from)
+				l = dartFill(m, l, fn, rv.from, rv.val, rv.sink)
 				if dartSinkRe.MatchString(l) {
 					if sinkIdx >= 0 {
 						return nil, fmt.Errorf("%s: two sink calls in the body", fn)
@@ -360,7 +396,7 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 			if Assigns(body, dartParam) {
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": "int", "PARAM": dartParam, "K": rv.role, "FUNC": fn,
+			p, err := tmpls[c].Place(map[string]string{"TYPE": dartType(rv.src), "SOURCE": sourceFn(rv.src), "ZERO": map[bool]string{true: `""`, false: "0"}[rv.src == table.TypeString], "PARAM": dartParam, "K": rv.k, "FUNC": fn,
 				"RET": ret, "ASYNC": async, "AWAIT": await}, body, "")
 			if err != nil {
 				return nil, err
@@ -401,7 +437,7 @@ func dartFixtureFiles(m table.Meaning, rep Rep, ctxs []string, tmpls map[string]
 			if len(m.Decls) > 0 && table.PerVariantDecls(m) {
 				var ds []string
 				for _, l := range m.Decls {
-					ds = append(ds, dartFill(m, l, fn, rv.from))
+					ds = append(ds, dartFill(m, l, fn, rv.from, rv.val, rv.sink))
 				}
 				d := strings.Join(ds, "\n")
 				if lib {

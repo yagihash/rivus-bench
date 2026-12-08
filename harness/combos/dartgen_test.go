@@ -30,6 +30,11 @@ func TestDartFixturesAreCurrent(t *testing.T) {
 	if err := os.WriteFile(Path(root, "dart"), reps, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if strs, err := os.ReadFile(PathOf(abs, "dart", "string")); err == nil {
+		if err := os.WriteFile(PathOf(root, "dart", "string"), strs, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if err := GenerateDartFixtures(root); err != nil {
 		t.Fatal(err)
 	}

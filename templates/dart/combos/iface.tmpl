@@ -11,7 +11,7 @@ class CtxImpl{K} implements CtxRunner{K} {
 
 {RET} {FUNC}(){ASYNC} {
   @@PROBE {FUNC}|{FUNC}@@
-  final ctxS = source();
+  final ctxS = {SOURCE}();
   final CtxRunner{K} ctxR = CtxImpl{K}();
   {AWAIT}ctxR.<<hop:arg-param=c>><<hop:dispatch=c>>run(ctxS);
 }

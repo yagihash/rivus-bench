@@ -1,6 +1,6 @@
 {RET} {FUNC}(){ASYNC} {
   @@PROBE {FUNC}|{FUNC}@@
-  final ctxS = source();
+  final ctxS = {SOURCE}();
   final ctxE = <{TYPE}>[<<hop:elem-store>>ctxS];
   final {PARAM} = <<hop:elem-load>>ctxE[0];
   {BODY}
