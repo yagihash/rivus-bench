@@ -1,0 +1,93 @@
+package coverage
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func writeFile(t *testing.T, root, rel, content string) {
+	t.Helper()
+	p := filepath.Join(root, rel)
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const reachJSON = `{"scenarios":["s"],"uses":{"kinds":["IfStmt"],"ctxs":["call","ref"]},"reach":[
+{"scenario":"s","from":"r-a","to":"k-x","reached":true,"via":["l"]},
+{"scenario":"s","from":"r-b","to":"k-x","reached":false,"reason":"sanitised"}]}`
+
+func TestProgramsCells(t *testing.T) {
+	root := t.TempDir()
+	for _, l := range []string{"go", "dart"} {
+		writeFile(t, root, "templates/"+l+"/programs/reqhandler/reach.json", reachJSON)
+		writeFile(t, root, "programs/"+l+"/_meta.json", "{}")
+	}
+	writeFile(t, root, "templates/dart/programs/na.json", `{"reqhandler": "n/a: no such thing in Dart"}`)
+	writeFile(t, root, "programs/go/reqhandler/program.json", "{}")
+	writeFile(t, root, "programs/go/truth/reqhandler.flow.jsonl", `{"flow":true}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n"+`{"flow":false,"reason":"sanitised"}`+"\n")
+	writeFile(t, root, "programs/go/truth/reqhandler.calls.jsonl", "{}\n{}\n")
+	sum, err := BuildSummary(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, d := sum.Programs["go"].Rows[0], sum.Programs["dart"].Rows[0]
+	if g.ID != "go-prog-reqhandler" || g.State != "template" || g.Reached != 1 || g.Unreached["sanitised"] != 2 || g.CallsRows != 2 ||
+		strings.Join(g.Sources, ",") != "r-a,r-b" || strings.Join(g.Sinks, ",") != "k-x" || strings.Join(g.Ctxs, ",") != "call,ref" {
+		t.Errorf("go cell: %+v", g)
+	}
+	if d.State != "n/a" || d.Reason != "no such thing in Dart" {
+		t.Errorf("dart cell: %+v", d)
+	}
+	if sum.Programs["rust"] != nil {
+		t.Error("rust has no programs tree")
+	}
+	if errs := CheckProgramsNoTodo(root, "dart"); len(errs) != 0 {
+		t.Errorf("dart: %v", errs)
+	}
+	os.Remove(filepath.Join(root, "programs/go/truth/reqhandler.flow.jsonl"))
+	if errs := CheckProgramsNoTodo(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "go-prog-reqhandler: state todo (no truth taken)") {
+		t.Errorf("todo: %v", errs)
+	}
+	md, err := programsSection(progSummary(t, root)), error(nil)
+	if err != nil || !strings.Contains(md, "## Programs (G15)") || !strings.Contains(md, "`go-prog-reqhandler` | todo: no truth taken") {
+		t.Errorf("section:\n%s", md)
+	}
+	js, err := RenderJSON(root)
+	if err != nil || !strings.Contains(string(js), `"programs"`) {
+		t.Errorf("json: %v", err)
+	}
+	page, err := HTML(progSummary(t, root))
+	if err != nil || !strings.Contains(string(page), `id="go-prog-reqhandler"`) {
+		t.Errorf("site: %v", err)
+	}
+}
+
+// with no programs/ tree nothing of G15 is written.
+func TestProgramsAbsent(t *testing.T) {
+	sum := progSummary(t, "testdata")
+	if sum.Programs != nil || programsSection(sum) != "" {
+		t.Error("programs written without a tree")
+	}
+	js, _ := RenderJSON(filepath.Join("testdata"))
+	if strings.Contains(string(js), `"programs"`) {
+		t.Error("programs key without a tree")
+	}
+	page, err := HTML(sum)
+	if err != nil || strings.Contains(string(page), "Programs (G15)") {
+		t.Errorf("site: %v", err)
+	}
+}
+
+func progSummary(t *testing.T, root string) Summary {
+	sum, err := BuildSummary(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sum
+}

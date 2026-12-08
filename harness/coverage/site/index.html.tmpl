@@ -106,7 +106,23 @@
 </div>
 {{- end}}{{end}}{{end}}
 </section>
-<section id="downloads">
+{{if .Progs}}<section id="programs">
+<h2>Programs (G15)</h2>
+{{- range $l := .Progs}}
+<h3 id="programs-{{$l.ID}}">{{$l.Title}}</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="{{$l.Title}} programs">
+<table>
+<thead><tr><th scope="col">Program</th><th scope="col">State</th><th scope="col">Sources</th><th scope="col">Sinks</th><th scope="col">Reached</th><th scope="col">Unreached</th><th scope="col">Calls rows</th><th scope="col">Contexts</th><th scope="col">Kinds</th></tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr id="{{.ID}}"><th scope="row"><code>{{.Program}}</code></th><td class="state c-{{if eq .State "n/a"}}na{{else}}{{.State}}{{end}}">{{.State}}{{if .Reason}}<span class="reason">{{.Reason}}</span>{{end}}</td><td>{{join .Sources ", "}}</td><td>{{join .Sinks ", "}}</td><td>{{.Reached}}</td><td>{{progUnreached .}}</td><td>{{.CallsRows}}</td><td>{{join .Ctxs ", "}}</td><td>{{join .Kinds ", "}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
+{{end}}<section id="downloads">
 <h2>Downloads</h2>
 <p><a href="coverage.json">coverage.json</a>, <a href="COVERAGE.md">COVERAGE.md</a>, and the badge endpoints under <code>badges/</code>.</p>
 </section>
