@@ -10,7 +10,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{sink, source};
+use crate::rt::{sink, sink_string, source, source_string};
 
 pub fn ctx_call_i(ctx_src: i64) {
     let _a = p("fixture.rs:15:8 ctx_call_i");
@@ -336,4 +336,330 @@ pub fn ctrl_1_ref() {
     }
     let u: i64 = ctx_src;
     let x = FlD { v: 10 };
+}
+
+pub fn ctx_call_si(ctx_src: String) {
+    let _a = p("fixture.rs:341:8 ctx_call_si");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:345:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = "c20".to_string();
+    let x = FlD { v: ctx_src };
+}
+
+pub fn flow_field_string_call() {
+    let _a = p("fixture.rs:355:8 flow_field_string_call");
+    let ctx_s = source_string();
+    ctx_call_si(ctx_s);
+}
+
+pub fn flow_field_string_generic() {
+    let _a = p("fixture.rs:361:8 flow_field_string_generic");
+    let ctx_s = source_string();
+    ctx_gen_si(ctx_s);
+}
+
+pub fn ctx_gen_si<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:367:8 ctx_gen_si");
+    let ctx_src: String = ctx_p.into();
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:372:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = "c20".to_string();
+    let x = FlD { v: ctx_src };
+}
+
+pub fn flow_field_string_file() {
+    let _a = p("fixture.rs:382:8 flow_field_string_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_si(ctx_s);
+}
+
+pub fn flow_field_string_pkg() {
+    let _a = p("fixture.rs:388:8 flow_field_string_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_si(ctx_s);
+}
+
+pub fn flow_field_string_closure() {
+    let _a = p("fixture.rs:394:8 flow_field_string_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:397:18 closure");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:401:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c20".to_string();
+        let x = FlD { v: ctx_src };
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSI;
+
+impl CtxRunnerSI for CtxImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:420:8 CtxImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:424:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c20".to_string();
+        let x = FlD { v: ctx_src };
+    }
+}
+
+pub fn flow_field_string_iface() {
+    let _a = p("fixture.rs:435:8 flow_field_string_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSI = &CtxImplSI;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSI {
+    f: String,
+}
+
+pub fn flow_field_string_field() {
+    let _a = p("fixture.rs:446:8 flow_field_string_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSI { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:454:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = "c20".to_string();
+    let x = FlD { v: ctx_src };
+}
+
+pub fn flow_field_string_elem() {
+    let _a = p("fixture.rs:464:8 flow_field_string_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:471:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = "c20".to_string();
+    let x = FlD { v: ctx_src };
+}
+
+pub fn ctx_store_si(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:481:8 ctx_store_si");
+    *ctx_p = ctx_v;
+}
+
+pub fn flow_field_string_ref() {
+    let _a = p("fixture.rs:486:8 flow_field_string_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_si(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:494:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = "c20".to_string();
+    let x = FlD { v: ctx_src };
+}
+
+pub fn ctx_call_sc(ctx_src: String) {
+    let _a = p("fixture.rs:504:8 ctx_call_sc");
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:508:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = ctx_src;
+    let x = FlD { v: "c10".to_string() };
+}
+
+pub fn ctrl_2_call() {
+    let _a = p("fixture.rs:518:8 ctrl_2_call");
+    let ctx_s = source_string();
+    ctx_call_sc(ctx_s);
+}
+
+pub fn ctrl_2_generic() {
+    let _a = p("fixture.rs:524:8 ctrl_2_generic");
+    let ctx_s = source_string();
+    ctx_gen_sc(ctx_s);
+}
+
+pub fn ctx_gen_sc<CtxT: Into<String>>(ctx_p: CtxT) {
+    let _a = p("fixture.rs:530:8 ctx_gen_sc");
+    let ctx_src: String = ctx_p.into();
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:535:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = ctx_src;
+    let x = FlD { v: "c10".to_string() };
+}
+
+pub fn ctrl_2_file() {
+    let _a = p("fixture.rs:545:8 ctrl_2_file");
+    let ctx_s = source_string();
+    carrier_file::ctx_file_sc(ctx_s);
+}
+
+pub fn ctrl_2_pkg() {
+    let _a = p("fixture.rs:551:8 ctrl_2_pkg");
+    let ctx_s = source_string();
+    ext::ctx_pkg_sc(ctx_s);
+}
+
+pub fn ctrl_2_closure() {
+    let _a = p("fixture.rs:557:8 ctrl_2_closure");
+    let ctx_src = source_string();
+    let ctx_cl = || {
+        let _a = p("fixture.rs:560:18 closure");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:564:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+    };
+    ctx_cl();
+}
+
+trait CtxRunnerSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplSC;
+
+impl CtxRunnerSC for CtxImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:583:8 CtxImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:587:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+    }
+}
+
+pub fn ctrl_2_iface() {
+    let _a = p("fixture.rs:598:8 ctrl_2_iface");
+    let ctx_s = source_string();
+    let ctx_r: &dyn CtxRunnerSC = &CtxImplSC;
+    ctx_r.run(ctx_s);
+}
+
+struct CtxBoxSC {
+    f: String,
+}
+
+pub fn ctrl_2_field() {
+    let _a = p("fixture.rs:609:8 ctrl_2_field");
+    let ctx_s = source_string();
+    let mut ctx_b = CtxBoxSC { f: String::new() };
+    ctx_b.f = ctx_s;
+    let ctx_src = ctx_b.f;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:617:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = ctx_src;
+    let x = FlD { v: "c10".to_string() };
+}
+
+pub fn ctrl_2_elem() {
+    let _a = p("fixture.rs:627:8 ctrl_2_elem");
+    let ctx_s = source_string();
+    let ctx_e = [ctx_s];
+    let [ctx_src] = ctx_e;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:634:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = ctx_src;
+    let x = FlD { v: "c10".to_string() };
+}
+
+pub fn ctx_store_sc(ctx_p: &mut String, ctx_v: String) {
+    let _a = p("fixture.rs:644:8 ctx_store_sc");
+    *ctx_p = ctx_v;
+}
+
+pub fn ctrl_2_ref() {
+    let _a = p("fixture.rs:649:8 ctrl_2_ref");
+    let ctx_s = source_string();
+    let mut ctx_slot: String = String::new();
+    ctx_store_sc(&mut ctx_slot, ctx_s);
+    let ctx_src = ctx_slot;
+    struct FlD { v: String }
+    impl Drop for FlD {
+        fn drop(&mut self) {
+            let _a = p("fixture.rs:657:12 drop");
+            let v = self.v.clone();
+            sink_string(v);
+        }
+    }
+    let u: String = ctx_src;
+    let x = FlD { v: "c10".to_string() };
 }

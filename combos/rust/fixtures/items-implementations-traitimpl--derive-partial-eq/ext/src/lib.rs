@@ -74,3 +74,75 @@ pub fn ctx_pkg_c(ctx_src: i64) {
     let r = eq as i64;
     sink(r);
 }
+
+pub fn ctx_pkg_se(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:78:8 ctx_pkg_se");
+    trait FlKey { fn fl_key(self) -> Self; }
+    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for String {
+        fn fl_key(self) -> String {
+            let _a = p("ext/src/lib.rs:83:12 FlKey::fl_key");
+            let n = self.len() - 1;
+            self[n..].to_string()
+        }
+    }
+    
+    struct FlIgn<T>(T);
+    
+    impl<T> PartialEq for FlIgn<T> {
+        fn eq(&self, _o: &FlIgn<T>) -> bool {
+            let _a = p("ext/src/lib.rs:93:12 eq");
+            true
+        }
+    }
+    
+    #[derive(PartialEq)]
+    struct FlP<T> { v: T, k: FlIgn<T> }
+    let ku: String = "c30".to_string();
+    let kv = ku.clone();
+    let ka: String = ctx_src;
+    let kb: String = "c20".to_string();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
+
+pub fn ctx_pkg_sc(ctx_src: String) {
+    let _a = p("ext/src/lib.rs:114:8 ctx_pkg_sc");
+    trait FlKey { fn fl_key(self) -> Self; }
+    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for String {
+        fn fl_key(self) -> String {
+            let _a = p("ext/src/lib.rs:119:12 FlKey::fl_key");
+            let n = self.len() - 1;
+            self[n..].to_string()
+        }
+    }
+    
+    struct FlIgn<T>(T);
+    
+    impl<T> PartialEq for FlIgn<T> {
+        fn eq(&self, _o: &FlIgn<T>) -> bool {
+            let _a = p("ext/src/lib.rs:129:12 eq");
+            true
+        }
+    }
+    
+    #[derive(PartialEq)]
+    struct FlP<T> { v: T, k: FlIgn<T> }
+    let ku: String = ctx_src;
+    let kv = ku.clone();
+    let ka: String = "c10".to_string();
+    let kb: String = "c20".to_string();
+    let ak = ka.fl_key();
+    let bk = kb.fl_key();
+    let a = FlP { v: ak, k: FlIgn(ku) };
+    let b = FlP { v: bk, k: FlIgn(kv) };
+    let eq = a == b;
+    let r = eq as i64;
+    sink(r);
+}
