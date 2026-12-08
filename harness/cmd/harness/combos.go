@@ -11,7 +11,7 @@ import (
 )
 
 // runGenCombos is `harness gen-combos -lang L [-root dir]`: it writes combos/<lang>/reps.json (docs/G13-PLAN.md §1.2).
-// With context templates (Go, Dart) it also writes combos/<lang>/fixtures.
+// With context templates (Go, Dart, Rust) it also writes combos/<lang>/fixtures.
 func runGenCombos(args []string, stderr *os.File) int {
 	fs := flag.NewFlagSet("gen-combos", flag.ContinueOnError)
 	fs.SetOutput(stderr)
