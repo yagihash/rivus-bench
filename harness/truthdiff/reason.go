@@ -169,6 +169,9 @@ func (c Change) paths() []string {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
 	if c.Kind == "coverage" && c.Ctx != "" {
+		if c.isRetCell() {
+			return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + ".*"}
+		}
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + ".*"}
 	}
 	switch c.Kind {
@@ -193,8 +196,18 @@ func (c Change) fallbackPaths() []string {
 	if c.Kind != "coverage" || c.Ctx == "" || c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if c.isRetCell() { // G14: the return direction has its own cell tables and fixtures
+		return []string{"combos/" + c.Lang + "/return/fixtures/" + c.Fixture,
+			"templates/" + c.Lang + "/combos/ret/na.json", "templates/" + c.Lang + "/combos/ret/todo.json"}
+	}
 	return []string{"combos/" + c.Lang + "/fixtures/" + c.Fixture,
 		"templates/" + c.Lang + "/combos/na.json", "templates/" + c.Lang + "/combos/todo.json"}
+}
+
+// isRetCell reports whether a coverage change is a cell of the return direction (id "<lang>-<fixture>@<ctx>:ret").
+func (c Change) isRetCell() bool {
+	_, ret, ok := comboCoverage(c.Key)
+	return ok && ret
 }
 
 func (o Override) matches(c Change) bool {
