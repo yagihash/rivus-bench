@@ -48,7 +48,7 @@ pub fn lex(text: &str) -> Result<Vec<Tok>, LexError> {
                     Err(_) => out.push(Tok::Word(w)),
                 }
             }
-            _ => return Err(LexError { ch: c, at: i }),
+            _ => return Err(LexError { ch: c, near: cs[..i].iter().collect() }),
         }
     }
     Ok(out)

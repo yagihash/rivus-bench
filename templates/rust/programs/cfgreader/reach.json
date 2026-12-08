@@ -1,6 +1,6 @@
 {
   "scenarios": ["cfg-main", "cfg-base", "cfg-bad"],
-  "uses": {"kinds": ["WhileExpression", "MatchExpression", "IndexExpression", "IfLetExpression", "TryPropagationExpression", "Implementation", "Enumeration"], "ctxs": ["call", "field", "elem", "file", "pkg", "ref", "return"]},
+  "uses": {"kinds": ["PredicateLoopExpression", "MatchExpression", "IndexExpression", "IfExpression", "LetChain", "TryPropagationExpression", "Implementation", "Enumeration"], "ctxs": ["call", "field", "elem", "file", "pkg", "ref", "return"]},
   "layers": {"lex": "arg-param", "parse": "arg-param", "read": "arg-param", "merge": "arg-param", "emit": "arg-param"},
   "implicit_calls": ["fmt", "drop", "try-from", "op-index"],
   "reach": [

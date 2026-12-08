@@ -12,15 +12,15 @@ pub enum Tok {
     Eol,
 }
 
-/// LexError is a character that no token starts with.
+/// LexError is a character that no token starts with, and the text before it.
 pub struct LexError {
     pub ch: char,
-    pub at: usize,
+    pub near: String,
 }
 
 impl fmt::Display for LexError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         
-        write!(f, "bad char {:?} at {}", self.ch, self.at)
+        write!(f, "bad char {:?} after {:?}", self.ch, self.near)
     }
 }

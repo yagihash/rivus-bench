@@ -301,10 +301,11 @@
   ],
   "uses": {
     "kinds": [
-      "WhileExpression",
+      "PredicateLoopExpression",
       "MatchExpression",
       "IndexExpression",
-      "IfLetExpression",
+      "IfExpression",
+      "LetChain",
       "TryPropagationExpression",
       "Implementation",
       "Enumeration"
