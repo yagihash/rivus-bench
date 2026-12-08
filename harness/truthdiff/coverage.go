@@ -58,7 +58,10 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 			id, _ := x["id"].(string)
 			_, hasKind := x["kind"]
 			_, hasState := x["state"]
-			if id != "" && hasKind && hasState {
+			// A G15 programs cell ("<lang>-prog-<name>") has no kind: it is a row of the coverage kind too.
+			prog, _ := x["program"].(string)
+			isProg := prog != "" && strings.HasPrefix(id, rowLang(id)+"-prog-")
+			if id != "" && hasState && (hasKind || isProg) {
 				if seen[id] {
 					return fmt.Errorf("duplicate coverage id %s", id)
 				}
@@ -71,6 +74,9 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 					}
 				}
 				fx, _ := x["fixture"].(string)
+				if isProg {
+					fx = "prog-" + prog
+				}
 				ctx, _, isCombo := comboCoverage(id)
 				if isCombo { // a G13 cell: only these fields are compared
 					g := map[string]any{}

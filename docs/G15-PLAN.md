@@ -198,7 +198,7 @@ Twenty tasks; three developers fit waves 0 and 2. Wave 2 is the part the first p
 
 The plan above is kept as written. What the check found different from it (the numbers are in DESIGN.md §10, "G15 check"):
 
-- 4.3 and 4.4: the coverage cells `<lang>-prog-<name>` are in `coverage.json` but are not rows of the `coverage` kind of `truth-diff` (they have no `kind`), so the report shows no coverage change for the programs.
+- 4.3 and 4.4: the coverage cells `<lang>-prog-<name>` are in `coverage.json` but are not rows of the `coverage` kind of `truth-diff` (they have no `kind`), so the report shows no coverage change for the programs. (Fixed afterwards: `rowsOfJSON` reads them, by their `program` field.)
 - 1.1: two programs are above 400 lines of source (Dart `eventloop` 440, Rust `cfgreader` 413); a program has 6 to 9 files, not 8 to 12 in Go.
 - 1.2: the syntax kinds per program are 8 to 13 declared in `uses.kinds`, not 25 to 40.
 - 3.1: 11 reached rows are inside one function (`via: []`): the hop check has nothing to check for them.
