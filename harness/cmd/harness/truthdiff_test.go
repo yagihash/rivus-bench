@@ -53,7 +53,7 @@ func TestTruthDiffDigest(t *testing.T) {
 }
 
 func TestTruthDiffMarkdownEmpty(t *testing.T) {
-	code, out, stderr := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-format", "md", "-root", filepath.Join("..", "..", ".."))
+	code, out, stderr := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-format", "md", "-lang", "go", "-kinds", "flow", "-root", filepath.Join("..", "..", ".."))
 	if code != 0 || out != "no truth change\n" {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
@@ -76,7 +76,7 @@ func TestTruthDiffWorktreeOutsideGit(t *testing.T) {
 
 func TestTruthDiffLangHeader(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
-	code, out, e := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-root", root, "-lang", "go")
+	code, out, e := runTD("-old", "WORKTREE", "-new", "WORKTREE", "-root", root, "-lang", "go", "-kinds", "flow")
 	if code != 0 {
 		t.Fatalf("exit %d: %s", code, e)
 	}

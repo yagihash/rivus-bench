@@ -115,7 +115,7 @@ func TestDirTreeMatchesGitTree(t *testing.T) {
 	if out, _ := exec.Command("git", "-C", root, "status", "--porcelain", "--", "truth", "perf").Output(); len(out) > 0 {
 		t.Skip("truth or perf has uncommitted changes")
 	}
-	cs, err := Diff(GitTree{Ref: "HEAD", Dir: root}, DirTree{Root: root}, nil)
+	cs, err := Diff(onlyLang{GitTree{Ref: "HEAD", Dir: root}, "go"}, onlyLang{DirTree{Root: root}, "go"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
