@@ -1,0 +1,328 @@
+{
+  "program": "cfgreader",
+  "lang": "dart",
+  "files": [
+    "emit.dart",
+    "lex.dart",
+    "main.dart",
+    "parse.dart",
+    "transform.dart",
+    "types.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "emit.dart",
+      "line": 9,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-file",
+      "file": "emit.dart",
+      "line": 16,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-port",
+      "file": "emit.dart",
+      "line": 19,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-mode",
+      "file": "emit.dart",
+      "line": 22,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-sum",
+      "file": "emit.dart",
+      "line": 25,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-rev",
+      "file": "emit.dart",
+      "line": 27,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-err",
+      "file": "emit.dart",
+      "line": 31,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "lex.dart",
+      "line": 6,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "lex.dart",
+      "line": 28,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 12,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "c-def",
+      "file": "main.dart",
+      "line": 13,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 20,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "parse",
+      "file": "main.dart",
+      "line": 21,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "lex",
+      "file": "main.dart",
+      "line": 21,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 28,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "mrg",
+      "file": "main.dart",
+      "line": 32,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "ren",
+      "file": "main.dart",
+      "line": 37,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "dflt",
+      "file": "main.dart",
+      "line": 38,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "emit",
+      "file": "main.dart",
+      "line": 39,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 45,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "c-name",
+      "file": "main.dart",
+      "line": 47,
+      "col": 16
+    },
+    {
+      "kind": "source",
+      "id": "c-user",
+      "file": "main.dart",
+      "line": 48,
+      "col": 16
+    },
+    {
+      "kind": "source",
+      "id": "c-port",
+      "file": "main.dart",
+      "line": 49,
+      "col": 16
+    },
+    {
+      "kind": "source",
+      "id": "c-rev",
+      "file": "main.dart",
+      "line": 51,
+      "col": 21
+    },
+    {
+      "kind": "source",
+      "id": "c-alias",
+      "file": "main.dart",
+      "line": 52,
+      "col": 32
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 56,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "c-over",
+      "file": "main.dart",
+      "line": 59,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 65,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "c-bad",
+      "file": "main.dart",
+      "line": 67,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "parse.dart",
+      "line": 12,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 6,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 16,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 36,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "transform.dart",
+      "line": 46,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 12,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 22,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 28,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 39,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 45,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 55,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 63,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 69,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 82,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 94,
+      "col": 3
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ForStatement",
+      "SwitchStatement",
+      "SwitchExpression",
+      "WhileStatement",
+      "IndexExpression",
+      "CascadeExpression",
+      "ConditionalExpression",
+      "EnumDeclaration",
+      "ListLiteral",
+      "StringInterpolation",
+      "MethodDeclaration",
+      "RecordLiteral"
+    ],
+    "ctxs": [
+      "call",
+      "field",
+      "elem",
+      "file",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
