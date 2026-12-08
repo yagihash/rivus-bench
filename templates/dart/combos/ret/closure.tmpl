@@ -1,0 +1,11 @@
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final {PARAM} = {SOURCE}();
+  final ctxCl = <<hop:capture>><<def:c=func-lit>>(){ASYNC} {
+    @@PROBE func-lit|()@@
+    {BODY}
+    return {RET};
+  };
+  final ctxR = {AWAIT}ctxCl<<hop:closure-call=c>><<hop:return-result=c>>();
+  sink(ctxR);
+}

@@ -1,0 +1,12 @@
+{RTYPE} <<def:c=ctxCall{K}>>ctxCall{K}({TYPE} {PARAM}){ASYNC} {
+  @@PROBE ctxCall{K}|ctxCall{K}@@
+  {BODY}
+  return {RET};
+}
+
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxR = {AWAIT}<<hop:arg-param=c>><<hop:return-result=c>>ctxCall{K}(ctxS);
+  sink(ctxR);
+}

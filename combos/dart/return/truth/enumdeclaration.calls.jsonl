@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:110:11 ctxElemI","combo":"dart-enumdeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:121:16"}
+{"callee":"fixture.dart:128:5 ctxCallC","combo":"dart-enumdeclaration@call:ret","ctx":"call","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:139:16"}
+{"callee":"fixture.dart:12:5 ctxCallI","combo":"dart-enumdeclaration@call:ret","ctx":"call","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:23:16"}
+{"callee":"fixture.dart:152:5 ctxGenC","combo":"dart-enumdeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:148:16"}
+{"callee":"fixture.dart:166:17 func-lit","combo":"dart-enumdeclaration@closure:ret","ctx":"closure","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:173:21"}
+{"callee":"fixture.dart:184:7 CtxImplC.run","combo":"dart-enumdeclaration@iface:ret","ctx":"iface","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:197:21"}
+{"callee":"fixture.dart:206:8 CtxBoxC.run","combo":"dart-enumdeclaration@field:ret","ctx":"field","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:219:8"}
+{"callee":"fixture.dart:226:11 ctxElemC","combo":"dart-enumdeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:237:16"}
+{"callee":"fixture.dart:36:5 ctxGenI","combo":"dart-enumdeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:32:16"}
+{"callee":"fixture.dart:50:17 func-lit","combo":"dart-enumdeclaration@closure:ret","ctx":"closure","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:57:21"}
+{"callee":"fixture.dart:68:7 CtxImplI.run","combo":"dart-enumdeclaration@iface:ret","ctx":"iface","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:81:21"}
+{"callee":"fixture.dart:90:8 CtxBoxI.run","combo":"dart-enumdeclaration@field:ret","ctx":"field","dir":"ret","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:103:8"}

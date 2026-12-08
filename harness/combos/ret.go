@@ -224,13 +224,20 @@ func CheckReturn(root, lang string) []string {
 }
 
 // GenerateReturn is gen-combos -dir ret: it checks the forms, then writes combos/<lang>/return/fixtures from the templates under
-// templates/<lang>/combos/ret. Only Go has them so far; the other languages write nothing.
+// templates/<lang>/combos/ret. Go and Dart have them so far; the other languages write nothing.
 func GenerateReturn(root, lang string) error {
 	if errs := CheckReturn(root, lang); len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
 	}
-	if lang == "go" {
+	switch lang {
+	case "go":
 		return generateGoFixtures(root, lang, retDir(root, lang))
+	case "dart":
+		d, err := retDartDir(root)
+		if err != nil {
+			return err
+		}
+		return generateDartFixtures(root, d)
 	}
 	return nil
 }
@@ -267,3 +274,6 @@ func retTemplateContexts(root, lang string) []string {
 	}
 	return out
 }
+
+// RetContexts lists the contexts of the return direction that have a template, for combos/<lang>/return/_meta.json.
+func RetContexts(root, lang string) []string { return retTemplateContexts(root, lang) }

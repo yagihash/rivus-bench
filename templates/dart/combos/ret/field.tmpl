@@ -1,0 +1,18 @@
+class CtxBox{K} {
+  {TYPE} f = {ZERO};
+
+  {FTYPE} <<def:c=CtxBox{K}.run>>run({TYPE} {PARAM}){ASYNC} {
+    @@PROBE CtxBox{K}.run|run@@
+    {BODY}
+    <<hop:field-store>>this.f = {RET};
+  }
+}
+
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxB = CtxBox{K}();
+  {AWAIT}ctxB.<<hop:arg-param=c>>run(ctxS);
+  final ctxR = <<hop:field-load>>ctxB.f;
+  sink(ctxR);
+}

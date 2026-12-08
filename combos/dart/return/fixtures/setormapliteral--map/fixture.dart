@@ -1,0 +1,340 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+void fixture() {
+  p('fixture.dart:3:6 fixture');
+  t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+int ctxCallE(int ctxSrc) {
+  p('fixture.dart:10:5 ctxCallE');
+  final u = 30;
+  final a = ctxSrc;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void flow_map_value__call() {
+  p('fixture.dart:19:6 flow_map_value__call');
+  final ctxS = source();
+  final ctxR = ctxCallE(ctxS);
+  sink(ctxR);
+}
+
+void flow_map_value__generic() {
+  p('fixture.dart:26:6 flow_map_value__generic');
+  final ctxS = source();
+  final ctxR = ctxGenE(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenE<T extends int>(T ctxP) {
+  p('fixture.dart:33:5 ctxGenE');
+  final int ctxSrc = ctxP;
+  final u = 30;
+  final a = ctxSrc;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void flow_map_value__closure() {
+  p('fixture.dart:43:6 flow_map_value__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:46:17 func-lit');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+abstract class CtxRunnerE {
+  int run(int src);
+}
+
+class CtxImplE implements CtxRunnerE {
+  int run(int ctxSrc) {
+    p('fixture.dart:63:7 CtxImplE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+void flow_map_value__iface() {
+  p('fixture.dart:73:6 flow_map_value__iface');
+  final ctxS = source();
+  final CtxRunnerE ctxR = CtxImplE();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class CtxBoxE {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:84:8 CtxBoxE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    this.f = m[0] ?? -5;
+  }
+}
+
+void flow_map_value__field() {
+  p('fixture.dart:94:6 flow_map_value__field');
+  final ctxS = source();
+  final ctxB = CtxBoxE();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+List<int> ctxElemE(int ctxSrc) {
+  p('fixture.dart:103:11 ctxElemE');
+  final u = 30;
+  final a = ctxSrc;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return <int>[m[0] ?? -5];
+}
+
+void flow_map_value__elem() {
+  p('fixture.dart:112:6 flow_map_value__elem');
+  final ctxS = source();
+  final ctxE = ctxElemE(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+int ctxCallI(int ctxSrc) {
+  p('fixture.dart:120:5 ctxCallI');
+  final u = 30;
+  final a = 10;
+  final k = ctxSrc;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void flow_map_key__call() {
+  p('fixture.dart:129:6 flow_map_key__call');
+  final ctxS = source();
+  final ctxR = ctxCallI(ctxS);
+  sink(ctxR);
+}
+
+void flow_map_key__generic() {
+  p('fixture.dart:136:6 flow_map_key__generic');
+  final ctxS = source();
+  final ctxR = ctxGenI(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenI<T extends int>(T ctxP) {
+  p('fixture.dart:143:5 ctxGenI');
+  final int ctxSrc = ctxP;
+  final u = 30;
+  final a = 10;
+  final k = ctxSrc;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void flow_map_key__closure() {
+  p('fixture.dart:153:6 flow_map_key__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:156:17 func-lit');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+abstract class CtxRunnerI {
+  int run(int src);
+}
+
+class CtxImplI implements CtxRunnerI {
+  int run(int ctxSrc) {
+    p('fixture.dart:173:7 CtxImplI.run');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+void flow_map_key__iface() {
+  p('fixture.dart:183:6 flow_map_key__iface');
+  final ctxS = source();
+  final CtxRunnerI ctxR = CtxImplI();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class CtxBoxI {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:194:8 CtxBoxI.run');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final m = {k & 1: a, 2: 0};
+    this.f = m[0] ?? -5;
+  }
+}
+
+void flow_map_key__field() {
+  p('fixture.dart:204:6 flow_map_key__field');
+  final ctxS = source();
+  final ctxB = CtxBoxI();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+List<int> ctxElemI(int ctxSrc) {
+  p('fixture.dart:213:11 ctxElemI');
+  final u = 30;
+  final a = 10;
+  final k = ctxSrc;
+  final m = {k & 1: a, 2: 0};
+  return <int>[m[0] ?? -5];
+}
+
+void flow_map_key__elem() {
+  p('fixture.dart:222:6 flow_map_key__elem');
+  final ctxS = source();
+  final ctxE = ctxElemI(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+int ctxCallC(int ctxSrc) {
+  p('fixture.dart:230:5 ctxCallC');
+  final u = ctxSrc;
+  final a = 10;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void ctrl_1__call() {
+  p('fixture.dart:239:6 ctrl_1__call');
+  final ctxS = source();
+  final ctxR = ctxCallC(ctxS);
+  sink(ctxR);
+}
+
+void ctrl_1__generic() {
+  p('fixture.dart:246:6 ctrl_1__generic');
+  final ctxS = source();
+  final ctxR = ctxGenC(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenC<T extends int>(T ctxP) {
+  p('fixture.dart:253:5 ctxGenC');
+  final int ctxSrc = ctxP;
+  final u = ctxSrc;
+  final a = 10;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return m[0] ?? -5;
+}
+
+void ctrl_1__closure() {
+  p('fixture.dart:263:6 ctrl_1__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:266:17 func-lit');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+abstract class CtxRunnerC {
+  int run(int src);
+}
+
+class CtxImplC implements CtxRunnerC {
+  int run(int ctxSrc) {
+    p('fixture.dart:283:7 CtxImplC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+void ctrl_1__iface() {
+  p('fixture.dart:293:6 ctrl_1__iface');
+  final ctxS = source();
+  final CtxRunnerC ctxR = CtxImplC();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class CtxBoxC {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:304:8 CtxBoxC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    this.f = m[0] ?? -5;
+  }
+}
+
+void ctrl_1__field() {
+  p('fixture.dart:314:6 ctrl_1__field');
+  final ctxS = source();
+  final ctxB = CtxBoxC();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+List<int> ctxElemC(int ctxSrc) {
+  p('fixture.dart:323:11 ctxElemC');
+  final u = ctxSrc;
+  final a = 10;
+  final k = 20;
+  final m = {k & 1: a, 2: 0};
+  return <int>[m[0] ?? -5];
+}
+
+void ctrl_1__elem() {
+  p('fixture.dart:332:6 ctrl_1__elem');
+  final ctxS = source();
+  final ctxE = ctxElemC(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_map_value__call': flow_map_value__call, 'flow_map_value__generic': flow_map_value__generic, 'flow_map_value__closure': flow_map_value__closure, 'flow_map_value__iface': flow_map_value__iface, 'flow_map_value__field': flow_map_value__field, 'flow_map_value__elem': flow_map_value__elem, 'flow_map_key__call': flow_map_key__call, 'flow_map_key__generic': flow_map_key__generic, 'flow_map_key__closure': flow_map_key__closure, 'flow_map_key__iface': flow_map_key__iface, 'flow_map_key__field': flow_map_key__field, 'flow_map_key__elem': flow_map_key__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

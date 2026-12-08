@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:103:11 ctxElemI","combo":"dart-isexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:115:16"}
+{"callee":"fixture.dart:10:5 ctxCallI","combo":"dart-isexpression@call:ret","ctx":"call","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:22:16"}
+{"callee":"fixture.dart:120:5 ctxCallC","combo":"dart-isexpression@call:ret","ctx":"call","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:132:16"}
+{"callee":"fixture.dart:143:5 ctxGenC","combo":"dart-isexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:139:16"}
+{"callee":"fixture.dart:156:17 func-lit","combo":"dart-isexpression@closure:ret","ctx":"closure","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:164:21"}
+{"callee":"fixture.dart:173:7 CtxImplC.run","combo":"dart-isexpression@iface:ret","ctx":"iface","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:187:21"}
+{"callee":"fixture.dart:194:8 CtxBoxC.run","combo":"dart-isexpression@field:ret","ctx":"field","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:208:8"}
+{"callee":"fixture.dart:213:11 ctxElemC","combo":"dart-isexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:225:16"}
+{"callee":"fixture.dart:33:5 ctxGenI","combo":"dart-isexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:29:16"}
+{"callee":"fixture.dart:46:17 func-lit","combo":"dart-isexpression@closure:ret","ctx":"closure","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:54:21"}
+{"callee":"fixture.dart:63:7 CtxImplI.run","combo":"dart-isexpression@iface:ret","ctx":"iface","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:77:21"}
+{"callee":"fixture.dart:84:8 CtxBoxI.run","combo":"dart-isexpression@field:ret","ctx":"field","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:98:8"}

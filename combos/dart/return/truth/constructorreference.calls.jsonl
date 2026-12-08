@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:109:8 CtxBoxE.run","combo":"dart-constructorreference@field:ret","ctx":"field","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:123:8"}
+{"callee":"fixture.dart:133:11 ctxElemE","combo":"dart-constructorreference@elem:ret","ctx":"elem","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:145:16"}
+{"callee":"fixture.dart:155:5 ctxCallC","combo":"dart-constructorreference@call:ret","ctx":"call","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:167:16"}
+{"callee":"fixture.dart:15:5 ctxCallE","combo":"dart-constructorreference@call:ret","ctx":"call","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:27:16"}
+{"callee":"fixture.dart:183:5 ctxGenC","combo":"dart-constructorreference@generic:ret","ctx":"generic","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:179:16"}
+{"callee":"fixture.dart:201:17 func-lit","combo":"dart-constructorreference@closure:ret","ctx":"closure","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:209:21"}
+{"callee":"fixture.dart:223:7 CtxImplC.run","combo":"dart-constructorreference@iface:ret","ctx":"iface","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:237:21"}
+{"callee":"fixture.dart:249:8 CtxBoxC.run","combo":"dart-constructorreference@field:ret","ctx":"field","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:263:8"}
+{"callee":"fixture.dart:273:11 ctxElemC","combo":"dart-constructorreference@elem:ret","ctx":"elem","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:285:16"}
+{"callee":"fixture.dart:43:5 ctxGenE","combo":"dart-constructorreference@generic:ret","ctx":"generic","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:39:16"}
+{"callee":"fixture.dart:61:17 func-lit","combo":"dart-constructorreference@closure:ret","ctx":"closure","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:69:21"}
+{"callee":"fixture.dart:83:7 CtxImplE.run","combo":"dart-constructorreference@iface:ret","ctx":"iface","dir":"ret","fixture":"constructorreference","implicit":false,"site":"fixture.dart:97:21"}

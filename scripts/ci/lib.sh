@@ -106,7 +106,19 @@ combos_ret_mode() {
     return 0
   fi
   group "Check the return-direction combos truth ($lang)"
-  go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false
+  if [ -n "${COMBOS_BATCH:-}" ]; then # in batches, as combos_mode does (Dart)
+    local ids failed=0
+    ids=$(ls "combos/$lang/return/fixtures")
+    while [ -n "$ids" ]; do
+      local batch
+      batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
+      ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
+      go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false -only "$batch" || failed=1
+    done
+    [ "$failed" = 0 ]
+  else
+    go run ./harness/cmd/harness take-truth -lang "$lang" -set combos-ret -twice=false
+  fi
   check_clean "combos/$lang/return"
   group "Check the return-direction combos grammar ($lang)"
   go run ./harness/cmd/harness check-grammar -lang "$lang" -set combos-ret

@@ -1,0 +1,314 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+void fixture() {
+  p('fixture.dart:3:6 fixture');
+  t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Dotflow_redirect_arg_field__call {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__call(int n) = Dotflow_redirect_arg_field__call._;
+
+  Dotflow_redirect_arg_field__call._(this.n);
+}
+
+int ctxCallE(int ctxSrc) {
+  p('fixture.dart:18:5 ctxCallE');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Dotflow_redirect_arg_field__call(a).n;
+  return r;
+}
+
+void flow_redirect_arg_field__call() {
+  p('fixture.dart:26:6 flow_redirect_arg_field__call');
+  final ctxS = source();
+  final ctxR = ctxCallE(ctxS);
+  sink(ctxR);
+}
+
+class Dotflow_redirect_arg_field__generic {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__generic(int n) = Dotflow_redirect_arg_field__generic._;
+
+  Dotflow_redirect_arg_field__generic._(this.n);
+}
+
+void flow_redirect_arg_field__generic() {
+  p('fixture.dart:41:6 flow_redirect_arg_field__generic');
+  final ctxS = source();
+  final ctxR = ctxGenE(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenE<T extends int>(T ctxP) {
+  p('fixture.dart:48:5 ctxGenE');
+  final int ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = 20;
+  final r = Dotflow_redirect_arg_field__generic(a).n;
+  return r;
+}
+
+class Dotflow_redirect_arg_field__closure {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__closure(int n) = Dotflow_redirect_arg_field__closure._;
+
+  Dotflow_redirect_arg_field__closure._(this.n);
+}
+
+void flow_redirect_arg_field__closure() {
+  p('fixture.dart:65:6 flow_redirect_arg_field__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:68:17 func-lit');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Dotflow_redirect_arg_field__closure(a).n;
+    return r;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+class Dotflow_redirect_arg_field__iface {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__iface(int n) = Dotflow_redirect_arg_field__iface._;
+
+  Dotflow_redirect_arg_field__iface._(this.n);
+}
+
+abstract class CtxRunnerE {
+  int run(int src);
+}
+
+class CtxImplE implements CtxRunnerE {
+  int run(int ctxSrc) {
+    p('fixture.dart:92:7 CtxImplE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Dotflow_redirect_arg_field__iface(a).n;
+    return r;
+  }
+}
+
+void flow_redirect_arg_field__iface() {
+  p('fixture.dart:101:6 flow_redirect_arg_field__iface');
+  final ctxS = source();
+  final CtxRunnerE ctxR = CtxImplE();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class Dotflow_redirect_arg_field__field {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__field(int n) = Dotflow_redirect_arg_field__field._;
+
+  Dotflow_redirect_arg_field__field._(this.n);
+}
+
+class CtxBoxE {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:120:8 CtxBoxE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Dotflow_redirect_arg_field__field(a).n;
+    this.f = r;
+  }
+}
+
+void flow_redirect_arg_field__field() {
+  p('fixture.dart:129:6 flow_redirect_arg_field__field');
+  final ctxS = source();
+  final ctxB = CtxBoxE();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+class Dotflow_redirect_arg_field__elem {
+  final int n;
+
+  factory Dotflow_redirect_arg_field__elem(int n) = Dotflow_redirect_arg_field__elem._;
+
+  Dotflow_redirect_arg_field__elem._(this.n);
+}
+
+List<int> ctxElemE(int ctxSrc) {
+  p('fixture.dart:146:11 ctxElemE');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Dotflow_redirect_arg_field__elem(a).n;
+  return <int>[r];
+}
+
+void flow_redirect_arg_field__elem() {
+  p('fixture.dart:154:6 flow_redirect_arg_field__elem');
+  final ctxS = source();
+  final ctxE = ctxElemE(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+class Dotctrl_1__call {
+  final int n;
+
+  factory Dotctrl_1__call(int n) = Dotctrl_1__call._;
+
+  Dotctrl_1__call._(this.n);
+}
+
+int ctxCallC(int ctxSrc) {
+  p('fixture.dart:170:5 ctxCallC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Dotctrl_1__call(a).n;
+  return r;
+}
+
+void ctrl_1__call() {
+  p('fixture.dart:178:6 ctrl_1__call');
+  final ctxS = source();
+  final ctxR = ctxCallC(ctxS);
+  sink(ctxR);
+}
+
+class Dotctrl_1__generic {
+  final int n;
+
+  factory Dotctrl_1__generic(int n) = Dotctrl_1__generic._;
+
+  Dotctrl_1__generic._(this.n);
+}
+
+void ctrl_1__generic() {
+  p('fixture.dart:193:6 ctrl_1__generic');
+  final ctxS = source();
+  final ctxR = ctxGenC(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenC<T extends int>(T ctxP) {
+  p('fixture.dart:200:5 ctxGenC');
+  final int ctxSrc = ctxP;
+  final a = 10;
+  final u = ctxSrc;
+  final r = Dotctrl_1__generic(a).n;
+  return r;
+}
+
+class Dotctrl_1__closure {
+  final int n;
+
+  factory Dotctrl_1__closure(int n) = Dotctrl_1__closure._;
+
+  Dotctrl_1__closure._(this.n);
+}
+
+void ctrl_1__closure() {
+  p('fixture.dart:217:6 ctrl_1__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:220:17 func-lit');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Dotctrl_1__closure(a).n;
+    return r;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+class Dotctrl_1__iface {
+  final int n;
+
+  factory Dotctrl_1__iface(int n) = Dotctrl_1__iface._;
+
+  Dotctrl_1__iface._(this.n);
+}
+
+abstract class CtxRunnerC {
+  int run(int src);
+}
+
+class CtxImplC implements CtxRunnerC {
+  int run(int ctxSrc) {
+    p('fixture.dart:244:7 CtxImplC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Dotctrl_1__iface(a).n;
+    return r;
+  }
+}
+
+void ctrl_1__iface() {
+  p('fixture.dart:253:6 ctrl_1__iface');
+  final ctxS = source();
+  final CtxRunnerC ctxR = CtxImplC();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class Dotctrl_1__field {
+  final int n;
+
+  factory Dotctrl_1__field(int n) = Dotctrl_1__field._;
+
+  Dotctrl_1__field._(this.n);
+}
+
+class CtxBoxC {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:272:8 CtxBoxC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Dotctrl_1__field(a).n;
+    this.f = r;
+  }
+}
+
+void ctrl_1__field() {
+  p('fixture.dart:281:6 ctrl_1__field');
+  final ctxS = source();
+  final ctxB = CtxBoxC();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+class Dotctrl_1__elem {
+  final int n;
+
+  factory Dotctrl_1__elem(int n) = Dotctrl_1__elem._;
+
+  Dotctrl_1__elem._(this.n);
+}
+
+List<int> ctxElemC(int ctxSrc) {
+  p('fixture.dart:298:11 ctxElemC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Dotctrl_1__elem(a).n;
+  return <int>[r];
+}
+
+void ctrl_1__elem() {
+  p('fixture.dart:306:6 ctrl_1__elem');
+  final ctxS = source();
+  final ctxE = ctxElemC(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_redirect_arg_field__call': flow_redirect_arg_field__call, 'flow_redirect_arg_field__generic': flow_redirect_arg_field__generic, 'flow_redirect_arg_field__closure': flow_redirect_arg_field__closure, 'flow_redirect_arg_field__iface': flow_redirect_arg_field__iface, 'flow_redirect_arg_field__field': flow_redirect_arg_field__field, 'flow_redirect_arg_field__elem': flow_redirect_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

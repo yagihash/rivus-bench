@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:108:5 ctxCallC","combo":"dart-binaryexpression--lt@call:ret","ctx":"call","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:118:16"}
+{"callee":"fixture.dart:10:5 ctxCallI","combo":"dart-binaryexpression--lt@call:ret","ctx":"call","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:20:16"}
+{"callee":"fixture.dart:129:5 ctxGenC","combo":"dart-binaryexpression--lt@generic:ret","ctx":"generic","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:125:16"}
+{"callee":"fixture.dart:140:17 func-lit","combo":"dart-binaryexpression--lt@closure:ret","ctx":"closure","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:146:21"}
+{"callee":"fixture.dart:155:7 CtxImplC.run","combo":"dart-binaryexpression--lt@iface:ret","ctx":"iface","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:167:21"}
+{"callee":"fixture.dart:174:8 CtxBoxC.run","combo":"dart-binaryexpression--lt@field:ret","ctx":"field","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:186:8"}
+{"callee":"fixture.dart:191:11 ctxElemC","combo":"dart-binaryexpression--lt@elem:ret","ctx":"elem","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:201:16"}
+{"callee":"fixture.dart:31:5 ctxGenI","combo":"dart-binaryexpression--lt@generic:ret","ctx":"generic","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:27:16"}
+{"callee":"fixture.dart:42:17 func-lit","combo":"dart-binaryexpression--lt@closure:ret","ctx":"closure","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:48:21"}
+{"callee":"fixture.dart:57:7 CtxImplI.run","combo":"dart-binaryexpression--lt@iface:ret","ctx":"iface","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:69:21"}
+{"callee":"fixture.dart:76:8 CtxBoxI.run","combo":"dart-binaryexpression--lt@field:ret","ctx":"field","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:88:8"}
+{"callee":"fixture.dart:93:11 ctxElemI","combo":"dart-binaryexpression--lt@elem:ret","ctx":"elem","dir":"ret","fixture":"binaryexpression--lt","implicit":false,"site":"fixture.dart:103:16"}

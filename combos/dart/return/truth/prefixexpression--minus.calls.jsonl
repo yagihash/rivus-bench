@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:108:5 ctxCallC","combo":"dart-prefixexpression--minus@call:ret","ctx":"call","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:118:16"}
+{"callee":"fixture.dart:10:5 ctxCallE","combo":"dart-prefixexpression--minus@call:ret","ctx":"call","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:20:16"}
+{"callee":"fixture.dart:129:5 ctxGenC","combo":"dart-prefixexpression--minus@generic:ret","ctx":"generic","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:125:16"}
+{"callee":"fixture.dart:140:17 func-lit","combo":"dart-prefixexpression--minus@closure:ret","ctx":"closure","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:146:21"}
+{"callee":"fixture.dart:155:7 CtxImplC.run","combo":"dart-prefixexpression--minus@iface:ret","ctx":"iface","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:167:21"}
+{"callee":"fixture.dart:174:8 CtxBoxC.run","combo":"dart-prefixexpression--minus@field:ret","ctx":"field","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:186:8"}
+{"callee":"fixture.dart:191:11 ctxElemC","combo":"dart-prefixexpression--minus@elem:ret","ctx":"elem","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:201:16"}
+{"callee":"fixture.dart:31:5 ctxGenE","combo":"dart-prefixexpression--minus@generic:ret","ctx":"generic","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:27:16"}
+{"callee":"fixture.dart:42:17 func-lit","combo":"dart-prefixexpression--minus@closure:ret","ctx":"closure","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:48:21"}
+{"callee":"fixture.dart:57:7 CtxImplE.run","combo":"dart-prefixexpression--minus@iface:ret","ctx":"iface","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:69:21"}
+{"callee":"fixture.dart:76:8 CtxBoxE.run","combo":"dart-prefixexpression--minus@field:ret","ctx":"field","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:88:8"}
+{"callee":"fixture.dart:93:11 ctxElemE","combo":"dart-prefixexpression--minus@elem:ret","ctx":"elem","dir":"ret","fixture":"prefixexpression--minus","implicit":false,"site":"fixture.dart:103:16"}

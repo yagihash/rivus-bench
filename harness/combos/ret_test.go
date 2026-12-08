@@ -91,19 +91,21 @@ func TestLoadRetTemplate(t *testing.T) {
 	}
 }
 
-// combos/go/return/_meta.json lists exactly the contexts that the return direction generates.
+// combos/<lang>/return/_meta.json lists exactly the contexts that the return direction generates.
 func TestReturnMetaContexts(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join(repoRoot, "combos", "go", "return", "_meta.json"))
-	if err != nil {
-		t.Skip("no combos/go/return/_meta.json")
-	}
-	var m struct {
-		Contexts []string `json:"contexts"`
-	}
-	if err := json.Unmarshal(data, &m); err != nil {
-		t.Fatal(err)
-	}
-	if want := retTemplateContexts(repoRoot, "go"); !reflect.DeepEqual(m.Contexts, want) {
-		t.Errorf("_meta.json contexts %v, the generated contexts %v", m.Contexts, want)
+	for _, lang := range []string{"go", "dart"} {
+		data, err := os.ReadFile(filepath.Join(repoRoot, "combos", lang, "return", "_meta.json"))
+		if err != nil {
+			continue
+		}
+		var m struct {
+			Contexts []string `json:"contexts"`
+		}
+		if err := json.Unmarshal(data, &m); err != nil {
+			t.Fatal(err)
+		}
+		if want := retTemplateContexts(repoRoot, lang); !reflect.DeepEqual(m.Contexts, want) {
+			t.Errorf("%s: _meta.json contexts %v, the generated contexts %v", lang, m.Contexts, want)
+		}
 	}
 }

@@ -1,0 +1,350 @@
+import 'package:rivus_bench_rt/rt.dart';
+
+void fixture() {
+  p('fixture.dart:3:6 fixture');
+  t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+class Rcflow_redirect_arg_field__call {
+  final int b;
+
+  Rcflow_redirect_arg_field__call(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__call.named(int y) : b = y {
+    p('fixture.dart:16:35 Rcflow_redirect_arg_field__call.named');
+  }
+}
+
+int ctxCallE(int ctxSrc) {
+  p('fixture.dart:21:5 ctxCallE');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Rcflow_redirect_arg_field__call(a).b;
+  return r;
+}
+
+void flow_redirect_arg_field__call() {
+  p('fixture.dart:29:6 flow_redirect_arg_field__call');
+  final ctxS = source();
+  final ctxR = ctxCallE(ctxS);
+  sink(ctxR);
+}
+
+class Rcflow_redirect_arg_field__generic {
+  final int b;
+
+  Rcflow_redirect_arg_field__generic(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__generic.named(int y) : b = y {
+    p('fixture.dart:42:38 Rcflow_redirect_arg_field__generic.named');
+  }
+}
+
+void flow_redirect_arg_field__generic() {
+  p('fixture.dart:47:6 flow_redirect_arg_field__generic');
+  final ctxS = source();
+  final ctxR = ctxGenE(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenE<T extends int>(T ctxP) {
+  p('fixture.dart:54:5 ctxGenE');
+  final int ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = 20;
+  final r = Rcflow_redirect_arg_field__generic(a).b;
+  return r;
+}
+
+class Rcflow_redirect_arg_field__closure {
+  final int b;
+
+  Rcflow_redirect_arg_field__closure(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__closure.named(int y) : b = y {
+    p('fixture.dart:69:38 Rcflow_redirect_arg_field__closure.named');
+  }
+}
+
+void flow_redirect_arg_field__closure() {
+  p('fixture.dart:74:6 flow_redirect_arg_field__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:77:17 func-lit');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Rcflow_redirect_arg_field__closure(a).b;
+    return r;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+class Rcflow_redirect_arg_field__iface {
+  final int b;
+
+  Rcflow_redirect_arg_field__iface(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__iface.named(int y) : b = y {
+    p('fixture.dart:94:36 Rcflow_redirect_arg_field__iface.named');
+  }
+}
+
+abstract class CtxRunnerE {
+  int run(int src);
+}
+
+class CtxImplE implements CtxRunnerE {
+  int run(int ctxSrc) {
+    p('fixture.dart:104:7 CtxImplE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Rcflow_redirect_arg_field__iface(a).b;
+    return r;
+  }
+}
+
+void flow_redirect_arg_field__iface() {
+  p('fixture.dart:113:6 flow_redirect_arg_field__iface');
+  final ctxS = source();
+  final CtxRunnerE ctxR = CtxImplE();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class Rcflow_redirect_arg_field__field {
+  final int b;
+
+  Rcflow_redirect_arg_field__field(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__field.named(int y) : b = y {
+    p('fixture.dart:127:36 Rcflow_redirect_arg_field__field.named');
+  }
+}
+
+class CtxBoxE {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:135:8 CtxBoxE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Rcflow_redirect_arg_field__field(a).b;
+    this.f = r;
+  }
+}
+
+void flow_redirect_arg_field__field() {
+  p('fixture.dart:144:6 flow_redirect_arg_field__field');
+  final ctxS = source();
+  final ctxB = CtxBoxE();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+class Rcflow_redirect_arg_field__elem {
+  final int b;
+
+  Rcflow_redirect_arg_field__elem(int v)
+      : this.named(v);
+
+  Rcflow_redirect_arg_field__elem.named(int y) : b = y {
+    p('fixture.dart:159:35 Rcflow_redirect_arg_field__elem.named');
+  }
+}
+
+List<int> ctxElemE(int ctxSrc) {
+  p('fixture.dart:164:11 ctxElemE');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Rcflow_redirect_arg_field__elem(a).b;
+  return <int>[r];
+}
+
+void flow_redirect_arg_field__elem() {
+  p('fixture.dart:172:6 flow_redirect_arg_field__elem');
+  final ctxS = source();
+  final ctxE = ctxElemE(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+class Rcctrl_1__call {
+  final int b;
+
+  Rcctrl_1__call(int v)
+      : this.named(v);
+
+  Rcctrl_1__call.named(int y) : b = y {
+    p('fixture.dart:186:18 Rcctrl_1__call.named');
+  }
+}
+
+int ctxCallC(int ctxSrc) {
+  p('fixture.dart:191:5 ctxCallC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Rcctrl_1__call(a).b;
+  return r;
+}
+
+void ctrl_1__call() {
+  p('fixture.dart:199:6 ctrl_1__call');
+  final ctxS = source();
+  final ctxR = ctxCallC(ctxS);
+  sink(ctxR);
+}
+
+class Rcctrl_1__generic {
+  final int b;
+
+  Rcctrl_1__generic(int v)
+      : this.named(v);
+
+  Rcctrl_1__generic.named(int y) : b = y {
+    p('fixture.dart:212:21 Rcctrl_1__generic.named');
+  }
+}
+
+void ctrl_1__generic() {
+  p('fixture.dart:217:6 ctrl_1__generic');
+  final ctxS = source();
+  final ctxR = ctxGenC(ctxS);
+  sink(ctxR);
+}
+
+int ctxGenC<T extends int>(T ctxP) {
+  p('fixture.dart:224:5 ctxGenC');
+  final int ctxSrc = ctxP;
+  final a = 10;
+  final u = ctxSrc;
+  final r = Rcctrl_1__generic(a).b;
+  return r;
+}
+
+class Rcctrl_1__closure {
+  final int b;
+
+  Rcctrl_1__closure(int v)
+      : this.named(v);
+
+  Rcctrl_1__closure.named(int y) : b = y {
+    p('fixture.dart:239:21 Rcctrl_1__closure.named');
+  }
+}
+
+void ctrl_1__closure() {
+  p('fixture.dart:244:6 ctrl_1__closure');
+  final ctxSrc = source();
+  final ctxCl = () {
+    p('fixture.dart:247:17 func-lit');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Rcctrl_1__closure(a).b;
+    return r;
+  };
+  final ctxR = ctxCl();
+  sink(ctxR);
+}
+
+class Rcctrl_1__iface {
+  final int b;
+
+  Rcctrl_1__iface(int v)
+      : this.named(v);
+
+  Rcctrl_1__iface.named(int y) : b = y {
+    p('fixture.dart:264:19 Rcctrl_1__iface.named');
+  }
+}
+
+abstract class CtxRunnerC {
+  int run(int src);
+}
+
+class CtxImplC implements CtxRunnerC {
+  int run(int ctxSrc) {
+    p('fixture.dart:274:7 CtxImplC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Rcctrl_1__iface(a).b;
+    return r;
+  }
+}
+
+void ctrl_1__iface() {
+  p('fixture.dart:283:6 ctrl_1__iface');
+  final ctxS = source();
+  final CtxRunnerC ctxR = CtxImplC();
+  final ctxV = ctxR.run(ctxS);
+  sink(ctxV);
+}
+
+class Rcctrl_1__field {
+  final int b;
+
+  Rcctrl_1__field(int v)
+      : this.named(v);
+
+  Rcctrl_1__field.named(int y) : b = y {
+    p('fixture.dart:297:19 Rcctrl_1__field.named');
+  }
+}
+
+class CtxBoxC {
+  int f = 0;
+
+  void run(int ctxSrc) {
+    p('fixture.dart:305:8 CtxBoxC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Rcctrl_1__field(a).b;
+    this.f = r;
+  }
+}
+
+void ctrl_1__field() {
+  p('fixture.dart:314:6 ctrl_1__field');
+  final ctxS = source();
+  final ctxB = CtxBoxC();
+  ctxB.run(ctxS);
+  final ctxR = ctxB.f;
+  sink(ctxR);
+}
+
+class Rcctrl_1__elem {
+  final int b;
+
+  Rcctrl_1__elem(int v)
+      : this.named(v);
+
+  Rcctrl_1__elem.named(int y) : b = y {
+    p('fixture.dart:329:18 Rcctrl_1__elem.named');
+  }
+}
+
+List<int> ctxElemC(int ctxSrc) {
+  p('fixture.dart:334:11 ctxElemC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Rcctrl_1__elem(a).b;
+  return <int>[r];
+}
+
+void ctrl_1__elem() {
+  p('fixture.dart:342:6 ctrl_1__elem');
+  final ctxS = source();
+  final ctxE = ctxElemC(ctxS);
+  final ctxR = ctxE[0];
+  sink(ctxR);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_redirect_arg_field__call': flow_redirect_arg_field__call, 'flow_redirect_arg_field__generic': flow_redirect_arg_field__generic, 'flow_redirect_arg_field__closure': flow_redirect_arg_field__closure, 'flow_redirect_arg_field__iface': flow_redirect_arg_field__iface, 'flow_redirect_arg_field__field': flow_redirect_arg_field__field, 'flow_redirect_arg_field__elem': flow_redirect_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};

@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:114:8 CtxBoxE.run","combo":"dart-dotshorthandpropertyaccess@field:ret","ctx":"field","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:128:8"}
+{"callee":"fixture.dart:139:11 ctxElemE","combo":"dart-dotshorthandpropertyaccess@elem:ret","ctx":"elem","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:151:16"}
+{"callee":"fixture.dart:162:5 ctxCallC","combo":"dart-dotshorthandpropertyaccess@call:ret","ctx":"call","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:174:16"}
+{"callee":"fixture.dart:16:5 ctxCallE","combo":"dart-dotshorthandpropertyaccess@call:ret","ctx":"call","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:28:16"}
+{"callee":"fixture.dart:191:5 ctxGenC","combo":"dart-dotshorthandpropertyaccess@generic:ret","ctx":"generic","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:187:16"}
+{"callee":"fixture.dart:210:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure:ret","ctx":"closure","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:218:21"}
+{"callee":"fixture.dart:233:7 CtxImplC.run","combo":"dart-dotshorthandpropertyaccess@iface:ret","ctx":"iface","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:247:21"}
+{"callee":"fixture.dart:260:8 CtxBoxC.run","combo":"dart-dotshorthandpropertyaccess@field:ret","ctx":"field","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:274:8"}
+{"callee":"fixture.dart:285:11 ctxElemC","combo":"dart-dotshorthandpropertyaccess@elem:ret","ctx":"elem","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:297:16"}
+{"callee":"fixture.dart:45:5 ctxGenE","combo":"dart-dotshorthandpropertyaccess@generic:ret","ctx":"generic","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:41:16"}
+{"callee":"fixture.dart:64:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure:ret","ctx":"closure","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:72:21"}
+{"callee":"fixture.dart:87:7 CtxImplE.run","combo":"dart-dotshorthandpropertyaccess@iface:ret","ctx":"iface","dir":"ret","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:101:21"}

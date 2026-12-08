@@ -88,6 +88,9 @@ func writeComboMetaAt(root, lang, dir string) error {
 	if err != nil {
 		return err
 	}
+	if filepath.Base(dir) == "return" { // the return direction lists the contexts of its own templates
+		m["contexts"] = combos.RetContexts(root, lang)
+	}
 	if meta, err = truth.Canon(m); err != nil {
 		return err
 	}
