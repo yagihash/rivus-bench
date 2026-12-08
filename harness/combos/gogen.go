@@ -69,13 +69,15 @@ func GenerateFixtures(root, lang string) error {
 
 // goDir is one direction of the Go generator: the argument direction (G13) or the return direction (G14), chosen once from -dir.
 type goDir struct {
-	ret      bool                                               // the body is rewritten to return the sink's value, the sink is in the caller; int only
-	ctxs     []string                                           // the contexts that have a template
-	out      string                                             // the output set under combos/<lang>
-	set      string                                             // the same as the import path of the fixtures, <lang>[/return]/fixtures
-	load     func(root, lang, ctx string) (*Template, error)    // the template loader
-	na       func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
-	hopOrder map[string][]string                                // the order of the hops by context; nil keeps the text order
+	intOnly    bool                                               // the string representatives are dropped
+	rewrite    bool                                               // the body is rewritten to return the sink's value (RewriteBody)
+	callerSink bool                                               // the sink is in the caller: its line is found in the placed text
+	ctxs       []string                                           // the contexts that have a template
+	out        string                                             // the output set under combos/<lang>
+	set        string                                             // the same as the import path of the fixtures, <lang>[/return]/fixtures
+	load       func(root, lang, ctx string) (*Template, error)    // the template loader
+	na         func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
+	hopOrder   map[string][]string                                // the order of the hops by context; nil keeps the text order
 }
 
 func argDir(root, lang string) goDir {
@@ -84,7 +86,7 @@ func argDir(root, lang string) goDir {
 }
 
 func retDir(root, lang string) goDir {
-	return goDir{ret: true, ctxs: retTemplateContexts(root, lang), out: filepath.Join("combos", lang, "return"), set: lang + "/return/fixtures",
+	return goDir{intOnly: true, rewrite: true, callerSink: true, ctxs: retTemplateContexts(root, lang), out: filepath.Join("combos", lang, "return"), set: lang + "/return/fixtures",
 		load: LoadRetTemplate, hopOrder: retHopOrder,
 		na: func(root, lang string) (map[string]string, error) {
 			return readReasons(root, lang, filepath.Join("ret", "na"))
@@ -102,7 +104,7 @@ func generateGoFixtures(root, lang string, d goDir) error {
 	if err != nil {
 		return err
 	}
-	if d.ret {
+	if d.intOnly {
 		for id := range reps {
 			delete(reps[id], table.TypeString)
 		}
@@ -377,7 +379,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			}
 			vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
 			decl := ""
-			if d.ret {
+			if d.rewrite {
 				rw, err := RewriteBody(lang, body)
 				if err != nil {
 					return nil, fmt.Errorf("%s: %w", fn, err)
@@ -439,7 +441,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 				emitTo(f, "")
 			}
 			sl := p.BodyLine + sinkIdx
-			if d.ret { // the sink is in the caller: the one line of the placed text that calls it
+			if d.callerSink { // the sink is in the caller: the one line of the placed text that calls it
 				sl = -1
 				for i, l := range p.Lines {
 					if sinkAny.MatchString(l) {

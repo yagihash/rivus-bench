@@ -47,12 +47,15 @@ func dartTodo(root string) (map[string]string, error) { return readReasons(root,
 // dartDir is one direction of the Dart generator (the argument direction today; G14 adds the return one): what differs by direction,
 // built once by argDartDir.
 type dartDir struct {
-	ctxs []string                                        // the contexts that have a template and are not n/a as a whole
-	na   map[string]string                               // templates/dart/combos/na.json: whole contexts and `<fixture>@<ctx>` cells
-	todo map[string]string                               // the fixtures that take-truth cannot take yet, by id
-	out  string                                          // the output set under the root
-	load func(root, lang, ctx string) (*Template, error) // the template loader
-	ret  bool                                            // the return direction: the sink moves to the caller (docs/G14-PLAN.md §2)
+	ctxs       []string                                        // the contexts that have a template and are not n/a as a whole
+	na         map[string]string                               // templates/dart/combos/na.json: whole contexts and `<fixture>@<ctx>` cells
+	todo       map[string]string                               // the fixtures that take-truth cannot take yet, by id
+	out        string                                          // the output set under the root
+	load       func(root, lang, ctx string) (*Template, error) // the template loader
+	intOnly    bool                                            // the string representatives are dropped
+	rewrite    bool                                            // the body is rewritten to return the sink's value (RewriteBody)
+	callerSink bool                                            // the sink is in the caller: its line is found in the placed text
+	hopOrder   map[string][]string                             // the order of the hops by context; nil keeps the text order
 }
 
 // retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
@@ -72,7 +75,7 @@ func retDartDir(root string) (dartDir, error) {
 			ctxs = append(ctxs, c)
 		}
 	}
-	return dartDir{ctxs: ctxs, na: na, todo: todo, out: filepath.Join("combos", "dart", "return", "fixtures"), load: LoadRetTemplate, ret: true}, nil
+	return dartDir{ctxs: ctxs, na: na, todo: todo, out: filepath.Join("combos", "dart", "return", "fixtures"), load: LoadRetTemplate, intOnly: true, rewrite: true, callerSink: true, hopOrder: retHopOrder}, nil
 }
 
 // argDartDir is the argument direction: combos/dart/fixtures from templates/dart/combos.
@@ -118,11 +121,11 @@ func DartMeta(root string, meta []byte) (map[string]any, error) {
 	if err := json.Unmarshal(meta, &m); err != nil {
 		return nil, err
 	}
-	d, err := argDartDir(root)
+	na, err := dartNA(root)
 	if err != nil {
 		return nil, err
 	}
-	m["contexts"] = d.ctxs
+	m["contexts"] = DartContexts(root, na)
 	return m, nil
 }
 
@@ -136,6 +139,8 @@ func GenerateDartFixtures(root string) error {
 	return generateDartFixtures(root, d)
 }
 
+// generateDartFixtures writes the set of one direction d (its contexts, templates and output directory) from reps.json and the
+// meaning tables.
 func generateDartFixtures(root string, d dartDir) error {
 	ctxs, na, todo := d.ctxs, d.na, d.todo
 	tmpls := map[string]*Template{}
@@ -152,7 +157,7 @@ func generateDartFixtures(root string, d dartDir) error {
 	if err != nil {
 		return err
 	}
-	if d.ret { // int only
+	if d.intOnly {
 		for id := range reps {
 			delete(reps[id], table.TypeString)
 		}
@@ -199,7 +204,7 @@ func generateDartFixtures(root string, d dartDir) error {
 		if len(use) == 0 {
 			continue
 		}
-		files, err := dartFixtureFiles(m, reps[id], use, tmpls, driver, d.ret)
+		files, err := dartFixtureFiles(m, reps[id], use, tmpls, driver, d)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
@@ -342,7 +347,7 @@ func dartHeader(name string) string {
 	return "import 'package:rivus_bench_rt/rt.dart';\n\n"
 }
 
-func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, ret bool) (map[string][]byte, error) {
+func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmpls map[string]*Template, driver []byte, d dartDir) (map[string][]byte, error) {
 	if m.FreshProcess {
 		return nil, fmt.Errorf("a fresh_process row is not in the combos set (add its cells to templates/dart/combos/na.json)")
 	}
@@ -466,7 +471,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			vars := map[string]string{"TYPE": dartType(rv.src), "SOURCE": sourceFn(rv.src), "ZERO": map[bool]string{true: `""`, false: "0"}[rv.src == table.TypeString], "PARAM": dartParam, "K": rv.k, "FUNC": fn,
 				"RET": rtype, "ASYNC": async, "AWAIT": await}
 			decl := ""
-			if ret {
+			if d.rewrite {
 				rw, err := RewriteBody("dart", body)
 				if err != nil {
 					return nil, fmt.Errorf("%s: %w", fn, err)
@@ -478,8 +483,8 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			if err != nil {
 				return nil, err
 			}
-			if ret {
-				p.sortHops(retHopOrder[c])
+			if d.hopOrder != nil {
+				p.sortHops(d.hopOrder[c])
 			}
 			// the template's pieces: fixture.dart's, then one per `<<file:NAME>>` line
 			pf := dartTemplateFiles(tmpls[c])
@@ -554,7 +559,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 				return dartPos{secName[k], offs[k] + idx - secStart[k] + 1, 0}
 			}
 			si := p.BodyLine + sinkIdx
-			if ret { // the sink is in the caller: the one line of the placed text that calls it
+			if d.callerSink { // the sink is in the caller: the one line of the placed text that calls it
 				si = -1
 				for i, l := range p.Lines {
 					if dartSinkRe.MatchString(l) {
