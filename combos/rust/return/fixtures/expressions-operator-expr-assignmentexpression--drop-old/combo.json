@@ -1,0 +1,300 @@
+{
+ "variants": [
+  {
+   "func": "flow_drop_old_call",
+   "base": "drop-old",
+   "ctx": "call",
+   "sink": "fixture.rs:45:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:44:17",
+     "callee": "fixture.rs:12:8 ctx_call_i"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:44:17",
+     "callee": "fixture.rs:12:8 ctx_call_i"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_generic",
+   "base": "drop-old",
+   "ctx": "generic",
+   "sink": "fixture.rs:52:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:51:17",
+     "callee": "fixture.rs:55:8 ctx_gen_i"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.rs:57:24"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:51:17",
+     "callee": "fixture.rs:55:8 ctx_gen_i"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_closure",
+   "base": "drop-old",
+   "ctx": "closure",
+   "sink": "fixture.rs:117:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:88:18"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.rs:116:17",
+     "callee": "fixture.rs:88:18 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:116:17",
+     "callee": "fixture.rs:88:18 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_iface",
+   "base": "drop-old",
+   "ctx": "iface",
+   "sink": "fixture.rs:162:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:161:23",
+     "callee": "fixture.rs:127:8 CtxImplI::run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.rs:161:23",
+     "callee": "fixture.rs:127:8 CtxImplI::run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:161:23",
+     "callee": "fixture.rs:127:8 CtxImplI::run"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_field",
+   "base": "drop-old",
+   "ctx": "field",
+   "sink": "fixture.rs:206:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:204:11",
+     "callee": "fixture.rs:170:8 CtxBoxI::run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.rs:196:9"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.rs:205:17"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_elem",
+   "base": "drop-old",
+   "ctx": "elem",
+   "sink": "fixture.rs:243:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:241:17",
+     "callee": "fixture.rs:209:8 ctx_elem_i"
+    },
+    {
+     "edge": "elem-store",
+     "site": "fixture.rs:235:6"
+    },
+    {
+     "edge": "elem-load",
+     "site": "fixture.rs:242:17"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_old_ref",
+   "base": "drop-old",
+   "ctx": "ref",
+   "sink": "fixture.rs:281:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:279:5",
+     "callee": "fixture.rs:246:8 ctx_out_i"
+    },
+    {
+     "edge": "ref-store",
+     "site": "fixture.rs:272:5"
+    },
+    {
+     "edge": "ref-load",
+     "site": "fixture.rs:280:17"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_call",
+   "base": "ctrl-1",
+   "ctx": "call",
+   "sink": "fixture.rs:317:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:316:17",
+     "callee": "fixture.rs:284:8 ctx_call_c"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:316:17",
+     "callee": "fixture.rs:284:8 ctx_call_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_generic",
+   "base": "ctrl-1",
+   "ctx": "generic",
+   "sink": "fixture.rs:324:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:323:17",
+     "callee": "fixture.rs:327:8 ctx_gen_c"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.rs:329:24"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:323:17",
+     "callee": "fixture.rs:327:8 ctx_gen_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_closure",
+   "base": "ctrl-1",
+   "ctx": "closure",
+   "sink": "fixture.rs:389:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:360:18"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.rs:388:17",
+     "callee": "fixture.rs:360:18 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:388:17",
+     "callee": "fixture.rs:360:18 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_iface",
+   "base": "ctrl-1",
+   "ctx": "iface",
+   "sink": "fixture.rs:434:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:433:23",
+     "callee": "fixture.rs:399:8 CtxImplC::run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.rs:433:23",
+     "callee": "fixture.rs:399:8 CtxImplC::run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:433:23",
+     "callee": "fixture.rs:399:8 CtxImplC::run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_field",
+   "base": "ctrl-1",
+   "ctx": "field",
+   "sink": "fixture.rs:478:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:476:11",
+     "callee": "fixture.rs:442:8 CtxBoxC::run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.rs:468:9"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.rs:477:17"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_elem",
+   "base": "ctrl-1",
+   "ctx": "elem",
+   "sink": "fixture.rs:515:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:513:17",
+     "callee": "fixture.rs:481:8 ctx_elem_c"
+    },
+    {
+     "edge": "elem-store",
+     "site": "fixture.rs:507:6"
+    },
+    {
+     "edge": "elem-load",
+     "site": "fixture.rs:514:17"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_ref",
+   "base": "ctrl-1",
+   "ctx": "ref",
+   "sink": "fixture.rs:553:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:551:5",
+     "callee": "fixture.rs:518:8 ctx_out_c"
+    },
+    {
+     "edge": "ref-store",
+     "site": "fixture.rs:544:5"
+    },
+    {
+     "edge": "ref-load",
+     "site": "fixture.rs:552:17"
+    }
+   ]
+  }
+ ]
+}

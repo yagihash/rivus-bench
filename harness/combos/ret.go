@@ -55,7 +55,7 @@ func resultDecl(lang string) string {
 	case "dart":
 		return "var ctxRes = 0;"
 	}
-	return "let mut ctx_res: i64 = 0;"
+	return "#[allow(unused_assignments)] let mut ctx_res: i64 = 0;"
 }
 
 func indented(l string) bool { return l != strings.TrimLeft(l, " \t") }
@@ -224,7 +224,7 @@ func CheckReturn(root, lang string) []string {
 }
 
 // GenerateReturn is gen-combos -dir ret: it checks the forms, then writes combos/<lang>/return/fixtures from the templates under
-// templates/<lang>/combos/ret. Go and Dart have them so far; the other languages write nothing.
+// templates/<lang>/combos/ret. Go, Dart and Rust have them; the other languages write nothing.
 func GenerateReturn(root, lang string) error {
 	if errs := CheckReturn(root, lang); len(errs) > 0 {
 		return fmt.Errorf("%s", strings.Join(errs, "\n"))
@@ -238,6 +238,12 @@ func GenerateReturn(root, lang string) error {
 			return err
 		}
 		return generateDartFixtures(root, d)
+	case "rust":
+		d, err := retRustDir(root)
+		if err != nil {
+			return err
+		}
+		return generateRustFixtures(root, d)
 	}
 	return nil
 }

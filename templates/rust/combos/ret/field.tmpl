@@ -1,0 +1,20 @@
+struct CtxBox{K} {
+    f: {TYPE},
+}
+
+impl CtxBox{K} {
+    fn <<def:c=CtxBox{K}::run>>run(&mut self, {PARAM}: {TYPE}) {
+        @@PROBE CtxBox{K}::run|run@@
+        {BODY}
+        <<hop:field-store>>self.f = {RET};
+    }
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let mut ctx_b = CtxBox{K} { f: {ZERO} };
+    ctx_b.<<hop:arg-param=c>>run(ctx_s);
+    let ctx_r = <<hop:field-load>>ctx_b.f;
+    sink(ctx_r);
+}

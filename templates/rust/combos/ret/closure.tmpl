@@ -1,0 +1,11 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let {PARAM} = {SOURCE}();
+    let ctx_cl = <<hop:capture>><<def:c=closure>>|| -> {TYPE} {
+        @@PROBE closure||@@
+        {BODY}
+        {RET}
+    };
+    let ctx_r = <<hop:closure-call=c>><<hop:return-result=c>>ctx_cl();
+    sink(ctx_r);
+}

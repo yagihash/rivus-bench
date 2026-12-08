@@ -1,0 +1,13 @@
+pub fn <<def:c=ctx_elem_{k}>>ctx_elem_{k}({PARAM}: {TYPE}) -> [{TYPE}; 1] {
+    @@PROBE ctx_elem_{k}|ctx_elem_{k}@@
+    {BODY}
+    [<<hop:elem-store>>{RET}]
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_e = <<hop:arg-param=c>>ctx_elem_{k}(ctx_s);
+    let ctx_r = <<hop:elem-load>>ctx_e[0];
+    sink(ctx_r);
+}

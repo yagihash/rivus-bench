@@ -37,6 +37,8 @@ type rustDir struct {
 	cargo    func(id string, ext bool) []byte                // the Cargo.toml of a fixture
 	extCargo string                                          // the Cargo.toml of the crate ext
 	asm      string                                          // the import of asm!, for x86_64 only
+	ret      bool                                            // the return direction: the sink moves to the caller (docs/G14-PLAN.md §2); int only
+	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
 }
 
 // rustAsmUse is the import of the `asm!` macro, which exists for x86_64 only (as the template part of the base row).
@@ -57,6 +59,21 @@ func argRustDir(root string) (rustDir, error) {
 		}
 	}
 	return d, nil
+}
+
+// retRustDir is the return direction: combos/rust/return/fixtures from templates/rust/combos/ret. The n/a cells of the argument
+// direction stay n/a; the fixtures of ret/na.json (form X) have no return fixture.
+func retRustDir(root string) (rustDir, error) {
+	d, err := argRustDir(root)
+	if err != nil {
+		return rustDir{}, err
+	}
+	d.ctxs = retTemplateContexts(root, "rust")
+	d.out = filepath.Join("combos", "rust", "return", "fixtures")
+	d.load = LoadRetTemplate
+	d.ret = true
+	d.retNA, err = readReasons(root, "rust", filepath.Join("ret", "na"))
+	return d, err
 }
 
 // GenerateRustFixtures writes combos/rust/fixtures from the representatives of reps.json and the context templates. The cells of
@@ -104,13 +121,16 @@ func generateRustFixtures(root string, d rustDir) error {
 	out := filepath.Join(root, d.out)
 	var ids []string
 	for id := range reps {
+		if d.ret {
+			delete(reps[id], table.TypeString) // the return direction is int only
+		}
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
 	var errs []string
 	want := map[string]bool{}
 	for _, id := range ids {
-		if todo[id] != "" {
+		if todo[id] != "" || d.retNA[id] != "" {
 			continue
 		}
 		m, ok := meaning[id]
@@ -315,15 +335,33 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 			if Assigns(body, RustParam) {
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
+			decl, ret := "", ""
+			if d.ret { // the sink moves to the caller: the body returns its argument
+				rw, err := RewriteBody("rust", body)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", fn, err)
+				}
+				if rw.Form == FormX {
+					return nil, fmt.Errorf("%s: the sink is in a nested item (form X): add the fixture to templates/rust/combos/ret/na.json", fn)
+				}
+				body, decl, ret, sinkIdx = rw.Body, rw.Decl, rw.Ret, -1
+			}
 			body = append(append([]string{}, shared...), body...)
 			sinkIdx += len(shared)
-			bodyAsync := rustAsyncUse(strings.Join(body, "\n"))
+			bodyAsync := rustAsyncUse(strings.Join(append(append([]string{}, body...), ret), "\n"))
 			for i := range body {
 				body[i] = rustAsyncRename(fn, body[i])
 			}
-			p, err := tmpls[c].Place(map[string]string{"TYPE": rustType(rv.src), "SOURCE": rustSourceFn(rv.src), "ZERO": rustZero(rv.src), "ELEM_LET": rustElemLet(rv.src), "ELEM_IDX": rustElemIdx(rv.src), "PARAM": RustParam, "K": rv.k, "k": strings.ToLower(rv.k), "FUNC": fn}, body, "")
+			vars := map[string]string{"TYPE": rustType(rv.src), "SOURCE": rustSourceFn(rv.src), "ZERO": rustZero(rv.src), "ELEM_LET": rustElemLet(rv.src), "ELEM_IDX": rustElemIdx(rv.src), "PARAM": RustParam, "K": rv.k, "k": strings.ToLower(rv.k), "FUNC": fn}
+			if d.ret {
+				vars["RET"] = rustAsyncRename(fn, ret)
+			}
+			p, err := tmpls[c].Place(vars, body, decl)
 			if err != nil {
 				return nil, err
+			}
+			if d.ret {
+				p.sortHops(retHopOrder[c])
 			}
 			// a template that writes another file has a line `<<file:NAME>>`: the lines after it are that file's piece
 			sep, exName, main, piece := -1, "", p.Lines, []string(nil)
@@ -384,6 +422,20 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 				return pos{"", base + i + 1, 0}
 			}
 			sl := p.BodyLine + sinkIdx
+			if d.ret { // the sink is in the caller: the one line of the placed text that calls it
+				sl = -1
+				for i, l := range p.Lines {
+					if rustSinkAny.MatchString(l) {
+						if sl >= 0 {
+							return nil, fmt.Errorf("%s: two sink calls in the placed text", fn)
+						}
+						sl = i
+					}
+				}
+				if sl < 0 {
+					return nil, fmt.Errorf("%s: no sink call in the template %s", fn, c)
+				}
+			}
 			sp := at(sl)
 			sp.col = rustSinkAny.FindStringIndex(p.Lines[sl])[0] + 1
 			pv := pending{v: comboVariant{Func: fn, Base: rv.base, Ctx: c}, sink: sp}

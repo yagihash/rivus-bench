@@ -45,7 +45,7 @@ func TestRewriteBody(t *testing.T) {
 		{"rust", []string{"let x = ctx_src;", "sink(x);"}, Rewritten{FormT, "", []string{"let x = ctx_src;"}, "x"}},
 		{"go", []string{"if ctxSrc > 0 {", "\tsink(ctxSrc)", "}"}, Rewritten{FormV, "ctxRes := 0", []string{"if ctxSrc > 0 {", "\tctxRes = ctxSrc", "}"}, "ctxRes"}},
 		{"dart", []string{"if (a case 1) {", "  sink(v);", "}"}, Rewritten{FormV, "var ctxRes = 0;", []string{"if (a case 1) {", "  ctxRes = v;", "}"}, "ctxRes"}},
-		{"rust", []string{"sink(g(1));", "let _ = &c;"}, Rewritten{FormV, "let mut ctx_res: i64 = 0;", []string{"ctx_res = g(1);", "let _ = &c;"}, "ctx_res"}},
+		{"rust", []string{"sink(g(1));", "let _ = &c;"}, Rewritten{FormV, "#[allow(unused_assignments)] let mut ctx_res: i64 = 0;", []string{"ctx_res = g(1);", "let _ = &c;"}, "ctx_res"}},
 		{"rust", []string{"fn rec(v: i64) {", "    sink(v);", "}", "rec(ctx_src);"}, Rewritten{Form: FormX, Body: []string{"fn rec(v: i64) {", "    sink(v);", "}", "rec(ctx_src);"}}},
 	}
 	for _, c := range cases {
