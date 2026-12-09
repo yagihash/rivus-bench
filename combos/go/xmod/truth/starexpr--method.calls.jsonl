@@ -1,0 +1,8 @@
+{"callee":"lib/carrier/carrier.go:13:6 CtxXmodE","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:25:31 flowAcc_ctrl_1__xmod.add","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"lib/carrier/carrier.go:35:7"}
+{"callee":"lib/carrier/carrier.go:29:6 CtxXmodC","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:41:49 flowAcc_flow_method_deref_string__xmod.add","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"lib/carrier/carrier.go:51:7"}
+{"callee":"lib/carrier/carrier.go:45:6 CtxXmodSE","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:57:31 flowAcc_ctrl_2__xmod.add","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"lib/carrier/carrier.go:67:7"}
+{"callee":"lib/carrier/carrier.go:61:6 CtxXmodSC","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:9:42 flowAcc_flow_method_deref__xmod.add","combo":"go-starexpr--method@xmod","ctx":"xmod","fixture":"starexpr--method","implicit":false,"site":"lib/carrier/carrier.go:19:7"}

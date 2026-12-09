@@ -1,0 +1,16 @@
+{"callee":"lib/carrier/carrier.go:13:6 CtxXmodE","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:18:2 range-body","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:9:3"}
+{"callee":"lib/carrier/carrier.go:24:6 flowSeqctrl_1__xmod","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:35:17"}
+{"callee":"lib/carrier/carrier.go:25:9 func-lit","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:35:2"}
+{"callee":"lib/carrier/carrier.go:30:6 CtxXmodC","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:35:2 range-body","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:26:3"}
+{"callee":"lib/carrier/carrier.go:41:6 flowSeqflow_iterator_yield_string__xmod","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:52:17"}
+{"callee":"lib/carrier/carrier.go:42:9 func-lit","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:52:2"}
+{"callee":"lib/carrier/carrier.go:47:6 CtxXmodSE","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:52:2 range-body","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:43:3"}
+{"callee":"lib/carrier/carrier.go:58:6 flowSeqctrl_2__xmod","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:69:17"}
+{"callee":"lib/carrier/carrier.go:59:9 func-lit","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:69:2"}
+{"callee":"lib/carrier/carrier.go:64:6 CtxXmodSC","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:69:2 range-body","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:60:3"}
+{"callee":"lib/carrier/carrier.go:7:6 flowSeqflow_iterator_yield__xmod","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:18:17"}
+{"callee":"lib/carrier/carrier.go:8:9 func-lit","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:18:2"}

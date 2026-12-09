@@ -426,3 +426,40 @@ func TestCombosXmodMatrix(t *testing.T) {
 		}
 	}
 }
+
+// G17: xmod does not widen the representatives. In the committed tree a fixture's xmod cell is n/a with the reason of its pkg cell, and
+// a fixture whose pkg cell is todo is not a template in xmod; every other xmod cell is a template (the same fixtures as `pkg`).
+func TestXmodCellsAgreeWithPkg(t *testing.T) {
+	sum, err := BuildSummary("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lang, x := range sum.CombosXmod {
+		pkg := map[string]ComboRow{}
+		for _, r := range sum.Combos[lang].Rows {
+			if r.Ctx == "pkg" {
+				pkg[r.Fixture] = r
+			}
+		}
+		n := 0
+		for _, r := range x.Rows {
+			if r.Ctx != "xmod" {
+				continue
+			}
+			n++
+			p, ok := pkg[r.Fixture]
+			if !ok {
+				t.Errorf("%s: %s has no pkg cell", lang, r.ID)
+			} else if p.State == "n/a" && (r.State != "n/a" || r.Reason != p.Reason) {
+				t.Errorf("%s: pkg is n/a (%s), xmod is %s (%s)", r.ID, p.Reason, r.State, r.Reason)
+			} else if p.State == "todo" && r.State == "template" {
+				t.Errorf("%s: pkg is todo, xmod is a template", r.ID)
+			} else if p.State == "template" && r.State == "n/a" {
+				t.Errorf("%s: pkg is a template, xmod is n/a (%s)", r.ID, r.Reason)
+			}
+		}
+		if n != len(pkg) {
+			t.Errorf("%s: %d xmod cells, %d pkg cells", lang, n, len(pkg))
+		}
+	}
+}

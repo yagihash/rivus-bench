@@ -1,0 +1,56 @@
+{
+ "variants": [
+  {
+   "func": "flow_assert_interface__xmod",
+   "base": "assert-interface",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:25:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:15:6 CtxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:46:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:36:6 CtxXmodC"
+    }
+   ]
+  },
+  {
+   "func": "flow_assert_interface_string__xmod",
+   "base": "assert-interface-string",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:67:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:26:2",
+     "callee": "lib/carrier/carrier.go:57:6 CtxXmodSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:88:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:31:2",
+     "callee": "lib/carrier/carrier.go:78:6 CtxXmodSC"
+    }
+   ]
+  }
+ ]
+}

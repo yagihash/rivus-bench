@@ -1,0 +1,2 @@
+{"callee":"lib/carrier/carrier.go:19:6 CtxXmodC","combo":"go-unaryexpr--bang@xmod","ctx":"xmod","fixture":"unaryexpr--bang","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXmodI","combo":"go-unaryexpr--bang@xmod","ctx":"xmod","fixture":"unaryexpr--bang","implicit":false,"site":"app/fixture.go:16:2"}

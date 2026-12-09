@@ -1,0 +1,5 @@
+{"callee":"lib/carrier/carrier.go:29:6 CtxXmodI","combo":"go-branchstmt--break-in-switch@xmod","ctx":"xmod","fixture":"branchstmt--break-in-switch","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:51:6 CtxXmodC","combo":"go-branchstmt--break-in-switch@xmod","ctx":"xmod","fixture":"branchstmt--break-in-switch","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:73:6 CtxXmodSE","combo":"go-branchstmt--break-in-switch@xmod","ctx":"xmod","fixture":"branchstmt--break-in-switch","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-branchstmt--break-in-switch@xmod","ctx":"xmod","fixture":"branchstmt--break-in-switch","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:95:6 CtxXmodSC","combo":"go-branchstmt--break-in-switch@xmod","ctx":"xmod","fixture":"branchstmt--break-in-switch","implicit":false,"site":"app/fixture.go:36:2"}

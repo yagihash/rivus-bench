@@ -1,6 +1,7 @@
 package truth
 
 import (
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -573,5 +574,36 @@ func TestCheckComboXmodFiles(t *testing.T) {
 	write("pkg")
 	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "not xmod or xwork") {
 		t.Errorf("a pkg row in the xmod tree: %v", errs)
+	}
+}
+
+// The committed truth of combos/go/xmod (G17): the check passes, and every position is a path below the fixture's directory, in app/
+// (the calls) or lib/ (the callee and the sink).
+func TestGoXmodTruthPaths(t *testing.T) {
+	if errs := CheckComboXmodFiles("../..", "go"); len(errs) > 0 {
+		t.Fatalf("%v", errs)
+	}
+	files, _ := filepath.Glob("../../combos/go/xmod/truth/*.flow.jsonl")
+	if len(files) == 0 {
+		t.Skip("no combos/go/xmod truth")
+	}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			var r struct {
+				Sink, Source string
+				Hops         []Hop
+			}
+			if err := json.Unmarshal([]byte(l), &r); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasPrefix(r.Source, "app/fixture.go:") || !strings.HasPrefix(r.Sink, "lib/carrier/carrier.go:") || len(r.Hops) != 1 ||
+				!strings.HasPrefix(r.Hops[0].Site, "app/fixture.go:") || !strings.HasPrefix(r.Hops[0].Callee, "lib/carrier/carrier.go:") {
+				t.Errorf("%s: %s", filepath.Base(f), l)
+			}
+		}
 	}
 }

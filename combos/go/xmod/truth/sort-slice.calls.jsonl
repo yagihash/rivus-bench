@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:16:6 CtxXmodE","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:21:16 func-lit","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:21:2","via":"std","via_entry":"sort.Slice"}
+{"callee":"lib/carrier/carrier.go:28:6 ctrl_1__xmod_big","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"lib/carrier/carrier.go:40:13"}
+{"callee":"lib/carrier/carrier.go:36:6 CtxXmodC","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:41:16 func-lit","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:41:2","via":"std","via_entry":"sort.Slice"}
+{"callee":"lib/carrier/carrier.go:48:6 flow_slice_moved_string__xmod_big","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"lib/carrier/carrier.go:60:16"}
+{"callee":"lib/carrier/carrier.go:56:6 CtxXmodSE","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:61:16 func-lit","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:61:2","via":"std","via_entry":"sort.Slice"}
+{"callee":"lib/carrier/carrier.go:68:6 ctrl_2__xmod_big","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"lib/carrier/carrier.go:80:16"}
+{"callee":"lib/carrier/carrier.go:76:6 CtxXmodSC","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:81:16 func-lit","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:81:2","via":"std","via_entry":"sort.Slice"}
+{"callee":"lib/carrier/carrier.go:8:6 flow_slice_moved__xmod_big","combo":"go-sort-slice@xmod","ctx":"xmod","fixture":"sort-slice","implicit":false,"site":"lib/carrier/carrier.go:20:13"}

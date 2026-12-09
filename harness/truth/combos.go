@@ -124,6 +124,9 @@ func ComboXmodLang(l Lang) (Lang, error) {
 	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) {
 		return "", fmt.Errorf("combos/%s/xmod: the build of a two-module fixture is not written yet", name)
 	}
+	if name == "go" {
+		l = goXmodLang(l)
+	}
 	if name == "rust" {
 		rustXmodLang(&l)
 	}

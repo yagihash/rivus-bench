@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:13:43 flowVal_flow_receiver_copy__xmod.bump","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:23:7"}
+{"callee":"lib/carrier/carrier.go:18:6 CtxXmodE","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:31:31 flowVal_ctrl_1__xmod.get","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:43:7"}
+{"callee":"lib/carrier/carrier.go:35:31 flowVal_ctrl_1__xmod.bump","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:45:7"}
+{"callee":"lib/carrier/carrier.go:40:6 CtxXmodC","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:53:50 flowVal_flow_receiver_copy_string__xmod.get","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:65:7"}
+{"callee":"lib/carrier/carrier.go:57:50 flowVal_flow_receiver_copy_string__xmod.bump","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:67:7"}
+{"callee":"lib/carrier/carrier.go:62:6 CtxXmodSE","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:75:31 flowVal_ctrl_2__xmod.get","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:87:7"}
+{"callee":"lib/carrier/carrier.go:79:31 flowVal_ctrl_2__xmod.bump","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:89:7"}
+{"callee":"lib/carrier/carrier.go:84:6 CtxXmodSC","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:9:43 flowVal_flow_receiver_copy__xmod.get","combo":"go-funcdecl--value-receiver@xmod","ctx":"xmod","fixture":"funcdecl--value-receiver","implicit":false,"site":"lib/carrier/carrier.go:21:7"}
