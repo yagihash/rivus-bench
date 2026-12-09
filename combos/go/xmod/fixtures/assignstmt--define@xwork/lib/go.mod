@@ -1,0 +1,7 @@
+module xmodlib
+
+go 1.27
+
+require (
+	github.com/yagihash/rivus-bench v0.0.0
+)

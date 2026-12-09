@@ -184,7 +184,7 @@ func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string]
 	}
 	var ids []string
 	for _, e := range ents {
-		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") && !strings.Contains(e.Name(), "@") { // <id>@xwork is taken with <id>
 			ids = append(ids, e.Name())
 		}
 	}
@@ -224,7 +224,14 @@ func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string]
 				}
 				return
 			}
-			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set)
+			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, "")
+			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id+xworkDir)); err == nil && serr == nil {
+				// the go.work form of the same fixture: its rows (ctx xwork) follow those of xmod
+				var wf, wc []byte
+				if wf, wc, err = takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, xworkDir); err == nil {
+					flow, calls = append(flow, wf...), append(calls, wc...)
+				}
+			}
 			mu.Lock()
 			defer mu.Unlock()
 			if opt.Stats != nil {
@@ -251,7 +258,11 @@ func WriteCombos(root, lang string, files map[string][]byte) error {
 	return writeDir(ComboDir(root, lang), files)
 }
 
-func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, set string) (flow, calls []byte, err error) {
+// xworkDir is the suffix of the directory of the go.work form of a fixture (G17): combos/go/xmod/fixtures/<id>@xwork.
+const xworkDir = "@xwork"
+
+// takeCombo takes the fixture in the directory <id><sub> (sub is "" or xworkDir) of the set.
+func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, set, sub string) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
 		return nil, nil, fmt.Errorf("combo %s: %s", id, fmt.Sprintf(format, a...))
 	}
@@ -262,7 +273,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		return fail("a fresh_process row is not in the combos set yet")
 	}
 	ret := set == setReturn
-	dir := filepath.Join(root, comboBase(l.Name, set), "fixtures", id)
+	dir := filepath.Join(root, comboBase(l.Name, set), "fixtures", id+sub)
 	src, err := os.ReadFile(filepath.Join(dir, l.File))
 	if err != nil {
 		return nil, nil, err
@@ -299,11 +310,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			srcs[n] = b
 		}
 	}
-	art, err := builds.build(id, func() (string, error) {
+	art, err := builds.build(id+sub, func() (string, error) {
 		if l.BuildExtra != nil {
-			return l.BuildExtra(root, id, tmp, wrapped, extra)
+			return l.BuildExtra(root, id+sub, tmp, wrapped, extra)
 		}
-		return l.Build(root, id, tmp, wrapped)
+		return l.Build(root, id+sub, tmp, wrapped)
 	})
 	if err != nil {
 		return fail("%v", err)

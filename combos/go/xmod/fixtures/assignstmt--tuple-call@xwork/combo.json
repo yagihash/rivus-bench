@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_tuple_second__xwork",
+   "base": "tuple-second",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:18:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:11:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_tuple_second_string__xwork",
+   "base": "tuple-second-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:32:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:25:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

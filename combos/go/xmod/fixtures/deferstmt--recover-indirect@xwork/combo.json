@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_indirect_recover__xwork",
+   "base": "indirect-recover",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:28:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:23:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_indirect_recover_string__xwork",
+   "base": "indirect-recover-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:52:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:47:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

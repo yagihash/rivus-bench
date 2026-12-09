@@ -14,3 +14,11 @@
 {"callee":"lib/carrier/carrier.go:78:6 flow_fmt_format_method_string__xmod_text","combo":"go-fmt-format@xmod","ctx":"xmod","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:73:9"}
 {"callee":"lib/carrier/carrier.go:82:6 flow_fmt_format_method_string__xmod_view","combo":"go-fmt-format@xmod","ctx":"xmod","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:97:7"}
 {"callee":"lib/carrier/carrier.go:91:6 CtxXmodSE","combo":"go-fmt-format@xmod","ctx":"xmod","fixture":"fmt-format","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:10:42 flow_fmt_format_method__xwork_f.Format","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":true,"kind":"tostring","site":"lib/carrier/carrier.go:34:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"lib/carrier/carrier.go:16:6 flow_fmt_format_method__xwork_text","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:11:9"}
+{"callee":"lib/carrier/carrier.go:20:6 flow_fmt_format_method__xwork_view","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:35:7"}
+{"callee":"lib/carrier/carrier.go:29:6 CtxXworkE","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:41:49 flow_fmt_format_method_string__xwork_f.Format","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":true,"kind":"tostring","site":"lib/carrier/carrier.go:65:7","via":"std","via_entry":"fmt.Sprint"}
+{"callee":"lib/carrier/carrier.go:47:6 flow_fmt_format_method_string__xwork_text","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:42:9"}
+{"callee":"lib/carrier/carrier.go:51:6 flow_fmt_format_method_string__xwork_view","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"lib/carrier/carrier.go:66:7"}
+{"callee":"lib/carrier/carrier.go:60:6 CtxXworkSE","combo":"go-fmt-format@xwork","ctx":"xwork","fixture":"fmt-format","implicit":false,"site":"app/fixture.go:21:2"}

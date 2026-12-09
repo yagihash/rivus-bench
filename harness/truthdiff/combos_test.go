@@ -279,3 +279,19 @@ func TestComboXmodCheckKeys(t *testing.T) {
 		t.Errorf("an entry of the base id does not cover it: %+v", got)
 	}
 }
+
+// A fixture of the xmod tree has the contexts xmod and xwork, whose callees inside lib/ can be at one site: the ctx is part of the calls
+// key there, and only there.
+func TestComboXmodCallsKeyHasCtx(t *testing.T) {
+	row := func(ctx string) string {
+		return fmt.Sprintf(`{"fixture":"f","combo":"go-f@%s","ctx":"%s","site":"lib/c.go:5:2","callee":"lib/c.go:3:6 func-lit","implicit":true}`+"\n", ctx, ctx)
+	}
+	both := tree(t, map[string]string{"combos/go/xmod/truth/f.calls.jsonl": row("xmod") + row("xwork")})
+	if _, err := Diff(both, both, []string{"combo-xmod-calls"}); err != nil {
+		t.Errorf("two contexts at one site: %v", err)
+	}
+	twice := tree(t, map[string]string{"combos/go/xmod/truth/f.calls.jsonl": row("xmod") + row("xmod")})
+	if _, err := Diff(twice, twice, []string{"combo-xmod-calls"}); err == nil {
+		t.Error("one context twice at one site passed")
+	}
+}

@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_iface_receiver__xwork",
+   "base": "iface-receiver",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:21:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:15:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_iface_receiver_string__xwork",
+   "base": "iface-receiver-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:38:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:32:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

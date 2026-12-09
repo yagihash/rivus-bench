@@ -240,7 +240,7 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 | bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
 | `_meta.json` | one per language | `lang` | no | every key |
 | perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
-| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`); calls: shape and rank | no | as flow and calls, plus `ctx`, `dir`, `hops` |
+| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`); calls: shape and rank (for `combos/<lang>/xmod/` the `ctx` too: `xmod` and `xwork` rows can be at one site) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
 | prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs` |
 | coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction; `@xmod` and `@xwork` for the other-module contexts); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
 

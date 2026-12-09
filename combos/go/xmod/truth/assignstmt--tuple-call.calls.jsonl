@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:49:6 ctrl_2__xmod_pair","combo":"go-assignstmt--tuple-call@xmod","ctx":"xmod","fixture":"assignstmt--tuple-call","implicit":false,"site":"lib/carrier/carrier.go:58:10"}
 {"callee":"lib/carrier/carrier.go:53:6 CtxXmodSC","combo":"go-assignstmt--tuple-call@xmod","ctx":"xmod","fixture":"assignstmt--tuple-call","implicit":false,"site":"app/fixture.go:31:2"}
 {"callee":"lib/carrier/carrier.go:7:6 flow_tuple_second__xmod_pair","combo":"go-assignstmt--tuple-call@xmod","ctx":"xmod","fixture":"assignstmt--tuple-call","implicit":false,"site":"lib/carrier/carrier.go:16:10"}
+{"callee":"lib/carrier/carrier.go:11:6 CtxXworkE","combo":"go-assignstmt--tuple-call@xwork","ctx":"xwork","fixture":"assignstmt--tuple-call","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:21:6 flow_tuple_second_string__xwork_pair","combo":"go-assignstmt--tuple-call@xwork","ctx":"xwork","fixture":"assignstmt--tuple-call","implicit":false,"site":"lib/carrier/carrier.go:30:10"}
+{"callee":"lib/carrier/carrier.go:25:6 CtxXworkSE","combo":"go-assignstmt--tuple-call@xwork","ctx":"xwork","fixture":"assignstmt--tuple-call","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flow_tuple_second__xwork_pair","combo":"go-assignstmt--tuple-call@xwork","ctx":"xwork","fixture":"assignstmt--tuple-call","implicit":false,"site":"lib/carrier/carrier.go:16:10"}

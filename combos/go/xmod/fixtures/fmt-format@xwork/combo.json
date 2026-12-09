@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_fmt_format_method__xwork",
+   "base": "fmt-format-method",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:36:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:29:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_fmt_format_method_string__xwork",
+   "base": "fmt-format-method-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:67:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:60:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

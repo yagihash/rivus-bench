@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_slice_moved__xwork",
+   "base": "slice-moved",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:25:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:16:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_slice_moved_string__xwork",
+   "base": "slice-moved-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:45:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:36:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

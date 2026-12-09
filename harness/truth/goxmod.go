@@ -50,7 +50,9 @@ func goXmodLang(l Lang) Lang {
 	return l
 }
 
-// goXmodBuild builds combos/go/xmod/fixtures/<id>; extra is the wrapped files of lib/ by path.
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+// goXmodBuild builds combos/go/xmod/fixtures/<id> (id is <fixture>@xwork for a go.work fixture, which has a go.work and no replace); extra is the wrapped files of lib/ by path.
 func goXmodBuild(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
@@ -84,6 +86,9 @@ func goXmodBuild(root, id, tmp string, wrapped []byte, extra map[string][]byte) 
 	bin := filepath.Join(tmp, id)
 	cmd := exec.Command("go", "build", "-C", filepath.Join(fx, "app"), "-gcflags=all=-l", "-overlay", overlayPath, "-mod=readonly", "-o", bin, ".")
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOWORK=off", "GOFLAGS=")
+	if w := filepath.Join(fx, "go.work"); fileExists(w) { // the go.work form: the workspace joins the modules, there is no replace
+		cmd.Env = append(cmd.Env, "GOWORK="+w)
+	}
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, strings.TrimSpace(string(b)))
 	}

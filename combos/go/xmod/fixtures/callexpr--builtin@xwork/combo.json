@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_builtin_append__xwork",
+   "base": "builtin-append",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:30:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:18:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_builtin_append_string__xwork",
+   "base": "builtin-append-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:56:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:44:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

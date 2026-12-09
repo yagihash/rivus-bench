@@ -3,3 +3,5 @@
 {"callee":"lib/carrier/carrier.go:46:6 CtxXmodSE","combo":"go-ifstmt--else@xmod","ctx":"xmod","fixture":"ifstmt--else","implicit":false,"site":"app/fixture.go:31:2"}
 {"callee":"lib/carrier/carrier.go:59:6 CtxXmodSC","combo":"go-ifstmt--else@xmod","ctx":"xmod","fixture":"ifstmt--else","implicit":false,"site":"app/fixture.go:36:2"}
 {"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-ifstmt--else@xmod","ctx":"xmod","fixture":"ifstmt--else","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:20:6 CtxXworkSE","combo":"go-ifstmt--else@xwork","ctx":"xwork","fixture":"ifstmt--else","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXworkE","combo":"go-ifstmt--else@xwork","ctx":"xwork","fixture":"ifstmt--else","implicit":false,"site":"app/fixture.go:16:2"}

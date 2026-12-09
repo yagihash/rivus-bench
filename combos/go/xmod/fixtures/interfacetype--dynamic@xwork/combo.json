@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_dynamic_first__xwork",
+   "base": "dynamic-first",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:31:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:21:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_dynamic_first_string__xwork",
+   "base": "dynamic-first-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:58:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:48:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

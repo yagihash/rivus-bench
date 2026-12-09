@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_elided_field__xwork",
+   "base": "elided-field",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:12:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:9:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_elided_field_string__xwork",
+   "base": "elided-field-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:20:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:17:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

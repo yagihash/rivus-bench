@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:57:6 CtxXmodSE","combo":"go-typeassertexpr--interface@xmod","ctx":"xmod","fixture":"typeassertexpr--interface","implicit":false,"site":"app/fixture.go:26:2"}
 {"callee":"lib/carrier/carrier.go:74:29 flowG_ctrl_2__xmod.get","combo":"go-typeassertexpr--interface@xmod","ctx":"xmod","fixture":"typeassertexpr--interface","implicit":false,"site":"lib/carrier/carrier.go:86:7"}
 {"callee":"lib/carrier/carrier.go:78:6 CtxXmodSC","combo":"go-typeassertexpr--interface@xmod","ctx":"xmod","fixture":"typeassertexpr--interface","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:11:45 flowG_flow_assert_interface__xwork.get","combo":"go-typeassertexpr--interface@xwork","ctx":"xwork","fixture":"typeassertexpr--interface","implicit":false,"site":"lib/carrier/carrier.go:23:7"}
+{"callee":"lib/carrier/carrier.go:15:6 CtxXworkE","combo":"go-typeassertexpr--interface@xwork","ctx":"xwork","fixture":"typeassertexpr--interface","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:32:52 flowG_flow_assert_interface_string__xwork.get","combo":"go-typeassertexpr--interface@xwork","ctx":"xwork","fixture":"typeassertexpr--interface","implicit":false,"site":"lib/carrier/carrier.go:44:7"}
+{"callee":"lib/carrier/carrier.go:36:6 CtxXworkSE","combo":"go-typeassertexpr--interface@xwork","ctx":"xwork","fixture":"typeassertexpr--interface","implicit":false,"site":"app/fixture.go:21:2"}

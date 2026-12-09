@@ -102,7 +102,7 @@ func writeComboMetaAt(root, lang, dir string) error {
 		m["contexts"] = combos.RetContexts(root, lang)
 	}
 	if filepath.Base(dir) == "xmod" { // two modules, joined by the form of each context (SPEC §8)
-		m["contexts"], m["modules"], m["join"] = []string{"xmod"}, 2, map[string]string{"xmod": "replace"}
+		m["contexts"], m["modules"], m["join"] = []string{"xmod", "xwork"}, 2, map[string]string{"xmod": "replace", "xwork": "work"}
 	}
 	if meta, err = truth.Canon(m); err != nil {
 		return err

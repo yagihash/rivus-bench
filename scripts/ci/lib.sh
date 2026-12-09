@@ -212,7 +212,7 @@ xmod_mode() {
   "$HARNESS" gen-combos -lang "$lang" -dir xmod
   check_clean "combos/$lang/xmod"
   group "Check the xmod combos truth ($lang)"
-  combos_take "$lang" combos-xmod "$(ls "combos/$lang/xmod/fixtures")"
+  combos_take "$lang" combos-xmod "$(ls "combos/$lang/xmod/fixtures" | grep -v @)" # <id>@xwork is taken with <id>
   check_clean "combos/$lang/xmod"
   group "Check the xmod combos grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set combos-xmod

@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_func_captured__xwork",
+   "base": "func-captured",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:18:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_func_captured_string__xwork",
+   "base": "func-captured-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:32:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:21:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_string_substring__xwork",
+   "base": "string-substring",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:25:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:26:2",
+     "callee": "lib/carrier/carrier.go:17:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_string_substring_string__xwork",
+   "base": "string-substring-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:36:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:31:2",
+     "callee": "lib/carrier/carrier.go:28:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

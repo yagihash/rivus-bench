@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:64:6 ctrl_2__xmod_recv","combo":"go-commclause--send-handoff@xmod","ctx":"xmod","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"lib/carrier/carrier.go:75:2"}
 {"callee":"lib/carrier/carrier.go:69:6 CtxXmodSC","combo":"go-commclause--send-handoff@xmod","ctx":"xmod","fixture":"commclause--send-handoff","implicit":false,"site":"app/fixture.go:31:2"}
 {"callee":"lib/carrier/carrier.go:7:6 flow_handoff__xmod_recv","combo":"go-commclause--send-handoff@xmod","ctx":"xmod","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"lib/carrier/carrier.go:18:2"}
+{"callee":"lib/carrier/carrier.go:12:6 CtxXworkE","combo":"go-commclause--send-handoff@xwork","ctx":"xwork","fixture":"commclause--send-handoff","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:26:6 flow_handoff_string__xwork_recv","combo":"go-commclause--send-handoff@xwork","ctx":"xwork","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"lib/carrier/carrier.go:37:2"}
+{"callee":"lib/carrier/carrier.go:31:6 CtxXworkSE","combo":"go-commclause--send-handoff@xwork","ctx":"xwork","fixture":"commclause--send-handoff","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flow_handoff__xwork_recv","combo":"go-commclause--send-handoff@xwork","ctx":"xwork","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"lib/carrier/carrier.go:18:2"}

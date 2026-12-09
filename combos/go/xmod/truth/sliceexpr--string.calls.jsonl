@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:7:6 flowText","combo":"go-sliceexpr--string@xmod","ctx":"xmod","fixture":"sliceexpr--string","implicit":false,"site":"lib/carrier/carrier.go:32:7"}
 {"callee":"lib/carrier/carrier.go:7:6 flowText","combo":"go-sliceexpr--string@xmod","ctx":"xmod","fixture":"sliceexpr--string","implicit":false,"site":"lib/carrier/carrier.go:43:7"}
 {"callee":"lib/carrier/carrier.go:7:6 flowText","combo":"go-sliceexpr--string@xmod","ctx":"xmod","fixture":"sliceexpr--string","implicit":false,"site":"lib/carrier/carrier.go:54:7"}
+{"callee":"lib/carrier/carrier.go:17:6 CtxXworkE","combo":"go-sliceexpr--string@xwork","ctx":"xwork","fixture":"sliceexpr--string","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:28:6 CtxXworkSE","combo":"go-sliceexpr--string@xwork","ctx":"xwork","fixture":"sliceexpr--string","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flowText","combo":"go-sliceexpr--string@xwork","ctx":"xwork","fixture":"sliceexpr--string","implicit":false,"site":"lib/carrier/carrier.go:21:7"}
+{"callee":"lib/carrier/carrier.go:7:6 flowText","combo":"go-sliceexpr--string@xwork","ctx":"xwork","fixture":"sliceexpr--string","implicit":false,"site":"lib/carrier/carrier.go:32:7"}
