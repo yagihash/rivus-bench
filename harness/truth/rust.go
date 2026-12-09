@@ -1076,7 +1076,7 @@ var rustAllowedLints = map[string][]struct{ Lint, Reason string }{
 // rustFlags is the RUSTFLAGS of the build of a fixture: warnings are errors, except the lints listed for it.
 func rustFlags(id string) string {
 	flags := "-D warnings"
-	for _, l := range rustAllowedLints[id] {
+	for _, l := range rustAllowedLints[strings.TrimSuffix(id, retDir)] { // the return crate of an async fixture (G18) has the lints of its base
 		flags += " -A " + l.Lint
 	}
 	return flags

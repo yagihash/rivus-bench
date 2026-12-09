@@ -58,6 +58,9 @@ var retHops = map[string][]string{
 	"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"},
 	// Go: the one-shot result chan, and the shared variable read after Wait (both come back at the `go` statement); an unbuffered chan
 	"go": {"arg-param", "return-result"}, "wg": {"arg-param", "return-result"}, "chan": {"arg-param", "chan-send", "chan-recv"},
+	// Rust: the closure that std runs (two for scope) and the call in it, whose result `join` hands back; a value sent over a channel
+	"thread": {"capture", "arg-param", "return-result"}, "scope": {"capture", "capture", "arg-param", "return-result"},
+	"mpsc": {"capture", "arg-param", "chan-send", "chan-recv"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.

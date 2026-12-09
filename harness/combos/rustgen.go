@@ -38,6 +38,7 @@ type rustDir struct {
 	extCargo string                                          // the Cargo.toml of the crate ext
 	asm      string                                          // the import of asm!, for x86_64 only
 	ret      bool                                            // the return direction: the sink moves to the caller; int only
+	suffix   string                                          // G18: the crate is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
 	xmod     bool                                            // G17: a workspace of the crates app and lib, for the E and C representatives (xmodRustDir)
 }
@@ -151,13 +152,13 @@ func generateRustFixtures(root string, d rustDir) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := rustFixtureFiles(id, m, withoutString(reps[id], naString[id] != ""), use, tmpls, driver, d)
+		files, err := rustFixtureFiles(id+d.suffix, m, withoutString(reps[id], naString[id] != ""), use, tmpls, driver, d)
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
 		}
-		want[id] = true
-		dir := filepath.Join(out, id)
+		want[id+d.suffix] = true
+		dir := filepath.Join(out, id+d.suffix)
 		if err := os.RemoveAll(dir); err != nil {
 			return err
 		}
@@ -175,7 +176,7 @@ func generateRustFixtures(root string, d rustDir) error {
 	}
 	if ents, err := os.ReadDir(out); err == nil {
 		for _, e := range ents {
-			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") {
+			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") && strings.HasSuffix(e.Name(), asyncRetSuffix) == (d.suffix != "") { // the other direction of a shared directory is not ours
 				if err := os.RemoveAll(filepath.Join(out, e.Name())); err != nil {
 					return err
 				}

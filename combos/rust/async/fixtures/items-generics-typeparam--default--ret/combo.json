@@ -1,0 +1,158 @@
+{
+ "variants": [
+  {
+   "func": "flow_field_thread",
+   "base": "field",
+   "ctx": "thread",
+   "sink": "fixture.rs:66:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:60:36",
+     "callee": "fixture.rs:60:36 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:62:9",
+     "callee": "fixture.rs:12:8 ctx_thread_e"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:62:9",
+     "callee": "fixture.rs:12:8 ctx_thread_e"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_mpsc",
+   "base": "field",
+   "ctx": "mpsc",
+   "sink": "fixture.rs:130:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:120:36",
+     "callee": "fixture.rs:120:36 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:122:21",
+     "callee": "fixture.rs:69:8 ctx_mpsc_e"
+    },
+    {
+     "edge": "chan-send",
+     "site": "fixture.rs:123:24"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.rs:126:19"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_scope",
+   "base": "field",
+   "ctx": "scope",
+   "sink": "fixture.rs:190:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:181:36",
+     "callee": "fixture.rs:181:37 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:183:29",
+     "callee": "fixture.rs:183:29 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:185:13",
+     "callee": "fixture.rs:133:8 ctx_scope_e"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:185:13",
+     "callee": "fixture.rs:133:8 ctx_scope_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_thread",
+   "base": "ctrl-1",
+   "ctx": "thread",
+   "sink": "fixture.rs:247:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:241:36",
+     "callee": "fixture.rs:241:36 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:243:9",
+     "callee": "fixture.rs:193:8 ctx_thread_c"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:243:9",
+     "callee": "fixture.rs:193:8 ctx_thread_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_mpsc",
+   "base": "ctrl-1",
+   "ctx": "mpsc",
+   "sink": "fixture.rs:311:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:301:36",
+     "callee": "fixture.rs:301:36 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:303:21",
+     "callee": "fixture.rs:250:8 ctx_mpsc_c"
+    },
+    {
+     "edge": "chan-send",
+     "site": "fixture.rs:304:24"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.rs:307:19"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_scope",
+   "base": "ctrl-1",
+   "ctx": "scope",
+   "sink": "fixture.rs:371:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.rs:362:36",
+     "callee": "fixture.rs:362:37 closure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.rs:364:29",
+     "callee": "fixture.rs:364:29 closure"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:366:13",
+     "callee": "fixture.rs:314:8 ctx_scope_c"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:366:13",
+     "callee": "fixture.rs:314:8 ctx_scope_c"
+    }
+   ]
+  }
+ ]
+}

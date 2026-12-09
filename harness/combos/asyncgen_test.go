@@ -150,3 +150,46 @@ func TestGenerateAsyncRust(t *testing.T) {
 		}
 	}
 }
+
+// G18: the Rust return direction is generated into <fixture>--ret next to <fixture>, with the sink in the caller and the hops in the order
+// of the return direction; a fixture of ret/na.json (form X) has no return crate, and the argument crates are not touched.
+func TestGenerateAsyncRustRet(t *testing.T) {
+	root, _ := xmodRoot(t, "rust")
+	if err := GenerateAsync(root, "rust"); err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(root, "combos", "rust", "async", "fixtures")
+	if _, err := os.Stat(filepath.Join(base, "assert--ret")); err == nil {
+		t.Error("assert is in ret/na.json, so it has no return crate")
+	}
+	dir := filepath.Join(base, "expressions-array-expr-arrayexpression--list--ret")
+	src, err := os.ReadFile(filepath.Join(dir, "fixture.rs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"ctx_h.join()", "ctx_tx.send(ctx_v)", "ctx_rx.recv()", "s.spawn(|| -> i64 {"} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("the return crate has no %q", want)
+		}
+	}
+	rec, err := os.ReadFile(filepath.Join(dir, "combo.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c struct {
+		Variants []comboVariant `json:"variants"`
+	}
+	if err := json.Unmarshal(rec, &c); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"thread": "capture arg-param return-result", "mpsc": "capture arg-param chan-send chan-recv", "scope": "capture capture arg-param return-result"}
+	for _, v := range c.Variants {
+		var edges []string
+		for _, h := range v.Hops {
+			edges = append(edges, h.Edge)
+		}
+		if got := strings.Join(edges, " "); got != want[v.Ctx] {
+			t.Errorf("%s hops = %s, want %s", v.Func, got, want[v.Ctx])
+		}
+	}
+}
