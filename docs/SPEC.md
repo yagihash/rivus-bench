@@ -332,11 +332,11 @@ Dart `ref` is `n/a`: Dart has no pointer or reference argument, so a callee cann
 | join form | language | the two modules |
 |---|---|---|
 | `replace` | Go (`xmod`) | `app/go.mod` requires `lib` and the root module (the `rt` runtime) with `replace` to relative paths; no `go.sum`; the callee is an exported function of a package of `lib` |
-| `work` | Go (`xwork`, E representatives only) | a committed `go.work` joins `app` and `lib`, with no `replace` |
+| `work` | Go (`xwork`, E representatives only) | a committed `go.work` joins `./app`, `./lib` and the repository root module (the `rt` runtime), with no `replace` |
 | `path-dep` | Dart | `app/pubspec.yaml` has `dependencies: xmod_lib: {path: ../lib}`; the callee is imported as `package:xmod_lib/...` |
 | `workspace` | Rust (E and C representatives only) | a workspace with `members = ["app", "lib"]`, `[workspace.dependencies]` for `lib` and the runtime, and `workspace = true` in the members |
 
-The flow id is `<flow id>--xmod` (`--xwork`), the `combo` and coverage id `<lang>-<fixture>@xmod` (`@xwork`), and `ctx` is `"xmod"` or `"xwork"`. A `callee` and a `site` are paths relative to the fixture's directory (`<id>/`), so they begin with `app/` or `lib/`. Calls rows come from the same runs; there is no cfg truth.
+The flow id is `<flow id>--xmod` (`--xwork`), the `combo` and coverage id `<lang>-<fixture>@xmod` (`@xwork`), and `ctx` is `"xmod"` or `"xwork"`. A `callee` and a `site` (and a `source` and a `sink`) are paths relative to the fixture's directory, so they begin with `app/` or `lib/`. That directory is `fixtures/<id>/` for an `xmod` row and the sibling `fixtures/<id>@xwork/` for an `xwork` row (the same `fixture` field, `<id>`): `app/fixture.go:16:2` of `array-copy--xwork` is in `<id>@xwork/`, not in `<id>/`. Calls rows come from the same runs; there is no cfg truth.
 
 **Programs** (`programs/<lang>/<name>/`) are synthetic programs with layers stacked and several sources and sinks: `reqhandler`, `cfgreader`, `eventloop`, `pipeline` (Rust has the first three and `pipeline` as `not_built` until built). Network, file and database I/O are in-process fakes. Each has scenarios (entry functions); in one pass exactly one source takes the pass value and the others a constant.
 
