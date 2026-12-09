@@ -1,6 +1,8 @@
 package combos
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -102,5 +104,81 @@ func TestGenerateXmodDartLeavesOtherTrees(t *testing.T) {
 	}
 	if err := GenerateXmod(root, "go"); err == nil {
 		t.Error("Go has no xmod generator yet, and must say so")
+	}
+}
+
+// flowIDs reads the ids of the flow rows of a truth directory with the ctx, by fixture: {"<fixture>": {"<flow id>", ...}} where the
+// ctx suffix of the id is cut.
+func flowIDs(t *testing.T, dir, ctx string) map[string][]string {
+	t.Helper()
+	out := map[string][]string{}
+	files, _ := filepath.Glob(filepath.Join(dir, "*.flow.jsonl"))
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			var r struct{ Fixture, ID, Ctx string }
+			if json.Unmarshal([]byte(l), &r) != nil || r.Ctx != ctx {
+				continue
+			}
+			out[r.Fixture] = append(out[r.Fixture], strings.TrimSuffix(r.ID, "--"+ctx))
+		}
+	}
+	return out
+}
+
+// xmod does not widen the representatives: the committed Dart xmod truth has a flow row for exactly each flow id the pkg truth has
+// (a fixture whose pkg cell is n/a has none in either).
+func TestDartXmodAgreesWithPkg(t *testing.T) {
+	pkg := flowIDs(t, filepath.Join(repoRoot, "combos", "dart", "truth"), "pkg")
+	xmod := flowIDs(t, filepath.Join(repoRoot, "combos", "dart", "xmod", "truth"), "xmod")
+	if len(xmod) == 0 {
+		t.Fatal("no committed xmod truth")
+	}
+	for id, want := range pkg {
+		if got := xmod[id]; strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Errorf("%s: xmod rows %v, pkg rows %v", id, got, want)
+		}
+	}
+	for id := range xmod {
+		if pkg[id] == nil {
+			t.Errorf("%s has xmod rows but no pkg rows", id)
+		}
+	}
+}
+
+// The committed combos/dart/xmod/fixtures are what the generator writes now.
+func TestDartXmodFixturesAreCurrent(t *testing.T) {
+	root, abs := xmodRoot(t, "dart")
+	if err := GenerateXmod(root, "dart"); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	err := filepath.WalkDir(filepath.Join(root, "combos", "dart", "xmod", "fixtures"), func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(root, p)
+		got, _ := os.ReadFile(p)
+		if want, err := os.ReadFile(filepath.Join(abs, rel)); err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s differs from the committed file (run harness gen-combos -lang dart -dir xmod)", rel)
+		}
+		n++
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed := 0
+	filepath.WalkDir(filepath.Join(abs, "combos", "dart", "xmod", "fixtures"), func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			committed++
+		}
+		return nil
+	})
+	if n != committed {
+		t.Errorf("the generator writes %d files, %d are committed", n, committed)
 	}
 }

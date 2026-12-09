@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:11:6 ctxXmodE","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:21:7 Passctrl_1__xmod.pass","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"lib/lib/carrier.dart:33:15"}
+{"callee":"lib/lib/carrier.dart:28:6 ctxXmodC","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:38:10 Passflow_mixin_method_arg_string__xmod.pass","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"lib/lib/carrier.dart:50:15"}
+{"callee":"lib/lib/carrier.dart:45:6 ctxXmodSE","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Passflow_mixin_method_arg__xmod.pass","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"lib/lib/carrier.dart:16:15"}
+{"callee":"lib/lib/carrier.dart:55:10 Passctrl_2__xmod.pass","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"lib/lib/carrier.dart:67:15"}
+{"callee":"lib/lib/carrier.dart:62:6 ctxXmodSC","combo":"dart-mixindeclaration@xmod","ctx":"xmod","fixture":"mixindeclaration","implicit":false,"site":"app/fixture.dart:32:11"}

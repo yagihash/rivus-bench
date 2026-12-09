@@ -1,0 +1,56 @@
+{
+ "variants": [
+  {
+   "func": "flow_extension_override_getter__xmod",
+   "base": "extension-override-getter",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:21:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:14:11",
+     "callee": "lib/lib/carrier.dart:14:6 ctxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:42:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:20:11",
+     "callee": "lib/lib/carrier.dart:35:6 ctxXmodC"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_override_getter_string__xmod",
+   "base": "extension-override-getter-string",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:63:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:26:11",
+     "callee": "lib/lib/carrier.dart:56:6 ctxXmodSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:84:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:32:11",
+     "callee": "lib/lib/carrier.dart:77:6 ctxXmodSC"
+    }
+   ]
+  }
+ ]
+}

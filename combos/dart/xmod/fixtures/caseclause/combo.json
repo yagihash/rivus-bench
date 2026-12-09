@@ -1,0 +1,69 @@
+{
+ "variants": [
+  {
+   "func": "flow_caseclause_then__xmod",
+   "base": "caseclause-then",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:14:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:14:11",
+     "callee": "lib/lib/carrier.dart:3:6 ctxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "flow_caseclause_scrutinee__xmod",
+   "base": "caseclause-scrutinee",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:28:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:20:11",
+     "callee": "lib/lib/carrier.dart:17:6 ctxXmodI"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:42:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:26:11",
+     "callee": "lib/lib/carrier.dart:31:6 ctxXmodC"
+    }
+   ]
+  },
+  {
+   "func": "flow_caseclause_then_string__xmod",
+   "base": "caseclause-then-string",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:56:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:32:11",
+     "callee": "lib/lib/carrier.dart:45:6 ctxXmodSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:70:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:38:11",
+     "callee": "lib/lib/carrier.dart:59:6 ctxXmodSC"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:11:7 Downflow_super_method_arg__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:22:15"}
+{"callee":"lib/lib/carrier.dart:17:6 ctxXmodE","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:27:7 Upctrl_1__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:36:18"}
+{"callee":"lib/lib/carrier.dart:34:7 Downctrl_1__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:45:15"}
+{"callee":"lib/lib/carrier.dart:40:6 ctxXmodC","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Upflow_super_method_arg__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:13:18"}
+{"callee":"lib/lib/carrier.dart:50:10 Upflow_super_method_arg_string__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:59:18"}
+{"callee":"lib/lib/carrier.dart:57:10 Downflow_super_method_arg_string__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:68:15"}
+{"callee":"lib/lib/carrier.dart:63:6 ctxXmodSE","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:73:10 Upctrl_2__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:82:18"}
+{"callee":"lib/lib/carrier.dart:80:10 Downctrl_2__xmod.pass","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"lib/lib/carrier.dart:91:15"}
+{"callee":"lib/lib/carrier.dart:86:6 ctxXmodSC","combo":"dart-superexpression@xmod","ctx":"xmod","fixture":"superexpression","implicit":false,"site":"app/fixture.dart:32:11"}

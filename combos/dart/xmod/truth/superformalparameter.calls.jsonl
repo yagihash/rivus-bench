@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:15:6 ctxXmodE","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:26:3 Spctrl_1__xmod","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":true,"kind":"super-ctor","site":"lib/lib/carrier.dart:32:3","stmt":"lib/lib/carrier.dart:32:3"}
+{"callee":"lib/lib/carrier.dart:35:6 ctxXmodC","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:46:3 Spflow_superformal_arg_field_string__xmod","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":true,"kind":"super-ctor","site":"lib/lib/carrier.dart:52:3","stmt":"lib/lib/carrier.dart:52:3"}
+{"callee":"lib/lib/carrier.dart:55:6 ctxXmodSE","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:66:3 Spctrl_2__xmod","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":true,"kind":"super-ctor","site":"lib/lib/carrier.dart:72:3","stmt":"lib/lib/carrier.dart:72:3"}
+{"callee":"lib/lib/carrier.dart:6:3 Spflow_superformal_arg_field__xmod","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":true,"kind":"super-ctor","site":"lib/lib/carrier.dart:12:3","stmt":"lib/lib/carrier.dart:12:3"}
+{"callee":"lib/lib/carrier.dart:75:6 ctxXmodSC","combo":"dart-superformalparameter@xmod","ctx":"xmod","fixture":"superformalparameter","implicit":false,"site":"app/fixture.dart:32:11"}

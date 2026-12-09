@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_old_left__xmod",
+   "base": "old-left",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:8:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:14:11",
+     "callee": "lib/lib/carrier.dart:3:6 ctxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:16:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:20:11",
+     "callee": "lib/lib/carrier.dart:11:6 ctxXmodC"
+    }
+   ]
+  }
+ ]
+}

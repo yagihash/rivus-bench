@@ -1,0 +1,4 @@
+{"callee":"lib/lib/carrier.dart:12:6 ctxXmodC","combo":"dart-patternvariabledeclaration@xmod","ctx":"xmod","fixture":"patternvariabledeclaration","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:21:6 ctxXmodSE","combo":"dart-patternvariabledeclaration@xmod","ctx":"xmod","fixture":"patternvariabledeclaration","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:30:6 ctxXmodSC","combo":"dart-patternvariabledeclaration@xmod","ctx":"xmod","fixture":"patternvariabledeclaration","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:3:6 ctxXmodE","combo":"dart-patternvariabledeclaration@xmod","ctx":"xmod","fixture":"patternvariabledeclaration","implicit":false,"site":"app/fixture.dart:14:11"}

@@ -1,0 +1,56 @@
+{
+ "variants": [
+  {
+   "func": "flow_async_return__xmod",
+   "base": "async-return",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:13:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:14:17",
+     "callee": "lib/lib/carrier.dart:8:14 ctxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:26:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:20:17",
+     "callee": "lib/lib/carrier.dart:21:14 ctxXmodC"
+    }
+   ]
+  },
+  {
+   "func": "flow_async_return_string__xmod",
+   "base": "async-return-string",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:39:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:26:17",
+     "callee": "lib/lib/carrier.dart:34:14 ctxXmodSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/lib/carrier.dart:52:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.dart:32:17",
+     "callee": "lib/lib/carrier.dart:47:14 ctxXmodSC"
+    }
+   ]
+  }
+ ]
+}

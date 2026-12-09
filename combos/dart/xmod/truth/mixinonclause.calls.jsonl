@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:11:7 Moflow_mixin_on_super_arg__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:24:15"}
+{"callee":"lib/lib/carrier.dart:19:6 ctxXmodE","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:29:7 Bsctrl_1__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:38:18"}
+{"callee":"lib/lib/carrier.dart:36:7 Moctrl_1__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:49:15"}
+{"callee":"lib/lib/carrier.dart:44:6 ctxXmodC","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Bsflow_mixin_on_super_arg__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:13:18"}
+{"callee":"lib/lib/carrier.dart:54:10 Bsflow_mixin_on_super_arg_string__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:63:18"}
+{"callee":"lib/lib/carrier.dart:61:10 Moflow_mixin_on_super_arg_string__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:74:15"}
+{"callee":"lib/lib/carrier.dart:69:6 ctxXmodSE","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:79:10 Bsctrl_2__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:88:18"}
+{"callee":"lib/lib/carrier.dart:86:10 Moctrl_2__xmod.pass","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"lib/lib/carrier.dart:99:15"}
+{"callee":"lib/lib/carrier.dart:94:6 ctxXmodSC","combo":"dart-mixinonclause@xmod","ctx":"xmod","fixture":"mixinonclause","implicit":false,"site":"app/fixture.dart:32:11"}

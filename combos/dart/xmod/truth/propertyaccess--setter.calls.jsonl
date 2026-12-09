@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:15:6 ctxXmodE","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:27:11 Bxctrl_1__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:43:15"}
+{"callee":"lib/lib/carrier.dart:31:7 Bxctrl_1__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"lib/lib/carrier.dart:42:5"}
+{"callee":"lib/lib/carrier.dart:37:6 ctxXmodC","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:49:14 Bxflow_set_get_string__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:65:15"}
+{"callee":"lib/lib/carrier.dart:53:7 Bxflow_set_get_string__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"lib/lib/carrier.dart:64:5"}
+{"callee":"lib/lib/carrier.dart:59:6 ctxXmodSE","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:5:11 Bxflow_set_get__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:21:15"}
+{"callee":"lib/lib/carrier.dart:71:14 Bxctrl_2__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:87:15"}
+{"callee":"lib/lib/carrier.dart:75:7 Bxctrl_2__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"lib/lib/carrier.dart:86:5"}
+{"callee":"lib/lib/carrier.dart:81:6 ctxXmodSC","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:9:7 Bxflow_set_get__xmod.v","combo":"dart-propertyaccess--setter@xmod","ctx":"xmod","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"lib/lib/carrier.dart:20:5"}

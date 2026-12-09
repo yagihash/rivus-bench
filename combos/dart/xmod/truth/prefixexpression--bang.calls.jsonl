@@ -1,0 +1,2 @@
+{"callee":"lib/lib/carrier.dart:11:6 ctxXmodC","combo":"dart-prefixexpression--bang@xmod","ctx":"xmod","fixture":"prefixexpression--bang","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:3:6 ctxXmodI","combo":"dart-prefixexpression--bang@xmod","ctx":"xmod","fixture":"prefixexpression--bang","implicit":false,"site":"app/fixture.dart:14:11"}

@@ -1,0 +1,10 @@
+{"callee":"lib/lib/carrier.dart:25:13 genflow_awaitfor_cond__xmod","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:38:3"}
+{"callee":"lib/lib/carrier.dart:31:14 ctxXmodI","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":false,"site":"app/fixture.dart:20:17"}
+{"callee":"lib/lib/carrier.dart:3:13 genflow_awaitfor_first__xmod","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:16:3"}
+{"callee":"lib/lib/carrier.dart:47:13 genctrl_1__xmod","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:60:3"}
+{"callee":"lib/lib/carrier.dart:53:14 ctxXmodC","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":false,"site":"app/fixture.dart:26:17"}
+{"callee":"lib/lib/carrier.dart:69:16 genflow_awaitfor_first_string__xmod","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:82:3"}
+{"callee":"lib/lib/carrier.dart:75:14 ctxXmodSE","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":false,"site":"app/fixture.dart:32:17"}
+{"callee":"lib/lib/carrier.dart:91:16 genctrl_2__xmod","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:104:3"}
+{"callee":"lib/lib/carrier.dart:97:14 ctxXmodSC","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":false,"site":"app/fixture.dart:38:17"}
+{"callee":"lib/lib/carrier.dart:9:14 ctxXmodE","combo":"dart-forstatement--await-for@xmod","ctx":"xmod","fixture":"forstatement--await-for","implicit":false,"site":"app/fixture.dart:14:17"}

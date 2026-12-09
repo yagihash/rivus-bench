@@ -63,3 +63,16 @@ func GenerateXmod(root, lang string) error {
 	}
 	return generateDartFixtures(root, d)
 }
+
+// XmodJoin is the form in which a language joins the two modules of an xmod fixture (combos/<lang>/xmod/_meta.json, docs/SPEC.md §8).
+func XmodJoin(lang string) string {
+	return map[string]string{"go": "replace", "dart": "path-dep", "rust": "workspace"}[lang]
+}
+
+// XmodContexts are the contexts of combos/<lang>/xmod: Go also has xwork (a go.work, for the E representatives).
+func XmodContexts(lang string) []string {
+	if lang == "go" {
+		return []string{"xmod", "xwork"}
+	}
+	return []string{"xmod"}
+}

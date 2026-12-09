@@ -1,0 +1,2 @@
+{"callee":"lib/lib/carrier.dart:10:6 ctxXmodC","combo":"dart-binaryexpression--gt-gt@xmod","ctx":"xmod","fixture":"binaryexpression--gt-gt","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:3:6 ctxXmodE","combo":"dart-binaryexpression--gt-gt@xmod","ctx":"xmod","fixture":"binaryexpression--gt-gt","implicit":false,"site":"app/fixture.dart:14:11"}

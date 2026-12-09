@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:16:6 ctxXmodE","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:27:3 Sbctrl_1__xmod","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"lib/lib/carrier.dart:34:9"}
+{"callee":"lib/lib/carrier.dart:37:6 ctxXmodC","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:48:3 Sbflow_super_call_arg_field_string__xmod","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"lib/lib/carrier.dart:55:9"}
+{"callee":"lib/lib/carrier.dart:58:6 ctxXmodSE","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:69:3 Sbctrl_2__xmod","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"lib/lib/carrier.dart:76:9"}
+{"callee":"lib/lib/carrier.dart:6:3 Sbflow_super_call_arg_field__xmod","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"lib/lib/carrier.dart:13:9"}
+{"callee":"lib/lib/carrier.dart:79:6 ctxXmodSC","combo":"dart-superconstructorinvocation@xmod","ctx":"xmod","fixture":"superconstructorinvocation","implicit":false,"site":"app/fixture.dart:32:11"}

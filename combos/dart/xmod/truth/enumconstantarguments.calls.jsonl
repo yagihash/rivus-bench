@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:11:7 Lvflow_enum_method_arg__xmod.bump","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"lib/lib/carrier.dart:22:15"}
+{"callee":"lib/lib/carrier.dart:17:6 ctxXmodE","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:34:7 Lvctrl_1__xmod.bump","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"lib/lib/carrier.dart:45:15"}
+{"callee":"lib/lib/carrier.dart:40:6 ctxXmodC","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:57:10 Lvflow_enum_method_arg_string__xmod.bump","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"lib/lib/carrier.dart:68:15"}
+{"callee":"lib/lib/carrier.dart:63:6 ctxXmodSE","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:80:10 Lvctrl_2__xmod.bump","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"lib/lib/carrier.dart:91:15"}
+{"callee":"lib/lib/carrier.dart:86:6 ctxXmodSC","combo":"dart-enumconstantarguments@xmod","ctx":"xmod","fixture":"enumconstantarguments","implicit":false,"site":"app/fixture.dart:32:11"}

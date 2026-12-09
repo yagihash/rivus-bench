@@ -1,0 +1,10 @@
+{"callee":"lib/lib/carrier.dart:11:6 ctxXmodE","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:21:5 fflow_return_cond__xmod","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"lib/lib/carrier.dart:35:13"}
+{"callee":"lib/lib/carrier.dart:29:6 ctxXmodI","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:39:5 fctrl_1__xmod","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"lib/lib/carrier.dart:53:13"}
+{"callee":"lib/lib/carrier.dart:3:5 fflow_return_early__xmod","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"lib/lib/carrier.dart:17:13"}
+{"callee":"lib/lib/carrier.dart:47:6 ctxXmodC","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:57:8 fflow_return_early_string__xmod","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"lib/lib/carrier.dart:71:13"}
+{"callee":"lib/lib/carrier.dart:65:6 ctxXmodSE","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:75:8 fctrl_2__xmod","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"lib/lib/carrier.dart:89:13"}
+{"callee":"lib/lib/carrier.dart:83:6 ctxXmodSC","combo":"dart-returnstatement@xmod","ctx":"xmod","fixture":"returnstatement","implicit":false,"site":"app/fixture.dart:38:11"}

@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:11:6 ctxXmodE","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:22:3 Qbctrl_1__xmod","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"lib/lib/carrier.dart:31:13"}
+{"callee":"lib/lib/carrier.dart:27:6 ctxXmodC","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:38:3 Qbflow_body_init_field_string__xmod","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"lib/lib/carrier.dart:47:13"}
+{"callee":"lib/lib/carrier.dart:43:6 ctxXmodSE","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:54:3 Qbctrl_2__xmod","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"lib/lib/carrier.dart:63:13"}
+{"callee":"lib/lib/carrier.dart:59:6 ctxXmodSC","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:6:3 Qbflow_body_init_field__xmod","combo":"dart-primaryconstructorbody@xmod","ctx":"xmod","fixture":"primaryconstructorbody","implicit":false,"site":"lib/lib/carrier.dart:15:13"}

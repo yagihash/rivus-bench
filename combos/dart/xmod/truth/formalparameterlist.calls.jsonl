@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:17:5 mixctrl_1__xmod","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"lib/lib/carrier.dart:27:13"}
+{"callee":"lib/lib/carrier.dart:22:6 ctxXmodC","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:31:8 mixflow_list_positional_string__xmod","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"lib/lib/carrier.dart:41:13"}
+{"callee":"lib/lib/carrier.dart:36:6 ctxXmodSE","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:3:5 mixflow_list_positional__xmod","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"lib/lib/carrier.dart:13:13"}
+{"callee":"lib/lib/carrier.dart:45:8 mixctrl_2__xmod","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"lib/lib/carrier.dart:55:13"}
+{"callee":"lib/lib/carrier.dart:50:6 ctxXmodSC","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:8:6 ctxXmodE","combo":"dart-formalparameterlist@xmod","ctx":"xmod","fixture":"formalparameterlist","implicit":false,"site":"app/fixture.dart:14:11"}
