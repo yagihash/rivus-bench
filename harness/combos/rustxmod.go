@@ -22,8 +22,7 @@ import (
 // Only the E and C representatives get the context: the I ones are `todo` cells (todo.json, with the reason of xmodTodo). Like the files of
 // the base set, the manifests name the runtime as the take sees it (the copy of the fixture stands in fixtures/rust/<id>).
 
-// xmodApp is the directory of the fixture's crate, the prefix of its paths in combo.json.
-const xmodApp = "app/"
+// xmodApp (xmod.go) is the directory of the fixture's crate, the prefix of its paths in combo.json.
 
 // xmodLib is the file of the callee's crate that the template names.
 const xmodLib = "lib/src/lib.rs"

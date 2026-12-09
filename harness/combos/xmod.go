@@ -52,9 +52,11 @@ func xmodDartDir(root string) (dartDir, error) {
 		load: func(root, lang, _ string) (*Template, error) { return loadXmodTemplate(root, lang) }, xmod: true}, nil
 }
 
-// GenerateXmod is gen-combos -dir xmod: it writes combos/<lang>/xmod/fixtures from templates/<lang>/combos/xmod. Dart is the first language.
+// GenerateXmod is gen-combos -dir xmod: it writes combos/<lang>/xmod/fixtures from templates/<lang>/combos/xmod. Go and Dart.
 func GenerateXmod(root, lang string) error {
-	if lang != "dart" {
+	if lang == "go" {
+		return generateGoFixtures(root, lang, goXmodDir(root, lang))
+	} else if lang != "dart" {
 		return fmt.Errorf("gen-combos -dir xmod: no generator for %s yet", lang)
 	}
 	d, err := xmodDartDir(root)
