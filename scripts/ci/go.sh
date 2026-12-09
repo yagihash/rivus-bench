@@ -4,7 +4,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `go.sh combos` is the `combos-go` job; no argument is the `go` job.
+# `go.sh xmod` is the `combos-xmod-go` job (G17: a callee in another module); `go.sh combos` is the `combos-go` job; no argument is
+# the `go` job.
+if [ "${1:-}" = xmod ]; then
+  COMBOS_BATCH=40 xmod_mode go
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   # In batches: the job was killed (exit 143) in one take of all the fixtures; the batches also log where it stops.
   COMBOS_BATCH=40 combos_mode go

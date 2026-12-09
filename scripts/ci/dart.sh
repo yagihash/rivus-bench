@@ -5,7 +5,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `dart.sh combos` is the `combos-dart` job; no argument is the `dart` job.
+# `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; no argument is
+# the `dart` job.
+if [ "${1:-}" = xmod ]; then
+  COMBOS_BATCH=20 xmod_mode dart
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=20 combos_mode dart
   COMBOS_BATCH=20 combos_ret_mode dart # the return direction (CI choice A)

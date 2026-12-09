@@ -26,6 +26,9 @@ jobs:
       combos-go: ${{ steps.filter.outputs.combos-go }}
       combos-dart: ${{ steps.filter.outputs.combos-dart }}
       combos-rust: ${{ steps.filter.outputs.combos-rust }}
+      combos-xmod-go: ${{ steps.filter.outputs.combos-xmod-go }}
+      combos-xmod-dart: ${{ steps.filter.outputs.combos-xmod-dart }}
+      combos-xmod-rust: ${{ steps.filter.outputs.combos-xmod-rust }}
     steps:
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
 
@@ -129,6 +132,25 @@ jobs:
               - 'templates/rust/programs/**'
               - 'templates/rust/meaning/**' # gen-combos reads the meaning tables (the representative rule, the bodies)
               - 'truth/rust/**' # and the flow truth (truth/rust/*.flow.jsonl) of the rows
+
+            # G17: the combos of a callee in another module (combos/<lang>/xmod), one job per language.
+            combos-xmod-go:
+              - *common
+              - 'scripts/ci/go.sh'
+              - 'combos/go/xmod/**'
+              - 'templates/go/combos/xmod/**'
+            combos-xmod-dart:
+              - *common
+              - 'scripts/ci/dart.sh'
+              - 'grammar/dart/**'
+              - 'combos/dart/xmod/**'
+              - 'templates/dart/combos/xmod/**'
+            combos-xmod-rust:
+              - *common
+              - 'scripts/ci/rust.sh'
+              - 'rust-toolchain.toml'
+              - 'combos/rust/xmod/**'
+              - 'templates/rust/combos/xmod/**'
 
   check-actions-security:
     needs: changes
@@ -352,11 +374,96 @@ jobs:
       - name: Run the Rust combos checks
         run: ./scripts/ci/rust.sh combos
 
+  # G17: the combinations whose callee is in another module with its own manifest. One job per language, in parallel with the combos jobs;
+  # what each checks is the `xmod` mode of scripts/ci/<lang>.sh (nothing while combos/<lang>/xmod does not exist).
+  combos-xmod-go:
+    needs: changes
+    if: needs.changes.outputs.combos-xmod-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Go xmod combos checks
+        run: ./scripts/ci/go.sh xmod
+
+  combos-xmod-dart:
+    needs: changes
+    if: needs.changes.outputs.combos-xmod-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Dart xmod combos checks
+        run: ./scripts/ci/dart.sh xmod
+
+  combos-xmod-rust:
+    needs: changes
+    if: needs.changes.outputs.combos-xmod-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Rust xmod combos checks
+        run: ./scripts/ci/rust.sh xmod
+
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, go, rust, combos-go, combos-dart, combos-rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, go, rust, combos-go, combos-dart, combos-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -365,4 +472,4 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
-          filter-outputs: workflows ghmint go dart rust combos-go combos-dart combos-rust
+          filter-outputs: workflows ghmint go dart rust combos-go combos-dart combos-rust combos-xmod-go combos-xmod-dart combos-xmod-rust

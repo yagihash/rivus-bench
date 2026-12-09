@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + programsSection(sum) + stdlibSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + programsSection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -433,8 +433,9 @@ type Summary struct {
 	Categories []Category            `json:"categories"`
 	Combos     map[string]*ComboLang `json:"combos"`
 	CombosRet  map[string]*ComboLang `json:"combos_ret"`
-	Programs   map[string]*ProgLang  `json:"programs,omitempty"` // only the languages that have a programs/<lang> tree
-	Stdlib     map[string]*StdLang   `json:"stdlib,omitempty"`   // only the languages that have a stdlib/<lang> tree (G16)
+	CombosXmod map[string]*ComboLang `json:"combos_xmod,omitempty"` // only the languages that have a combos/<lang>/xmod tree (G17)
+	Programs   map[string]*ProgLang  `json:"programs,omitempty"`    // only the languages that have a programs/<lang> tree
+	Stdlib     map[string]*StdLang   `json:"stdlib,omitempty"`      // only the languages that have a stdlib/<lang> tree (G16)
 }
 
 // BuildSummary counts the rows of every language that has a table, in the order of Langs.
@@ -496,6 +497,14 @@ func BuildSummary(root string) (Summary, error) {
 		}
 		if sum.CombosRet[l.Lang], err = buildComboRet(root, l.Lang, names); err != nil {
 			return sum, err
+		}
+		if cx, err := buildComboXmod(root, l.Lang, names); err != nil {
+			return sum, err
+		} else if cx != nil {
+			if sum.CombosXmod == nil {
+				sum.CombosXmod = map[string]*ComboLang{}
+			}
+			sum.CombosXmod[l.Lang] = cx
 		}
 	}
 	for _, l := range Langs { // a programs/<lang> tree does not need the language's rows

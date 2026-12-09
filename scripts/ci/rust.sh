@@ -5,7 +5,12 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-# `rust.sh combos` is the `combos-rust` job; no argument is the `rust` job.
+# `rust.sh xmod` is the `combos-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
+# the `rust` job.
+if [ "${1:-}" = xmod ]; then
+  COMBOS_BATCH=30 xmod_mode rust
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
   COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)

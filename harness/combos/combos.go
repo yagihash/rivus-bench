@@ -28,7 +28,13 @@ type Rep struct {
 // Context is one context: NA is its reason when it does not apply to the language.
 type Context struct{ Name, NA string }
 
-var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref"}
+// The names of the contexts, in the order of the plan. xmod and xwork (G17) are the contexts of the callee in another module with its own
+// manifest: xmod joins the two by the manifest (replace, path dependency, workspace), xwork (Go only) by a committed go.work. Their
+// fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
+var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork"}
+
+// IsXmod tells whether the context is one of the G17 contexts, which have a tree of their own (combos/<lang>/xmod).
+func IsXmod(ctx string) bool { return ctx == "xmod" || ctx == "xwork" }
 
 // Contexts lists the contexts of a language in the order of the plan; Dart's `ref` has its n/a reason.
 func Contexts(lang string) []Context {

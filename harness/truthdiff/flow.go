@@ -39,7 +39,7 @@ func decodeLines(data []byte) ([]map[string]any, error) {
 func readFlow(t Tree) ([]Row, error) { return readFlowAt(t, "flow", "truth/", 3, "") }
 
 // readFlowAt reads <prefix><lang>/[truth/]<fixture>.flow.jsonl: depth is the number of path parts.
-// A dir ("ret") is part of the key; the path must have "return" as its third part then.
+// A dir ("ret", "xmod") is part of the key; the path must have "return" (or "xmod") as its third part then.
 func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, error) {
 	files, err := t.Files(prefix)
 	if err != nil {
@@ -95,15 +95,18 @@ func readFlowAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, erro
 }
 
 // pathWanted tells whether a file of the path parts is read by a reader of dir. The readers of no dir
-// (dir == "") read nothing under <prefix><lang>/return/; the readers of "ret" read only
-// <prefix><lang>/return/truth/ files, so a stray file elsewhere under return/ is not truth.
+// (dir == "") read nothing under <prefix><lang>/return/ or xmod/; the readers of "ret" (or "xmod") read only
+// <prefix><lang>/return/truth/ (xmod/truth/) files, so a stray file elsewhere under those trees is not truth.
 func pathWanted(parts []string, dir string) bool {
 	if parts[0] == "programs" || parts[0] == "stdlib" { // programs/<lang>/truth/<file>
 		return len(parts) == 4 && parts[2] == "truth"
 	}
-	underReturn := len(parts) > 2 && parts[2] == "return"
-	if dir == "" {
-		return !underReturn
+	sub := ""
+	if len(parts) > 2 {
+		sub = map[string]string{"return": "ret", "xmod": "xmod"}[parts[2]] // the trees under combos/<lang>/: their dir
 	}
-	return underReturn && len(parts) > 3 && parts[3] == "truth"
+	if dir == "" {
+		return sub == ""
+	}
+	return sub == dir && len(parts) > 3 && parts[3] == "truth"
 }

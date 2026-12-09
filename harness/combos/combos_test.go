@@ -45,7 +45,7 @@ func TestContexts(t *testing.T) {
 				n++
 			}
 		}
-		if len(Contexts(lang)) != 9 || n != na {
+		if len(Contexts(lang)) != 11 || n != na { // the nine of G13, and xmod and xwork (G17)
 			t.Errorf("%s: %d contexts, %d n/a", lang, len(Contexts(lang)), n)
 		}
 	}

@@ -547,3 +547,31 @@ func TestTakeCombosKeepsCommittedG13(t *testing.T) {
 		}
 	}
 }
+
+// G17: check-grammar -set combos-xmod passes with no tree, and wants the ctx xmod or xwork and the combo id of the fixture.
+func TestCheckComboXmodFiles(t *testing.T) {
+	root := t.TempDir()
+	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 0 {
+		t.Fatalf("no tree: %v", errs)
+	}
+	dir := filepath.Join(root, "combos", "go", "xmod", "truth")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	row := func(ctx string) string {
+		return `{"combo":"go-f@` + ctx + `","ctx":"` + ctx + `","fixture":"f","flow":true,"func":"a","hops":[],"id":"x--` + ctx + `","implicit":false,"sink":"app/m.go:5:1","source":"app/m.go:3:1","type":"int"}` + "\n"
+	}
+	write := func(ctx string) {
+		if err := os.WriteFile(filepath.Join(dir, "f.flow.jsonl"), []byte(row(ctx)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("xwork")
+	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 0 {
+		t.Errorf("an xwork row: %v", errs)
+	}
+	write("pkg")
+	if errs := CheckComboXmodFiles(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "not xmod or xwork") {
+		t.Errorf("a pkg row in the xmod tree: %v", errs)
+	}
+}

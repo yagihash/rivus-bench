@@ -63,7 +63,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/<id>.inputs (the shared one: _inputs.json) and whose truth files exist")
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
-	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction) instead of fixtures/<lang> and truth/<lang>")
+	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17) instead of fixtures/<lang> and truth/<lang>")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
@@ -91,11 +91,11 @@ func run(args []string, stdout, stderr *os.File) int {
 		return runCheckStdlib(*lang, *root, stdout, stderr)
 	}
 	if *set != "" {
-		if (*set != "combos" && *set != "combos-ret") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
-			fmt.Fprintln(stderr, args[0]+": -set combos and -set combos-ret are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
+		if (*set != "combos" && *set != "combos-ret" && *set != "combos-xmod") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
+			fmt.Fprintln(stderr, args[0]+": -set combos, -set combos-ret and -set combos-xmod are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
 			return 2
 		}
-		return runCombos(args[0], *lang, *root, *only, *twice, *set == "combos-ret", stdout, stderr)
+		return runCombos(args[0], *lang, *root, *only, *twice, *set, stdout, stderr)
 	}
 	if *noTodo && args[0] != "check-grammar" {
 		fmt.Fprintln(stderr, args[0]+": -no-todo is for check-grammar only")

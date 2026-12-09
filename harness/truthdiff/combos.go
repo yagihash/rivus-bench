@@ -24,6 +24,21 @@ func init() {
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
+	// G17: the xmod tree (combos/<lang>/xmod/truth/) holds the rows of the contexts xmod and xwork; the same fields are compared.
+	Register(Kind{
+		Name:           "combo-xmod-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-xmod-flow", "combos/", 5, "xmod") },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-xmod-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-xmod-calls", "combos/", 5, "xmod") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
 	Register(Kind{
 		Name:           "combo-ret-calls",
 		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },
