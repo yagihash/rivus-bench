@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20.0](https://github.com/yagihash/rivus-bench/compare/v0.19.0...v0.20.0) - 2026-12-09
+
+### Features
+- feat(combos): Go go, chan, wg contexts, argument direction (G18-GO-ARG) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/636
+- feat(combos): Go concurrent contexts, return direction (G18-GO-RET) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/637
+### Other changes
+- feat(truth): take-truth -j / RIVUS_BENCH_JOBS to limit workers by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/634
+- perf(truth): -buildvcs=false on harness go builds; local default of 4 take workers by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/638
+
 ## [v0.19.0](https://github.com/yagihash/rivus-bench/compare/v0.18.0...v0.19.0) - 2026-12-09
 
 ### Features
