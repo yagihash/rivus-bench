@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.22.0](https://github.com/yagihash/rivus-bench/compare/v0.21.0...v0.22.0) - 2026-12-09
+
+### Features
+- feat(programs): accept async contexts and edges, take async programs 3 times by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/644
+- feat(programs): eventbus program in Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/646
+### Other changes
+- ci: shard combos-async-dart into 2 like Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/642
+- ci: programs-<lang> jobs, programs SPEC for async contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/645
+
 ## [v0.21.0](https://github.com/yagihash/rivus-bench/compare/v0.20.0...v0.21.0) - 2026-12-09
 
 ### Features
