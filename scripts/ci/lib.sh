@@ -111,13 +111,30 @@ fetch_tags() {
   return "$missing"
 }
 
+# `timed_take <label> <args...>`: run the harness with the given arguments. Under GNU time (when /usr/bin/time is the GNU one) it then logs the
+# maximum resident set size and the wall time of the run (`Maximum resident set size` is the peak of the biggest process of the run,
+# not the sum of the processes). Without GNU time it runs the harness plainly. The status is the harness's.
+timed_take() {
+  local label=$1 rc=0 tf
+  shift
+  if [ -x /usr/bin/time ] && /usr/bin/time -v true >/dev/null 2>&1; then
+    tf=$(mktemp)
+    /usr/bin/time -v -o "$tf" "$HARNESS" "$@" || rc=$?
+    awk -v l="$label" -F': ' '/Maximum resident set size/ {rss = int($2 / 1024)} /Elapsed \(wall clock\)/ {wall = $2} END {print l " peak RSS MB: " rss "; wall: " wall}' "$tf"
+    rm -f "$tf"
+  else
+    "$HARNESS" "$@" || rc=$?
+  fi
+  return "$rc"
+}
+
 # `combos_take <lang> <set> <ids>`: take the truth of a combos set (`combos` or `combos-ret`); <ids> is the fixture ids, one per line.
 # With COMBOS_BATCH set the take runs in batches of that many ids: it starts one build per fixture at once, and for Dart that is too
 # many processes for a runner (it is killed). Every batch runs, so that one run shows all the failures; the status fails if any failed.
 combos_take() {
   local lang=$1 set=$2 ids=$3
   if [ -z "${COMBOS_BATCH:-}" ]; then
-    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false
+    timed_take "combos take ($lang $set)" take-truth -lang "$lang" -set "$set" -twice=false
     return
   fi
   local failed=0 batch n=0 rc
@@ -128,7 +145,7 @@ combos_take() {
     # The log of each batch (start, end, status, memory and process count) shows where a killed job (exit 143) stopped.
     echo "combos batch $n ($lang $set) start $(date +%T); $(free -m 2>/dev/null | awk '/^Mem:/ {print "mem used/total MB: " $3 "/" $2}')"
     rc=0
-    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || rc=$?
+    timed_take "combos batch $n ($lang $set)" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || rc=$?
     echo "combos batch $n ($lang $set) end $(date +%T) status $rc; processes: $(ps -e 2>/dev/null | wc -l)"
     [ "$rc" = 0 ] || failed=1
   done
