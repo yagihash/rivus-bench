@@ -226,12 +226,27 @@ func resolve(p *ptake.Program, s string, calls []rt.Call) ([]truth.Resolved, err
 			continue
 		}
 		e := truth.Edge{File: c.File, Line: c.Line, Col: c.Col, Callee: c.Callee, Via: c.Via, Stmt: c.Stmt, Ctor: c.Ctor}
+		if e.Via == "" && e.Stmt == 0 && e.Ctor == "" && awaitThen(p.Srcs[c.File], c.Line, c.Col) {
+			e.Via = "std" // the stack shows only the suspended caller of Future.then, which the SDK ran (as the combos of the then context)
+		}
 		if !have[e] {
 			have[e] = true
 			edges = append(edges, e)
 		}
 	}
 	return truth.ResolveDartFiles(p.Srcs, Main, p.Reach.ImplicitCalls, edges)
+}
+
+var awaitThenRE = regexp.MustCompile(`^await\s+[\w$]+\s*\.\s*then\s*\(`)
+
+// awaitThen says whether the site (line, col of file text src) is the `await` of an `await x.then(..)`: a callback that the SDK calls
+// there shows its suspended caller, not the SDK, in the stack.
+func awaitThen(src []byte, line, col int) bool {
+	ls := strings.Split(string(src), "\n")
+	if line < 1 || line > len(ls) || col < 1 || col > len(ls[line-1]) {
+		return false
+	}
+	return awaitThenRE.MatchString(ls[line-1][col-1:])
 }
 
 // Take takes the truth of the programs of programs/dart (see ptake.Take).

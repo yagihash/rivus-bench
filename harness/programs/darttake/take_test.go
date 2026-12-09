@@ -156,3 +156,15 @@ func TestDeclName(t *testing.T) {
 		t.Error("no name: want an error")
 	}
 }
+
+func TestAwaitThen(t *testing.T) {
+	src := []byte("void f() {}\n  await f.then(cb);\n  await g();\n  f.then(cb);\n")
+	for _, c := range []struct {
+		line, col int
+		want      bool
+	}{{2, 3, true}, {3, 3, false}, {4, 3, false}, {9, 1, false}} {
+		if got := awaitThen(src, c.line, c.col); got != c.want {
+			t.Errorf("awaitThen(%d:%d) = %v, want %v", c.line, c.col, got, c.want)
+		}
+	}
+}

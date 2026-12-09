@@ -1,0 +1,442 @@
+{
+  "program": "eventbus",
+  "lang": "dart",
+  "files": [
+    "bus.dart",
+    "effects.dart",
+    "main.dart",
+    "subs.dart",
+    "types.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "adapt",
+      "file": "bus.dart",
+      "line": 16,
+      "col": 6
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 25,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 35,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "deliver",
+      "file": "bus.dart",
+      "line": 45,
+      "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 55,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "send",
+      "file": "bus.dart",
+      "line": 57,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.dart",
+      "line": 65,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "recv",
+      "file": "bus.dart",
+      "line": 66,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "bus.dart",
+      "line": 67,
+      "col": 17
+    },
+    {
+      "kind": "layer",
+      "id": "dead",
+      "file": "bus.dart",
+      "line": 69,
+      "col": 12
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "drecv",
+      "file": "effects.dart",
+      "line": 21,
+      "col": 50
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-dead",
+      "file": "effects.dart",
+      "line": 28,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.dart",
+      "line": 36,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 42,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "rdead",
+      "file": "effects.dart",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 50,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-metric",
+      "file": "effects.dart",
+      "line": 52,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 58,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "dsend",
+      "file": "effects.dart",
+      "line": 60,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dpub",
+      "file": "effects.dart",
+      "line": 61,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 66,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-last",
+      "file": "effects.dart",
+      "line": 68,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 73,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 11,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-amt",
+      "file": "main.dart",
+      "line": 12,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 16,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-user",
+      "file": "main.dart",
+      "line": 17,
+      "col": 28
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 21,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-note",
+      "file": "main.dart",
+      "line": 22,
+      "col": 27
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 26,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-topic",
+      "file": "main.dart",
+      "line": 27,
+      "col": 16
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 33,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "cfield",
+      "file": "main.dart",
+      "line": 36,
+      "col": 34
+    },
+    {
+      "kind": "layer",
+      "id": "pull",
+      "file": "main.dart",
+      "line": 56,
+      "col": 34
+    },
+    {
+      "kind": "layer",
+      "id": "last",
+      "file": "main.dart",
+      "line": 58,
+      "col": 11
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 63,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 69,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-cap",
+      "file": "main.dart",
+      "line": 70,
+      "col": 56
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 75,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 9,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 14,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "rej",
+      "file": "subs.dart",
+      "line": 16,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "aud",
+      "file": "subs.dart",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 29,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "lstore",
+      "file": "subs.dart",
+      "line": 30,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 35,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "lload",
+      "file": "subs.dart",
+      "line": 36,
+      "col": 12
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 42,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 58,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 68,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 72,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "met",
+      "file": "subs.dart",
+      "line": 73,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 82,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "subs.dart",
+      "line": 86,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 10,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ClassDeclaration",
+      "MethodDeclaration",
+      "FunctionExpression",
+      "GenericTypeAlias",
+      "AwaitExpression",
+      "ForStatement",
+      "IfStatement",
+      "ListLiteral",
+      "StringInterpolation"
+    ],
+    "ctxs": [
+      "await",
+      "awaitfor",
+      "call",
+      "closure",
+      "field",
+      "iface",
+      "listen",
+      "return",
+      "then"
+    ]
+  },
+  "uses_kinds": "source"
+}
