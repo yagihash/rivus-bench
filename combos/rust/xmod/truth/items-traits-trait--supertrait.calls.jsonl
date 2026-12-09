@@ -1,0 +1,14 @@
+{"callee":"lib/src/lib.rs:102:12 FlCell::fl_a","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:96:26"}
+{"callee":"lib/src/lib.rs:114:8 ctx_xmod_sc","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:119:12 FlBump::fl_bump","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:133:15"}
+{"callee":"lib/src/lib.rs:130:12 FlSub::fl_b","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:146:15"}
+{"callee":"lib/src/lib.rs:138:12 FlCell::fl_a","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:132:26"}
+{"callee":"lib/src/lib.rs:22:12 FlSub::fl_b","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:38:15"}
+{"callee":"lib/src/lib.rs:30:12 FlCell::fl_a","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:24:26"}
+{"callee":"lib/src/lib.rs:42:8 ctx_xmod_c","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:58:12 FlSub::fl_b","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:74:15"}
+{"callee":"lib/src/lib.rs:66:12 FlCell::fl_a","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:60:26"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:78:8 ctx_xmod_se","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:83:12 FlBump::fl_bump","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:97:15"}
+{"callee":"lib/src/lib.rs:94:12 FlSub::fl_b","combo":"rust-items-traits-trait--supertrait@xmod","ctx":"xmod","fixture":"items-traits-trait--supertrait","implicit":false,"site":"lib/src/lib.rs:110:15"}

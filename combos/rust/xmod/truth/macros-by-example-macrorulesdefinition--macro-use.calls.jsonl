@@ -1,0 +1,4 @@
+{"callee":"lib/src/lib.rs:21:8 ctx_xmod_c","combo":"rust-macros-by-example-macrorulesdefinition--macro-use@xmod","ctx":"xmod","fixture":"macros-by-example-macrorulesdefinition--macro-use","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:36:8 ctx_xmod_se","combo":"rust-macros-by-example-macrorulesdefinition--macro-use@xmod","ctx":"xmod","fixture":"macros-by-example-macrorulesdefinition--macro-use","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:51:8 ctx_xmod_sc","combo":"rust-macros-by-example-macrorulesdefinition--macro-use@xmod","ctx":"xmod","fixture":"macros-by-example-macrorulesdefinition--macro-use","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-macros-by-example-macrorulesdefinition--macro-use@xmod","ctx":"xmod","fixture":"macros-by-example-macrorulesdefinition--macro-use","implicit":false,"site":"app/fixture.rs:15:5"}

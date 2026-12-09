@@ -141,6 +141,9 @@ String _fixtureFile = 'fixture.dart';
 // The other files of a combo fixture (a part file, a library in a subdirectory), as paths below the fixture's directory:
 // a frame in one of them is a fixture frame, and a call site there carries that path as its file.
 List<String> _extraFiles = const [];
+// A frame of another package has a `package:` URI instead of a path: the prefix of such a URI and the directory below the fixture's
+// directory that holds that package's lib (G17: 'package:xmod_lib/' is 'lib/lib/'). The mapped path must be one of the extra files.
+Map<String, String> _packageRoots = const {};
 
 /// Sets the files of the program that a frame must be in to count as the program's (harness/rt/dart/lib/prog.dart): paths below the
 /// directory of the main file, which is the first of them. runDriver does the same for a fixture.
@@ -190,6 +193,12 @@ class _Frame {
   _Frame(this.name, this.file, this.line, this.col);
   /// The path of the fixture file the frame is in (fixture.dart, or one of the extra files), else null.
   String? get rel {
+    for (final e in _packageRoots.entries) {
+      if (file.startsWith(e.key)) {
+        final path = e.value + file.substring(e.key.length);
+        return _extraFiles.contains(path) ? path : null;
+      }
+    }
     // the extra files first: sub/fixture.dart is its own file, not fixture.dart
     for (final f in _extraFiles) {
       if (file.endsWith('/$f')) return f;
@@ -418,9 +427,10 @@ Future<List<Map<String, Object>>> explore(FutureOr<void> Function() f) async {
 
 /// The driver: explores, or runs one sequence given as `--seq 1,0,1`.
 Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
-    {String fixtureFile = 'fixture.dart', List<String> extraFiles = const [], Map<String, FutureOr<void> Function()>? flows}) async {
+    {String fixtureFile = 'fixture.dart', List<String> extraFiles = const [], Map<String, String> packageRoots = const {}, Map<String, FutureOr<void> Function()>? flows}) async {
   _fixtureFile = fixtureFile;
   _extraFiles = extraFiles;
+  _packageRoots = packageRoots;
   try {
     final fi = args.indexOf('--flows');
     if (fi >= 0) {

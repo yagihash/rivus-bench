@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:119:12 FlDog::fl_n","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"lib/src/lib.rs:137:17"}
+{"callee":"lib/src/lib.rs:141:8 ctx_xmod_sc","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:164:12 FlDog::fl_n","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"lib/src/lib.rs:182:17"}
+{"callee":"lib/src/lib.rs:29:12 FlDog::fl_n","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"lib/src/lib.rs:47:17"}
+{"callee":"lib/src/lib.rs:51:8 ctx_xmod_c","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:74:12 FlDog::fl_n","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"lib/src/lib.rs:92:17"}
+{"callee":"lib/src/lib.rs:96:8 ctx_xmod_se","combo":"rust-items-generics-typeparam--default@xmod","ctx":"xmod","fixture":"items-generics-typeparam--default","implicit":false,"site":"app/fixture.rs:27:5"}

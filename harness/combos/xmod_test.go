@@ -1,150 +1,106 @@
 package combos
 
 import (
-	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// xmodRoot is a root that reads the repository's templates, truth and harness and has a combos/go of its own, so that the generator
-// writes combos/go/xmod there and never in the committed tree.
-func xmodRoot(t *testing.T) string {
+// xmodRoot is a root with the repository's templates, harness and reps files, where a generator may write.
+func xmodRoot(t *testing.T, lang string) (root, abs string) {
 	t.Helper()
-	root := t.TempDir()
 	abs, err := filepath.Abs(repoRoot)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range []string{"templates", "truth", "harness", "go.mod"} {
-		if err := os.Symlink(filepath.Join(abs, n), filepath.Join(root, n)); err != nil {
+	root = t.TempDir()
+	for _, d := range []string{"templates", "harness"} {
+		if err := os.Symlink(filepath.Join(abs, d), filepath.Join(root, d)); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := os.MkdirAll(filepath.Join(root, "combos", "go"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(Path(root, lang)), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range []string{"reps.json", "reps-string.json"} {
-		if err := os.Symlink(filepath.Join(abs, "combos", "go", n), filepath.Join(root, "combos", "go", n)); err != nil {
-			t.Fatal(err)
+	for _, p := range []string{Path(abs, lang), PathOf(abs, lang, "string")} {
+		if b, err := os.ReadFile(p); err == nil {
+			if err := os.WriteFile(filepath.Join(root, strings.TrimPrefix(p, abs)), b, 0o644); err != nil {
+				t.Fatal(err)
+			}
 		}
 	}
-	return root
+	return root, abs
 }
 
-type recorded struct {
-	Variants []struct {
-		Ctx, Sink string
-		Hops      []struct{ Edge, Site, Callee string }
+// The Dart xmod generator writes two packages per fixture, for the same fixtures as pkg (a pkg n/a cell has no xmod fixture), with the
+// sites below the fixture's directory.
+func TestGenerateXmodDart(t *testing.T) {
+	root, abs := xmodRoot(t, "dart")
+	if err := GenerateXmod(root, "dart"); err != nil {
+		t.Fatal(err)
 	}
-}
-
-func readCombo(t *testing.T, dir string) recorded {
-	t.Helper()
-	var rec recorded
-	b, err := os.ReadFile(filepath.Join(dir, "combo.json"))
-	if err == nil {
-		err = json.Unmarshal(b, &rec)
+	base := filepath.Join(root, "combos", "dart", "xmod", "fixtures")
+	ents, err := os.ReadDir(base)
+	if err != nil || len(ents) == 0 {
+		t.Fatalf("no fixtures: %v", err)
 	}
+	na, err := dartNA(abs)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return rec
-}
-
-// The fixtures of the xmod tree are those of `pkg` (a fixture whose pkg cell is n/a has none), laid out as app/ and lib/ with a go.mod
-// each, and every position of combo.json is a path below the fixture's directory.
-func TestGenerateXmod(t *testing.T) {
-	root := xmodRoot(t)
-	if err := GenerateXmod(root, "go"); err != nil {
+	reps, err := readAllReps(abs, "dart")
+	if err != nil {
 		t.Fatal(err)
 	}
-	pkgIDs, err := filepath.Glob(filepath.Join(repoRoot, "combos", "go", "fixtures", "*", "combo.json"))
-	if err != nil || len(pkgIDs) == 0 {
-		t.Fatalf("no committed fixtures: %v", err)
+	have := map[string]bool{}
+	for _, e := range ents {
+		have[e.Name()] = true
 	}
-	want := 0
-	for _, p := range pkgIDs {
-		id := filepath.Base(filepath.Dir(p))
-		hasPkg := false
-		for _, v := range readCombo(t, filepath.Dir(p)).Variants {
-			hasPkg = hasPkg || v.Ctx == "pkg"
-		}
-		_, err := os.Stat(filepath.Join(root, "combos", "go", "xmod", "fixtures", id, "combo.json"))
-		if hasPkg != (err == nil) {
-			t.Errorf("%s: a pkg variant: %v, an xmod fixture: %v", id, hasPkg, err == nil)
-		}
-		if hasPkg {
-			want++
+	for id := range reps {
+		if want := na[id+"@pkg"] == ""; have[id] != want {
+			t.Errorf("%s: xmod fixture present %v, want %v (its pkg cell is n/a: %v)", id, have[id], want, !want)
 		}
 	}
-	dir := filepath.Join(root, "combos", "go", "xmod", "fixtures")
-	if ents, _ := os.ReadDir(dir); len(ents) != want {
-		t.Errorf("%d xmod fixtures, want %d", len(ents), want)
-	}
-	fx := filepath.Join(dir, "arraytype")
-	for _, f := range []string{"app/go.mod", "app/fixture.go", "app/main.go", "lib/go.mod", "lib/carrier/carrier.go", "combo.json"} {
-		if _, err := os.Stat(filepath.Join(fx, f)); err != nil {
-			t.Errorf("arraytype: %v", err)
+	dir := filepath.Join(base, "asexpression")
+	read := func(rel string) string {
+		b, err := os.ReadFile(filepath.Join(dir, rel))
+		if err != nil {
+			t.Fatal(err)
 		}
+		return string(b)
 	}
-	for _, f := range []string{"fixture.go", "main.go", "carrier"} {
-		if _, err := os.Stat(filepath.Join(fx, f)); err == nil {
-			t.Errorf("arraytype: %s is not in app/ or lib/", f)
-		}
-	}
-	mod, _ := os.ReadFile(filepath.Join(fx, "app", "go.mod"))
-	for _, s := range []string{"module xmodapp", "xmodlib => ../lib", "github.com/yagihash/rivus-bench => ../../../../../.."} {
-		if !strings.Contains(string(mod), s) {
-			t.Errorf("app/go.mod has no %q:\n%s", s, mod)
-		}
-	}
-	rec := readCombo(t, fx)
-	if len(rec.Variants) != 4 { // E and C of the int and the string representative
-		t.Errorf("arraytype: %d variants", len(rec.Variants))
-	}
-	for _, v := range rec.Variants {
-		if v.Ctx != "xmod" || len(v.Hops) != 1 || v.Hops[0].Edge != "arg-param" {
-			t.Errorf("variant %+v: want one arg-param hop in xmod", v)
-		}
-		for _, p := range []string{v.Sink, v.Hops[0].Site, v.Hops[0].Callee} {
-			if !strings.HasPrefix(p, "app/") && !strings.HasPrefix(p, "lib/") {
-				t.Errorf("%q does not begin with app/ or lib/", p)
+	for rel, want := range map[string][]string{
+		"app/pubspec.yaml":     {"name: xmod_app", "xmod_lib: {path: ../lib}", "path: ../../../../../../harness/rt/dart"},
+		"lib/pubspec.yaml":     {"name: xmod_lib", "path: ../../../../../../harness/rt/dart"},
+		"app/fixture.dart":     {"import 'package:xmod_lib/carrier.dart' as carrier;", "p('app/fixture.dart:", "carrier.ctxXmodE("},
+		"lib/lib/carrier.dart": {"p('lib/lib/carrier.dart:", "void ctxXmodE("},
+		"app/main.dart":        {"fixtureFile: 'app/fixture.dart'", "extraFiles: ['lib/lib/carrier.dart']", "packageRoots: {'package:xmod_lib/': 'lib/lib/'}"},
+		"combo.json":           {`"ctx": "xmod"`, `"site": "app/fixture.dart:`, `"callee": "lib/lib/carrier.dart:`, `"sink": "lib/lib/carrier.dart:`},
+	} {
+		for _, w := range want {
+			if got := read(rel); !strings.Contains(got, w) {
+				t.Errorf("%s: no %q in\n%s", rel, w, got)
 			}
 		}
-		if !strings.HasPrefix(v.Hops[0].Site, "app/fixture.go:") || !strings.HasPrefix(v.Hops[0].Callee, "lib/carrier/carrier.go:") {
-			t.Errorf("the call is %s -> %s, want app/fixture.go -> lib/carrier/carrier.go", v.Hops[0].Site, v.Hops[0].Callee)
-		}
 	}
-	if _, err := os.Stat(filepath.Join(root, "combos", "go", "fixtures")); err == nil {
-		t.Error("the xmod generator wrote combos/go/fixtures")
+	for _, f := range []string{"fixture.dart", "main.dart", "carrier"} {
+		if _, err := os.Stat(filepath.Join(dir, f)); err == nil {
+			t.Errorf("%s is outside app/ and lib/", f)
+		}
 	}
 }
 
-// A generated fixture builds as its own module (-C app, nothing fetched, no go.sum) and its lib is a module of its own.
-func TestXmodFixtureBuilds(t *testing.T) {
-	root := xmodRoot(t)
-	if err := GenerateXmod(root, "go"); err != nil {
+// The generator does not touch the argument direction's tree.
+func TestGenerateXmodDartLeavesOtherTrees(t *testing.T) {
+	root, _ := xmodRoot(t, "dart")
+	if err := GenerateXmod(root, "dart"); err != nil {
 		t.Fatal(err)
 	}
-	app := filepath.Join(root, "combos", "go", "xmod", "fixtures", "arraytype", "app")
-	cmd := exec.Command("go", "build", "-C", app, "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
-	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOFLAGS=")
-	if b, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, b)
+	if _, err := os.Stat(filepath.Join(root, "combos", "dart", "fixtures")); err == nil {
+		t.Error("gen-combos -dir xmod wrote combos/dart/fixtures")
 	}
-	if _, err := os.Stat(filepath.Join(app, "go.sum")); err == nil {
-		t.Error("the build wrote a go.sum")
-	}
-}
-
-// The base generator does not take the xmod template for a context of its own.
-func TestXmodNotABaseContext(t *testing.T) {
-	for _, c := range TemplateContexts(repoRoot, "go") {
-		if IsXmod(c) {
-			t.Errorf("%s is a context of combos/go/fixtures", c)
-		}
+	if err := GenerateXmod(root, "go"); err == nil {
+		t.Error("Go has no xmod generator yet, and must say so")
 	}
 }

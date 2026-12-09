@@ -18,7 +18,7 @@ func runGenCombos(args []string, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	typ := fs.String("type", "int", "with string: write only combos/<lang>/reps-string.json (G13-STR); the fixtures and the truth are not generated from it yet")
-	dir := fs.String("dir", "", "with ret: the return direction, combos/<lang>/return; with xmod: the callee in another module, combos/<lang>/xmod (G17); empty: the argument direction (G13)")
+	dir := fs.String("dir", "", "ret: the return direction, combos/<lang>/return; xmod: a callee in another module, combos/<lang>/xmod (G17); empty: the argument direction (G13)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -36,9 +36,9 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 		return 0
-	} else if *dir == "xmod" {
+	} else if *dir == "xmod" { // G17: a callee in another module; Dart so far
 		if *typ != "int" {
-			fmt.Fprintln(stderr, "gen-combos: -dir xmod has no -type", *typ, "(both types are generated)")
+			fmt.Fprintln(stderr, "gen-combos: -dir xmod has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
 			return 2
 		}
 		if err := combos.GenerateXmod(*root, *lang); err != nil {
@@ -78,6 +78,12 @@ func runGenCombos(args []string, stderr *os.File) int {
 		fmt.Fprintln(stderr, "gen-combos:", err)
 		return 1
 	}
+	if _, err := os.Stat(filepath.Join(*root, "combos", *lang, "xmod")); err == nil { // G17: the toolchain record of the other-module set
+		if err := writeComboMetaAt(*root, *lang, filepath.Join("combos", *lang, "xmod")); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+	}
 	return 0
 }
 
@@ -100,6 +106,9 @@ func writeComboMetaAt(root, lang, dir string) error {
 	}
 	if filepath.Base(dir) == "return" { // the return direction lists the contexts of its own templates
 		m["contexts"] = combos.RetContexts(root, lang)
+	}
+	if filepath.Base(dir) == "xmod" { // G17: two modules, joined by the manifest (SPEC §8)
+		m["contexts"], m["modules"], m["join"] = combos.XmodContexts(lang), 2, combos.XmodJoin(lang)
 	}
 	if meta, err = truth.Canon(m); err != nil {
 		return err

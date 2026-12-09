@@ -1,0 +1,2 @@
+{"callee":"lib/src/lib.rs:27:8 ctx_xmod_c","combo":"rust-expressions-if-expr-ifexpression--if-let-or-pattern-direct@xmod","ctx":"xmod","fixture":"expressions-if-expr-ifexpression--if-let-or-pattern-direct","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-if-expr-ifexpression--if-let-or-pattern-direct@xmod","ctx":"xmod","fixture":"expressions-if-expr-ifexpression--if-let-or-pattern-direct","implicit":false,"site":"app/fixture.rs:15:5"}
