@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 tag=$1
 out=$2
-prev=$(git describe --tags --abbrev=0 "$tag^")
+prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$tag^")
 mkdir -p "$out"
 base="truth-diff-$prev-$tag"
 # shellcheck disable=SC2206

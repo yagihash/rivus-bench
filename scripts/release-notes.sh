@@ -9,7 +9,7 @@ cd "$(git rev-parse --show-toplevel)"
 tag=$1
 begin='<!-- truth-diff -->'
 end='<!-- /truth-diff -->'
-prev=$(git describe --tags --abbrev=0 "$tag^")
+prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$tag^")
 # The body has the summary only: the header, the summary table and each group's heading and per-language counts. The per-row lists are
 # in the release assets (scripts/release-assets.sh, uploaded by tagpr.yml while the release is a draft; the release is immutable once
 # published, so no asset can be added later). -max-bytes 1 makes the harness drop every per-row list. A release made before the assets
