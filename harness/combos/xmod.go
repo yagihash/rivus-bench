@@ -16,6 +16,7 @@ import (
 // Both packages depend on the runtime package by a path that climbs to the repository. The sites and callees of the rows are paths below
 // <id>, so they begin with app/ or lib/ (lib/lib/<file>.dart is the file of package:xmod_lib/<file>.dart).
 const (
+	xmodApp    = "app/"
 	xmodLibPkg = "xmod_lib"
 	xmodLibDir = "lib/lib/" // the package root lib/ and its lib/ directory
 )
@@ -51,12 +52,15 @@ func xmodDartDir(root string) (dartDir, error) {
 		load: func(root, lang, _ string) (*Template, error) { return loadXmodTemplate(root, lang) }, xmod: true}, nil
 }
 
-// GenerateXmod is gen-combos -dir xmod: it writes combos/<lang>/xmod/fixtures from templates/<lang>/combos/xmod. Dart and Rust have generators.
+// GenerateXmod is gen-combos -dir xmod: it writes combos/<lang>/xmod/fixtures from templates/<lang>/combos/xmod (Go, Dart and Rust).
 func GenerateXmod(root, lang string) error {
-	if lang == "rust" {
+	switch lang {
+	case "go":
+		return generateGoFixtures(root, lang, goXmodDir(root, lang))
+	case "rust":
 		return GenerateRustXmod(root)
-	}
-	if lang != "dart" {
+	case "dart":
+	default:
 		return fmt.Errorf("gen-combos -dir xmod: no generator for %s yet", lang)
 	}
 	d, err := xmodDartDir(root)

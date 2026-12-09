@@ -48,7 +48,7 @@ type comboHop struct {
 func TemplateContexts(root, lang string) []string {
 	var out []string
 	for _, c := range Contexts(lang) {
-		if c.NA != "" {
+		if c.NA != "" || IsXmod(c.Name) { // the xmod contexts have a tree of their own (goXmodDir)
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", c.Name+".tmpl")); err == nil {
@@ -78,12 +78,72 @@ type goDir struct {
 	load       func(root, lang, ctx string) (*Template, error)    // the template loader
 	na         func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
 	hopOrder   map[string][]string                                // the order of the hops by context; nil keeps the text order
+	xmod       bool                                               // G17: two modules, app/ and lib/ (goXmodDir)
 }
 
 func argDir(root, lang string) goDir {
 	return goDir{ctxs: TemplateContexts(root, lang), out: filepath.Join("combos", lang), set: lang + "/fixtures", load: LoadTemplate,
 		na: func(string, string) (map[string]string, error) { return map[string]string{}, nil }}
 }
+
+// The module paths of an xmod fixture. They have no dot: a `replace` joins them to the directories, nothing is fetched.
+const (
+	goXmodApp = "xmodapp"
+	goXmodLib = "xmodlib"
+)
+
+// goXmodDir is the G17 direction: the argument direction with the callee in another module. The template (templates/go/combos/xmod/
+// xmod.tmpl) is the one of `pkg` with another name; the generator puts fixture.go and main.go into app/ and the file of the package
+// into lib/, and writes the two go.mod files. A fixture whose `pkg` or `xmod` cell is n/a (na.json) has no fixture: xmod does not widen the reps.
+func goXmodDir(root, lang string) goDir {
+	ctxs := []string{}
+	if _, err := os.Stat(goXmodTemplate(root, lang)); err == nil {
+		ctxs = append(ctxs, "xmod")
+	}
+	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true,
+		load: func(root, lang, _ string) (*Template, error) { return loadTemplate(goXmodTemplate(root, lang), "xmod") },
+		na: func(root, lang string) (map[string]string, error) {
+			out := map[string]string{}
+			for _, f := range []struct{ file, ctx string }{{"na", "pkg"}, {filepath.Join("xmod", "na"), "xmod"}} {
+				m, err := readReasons(root, lang, f.file)
+				if err != nil {
+					return nil, err
+				}
+				for k, v := range m {
+					if id, ok := strings.CutSuffix(k, "@"+f.ctx); ok {
+						out[id] = v
+					}
+				}
+			}
+			return out, nil
+		}}
+}
+
+func goXmodTemplate(root, lang string) string {
+	return filepath.Join(root, "templates", lang, "combos", "xmod", "xmod.tmpl")
+}
+
+// goXmodName is the path of a file of the fixture in the xmod tree: the file of the package is in lib/, the others in app/.
+func goXmodName(f string) string {
+	if strings.Contains(f, "/") {
+		return "lib/" + f
+	}
+	return "app/" + f
+}
+
+// goXmodGoMod is the go.mod of the module named mod: it requires the runtime (the root module) and, for the app, the lib, through
+// `replace` to relative paths (the fixture is at combos/go/xmod/fixtures/<id>). There is no go.sum: a replaced module needs none.
+func goXmodGoMod(goVersion, mod string, withLib bool) []byte {
+	const root = "github.com/yagihash/rivus-bench"
+	req, rep := "\t"+root+" v0.0.0\n", "\t"+root+" => ../../../../../..\n"
+	if withLib {
+		req += "\t" + goXmodLib + " v0.0.0\n"
+		rep += "\t" + goXmodLib + " => ../lib\n"
+	}
+	return []byte("module " + mod + "\n\ngo " + goVersion + "\n\nrequire (\n" + req + ")\n\nreplace (\n" + rep + ")\n")
+}
+
+var goVersionLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
 
 func retDir(root, lang string) goDir {
 	return goDir{intOnly: true, rewrite: true, callerSink: true, ctxs: retTemplateContexts(root, lang), out: filepath.Join("combos", lang, "return"), set: lang + "/return/fixtures",
@@ -139,6 +199,18 @@ func generateGoFixtures(root, lang string, d goDir) error {
 	if err != nil {
 		return err
 	}
+	goVer := ""
+	if d.xmod {
+		mod, err := os.ReadFile(filepath.Join(root, "go.mod"))
+		if err != nil {
+			return err
+		}
+		if mm := goVersionLine.FindSubmatch(mod); mm != nil {
+			goVer = string(mm[1])
+		} else {
+			return fmt.Errorf("go.mod has no go line")
+		}
+	}
 	out := filepath.Join(root, d.out, "fixtures")
 	var ids []string
 	for id := range reps {
@@ -166,6 +238,9 @@ func generateGoFixtures(root, lang string, d goDir) error {
 		if err != nil {
 			errs = append(errs, id+": "+err.Error())
 			continue
+		}
+		if d.xmod {
+			files["app/go.mod"], files["lib/go.mod"] = goXmodGoMod(goVer, goXmodApp, true), goXmodGoMod(goVer, goXmodLib, false)
 		}
 		want[id] = true
 		dir := filepath.Join(out, id)
@@ -489,7 +564,12 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		}
 	}
 	sort.Strings(extraNames)
-	pkgImport, err := pkgImportsIn(d.set, id, extraNames)
+	rn := func(f string) string { return f } // the name of a file in the fixture's tree
+	prefix := "github.com/yagihash/rivus-bench/combos/" + d.set + "/" + id + "/"
+	if d.xmod {
+		rn, prefix = goXmodName, goXmodLib+"/"
+	}
+	pkgImport, err := pkgImportsAt(prefix, extraNames)
 	if err != nil {
 		return nil, err
 	}
@@ -531,7 +611,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		if f == "" {
 			f = "fixture.go"
 		}
-		return f + ":" + strconv.Itoa(heads[p.file]+p.line) + ":" + strconv.Itoa(p.col)
+		return rn(f) + ":" + strconv.Itoa(heads[p.file]+p.line) + ":" + strconv.Itoa(p.col)
 	}
 	for _, pv := range pend {
 		v := pv.v
@@ -554,7 +634,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 	if problems := gen.Check(full); len(problems) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(problems, "\n"))
 	}
-	probed, perrs := gen.InsertProbes(full)
+	probed, perrs := gen.InsertProbesIn(rn("fixture.go"), full)
 	if len(perrs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(perrs, "\n"))
 	}
@@ -570,7 +650,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		if filepath.Dir(f) == "." {
 			others = [][]byte{full}
 		}
-		pr, perrs := gen.InsertProbesIn(f, []byte(extraText[f]), others...)
+		pr, perrs := gen.InsertProbesIn(rn(f), []byte(extraText[f]), others...)
 		if len(perrs) > 0 {
 			return nil, fmt.Errorf("%s: %s", f, strings.Join(perrs, "\n"))
 		}
@@ -582,9 +662,19 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 	if len(extraNames) > 0 {
 		var q []string
 		for _, f := range extraNames {
-			q = append(q, strconv.Quote(f))
+			q = append(q, strconv.Quote(rn(f)))
 		}
 		out["main.go"] = append(append([]byte{}, driver...), []byte("\n// the other files of the fixture are fixture files for the call probe\nvar _ = rt.SetExtraFiles("+strings.Join(q, ", ")+")\n")...)
+	}
+	if d.xmod { // app/ and lib/
+		moved := map[string][]byte{}
+		for f, b := range out {
+			if f != "combo.json" {
+				f = goXmodName(f)
+			}
+			moved[f] = b
+		}
+		out = moved
 	}
 	return out, nil
 }
@@ -645,6 +735,11 @@ func patchDriver(driver []byte, str bool) ([]byte, error) {
 // directory. Two directories with one base name would give one package name twice: that is an error. set is the fixtures under
 // combos/: <lang>/fixtures, or <lang>/return/fixtures.
 func pkgImportsIn(set, id string, files []string) (string, error) {
+	return pkgImportsAt("github.com/yagihash/rivus-bench/combos/"+set+"/"+id+"/", files)
+}
+
+// pkgImportsAt is pkgImportsIn with the import path of the fixture's directory given (it ends in a slash).
+func pkgImportsAt(prefix string, files []string) (string, error) {
 	base := map[string]string{}
 	var dirs []string
 	for _, f := range files {
@@ -656,7 +751,7 @@ func pkgImportsIn(set, id string, files []string) (string, error) {
 			if prev == d {
 				continue
 			}
-			return "", fmt.Errorf("%s: the subpackages %s and %s have the same name", id, prev, d)
+			return "", fmt.Errorf("the subpackages %s and %s have the same name", prev, d)
 		}
 		base[filepath.Base(d)] = d
 		dirs = append(dirs, d)
@@ -664,7 +759,7 @@ func pkgImportsIn(set, id string, files []string) (string, error) {
 	sort.Strings(dirs)
 	var b strings.Builder
 	for _, d := range dirs {
-		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote("github.com/yagihash/rivus-bench/combos/"+set+"/"+id+"/"+d) + "\n")
+		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote(prefix+d) + "\n")
 	}
 	return b.String(), nil
 }
