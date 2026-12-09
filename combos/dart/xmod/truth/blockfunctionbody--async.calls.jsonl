@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:16:13 givectrl_1__xmod","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"lib/lib/carrier.dart:25:19"}
+{"callee":"lib/lib/carrier.dart:21:14 ctxXmodC","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"app/fixture.dart:20:17"}
+{"callee":"lib/lib/carrier.dart:29:16 giveflow_async_return_string__xmod","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"lib/lib/carrier.dart:38:19"}
+{"callee":"lib/lib/carrier.dart:34:14 ctxXmodSE","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"app/fixture.dart:26:17"}
+{"callee":"lib/lib/carrier.dart:3:13 giveflow_async_return__xmod","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"lib/lib/carrier.dart:12:19"}
+{"callee":"lib/lib/carrier.dart:42:16 givectrl_2__xmod","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"lib/lib/carrier.dart:51:19"}
+{"callee":"lib/lib/carrier.dart:47:14 ctxXmodSC","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"app/fixture.dart:32:17"}
+{"callee":"lib/lib/carrier.dart:8:14 ctxXmodE","combo":"dart-blockfunctionbody--async@xmod","ctx":"xmod","fixture":"blockfunctionbody--async","implicit":false,"site":"app/fixture.dart:14:17"}

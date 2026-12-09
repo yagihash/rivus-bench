@@ -1,0 +1,10 @@
+{"callee":"lib/lib/carrier.dart:10:6 ctxXmodE","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:22:7 Fxflow_null_aware_cond__xmod.m","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"lib/lib/carrier.dart:35:16"}
+{"callee":"lib/lib/carrier.dart:28:6 ctxXmodI","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:40:7 Fxctrl_1__xmod.m","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"lib/lib/carrier.dart:53:16"}
+{"callee":"lib/lib/carrier.dart:46:6 ctxXmodC","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Fxflow_null_aware_arg__xmod.m","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"lib/lib/carrier.dart:17:16"}
+{"callee":"lib/lib/carrier.dart:58:10 Fxflow_null_aware_arg_string__xmod.m","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"lib/lib/carrier.dart:71:16"}
+{"callee":"lib/lib/carrier.dart:64:6 ctxXmodSE","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:76:10 Fxctrl_2__xmod.m","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"lib/lib/carrier.dart:89:16"}
+{"callee":"lib/lib/carrier.dart:82:6 ctxXmodSC","combo":"dart-methodinvocation--null-aware@xmod","ctx":"xmod","fixture":"methodinvocation--null-aware","implicit":false,"site":"app/fixture.dart:38:11"}

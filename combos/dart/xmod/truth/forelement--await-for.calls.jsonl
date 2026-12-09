@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:16:13 genvctrl_1__xmod","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:25:14"}
+{"callee":"lib/lib/carrier.dart:21:14 ctxXmodC","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":false,"site":"app/fixture.dart:20:17"}
+{"callee":"lib/lib/carrier.dart:29:16 genvflow_await_for_elem_string__xmod","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:38:14"}
+{"callee":"lib/lib/carrier.dart:34:14 ctxXmodSE","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":false,"site":"app/fixture.dart:26:17"}
+{"callee":"lib/lib/carrier.dart:3:13 genvflow_await_for_elem__xmod","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:12:14"}
+{"callee":"lib/lib/carrier.dart:42:16 genvctrl_2__xmod","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"lib/lib/carrier.dart:51:14"}
+{"callee":"lib/lib/carrier.dart:47:14 ctxXmodSC","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":false,"site":"app/fixture.dart:32:17"}
+{"callee":"lib/lib/carrier.dart:8:14 ctxXmodE","combo":"dart-forelement--await-for@xmod","ctx":"xmod","fixture":"forelement--await-for","implicit":false,"site":"app/fixture.dart:14:17"}

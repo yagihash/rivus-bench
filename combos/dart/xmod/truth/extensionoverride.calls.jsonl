@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:14:6 ctxXmodE","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:29:11 EoExtctrl_1__xmod.peek","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:41:34"}
+{"callee":"lib/lib/carrier.dart:35:6 ctxXmodC","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:50:14 EoExtflow_extension_override_getter_string__xmod.peek","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:62:65"}
+{"callee":"lib/lib/carrier.dart:56:6 ctxXmodSE","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:71:14 EoExtctrl_2__xmod.peek","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:83:34"}
+{"callee":"lib/lib/carrier.dart:77:6 ctxXmodSC","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:8:11 EoExtflow_extension_override_getter__xmod.peek","combo":"dart-extensionoverride@xmod","ctx":"xmod","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:20:58"}

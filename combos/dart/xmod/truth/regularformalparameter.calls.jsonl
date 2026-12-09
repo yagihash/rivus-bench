@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:16:5 twicectrl_1__xmod","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"lib/lib/carrier.dart:25:13"}
+{"callee":"lib/lib/carrier.dart:21:6 ctxXmodC","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:29:8 twiceflow_regular_arg_param_string__xmod","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"lib/lib/carrier.dart:38:13"}
+{"callee":"lib/lib/carrier.dart:34:6 ctxXmodSE","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:3:5 twiceflow_regular_arg_param__xmod","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"lib/lib/carrier.dart:12:13"}
+{"callee":"lib/lib/carrier.dart:42:8 twicectrl_2__xmod","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"lib/lib/carrier.dart:51:13"}
+{"callee":"lib/lib/carrier.dart:47:6 ctxXmodSC","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:8:6 ctxXmodE","combo":"dart-regularformalparameter@xmod","ctx":"xmod","fixture":"regularformalparameter","implicit":false,"site":"app/fixture.dart:14:11"}

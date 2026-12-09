@@ -1,0 +1,4 @@
+{"callee":"lib/lib/carrier.dart:15:6 ctxXmodC","combo":"dart-catchclauseparameter--value@xmod","ctx":"xmod","fixture":"catchclauseparameter--value","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:27:6 ctxXmodSE","combo":"dart-catchclauseparameter--value@xmod","ctx":"xmod","fixture":"catchclauseparameter--value","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:39:6 ctxXmodSC","combo":"dart-catchclauseparameter--value@xmod","ctx":"xmod","fixture":"catchclauseparameter--value","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:3:6 ctxXmodE","combo":"dart-catchclauseparameter--value@xmod","ctx":"xmod","fixture":"catchclauseparameter--value","implicit":false,"site":"app/fixture.dart:14:11"}

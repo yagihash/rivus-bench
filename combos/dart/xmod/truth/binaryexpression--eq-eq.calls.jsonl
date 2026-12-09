@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:10:6 ctxXmodI","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:21:5 kctrl_1__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:33:13"}
+{"callee":"lib/lib/carrier.dart:21:5 kctrl_1__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:34:14"}
+{"callee":"lib/lib/carrier.dart:28:6 ctxXmodC","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:39:8 kflow_left_string__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:51:13"}
+{"callee":"lib/lib/carrier.dart:39:8 kflow_left_string__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:52:14"}
+{"callee":"lib/lib/carrier.dart:3:5 kflow_left__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:15:13"}
+{"callee":"lib/lib/carrier.dart:3:5 kflow_left__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:16:14"}
+{"callee":"lib/lib/carrier.dart:46:6 ctxXmodSI","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:57:8 kctrl_2__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:69:13"}
+{"callee":"lib/lib/carrier.dart:57:8 kctrl_2__xmod","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"lib/lib/carrier.dart:70:14"}
+{"callee":"lib/lib/carrier.dart:64:6 ctxXmodSC","combo":"dart-binaryexpression--eq-eq@xmod","ctx":"xmod","fixture":"binaryexpression--eq-eq","implicit":false,"site":"app/fixture.dart:32:11"}

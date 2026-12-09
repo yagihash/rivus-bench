@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:12:6 ctxXmodE","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:24:7 Upctrl_1__xmod.take","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"lib/lib/carrier.dart:37:15"}
+{"callee":"lib/lib/carrier.dart:31:6 ctxXmodC","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:43:10 Upflow_extends_inherited_field_string__xmod.take","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"lib/lib/carrier.dart:56:15"}
+{"callee":"lib/lib/carrier.dart:50:6 ctxXmodSE","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:5:7 Upflow_extends_inherited_field__xmod.take","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"lib/lib/carrier.dart:18:15"}
+{"callee":"lib/lib/carrier.dart:62:10 Upctrl_2__xmod.take","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"lib/lib/carrier.dart:75:15"}
+{"callee":"lib/lib/carrier.dart:69:6 ctxXmodSC","combo":"dart-extendsclause@xmod","ctx":"xmod","fixture":"extendsclause","implicit":false,"site":"app/fixture.dart:32:11"}

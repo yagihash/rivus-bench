@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:13:6 ctxXmodE","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:24:26 Dshctrl_1__xmod.make","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"lib/lib/carrier.dart:35:29"}
+{"callee":"lib/lib/carrier.dart:31:6 ctxXmodC","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:42:43 Dshflow_static_call_string__xmod.make","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"lib/lib/carrier.dart:53:46"}
+{"callee":"lib/lib/carrier.dart:49:6 ctxXmodSE","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:60:26 Dshctrl_2__xmod.make","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"lib/lib/carrier.dart:71:29"}
+{"callee":"lib/lib/carrier.dart:67:6 ctxXmodSC","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:6:36 Dshflow_static_call__xmod.make","combo":"dart-dotshorthandinvocation@xmod","ctx":"xmod","fixture":"dotshorthandinvocation","implicit":false,"site":"lib/lib/carrier.dart:17:39"}

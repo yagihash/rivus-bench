@@ -1,0 +1,1 @@
+{"asserts":"enabled","contexts":["xmod"],"flow_sources":[-1,6,-37,1000],"join":"path-dep","k_loop_bound":2,"lang":"dart","lang_version":"3.14.0","max_d":6,"modules":2,"schema":1,"toolchain":"3.14.1 (stable)"}

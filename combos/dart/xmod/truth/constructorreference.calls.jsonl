@@ -1,0 +1,4 @@
+{"callee":"lib/lib/carrier.dart:22:6 ctxXmodC","combo":"dart-constructorreference@xmod","ctx":"xmod","fixture":"constructorreference","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:36:6 ctxXmodSE","combo":"dart-constructorreference@xmod","ctx":"xmod","fixture":"constructorreference","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:50:6 ctxXmodSC","combo":"dart-constructorreference@xmod","ctx":"xmod","fixture":"constructorreference","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:8:6 ctxXmodE","combo":"dart-constructorreference@xmod","ctx":"xmod","fixture":"constructorreference","implicit":false,"site":"app/fixture.dart:14:11"}

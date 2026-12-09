@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:10:11 Gxflow_getter_field__xmod.w","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:22:42"}
+{"callee":"lib/lib/carrier.dart:16:6 ctxXmodE","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:29:11 Gxctrl_1__xmod.v","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:44:31"}
+{"callee":"lib/lib/carrier.dart:33:11 Gxctrl_1__xmod.w","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:45:31"}
+{"callee":"lib/lib/carrier.dart:39:6 ctxXmodC","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:52:14 Gxflow_getter_field_string__xmod.v","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:67:49"}
+{"callee":"lib/lib/carrier.dart:56:14 Gxflow_getter_field_string__xmod.w","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:68:49"}
+{"callee":"lib/lib/carrier.dart:62:6 ctxXmodSE","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:6:11 Gxflow_getter_field__xmod.v","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:21:42"}
+{"callee":"lib/lib/carrier.dart:75:14 Gxctrl_2__xmod.v","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:90:31"}
+{"callee":"lib/lib/carrier.dart:79:14 Gxctrl_2__xmod.w","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":true,"kind":"getter","site":"lib/lib/carrier.dart:91:31"}
+{"callee":"lib/lib/carrier.dart:85:6 ctxXmodSC","combo":"dart-propertyaccess--getter@xmod","ctx":"xmod","fixture":"propertyaccess--getter","implicit":false,"site":"app/fixture.dart:32:11"}

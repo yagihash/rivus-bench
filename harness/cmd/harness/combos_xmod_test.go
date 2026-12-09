@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -33,5 +34,18 @@ func TestComboXmodSetEmptyTree(t *testing.T) {
 	}
 	if code, msg := runArgs(t, "take-truth", "-lang", "go", "-set", "combos-xmod", "-root", t.TempDir(), "-no-todo"); code != 2 {
 		t.Errorf("-no-todo is not for -set: code %d: %s", code, msg)
+	}
+}
+
+// The committed meta of combos/dart/xmod records the modules and the join form.
+func TestDartXmodMeta(t *testing.T) {
+	b, err := os.ReadFile("../../../combos/dart/xmod/_meta.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{`"modules":2`, `"join":"path-dep"`, `"contexts":["xmod"]`} {
+		if !strings.Contains(string(b), w) {
+			t.Errorf("_meta.json lacks %s: %s", w, b)
+		}
 	}
 }

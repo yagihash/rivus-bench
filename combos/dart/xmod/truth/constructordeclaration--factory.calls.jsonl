@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:13:6 ctxXmodE","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:25:11 Shapectrl_1__xmod","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"lib/lib/carrier.dart:35:13"}
+{"callee":"lib/lib/carrier.dart:31:6 ctxXmodC","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:43:11 Shapeflow_factory_arg_field_string__xmod","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"lib/lib/carrier.dart:53:13"}
+{"callee":"lib/lib/carrier.dart:49:6 ctxXmodSE","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:61:11 Shapectrl_2__xmod","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"lib/lib/carrier.dart:71:13"}
+{"callee":"lib/lib/carrier.dart:67:6 ctxXmodSC","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"app/fixture.dart:32:11"}
+{"callee":"lib/lib/carrier.dart:7:11 Shapeflow_factory_arg_field__xmod","combo":"dart-constructordeclaration--factory@xmod","ctx":"xmod","fixture":"constructordeclaration--factory","implicit":false,"site":"lib/lib/carrier.dart:17:13"}

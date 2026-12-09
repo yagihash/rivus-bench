@@ -1,0 +1,8 @@
+{"callee":"lib/lib/carrier.dart:12:6 ctxXmodE","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:22:7 Wmctrl_1__xmod.pass","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"lib/lib/carrier.dart:35:15"}
+{"callee":"lib/lib/carrier.dart:30:6 ctxXmodC","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:40:10 Wmflow_mixin_super_arg_string__xmod.pass","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"lib/lib/carrier.dart:53:15"}
+{"callee":"lib/lib/carrier.dart:48:6 ctxXmodSE","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Wmflow_mixin_super_arg__xmod.pass","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"lib/lib/carrier.dart:17:15"}
+{"callee":"lib/lib/carrier.dart:58:10 Wmctrl_2__xmod.pass","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"lib/lib/carrier.dart:71:15"}
+{"callee":"lib/lib/carrier.dart:66:6 ctxXmodSC","combo":"dart-withclause@xmod","ctx":"xmod","fixture":"withclause","implicit":false,"site":"app/fixture.dart:32:11"}
