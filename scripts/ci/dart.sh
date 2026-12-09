@@ -7,6 +7,10 @@ set -euo pipefail
 
 # `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; no argument is
 # the `dart` job.
+if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs in an async or concurrent callee)
+  COMBOS_BATCH=20 async_mode dart
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=20 xmod_mode dart
   exit 0

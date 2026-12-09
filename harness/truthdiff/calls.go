@@ -103,7 +103,7 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 			if sc, _ := m["scenario"].(string); sc != "" && kind == "prog-calls" {
 				key += "/" + sc // a program's scenarios call the same sites
 			}
-			if kind == "combo-xmod-calls" { // a fixture has the contexts xmod and xwork, whose calls inside lib/ can be at the same sites
+			if kind == "combo-xmod-calls" || kind == "combo-async-calls" { // a fixture has several contexts (xmod and xwork; the async ones, two directions), whose calls inside lib/ can be at the same sites
 				ctx, _ := m["ctx"].(string)
 				key += "/" + ctx
 			}

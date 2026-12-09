@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -605,5 +606,47 @@ func TestGoXmodTruthPaths(t *testing.T) {
 				t.Errorf("%s: %s", filepath.Base(f), l)
 			}
 		}
+	}
+}
+
+// G18: check-grammar -set combos-async passes with no tree; the tree's rows have an async ctx, and `dir` (ret or absent) tells the combo id.
+func TestCheckComboAsyncFiles(t *testing.T) {
+	root := t.TempDir()
+	if errs := CheckComboAsyncFiles(root, "go"); len(errs) != 0 {
+		t.Fatalf("no tree: %v", errs)
+	}
+	dir := filepath.Join(root, "combos", "go", "async", "truth")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	row := func(ctx, combo, extra string) string {
+		return `{"combo":"` + combo + `","ctx":"` + ctx + `",` + extra + `"fixture":"f","flow":true,"func":"a","hops":[],"id":"x--` + ctx + `","implicit":false,"sink":"fixture.go:5:1","source":"fixture.go:3:1","type":"int"}` + "\n"
+	}
+	check := func(lines ...string) []string {
+		if err := os.WriteFile(filepath.Join(dir, "f.flow.jsonl"), []byte(strings.Join(lines, "")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return CheckComboAsyncFiles(root, "go")
+	}
+	if errs := check(row("go", "go-f@go", ""), row("chan", "go-f@chan:ret", `"dir":"ret",`)); len(errs) != 0 {
+		t.Errorf("both directions: %v", errs)
+	}
+	if errs := check(row("go", "go-f@go", `"dir":"ret",`)); len(errs) != 1 {
+		t.Errorf("a ret row with the argument combo id: %v", errs)
+	}
+	if errs := check(row("xmod", "go-f@xmod", "")); len(errs) != 1 || !strings.Contains(errs[0], "not an async context") {
+		t.Errorf("an xmod row in the async tree: %v", errs)
+	}
+	n := 0
+	for _, l := range []string{"go", "dart", "rust"} {
+		for _, c := range combos.AsyncContexts(l) {
+			n++
+			if !asyncCtxs[c] {
+				t.Errorf("%s is not in asyncCtxs", c)
+			}
+		}
+	}
+	if n != len(asyncCtxs) {
+		t.Errorf("%d async contexts in harness/combos, %d here", n, len(asyncCtxs))
 	}
 }

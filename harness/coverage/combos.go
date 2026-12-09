@@ -70,7 +70,11 @@ func readFlat(p string) (map[string]string, error) {
 
 // countRows counts the rows of a truth file for ctx by their "ctx" field. A line without one is an error: every
 // combos truth row has a ctx. A missing file is 0.
-func countRows(path, ctx string) (int, error) {
+func countRows(path, ctx string) (int, error) { return countRowsDir(path, ctx, nil) }
+
+// countRowsDir is countRows that, with ret set, counts only the rows of that direction: dir "ret" (true) or none (false). The async
+// tree (G18) has both directions in its files.
+func countRowsDir(path, ctx string, ret *bool) (int, error) {
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		return 0, nil
@@ -84,6 +88,7 @@ func countRows(path, ctx string) (int, error) {
 		}
 		var r struct {
 			Ctx string `json:"ctx"`
+			Dir string `json:"dir"`
 		}
 		if err := json.Unmarshal(l, &r); err != nil {
 			return 0, fmt.Errorf("%s: %w", path, err)
@@ -91,7 +96,7 @@ func countRows(path, ctx string) (int, error) {
 		if r.Ctx == "" {
 			return 0, fmt.Errorf("%s: a truth row has no ctx field: %s", path, l)
 		}
-		if r.Ctx == ctx {
+		if r.Ctx == ctx && (ret == nil || (r.Dir == "ret") == *ret) {
 			n++
 		}
 	}
@@ -148,7 +153,7 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
 	var ctxs []combos.Context
 	for _, c := range combos.Contexts(lang) {
-		if !combos.IsXmod(c.Name) { // G17's contexts have their own matrix (buildComboXmod)
+		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) { // G17's and G18's contexts have their own matrices (buildComboXmod, buildComboAsync)
 			ctxs = append(ctxs, c)
 		}
 	}
@@ -245,7 +250,25 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 // says so (<fixture>@<ctx> or <ctx>) or its pkg cell is n/a (the same state and reason: xmod does not widen the reps), template when the
 // tree has rows of its ctx, else todo (with the reason of xmod/todo.json, same keys, if any).
 func buildComboXmod(root, lang string, names map[string][2]string) (*ComboLang, error) {
-	base := filepath.Join(root, "combos", lang, "xmod")
+	ctxs := []string{"xmod"}
+	if lang == "go" {
+		ctxs = append(ctxs, "xwork")
+	}
+	return buildComboTree(root, lang, names, "xmod", ctxs, false)
+}
+
+// buildComboAsync is the matrix of the G18 contexts: the cells <lang>-<fixture>@<ctx> and <lang>-<fixture>@<ctx>:ret of the contexts the
+// language has (combos.AsyncContexts), from combos/<lang>/async, in the same shape as buildComboXmod. A cell is also n/a when its ctx
+// (`<ctx>`, `<ctx>:ret`, or `<fixture>@<ctx>`, `<fixture>@<ctx>:ret`) is in templates/<lang>/combos/async/na.json, or, for the return
+// direction, its fixture is in templates/<lang>/combos/ret/na.json.
+func buildComboAsync(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	return buildComboTree(root, lang, names, "async", combos.AsyncContexts(lang), true)
+}
+
+// buildComboTree is buildComboXmod and buildComboAsync: tree is the directory below combos/<lang>, ctxs the contexts of the matrix; with
+// both set the cells come in the two directions (the id of the return one ends in :ret), counted by the `dir` of the rows.
+func buildComboTree(root, lang string, names map[string][2]string, tree string, ctxs []string, both bool) (*ComboLang, error) {
+	base := filepath.Join(root, "combos", lang, tree)
 	if !exists(base) {
 		return nil, nil
 	}
@@ -257,17 +280,22 @@ func buildComboXmod(root, lang string, names map[string][2]string) (*ComboLang, 
 	if err != nil {
 		return nil, err
 	}
-	xna, err := readFlat(filepath.Join(root, "templates", lang, "combos", "xmod", "na.json"))
+	xna, err := readFlat(filepath.Join(root, "templates", lang, "combos", tree, "na.json"))
 	if err != nil {
 		return nil, err
 	}
-	xtodo, err := readFlat(filepath.Join(root, "templates", lang, "combos", "xmod", "todo.json"))
+	xtodo, err := readFlat(filepath.Join(root, "templates", lang, "combos", tree, "todo.json"))
 	if err != nil {
 		return nil, err
 	}
-	out := &ComboLang{Contexts: []string{"xmod"}, Rows: []ComboRow{}}
-	if lang == "go" {
-		out.Contexts = append(out.Contexts, "xwork")
+	retNA, err := readFlat(filepath.Join(root, "templates", lang, "combos", "ret", "na.json"))
+	if err != nil {
+		return nil, err
+	}
+	out := &ComboLang{Contexts: ctxs, Rows: []ComboRow{}}
+	suffixes := []string{""}
+	if both {
+		suffixes = append(suffixes, ":ret")
 	}
 	ids := make([]string, 0, len(reps))
 	for id := range reps {
@@ -296,42 +324,56 @@ func buildComboXmod(root, lang string, names map[string][2]string) (*ComboLang, 
 		c.Reps += nr
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
 		for _, ctx := range out.Contexts {
-			cr := ComboRow{ID: lang + "-" + id + "@" + ctx, Kind: names[id][0], Variant: names[id][1], Fixture: id, Ctx: ctx, Reps: nr}
-			reason, isNA := xna[id+"@"+ctx]
-			if !isNA {
-				reason, isNA = xna[ctx]
-			}
-			if !isNA {
-				reason, isNA = na[id+"@pkg"]
-			}
-			if !isNA {
-				reason, isNA = na["pkg"]
-			}
-			if n, err := countRows(flowPath, ctx); err != nil {
-				return nil, err
-			} else if isNA {
-				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
-				c.NA++
-			} else if cr.FlowRows = n; n > 0 {
-				cr.State = "template"
-				if cr.CallsRows, err = countRows(filepath.Join(base, "truth", id+".calls.jsonl"), ctx); err != nil {
+			for _, sfx := range suffixes {
+				cr := ComboRow{ID: lang + "-" + id + "@" + ctx + sfx, Kind: names[id][0], Variant: names[id][1], Fixture: id, Ctx: ctx, Reps: nr}
+				reason, isNA := xna[id+"@"+ctx+sfx]
+				if !isNA {
+					reason, isNA = xna[ctx+sfx]
+				}
+				if !isNA {
+					reason, isNA = na[id+"@pkg"]
+				}
+				if !isNA {
+					reason, isNA = na["pkg"]
+				}
+				if !isNA && sfx != "" {
+					reason, isNA = retNA[id]
+				}
+				if n, err := countRowsDir(flowPath, ctx, retFlag(both, sfx)); err != nil {
 					return nil, err
+				} else if isNA {
+					cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+					c.NA++
+				} else if cr.FlowRows = n; n > 0 {
+					cr.State = "template"
+					if cr.CallsRows, err = countRowsDir(filepath.Join(base, "truth", id+".calls.jsonl"), ctx, retFlag(both, sfx)); err != nil {
+						return nil, err
+					}
+					c.Template++
+				} else {
+					cr.State, cr.Reason = "todo", xtodo[id+"@"+ctx+sfx]
+					if cr.Reason == "" {
+						cr.Reason = xtodo[ctx+sfx]
+					}
+					c.Todo++
 				}
-				c.Template++
-			} else {
-				cr.State, cr.Reason = "todo", xtodo[id+"@"+ctx]
-				if cr.Reason == "" {
-					cr.Reason = xtodo[ctx]
-				}
-				c.Todo++
+				c.FlowRows += cr.FlowRows
+				c.CallsRows += cr.CallsRows
+				c.Cells++
+				out.Rows = append(out.Rows, cr)
 			}
-			c.FlowRows += cr.FlowRows
-			c.CallsRows += cr.CallsRows
-			c.Cells++
-			out.Rows = append(out.Rows, cr)
 		}
 	}
 	return out, nil
+}
+
+// retFlag is the direction countRowsDir counts: none (any) for a tree of one direction, else by the cell's suffix.
+func retFlag(both bool, sfx string) *bool {
+	if !both {
+		return nil
+	}
+	ret := sfx == ":ret"
+	return &ret
 }
 
 func (r ComboRow) name() string {
@@ -359,6 +401,11 @@ func combosRetSection(sum Summary) string {
 // combosXmodSection renders the "Contexts, other module (G17)" section, in the same shape.
 func combosXmodSection(sum Summary) string {
 	return matrixSection(sum.CombosXmod, "Contexts, other module (G17)", "The callee is in another module with its own manifest (cells `<fixture>@xmod` and, for Go, `<fixture>@xwork`, from combos/<lang>/xmod).")
+}
+
+// combosAsyncSection renders the "Contexts, async (G18)" section, in the same shape.
+func combosAsyncSection(sum Summary) string {
+	return matrixSection(sum.CombosAsync, "Contexts, async (G18)", "The body of the construct runs inside an async or concurrent callee (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/async; Dart `await`, `then`, `listen`, `awaitfor`, Go `go`, `chan`, `wg`, Rust `thread`, `mpsc`, `scope`).")
 }
 
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
@@ -403,13 +450,13 @@ func matrixSection(m map[string]*ComboLang, title, intro string) string {
 // sections and coverage.json do (BuildSummary), and returns one problem for each cell of lang, in the argument
 // direction (<fixture>@<ctx>) and in the return direction (<fixture>@<ctx>:ret), that is todo or n/a without a reason.
 // A context listed in not_built has no cells, so it is not reported. The G17 cells (xmod, xwork) are not checked: a todo with its reason
-// is their state for what a language does not cover yet.
+// is their state for what a language does not cover yet. The G18 cells (async) are checked like the others: no exception.
 func CheckCombosNoTodo(root, lang string) []string {
 	sum, err := BuildSummary(root)
 	if err != nil {
 		return []string{err.Error()}
 	}
-	return append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...)
+	return append(append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...), checkComboCells(sum.CombosAsync[lang])...)
 }
 
 func checkComboCells(cl *ComboLang) []string {

@@ -295,3 +295,39 @@ func TestComboXmodCallsKeyHasCtx(t *testing.T) {
 		t.Error("one context twice at one site passed")
 	}
 }
+
+const asyncFlow = `{"fixture":"f","id":"x--go","combo":"go-f@go","ctx":"go","flow":true,"func":"a","implicit":false,"sink":"fixture.go:5:1","source":"fixture.go:3:1","hops":[{"edge":"arg-param","site":"fixture.go:4:1","callee":"fixture.go:2:6 g"}]}` + "\n" +
+	`{"fixture":"f","id":"x--go--ret","combo":"go-f@go:ret","ctx":"go","dir":"ret","flow":true,"func":"a","implicit":false,"sink":"fixture.go:9:1","source":"fixture.go:3:1","hops":[]}` + "\n"
+
+func asyncTree(t *testing.T, flow string) Tree {
+	return tree(t, map[string]string{"combos/go/async/truth/f.flow.jsonl": flow})
+}
+
+// G18: the async tree has kinds of its own (both directions in one file), the other readers do not see it, a lost key is reported, and an
+// added row or cell whose base fixture exists is a new variant.
+func TestComboAsyncKinds(t *testing.T) {
+	kinds := append([]string{"combo-async-flow", "combo-async-calls"}, xmodKinds...)
+	cs, err := Diff(tree(t, nil), asyncTree(t, asyncFlow), kinds)
+	if err != nil || len(cs) != 2 {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	if c := cs[0]; c.Class != Added || c.Kind != "combo-async-flow" || c.Ctx != "go" || c.Key != "go/async/f/x--go" {
+		t.Errorf("got %+v", c)
+	}
+	if got := cs[0].paths(); len(got) != 1 || got[0] != "combos/go/async/truth/f.flow.jsonl" {
+		t.Errorf("paths %v", got)
+	}
+	for _, id := range []string{"go-f@wg", "go-f@wg:ret"} {
+		c := Change{Kind: "coverage", Key: id, Lang: "go", Fixture: "f", Ctx: "wg"}
+		if !c.isAsyncCell() || !c.isXmodRow() || c.paths()[0] != "combos/go/async/truth/f.*" || c.fallbackPaths()[0] != "combos/go/async/fixtures/f" {
+			t.Errorf("%s is not an async cell: %v", id, c.paths())
+		}
+	}
+	if (Change{Key: "go-f@call:ret"}).isAsyncCell() {
+		t.Error("a return cell of G14 is no async cell")
+	}
+	lost, err := Diff(asyncTree(t, asyncFlow), asyncTree(t, ""), kinds)
+	if err != nil || len(RemovedKeys(lost, nil)) != 2 || len(RemovedKeys(lost, []KeyChange{{Kind: "flow", Lang: "go", Fixture: "f", ID: "x"}})) != 0 {
+		t.Errorf("lost keys (an entry of the base id covers its combos): %+v %v", lost, err)
+	}
+}

@@ -11,12 +11,16 @@ import (
 )
 
 // runCombos is take-truth and check-grammar with -set combos (the fixtures of combos/<lang>/fixtures), -set combos-ret
-// (combos/<lang>/return/fixtures) and -set combos-xmod (combos/<lang>/xmod/fixtures, G17; no tree yet is not an error, nothing is done).
+// (combos/<lang>/return/fixtures), -set combos-xmod (combos/<lang>/xmod/fixtures, G17) and -set combos-async (combos/<lang>/async/fixtures,
+// G18); no tree yet is not an error, nothing is done.
 func runCombos(cmd, lang, root, only string, twice bool, set string, stdout, stderr *os.File) int {
 	ret := set == "combos-ret"
 	name, comboLang, check, takeSet, write := "combos", truth.ComboLang, truth.CheckComboFiles, truth.TakeCombos, truth.WriteCombos
 	if ret {
 		name, comboLang, check, takeSet, write = "combos-ret", truth.ComboRetLang, truth.CheckComboRetFiles, truth.TakeCombosRet, truth.WriteCombosRet
+	}
+	if set == "combos-async" {
+		name, comboLang, check, takeSet, write = "combos-async", truth.ComboAsyncLang, truth.CheckComboAsyncFiles, truth.TakeCombosAsync, truth.WriteCombosAsync
 	}
 	if set == "combos-xmod" {
 		name, comboLang, check, takeSet, write = "combos-xmod", truth.ComboXmodLang, truth.CheckComboXmodFiles, truth.TakeCombosXmod, truth.WriteCombosXmod
@@ -45,6 +49,9 @@ func runCombos(cmd, lang, root, only string, twice bool, set string, stdout, std
 	metaPath := toolver.MetaPath(root, "combos", lang)
 	if ret {
 		metaPath = filepath.Join(root, "combos", lang, "return", "_meta.json")
+	}
+	if set == "combos-async" {
+		metaPath = filepath.Join(root, "combos", lang, "async", "_meta.json")
 	}
 	if set == "combos-xmod" {
 		metaPath = filepath.Join(root, "combos", lang, "xmod", "_meta.json")
@@ -75,6 +82,9 @@ func runCombos(cmd, lang, root, only string, twice bool, set string, stdout, std
 	}
 	if err == nil && set == "combos-xmod" && len(opt.Only) == 0 && len(files) > 0 {
 		err = writeComboMetaAt(root, lang, filepath.Join("combos", lang, "xmod"))
+	}
+	if err == nil && set == "combos-async" && len(opt.Only) == 0 && len(files) > 0 {
+		err = writeComboMetaAt(root, lang, filepath.Join("combos", lang, "async"))
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, "take-truth "+lang+" -set "+name+":", err)

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -31,7 +32,35 @@ type Context struct{ Name, NA string }
 // The names of the contexts, in the order of the plan. xmod and xwork (G17) are the contexts of the callee in another module with its own
 // manifest: xmod joins the two by the manifest (replace, path dependency, workspace), xwork (Go only) by a committed go.work. Their
 // fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
-var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork"}
+var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
+	"await", "then", "listen", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope"}
+
+// The async contexts (G18): the body of the construct runs inside an async or concurrent callee, with one writer and one reader that
+// blocks on the writer's completion. Each language has its own (asyncOwn); the others are n/a with a reason of the language. Their
+// fixtures are the tree combos/<lang>/async, not combos/<lang>/fixtures: see IsAsync.
+var asyncOwn = map[string][]string{
+	"dart": {"await", "then", "listen", "awaitfor"}, "go": {"go", "chan", "wg"}, "rust": {"thread", "mpsc", "scope"},
+}
+
+// asyncNA is the reason a language has no async context of another's: a cause of the language.
+var asyncNA = map[string]string{
+	"dart": "n/a: Dart has no goroutine, channel or WaitGroup (its concurrency is isolates, which G18 excludes) and no OS thread, mpsc channel or scoped thread",
+	"go":   "n/a: Go has no async/await, Future, Stream or `await for` (its concurrency is goroutines and channels), and no OS thread, mpsc channel or scoped thread",
+	"rust": "n/a: Rust async needs a third-party runtime (tokio), which G18 excludes, so it has no await, Future, Stream or `await for`; its threads and channels are `thread`, `mpsc` and `scope`, not goroutines, `chan` or WaitGroup",
+}
+
+// IsAsync tells whether the context is one of the G18 contexts, which have a tree of their own (combos/<lang>/async).
+func IsAsync(ctx string) bool {
+	for _, cs := range asyncOwn {
+		if slices.Contains(cs, ctx) {
+			return true
+		}
+	}
+	return false
+}
+
+// AsyncContexts are the async contexts of a language (G18), in the order of the plan; the contexts of combos/<lang>/async/_meta.json.
+func AsyncContexts(lang string) []string { return asyncOwn[lang] }
 
 // IsXmod tells whether the context is one of the G17 contexts, which have a tree of their own (combos/<lang>/xmod).
 func IsXmod(ctx string) bool { return ctx == "xmod" || ctx == "xwork" }
@@ -43,6 +72,9 @@ func Contexts(lang string) []Context {
 		c := Context{Name: n}
 		if lang == "dart" && n == "ref" {
 			c.NA = "n/a: Dart has no pointer or reference argument: a callee cannot write into a caller's variable; an object field is the `field` context"
+		}
+		if IsAsync(n) && !slices.Contains(asyncOwn[lang], n) {
+			c.NA = asyncNA[lang]
 		}
 		cs = append(cs, c)
 	}

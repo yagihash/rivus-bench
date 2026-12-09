@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -37,15 +38,36 @@ func TestCounts(t *testing.T) {
 	}
 }
 
+// G18: each async context is own to one language; it is n/a, with a reason of the language, for the other two.
+func TestAsyncContexts(t *testing.T) {
+	for _, lang := range []string{"go", "dart", "rust"} {
+		own := 0
+		for _, c := range Contexts(lang) {
+			switch {
+			case !IsAsync(c.Name):
+			case c.NA != "":
+				if !strings.HasPrefix(c.NA, "n/a: ") || slices.Contains(AsyncContexts(lang), c.Name) {
+					t.Errorf("%s/%s: n/a %q", lang, c.Name, c.NA)
+				}
+			default:
+				own++
+			}
+		}
+		if own != len(AsyncContexts(lang)) || own == 0 {
+			t.Errorf("%s: %d own async contexts, want %v", lang, own, AsyncContexts(lang))
+		}
+	}
+}
+
 func TestContexts(t *testing.T) {
-	for lang, na := range map[string]int{"go": 0, "dart": 1, "rust": 0} {
+	for lang, na := range map[string]int{"go": 7, "dart": 7, "rust": 7} { // G18: the 7 async contexts of the other two languages; Dart's ref too
 		n := 0
 		for _, c := range Contexts(lang) {
 			if c.NA != "" {
 				n++
 			}
 		}
-		if len(Contexts(lang)) != 11 || n != na { // the nine of G13, and xmod and xwork (G17)
+		if len(Contexts(lang)) != 21 || n != na { // the nine of G13, xmod and xwork (G17), the ten of G18
 			t.Errorf("%s: %d contexts, %d n/a", lang, len(Contexts(lang)), n)
 		}
 	}
@@ -291,5 +313,30 @@ func TestMergeFailsLikeCheck(t *testing.T) {
 	errs := Check(root, "go")
 	if !strings.Contains(strings.Join(errs, "\n"), err.Error()) {
 		t.Errorf("Merge %q is not one of Check's %q", err, errs)
+	}
+}
+
+// G18: the loader reads templates/<lang>/combos/async/<ctx>.tmpl (argument) and <ctx>.ret.tmpl (return, which needs {RET}); a context of
+// another language is refused; the new edges are known hop names.
+func TestLoadAsyncTemplate(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "templates", "go", "combos", "async")
+	must(t, os.MkdirAll(dir, 0o755))
+	must(t, os.WriteFile(filepath.Join(dir, "chan.tmpl"), []byte("go func() { ch <- {PARAM} <<hop:chan-send>> }()\n{BODY}\n"), 0o644))
+	must(t, os.WriteFile(filepath.Join(dir, "chan.ret.tmpl"), []byte("{BODY}\nx := <-ch <<hop:chan-recv>>\n"), 0o644))
+	tm, err := LoadAsyncTemplate(root, "go", "chan", false)
+	if err != nil || len(tm.Hops) != 1 || tm.Hops[0].Name != "chan-send" {
+		t.Fatalf("%+v %v", tm, err)
+	}
+	if _, err := LoadAsyncTemplate(root, "go", "chan", true); err == nil || !strings.Contains(err.Error(), "{RET}") {
+		t.Errorf("a return template without {RET}: %v", err)
+	}
+	if _, err := LoadAsyncTemplate(root, "go", "await", false); err == nil {
+		t.Error("a Dart context was loaded for Go")
+	}
+	for _, e := range []string{"return-result", "then-callback", "stream-add", "stream-event", "chan-send", "chan-recv"} {
+		if !hopNames[e] {
+			t.Errorf("edge %s is not a hop name", e)
+		}
 	}
 }

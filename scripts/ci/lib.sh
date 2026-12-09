@@ -220,6 +220,29 @@ xmod_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-xmod
 }
 
+# `async_mode <lang>`: the `async` mode of scripts/ci/<lang>.sh (the `combos-async-<lang>` job, G18): the truth of combos/<lang>/async (the
+# contexts whose body runs inside an async or concurrent callee, in both directions) is taken twice and each take is compared with the
+# commit, so the two takes are equal to each other and to the commit (the rows must be deterministic: the take itself runs every variant 3
+# times per source value), then its files are checked. Nothing to do while combos/<lang>/async does not exist.
+async_mode() {
+  local lang=$1 pass
+  if [ ! -d "combos/$lang/async" ]; then
+    echo "no combos/$lang/async: nothing to check"
+    return 0
+  fi
+  if [ "$lang" = dart ]; then
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
+  for pass in 1 2; do
+    group "Check the async combos truth ($lang, take $pass of 2)"
+    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures")"
+    check_clean "combos/$lang/async"
+  done
+  group "Check the async combos grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set combos-async
+}
+
 # `programs_mode <lang>`: the programs group of the combos job: the generated programs are compared with the
 # commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Go, Dart and Rust have a take.
 programs_mode() {

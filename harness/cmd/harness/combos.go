@@ -84,6 +84,12 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 	}
+	if _, err := os.Stat(filepath.Join(*root, "combos", *lang, "async")); err == nil { // G18: the toolchain record of the async set
+		if err := writeComboMetaAt(*root, *lang, filepath.Join("combos", *lang, "async")); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+	}
 	return 0
 }
 
@@ -106,6 +112,9 @@ func writeComboMetaAt(root, lang, dir string) error {
 	}
 	if filepath.Base(dir) == "return" { // the return direction lists the contexts of its own templates
 		m["contexts"] = combos.RetContexts(root, lang)
+	}
+	if filepath.Base(dir) == "async" { // G18: the async contexts of the language
+		m["contexts"] = combos.AsyncContexts(lang)
 	}
 	if filepath.Base(dir) == "xmod" { // G17: two modules, joined by the manifest (SPEC §8)
 		m["contexts"], m["modules"], m["join"] = combos.XmodContexts(lang), 2, combos.XmodJoin(lang)
