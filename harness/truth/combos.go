@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -376,6 +377,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		return fail("%v", err)
 	}
 	obs, strs, log, err := l.FlowCalls(art, FlowSources)
+	if err == nil && set == setAsync { // G18: the async forms are deterministic by design; the take proves it
+		err = checkRepeat(l.FlowCalls, art, obs, strs)
+	}
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -719,4 +723,23 @@ func rustXmodBuild(root, id, tmp string, wrapped []byte, extra map[string][]byte
 		return "", fmt.Errorf("build: %w\n%s", err, stderr.Bytes())
 	}
 	return filepath.Join(target, "debug", id), nil
+}
+
+// asyncRuns is how many times the variants of an async fixture run per source value (G18): the first run is the take's, the others only
+// have to see the same sink sequences.
+const asyncRuns = 3
+
+// checkRepeat runs the fixture asyncRuns-1 more times and fails when the sink sequences (ints and strings) of any variant differ from the
+// first run's. A flaky row is fixed in its template, never dropped or accepted.
+func checkRepeat(flowCalls func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error), art string, obs FlowObs, strs FlowStrObs) error {
+	for i := 1; i < asyncRuns; i++ {
+		o, s, _, err := flowCalls(art, FlowSources)
+		if err != nil {
+			return fmt.Errorf("run %d of %d: %w", i+1, asyncRuns, err)
+		}
+		if !reflect.DeepEqual(obs, o) || !reflect.DeepEqual(strs, s) {
+			return fmt.Errorf("determinism: the sink sequence of run %d differs from run 1 (%d runs per source value)", i+1, asyncRuns)
+		}
+	}
+	return nil
 }

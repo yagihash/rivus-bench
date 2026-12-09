@@ -465,13 +465,13 @@ func TestXmodCellsAgreeWithPkg(t *testing.T) {
 	}
 }
 
-// Every todo cell of every matrix (G13, return, xmod) of the committed tree has a reason (SPEC §7).
+// Every todo cell of every matrix (G13, return, xmod, async) of the committed tree has a reason (SPEC §7).
 func TestTodoCellsHaveReason(t *testing.T) {
 	sum, err := BuildSummary("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, set := range map[string]map[string]*ComboLang{"combos": sum.Combos, "return": sum.CombosRet, "xmod": sum.CombosXmod} {
+	for name, set := range map[string]map[string]*ComboLang{"combos": sum.Combos, "return": sum.CombosRet, "xmod": sum.CombosXmod, "async": sum.CombosAsync} {
 		for lang, l := range set {
 			for _, r := range l.Rows {
 				if r.State == "todo" && strings.TrimSpace(r.Reason) == "" {

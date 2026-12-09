@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -648,5 +649,36 @@ func TestCheckComboAsyncFiles(t *testing.T) {
 	}
 	if n != len(asyncCtxs) {
 		t.Errorf("%d async contexts in harness/combos, %d here", n, len(asyncCtxs))
+	}
+}
+
+// G18: the repeated runs of an async fixture must see the same sink sequences; a differing run, or a failing one, is an error.
+func TestCheckRepeat(t *testing.T) {
+	obs := FlowObs{"f": {{{1}}, {{2}}}}
+	calls := 0
+	same := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		calls++
+		return FlowObs{"f": {{{1}}, {{2}}}}, nil, nil, nil
+	}
+	if err := checkRepeat(same, "x", obs, nil); err != nil || calls != asyncRuns-1 {
+		t.Fatalf("same: %v after %d runs", err, calls)
+	}
+	flaky := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		return FlowObs{"f": {{{1}}, {{3}}}}, nil, nil, nil
+	}
+	if err := checkRepeat(flaky, "x", obs, nil); err == nil || !strings.Contains(err.Error(), "determinism") {
+		t.Errorf("a differing run passed: %v", err)
+	}
+	strs := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		return obs, FlowStrObs{"f": {{{"a"}}}}, nil, nil
+	}
+	if err := checkRepeat(strs, "x", obs, nil); err == nil {
+		t.Error("a differing string sequence passed")
+	}
+	bad := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		return nil, nil, nil, fmt.Errorf("boom")
+	}
+	if err := checkRepeat(bad, "x", obs, nil); err == nil {
+		t.Error("a failing run passed")
 	}
 }
