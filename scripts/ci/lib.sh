@@ -120,11 +120,17 @@ combos_take() {
     "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false
     return
   fi
-  local failed=0 batch
+  local failed=0 batch n=0 rc
   while [ -n "$ids" ]; do
     batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
     ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
-    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || failed=1
+    n=$((n + 1))
+    # The log of each batch (start, end, status, memory and process count) shows where a killed job (exit 143) stopped.
+    echo "combos batch $n ($lang $set) start $(date +%T); $(free -m 2>/dev/null | awk '/^Mem:/ {print "mem used/total MB: " $3 "/" $2}')"
+    rc=0
+    "$HARNESS" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || rc=$?
+    echo "combos batch $n ($lang $set) end $(date +%T) status $rc; processes: $(ps -e 2>/dev/null | wc -l)"
+    [ "$rc" = 0 ] || failed=1
   done
   [ "$failed" = 0 ]
 }
