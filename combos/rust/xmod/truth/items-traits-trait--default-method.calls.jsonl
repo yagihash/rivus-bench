@@ -1,0 +1,14 @@
+{"callee":"lib/src/lib.rs:102:8 ctx_xmod_sc","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:107:12 FlDbl::fl_dbl","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:118:15"}
+{"callee":"lib/src/lib.rs:115:12 FlG::fl_twice","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:130:15"}
+{"callee":"lib/src/lib.rs:123:12 FlCell::fl_v","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:117:26"}
+{"callee":"lib/src/lib.rs:19:12 FlG::fl_twice","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:34:15"}
+{"callee":"lib/src/lib.rs:27:12 FlCell::fl_v","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:21:26"}
+{"callee":"lib/src/lib.rs:38:8 ctx_xmod_c","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:51:12 FlG::fl_twice","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:66:15"}
+{"callee":"lib/src/lib.rs:59:12 FlCell::fl_v","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:53:26"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:70:8 ctx_xmod_se","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:75:12 FlDbl::fl_dbl","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:86:15"}
+{"callee":"lib/src/lib.rs:83:12 FlG::fl_twice","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:98:15"}
+{"callee":"lib/src/lib.rs:91:12 FlCell::fl_v","combo":"rust-items-traits-trait--default-method@xmod","ctx":"xmod","fixture":"items-traits-trait--default-method","implicit":false,"site":"lib/src/lib.rs:85:26"}

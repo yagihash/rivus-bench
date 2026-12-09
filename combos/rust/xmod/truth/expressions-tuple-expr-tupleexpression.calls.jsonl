@@ -1,0 +1,4 @@
+{"callee":"lib/src/lib.rs:15:8 ctx_xmod_c","combo":"rust-expressions-tuple-expr-tupleexpression@xmod","ctx":"xmod","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:24:8 ctx_xmod_se","combo":"rust-expressions-tuple-expr-tupleexpression@xmod","ctx":"xmod","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:33:8 ctx_xmod_sc","combo":"rust-expressions-tuple-expr-tupleexpression@xmod","ctx":"xmod","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-tuple-expr-tupleexpression@xmod","ctx":"xmod","fixture":"expressions-tuple-expr-tupleexpression","implicit":false,"site":"app/fixture.rs:15:5"}

@@ -1,0 +1,4 @@
+{"callee":"lib/src/lib.rs:18:8 ctx_xmod_c","combo":"rust-items-functions-function--const@xmod","ctx":"xmod","fixture":"items-functions-function--const","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:28:8 ctx_xmod_se","combo":"rust-items-functions-function--const@xmod","ctx":"xmod","fixture":"items-functions-function--const","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:38:8 ctx_xmod_sc","combo":"rust-items-functions-function--const@xmod","ctx":"xmod","fixture":"items-functions-function--const","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:8:8 ctx_xmod_e","combo":"rust-items-functions-function--const@xmod","ctx":"xmod","fixture":"items-functions-function--const","implicit":false,"site":"app/fixture.rs:15:5"}

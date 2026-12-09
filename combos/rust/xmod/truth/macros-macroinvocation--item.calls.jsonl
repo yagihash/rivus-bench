@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:10:16 alpha","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"lib/src/lib.rs:19:13"}
+{"callee":"lib/src/lib.rs:23:8 ctx_xmod_c","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:27:16 alpha","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"lib/src/lib.rs:36:13"}
+{"callee":"lib/src/lib.rs:40:8 ctx_xmod_se","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:44:16 alpha","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"lib/src/lib.rs:53:13"}
+{"callee":"lib/src/lib.rs:57:8 ctx_xmod_sc","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:61:16 alpha","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"lib/src/lib.rs:70:13"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-macros-macroinvocation--item@xmod","ctx":"xmod","fixture":"macros-macroinvocation--item","implicit":false,"site":"app/fixture.rs:15:5"}
