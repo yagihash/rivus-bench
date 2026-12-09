@@ -97,11 +97,16 @@ func ComboRetDir(root, lang string) string {
 	return filepath.Join(root, "combos", lang, "return", "truth")
 }
 
-// The trees under combos/<lang>/ besides the base one: the sets "return" (G14) and "xmod" (G17).
+// The trees under combos/<lang>/ besides the base one: the sets "return" (G14), "xmod" (G17) and "async" (G18).
 const (
 	setReturn = "return"
 	setXmod   = "xmod"
+	setAsync  = "async"
 )
+
+// asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
+var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
+	"thread": true, "mpsc": true, "scope": true}
 
 // comboBase is the root of a set: combos/<lang> (set ""), combos/<lang>/return or combos/<lang>/xmod.
 func comboBase(lang, set string) string { return filepath.Join("combos", lang, set) }
@@ -164,6 +169,47 @@ func CheckComboXmodFiles(root, lang string) []string {
 		return nil
 	}
 	return checkComboFiles(root, lang, setXmod)
+}
+
+// ComboAsyncLang is ComboLang for the fixtures of combos/<lang>/async/fixtures (G18). The build of an async fixture is not written yet:
+// an empty tree takes nothing, and a fixture fails with that reason.
+func ComboAsyncLang(l Lang) (Lang, error) {
+	l, err := ComboLang(l)
+	if err != nil {
+		return l, err
+	}
+	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
+	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
+	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) { return "", err }
+	return l, nil
+}
+
+// TakeCombosAsync is TakeCombos for the fixtures of combos/<lang>/async/fixtures: rows of the async contexts, in the argument direction
+// (no dir) and the return direction (dir "ret"). The tree may not exist yet, or be empty: nothing is taken then.
+func TakeCombosAsync(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, setAsync), "fixtures")); err != nil && !os.IsNotExist(err) {
+		return nil, err
+	} else if len(ents) == 0 {
+		return map[string][]byte{}, nil
+	}
+	return takeComboSet(root, l, opt, setAsync)
+}
+
+// WriteCombosAsync writes the files of TakeCombosAsync to combos/<lang>/async/truth; with no tree it writes nothing.
+func WriteCombosAsync(root, lang string, files map[string][]byte) error {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setAsync))); os.IsNotExist(err) {
+		return nil
+	}
+	return writeDir(filepath.Join(root, comboBase(lang, setAsync), "truth"), files)
+}
+
+// CheckComboAsyncFiles is CheckComboFiles for combos/<lang>/async/truth: every row has an async ctx, and a row with dir "ret" has the
+// combo string ending in ":ret". A language with no tree yet has nothing to check.
+func CheckComboAsyncFiles(root, lang string) []string {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setAsync))); os.IsNotExist(err) {
+		return nil
+	}
+	return checkComboFiles(root, lang, setAsync)
 }
 
 // TakeCombosRet is TakeCombos for the return direction: the fixtures of combos/<lang>/return/fixtures, rows with dir "ret".
@@ -540,6 +586,16 @@ func checkComboFiles(root, lang, set string) []string {
 					want += ":" + RetDir
 					if row["dir"] != RetDir {
 						errs = append(errs, fmt.Sprintf("%s:%d: a return-direction row needs `dir`: %q", filepath.Base(f), i+1, RetDir))
+					}
+				}
+				if set == setAsync { // one tree for both directions: dir is "ret" or absent, and tells the combo string
+					if d, has := row["dir"]; has && d != RetDir {
+						errs = append(errs, fmt.Sprintf("%s:%d: `dir` is %q or absent, not %v", filepath.Base(f), i+1, RetDir, d))
+					} else if has {
+						want += ":" + RetDir
+					}
+					if c, _ := row["ctx"].(string); !asyncCtxs[c] {
+						errs = append(errs, fmt.Sprintf("%s:%d: a row of the async tree has the ctx %q, not an async context", filepath.Base(f), i+1, row["ctx"]))
 					}
 				}
 				if set == setXmod && row["ctx"] != "xmod" && row["ctx"] != "xwork" {

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/yagihash/rivus-bench/grammar/rust/lexical"
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/table"
 )
 
@@ -478,5 +479,70 @@ func TestTodoCellsHaveReason(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// G18: the async matrix exists only with a combos/<lang>/async tree; each language has the cells of its own contexts in both directions
+// (`@<ctx>` and `@<ctx>:ret`), counted by the `dir` of the rows; a cell is n/a by the pkg cell, async/na.json or ret/na.json, else todo with
+// the reason of async/todo.json; --no-todo does check them (no exception).
+func TestCombosAsyncMatrix(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := BuildSummary(tmp); err != nil || sum.CombosAsync != nil || strings.Contains(combosAsyncSection(sum), "###") {
+		t.Fatalf("no async tree: %v %+v", err, sum.CombosAsync)
+	}
+	w := func(rel, s string) {
+		p := filepath.Join(tmp, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("combos/go/async/truth/basiclit.flow.jsonl", `{"id":"x--go","ctx":"go"}`+"\n"+`{"id":"x--go--ret","ctx":"go","dir":"ret"}`+"\n"+`{"id":"y--go--ret","ctx":"go","dir":"ret"}`+"\n")
+	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
+	w("templates/go/combos/async/todo.json", `{"wg":"harness limit"}`)
+	w("templates/go/combos/async/na.json", `{"chan:ret":"n/a: the language says so"}`)
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range sum.CombosAsync["go"].Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-basiclit@go"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("argument cell = %+v", r)
+	}
+	if r := got["go-basiclit@go:ret"]; r.State != "template" || r.FlowRows != 2 {
+		t.Errorf("return cell = %+v", r)
+	}
+	if r := got["go-basiclit@wg"]; r.State != "todo" || r.Reason != "harness limit" {
+		t.Errorf("wg cell = %+v", r)
+	}
+	if r := got["go-basiclit@chan:ret"]; r.State != "n/a" || r.Reason != "the language says so" {
+		t.Errorf("chan:ret cell = %+v", r)
+	}
+	if r := got["go-ifstmt--if@go"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
+		t.Errorf("a cell whose pkg cell is n/a = %+v", r)
+	}
+	if got["go-basiclit@await"].ID != "" || sum.CombosAsync["rust"] != nil {
+		t.Error("a context of another language, or a language without the tree, has cells")
+	}
+	for _, c := range append(append([]string{}, sum.Combos["go"].Contexts...), sum.CombosRet["go"].Contexts...) {
+		if combos.IsAsync(c) {
+			t.Errorf("context %s is in the G13 or return matrix", c)
+		}
+	}
+	var todo bool
+	for _, e := range CheckCombosNoTodo(tmp, "go") {
+		todo = todo || strings.Contains(e, "@wg")
+	}
+	if !todo {
+		t.Error("a todo async cell is a failure of --no-todo")
 	}
 }

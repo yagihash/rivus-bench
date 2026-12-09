@@ -6,6 +6,10 @@ set -euo pipefail
 
 # `go.sh xmod` is the `combos-xmod-go` job (G17: a callee in another module); `go.sh combos` is the `combos-go` job; no argument is
 # the `go` job.
+if [ "${1:-}" = async ]; then # the `combos-async-go` job (G18: the body runs in an async or concurrent callee)
+  COMBOS_BATCH=40 async_mode go
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0

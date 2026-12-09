@@ -16,7 +16,7 @@ This is the contract between the benchmark and a tool that reads its truth: wher
 fixtures/<lang>/<fixture-id>/   generated programs (fixture.<ext>, a driver, and for Rust Cargo.toml)
 truth/<lang>/                   the truth of the fixtures, taken by running them (§2)
 stdlib/<lang>/                  std functions, one fixture per kind (§10)
-combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction, xmod/ for a callee in another module) (§8)
+combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction, xmod/ for a callee in another module, async/ for a body that runs in an async or concurrent callee) (§8)
 programs/<lang>/                synthetic programs with several sources and sinks (§8)
 perf/<lang>/<shape>/<size>/     small scale programs with truth (§9)
 release/                        key-changes.json (§5) and reasons.json (§6)
@@ -228,6 +228,8 @@ A row with flow truth also has string flows (`type: string`: concatenation, slic
 
 A string source returns `"src"` followed by the decimal source value (`src-1`, `src6`, `src-37`, `src1000`). The coverage shows `string: yes (N flows)`, `string: no: <string_reason>` or `string: todo`.
 
+**Async combos (§8).** A flow check of an async fixture works by value, as every flow check does, with the sink under a mutex; the template calls the sink exactly once, from the reader, after it has synchronized. A flaky row is a defect of its template and is fixed there, never dropped.
+
 ## 5. Row ids
 
 A user who keeps a baseline needs to know which row of the new version is a row of the old one. Every kind of truth has a key:
@@ -240,9 +242,9 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 | bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
 | `_meta.json` | one per language | `lang` | no | every key |
 | perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
-| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`); calls: shape and rank (for `combos/<lang>/xmod/` the `ctx` too: `xmod` and `xwork` rows can be at one site) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
+| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls, combo-async-flow, combo-async-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`; the async contexts, with `--ret` for the return direction, in `combos/<lang>/async/`); calls: shape and rank (for `combos/<lang>/xmod/` and `combos/<lang>/async/` the `ctx` too: rows of several contexts can be at one site) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
 | prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs` |
-| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction; `@xmod` and `@xwork` for the other-module contexts); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
+| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction; `@xmod` and `@xwork` for the other-module contexts; `@<ctx>` and `@<ctx>:ret` for the async contexts of §8); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
 
 `truth/rust/_inputs.json`, `*.inputs`, `grammar/`, `fixtures/` and the `d` and `choices` debugging fields are not compared.
 
@@ -278,7 +280,7 @@ harness truth-diff -digest -new <ref> [-format json|md]
 | `verdict` | a flow row's `flow`, `implicit`, `type` or `sink_type`; a cfg line's `runs`; a coverage row's `state`, `flow` or `string` |
 | `fields` | any other compared field differs |
 
-**Reasons.** Each change has a reason: `new-syntax`, `new-variant`, `new-program`, `template-fix`, `method-change`, `toolchain-update`, `positions`, or `unknown`. `moved` is `positions`; an added fixture or coverage row is `new-syntax`; an added perf row, combo row or program is `new-program`, except that an added row or cell of the `xmod` or `xwork` context whose base fixture is in the old tree's `combos/<lang>/fixtures` (for a coverage cell, also a fixture with truth in the old tree, whose `pkg` cell is `n/a` or `todo`) is `new-variant` (they are new contexts of fixtures that exist); an added flow row in an existing fixture is `new-variant`; a change in a language whose `toolchain` or `lang_version` changed is `toolchain-update`; otherwise the reason comes from the pull request that last touched the row's files (a `Truth-Reason: <class>` trailer, else the title's `fix` ⇒ `template-fix`, `feat` ⇒ `method-change`). `release/reasons.json` overrides all of these: `[{"pr": 407, "class": "method-change"}, {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"}]`. `unknown` is not an error; the report counts it.
+**Reasons.** Each change has a reason: `new-syntax`, `new-variant`, `new-program`, `template-fix`, `method-change`, `toolchain-update`, `positions`, or `unknown`. `moved` is `positions`; an added fixture or coverage row is `new-syntax`; an added perf row, combo row or program is `new-program`, except that an added row or cell of the `xmod`, `xwork` or an async context (§8) whose base fixture is in the old tree's `combos/<lang>/fixtures` (for a coverage cell, also a fixture with truth in the old tree, whose `pkg` cell is `n/a` or `todo`) is `new-variant` (they are new contexts of fixtures that exist; `-check-keys` needs no entry for them, as they only add); an added flow row in an existing fixture is `new-variant`; a change in a language whose `toolchain` or `lang_version` changed is `toolchain-update`; otherwise the reason comes from the pull request that last touched the row's files (a `Truth-Reason: <class>` trailer, else the title's `fix` ⇒ `template-fix`, `feat` ⇒ `method-change`). `release/reasons.json` overrides all of these: `[{"pr": 407, "class": "method-change"}, {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"}]`. `unknown` is not an error; the report counts it.
 
 **Digests.** The digest of a kind is the SHA-256 of its rows sorted, each as its position-free identity and every field but the positions. If two versions have the same digest for a kind, nothing of that kind changed except positions.
 
@@ -307,6 +309,7 @@ Each row's state is `template` (a fixture and truth exist), `nondeterministic` (
 - **A cell the harness cannot take** (a limit of the harness: a probe step, a resolver pattern, a build step) is `todo` with its reason, never `n/a`.
 - Syntax that exists only behind a language experiment flag (Dart) has the reason `experimental <flag>: <reason>`; it becomes a template when the experiment is part of the language.
 - **Other module (`xmod`, `xwork`, §8).** A fixture whose `pkg` cell is `n/a` or `todo` has the same state and reason in `xmod` (`xmod` does not widen the representatives). Rust has `xmod` only for the `E` and `C` representatives: the `I` representatives' `xmod` cells are `todo` with the reason "G17 covers E and C reps only for Rust (the user, 2026-12-09)". An `xmod`/`xwork` cell that is `todo` is not a failure of `check-grammar --no-todo`.
+- **Async contexts (§8).** A fixture whose `pkg` cell is `n/a` or `todo` has the same state and reason in every async context, in both directions (the representatives are those of `reps.json`, nothing new). An async context of another language is `n/a` with the reason of the language: Dart has no goroutine, channel, `WaitGroup`, OS thread, mpsc channel or scoped thread (its concurrency is isolates, excluded); Go has no async/await, `Future`, `Stream` or `await for`; Rust async needs a third-party runtime (tokio, excluded), so it has no `await`, `Future`, `Stream` or `await for`. Further `n/a` only for a cause of the language (a goroutine panic ends the process; a `!Send` or `!Sync` capture for `thread`, `mpsc` and `scope`; a base fixture that is nondeterministic itself is `n/a: nondeterministic base`). A limit of the harness is `todo` with its reason. An async cell that is `todo` is a failure of `check-grammar --no-todo`, like any other combo cell.
 - A program that another language has and this one has no template for is `not_built: <reason>` in the programs matrix, not `todo`.
 
 ## 8. Combos, return direction and programs
@@ -337,6 +340,23 @@ Dart `ref` is `n/a`: Dart has no pointer or reference argument, so a callee cann
 | `workspace` | Rust (E and C representatives only) | a workspace with `members = ["app", "lib"]`, `[workspace.dependencies]` for `lib` and the runtime, and `workspace = true` in the members |
 
 The flow id is `<flow id>--xmod` (`--xwork`), the `combo` and coverage id `<lang>-<fixture>@xmod` (`@xwork`), and `ctx` is `"xmod"` or `"xwork"`. A `callee` and a `site` (and a `source` and a `sink`) are paths relative to the fixture's directory, so they begin with `app/` or `lib/`. That directory is `fixtures/<id>/` for an `xmod` row and the sibling `fixtures/<id>@xwork/` for an `xwork` row (the same `fixture` field, `<id>`): `app/fixture.go:16:2` of `array-copy--xwork` is in `<id>@xwork/`, not in `<id>/`. Calls rows come from the same runs; there is no cfg truth.
+
+**Async** (`combos/<lang>/async/`): the construct's body runs **inside an async or concurrent callee**. Only deterministic forms are allowed: one writer and one reader, and the reader blocks on the writer's completion (join, await, recv, `Wait`, scope exit). Racing concurrency, `select` with several ready cases, several writers to one variable, mutex-only protection, timers and sleeps, third-party runtimes (tokio) and Dart isolates are not used. The tree is laid out like `xmod/` (`fixtures/`, `truth/`, `_meta.json`, which lists the contexts of the language), taken with `take-truth -set combos-async`, and holds both directions: the argument direction first (the source is the callee's parameter, the sink is in the body), then the return direction (the body returns, and the caller receives the value by await, join, recv or after `Wait` and sinks it). Return rows have `"dir":"ret"` and a `combo` that ends in `:ret`; the flow ids are `<flow id>--<ctx>` and `<flow id>--<ctx>--ret`, the coverage cells `<lang>-<fixture>@<ctx>` and `<lang>-<fixture>@<ctx>:ret`. Rows have no field that the other combos do not. Each template calls the sink exactly once, from the reader, after it has synchronized; the take runs each fixture's variants three times per source value and fails when the sink sequence differs, and CI takes the tree twice and compares it with the commit.
+
+| ctx | language | the body runs in |
+|---|---|---|
+| `await` | Dart | an awaited async function |
+| `then` | Dart | the callback of a `Future.then`, which the caller awaits |
+| `listen` | Dart | the listener of a single-subscription stream made from a finite list, completed by `await sub.asFuture()` |
+| `awaitfor` | Dart | the body of an `await for` over such a stream |
+| `go` | Go | a goroutine started by `go f(src)` (the parameter is the argument); in the return direction the result comes back on a one-shot channel |
+| `chan` | Go | the body between an unbuffered `chan T` send and receive; the caller blocks on `<-ch` |
+| `wg` | Go | a goroutine that writes a shared variable, which the caller reads after `sync.WaitGroup.Wait()` |
+| `thread` | Rust | `thread::spawn(move \|\| ...)`, then `join` |
+| `mpsc` | Rust | one sender thread and a blocking `recv` of `std::sync::mpsc::channel` |
+| `scope` | Rust | `thread::scope`, borrowing from the caller's frame (the `s.spawn` body) |
+
+The new hop edges are `return-result` (the value comes back to the caller by await, join or the read after `Wait`; a call edge), `then-callback` (the value enters the callback of `.then`), `stream-add` (the value is added to the stream or the finite list the stream is made from), `stream-event` (the stream delivers it to the listener or the `await for` body), `chan-send` and `chan-recv` (the two ends of a channel; Rust's `mpsc` ones too). The hops of a row are the ones its truth records, in the order the value takes them. A context of another language is `n/a` with the reason of §7.
 
 **Programs** (`programs/<lang>/<name>/`) are synthetic programs with layers stacked and several sources and sinks: `reqhandler`, `cfgreader`, `eventloop`, `pipeline` (Rust has the first three and `pipeline` as `not_built` until built). Network, file and database I/O are in-process fakes. Each has scenarios (entry functions); in one pass exactly one source takes the pass value and the others a constant.
 

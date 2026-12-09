@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -34,7 +35,8 @@ type Marker struct {
 var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z0-9]+)=([^>]+))>>`)
 
 var hopNames = map[string]bool{"arg-param": true, "generic-bind": true, "capture": true, "closure-call": true, "dispatch": true,
-	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true, "return-result": true}
+	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true, "return-result": true,
+	"then-callback": true, "stream-add": true, "stream-event": true, "chan-send": true, "chan-recv": true} // the last five: G18 (SPEC §8)
 
 // LoadTemplate reads templates/<lang>/combos/<ctx>.tmpl.
 func LoadTemplate(root, lang, ctx string) (*Template, error) {
@@ -47,6 +49,27 @@ func LoadRetTemplate(root, lang, ctx string) (*Template, error) {
 	t, err := loadTemplate(filepath.Join(root, "templates", lang, "combos", "ret", ctx+".tmpl"), ctx)
 	if err == nil && !strings.Contains(t.Text, "{RET}") {
 		return nil, fmt.Errorf("templates/%s/combos/ret/%s.tmpl: no {RET}", lang, ctx)
+	}
+	return t, err
+}
+
+// AsyncTemplatePath is templates/<lang>/combos/async/<ctx>.tmpl (the argument direction) or <ctx>.ret.tmpl (the return direction, G18).
+func AsyncTemplatePath(root, lang, ctx string, ret bool) string {
+	if ret {
+		ctx += ".ret"
+	}
+	return filepath.Join(root, "templates", lang, "combos", "async", ctx+".tmpl")
+}
+
+// LoadAsyncTemplate reads the template of an async context (G18); the return one has {RET} as the ret templates have, and the hops of
+// the async edges (SPEC §8). The caller asks only for a context of AsyncContexts(lang).
+func LoadAsyncTemplate(root, lang, ctx string, ret bool) (*Template, error) {
+	if !slices.Contains(AsyncContexts(lang), ctx) {
+		return nil, fmt.Errorf("%s is not an async context of %s", ctx, lang)
+	}
+	t, err := loadTemplate(AsyncTemplatePath(root, lang, ctx, ret), ctx)
+	if err == nil && ret && !strings.Contains(t.Text, "{RET}") {
+		return nil, fmt.Errorf("%s: no {RET}", AsyncTemplatePath("", lang, ctx, ret))
 	}
 	return t, err
 }

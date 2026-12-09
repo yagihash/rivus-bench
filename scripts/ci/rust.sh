@@ -7,6 +7,10 @@ set -euo pipefail
 
 # `rust.sh xmod` is the `combos-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
 # the `rust` job.
+if [ "${1:-}" = async ]; then # the `combos-async-rust` job (G18: the body runs in an async or concurrent callee)
+  COMBOS_BATCH=30 async_mode rust
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0

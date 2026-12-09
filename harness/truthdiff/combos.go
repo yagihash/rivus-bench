@@ -39,6 +39,21 @@ func init() {
 		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
 	})
+	// G18: the async tree (combos/<lang>/async/truth/) holds the rows of the async contexts, in both directions (dir "ret" or none).
+	Register(Kind{
+		Name:           "combo-async-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-async-flow", "combos/", 5, "async") },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-async-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-async-calls", "combos/", 5, "async") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
 	Register(Kind{
 		Name:           "combo-ret-calls",
 		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },

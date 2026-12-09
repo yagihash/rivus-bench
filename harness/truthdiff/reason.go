@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/combos"
 )
 
 // Reason classes.
@@ -175,6 +177,9 @@ func (c Change) paths() []string {
 	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
 		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "combo-async-"); ok {
+		return []string{"combos/" + c.Lang + "/async/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-xmod-"); ok {
 		return []string{"combos/" + c.Lang + "/xmod/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -187,6 +192,9 @@ func (c Change) paths() []string {
 	if c.Kind == "coverage" && c.Ctx != "" {
 		if c.isXmodCell() {
 			return []string{"combos/" + c.Lang + "/xmod/truth/" + c.Fixture + ".*"}
+		}
+		if c.isAsyncCell() {
+			return []string{"combos/" + c.Lang + "/async/truth/" + c.Fixture + ".*"}
 		}
 		if c.isRetCell() {
 			return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + ".*"}
@@ -218,6 +226,9 @@ func (c Change) fallbackPaths() []string {
 	if c.isXmodCell() { // G17: the xmod contexts are cells of the xmod tree; their n/a and todo are in the tree's own files
 		return []string{"combos/" + c.Lang + "/xmod/fixtures/" + c.Fixture}
 	}
+	if c.isAsyncCell() { // G18: the async contexts are cells of the async tree, in both directions
+		return []string{"combos/" + c.Lang + "/async/fixtures/" + c.Fixture}
+	}
 	if c.isRetCell() { // G14: the return direction has its own cell tables and fixtures
 		return []string{"combos/" + c.Lang + "/return/fixtures/" + c.Fixture,
 			"templates/" + c.Lang + "/combos/ret/na.json", "templates/" + c.Lang + "/combos/ret/todo.json"}
@@ -243,13 +254,21 @@ func (c Change) isXmodCell() bool {
 	return ok && (ctx == "xmod" || ctx == "xwork")
 }
 
-// isXmodRow reports whether a change is a row or a cell of the xmod or xwork context (G17).
+// isAsyncCell reports whether a coverage change is a cell of an async context (G18): "<lang>-<fixture>@<ctx>" or "@<ctx>:ret".
+func (c Change) isAsyncCell() bool {
+	ctx, _, ok := comboCoverage(c.Key)
+	return ok && combos.IsAsync(ctx)
+}
+
+// isXmodRow reports whether a change is a row or a cell of the xmod or xwork context (G17) or of an async context (G18): the contexts
+// of the trees under combos/<lang>/ that add to fixtures that exist.
 func (c Change) isXmodRow() bool {
-	return strings.HasPrefix(c.Kind, "combo-xmod-") || (c.Kind == "coverage" && c.isXmodCell())
+	return strings.HasPrefix(c.Kind, "combo-xmod-") || strings.HasPrefix(c.Kind, "combo-async-") ||
+		(c.Kind == "coverage" && (c.isXmodCell() || c.isAsyncCell()))
 }
 
 // comboBaseFixtures lists "lang/fixture" of the base fixtures of a tree (combos/<lang>/fixtures/<fixture>/...).
-// G17: xmod and xwork are new contexts for fixtures that exist (the same representatives as pkg), so an added
+// G17, G18: xmod, xwork and the async contexts are new contexts for fixtures that exist (the same representatives as pkg), so an added
 // row of those contexts whose base fixture exists in the old tree is a new-variant, not a new-program. A coverage
 // cell counts too when the fixture has truth in the old tree: its pkg cell was n/a or todo, so it has no directory.
 func comboBaseFixtures(t Tree) (map[string]bool, error) {
