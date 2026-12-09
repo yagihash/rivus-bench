@@ -18,7 +18,7 @@ func runGenCombos(args []string, stderr *os.File) int {
 	lang := fs.String("lang", "", "language")
 	root := fs.String("root", ".", "repository root")
 	typ := fs.String("type", "int", "with string: write only combos/<lang>/reps-string.json (G13-STR); the fixtures and the truth are not generated from it yet")
-	dir := fs.String("dir", "", "with ret: the return direction, combos/<lang>/return; empty: the argument direction (G13)")
+	dir := fs.String("dir", "", "ret: the return direction, combos/<lang>/return; xmod: a callee in another module, combos/<lang>/xmod (G17); empty: the argument direction (G13)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -36,8 +36,18 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 		return 0
+	} else if *dir == "xmod" { // G17: a callee in another module; Dart so far
+		if *typ != "int" {
+			fmt.Fprintln(stderr, "gen-combos: -dir xmod has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
+			return 2
+		}
+		if err := combos.GenerateXmod(*root, *lang); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+		return 0
 	} else if *dir != "" {
-		fmt.Fprintln(stderr, "gen-combos: -dir ret or empty")
+		fmt.Fprintln(stderr, "gen-combos: -dir ret, xmod or empty")
 		return 2
 	}
 	if *typ == "string" {
