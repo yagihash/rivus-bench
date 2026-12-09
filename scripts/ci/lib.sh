@@ -208,9 +208,11 @@ xmod_mode() {
     group "dart pub get"
     (cd grammar/dart && dart pub get)
   fi
-  group "Check the xmod combos files ($lang)"
-  "$HARNESS" gen-combos -lang "$lang" -dir xmod
-  check_clean "combos/$lang/xmod"
+  if [ "$lang" != rust ]; then # the Rust fixtures are generated with the base set (gen-combos -lang rust)
+    group "Check the xmod combos files ($lang)"
+    "$HARNESS" gen-combos -lang "$lang" -dir xmod
+    check_clean "combos/$lang/xmod"
+  fi
   group "Check the xmod combos truth ($lang)"
   combos_take "$lang" combos-xmod "$(ls "combos/$lang/xmod/fixtures")"
   check_clean "combos/$lang/xmod"
