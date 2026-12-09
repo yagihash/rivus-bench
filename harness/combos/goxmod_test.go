@@ -139,7 +139,7 @@ func TestGoXmodFixtureBuilds(t *testing.T) {
 		t.Fatal(err)
 	}
 	app := filepath.Join(root, "combos", "go", "xmod", "fixtures", "arraytype", "app")
-	cmd := exec.Command("go", "build", "-C", app, "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-C", app, "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOFLAGS=")
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, b)
@@ -186,7 +186,7 @@ func TestGenerateXwork(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "binaryexpr--bang-eq@xwork")); err == nil { // I and C representatives only
 		t.Error("binaryexpr--bang-eq has no E representative but has an xwork fixture")
 	}
-	cmd := exec.Command("go", "build", "-C", filepath.Join(fx, "app"), "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-C", filepath.Join(fx, "app"), "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOFLAGS=", "GOWORK="+filepath.Join(fx, "go.work"))
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, b)

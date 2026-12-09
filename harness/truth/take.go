@@ -636,7 +636,7 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	errs := make([]error, len(ids))
 	kept := make([]bool, len(ids))
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, Workers()) // bounded workers (-j, RIVUS_BENCH_JOBS, else NumCPU)
+	sem := make(chan struct{}, Workers()) // bounded workers (-j, RIVUS_BENCH_JOBS, else the default of Workers)
 	for i, id := range ids {
 		wg.Add(1)
 		go func() {

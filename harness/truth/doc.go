@@ -208,5 +208,7 @@
 //
 // A take runs one worker per CPU; each worker starts toolchain processes (dart VMs, go builds, cargo). On a local machine
 // ask for fewer: `take-truth -j N` or the environment variable RIVUS_BENCH_JOBS=N (the flag overrides the variable; the
-// default, and what CI uses, is runtime.NumCPU()). See Workers.
+// default is runtime.NumCPU() when the environment variable CI is set, as on GitHub Actions, and min(runtime.NumCPU(), 4)
+// otherwise). Every `go build` of the harness passes -buildvcs=false: the binaries are temporary, and VCS stamping would
+// run `git status` on the whole repository in each worker. See Workers.
 package truth

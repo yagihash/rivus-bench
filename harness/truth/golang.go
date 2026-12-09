@@ -221,7 +221,7 @@ func goBuildIn(dir0, root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	bin := filepath.Join(tmp, id)
-	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./"+filepath.ToSlash(dir0)+"/"+id)
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-gcflags=all=-l", "-overlay", overlayPath, "-o", bin, "./"+filepath.ToSlash(dir0)+"/"+id)
 	cmd.Dir = root
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, b)
@@ -349,7 +349,7 @@ func goXmodBuild(root, id, tmp string, wrapped []byte, extra map[string][]byte) 
 		return "", err
 	}
 	bin := filepath.Join(tmp, id)
-	cmd := exec.Command("go", "build", "-C", filepath.Join(fx, "app"), "-gcflags=all=-l", "-overlay", overlayPath, "-mod=readonly", "-o", bin, ".")
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-C", filepath.Join(fx, "app"), "-gcflags=all=-l", "-overlay", overlayPath, "-mod=readonly", "-o", bin, ".")
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOWORK=off", "GOFLAGS=")
 	if w := filepath.Join(fx, "go.work"); fileExists(w) { // the go.work form: the workspace joins the modules, there is no replace
 		cmd.Env = append(cmd.Env, "GOWORK="+w)

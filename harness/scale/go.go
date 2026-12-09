@@ -175,7 +175,7 @@ func checkGo(dir string, m Meta) error {
 	}
 	defer os.RemoveAll(tmp)
 	bin := filepath.Join(tmp, "bin")
-	build := exec.Command("go", "build", "-o", bin, "./")
+	build := exec.Command("go", "build", "-buildvcs=false", "-o", bin, "./")
 	build.Dir = dir
 	if out, err := build.CombinedOutput(); err != nil {
 		return fmt.Errorf("go build: %v\n%s", err, out)
