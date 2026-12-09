@@ -1,0 +1,11 @@
+func <<def:c=ctxGo{K}>>ctxGo{K}({PARAM} {TYPE}, ctxDone chan struct{}) {
+	{BODY}
+	close(ctxDone)
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxDone := make(chan struct{})
+	<<hop:arg-param=c>>go ctxGo{K}(ctxS, ctxDone)
+	<-ctxDone
+}

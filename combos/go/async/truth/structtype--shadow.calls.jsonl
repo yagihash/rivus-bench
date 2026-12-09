@@ -1,0 +1,12 @@
+{"callee":"fixture.go:104:6 ctxGoC","combo":"go-structtype--shadow@go","ctx":"go","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:119:2"}
+{"callee":"fixture.go:130:6 ctxChanC","combo":"go-structtype--shadow@chan","ctx":"chan","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:147:2"}
+{"callee":"fixture.go:159:6 ctxWgC","combo":"go-structtype--shadow@wg","ctx":"wg","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:175:2"}
+{"callee":"fixture.go:186:6 ctxGoSE","combo":"go-structtype--shadow@go","ctx":"go","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:201:2"}
+{"callee":"fixture.go:212:6 ctxChanSE","combo":"go-structtype--shadow@chan","ctx":"chan","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:229:2"}
+{"callee":"fixture.go:22:6 ctxGoE","combo":"go-structtype--shadow@go","ctx":"go","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:37:2"}
+{"callee":"fixture.go:241:6 ctxWgSE","combo":"go-structtype--shadow@wg","ctx":"wg","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:257:2"}
+{"callee":"fixture.go:268:6 ctxGoSC","combo":"go-structtype--shadow@go","ctx":"go","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:283:2"}
+{"callee":"fixture.go:294:6 ctxChanSC","combo":"go-structtype--shadow@chan","ctx":"chan","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:311:2"}
+{"callee":"fixture.go:323:6 ctxWgSC","combo":"go-structtype--shadow@wg","ctx":"wg","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:339:2"}
+{"callee":"fixture.go:48:6 ctxChanE","combo":"go-structtype--shadow@chan","ctx":"chan","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:65:2"}
+{"callee":"fixture.go:77:6 ctxWgE","combo":"go-structtype--shadow@wg","ctx":"wg","fixture":"structtype--shadow","implicit":true,"kind":"go","site":"fixture.go:93:2"}

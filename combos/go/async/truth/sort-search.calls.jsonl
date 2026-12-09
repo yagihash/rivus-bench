@@ -1,0 +1,12 @@
+{"callee":"fixture.go:102:22 func-lit","combo":"go-sort-search@chan","ctx":"chan","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:102:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:118:6 ctxWgC","combo":"go-sort-search@wg","ctx":"wg","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:134:2"}
+{"callee":"fixture.go:123:22 func-lit","combo":"go-sort-search@wg","ctx":"wg","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:123:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:16:6 ctxGoI","combo":"go-sort-search@go","ctx":"go","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:31:2"}
+{"callee":"fixture.go:21:22 func-lit","combo":"go-sort-search@go","ctx":"go","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:21:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:35:6 ctxChanI","combo":"go-sort-search@chan","ctx":"chan","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:52:2"}
+{"callee":"fixture.go:41:22 func-lit","combo":"go-sort-search@chan","ctx":"chan","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:41:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:57:6 ctxWgI","combo":"go-sort-search@wg","ctx":"wg","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:73:2"}
+{"callee":"fixture.go:62:22 func-lit","combo":"go-sort-search@wg","ctx":"wg","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:62:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:77:6 ctxGoC","combo":"go-sort-search@go","ctx":"go","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:92:2"}
+{"callee":"fixture.go:82:22 func-lit","combo":"go-sort-search@go","ctx":"go","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"fixture.go:82:7","via":"std","via_entry":"sort.Search"}
+{"callee":"fixture.go:96:6 ctxChanC","combo":"go-sort-search@chan","ctx":"chan","fixture":"sort-search","implicit":true,"kind":"go","site":"fixture.go:113:2"}

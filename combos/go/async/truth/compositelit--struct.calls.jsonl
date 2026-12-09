@@ -1,0 +1,12 @@
+{"callee":"fixture.go:105:6 ctxChanC","combo":"go-compositelit--struct@chan","ctx":"chan","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:122:2"}
+{"callee":"fixture.go:129:6 ctxWgC","combo":"go-compositelit--struct@wg","ctx":"wg","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:145:2"}
+{"callee":"fixture.go:151:6 ctxGoSE","combo":"go-compositelit--struct@go","ctx":"go","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:166:2"}
+{"callee":"fixture.go:172:6 ctxChanSE","combo":"go-compositelit--struct@chan","ctx":"chan","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:189:2"}
+{"callee":"fixture.go:17:6 ctxGoE","combo":"go-compositelit--struct@go","ctx":"go","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:32:2"}
+{"callee":"fixture.go:196:6 ctxWgSE","combo":"go-compositelit--struct@wg","ctx":"wg","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:212:2"}
+{"callee":"fixture.go:218:6 ctxGoSC","combo":"go-compositelit--struct@go","ctx":"go","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:233:2"}
+{"callee":"fixture.go:239:6 ctxChanSC","combo":"go-compositelit--struct@chan","ctx":"chan","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:256:2"}
+{"callee":"fixture.go:263:6 ctxWgSC","combo":"go-compositelit--struct@wg","ctx":"wg","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:279:2"}
+{"callee":"fixture.go:38:6 ctxChanE","combo":"go-compositelit--struct@chan","ctx":"chan","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:55:2"}
+{"callee":"fixture.go:62:6 ctxWgE","combo":"go-compositelit--struct@wg","ctx":"wg","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:78:2"}
+{"callee":"fixture.go:84:6 ctxGoC","combo":"go-compositelit--struct@go","ctx":"go","fixture":"compositelit--struct","implicit":true,"kind":"go","site":"fixture.go:99:2"}

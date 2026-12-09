@@ -694,3 +694,15 @@ func TestSDKCallbacks(t *testing.T) {
 		t.Errorf("sdkCallbacks = %v", got)
 	}
 }
+
+// G18: only the callee of an arg-param or chan-recv hop is declared as started by a `go` statement; no other hop is.
+func TestGoStarts(t *testing.T) {
+	vs := []ComboVariant{
+		{Hops: []Hop{{Edge: "arg-param", Callee: "fixture.go:5:6 ctxGoE"}, {Edge: "return-result", Callee: "fixture.go:9:6 other"}}},
+		{Hops: []Hop{{Edge: "chan-send"}, {Edge: "chan-recv", Callee: "fixture.go:7:6 ctxChanE"}}},
+	}
+	got := goStarts(vs)
+	if len(got) != 2 || !got["fixture.go:5:6 ctxGoE"] || !got["fixture.go:7:6 ctxChanE"] {
+		t.Errorf("goStarts = %v", got)
+	}
+}

@@ -1,0 +1,12 @@
+{"callee":"fixture.go:111:6 ctxChanC","combo":"go-commclause--nil-channel@chan","ctx":"chan","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:132:2"}
+{"callee":"fixture.go:137:6 ctxWgC","combo":"go-commclause--nil-channel@wg","ctx":"wg","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:157:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-commclause--nil-channel@go","ctx":"go","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:34:2"}
+{"callee":"fixture.go:161:6 ctxGoSE","combo":"go-commclause--nil-channel@go","ctx":"go","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:180:2"}
+{"callee":"fixture.go:184:6 ctxChanSE","combo":"go-commclause--nil-channel@chan","ctx":"chan","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:205:2"}
+{"callee":"fixture.go:210:6 ctxWgSE","combo":"go-commclause--nil-channel@wg","ctx":"wg","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:230:2"}
+{"callee":"fixture.go:234:6 ctxGoSC","combo":"go-commclause--nil-channel@go","ctx":"go","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:253:2"}
+{"callee":"fixture.go:257:6 ctxChanSC","combo":"go-commclause--nil-channel@chan","ctx":"chan","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:278:2"}
+{"callee":"fixture.go:283:6 ctxWgSC","combo":"go-commclause--nil-channel@wg","ctx":"wg","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:303:2"}
+{"callee":"fixture.go:38:6 ctxChanE","combo":"go-commclause--nil-channel@chan","ctx":"chan","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:59:2"}
+{"callee":"fixture.go:64:6 ctxWgE","combo":"go-commclause--nil-channel@wg","ctx":"wg","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:84:2"}
+{"callee":"fixture.go:88:6 ctxGoC","combo":"go-commclause--nil-channel@go","ctx":"go","fixture":"commclause--nil-channel","implicit":true,"kind":"go","site":"fixture.go:107:2"}

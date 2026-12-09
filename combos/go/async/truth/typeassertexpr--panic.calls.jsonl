@@ -1,0 +1,12 @@
+{"callee":"fixture.go:112:6 ctxWgC","combo":"go-typeassertexpr--panic@wg","ctx":"wg","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:127:2"}
+{"callee":"fixture.go:131:6 ctxGoSE","combo":"go-typeassertexpr--panic@go","ctx":"go","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:145:2"}
+{"callee":"fixture.go:149:6 ctxChanSE","combo":"go-typeassertexpr--panic@chan","ctx":"chan","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:165:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-typeassertexpr--panic@go","ctx":"go","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:29:2"}
+{"callee":"fixture.go:170:6 ctxWgSE","combo":"go-typeassertexpr--panic@wg","ctx":"wg","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:185:2"}
+{"callee":"fixture.go:189:6 ctxGoSC","combo":"go-typeassertexpr--panic@go","ctx":"go","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:203:2"}
+{"callee":"fixture.go:207:6 ctxChanSC","combo":"go-typeassertexpr--panic@chan","ctx":"chan","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:223:2"}
+{"callee":"fixture.go:228:6 ctxWgSC","combo":"go-typeassertexpr--panic@wg","ctx":"wg","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:243:2"}
+{"callee":"fixture.go:33:6 ctxChanE","combo":"go-typeassertexpr--panic@chan","ctx":"chan","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:49:2"}
+{"callee":"fixture.go:54:6 ctxWgE","combo":"go-typeassertexpr--panic@wg","ctx":"wg","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:69:2"}
+{"callee":"fixture.go:73:6 ctxGoC","combo":"go-typeassertexpr--panic@go","ctx":"go","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:87:2"}
+{"callee":"fixture.go:91:6 ctxChanC","combo":"go-typeassertexpr--panic@chan","ctx":"chan","fixture":"typeassertexpr--panic","implicit":true,"kind":"go","site":"fixture.go:107:2"}

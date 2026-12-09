@@ -1,0 +1,12 @@
+{"callee":"fixture.go:112:6 ctxWgC","combo":"go-sliceexpr--three-index@wg","ctx":"wg","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:127:2"}
+{"callee":"fixture.go:131:6 ctxGoSE","combo":"go-sliceexpr--three-index@go","ctx":"go","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:145:2"}
+{"callee":"fixture.go:149:6 ctxChanSE","combo":"go-sliceexpr--three-index@chan","ctx":"chan","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:165:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-sliceexpr--three-index@go","ctx":"go","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:29:2"}
+{"callee":"fixture.go:170:6 ctxWgSE","combo":"go-sliceexpr--three-index@wg","ctx":"wg","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:185:2"}
+{"callee":"fixture.go:189:6 ctxGoSC","combo":"go-sliceexpr--three-index@go","ctx":"go","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:203:2"}
+{"callee":"fixture.go:207:6 ctxChanSC","combo":"go-sliceexpr--three-index@chan","ctx":"chan","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:223:2"}
+{"callee":"fixture.go:228:6 ctxWgSC","combo":"go-sliceexpr--three-index@wg","ctx":"wg","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:243:2"}
+{"callee":"fixture.go:33:6 ctxChanE","combo":"go-sliceexpr--three-index@chan","ctx":"chan","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:49:2"}
+{"callee":"fixture.go:54:6 ctxWgE","combo":"go-sliceexpr--three-index@wg","ctx":"wg","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:69:2"}
+{"callee":"fixture.go:73:6 ctxGoC","combo":"go-sliceexpr--three-index@go","ctx":"go","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:87:2"}
+{"callee":"fixture.go:91:6 ctxChanC","combo":"go-sliceexpr--three-index@chan","ctx":"chan","fixture":"sliceexpr--three-index","implicit":true,"kind":"go","site":"fixture.go:107:2"}

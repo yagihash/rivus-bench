@@ -1,0 +1,15 @@
+{"callee":"fixture.go:111:6 ctxChanI","combo":"go-ifstmt--chain@chan","ctx":"chan","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:132:2"}
+{"callee":"fixture.go:137:6 ctxWgI","combo":"go-ifstmt--chain@wg","ctx":"wg","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:157:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-ifstmt--chain@go","ctx":"go","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:34:2"}
+{"callee":"fixture.go:161:6 ctxGoC","combo":"go-ifstmt--chain@go","ctx":"go","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:180:2"}
+{"callee":"fixture.go:184:6 ctxChanC","combo":"go-ifstmt--chain@chan","ctx":"chan","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:205:2"}
+{"callee":"fixture.go:210:6 ctxWgC","combo":"go-ifstmt--chain@wg","ctx":"wg","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:230:2"}
+{"callee":"fixture.go:234:6 ctxGoSE","combo":"go-ifstmt--chain@go","ctx":"go","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:253:2"}
+{"callee":"fixture.go:257:6 ctxChanSE","combo":"go-ifstmt--chain@chan","ctx":"chan","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:278:2"}
+{"callee":"fixture.go:283:6 ctxWgSE","combo":"go-ifstmt--chain@wg","ctx":"wg","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:303:2"}
+{"callee":"fixture.go:307:6 ctxGoSC","combo":"go-ifstmt--chain@go","ctx":"go","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:326:2"}
+{"callee":"fixture.go:330:6 ctxChanSC","combo":"go-ifstmt--chain@chan","ctx":"chan","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:351:2"}
+{"callee":"fixture.go:356:6 ctxWgSC","combo":"go-ifstmt--chain@wg","ctx":"wg","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:376:2"}
+{"callee":"fixture.go:38:6 ctxChanE","combo":"go-ifstmt--chain@chan","ctx":"chan","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:59:2"}
+{"callee":"fixture.go:64:6 ctxWgE","combo":"go-ifstmt--chain@wg","ctx":"wg","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:84:2"}
+{"callee":"fixture.go:88:6 ctxGoI","combo":"go-ifstmt--chain@go","ctx":"go","fixture":"ifstmt--chain","implicit":true,"kind":"go","site":"fixture.go:107:2"}

@@ -1,0 +1,15 @@
+{"callee":"fixture.go:100:6 ctxGoI","combo":"go-caseclause--type@go","ctx":"go","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:123:2"}
+{"callee":"fixture.go:127:6 ctxChanI","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:152:2"}
+{"callee":"fixture.go:157:6 ctxWgI","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:181:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-caseclause--type@go","ctx":"go","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:38:2"}
+{"callee":"fixture.go:185:6 ctxGoC","combo":"go-caseclause--type@go","ctx":"go","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:208:2"}
+{"callee":"fixture.go:212:6 ctxChanC","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:237:2"}
+{"callee":"fixture.go:242:6 ctxWgC","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:266:2"}
+{"callee":"fixture.go:270:6 ctxGoSE","combo":"go-caseclause--type@go","ctx":"go","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:293:2"}
+{"callee":"fixture.go:297:6 ctxChanSE","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:322:2"}
+{"callee":"fixture.go:327:6 ctxWgSE","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:351:2"}
+{"callee":"fixture.go:355:6 ctxGoSC","combo":"go-caseclause--type@go","ctx":"go","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:378:2"}
+{"callee":"fixture.go:382:6 ctxChanSC","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:407:2"}
+{"callee":"fixture.go:412:6 ctxWgSC","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:436:2"}
+{"callee":"fixture.go:42:6 ctxChanE","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:67:2"}
+{"callee":"fixture.go:72:6 ctxWgE","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:96:2"}

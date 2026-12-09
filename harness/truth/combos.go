@@ -190,6 +190,14 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 		}
 		return l, nil
 	}
+	if l.Name == "go" {
+		in := filepath.Join("combos", "go", "async", "fixtures") // one package, built as a base fixture is, from its own tree
+		l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
+			return goBuildIn(in, root, id, tmp, wrapped)
+		}
+		l.BuildExtra = nil
+		return l, nil
+	}
 	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
 	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
 	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) { return "", err }
@@ -507,21 +515,35 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		}
 		return l.Resolve(src, kinds, es)
 	}
-	if cbs := sdkCallbacks(rec.Variants); len(cbs) == 0 {
+	// the callees that an async context declares as started by a construct that the base row does not list: the SDK's call of a Dart
+	// callback (see sdkCallbacks), or the `go` statement that starts the goroutine of a Go context (see goStarts)
+	declared := map[string][]string{}
+	if l.Name == "go" {
+		if set == setAsync {
+			for c := range goStarts(rec.Variants) {
+				declared[c] = []string{"go"}
+			}
+		}
+	} else {
+		for c := range sdkCallbacks(rec.Variants) {
+			declared[c] = []string{"await-std", "std-callback"}
+		}
+	}
+	if len(declared) == 0 {
 		res, err = resolve(row.ComboKinds(), union)
-	} else { // an async context whose callee the SDK calls: that one call is an await-std (the caller is suspended at the `await`), which the context declares (see sdkCallbacks)
+	} else { // the declared kinds count for the edges to those callees only; any other implicit call must be claimed by the row's own kinds
 		seen := map[string]bool{}
 		for _, e := range union {
 			kinds := row.ComboKinds()
 			seen[e.Callee] = true
-			if cbs[e.Callee] {
+			if add, ok := declared[e.Callee]; ok {
 				kinds = slices.Clone(kinds) // a callback of `Future.then` shows its suspended caller at the `await` (await-std); one of `Stream.listen` the call of the SDK that delivers the event (std-callback)
-				for _, k := range []string{"await-std", "std-callback"} {
+				for _, k := range add {
 					if !slices.Contains(kinds, k) {
 						kinds = append(kinds, k)
 					}
 				}
-				if e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
+				if l.Name != "go" && e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
 					e.Via = "std"
 				}
 			}
@@ -534,9 +556,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			}
 			res = append(res, r...)
 		}
-		for _, cb := range sortedKeys(cbs) { // a call whose stack has no frame of the fixture has no site: it would be dropped, not recorded
+		for _, cb := range sortedKeys(declared) { // a call whose stack has no frame of the fixture has no site: it would be dropped, not recorded
 			if err == nil && !seen[cb] {
-				err = fmt.Errorf("the callback %s that the SDK calls was not observed with a site in the fixture", cb)
+				err = fmt.Errorf("the callee %s that the context declares as started by a construct was not observed with a site in the fixture", cb)
 			}
 		}
 	}
@@ -576,6 +598,24 @@ func sdkCallbacks(vs []ComboVariant) map[string]bool {
 	for _, v := range vs {
 		for _, h := range v.Hops {
 			if sdkCallbackHops[h.Edge] && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
+}
+
+// goStartHops are the hops of a Go async context that name the function a `go` statement starts: the argument of `go f(x)`, and the
+// receive of a channel that the goroutine's function makes (the `go` statement of `chan` passes the channel, not the value).
+var goStartHops = map[string]bool{"arg-param": true, "chan-recv": true}
+
+// goStarts are the callees that the hops of the variants declare as started by a `go` statement. A context's own goroutine function is
+// the one call of its fixture the base row does not list as an implicit `go`; any other implicit call must still be claimed by the row.
+func goStarts(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if goStartHops[h.Edge] && h.Callee != "" {
 				out[h.Callee] = true
 			}
 		}
