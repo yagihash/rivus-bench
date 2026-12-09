@@ -1,6 +1,8 @@
-{"callee":"fixture.dart:114:14 ctxListenC","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":true,"kind":"std-callback","site":"fixture.dart:128:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:102:14 ctxThenC","combo":"dart-enumdeclaration@then","ctx":"then","fixture":"enumdeclaration","implicit":true,"kind":"await-std","site":"fixture.dart:114:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:119:14 ctxListenC","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:134:18"}
+{"callee":"fixture.dart:132:68 func-lit","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":true,"kind":"std-callback","site":"fixture.dart:137:10","via":"std","via_entry":"StreamController.add"}
 {"callee":"fixture.dart:13:14 ctxAwaitI","combo":"dart-enumdeclaration@await","ctx":"await","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:24:9"}
 {"callee":"fixture.dart:29:14 ctxThenI","combo":"dart-enumdeclaration@then","ctx":"then","fixture":"enumdeclaration","implicit":true,"kind":"await-std","site":"fixture.dart:41:3","via":"std","via_entry":"Future.then"}
-{"callee":"fixture.dart:46:14 ctxListenI","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":true,"kind":"std-callback","site":"fixture.dart:60:10","via":"std","via_entry":"StreamController.add"}
-{"callee":"fixture.dart:81:14 ctxAwaitC","combo":"dart-enumdeclaration@await","ctx":"await","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:92:9"}
-{"callee":"fixture.dart:97:14 ctxThenC","combo":"dart-enumdeclaration@then","ctx":"then","fixture":"enumdeclaration","implicit":true,"kind":"await-std","site":"fixture.dart:109:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:46:14 ctxListenI","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:61:18"}
+{"callee":"fixture.dart:59:68 func-lit","combo":"dart-enumdeclaration@listen","ctx":"listen","fixture":"enumdeclaration","implicit":true,"kind":"std-callback","site":"fixture.dart:64:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:86:14 ctxAwaitC","combo":"dart-enumdeclaration@await","ctx":"await","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:97:9"}

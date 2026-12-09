@@ -78,17 +78,22 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_mixin_super_arg__listen() async {
   p('fixture.dart:78:14 flow_mixin_super_arg__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:83:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 mixin Wmflow_mixin_super_arg__awaitfor {
   int pass(int v) {
-    p('fixture.dart:90:7 Wmflow_mixin_super_arg__awaitfor.pass');
+    p('fixture.dart:95:7 Wmflow_mixin_super_arg__awaitfor.pass');
     return v;
   }
 }
@@ -96,7 +101,7 @@ mixin Wmflow_mixin_super_arg__awaitfor {
 class Whflow_mixin_super_arg__awaitfor with Wmflow_mixin_super_arg__awaitfor {}
 
 Future<void> flow_mixin_super_arg__awaitfor() async {
-  p('fixture.dart:98:14 flow_mixin_super_arg__awaitfor');
+  p('fixture.dart:103:14 flow_mixin_super_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -110,7 +115,7 @@ Future<void> flow_mixin_super_arg__awaitfor() async {
 
 mixin Wmctrl_1__await {
   int pass(int v) {
-    p('fixture.dart:112:7 Wmctrl_1__await.pass');
+    p('fixture.dart:117:7 Wmctrl_1__await.pass');
     return v;
   }
 }
@@ -118,7 +123,7 @@ mixin Wmctrl_1__await {
 class Whctrl_1__await with Wmctrl_1__await {}
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:120:14 ctxAwaitC');
+  p('fixture.dart:125:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final h = Whctrl_1__await();
@@ -127,14 +132,14 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:129:14 ctrl_1__await');
+  p('fixture.dart:134:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
 
 mixin Wmctrl_1__then {
   int pass(int v) {
-    p('fixture.dart:136:7 Wmctrl_1__then.pass');
+    p('fixture.dart:141:7 Wmctrl_1__then.pass');
     return v;
   }
 }
@@ -142,7 +147,7 @@ mixin Wmctrl_1__then {
 class Whctrl_1__then with Wmctrl_1__then {}
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:144:14 ctxThenC');
+  p('fixture.dart:149:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final h = Whctrl_1__then();
@@ -151,7 +156,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:153:14 ctrl_1__then');
+  p('fixture.dart:158:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -159,7 +164,7 @@ Future<void> ctrl_1__then() async {
 
 mixin Wmctrl_1__listen {
   int pass(int v) {
-    p('fixture.dart:161:7 Wmctrl_1__listen.pass');
+    p('fixture.dart:166:7 Wmctrl_1__listen.pass');
     return v;
   }
 }
@@ -167,7 +172,7 @@ mixin Wmctrl_1__listen {
 class Whctrl_1__listen with Wmctrl_1__listen {}
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:169:14 ctxListenC');
+  p('fixture.dart:174:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final h = Whctrl_1__listen();
@@ -176,19 +181,24 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:178:14 ctrl_1__listen');
+  p('fixture.dart:183:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:188:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 mixin Wmctrl_1__awaitfor {
   int pass(int v) {
-    p('fixture.dart:190:7 Wmctrl_1__awaitfor.pass');
+    p('fixture.dart:200:7 Wmctrl_1__awaitfor.pass');
     return v;
   }
 }
@@ -196,7 +206,7 @@ mixin Wmctrl_1__awaitfor {
 class Whctrl_1__awaitfor with Wmctrl_1__awaitfor {}
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:198:14 ctrl_1__awaitfor');
+  p('fixture.dart:208:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -210,7 +220,7 @@ Future<void> ctrl_1__awaitfor() async {
 
 mixin Wmflow_mixin_super_arg_string__await {
   String pass(String v) {
-    p('fixture.dart:212:10 Wmflow_mixin_super_arg_string__await.pass');
+    p('fixture.dart:222:10 Wmflow_mixin_super_arg_string__await.pass');
     return v;
   }
 }
@@ -218,7 +228,7 @@ mixin Wmflow_mixin_super_arg_string__await {
 class Whflow_mixin_super_arg_string__await with Wmflow_mixin_super_arg_string__await {}
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:220:14 ctxAwaitSE');
+  p('fixture.dart:230:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final h = Whflow_mixin_super_arg_string__await();
@@ -227,14 +237,14 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_mixin_super_arg_string__await() async {
-  p('fixture.dart:229:14 flow_mixin_super_arg_string__await');
+  p('fixture.dart:239:14 flow_mixin_super_arg_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
 
 mixin Wmflow_mixin_super_arg_string__then {
   String pass(String v) {
-    p('fixture.dart:236:10 Wmflow_mixin_super_arg_string__then.pass');
+    p('fixture.dart:246:10 Wmflow_mixin_super_arg_string__then.pass');
     return v;
   }
 }
@@ -242,7 +252,7 @@ mixin Wmflow_mixin_super_arg_string__then {
 class Whflow_mixin_super_arg_string__then with Wmflow_mixin_super_arg_string__then {}
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:244:14 ctxThenSE');
+  p('fixture.dart:254:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final h = Whflow_mixin_super_arg_string__then();
@@ -251,7 +261,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_mixin_super_arg_string__then() async {
-  p('fixture.dart:253:14 flow_mixin_super_arg_string__then');
+  p('fixture.dart:263:14 flow_mixin_super_arg_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -259,7 +269,7 @@ Future<void> flow_mixin_super_arg_string__then() async {
 
 mixin Wmflow_mixin_super_arg_string__listen {
   String pass(String v) {
-    p('fixture.dart:261:10 Wmflow_mixin_super_arg_string__listen.pass');
+    p('fixture.dart:271:10 Wmflow_mixin_super_arg_string__listen.pass');
     return v;
   }
 }
@@ -267,7 +277,7 @@ mixin Wmflow_mixin_super_arg_string__listen {
 class Whflow_mixin_super_arg_string__listen with Wmflow_mixin_super_arg_string__listen {}
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:269:14 ctxListenSE');
+  p('fixture.dart:279:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final h = Whflow_mixin_super_arg_string__listen();
@@ -276,19 +286,24 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_mixin_super_arg_string__listen() async {
-  p('fixture.dart:278:14 flow_mixin_super_arg_string__listen');
+  p('fixture.dart:288:14 flow_mixin_super_arg_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:293:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 mixin Wmflow_mixin_super_arg_string__awaitfor {
   String pass(String v) {
-    p('fixture.dart:290:10 Wmflow_mixin_super_arg_string__awaitfor.pass');
+    p('fixture.dart:305:10 Wmflow_mixin_super_arg_string__awaitfor.pass');
     return v;
   }
 }
@@ -296,7 +311,7 @@ mixin Wmflow_mixin_super_arg_string__awaitfor {
 class Whflow_mixin_super_arg_string__awaitfor with Wmflow_mixin_super_arg_string__awaitfor {}
 
 Future<void> flow_mixin_super_arg_string__awaitfor() async {
-  p('fixture.dart:298:14 flow_mixin_super_arg_string__awaitfor');
+  p('fixture.dart:313:14 flow_mixin_super_arg_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -310,7 +325,7 @@ Future<void> flow_mixin_super_arg_string__awaitfor() async {
 
 mixin Wmctrl_2__await {
   String pass(String v) {
-    p('fixture.dart:312:10 Wmctrl_2__await.pass');
+    p('fixture.dart:327:10 Wmctrl_2__await.pass');
     return v;
   }
 }
@@ -318,7 +333,7 @@ mixin Wmctrl_2__await {
 class Whctrl_2__await with Wmctrl_2__await {}
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:320:14 ctxAwaitSC');
+  p('fixture.dart:335:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final h = Whctrl_2__await();
@@ -327,14 +342,14 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:329:14 ctrl_2__await');
+  p('fixture.dart:344:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
 
 mixin Wmctrl_2__then {
   String pass(String v) {
-    p('fixture.dart:336:10 Wmctrl_2__then.pass');
+    p('fixture.dart:351:10 Wmctrl_2__then.pass');
     return v;
   }
 }
@@ -342,7 +357,7 @@ mixin Wmctrl_2__then {
 class Whctrl_2__then with Wmctrl_2__then {}
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:344:14 ctxThenSC');
+  p('fixture.dart:359:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final h = Whctrl_2__then();
@@ -351,7 +366,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:353:14 ctrl_2__then');
+  p('fixture.dart:368:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -359,7 +374,7 @@ Future<void> ctrl_2__then() async {
 
 mixin Wmctrl_2__listen {
   String pass(String v) {
-    p('fixture.dart:361:10 Wmctrl_2__listen.pass');
+    p('fixture.dart:376:10 Wmctrl_2__listen.pass');
     return v;
   }
 }
@@ -367,7 +382,7 @@ mixin Wmctrl_2__listen {
 class Whctrl_2__listen with Wmctrl_2__listen {}
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:369:14 ctxListenSC');
+  p('fixture.dart:384:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final h = Whctrl_2__listen();
@@ -376,19 +391,24 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:378:14 ctrl_2__listen');
+  p('fixture.dart:393:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:398:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 mixin Wmctrl_2__awaitfor {
   String pass(String v) {
-    p('fixture.dart:390:10 Wmctrl_2__awaitfor.pass');
+    p('fixture.dart:410:10 Wmctrl_2__awaitfor.pass');
     return v;
   }
 }
@@ -396,7 +416,7 @@ mixin Wmctrl_2__awaitfor {
 class Whctrl_2__awaitfor with Wmctrl_2__awaitfor {}
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:398:14 ctrl_2__awaitfor');
+  p('fixture.dart:418:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

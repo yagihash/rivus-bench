@@ -153,12 +153,17 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_setter_arg__listen() async {
   p('fixture.dart:153:14 flow_setter_arg__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:158:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Fxflow_setter_arg__awaitfor {
@@ -167,33 +172,33 @@ class Fxflow_setter_arg__awaitfor {
   int _v = 0;
   Fxflow_setter_arg__awaitfor? next;
   int get v {
-    p('fixture.dart:169:11 Fxflow_setter_arg__awaitfor.v');
+    p('fixture.dart:174:11 Fxflow_setter_arg__awaitfor.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:173:7 Fxflow_setter_arg__awaitfor.v');
+    p('fixture.dart:178:7 Fxflow_setter_arg__awaitfor.v');
     _v = x;
   }
   void put(int a) {
-    p('fixture.dart:177:8 Fxflow_setter_arg__awaitfor.put');
+    p('fixture.dart:182:8 Fxflow_setter_arg__awaitfor.put');
     h = a;
   }
   int m(int a) {
-    p('fixture.dart:181:7 Fxflow_setter_arg__awaitfor.m');
+    p('fixture.dart:186:7 Fxflow_setter_arg__awaitfor.m');
     return a;
   }
   int addf(int a) {
-    p('fixture.dart:185:7 Fxflow_setter_arg__awaitfor.addf');
+    p('fixture.dart:190:7 Fxflow_setter_arg__awaitfor.addf');
     return f + a;
   }
   int call(int a) {
-    p('fixture.dart:189:7 Fxflow_setter_arg__awaitfor.call');
+    p('fixture.dart:194:7 Fxflow_setter_arg__awaitfor.call');
     return a;
   }
 }
 
 Future<void> flow_setter_arg__awaitfor() async {
-  p('fixture.dart:195:14 flow_setter_arg__awaitfor');
+  p('fixture.dart:200:14 flow_setter_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -214,33 +219,33 @@ class Fxctrl_1__await {
   int _v = 0;
   Fxctrl_1__await? next;
   int get v {
-    p('fixture.dart:216:11 Fxctrl_1__await.v');
+    p('fixture.dart:221:11 Fxctrl_1__await.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:220:7 Fxctrl_1__await.v');
+    p('fixture.dart:225:7 Fxctrl_1__await.v');
     _v = x;
   }
   void put(int a) {
-    p('fixture.dart:224:8 Fxctrl_1__await.put');
+    p('fixture.dart:229:8 Fxctrl_1__await.put');
     h = a;
   }
   int m(int a) {
-    p('fixture.dart:228:7 Fxctrl_1__await.m');
+    p('fixture.dart:233:7 Fxctrl_1__await.m');
     return a;
   }
   int addf(int a) {
-    p('fixture.dart:232:7 Fxctrl_1__await.addf');
+    p('fixture.dart:237:7 Fxctrl_1__await.addf');
     return f + a;
   }
   int call(int a) {
-    p('fixture.dart:236:7 Fxctrl_1__await.call');
+    p('fixture.dart:241:7 Fxctrl_1__await.call');
     return a;
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:242:14 ctxAwaitC');
+  p('fixture.dart:247:14 ctxAwaitC');
   final u = ctxSrc;
   final a = 10;
   final b = 20;
@@ -252,7 +257,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:254:14 ctrl_1__await');
+  p('fixture.dart:259:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -263,33 +268,33 @@ class Fxctrl_1__then {
   int _v = 0;
   Fxctrl_1__then? next;
   int get v {
-    p('fixture.dart:265:11 Fxctrl_1__then.v');
+    p('fixture.dart:270:11 Fxctrl_1__then.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:269:7 Fxctrl_1__then.v');
+    p('fixture.dart:274:7 Fxctrl_1__then.v');
     _v = x;
   }
   void put(int a) {
-    p('fixture.dart:273:8 Fxctrl_1__then.put');
+    p('fixture.dart:278:8 Fxctrl_1__then.put');
     h = a;
   }
   int m(int a) {
-    p('fixture.dart:277:7 Fxctrl_1__then.m');
+    p('fixture.dart:282:7 Fxctrl_1__then.m');
     return a;
   }
   int addf(int a) {
-    p('fixture.dart:281:7 Fxctrl_1__then.addf');
+    p('fixture.dart:286:7 Fxctrl_1__then.addf');
     return f + a;
   }
   int call(int a) {
-    p('fixture.dart:285:7 Fxctrl_1__then.call');
+    p('fixture.dart:290:7 Fxctrl_1__then.call');
     return a;
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:291:14 ctxThenC');
+  p('fixture.dart:296:14 ctxThenC');
   final u = ctxSrc;
   final a = 10;
   final b = 20;
@@ -301,7 +306,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:303:14 ctrl_1__then');
+  p('fixture.dart:308:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -313,33 +318,33 @@ class Fxctrl_1__listen {
   int _v = 0;
   Fxctrl_1__listen? next;
   int get v {
-    p('fixture.dart:315:11 Fxctrl_1__listen.v');
+    p('fixture.dart:320:11 Fxctrl_1__listen.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:319:7 Fxctrl_1__listen.v');
+    p('fixture.dart:324:7 Fxctrl_1__listen.v');
     _v = x;
   }
   void put(int a) {
-    p('fixture.dart:323:8 Fxctrl_1__listen.put');
+    p('fixture.dart:328:8 Fxctrl_1__listen.put');
     h = a;
   }
   int m(int a) {
-    p('fixture.dart:327:7 Fxctrl_1__listen.m');
+    p('fixture.dart:332:7 Fxctrl_1__listen.m');
     return a;
   }
   int addf(int a) {
-    p('fixture.dart:331:7 Fxctrl_1__listen.addf');
+    p('fixture.dart:336:7 Fxctrl_1__listen.addf');
     return f + a;
   }
   int call(int a) {
-    p('fixture.dart:335:7 Fxctrl_1__listen.call');
+    p('fixture.dart:340:7 Fxctrl_1__listen.call');
     return a;
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:341:14 ctxListenC');
+  p('fixture.dart:346:14 ctxListenC');
   final u = ctxSrc;
   final a = 10;
   final b = 20;
@@ -351,14 +356,19 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:353:14 ctrl_1__listen');
+  p('fixture.dart:358:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:363:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Fxctrl_1__awaitfor {
@@ -367,33 +377,33 @@ class Fxctrl_1__awaitfor {
   int _v = 0;
   Fxctrl_1__awaitfor? next;
   int get v {
-    p('fixture.dart:369:11 Fxctrl_1__awaitfor.v');
+    p('fixture.dart:379:11 Fxctrl_1__awaitfor.v');
     return _v;
   }
   set v(int x) {
-    p('fixture.dart:373:7 Fxctrl_1__awaitfor.v');
+    p('fixture.dart:383:7 Fxctrl_1__awaitfor.v');
     _v = x;
   }
   void put(int a) {
-    p('fixture.dart:377:8 Fxctrl_1__awaitfor.put');
+    p('fixture.dart:387:8 Fxctrl_1__awaitfor.put');
     h = a;
   }
   int m(int a) {
-    p('fixture.dart:381:7 Fxctrl_1__awaitfor.m');
+    p('fixture.dart:391:7 Fxctrl_1__awaitfor.m');
     return a;
   }
   int addf(int a) {
-    p('fixture.dart:385:7 Fxctrl_1__awaitfor.addf');
+    p('fixture.dart:395:7 Fxctrl_1__awaitfor.addf');
     return f + a;
   }
   int call(int a) {
-    p('fixture.dart:389:7 Fxctrl_1__awaitfor.call');
+    p('fixture.dart:399:7 Fxctrl_1__awaitfor.call');
     return a;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:395:14 ctrl_1__awaitfor');
+  p('fixture.dart:405:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -414,33 +424,33 @@ class Fxflow_setter_arg_string__await {
   String _v = "";
   Fxflow_setter_arg_string__await? next;
   String get v {
-    p('fixture.dart:416:14 Fxflow_setter_arg_string__await.v');
+    p('fixture.dart:426:14 Fxflow_setter_arg_string__await.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:420:7 Fxflow_setter_arg_string__await.v');
+    p('fixture.dart:430:7 Fxflow_setter_arg_string__await.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:424:8 Fxflow_setter_arg_string__await.put');
+    p('fixture.dart:434:8 Fxflow_setter_arg_string__await.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:428:10 Fxflow_setter_arg_string__await.m');
+    p('fixture.dart:438:10 Fxflow_setter_arg_string__await.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:432:10 Fxflow_setter_arg_string__await.addf');
+    p('fixture.dart:442:10 Fxflow_setter_arg_string__await.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:436:10 Fxflow_setter_arg_string__await.call');
+    p('fixture.dart:446:10 Fxflow_setter_arg_string__await.call');
     return a;
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:442:14 ctxAwaitSE');
+  p('fixture.dart:452:14 ctxAwaitSE');
   final u = "c30";
   final a = ctxSrc;
   final b = "c20";
@@ -452,7 +462,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_setter_arg_string__await() async {
-  p('fixture.dart:454:14 flow_setter_arg_string__await');
+  p('fixture.dart:464:14 flow_setter_arg_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -463,33 +473,33 @@ class Fxflow_setter_arg_string__then {
   String _v = "";
   Fxflow_setter_arg_string__then? next;
   String get v {
-    p('fixture.dart:465:14 Fxflow_setter_arg_string__then.v');
+    p('fixture.dart:475:14 Fxflow_setter_arg_string__then.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:469:7 Fxflow_setter_arg_string__then.v');
+    p('fixture.dart:479:7 Fxflow_setter_arg_string__then.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:473:8 Fxflow_setter_arg_string__then.put');
+    p('fixture.dart:483:8 Fxflow_setter_arg_string__then.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:477:10 Fxflow_setter_arg_string__then.m');
+    p('fixture.dart:487:10 Fxflow_setter_arg_string__then.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:481:10 Fxflow_setter_arg_string__then.addf');
+    p('fixture.dart:491:10 Fxflow_setter_arg_string__then.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:485:10 Fxflow_setter_arg_string__then.call');
+    p('fixture.dart:495:10 Fxflow_setter_arg_string__then.call');
     return a;
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:491:14 ctxThenSE');
+  p('fixture.dart:501:14 ctxThenSE');
   final u = "c30";
   final a = ctxSrc;
   final b = "c20";
@@ -501,7 +511,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_setter_arg_string__then() async {
-  p('fixture.dart:503:14 flow_setter_arg_string__then');
+  p('fixture.dart:513:14 flow_setter_arg_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -513,33 +523,33 @@ class Fxflow_setter_arg_string__listen {
   String _v = "";
   Fxflow_setter_arg_string__listen? next;
   String get v {
-    p('fixture.dart:515:14 Fxflow_setter_arg_string__listen.v');
+    p('fixture.dart:525:14 Fxflow_setter_arg_string__listen.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:519:7 Fxflow_setter_arg_string__listen.v');
+    p('fixture.dart:529:7 Fxflow_setter_arg_string__listen.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:523:8 Fxflow_setter_arg_string__listen.put');
+    p('fixture.dart:533:8 Fxflow_setter_arg_string__listen.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:527:10 Fxflow_setter_arg_string__listen.m');
+    p('fixture.dart:537:10 Fxflow_setter_arg_string__listen.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:531:10 Fxflow_setter_arg_string__listen.addf');
+    p('fixture.dart:541:10 Fxflow_setter_arg_string__listen.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:535:10 Fxflow_setter_arg_string__listen.call');
+    p('fixture.dart:545:10 Fxflow_setter_arg_string__listen.call');
     return a;
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:541:14 ctxListenSE');
+  p('fixture.dart:551:14 ctxListenSE');
   final u = "c30";
   final a = ctxSrc;
   final b = "c20";
@@ -551,14 +561,19 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_setter_arg_string__listen() async {
-  p('fixture.dart:553:14 flow_setter_arg_string__listen');
+  p('fixture.dart:563:14 flow_setter_arg_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:568:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Fxflow_setter_arg_string__awaitfor {
@@ -567,33 +582,33 @@ class Fxflow_setter_arg_string__awaitfor {
   String _v = "";
   Fxflow_setter_arg_string__awaitfor? next;
   String get v {
-    p('fixture.dart:569:14 Fxflow_setter_arg_string__awaitfor.v');
+    p('fixture.dart:584:14 Fxflow_setter_arg_string__awaitfor.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:573:7 Fxflow_setter_arg_string__awaitfor.v');
+    p('fixture.dart:588:7 Fxflow_setter_arg_string__awaitfor.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:577:8 Fxflow_setter_arg_string__awaitfor.put');
+    p('fixture.dart:592:8 Fxflow_setter_arg_string__awaitfor.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:581:10 Fxflow_setter_arg_string__awaitfor.m');
+    p('fixture.dart:596:10 Fxflow_setter_arg_string__awaitfor.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:585:10 Fxflow_setter_arg_string__awaitfor.addf');
+    p('fixture.dart:600:10 Fxflow_setter_arg_string__awaitfor.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:589:10 Fxflow_setter_arg_string__awaitfor.call');
+    p('fixture.dart:604:10 Fxflow_setter_arg_string__awaitfor.call');
     return a;
   }
 }
 
 Future<void> flow_setter_arg_string__awaitfor() async {
-  p('fixture.dart:595:14 flow_setter_arg_string__awaitfor');
+  p('fixture.dart:610:14 flow_setter_arg_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -614,33 +629,33 @@ class Fxctrl_2__await {
   String _v = "";
   Fxctrl_2__await? next;
   String get v {
-    p('fixture.dart:616:14 Fxctrl_2__await.v');
+    p('fixture.dart:631:14 Fxctrl_2__await.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:620:7 Fxctrl_2__await.v');
+    p('fixture.dart:635:7 Fxctrl_2__await.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:624:8 Fxctrl_2__await.put');
+    p('fixture.dart:639:8 Fxctrl_2__await.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:628:10 Fxctrl_2__await.m');
+    p('fixture.dart:643:10 Fxctrl_2__await.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:632:10 Fxctrl_2__await.addf');
+    p('fixture.dart:647:10 Fxctrl_2__await.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:636:10 Fxctrl_2__await.call');
+    p('fixture.dart:651:10 Fxctrl_2__await.call');
     return a;
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:642:14 ctxAwaitSC');
+  p('fixture.dart:657:14 ctxAwaitSC');
   final u = ctxSrc;
   final a = "c10";
   final b = "c20";
@@ -652,7 +667,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:654:14 ctrl_2__await');
+  p('fixture.dart:669:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -663,33 +678,33 @@ class Fxctrl_2__then {
   String _v = "";
   Fxctrl_2__then? next;
   String get v {
-    p('fixture.dart:665:14 Fxctrl_2__then.v');
+    p('fixture.dart:680:14 Fxctrl_2__then.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:669:7 Fxctrl_2__then.v');
+    p('fixture.dart:684:7 Fxctrl_2__then.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:673:8 Fxctrl_2__then.put');
+    p('fixture.dart:688:8 Fxctrl_2__then.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:677:10 Fxctrl_2__then.m');
+    p('fixture.dart:692:10 Fxctrl_2__then.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:681:10 Fxctrl_2__then.addf');
+    p('fixture.dart:696:10 Fxctrl_2__then.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:685:10 Fxctrl_2__then.call');
+    p('fixture.dart:700:10 Fxctrl_2__then.call');
     return a;
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:691:14 ctxThenSC');
+  p('fixture.dart:706:14 ctxThenSC');
   final u = ctxSrc;
   final a = "c10";
   final b = "c20";
@@ -701,7 +716,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:703:14 ctrl_2__then');
+  p('fixture.dart:718:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -713,33 +728,33 @@ class Fxctrl_2__listen {
   String _v = "";
   Fxctrl_2__listen? next;
   String get v {
-    p('fixture.dart:715:14 Fxctrl_2__listen.v');
+    p('fixture.dart:730:14 Fxctrl_2__listen.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:719:7 Fxctrl_2__listen.v');
+    p('fixture.dart:734:7 Fxctrl_2__listen.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:723:8 Fxctrl_2__listen.put');
+    p('fixture.dart:738:8 Fxctrl_2__listen.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:727:10 Fxctrl_2__listen.m');
+    p('fixture.dart:742:10 Fxctrl_2__listen.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:731:10 Fxctrl_2__listen.addf');
+    p('fixture.dart:746:10 Fxctrl_2__listen.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:735:10 Fxctrl_2__listen.call');
+    p('fixture.dart:750:10 Fxctrl_2__listen.call');
     return a;
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:741:14 ctxListenSC');
+  p('fixture.dart:756:14 ctxListenSC');
   final u = ctxSrc;
   final a = "c10";
   final b = "c20";
@@ -751,14 +766,19 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:753:14 ctrl_2__listen');
+  p('fixture.dart:768:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:773:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Fxctrl_2__awaitfor {
@@ -767,33 +787,33 @@ class Fxctrl_2__awaitfor {
   String _v = "";
   Fxctrl_2__awaitfor? next;
   String get v {
-    p('fixture.dart:769:14 Fxctrl_2__awaitfor.v');
+    p('fixture.dart:789:14 Fxctrl_2__awaitfor.v');
     return _v;
   }
   set v(String x) {
-    p('fixture.dart:773:7 Fxctrl_2__awaitfor.v');
+    p('fixture.dart:793:7 Fxctrl_2__awaitfor.v');
     _v = x;
   }
   void put(String a) {
-    p('fixture.dart:777:8 Fxctrl_2__awaitfor.put');
+    p('fixture.dart:797:8 Fxctrl_2__awaitfor.put');
     h = a;
   }
   String m(String a) {
-    p('fixture.dart:781:10 Fxctrl_2__awaitfor.m');
+    p('fixture.dart:801:10 Fxctrl_2__awaitfor.m');
     return a;
   }
   String addf(String a) {
-    p('fixture.dart:785:10 Fxctrl_2__awaitfor.addf');
+    p('fixture.dart:805:10 Fxctrl_2__awaitfor.addf');
     return f + a;
   }
   String call(String a) {
-    p('fixture.dart:789:10 Fxctrl_2__awaitfor.call');
+    p('fixture.dart:809:10 Fxctrl_2__awaitfor.call');
     return a;
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:795:14 ctrl_2__awaitfor');
+  p('fixture.dart:815:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

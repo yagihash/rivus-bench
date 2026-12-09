@@ -93,30 +93,35 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_super_method_arg__listen() async {
   p('fixture.dart:93:14 flow_super_method_arg__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:98:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Upflow_super_method_arg__awaitfor {
   int pass(int x) {
-    p('fixture.dart:105:7 Upflow_super_method_arg__awaitfor.pass');
+    p('fixture.dart:110:7 Upflow_super_method_arg__awaitfor.pass');
     return x;
   }
 }
 class Downflow_super_method_arg__awaitfor extends Upflow_super_method_arg__awaitfor {
   @override
   int pass(int x) {
-    p('fixture.dart:112:7 Downflow_super_method_arg__awaitfor.pass');
+    p('fixture.dart:117:7 Downflow_super_method_arg__awaitfor.pass');
     return super.pass(x);
   }
 }
 
 Future<void> flow_super_method_arg__awaitfor() async {
-  p('fixture.dart:118:14 flow_super_method_arg__awaitfor');
+  p('fixture.dart:123:14 flow_super_method_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -130,20 +135,20 @@ Future<void> flow_super_method_arg__awaitfor() async {
 
 class Upctrl_1__await {
   int pass(int x) {
-    p('fixture.dart:132:7 Upctrl_1__await.pass');
+    p('fixture.dart:137:7 Upctrl_1__await.pass');
     return x;
   }
 }
 class Downctrl_1__await extends Upctrl_1__await {
   @override
   int pass(int x) {
-    p('fixture.dart:139:7 Downctrl_1__await.pass');
+    p('fixture.dart:144:7 Downctrl_1__await.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:145:14 ctxAwaitC');
+  p('fixture.dart:150:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final o = Downctrl_1__await();
@@ -152,27 +157,27 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:154:14 ctrl_1__await');
+  p('fixture.dart:159:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
 
 class Upctrl_1__then {
   int pass(int x) {
-    p('fixture.dart:161:7 Upctrl_1__then.pass');
+    p('fixture.dart:166:7 Upctrl_1__then.pass');
     return x;
   }
 }
 class Downctrl_1__then extends Upctrl_1__then {
   @override
   int pass(int x) {
-    p('fixture.dart:168:7 Downctrl_1__then.pass');
+    p('fixture.dart:173:7 Downctrl_1__then.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:174:14 ctxThenC');
+  p('fixture.dart:179:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final o = Downctrl_1__then();
@@ -181,7 +186,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:183:14 ctrl_1__then');
+  p('fixture.dart:188:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -189,20 +194,20 @@ Future<void> ctrl_1__then() async {
 
 class Upctrl_1__listen {
   int pass(int x) {
-    p('fixture.dart:191:7 Upctrl_1__listen.pass');
+    p('fixture.dart:196:7 Upctrl_1__listen.pass');
     return x;
   }
 }
 class Downctrl_1__listen extends Upctrl_1__listen {
   @override
   int pass(int x) {
-    p('fixture.dart:198:7 Downctrl_1__listen.pass');
+    p('fixture.dart:203:7 Downctrl_1__listen.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:204:14 ctxListenC');
+  p('fixture.dart:209:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final o = Downctrl_1__listen();
@@ -211,32 +216,37 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:213:14 ctrl_1__listen');
+  p('fixture.dart:218:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:223:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Upctrl_1__awaitfor {
   int pass(int x) {
-    p('fixture.dart:225:7 Upctrl_1__awaitfor.pass');
+    p('fixture.dart:235:7 Upctrl_1__awaitfor.pass');
     return x;
   }
 }
 class Downctrl_1__awaitfor extends Upctrl_1__awaitfor {
   @override
   int pass(int x) {
-    p('fixture.dart:232:7 Downctrl_1__awaitfor.pass');
+    p('fixture.dart:242:7 Downctrl_1__awaitfor.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:238:14 ctrl_1__awaitfor');
+  p('fixture.dart:248:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -250,20 +260,20 @@ Future<void> ctrl_1__awaitfor() async {
 
 class Upflow_super_method_arg_string__await {
   String pass(String x) {
-    p('fixture.dart:252:10 Upflow_super_method_arg_string__await.pass');
+    p('fixture.dart:262:10 Upflow_super_method_arg_string__await.pass');
     return x;
   }
 }
 class Downflow_super_method_arg_string__await extends Upflow_super_method_arg_string__await {
   @override
   String pass(String x) {
-    p('fixture.dart:259:10 Downflow_super_method_arg_string__await.pass');
+    p('fixture.dart:269:10 Downflow_super_method_arg_string__await.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:265:14 ctxAwaitSE');
+  p('fixture.dart:275:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final o = Downflow_super_method_arg_string__await();
@@ -272,27 +282,27 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_super_method_arg_string__await() async {
-  p('fixture.dart:274:14 flow_super_method_arg_string__await');
+  p('fixture.dart:284:14 flow_super_method_arg_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
 
 class Upflow_super_method_arg_string__then {
   String pass(String x) {
-    p('fixture.dart:281:10 Upflow_super_method_arg_string__then.pass');
+    p('fixture.dart:291:10 Upflow_super_method_arg_string__then.pass');
     return x;
   }
 }
 class Downflow_super_method_arg_string__then extends Upflow_super_method_arg_string__then {
   @override
   String pass(String x) {
-    p('fixture.dart:288:10 Downflow_super_method_arg_string__then.pass');
+    p('fixture.dart:298:10 Downflow_super_method_arg_string__then.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:294:14 ctxThenSE');
+  p('fixture.dart:304:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final o = Downflow_super_method_arg_string__then();
@@ -301,7 +311,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_super_method_arg_string__then() async {
-  p('fixture.dart:303:14 flow_super_method_arg_string__then');
+  p('fixture.dart:313:14 flow_super_method_arg_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -309,20 +319,20 @@ Future<void> flow_super_method_arg_string__then() async {
 
 class Upflow_super_method_arg_string__listen {
   String pass(String x) {
-    p('fixture.dart:311:10 Upflow_super_method_arg_string__listen.pass');
+    p('fixture.dart:321:10 Upflow_super_method_arg_string__listen.pass');
     return x;
   }
 }
 class Downflow_super_method_arg_string__listen extends Upflow_super_method_arg_string__listen {
   @override
   String pass(String x) {
-    p('fixture.dart:318:10 Downflow_super_method_arg_string__listen.pass');
+    p('fixture.dart:328:10 Downflow_super_method_arg_string__listen.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:324:14 ctxListenSE');
+  p('fixture.dart:334:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final o = Downflow_super_method_arg_string__listen();
@@ -331,32 +341,37 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_super_method_arg_string__listen() async {
-  p('fixture.dart:333:14 flow_super_method_arg_string__listen');
+  p('fixture.dart:343:14 flow_super_method_arg_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:348:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Upflow_super_method_arg_string__awaitfor {
   String pass(String x) {
-    p('fixture.dart:345:10 Upflow_super_method_arg_string__awaitfor.pass');
+    p('fixture.dart:360:10 Upflow_super_method_arg_string__awaitfor.pass');
     return x;
   }
 }
 class Downflow_super_method_arg_string__awaitfor extends Upflow_super_method_arg_string__awaitfor {
   @override
   String pass(String x) {
-    p('fixture.dart:352:10 Downflow_super_method_arg_string__awaitfor.pass');
+    p('fixture.dart:367:10 Downflow_super_method_arg_string__awaitfor.pass');
     return super.pass(x);
   }
 }
 
 Future<void> flow_super_method_arg_string__awaitfor() async {
-  p('fixture.dart:358:14 flow_super_method_arg_string__awaitfor');
+  p('fixture.dart:373:14 flow_super_method_arg_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -370,20 +385,20 @@ Future<void> flow_super_method_arg_string__awaitfor() async {
 
 class Upctrl_2__await {
   String pass(String x) {
-    p('fixture.dart:372:10 Upctrl_2__await.pass');
+    p('fixture.dart:387:10 Upctrl_2__await.pass');
     return x;
   }
 }
 class Downctrl_2__await extends Upctrl_2__await {
   @override
   String pass(String x) {
-    p('fixture.dart:379:10 Downctrl_2__await.pass');
+    p('fixture.dart:394:10 Downctrl_2__await.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:385:14 ctxAwaitSC');
+  p('fixture.dart:400:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Downctrl_2__await();
@@ -392,27 +407,27 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:394:14 ctrl_2__await');
+  p('fixture.dart:409:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
 
 class Upctrl_2__then {
   String pass(String x) {
-    p('fixture.dart:401:10 Upctrl_2__then.pass');
+    p('fixture.dart:416:10 Upctrl_2__then.pass');
     return x;
   }
 }
 class Downctrl_2__then extends Upctrl_2__then {
   @override
   String pass(String x) {
-    p('fixture.dart:408:10 Downctrl_2__then.pass');
+    p('fixture.dart:423:10 Downctrl_2__then.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:414:14 ctxThenSC');
+  p('fixture.dart:429:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Downctrl_2__then();
@@ -421,7 +436,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:423:14 ctrl_2__then');
+  p('fixture.dart:438:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -429,20 +444,20 @@ Future<void> ctrl_2__then() async {
 
 class Upctrl_2__listen {
   String pass(String x) {
-    p('fixture.dart:431:10 Upctrl_2__listen.pass');
+    p('fixture.dart:446:10 Upctrl_2__listen.pass');
     return x;
   }
 }
 class Downctrl_2__listen extends Upctrl_2__listen {
   @override
   String pass(String x) {
-    p('fixture.dart:438:10 Downctrl_2__listen.pass');
+    p('fixture.dart:453:10 Downctrl_2__listen.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:444:14 ctxListenSC');
+  p('fixture.dart:459:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Downctrl_2__listen();
@@ -451,32 +466,37 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:453:14 ctrl_2__listen');
+  p('fixture.dart:468:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:473:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Upctrl_2__awaitfor {
   String pass(String x) {
-    p('fixture.dart:465:10 Upctrl_2__awaitfor.pass');
+    p('fixture.dart:485:10 Upctrl_2__awaitfor.pass');
     return x;
   }
 }
 class Downctrl_2__awaitfor extends Upctrl_2__awaitfor {
   @override
   String pass(String x) {
-    p('fixture.dart:472:10 Downctrl_2__awaitfor.pass');
+    p('fixture.dart:492:10 Downctrl_2__awaitfor.pass');
     return super.pass(x);
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:478:14 ctrl_2__awaitfor');
+  p('fixture.dart:498:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

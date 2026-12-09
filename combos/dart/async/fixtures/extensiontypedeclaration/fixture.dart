@@ -72,23 +72,28 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_extension_type_arg__listen() async {
   p('fixture.dart:72:14 flow_extension_type_arg__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:77:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 extension type Mtflow_extension_type_arg__awaitfor(int n) implements int {
   int doubled() {
-    p('fixture.dart:84:7 Mtflow_extension_type_arg__awaitfor.doubled');
+    p('fixture.dart:89:7 Mtflow_extension_type_arg__awaitfor.doubled');
     return n + n;
   }
 }
 
 Future<void> flow_extension_type_arg__awaitfor() async {
-  p('fixture.dart:90:14 flow_extension_type_arg__awaitfor');
+  p('fixture.dart:95:14 flow_extension_type_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -102,13 +107,13 @@ Future<void> flow_extension_type_arg__awaitfor() async {
 
 extension type Mtctrl_1__await(int n) implements int {
   int doubled() {
-    p('fixture.dart:104:7 Mtctrl_1__await.doubled');
+    p('fixture.dart:109:7 Mtctrl_1__await.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:110:14 ctxAwaitC');
+  p('fixture.dart:115:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final m = Mtctrl_1__await(a);
@@ -117,20 +122,20 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:119:14 ctrl_1__await');
+  p('fixture.dart:124:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
 
 extension type Mtctrl_1__then(int n) implements int {
   int doubled() {
-    p('fixture.dart:126:7 Mtctrl_1__then.doubled');
+    p('fixture.dart:131:7 Mtctrl_1__then.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:132:14 ctxThenC');
+  p('fixture.dart:137:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final m = Mtctrl_1__then(a);
@@ -139,7 +144,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:141:14 ctrl_1__then');
+  p('fixture.dart:146:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -147,13 +152,13 @@ Future<void> ctrl_1__then() async {
 
 extension type Mtctrl_1__listen(int n) implements int {
   int doubled() {
-    p('fixture.dart:149:7 Mtctrl_1__listen.doubled');
+    p('fixture.dart:154:7 Mtctrl_1__listen.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:155:14 ctxListenC');
+  p('fixture.dart:160:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final m = Mtctrl_1__listen(a);
@@ -162,25 +167,30 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:164:14 ctrl_1__listen');
+  p('fixture.dart:169:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:174:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 extension type Mtctrl_1__awaitfor(int n) implements int {
   int doubled() {
-    p('fixture.dart:176:7 Mtctrl_1__awaitfor.doubled');
+    p('fixture.dart:186:7 Mtctrl_1__awaitfor.doubled');
     return n + n;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:182:14 ctrl_1__awaitfor');
+  p('fixture.dart:192:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -194,13 +204,13 @@ Future<void> ctrl_1__awaitfor() async {
 
 extension type Mtflow_extension_type_arg_string__await(String n) implements String {
   String doubled() {
-    p('fixture.dart:196:10 Mtflow_extension_type_arg_string__await.doubled');
+    p('fixture.dart:206:10 Mtflow_extension_type_arg_string__await.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:202:14 ctxAwaitSE');
+  p('fixture.dart:212:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final m = Mtflow_extension_type_arg_string__await(a);
@@ -209,20 +219,20 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_type_arg_string__await() async {
-  p('fixture.dart:211:14 flow_extension_type_arg_string__await');
+  p('fixture.dart:221:14 flow_extension_type_arg_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
 
 extension type Mtflow_extension_type_arg_string__then(String n) implements String {
   String doubled() {
-    p('fixture.dart:218:10 Mtflow_extension_type_arg_string__then.doubled');
+    p('fixture.dart:228:10 Mtflow_extension_type_arg_string__then.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:224:14 ctxThenSE');
+  p('fixture.dart:234:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final m = Mtflow_extension_type_arg_string__then(a);
@@ -231,7 +241,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_type_arg_string__then() async {
-  p('fixture.dart:233:14 flow_extension_type_arg_string__then');
+  p('fixture.dart:243:14 flow_extension_type_arg_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -239,13 +249,13 @@ Future<void> flow_extension_type_arg_string__then() async {
 
 extension type Mtflow_extension_type_arg_string__listen(String n) implements String {
   String doubled() {
-    p('fixture.dart:241:10 Mtflow_extension_type_arg_string__listen.doubled');
+    p('fixture.dart:251:10 Mtflow_extension_type_arg_string__listen.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:247:14 ctxListenSE');
+  p('fixture.dart:257:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final m = Mtflow_extension_type_arg_string__listen(a);
@@ -254,25 +264,30 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_type_arg_string__listen() async {
-  p('fixture.dart:256:14 flow_extension_type_arg_string__listen');
+  p('fixture.dart:266:14 flow_extension_type_arg_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:271:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 extension type Mtflow_extension_type_arg_string__awaitfor(String n) implements String {
   String doubled() {
-    p('fixture.dart:268:10 Mtflow_extension_type_arg_string__awaitfor.doubled');
+    p('fixture.dart:283:10 Mtflow_extension_type_arg_string__awaitfor.doubled');
     return n + n;
   }
 }
 
 Future<void> flow_extension_type_arg_string__awaitfor() async {
-  p('fixture.dart:274:14 flow_extension_type_arg_string__awaitfor');
+  p('fixture.dart:289:14 flow_extension_type_arg_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -286,13 +301,13 @@ Future<void> flow_extension_type_arg_string__awaitfor() async {
 
 extension type Mtctrl_2__await(String n) implements String {
   String doubled() {
-    p('fixture.dart:288:10 Mtctrl_2__await.doubled');
+    p('fixture.dart:303:10 Mtctrl_2__await.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:294:14 ctxAwaitSC');
+  p('fixture.dart:309:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final m = Mtctrl_2__await(a);
@@ -301,20 +316,20 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:303:14 ctrl_2__await');
+  p('fixture.dart:318:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
 
 extension type Mtctrl_2__then(String n) implements String {
   String doubled() {
-    p('fixture.dart:310:10 Mtctrl_2__then.doubled');
+    p('fixture.dart:325:10 Mtctrl_2__then.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:316:14 ctxThenSC');
+  p('fixture.dart:331:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final m = Mtctrl_2__then(a);
@@ -323,7 +338,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:325:14 ctrl_2__then');
+  p('fixture.dart:340:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -331,13 +346,13 @@ Future<void> ctrl_2__then() async {
 
 extension type Mtctrl_2__listen(String n) implements String {
   String doubled() {
-    p('fixture.dart:333:10 Mtctrl_2__listen.doubled');
+    p('fixture.dart:348:10 Mtctrl_2__listen.doubled');
     return n + n;
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:339:14 ctxListenSC');
+  p('fixture.dart:354:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final m = Mtctrl_2__listen(a);
@@ -346,25 +361,30 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:348:14 ctrl_2__listen');
+  p('fixture.dart:363:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:368:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 extension type Mtctrl_2__awaitfor(String n) implements String {
   String doubled() {
-    p('fixture.dart:360:10 Mtctrl_2__awaitfor.doubled');
+    p('fixture.dart:380:10 Mtctrl_2__awaitfor.doubled');
     return n + n;
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:366:14 ctrl_2__awaitfor');
+  p('fixture.dart:386:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

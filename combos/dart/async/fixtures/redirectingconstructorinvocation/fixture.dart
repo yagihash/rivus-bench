@@ -81,12 +81,17 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_redirect_arg_field__listen() async {
   p('fixture.dart:81:14 flow_redirect_arg_field__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:86:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Rcflow_redirect_arg_field__awaitfor {
@@ -96,12 +101,12 @@ class Rcflow_redirect_arg_field__awaitfor {
       : this.named(v);
 
   Rcflow_redirect_arg_field__awaitfor.named(int y) : b = y {
-    p('fixture.dart:98:39 Rcflow_redirect_arg_field__awaitfor.named');
+    p('fixture.dart:103:39 Rcflow_redirect_arg_field__awaitfor.named');
   }
 }
 
 Future<void> flow_redirect_arg_field__awaitfor() async {
-  p('fixture.dart:103:14 flow_redirect_arg_field__awaitfor');
+  p('fixture.dart:108:14 flow_redirect_arg_field__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -119,12 +124,12 @@ class Rcctrl_1__await {
       : this.named(v);
 
   Rcctrl_1__await.named(int y) : b = y {
-    p('fixture.dart:121:19 Rcctrl_1__await.named');
+    p('fixture.dart:126:19 Rcctrl_1__await.named');
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:126:14 ctxAwaitC');
+  p('fixture.dart:131:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final r = Rcctrl_1__await(a).b;
@@ -132,7 +137,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:134:14 ctrl_1__await');
+  p('fixture.dart:139:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -144,12 +149,12 @@ class Rcctrl_1__then {
       : this.named(v);
 
   Rcctrl_1__then.named(int y) : b = y {
-    p('fixture.dart:146:18 Rcctrl_1__then.named');
+    p('fixture.dart:151:18 Rcctrl_1__then.named');
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:151:14 ctxThenC');
+  p('fixture.dart:156:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final r = Rcctrl_1__then(a).b;
@@ -157,7 +162,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:159:14 ctrl_1__then');
+  p('fixture.dart:164:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -170,12 +175,12 @@ class Rcctrl_1__listen {
       : this.named(v);
 
   Rcctrl_1__listen.named(int y) : b = y {
-    p('fixture.dart:172:20 Rcctrl_1__listen.named');
+    p('fixture.dart:177:20 Rcctrl_1__listen.named');
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:177:14 ctxListenC');
+  p('fixture.dart:182:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final r = Rcctrl_1__listen(a).b;
@@ -183,14 +188,19 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:185:14 ctrl_1__listen');
+  p('fixture.dart:190:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:195:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Rcctrl_1__awaitfor {
@@ -200,12 +210,12 @@ class Rcctrl_1__awaitfor {
       : this.named(v);
 
   Rcctrl_1__awaitfor.named(int y) : b = y {
-    p('fixture.dart:202:22 Rcctrl_1__awaitfor.named');
+    p('fixture.dart:212:22 Rcctrl_1__awaitfor.named');
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:207:14 ctrl_1__awaitfor');
+  p('fixture.dart:217:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -223,12 +233,12 @@ class Rcflow_redirect_arg_field_string__await {
       : this.named(v);
 
   Rcflow_redirect_arg_field_string__await.named(String y) : b = y {
-    p('fixture.dart:225:43 Rcflow_redirect_arg_field_string__await.named');
+    p('fixture.dart:235:43 Rcflow_redirect_arg_field_string__await.named');
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:230:14 ctxAwaitSE');
+  p('fixture.dart:240:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Rcflow_redirect_arg_field_string__await(a).b;
@@ -236,7 +246,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_redirect_arg_field_string__await() async {
-  p('fixture.dart:238:14 flow_redirect_arg_field_string__await');
+  p('fixture.dart:248:14 flow_redirect_arg_field_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -248,12 +258,12 @@ class Rcflow_redirect_arg_field_string__then {
       : this.named(v);
 
   Rcflow_redirect_arg_field_string__then.named(String y) : b = y {
-    p('fixture.dart:250:42 Rcflow_redirect_arg_field_string__then.named');
+    p('fixture.dart:260:42 Rcflow_redirect_arg_field_string__then.named');
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:255:14 ctxThenSE');
+  p('fixture.dart:265:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Rcflow_redirect_arg_field_string__then(a).b;
@@ -261,7 +271,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_redirect_arg_field_string__then() async {
-  p('fixture.dart:263:14 flow_redirect_arg_field_string__then');
+  p('fixture.dart:273:14 flow_redirect_arg_field_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -274,12 +284,12 @@ class Rcflow_redirect_arg_field_string__listen {
       : this.named(v);
 
   Rcflow_redirect_arg_field_string__listen.named(String y) : b = y {
-    p('fixture.dart:276:44 Rcflow_redirect_arg_field_string__listen.named');
+    p('fixture.dart:286:44 Rcflow_redirect_arg_field_string__listen.named');
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:281:14 ctxListenSE');
+  p('fixture.dart:291:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Rcflow_redirect_arg_field_string__listen(a).b;
@@ -287,14 +297,19 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_redirect_arg_field_string__listen() async {
-  p('fixture.dart:289:14 flow_redirect_arg_field_string__listen');
+  p('fixture.dart:299:14 flow_redirect_arg_field_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:304:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Rcflow_redirect_arg_field_string__awaitfor {
@@ -304,12 +319,12 @@ class Rcflow_redirect_arg_field_string__awaitfor {
       : this.named(v);
 
   Rcflow_redirect_arg_field_string__awaitfor.named(String y) : b = y {
-    p('fixture.dart:306:46 Rcflow_redirect_arg_field_string__awaitfor.named');
+    p('fixture.dart:321:46 Rcflow_redirect_arg_field_string__awaitfor.named');
   }
 }
 
 Future<void> flow_redirect_arg_field_string__awaitfor() async {
-  p('fixture.dart:311:14 flow_redirect_arg_field_string__awaitfor');
+  p('fixture.dart:326:14 flow_redirect_arg_field_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -327,12 +342,12 @@ class Rcctrl_2__await {
       : this.named(v);
 
   Rcctrl_2__await.named(String y) : b = y {
-    p('fixture.dart:329:19 Rcctrl_2__await.named');
+    p('fixture.dart:344:19 Rcctrl_2__await.named');
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:334:14 ctxAwaitSC');
+  p('fixture.dart:349:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Rcctrl_2__await(a).b;
@@ -340,7 +355,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:342:14 ctrl_2__await');
+  p('fixture.dart:357:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -352,12 +367,12 @@ class Rcctrl_2__then {
       : this.named(v);
 
   Rcctrl_2__then.named(String y) : b = y {
-    p('fixture.dart:354:18 Rcctrl_2__then.named');
+    p('fixture.dart:369:18 Rcctrl_2__then.named');
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:359:14 ctxThenSC');
+  p('fixture.dart:374:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Rcctrl_2__then(a).b;
@@ -365,7 +380,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:367:14 ctrl_2__then');
+  p('fixture.dart:382:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -378,12 +393,12 @@ class Rcctrl_2__listen {
       : this.named(v);
 
   Rcctrl_2__listen.named(String y) : b = y {
-    p('fixture.dart:380:20 Rcctrl_2__listen.named');
+    p('fixture.dart:395:20 Rcctrl_2__listen.named');
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:385:14 ctxListenSC');
+  p('fixture.dart:400:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Rcctrl_2__listen(a).b;
@@ -391,14 +406,19 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:393:14 ctrl_2__listen');
+  p('fixture.dart:408:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:413:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Rcctrl_2__awaitfor {
@@ -408,12 +428,12 @@ class Rcctrl_2__awaitfor {
       : this.named(v);
 
   Rcctrl_2__awaitfor.named(String y) : b = y {
-    p('fixture.dart:410:22 Rcctrl_2__awaitfor.named');
+    p('fixture.dart:430:22 Rcctrl_2__awaitfor.named');
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:415:14 ctrl_2__awaitfor');
+  p('fixture.dart:435:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

@@ -69,16 +69,21 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_labeled_after__listen() async {
   p('fixture.dart:69:14 flow_labeled_after__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:74:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 Future<void> flow_labeled_after__awaitfor() async {
-  p('fixture.dart:80:14 flow_labeled_after__awaitfor');
+  p('fixture.dart:85:14 flow_labeled_after__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -97,7 +102,7 @@ Future<void> flow_labeled_after__awaitfor() async {
 }
 
 Future<void> ctxAwaitI(int ctxSrc) async {
-  p('fixture.dart:99:14 ctxAwaitI');
+  p('fixture.dart:104:14 ctxAwaitI');
   var x = 10;
   final c = ctxSrc;
   final u = 40;
@@ -112,13 +117,13 @@ Future<void> ctxAwaitI(int ctxSrc) async {
 }
 
 Future<void> flow_labeled_cond__await() async {
-  p('fixture.dart:114:14 flow_labeled_cond__await');
+  p('fixture.dart:119:14 flow_labeled_cond__await');
   final ctxS = source();
   await ctxAwaitI(ctxS);
 }
 
 Future<void> ctxThenI(int ctxSrc) async {
-  p('fixture.dart:120:14 ctxThenI');
+  p('fixture.dart:125:14 ctxThenI');
   var x = 10;
   final c = ctxSrc;
   final u = 40;
@@ -133,14 +138,14 @@ Future<void> ctxThenI(int ctxSrc) async {
 }
 
 Future<void> flow_labeled_cond__then() async {
-  p('fixture.dart:135:14 flow_labeled_cond__then');
+  p('fixture.dart:140:14 flow_labeled_cond__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenI);
 }
 
 Future<void> ctxListenI(int ctxSrc) async {
-  p('fixture.dart:142:14 ctxListenI');
+  p('fixture.dart:147:14 ctxListenI');
   var x = 10;
   final c = ctxSrc;
   final u = 40;
@@ -155,18 +160,23 @@ Future<void> ctxListenI(int ctxSrc) async {
 }
 
 Future<void> flow_labeled_cond__listen() async {
-  p('fixture.dart:157:14 flow_labeled_cond__listen');
+  p('fixture.dart:162:14 flow_labeled_cond__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenI);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:167:68 func-lit');
+    ctxPending = ctxListenI(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 Future<void> flow_labeled_cond__awaitfor() async {
-  p('fixture.dart:168:14 flow_labeled_cond__awaitfor');
+  p('fixture.dart:178:14 flow_labeled_cond__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -185,7 +195,7 @@ Future<void> flow_labeled_cond__awaitfor() async {
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:187:14 ctxAwaitC');
+  p('fixture.dart:197:14 ctxAwaitC');
   var x = 10;
   final c = 30;
   final u = ctxSrc;
@@ -200,13 +210,13 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:202:14 ctrl_1__await');
+  p('fixture.dart:212:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:208:14 ctxThenC');
+  p('fixture.dart:218:14 ctxThenC');
   var x = 10;
   final c = 30;
   final u = ctxSrc;
@@ -221,14 +231,14 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:223:14 ctrl_1__then');
+  p('fixture.dart:233:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:230:14 ctxListenC');
+  p('fixture.dart:240:14 ctxListenC');
   var x = 10;
   final c = 30;
   final u = ctxSrc;
@@ -243,18 +253,23 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:245:14 ctrl_1__listen');
+  p('fixture.dart:255:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:260:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:256:14 ctrl_1__awaitfor');
+  p('fixture.dart:271:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -273,7 +288,7 @@ Future<void> ctrl_1__awaitfor() async {
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:275:14 ctxAwaitSE');
+  p('fixture.dart:290:14 ctxAwaitSE');
   var x = "c10";
   final c = 30;
   final u = "c40";
@@ -288,13 +303,13 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_labeled_after_string__await() async {
-  p('fixture.dart:290:14 flow_labeled_after_string__await');
+  p('fixture.dart:305:14 flow_labeled_after_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:296:14 ctxThenSE');
+  p('fixture.dart:311:14 ctxThenSE');
   var x = "c10";
   final c = 30;
   final u = "c40";
@@ -309,14 +324,14 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_labeled_after_string__then() async {
-  p('fixture.dart:311:14 flow_labeled_after_string__then');
+  p('fixture.dart:326:14 flow_labeled_after_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:318:14 ctxListenSE');
+  p('fixture.dart:333:14 ctxListenSE');
   var x = "c10";
   final c = 30;
   final u = "c40";
@@ -331,18 +346,23 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_labeled_after_string__listen() async {
-  p('fixture.dart:333:14 flow_labeled_after_string__listen');
+  p('fixture.dart:348:14 flow_labeled_after_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:353:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 Future<void> flow_labeled_after_string__awaitfor() async {
-  p('fixture.dart:344:14 flow_labeled_after_string__awaitfor');
+  p('fixture.dart:364:14 flow_labeled_after_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -361,7 +381,7 @@ Future<void> flow_labeled_after_string__awaitfor() async {
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:363:14 ctxAwaitSC');
+  p('fixture.dart:383:14 ctxAwaitSC');
   var x = "c10";
   final c = 30;
   final u = ctxSrc;
@@ -376,13 +396,13 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:378:14 ctrl_2__await');
+  p('fixture.dart:398:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:384:14 ctxThenSC');
+  p('fixture.dart:404:14 ctxThenSC');
   var x = "c10";
   final c = 30;
   final u = ctxSrc;
@@ -397,14 +417,14 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:399:14 ctrl_2__then');
+  p('fixture.dart:419:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:406:14 ctxListenSC');
+  p('fixture.dart:426:14 ctxListenSC');
   var x = "c10";
   final c = 30;
   final u = ctxSrc;
@@ -419,18 +439,23 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:421:14 ctrl_2__listen');
+  p('fixture.dart:441:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:446:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:432:14 ctrl_2__awaitfor');
+  p('fixture.dart:457:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

@@ -40,7 +40,4 @@ func TestGenerateAsyncDart(t *testing.T) {
 			t.Errorf("fixture.dart has no %s", want)
 		}
 	}
-	if ls, err := os.ReadFile(filepath.Join(base, "forstatement--await-for", "fixture.dart")); err != nil || strings.Contains(string(ls), "__listen") {
-		t.Errorf("forstatement--await-for@listen is n/a (na.json) but has variants (%v)", err)
-	}
 }

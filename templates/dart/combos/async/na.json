@@ -1,3 +1,1 @@
-{
- "forstatement--await-for@listen": "n/a: Dart's Stream.listen does not wait for the Future its listener returns, so an `async` listener whose body runs an `await for` can still be running when `await sub.asFuture()` completes; the caller cannot block on the body (no reader that synchronises with the writer), which is the language's, not the harness's"
-}
+{}

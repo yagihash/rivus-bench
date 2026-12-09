@@ -87,12 +87,17 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_extension_override_getter__listen() async {
   p('fixture.dart:87:14 flow_extension_override_getter__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:92:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Eoflow_extension_override_getter__awaitfor {
@@ -101,13 +106,13 @@ class Eoflow_extension_override_getter__awaitfor {
 
 extension EoExtflow_extension_override_getter__awaitfor on Eoflow_extension_override_getter__awaitfor {
   int get peek {
-    p('fixture.dart:103:11 EoExtflow_extension_override_getter__awaitfor.peek');
+    p('fixture.dart:108:11 EoExtflow_extension_override_getter__awaitfor.peek');
     return v;
   }
 }
 
 Future<void> flow_extension_override_getter__awaitfor() async {
-  p('fixture.dart:109:14 flow_extension_override_getter__awaitfor');
+  p('fixture.dart:114:14 flow_extension_override_getter__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -126,13 +131,13 @@ class Eoctrl_1__await {
 
 extension EoExtctrl_1__await on Eoctrl_1__await {
   int get peek {
-    p('fixture.dart:128:11 EoExtctrl_1__await.peek');
+    p('fixture.dart:133:11 EoExtctrl_1__await.peek');
     return v;
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:134:14 ctxAwaitC');
+  p('fixture.dart:139:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final b = Eoctrl_1__await();
@@ -142,7 +147,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:144:14 ctrl_1__await');
+  p('fixture.dart:149:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -153,13 +158,13 @@ class Eoctrl_1__then {
 
 extension EoExtctrl_1__then on Eoctrl_1__then {
   int get peek {
-    p('fixture.dart:155:11 EoExtctrl_1__then.peek');
+    p('fixture.dart:160:11 EoExtctrl_1__then.peek');
     return v;
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:161:14 ctxThenC');
+  p('fixture.dart:166:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final b = Eoctrl_1__then();
@@ -169,7 +174,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:171:14 ctrl_1__then');
+  p('fixture.dart:176:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -181,13 +186,13 @@ class Eoctrl_1__listen {
 
 extension EoExtctrl_1__listen on Eoctrl_1__listen {
   int get peek {
-    p('fixture.dart:183:11 EoExtctrl_1__listen.peek');
+    p('fixture.dart:188:11 EoExtctrl_1__listen.peek');
     return v;
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:189:14 ctxListenC');
+  p('fixture.dart:194:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final b = Eoctrl_1__listen();
@@ -197,14 +202,19 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:199:14 ctrl_1__listen');
+  p('fixture.dart:204:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:209:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Eoctrl_1__awaitfor {
@@ -213,13 +223,13 @@ class Eoctrl_1__awaitfor {
 
 extension EoExtctrl_1__awaitfor on Eoctrl_1__awaitfor {
   int get peek {
-    p('fixture.dart:215:11 EoExtctrl_1__awaitfor.peek');
+    p('fixture.dart:225:11 EoExtctrl_1__awaitfor.peek');
     return v;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:221:14 ctrl_1__awaitfor');
+  p('fixture.dart:231:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -238,13 +248,13 @@ class Eoflow_extension_override_getter_string__await {
 
 extension EoExtflow_extension_override_getter_string__await on Eoflow_extension_override_getter_string__await {
   String get peek {
-    p('fixture.dart:240:14 EoExtflow_extension_override_getter_string__await.peek');
+    p('fixture.dart:250:14 EoExtflow_extension_override_getter_string__await.peek');
     return v;
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:246:14 ctxAwaitSE');
+  p('fixture.dart:256:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final b = Eoflow_extension_override_getter_string__await();
@@ -254,7 +264,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_override_getter_string__await() async {
-  p('fixture.dart:256:14 flow_extension_override_getter_string__await');
+  p('fixture.dart:266:14 flow_extension_override_getter_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -265,13 +275,13 @@ class Eoflow_extension_override_getter_string__then {
 
 extension EoExtflow_extension_override_getter_string__then on Eoflow_extension_override_getter_string__then {
   String get peek {
-    p('fixture.dart:267:14 EoExtflow_extension_override_getter_string__then.peek');
+    p('fixture.dart:277:14 EoExtflow_extension_override_getter_string__then.peek');
     return v;
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:273:14 ctxThenSE');
+  p('fixture.dart:283:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final b = Eoflow_extension_override_getter_string__then();
@@ -281,7 +291,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_override_getter_string__then() async {
-  p('fixture.dart:283:14 flow_extension_override_getter_string__then');
+  p('fixture.dart:293:14 flow_extension_override_getter_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -293,13 +303,13 @@ class Eoflow_extension_override_getter_string__listen {
 
 extension EoExtflow_extension_override_getter_string__listen on Eoflow_extension_override_getter_string__listen {
   String get peek {
-    p('fixture.dart:295:14 EoExtflow_extension_override_getter_string__listen.peek');
+    p('fixture.dart:305:14 EoExtflow_extension_override_getter_string__listen.peek');
     return v;
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:301:14 ctxListenSE');
+  p('fixture.dart:311:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final b = Eoflow_extension_override_getter_string__listen();
@@ -309,14 +319,19 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_override_getter_string__listen() async {
-  p('fixture.dart:311:14 flow_extension_override_getter_string__listen');
+  p('fixture.dart:321:14 flow_extension_override_getter_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:326:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Eoflow_extension_override_getter_string__awaitfor {
@@ -325,13 +340,13 @@ class Eoflow_extension_override_getter_string__awaitfor {
 
 extension EoExtflow_extension_override_getter_string__awaitfor on Eoflow_extension_override_getter_string__awaitfor {
   String get peek {
-    p('fixture.dart:327:14 EoExtflow_extension_override_getter_string__awaitfor.peek');
+    p('fixture.dart:342:14 EoExtflow_extension_override_getter_string__awaitfor.peek');
     return v;
   }
 }
 
 Future<void> flow_extension_override_getter_string__awaitfor() async {
-  p('fixture.dart:333:14 flow_extension_override_getter_string__awaitfor');
+  p('fixture.dart:348:14 flow_extension_override_getter_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -350,13 +365,13 @@ class Eoctrl_2__await {
 
 extension EoExtctrl_2__await on Eoctrl_2__await {
   String get peek {
-    p('fixture.dart:352:14 EoExtctrl_2__await.peek');
+    p('fixture.dart:367:14 EoExtctrl_2__await.peek');
     return v;
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:358:14 ctxAwaitSC');
+  p('fixture.dart:373:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final b = Eoctrl_2__await();
@@ -366,7 +381,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:368:14 ctrl_2__await');
+  p('fixture.dart:383:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -377,13 +392,13 @@ class Eoctrl_2__then {
 
 extension EoExtctrl_2__then on Eoctrl_2__then {
   String get peek {
-    p('fixture.dart:379:14 EoExtctrl_2__then.peek');
+    p('fixture.dart:394:14 EoExtctrl_2__then.peek');
     return v;
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:385:14 ctxThenSC');
+  p('fixture.dart:400:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final b = Eoctrl_2__then();
@@ -393,7 +408,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:395:14 ctrl_2__then');
+  p('fixture.dart:410:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -405,13 +420,13 @@ class Eoctrl_2__listen {
 
 extension EoExtctrl_2__listen on Eoctrl_2__listen {
   String get peek {
-    p('fixture.dart:407:14 EoExtctrl_2__listen.peek');
+    p('fixture.dart:422:14 EoExtctrl_2__listen.peek');
     return v;
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:413:14 ctxListenSC');
+  p('fixture.dart:428:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final b = Eoctrl_2__listen();
@@ -421,14 +436,19 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:423:14 ctrl_2__listen');
+  p('fixture.dart:438:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:443:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Eoctrl_2__awaitfor {
@@ -437,13 +457,13 @@ class Eoctrl_2__awaitfor {
 
 extension EoExtctrl_2__awaitfor on Eoctrl_2__awaitfor {
   String get peek {
-    p('fixture.dart:439:14 EoExtctrl_2__awaitfor.peek');
+    p('fixture.dart:459:14 EoExtctrl_2__awaitfor.peek');
     return v;
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:445:14 ctrl_2__awaitfor');
+  p('fixture.dart:465:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

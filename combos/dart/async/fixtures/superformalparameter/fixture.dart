@@ -84,19 +84,24 @@ Future<void> ctxListenE(int ctxSrc) async {
 Future<void> flow_superformal_arg_field__listen() async {
   p('fixture.dart:84:14 flow_superformal_arg_field__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenE);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:89:68 func-lit');
+    ctxPending = ctxListenE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Spflow_superformal_arg_field__awaitfor {
   final int a;
 
   Spflow_superformal_arg_field__awaitfor(this.a) {
-    p('fixture.dart:98:3 Spflow_superformal_arg_field__awaitfor');
+    p('fixture.dart:103:3 Spflow_superformal_arg_field__awaitfor');
   }
 }
 
@@ -105,7 +110,7 @@ class Sqflow_superformal_arg_field__awaitfor extends Spflow_superformal_arg_fiel
 }
 
 Future<void> flow_superformal_arg_field__awaitfor() async {
-  p('fixture.dart:107:14 flow_superformal_arg_field__awaitfor');
+  p('fixture.dart:112:14 flow_superformal_arg_field__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -120,7 +125,7 @@ class Spctrl_1__await {
   final int a;
 
   Spctrl_1__await(this.a) {
-    p('fixture.dart:122:3 Spctrl_1__await');
+    p('fixture.dart:127:3 Spctrl_1__await');
   }
 }
 
@@ -129,7 +134,7 @@ class Sqctrl_1__await extends Spctrl_1__await {
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:131:14 ctxAwaitC');
+  p('fixture.dart:136:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final r = Sqctrl_1__await(a).a;
@@ -137,7 +142,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:139:14 ctrl_1__await');
+  p('fixture.dart:144:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -146,7 +151,7 @@ class Spctrl_1__then {
   final int a;
 
   Spctrl_1__then(this.a) {
-    p('fixture.dart:148:3 Spctrl_1__then');
+    p('fixture.dart:153:3 Spctrl_1__then');
   }
 }
 
@@ -155,7 +160,7 @@ class Sqctrl_1__then extends Spctrl_1__then {
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:157:14 ctxThenC');
+  p('fixture.dart:162:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final r = Sqctrl_1__then(a).a;
@@ -163,7 +168,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:165:14 ctrl_1__then');
+  p('fixture.dart:170:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -173,7 +178,7 @@ class Spctrl_1__listen {
   final int a;
 
   Spctrl_1__listen(this.a) {
-    p('fixture.dart:175:3 Spctrl_1__listen');
+    p('fixture.dart:180:3 Spctrl_1__listen');
   }
 }
 
@@ -182,7 +187,7 @@ class Sqctrl_1__listen extends Spctrl_1__listen {
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:184:14 ctxListenC');
+  p('fixture.dart:189:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final r = Sqctrl_1__listen(a).a;
@@ -190,21 +195,26 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:192:14 ctrl_1__listen');
+  p('fixture.dart:197:14 ctrl_1__listen');
   final ctxS = source();
+  Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
-  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen(ctxListenC);
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:202:68 func-lit');
+    ctxPending = ctxListenC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Spctrl_1__awaitfor {
   final int a;
 
   Spctrl_1__awaitfor(this.a) {
-    p('fixture.dart:206:3 Spctrl_1__awaitfor');
+    p('fixture.dart:216:3 Spctrl_1__awaitfor');
   }
 }
 
@@ -213,7 +223,7 @@ class Sqctrl_1__awaitfor extends Spctrl_1__awaitfor {
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:215:14 ctrl_1__awaitfor');
+  p('fixture.dart:225:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -228,7 +238,7 @@ class Spflow_superformal_arg_field_string__await {
   final String a;
 
   Spflow_superformal_arg_field_string__await(this.a) {
-    p('fixture.dart:230:3 Spflow_superformal_arg_field_string__await');
+    p('fixture.dart:240:3 Spflow_superformal_arg_field_string__await');
   }
 }
 
@@ -237,7 +247,7 @@ class Sqflow_superformal_arg_field_string__await extends Spflow_superformal_arg_
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:239:14 ctxAwaitSE');
+  p('fixture.dart:249:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Sqflow_superformal_arg_field_string__await(a).a;
@@ -245,7 +255,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_superformal_arg_field_string__await() async {
-  p('fixture.dart:247:14 flow_superformal_arg_field_string__await');
+  p('fixture.dart:257:14 flow_superformal_arg_field_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -254,7 +264,7 @@ class Spflow_superformal_arg_field_string__then {
   final String a;
 
   Spflow_superformal_arg_field_string__then(this.a) {
-    p('fixture.dart:256:3 Spflow_superformal_arg_field_string__then');
+    p('fixture.dart:266:3 Spflow_superformal_arg_field_string__then');
   }
 }
 
@@ -263,7 +273,7 @@ class Sqflow_superformal_arg_field_string__then extends Spflow_superformal_arg_f
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:265:14 ctxThenSE');
+  p('fixture.dart:275:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Sqflow_superformal_arg_field_string__then(a).a;
@@ -271,7 +281,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_superformal_arg_field_string__then() async {
-  p('fixture.dart:273:14 flow_superformal_arg_field_string__then');
+  p('fixture.dart:283:14 flow_superformal_arg_field_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -281,7 +291,7 @@ class Spflow_superformal_arg_field_string__listen {
   final String a;
 
   Spflow_superformal_arg_field_string__listen(this.a) {
-    p('fixture.dart:283:3 Spflow_superformal_arg_field_string__listen');
+    p('fixture.dart:293:3 Spflow_superformal_arg_field_string__listen');
   }
 }
 
@@ -290,7 +300,7 @@ class Sqflow_superformal_arg_field_string__listen extends Spflow_superformal_arg
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:292:14 ctxListenSE');
+  p('fixture.dart:302:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final r = Sqflow_superformal_arg_field_string__listen(a).a;
@@ -298,21 +308,26 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_superformal_arg_field_string__listen() async {
-  p('fixture.dart:300:14 flow_superformal_arg_field_string__listen');
+  p('fixture.dart:310:14 flow_superformal_arg_field_string__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSE);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:315:74 func-lit');
+    ctxPending = ctxListenSE(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Spflow_superformal_arg_field_string__awaitfor {
   final String a;
 
   Spflow_superformal_arg_field_string__awaitfor(this.a) {
-    p('fixture.dart:314:3 Spflow_superformal_arg_field_string__awaitfor');
+    p('fixture.dart:329:3 Spflow_superformal_arg_field_string__awaitfor');
   }
 }
 
@@ -321,7 +336,7 @@ class Sqflow_superformal_arg_field_string__awaitfor extends Spflow_superformal_a
 }
 
 Future<void> flow_superformal_arg_field_string__awaitfor() async {
-  p('fixture.dart:323:14 flow_superformal_arg_field_string__awaitfor');
+  p('fixture.dart:338:14 flow_superformal_arg_field_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -336,7 +351,7 @@ class Spctrl_2__await {
   final String a;
 
   Spctrl_2__await(this.a) {
-    p('fixture.dart:338:3 Spctrl_2__await');
+    p('fixture.dart:353:3 Spctrl_2__await');
   }
 }
 
@@ -345,7 +360,7 @@ class Sqctrl_2__await extends Spctrl_2__await {
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:347:14 ctxAwaitSC');
+  p('fixture.dart:362:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Sqctrl_2__await(a).a;
@@ -353,7 +368,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:355:14 ctrl_2__await');
+  p('fixture.dart:370:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -362,7 +377,7 @@ class Spctrl_2__then {
   final String a;
 
   Spctrl_2__then(this.a) {
-    p('fixture.dart:364:3 Spctrl_2__then');
+    p('fixture.dart:379:3 Spctrl_2__then');
   }
 }
 
@@ -371,7 +386,7 @@ class Sqctrl_2__then extends Spctrl_2__then {
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:373:14 ctxThenSC');
+  p('fixture.dart:388:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Sqctrl_2__then(a).a;
@@ -379,7 +394,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:381:14 ctrl_2__then');
+  p('fixture.dart:396:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -389,7 +404,7 @@ class Spctrl_2__listen {
   final String a;
 
   Spctrl_2__listen(this.a) {
-    p('fixture.dart:391:3 Spctrl_2__listen');
+    p('fixture.dart:406:3 Spctrl_2__listen');
   }
 }
 
@@ -398,7 +413,7 @@ class Sqctrl_2__listen extends Spctrl_2__listen {
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:400:14 ctxListenSC');
+  p('fixture.dart:415:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final r = Sqctrl_2__listen(a).a;
@@ -406,21 +421,26 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:408:14 ctrl_2__listen');
+  p('fixture.dart:423:14 ctrl_2__listen');
   final ctxS = sourceString();
+  Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
-  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen(ctxListenSC);
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:428:74 func-lit');
+    ctxPending = ctxListenSC(ctxV);
+  });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
   ctxCtl.close();
   await ctxDone;
+  await ctxPending;
 }
 
 class Spctrl_2__awaitfor {
   final String a;
 
   Spctrl_2__awaitfor(this.a) {
-    p('fixture.dart:422:3 Spctrl_2__awaitfor');
+    p('fixture.dart:442:3 Spctrl_2__awaitfor');
   }
 }
 
@@ -429,7 +449,7 @@ class Sqctrl_2__awaitfor extends Spctrl_2__awaitfor {
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:431:14 ctrl_2__awaitfor');
+  p('fixture.dart:451:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {

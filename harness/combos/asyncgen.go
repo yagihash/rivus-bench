@@ -45,7 +45,7 @@ func asyncDartDir(root string) (dartDir, error) {
 		}
 	}
 	return dartDir{ctxs: use, na: na, todo: d.todo, out: filepath.Join("combos", "dart", "async", "fixtures"), imports: "import 'dart:async';\n", onceLoop: true,
-		hopOrder: map[string][]string{"listen": {"stream-add", "stream-event"}}, // the value is added, then delivered; the listener is written first in the text
+		hopOrder: map[string][]string{"listen": {"stream-add", "stream-event", "arg-param"}}, // the value is added, then delivered; the listener is written first in the text
 		load:     func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, false) }}, nil
 }
 
