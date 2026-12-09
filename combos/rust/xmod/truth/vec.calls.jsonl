@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:12:12 clone","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":true,"kind":"clone","site":"lib/src/lib.rs:19:13","stmt":"lib/src/lib.rs:19:13","via":"std","via_entry":"std::vec"}
+{"callee":"lib/src/lib.rs:24:8 ctx_xmod_c","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:30:12 clone","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":true,"kind":"clone","site":"lib/src/lib.rs:37:13","stmt":"lib/src/lib.rs:37:13","via":"std","via_entry":"std::vec"}
+{"callee":"lib/src/lib.rs:42:8 ctx_xmod_se","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:48:12 clone","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":true,"kind":"clone","site":"lib/src/lib.rs:55:13","stmt":"lib/src/lib.rs:55:13","via":"std","via_entry":"std::vec"}
+{"callee":"lib/src/lib.rs:60:8 ctx_xmod_sc","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:66:12 clone","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":true,"kind":"clone","site":"lib/src/lib.rs:73:13","stmt":"lib/src/lib.rs:73:13","via":"std","via_entry":"std::vec"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-vec@xmod","ctx":"xmod","fixture":"vec","implicit":false,"site":"app/fixture.rs:15:5"}

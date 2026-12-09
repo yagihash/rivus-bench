@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:13:32 closure","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:13:13","stmt":"lib/src/lib.rs:13:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:23:8 ctx_xmod_c","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:30:32 closure","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:30:13","stmt":"lib/src/lib.rs:30:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:40:8 ctx_xmod_se","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:47:32 closure","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:47:13","stmt":"lib/src/lib.rs:47:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:57:8 ctx_xmod_sc","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:64:32 closure","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:64:13","stmt":"lib/src/lib.rs:64:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-mpsc@xmod","ctx":"xmod","fixture":"mpsc","implicit":false,"site":"app/fixture.rs:15:5"}

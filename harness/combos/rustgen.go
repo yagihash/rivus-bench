@@ -39,6 +39,7 @@ type rustDir struct {
 	asm      string                                          // the import of asm!, for x86_64 only
 	ret      bool                                            // the return direction: the sink moves to the caller; int only
 	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
+	xmod     bool                                            // G17: a workspace of the crates app and lib, for the E and C representatives (xmodRustDir)
 }
 
 // rustAsmUse is the import of the `asm!` macro, which exists for x86_64 only (as the template part of the base row).
@@ -83,7 +84,10 @@ func GenerateRustFixtures(root string) error {
 	if err != nil {
 		return err
 	}
-	return generateRustFixtures(root, d)
+	if err := generateRustFixtures(root, d); err != nil {
+		return err
+	}
+	return GenerateRustXmod(root) // G17: combos/rust/xmod, when it has a template
 }
 
 func generateRustFixtures(root string, d rustDir) error {
@@ -269,7 +273,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 			k = "S"
 		}
 		for i, id := range []string{rep.E, rep.I, rep.C} {
-			if id == "" {
+			if id == "" || (d.xmod && rustRoles[i].role == "I") { // xmod has no I representative for Rust (SPEC §8)
 				continue
 			}
 			role := rustRoles[i].role
@@ -500,6 +504,9 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 		if f == "" {
 			f = "fixture.rs"
 		}
+		if p.file == "" && d.xmod {
+			f = xmodApp + f
+		}
 		return f + ":" + strconv.Itoa(skips[p.file]+p.line) + ":" + strconv.Itoa(p.col)
 	}
 	var variants []comboVariant
@@ -525,6 +532,9 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 		return nil, err
 	}
 	out := map[string][]byte{"fixture.rs": probed, "main.rs": driver, "Cargo.toml": d.cargo(id, crate), "combo.json": append(rec, '\n')}
+	if d.xmod {
+		out["Cargo.toml"] = nil // the layout of the workspace has its own manifests
+	}
 	if crate {
 		out["ext/Cargo.toml"] = []byte(d.extCargo)
 	}
@@ -535,6 +545,9 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 		}
 		// FillProbesRust names every file fixture.rs in the positions it writes; this file's own path is its callee id
 		out[f] = []byte(strings.ReplaceAll(string(pr), "fixture.rs:", f+":"))
+	}
+	if d.xmod {
+		return xmodRustLayout(id, out)
 	}
 	return out, nil
 }

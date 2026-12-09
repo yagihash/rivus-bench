@@ -1,0 +1,12 @@
+{"callee":"lib/src/lib.rs:105:8 ctx_xmod_sc","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:108:8 rec","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"lib/src/lib.rs:120:13"}
+{"callee":"lib/src/lib.rs:116:12 fmt","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":true,"kind":"fmt","site":"lib/src/lib.rs:135:5","stmt":"lib/src/lib.rs:135:5","via":"std","via_entry":"std::panic"}
+{"callee":"lib/src/lib.rs:17:12 fmt","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":true,"kind":"fmt","site":"lib/src/lib.rs:36:5","stmt":"lib/src/lib.rs:36:5","via":"std","via_entry":"std::panic"}
+{"callee":"lib/src/lib.rs:39:8 ctx_xmod_c","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:42:8 rec","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"lib/src/lib.rs:54:13"}
+{"callee":"lib/src/lib.rs:50:12 fmt","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":true,"kind":"fmt","site":"lib/src/lib.rs:69:5","stmt":"lib/src/lib.rs:69:5","via":"std","via_entry":"std::panic"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:72:8 ctx_xmod_se","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:75:8 rec","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"lib/src/lib.rs:87:13"}
+{"callee":"lib/src/lib.rs:83:12 fmt","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":true,"kind":"fmt","site":"lib/src/lib.rs:102:5","stmt":"lib/src/lib.rs:102:5","via":"std","via_entry":"std::panic"}
+{"callee":"lib/src/lib.rs:9:8 rec","combo":"rust-panic@xmod","ctx":"xmod","fixture":"panic","implicit":false,"site":"lib/src/lib.rs:21:13"}

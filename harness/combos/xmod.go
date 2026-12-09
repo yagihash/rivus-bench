@@ -16,7 +16,6 @@ import (
 // Both packages depend on the runtime package by a path that climbs to the repository. The sites and callees of the rows are paths below
 // <id>, so they begin with app/ or lib/ (lib/lib/<file>.dart is the file of package:xmod_lib/<file>.dart).
 const (
-	xmodApp    = "app/"
 	xmodLibPkg = "xmod_lib"
 	xmodLibDir = "lib/lib/" // the package root lib/ and its lib/ directory
 )
@@ -62,17 +61,4 @@ func GenerateXmod(root, lang string) error {
 		return err
 	}
 	return generateDartFixtures(root, d)
-}
-
-// XmodJoin is the form in which a language joins the two modules of an xmod fixture (combos/<lang>/xmod/_meta.json, docs/SPEC.md §8).
-func XmodJoin(lang string) string {
-	return map[string]string{"go": "replace", "dart": "path-dep", "rust": "workspace"}[lang]
-}
-
-// XmodContexts are the contexts of combos/<lang>/xmod: Go also has xwork (a go.work, for the E representatives).
-func XmodContexts(lang string) []string {
-	if lang == "go" {
-		return []string{"xmod", "xwork"}
-	}
-	return []string{"xmod"}
 }
