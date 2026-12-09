@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:116:26 ctrl_2__xmod_is.Is","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:136:8","via":"std","via_entry":"errors.Is"}
+{"callee":"lib/carrier/carrier.go:120:6 ctrl_2__xmod_odd","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"lib/carrier/carrier.go:117:9"}
+{"callee":"lib/carrier/carrier.go:130:6 CtxXmodSC","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:14:34 flow_is_method__xmod_is.Is","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:34:8","via":"std","via_entry":"errors.Is"}
+{"callee":"lib/carrier/carrier.go:18:6 flow_is_method__xmod_odd","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"lib/carrier/carrier.go:15:9"}
+{"callee":"lib/carrier/carrier.go:28:6 CtxXmodI","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:48:26 ctrl_1__xmod_is.Is","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:68:8","via":"std","via_entry":"errors.Is"}
+{"callee":"lib/carrier/carrier.go:52:6 ctrl_1__xmod_odd","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"lib/carrier/carrier.go:49:9"}
+{"callee":"lib/carrier/carrier.go:62:6 CtxXmodC","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:82:41 flow_is_method_string__xmod_is.Is","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:102:8","via":"std","via_entry":"errors.Is"}
+{"callee":"lib/carrier/carrier.go:86:6 flow_is_method_string__xmod_odd","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"lib/carrier/carrier.go:83:9"}
+{"callee":"lib/carrier/carrier.go:96:6 CtxXmodSI","combo":"go-errors-is@xmod","ctx":"xmod","fixture":"errors-is","implicit":false,"site":"app/fixture.go:26:2"}

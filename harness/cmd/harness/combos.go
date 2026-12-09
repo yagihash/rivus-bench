@@ -87,8 +87,8 @@ func writeComboMeta(root, lang string) error {
 	return writeComboMetaAt(root, lang, filepath.Join("combos", lang))
 }
 
-// writeComboMetaAt is writeComboMeta for the set in the directory dir (combos/<lang>, or combos/<lang>/return, which take-truth -set
-// combos-ret writes).
+// writeComboMetaAt is writeComboMeta for the set in the directory dir (combos/<lang>, or combos/<lang>/return or combos/<lang>/xmod, which take-truth -set
+// combos-ret and combos-xmod write).
 func writeComboMetaAt(root, lang, dir string) error {
 	meta, err := os.ReadFile(filepath.Join(root, "truth", lang, "_meta.json"))
 	if err != nil {
@@ -100,6 +100,9 @@ func writeComboMetaAt(root, lang, dir string) error {
 	}
 	if filepath.Base(dir) == "return" { // the return direction lists the contexts of its own templates
 		m["contexts"] = combos.RetContexts(root, lang)
+	}
+	if filepath.Base(dir) == "xmod" { // two modules, joined by the form of each context (SPEC §8)
+		m["contexts"], m["modules"], m["join"] = []string{"xmod"}, 2, map[string]string{"xmod": "replace"}
 	}
 	if meta, err = truth.Canon(m); err != nil {
 		return err

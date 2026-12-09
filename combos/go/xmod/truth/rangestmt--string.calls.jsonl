@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:12:6 flowAsStringstring","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:52:7"}
+{"callee":"lib/carrier/carrier.go:12:6 flowAsStringstring","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:64:7"}
+{"callee":"lib/carrier/carrier.go:16:6 flowAddRuneint","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:31:7"}
+{"callee":"lib/carrier/carrier.go:16:6 flowAddRuneint","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:43:7"}
+{"callee":"lib/carrier/carrier.go:20:6 flowAddRunestring","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:55:7"}
+{"callee":"lib/carrier/carrier.go:20:6 flowAddRunestring","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:67:7"}
+{"callee":"lib/carrier/carrier.go:24:6 CtxXmodE","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"app/fixture.go:33:2"}
+{"callee":"lib/carrier/carrier.go:36:6 CtxXmodC","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"app/fixture.go:38:2"}
+{"callee":"lib/carrier/carrier.go:48:6 CtxXmodSE","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"app/fixture.go:43:2"}
+{"callee":"lib/carrier/carrier.go:60:6 CtxXmodSC","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"app/fixture.go:48:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flowAsStringint","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:28:7"}
+{"callee":"lib/carrier/carrier.go:7:6 flowAsStringint","combo":"go-rangestmt--string@xmod","ctx":"xmod","fixture":"rangestmt--string","implicit":false,"site":"lib/carrier/carrier.go:40:7"}

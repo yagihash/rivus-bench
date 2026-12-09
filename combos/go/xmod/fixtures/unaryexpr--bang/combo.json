@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_bang_cond__xmod",
+   "base": "bang-cond",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:16:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXmodI"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:28:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:19:6 CtxXmodC"
+    }
+   ]
+  }
+ ]
+}

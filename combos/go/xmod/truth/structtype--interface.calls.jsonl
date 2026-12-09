@@ -1,0 +1,8 @@
+{"callee":"lib/carrier/carrier.go:11:42 flow_holder_receiver__xmod_impl.get","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"lib/carrier/carrier.go:22:7"}
+{"callee":"lib/carrier/carrier.go:17:6 CtxXmodE","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:30:28 ctrl_1__xmod_impl.get","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"lib/carrier/carrier.go:41:7"}
+{"callee":"lib/carrier/carrier.go:36:6 CtxXmodC","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:49:49 flow_holder_receiver_string__xmod_impl.get","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"lib/carrier/carrier.go:60:7"}
+{"callee":"lib/carrier/carrier.go:55:6 CtxXmodSE","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:68:28 ctrl_2__xmod_impl.get","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"lib/carrier/carrier.go:79:7"}
+{"callee":"lib/carrier/carrier.go:74:6 CtxXmodSC","combo":"go-structtype--interface@xmod","ctx":"xmod","fixture":"structtype--interface","implicit":false,"site":"app/fixture.go:31:2"}

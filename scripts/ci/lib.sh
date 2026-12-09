@@ -197,7 +197,7 @@ combos_ret_mode() {
 # `xmod_mode <lang>`: the `xmod` mode of scripts/ci/<lang>.sh (the `combos-xmod-<lang>` job, G17): the truth of combos/<lang>/xmod (the
 # contexts xmod and xwork: the callee is in another module with its own manifest) is taken and compared with the commit, then its files
 # are checked. A job of its own, as the build of a two-module fixture is a cargo, go or dart run per fixture. The generated files are
-# checked by the `combos` job (gen-combos). Nothing to do while combos/<lang>/xmod does not exist.
+# compared with the commit here too (gen-combos -dir xmod). Nothing to do while combos/<lang>/xmod does not exist.
 xmod_mode() {
   local lang=$1
   if [ ! -d "combos/$lang/xmod" ]; then
@@ -208,6 +208,9 @@ xmod_mode() {
     group "dart pub get"
     (cd grammar/dart && dart pub get)
   fi
+  group "Check the xmod combos files ($lang)"
+  "$HARNESS" gen-combos -lang "$lang" -dir xmod
+  check_clean "combos/$lang/xmod"
   group "Check the xmod combos truth ($lang)"
   combos_take "$lang" combos-xmod "$(ls "combos/$lang/xmod/fixtures")"
   check_clean "combos/$lang/xmod"

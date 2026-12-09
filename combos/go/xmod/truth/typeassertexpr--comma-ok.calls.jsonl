@@ -1,0 +1,4 @@
+{"callee":"lib/carrier/carrier.go:22:6 CtxXmodC","combo":"go-typeassertexpr--comma-ok@xmod","ctx":"xmod","fixture":"typeassertexpr--comma-ok","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:37:6 CtxXmodSE","combo":"go-typeassertexpr--comma-ok@xmod","ctx":"xmod","fixture":"typeassertexpr--comma-ok","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:52:6 CtxXmodSC","combo":"go-typeassertexpr--comma-ok@xmod","ctx":"xmod","fixture":"typeassertexpr--comma-ok","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-typeassertexpr--comma-ok@xmod","ctx":"xmod","fixture":"typeassertexpr--comma-ok","implicit":false,"site":"app/fixture.go:16:2"}
