@@ -1,0 +1,18 @@
+pub fn <<def:c=ctx_scope_{k}>>ctx_scope_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_scope_{k}|ctx_scope_{k}@@
+    {BODY}
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    std::thread::scope(<<hop:capture=sc>>|<<def:sc=closure>>s| {
+        @@PROBE closure|s@@
+        let ctx_h = s.spawn(<<hop:capture=cl>><<def:cl=closure>>|| {
+            @@PROBE closure||@@
+            <<hop:arg-param=c>>ctx_scope_{k}(ctx_s);
+        });
+        let ctx_r = ctx_h.join();
+        ctx_r.unwrap();
+    });
+}

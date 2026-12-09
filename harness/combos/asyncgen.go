@@ -103,9 +103,56 @@ func asyncGoDir(root string, ret bool) (goDir, error) {
 	return d, nil
 }
 
-// GenerateAsync is gen-combos -dir async: it writes combos/<lang>/async/fixtures from templates/<lang>/combos/async (both directions;
-// Dart and Go).
+// asyncRustDir is the Rust async set (the argument direction): combos/rust/async/fixtures, one crate like a base fixture. The cells that
+// are n/a or todo for `pkg` are the same for every async context (the contexts do not widen the representatives); the cells of
+// templates/rust/combos/async/na.json and todo.json (`<fixture>@<ctx>`, or `<ctx>` for the whole context) have no variant.
+func asyncRustDir(root string) (rustDir, error) {
+	d, err := argRustDir(root)
+	if err != nil {
+		return d, err
+	}
+	ctxs := AsyncContexts("rust")
+	for _, m := range []map[string]string{d.na, d.todo} {
+		for k, v := range m {
+			if id, ok := strings.CutSuffix(k, "@pkg"); ok {
+				for _, c := range ctxs {
+					m[id+"@"+c] = v
+				}
+			}
+		}
+	}
+	for f, m := range map[string]map[string]string{"na": d.na, "todo": d.todo} {
+		cells, err := readReasons(root, "rust", "async/"+f)
+		if err != nil {
+			return d, err
+		}
+		for k, v := range cells {
+			if _, isRet := strings.CutSuffix(k, ":ret"); !isRet { // the return direction is not generated yet
+				m[k] = v
+			}
+		}
+	}
+	var use []string
+	for _, c := range ctxs {
+		if d.na[c] == "" && d.todo[c] == "" && fileExists(AsyncTemplatePath(root, "rust", c, false)) {
+			use = append(use, c)
+		}
+	}
+	d.ctxs, d.out = use, filepath.Join("combos", "rust", "async", "fixtures")
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, false) }
+	return d, nil
+}
+
+// GenerateAsync is gen-combos -dir async: it writes combos/<lang>/async/fixtures from templates/<lang>/combos/async (both directions
+// for Dart and Go, the argument direction for Rust).
 func GenerateAsync(root, lang string) error {
+	if lang == "rust" {
+		d, err := asyncRustDir(root)
+		if err != nil {
+			return err
+		}
+		return generateRustFixtures(root, d)
+	}
 	if lang == "go" {
 		for _, ret := range []bool{false, true} {
 			d, err := asyncGoDir(root, ret)
@@ -119,7 +166,7 @@ func GenerateAsync(root, lang string) error {
 		return nil
 	}
 	if lang != "dart" {
-		return fmt.Errorf("gen-combos -dir async: no generator for %s yet", lang)
+		return fmt.Errorf("gen-combos -dir async: no generator for %s", lang)
 	}
 	for _, ret := range []bool{false, true} {
 		d, err := asyncDartDir(root, ret)

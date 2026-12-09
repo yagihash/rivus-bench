@@ -1,0 +1,422 @@
+use crate::rt::{p, t};
+
+pub fn fixture() {
+    let _a = p("fixture.rs:3:8 fixture");
+    t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{d, sink, sink_string, source, source_string};
+
+pub fn ctx_thread_e(ctx_src: i64) {
+    let _a = p("fixture.rs:12:8 ctx_thread_e");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = ctx_src;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_rest_thread() {
+    let _a = p("fixture.rs:32:8 flow_label_rest_thread");
+    let ctx_s = source();
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:35:36 closure");
+        ctx_thread_e(ctx_s);
+    });
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+}
+
+pub fn ctx_mpsc_e(ctx_src: i64) {
+    let _a = p("fixture.rs:43:8 ctx_mpsc_e");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = ctx_src;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_rest_mpsc() {
+    let _a = p("fixture.rs:63:8 flow_label_rest_mpsc");
+    let ctx_s = source();
+    let ctx_ch = std::sync::mpsc::channel::<i64>();
+    let ctx_tx = ctx_ch.0;
+    let ctx_rx = ctx_ch.1;
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:69:36 closure");
+        let ctx_sent = ctx_tx.send(ctx_s);
+        ctx_sent.unwrap();
+    });
+    let ctx_got = ctx_rx.recv();
+    let ctx_v = ctx_got.unwrap();
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+    ctx_mpsc_e(ctx_v);
+}
+
+pub fn ctx_scope_e(ctx_src: i64) {
+    let _a = p("fixture.rs:81:8 ctx_scope_e");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = ctx_src;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_rest_scope() {
+    let _a = p("fixture.rs:101:8 flow_label_rest_scope");
+    let ctx_s = source();
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:104:25 closure");
+        let ctx_h = s.spawn(|| {
+            let _a = p("fixture.rs:106:29 closure");
+            ctx_scope_e(ctx_s);
+        });
+        let ctx_r = ctx_h.join();
+        ctx_r.unwrap();
+    });
+}
+
+pub fn ctx_thread_i(ctx_src: i64) {
+    let _a = p("fixture.rs:115:8 ctx_thread_i");
+    let k: bool = d() || ctx_src < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_cond_thread() {
+    let _a = p("fixture.rs:135:8 flow_label_cond_thread");
+    let ctx_s = source();
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:138:36 closure");
+        ctx_thread_i(ctx_s);
+    });
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+}
+
+pub fn ctx_mpsc_i(ctx_src: i64) {
+    let _a = p("fixture.rs:146:8 ctx_mpsc_i");
+    let k: bool = d() || ctx_src < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_cond_mpsc() {
+    let _a = p("fixture.rs:166:8 flow_label_cond_mpsc");
+    let ctx_s = source();
+    let ctx_ch = std::sync::mpsc::channel::<i64>();
+    let ctx_tx = ctx_ch.0;
+    let ctx_rx = ctx_ch.1;
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:172:36 closure");
+        let ctx_sent = ctx_tx.send(ctx_s);
+        ctx_sent.unwrap();
+    });
+    let ctx_got = ctx_rx.recv();
+    let ctx_v = ctx_got.unwrap();
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+    ctx_mpsc_i(ctx_v);
+}
+
+pub fn ctx_scope_i(ctx_src: i64) {
+    let _a = p("fixture.rs:184:8 ctx_scope_i");
+    let k: bool = d() || ctx_src < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = 40;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn flow_label_cond_scope() {
+    let _a = p("fixture.rs:204:8 flow_label_cond_scope");
+    let ctx_s = source();
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:207:25 closure");
+        let ctx_h = s.spawn(|| {
+            let _a = p("fixture.rs:209:29 closure");
+            ctx_scope_i(ctx_s);
+        });
+        let ctx_r = ctx_h.join();
+        ctx_r.unwrap();
+    });
+}
+
+pub fn ctx_thread_c(ctx_src: i64) {
+    let _a = p("fixture.rs:218:8 ctx_thread_c");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn ctrl_1_thread() {
+    let _a = p("fixture.rs:238:8 ctrl_1_thread");
+    let ctx_s = source();
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:241:36 closure");
+        ctx_thread_c(ctx_s);
+    });
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+}
+
+pub fn ctx_mpsc_c(ctx_src: i64) {
+    let _a = p("fixture.rs:249:8 ctx_mpsc_c");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn ctrl_1_mpsc() {
+    let _a = p("fixture.rs:269:8 ctrl_1_mpsc");
+    let ctx_s = source();
+    let ctx_ch = std::sync::mpsc::channel::<i64>();
+    let ctx_tx = ctx_ch.0;
+    let ctx_rx = ctx_ch.1;
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:275:36 closure");
+        let ctx_sent = ctx_tx.send(ctx_s);
+        ctx_sent.unwrap();
+    });
+    let ctx_got = ctx_rx.recv();
+    let ctx_v = ctx_got.unwrap();
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+    ctx_mpsc_c(ctx_v);
+}
+
+pub fn ctx_scope_c(ctx_src: i64) {
+    let _a = p("fixture.rs:287:8 ctx_scope_c");
+    let k: bool = d() || 30 < 0;
+    let mut x: i64 = 20;
+    let _u: i64 = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = 10;
+        }
+    }
+    sink(x);
+}
+
+pub fn ctrl_1_scope() {
+    let _a = p("fixture.rs:307:8 ctrl_1_scope");
+    let ctx_s = source();
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:310:25 closure");
+        let ctx_h = s.spawn(|| {
+            let _a = p("fixture.rs:312:29 closure");
+            ctx_scope_c(ctx_s);
+        });
+        let ctx_r = ctx_h.join();
+        ctx_r.unwrap();
+    });
+}
+
+pub fn ctx_thread_sc(ctx_src: String) {
+    let _a = p("fixture.rs:321:8 ctx_thread_sc");
+    let k: bool = d() || 30 < 0;
+    let mut x: String = "c20".to_string();
+    let _u: String = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = "c10".to_string();
+        }
+    }
+    sink_string(x);
+}
+
+pub fn ctrl_2_thread() {
+    let _a = p("fixture.rs:341:8 ctrl_2_thread");
+    let ctx_s = source_string();
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:344:36 closure");
+        ctx_thread_sc(ctx_s);
+    });
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+}
+
+pub fn ctx_mpsc_sc(ctx_src: String) {
+    let _a = p("fixture.rs:352:8 ctx_mpsc_sc");
+    let k: bool = d() || 30 < 0;
+    let mut x: String = "c20".to_string();
+    let _u: String = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = "c10".to_string();
+        }
+    }
+    sink_string(x);
+}
+
+pub fn ctrl_2_mpsc() {
+    let _a = p("fixture.rs:372:8 ctrl_2_mpsc");
+    let ctx_s = source_string();
+    let ctx_ch = std::sync::mpsc::channel::<String>();
+    let ctx_tx = ctx_ch.0;
+    let ctx_rx = ctx_ch.1;
+    let ctx_h = std::thread::spawn(move || {
+        let _a = p("fixture.rs:378:36 closure");
+        let ctx_sent = ctx_tx.send(ctx_s);
+        ctx_sent.unwrap();
+    });
+    let ctx_got = ctx_rx.recv();
+    let ctx_v = ctx_got.unwrap();
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+    ctx_mpsc_sc(ctx_v);
+}
+
+pub fn ctx_scope_sc(ctx_src: String) {
+    let _a = p("fixture.rs:390:8 ctx_scope_sc");
+    let k: bool = d() || 30 < 0;
+    let mut x: String = "c20".to_string();
+    let _u: String = ctx_src;
+    let mut i: i64 = 0;
+    'outer: while i < 2 {
+        i += 1;
+        let mut j: i64 = 0;
+        while j < 2 {
+            j += 1;
+            if k {
+                continue 'outer;
+            }
+            x = "c10".to_string();
+        }
+    }
+    sink_string(x);
+}
+
+pub fn ctrl_2_scope() {
+    let _a = p("fixture.rs:410:8 ctrl_2_scope");
+    let ctx_s = source_string();
+    std::thread::scope(|s| {
+        let _a = p("fixture.rs:413:25 closure");
+        let ctx_h = s.spawn(|| {
+            let _a = p("fixture.rs:415:29 closure");
+            ctx_scope_sc(ctx_s);
+        });
+        let ctx_r = ctx_h.join();
+        ctx_r.unwrap();
+    });
+}

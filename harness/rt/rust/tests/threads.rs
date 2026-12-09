@@ -135,17 +135,63 @@ fn two_live_children_mark_the_run_nondeterministic() {
 
 #[test]
 fn misuse_fails_the_run() {
-    let e = rt::run_seq(&[], F, &|| {
+    let e = rt::run_seq(&[], F, &|| drop(rt::spawn(|| ()))).unwrap_err();
+    assert!(e.contains("not joined"), "{e}");
+}
+
+// G18: a child answers d() from the spawner's sequence and records its sinks; join hands both back in the order of the code.
+#[test]
+fn a_child_takes_decisions_and_sinks_in_order() {
+    let r = rt::run_seq(&[true, false], F, &|| {
+        assert!(rt::d()); // the spawner's first decision
         rt::spawn(|| {
-            rt::d();
+            assert!(!rt::d()); // the child's is the second
+            rt::sink(5);
+            rt::sink_string("c");
         })
         .join()
         .unwrap();
+        rt::sink(6);
+        assert!(!rt::d()); // the third, past the sequence
+    })
+    .unwrap();
+    assert_eq!(r.sinks, vec![5, 6]);
+    assert_eq!(r.string_sinks, vec!["c".to_string()]);
+    assert_eq!(r.answered, vec![true, false, false]);
+}
+
+// The child's decisions are the code's order only when nobody else decides meanwhile; otherwise the run fails (no silent answer twice).
+#[test]
+fn overlapping_decisions_or_sinks_fail_the_run() {
+    let e = rt::run_seq(&[true, true], F, &|| {
+        let h = rt::spawn(|| {
+            rt::d();
+        });
+        rt::d(); // the spawner decides while the child is live
+        h.join().unwrap();
     })
     .unwrap_err();
-    assert!(e.contains("d() called on a spawned thread"), "{e}");
-    let e = rt::run_seq(&[], F, &|| drop(rt::spawn(|| ()))).unwrap_err();
-    assert!(e.contains("not joined"), "{e}");
+    assert!(e.contains("took decisions or sinks"), "{e}");
+    let e = rt::run_seq(&[], F, &|| {
+        let a = rt::spawn(|| {
+            rt::d();
+        });
+        let b = rt::spawn(|| {
+            rt::d();
+        });
+        a.join().unwrap();
+        b.join().unwrap();
+    })
+    .unwrap_err();
+    assert!(e.contains("took decisions or sinks"), "{e}");
+    let e = rt::run_seq(&[], F, &|| {
+        let a = rt::spawn(|| rt::sink(1));
+        let b = rt::spawn(|| ());
+        a.join().unwrap();
+        b.join().unwrap();
+    })
+    .unwrap_err();
+    assert!(e.contains("took decisions or sinks"), "{e}");
 }
 
 // A panic of the scope body: std joins the children and rethrows, and the wrapper merges their logs before it goes on.

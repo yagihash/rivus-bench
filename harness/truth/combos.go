@@ -200,6 +200,13 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 		l.BuildExtra = nil
 		return l, nil
 	}
+	if l.Name == "rust" {
+		in := filepath.Join("combos", "rust", "async", "fixtures") // one crate, built as a base fixture is, from its own tree
+		l.BuildExtra = func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+			return rustBuildIn(in, root, id, tmp, wrapped, extra)
+		}
+		return l, nil
+	}
 	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
 	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
 	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) { return "", err }
@@ -526,6 +533,12 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 				declared[c] = []string{"go"}
 			}
 		}
+	} else if l.Name == "rust" {
+		if set == setAsync {
+			for c := range rustStarts(rec.Variants) {
+				declared[c] = []string{"thread-spawn", "thread-scope"}
+			}
+		}
 	} else {
 		for c := range sdkCallbacks(rec.Variants) {
 			declared[c] = []string{"await-std", "std-callback"}
@@ -545,7 +558,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 						kinds = append(kinds, k)
 					}
 				}
-				if l.Name != "go" && e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
+				if l.Name == "dart" && e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
 					e.Via = "std"
 				}
 			}
@@ -618,6 +631,21 @@ func goStarts(vs []ComboVariant) map[string]bool {
 	for _, v := range vs {
 		for _, h := range v.Hops {
 			if goStartHops[h.Edge] && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
+}
+
+// rustStarts are the callees that the hops of the variants declare as run by a thread: the closure that a `capture` hop names in the
+// async contexts of Rust (the closure of `thread::spawn`, and of `s.spawn` and `thread::scope`). std runs it from the spawn, an implicit
+// call that the base row does not list; the resolver reads the spawn from the text at the site (thread-spawn or thread-scope).
+func rustStarts(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if h.Edge == "capture" && h.Callee != "" {
 				out[h.Callee] = true
 			}
 		}
