@@ -96,6 +96,10 @@ func Classify(changes []Change, ctx Context) error {
 	if err != nil {
 		return err
 	}
+	oldBase, err := comboBaseFixtures(ctx.Old)
+	if err != nil {
+		return err
+	}
 	changed := map[string]bool{}
 	if ctx.Toolchains != nil {
 		o, err := ctx.Toolchains.Toolchains(ctx.Old)
@@ -118,6 +122,9 @@ func Classify(changes []Change, ctx Context) error {
 	for i := range changes {
 		c := &changes[i]
 		reason := structure(*c, oldFix, changed)
+		if c.Class == Added && c.isXmodRow() && (oldBase[c.Lang+"/"+c.Fixture] || (c.Kind == "coverage" && oldFix[c.Lang+"/"+c.Fixture])) {
+			reason = NewVariant
+		}
 		if useGit {
 			ps := c.paths()
 			p := strings.Join(ps, "\x00")
@@ -234,6 +241,29 @@ func (c Change) isRetCell() bool {
 func (c Change) isXmodCell() bool {
 	ctx, _, ok := comboCoverage(c.Key)
 	return ok && (ctx == "xmod" || ctx == "xwork")
+}
+
+// isXmodRow reports whether a change is a row or a cell of the xmod or xwork context (G17).
+func (c Change) isXmodRow() bool {
+	return strings.HasPrefix(c.Kind, "combo-xmod-") || (c.Kind == "coverage" && c.isXmodCell())
+}
+
+// comboBaseFixtures lists "lang/fixture" of the base fixtures of a tree (combos/<lang>/fixtures/<fixture>/...).
+// G17: xmod and xwork are new contexts for fixtures that exist (the same representatives as pkg), so an added
+// row of those contexts whose base fixture exists in the old tree is a new-variant, not a new-program. A coverage
+// cell counts too when the fixture has truth in the old tree: its pkg cell was n/a or todo, so it has no directory.
+func comboBaseFixtures(t Tree) (map[string]bool, error) {
+	files, err := t.Files("combos/")
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]bool{}
+	for _, f := range files {
+		if p := strings.Split(f.Path, "/"); len(p) > 4 && p[2] == "fixtures" {
+			m[p[1]+"/"+p[3]] = true
+		}
+	}
+	return m, nil
 }
 
 func (o Override) matches(c Change) bool {

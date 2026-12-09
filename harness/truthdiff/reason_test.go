@@ -214,3 +214,22 @@ func TestRetCellReason(t *testing.T) {
 		t.Errorf("forward cell: %s, want unknown", got.Reason)
 	}
 }
+
+// G17: an added xmod row (and its coverage cell) of a fixture whose base fixture is in the old tree is a new-variant;
+// without the base fixture it stays a new-program.
+func TestXmodRowsAreNewVariant(t *testing.T) {
+	old := tree(t, map[string]string{"combos/go/fixtures/f/main.go": "package f\n"})
+	for _, c := range []Change{
+		{Kind: "combo-xmod-flow", Lang: "go", Fixture: "f", Key: "go/xmod/f/x--xmod", Class: Added, Ctx: "xmod"},
+		{Kind: "combo-xmod-calls", Lang: "go", Fixture: "f", Key: "k", Class: Added, Ctx: "xwork"},
+		{Kind: "coverage", Lang: "go", Fixture: "f", Key: "go-f@xmod", Class: Added, Ctx: "xmod"},
+	} {
+		if got := classify(t, c, Context{Old: old}); got.Reason != NewVariant {
+			t.Errorf("%s: %s", c.Kind, got.Reason)
+		}
+	}
+	c := Change{Kind: "combo-xmod-flow", Lang: "go", Fixture: "g", Key: "go/xmod/g/x--xmod", Class: Added, Ctx: "xmod"}
+	if got := classify(t, c, Context{Old: old}); got.Reason != NewProgram {
+		t.Errorf("no base fixture: %s", got.Reason)
+	}
+}
