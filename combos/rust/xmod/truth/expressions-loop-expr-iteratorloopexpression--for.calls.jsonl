@@ -1,0 +1,4 @@
+{"callee":"lib/src/lib.rs:19:8 ctx_xmod_c","combo":"rust-expressions-loop-expr-iteratorloopexpression--for@xmod","ctx":"xmod","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:32:8 ctx_xmod_se","combo":"rust-expressions-loop-expr-iteratorloopexpression--for@xmod","ctx":"xmod","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:45:8 ctx_xmod_sc","combo":"rust-expressions-loop-expr-iteratorloopexpression--for@xmod","ctx":"xmod","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-loop-expr-iteratorloopexpression--for@xmod","ctx":"xmod","fixture":"expressions-loop-expr-iteratorloopexpression--for","implicit":false,"site":"app/fixture.rs:15:5"}

@@ -1,0 +1,12 @@
+{"callee":"lib/src/lib.rs:121:12 FlDog::fl_n","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:136:11"}
+{"callee":"lib/src/lib.rs:133:8 fl_mix","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:140:13"}
+{"callee":"lib/src/lib.rs:144:8 ctx_xmod_sc","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:167:12 FlDog::fl_n","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:182:11"}
+{"callee":"lib/src/lib.rs:179:8 fl_mix","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:186:13"}
+{"callee":"lib/src/lib.rs:29:12 FlDog::fl_n","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:44:11"}
+{"callee":"lib/src/lib.rs:41:8 fl_mix","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:48:13"}
+{"callee":"lib/src/lib.rs:52:8 ctx_xmod_c","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:75:12 FlDog::fl_n","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:90:11"}
+{"callee":"lib/src/lib.rs:87:8 fl_mix","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"lib/src/lib.rs:94:13"}
+{"callee":"lib/src/lib.rs:98:8 ctx_xmod_se","combo":"rust-items-generics-genericparams--mixed@xmod","ctx":"xmod","fixture":"items-generics-genericparams--mixed","implicit":false,"site":"app/fixture.rs:27:5"}

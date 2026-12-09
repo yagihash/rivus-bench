@@ -1,0 +1,2 @@
+{"callee":"lib/src/lib.rs:14:8 ctx_xmod_c","combo":"rust-expressions-operator-expr-typecastexpression@xmod","ctx":"xmod","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-operator-expr-typecastexpression@xmod","ctx":"xmod","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"app/fixture.rs:15:5"}

@@ -1,0 +1,12 @@
+{"callee":"lib/src/lib.rs:102:8 ctx_xmod_sc","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:10:12 acc","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:28:20"}
+{"callee":"lib/src/lib.rs:112:12 acc","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:124:20"}
+{"callee":"lib/src/lib.rs:121:12 FlCell::fl_sum","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:130:15"}
+{"callee":"lib/src/lib.rs:25:12 FlCell::fl_sum","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:34:15"}
+{"callee":"lib/src/lib.rs:38:8 ctx_xmod_c","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:42:12 acc","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:60:20"}
+{"callee":"lib/src/lib.rs:57:12 FlCell::fl_sum","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:66:15"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:70:8 ctx_xmod_se","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:80:12 acc","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:92:20"}
+{"callee":"lib/src/lib.rs:89:12 FlCell::fl_sum","combo":"rust-items-implementations-inherentimpl@xmod","ctx":"xmod","fixture":"items-implementations-inherentimpl","implicit":false,"site":"lib/src/lib.rs:98:15"}

@@ -1,0 +1,43 @@
+{
+ "variants": [
+  {
+   "func": "flow_label_rest_xmod",
+   "base": "label-rest",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:23:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:15:5",
+     "callee": "lib/src/lib.rs:6:8 ctx_xmod_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:43:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:21:5",
+     "callee": "lib/src/lib.rs:26:8 ctx_xmod_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:63:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:27:5",
+     "callee": "lib/src/lib.rs:46:8 ctx_xmod_sc"
+    }
+   ]
+  }
+ ]
+}

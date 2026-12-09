@@ -1,0 +1,3 @@
+{"callee":"lib/src/lib.rs:26:8 ctx_xmod_c","combo":"rust-expressions-loop-expr-continueexpression--continue-label@xmod","ctx":"xmod","fixture":"expressions-loop-expr-continueexpression--continue-label","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:46:8 ctx_xmod_sc","combo":"rust-expressions-loop-expr-continueexpression--continue-label@xmod","ctx":"xmod","fixture":"expressions-loop-expr-continueexpression--continue-label","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-loop-expr-continueexpression--continue-label@xmod","ctx":"xmod","fixture":"expressions-loop-expr-continueexpression--continue-label","implicit":false,"site":"app/fixture.rs:15:5"}

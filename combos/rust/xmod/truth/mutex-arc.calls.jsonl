@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:15:32 closure","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:15:13","stmt":"lib/src/lib.rs:15:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:28:8 ctx_xmod_c","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:37:32 closure","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:37:13","stmt":"lib/src/lib.rs:37:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:50:8 ctx_xmod_se","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:59:32 closure","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:59:13","stmt":"lib/src/lib.rs:59:13","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:72:8 ctx_xmod_sc","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:81:32 closure","combo":"rust-mutex-arc@xmod","ctx":"xmod","fixture":"mutex-arc","implicit":true,"kind":"thread-spawn","site":"lib/src/lib.rs:81:13","stmt":"lib/src/lib.rs:81:13","via":"std","via_entry":"std::thread::spawn"}

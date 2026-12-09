@@ -1,0 +1,10 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    <<hop:arg-param=c>>xmod_lib::ctx_xmod_{k}(ctx_s);
+}
+<<file:lib/src/lib.rs>>
+pub fn <<def:c=ctx_xmod_{k}>>ctx_xmod_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_xmod_{k}|ctx_xmod_{k}@@
+    {BODY}
+}

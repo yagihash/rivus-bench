@@ -1,0 +1,6 @@
+{"callee":"lib/src/lib.rs:13:12 FlOut::fl_out","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"lib/src/lib.rs:22:13"}
+{"callee":"lib/src/lib.rs:26:8 ctx_xmod_c","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:33:12 FlOut::fl_out","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"lib/src/lib.rs:42:13"}
+{"callee":"lib/src/lib.rs:46:8 ctx_xmod_se","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:66:8 ctx_xmod_sc","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-implementations-traitimpl--derive-debug@xmod","ctx":"xmod","fixture":"items-implementations-traitimpl--derive-debug","implicit":false,"site":"app/fixture.rs:15:5"}

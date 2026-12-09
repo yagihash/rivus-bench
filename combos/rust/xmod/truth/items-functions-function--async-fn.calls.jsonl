@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:22:8 ctx_xmod_e","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"app/fixture.rs:15:5"}
+{"callee":"lib/src/lib.rs:33:4 ctrl_1_xmod_run","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"lib/src/lib.rs:52:13"}
+{"callee":"lib/src/lib.rs:47:8 ctx_xmod_c","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:58:4 flow_arg_string_xmod_run","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"lib/src/lib.rs:77:13"}
+{"callee":"lib/src/lib.rs:72:8 ctx_xmod_se","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:83:4 ctrl_2_xmod_run","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"lib/src/lib.rs:102:13"}
+{"callee":"lib/src/lib.rs:8:4 flow_arg_xmod_run","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"lib/src/lib.rs:27:13"}
+{"callee":"lib/src/lib.rs:97:8 ctx_xmod_sc","combo":"rust-items-functions-function--async-fn@xmod","ctx":"xmod","fixture":"items-functions-function--async-fn","implicit":false,"site":"app/fixture.rs:33:5"}
