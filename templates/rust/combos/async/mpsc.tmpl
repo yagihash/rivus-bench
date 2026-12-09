@@ -1,0 +1,22 @@
+pub fn <<def:c=ctx_mpsc_{k}>>ctx_mpsc_{k}({PARAM}: {TYPE}) {
+    @@PROBE ctx_mpsc_{k}|ctx_mpsc_{k}@@
+    {BODY}
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_ch = std::sync::mpsc::channel::<{TYPE}>();
+    let ctx_tx = ctx_ch.0;
+    let ctx_rx = ctx_ch.1;
+    let ctx_h = std::thread::spawn(<<hop:capture=cl>><<def:cl=closure>>move || {
+        @@PROBE closure|move@@
+        let ctx_sent = <<hop:chan-send>>ctx_tx.send(ctx_s);
+        ctx_sent.unwrap();
+    });
+    let ctx_got = <<hop:chan-recv>>ctx_rx.recv();
+    let ctx_v = ctx_got.unwrap();
+    let ctx_r = ctx_h.join();
+    ctx_r.unwrap();
+    <<hop:arg-param=c>>ctx_mpsc_{k}(ctx_v);
+}

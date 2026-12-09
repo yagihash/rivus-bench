@@ -137,12 +137,14 @@
 //     backtrace cannot), and the std entry the fixture would call is written as via_entry
 //     (std::thread::spawn, std::thread::scope). Determinism: join fixes the order only between the joiner
 //     and the child (all the child's marks come after the spawn and before join returns), so the template
-//     spawns and joins before it goes on and has one live thread at a time. d() is called in the spawner
-//     only (a child's call is an error), because a shared decision cursor would depend on the interleaving.
+//     spawns and joins before it goes on and has one live thread at a time. A child answers d() from the
+//     spawner's sequence, from the cursor at the spawn, and sink() into its own record; join appends the
+//     child's sinks and takes over its cursor (G18: the body of a context runs in the child). With one live
+//     child that order is the code's; a second live child marks the run nondeterministic.
 //  3. nondeterministic, for two live threads. The row has a fixture and the deterministic truth, as Go's `go`
 //     statement: the `scope: func` sequences of each function and the calls; the run line is
 //     {"scope":"run","omitted":"nondeterministic",...}. Each function stays on one thread, d() is called in
-//     the spawner only, and the spawner waits until a child has started before the next spawn. Each child
+//     the spawner only (the cursor of a child would depend on the interleaving), and the spawner waits until a child has started before the next spawn. Each child
 //     keeps a log of its own, as in 2, appended at join in the order of the joins, which is the order of the
 //     code and not of the run; the function lines and the calls do not depend on it, and the repeat runs
 //     (rt.Repeats) compare the runs without the order.
@@ -153,7 +155,7 @@
 // if it panics, so join gives Err and the marks up to the panic are in the run. The runtime writes the
 // child's first call as via: "std" with the spawn site and a via_entry (std::thread::spawn or
 // std::thread::scope); a second spawn before the first join sets "nondeterministic":true on the run (the take
-// decides from the row's state), a d() on a child and a child not joined at the end of the run fail the run.
+// decides from the row's state), a child not joined at the end of the run fails the run.
 // Not joined is checked also when the run ends in a panic: the marks of a child that was never joined are not
 // in the log, so the run is an error and not a quiet loss (rt::scope joins its children even when its body
 // panics, merges their logs, then rethrows). `nested` is per thread (an ActRec of a child is nested: false
@@ -261,10 +263,6 @@ pub fn t(n: i32) {
 /// aborts the run, so an unbounded loop on d() fails instead of hanging.
 pub fn d() -> bool {
     let (r, over) = with_state("d()", |s| {
-        if s.child.is_some() {
-            s.error.get_or_insert("rt: d() called on a spawned thread (only the spawner answers decisions)".to_string());
-            return (false, false);
-        }
         let r = s.seq.get(s.cur).copied().unwrap_or(false);
         s.cur += 1;
         s.count += 1;
@@ -540,11 +538,7 @@ pub fn source() -> i64 {
 /// The sink of the value-flow variants: records what it receives in the current run.
 pub fn sink(v: i64) {
     with_state("sink()", |s| {
-        if s.child.is_some() {
-            s.error.get_or_insert("rt: sink() called on a spawned thread (only the spawner records)".to_string());
-        } else {
-            s.sinks.push(v);
-        }
+        s.sinks.push(v);
     });
 }
 
@@ -559,11 +553,7 @@ pub fn source_string() -> String {
 /// body writes `sink_string(x)` with `x: String` as it writes `sink(x)` for an `i64`.
 pub fn sink_string(v: impl AsRef<str>) {
     with_state("sink_string()", |s| {
-        if s.child.is_some() {
-            s.error.get_or_insert("rt: sink_string() called on a spawned thread (only the spawner records)".to_string());
-        } else {
-            s.string_sinks.push(v.as_ref().to_string());
-        }
+        s.string_sinks.push(v.as_ref().to_string());
     });
 }
 
@@ -850,8 +840,9 @@ pub fn p(callee: &str) -> Act {
         let call = found.and_then(|fr| attribute(&fr, PROBE, DRIVER, &s.fixture, callee));
         match call {
             Ok(mut c) => {
-                // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site.
-                if let (true, Some(sp)) = (c.file.is_empty(), s.child.or(s.scope_site)) {
+                // The backtrace of a child ends in the wrapper: its first frame is attributed to the spawn site (the scope's, while a closure of a
+                // `scope` runs on a child: a scope started on a child thread is nested in the child's spawn).
+                if let (true, Some(sp)) = (c.file.is_empty(), s.scope_site.or(s.child)) {
                     let file = spawn_file(sp.file, &s.fixture);
                     (c.file, c.line, c.col, c.via_std, c.via_entry) = (file, sp.line, sp.col, true, sp.entry.to_string());
                 }
@@ -936,6 +927,10 @@ unsafe impl<A: std::alloc::GlobalAlloc> std::alloc::GlobalAlloc for Gate<A> {
 
 /// What a child leaves behind: the part of its state the joiner takes over.
 struct Log {
+    cur: usize,
+    count: usize,
+    sinks: Vec<i64>,
+    string_sinks: Vec<String>,
     marks: Vec<i32>,
     lines: Vec<u32>,
     calls: Vec<Call>,
@@ -946,14 +941,18 @@ struct Log {
 
 /// Counts a new live child on the spawner and returns what the child needs.
 #[track_caller]
-fn start(entry: &'static str) -> (String, Spawn) {
+fn start(entry: &'static str) -> (String, Spawn, Decisions) {
     let loc = panic::Location::caller();
     with_state("spawn", |s| {
         s.nondet |= s.live > 0;
         s.live += 1;
-        (s.fixture.clone(), Spawn { file: loc.file(), line: loc.line(), col: loc.column(), entry })
+        (s.fixture.clone(), Spawn { file: loc.file(), line: loc.line(), col: loc.column(), entry }, (s.seq.clone(), s.cur, s.count))
     })
 }
+
+/// The decision sequence and the cursor the spawner hands to a child: the spawner waits for the child, so the child answers from the
+/// next decision and the joiner goes on after the last one it took (a child that takes none leaves the cursor as it was).
+type Decisions = (Vec<bool>, usize, usize);
 
 /// The fixture-relative path of a spawn site's file (`Location::file`): the fixture itself, or one of the extra files of a combo
 /// fixture (`carrier.rs`, `ext/src/lib.rs`), as for a frame. Any other path is kept as rustc gave it, so the take refuses it.
@@ -963,21 +962,25 @@ fn spawn_file(file: &str, fixture: &str) -> String {
 }
 
 /// The body of a child thread: runs `f` with a state of its own and keeps its log even if `f` panics.
-fn run_child<T>(fixture: String, sp: Spawn, f: impl FnOnce() -> T) -> (std::thread::Result<T>, Log) {
-    STATE.with(|s| *s.borrow_mut() = State { active: true, fixture, child: Some(sp), ..State::default() });
+fn run_child<T>(fixture: String, sp: Spawn, dec: Decisions, f: impl FnOnce() -> T) -> (std::thread::Result<T>, Log) {
+    STATE.with(|s| *s.borrow_mut() = State { active: true, fixture, child: Some(sp), seq: dec.0, cur: dec.1, count: dec.2, ..State::default() });
     PANIC.with(|p| *p.borrow_mut() = None);
     let res = panic::catch_unwind(AssertUnwindSafe(f));
     let mut s = STATE.with(|s| std::mem::take(&mut *s.borrow_mut()));
     if s.live > 0 {
         s.error.get_or_insert(format!("rt: {} thread(s) spawned by a child were not joined", s.live));
     }
-    (res, Log { marks: s.marks, lines: s.lines, calls: s.calls, acts: s.acts, error: s.error, nondet: s.nondet })
+    (res, Log { cur: s.cur, count: s.count, sinks: s.sinks, string_sinks: s.string_sinks, marks: s.marks, lines: s.lines, calls: s.calls, acts: s.acts, error: s.error, nondet: s.nondet })
 }
 
 /// Appends a child's log to the current thread's, as if the child's code ran at this point.
 fn merge(l: Log) {
     with_state("join", |s| {
         let base = s.marks.len();
+        s.cur = s.cur.max(l.cur);
+        s.count = s.count.max(l.count);
+        s.sinks.extend(l.sinks);
+        s.string_sinks.extend(l.string_sinks);
         s.marks.extend(l.marks);
         s.lines.extend(l.lines);
         for c in l.calls {
@@ -1004,8 +1007,8 @@ pub struct JoinHandle<T>(std::thread::JoinHandle<(std::thread::Result<T>, Log)>)
 /// `std::thread::spawn`, with the run handed to the child.
 #[track_caller]
 pub fn spawn<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> JoinHandle<T> {
-    let (fixture, sp) = start("std::thread::spawn");
-    JoinHandle(std::thread::spawn(move || run_child(fixture, sp, f)))
+    let (fixture, sp, dec) = start("std::thread::spawn");
+    JoinHandle(std::thread::spawn(move || run_child(fixture, sp, dec, f)))
 }
 
 impl<T> JoinHandle<T> {
@@ -1036,13 +1039,13 @@ pub struct ScopedJoinHandle<'scope, T> {
 impl<'scope, 'env> Scope<'scope, 'env> {
     #[track_caller]
     pub fn spawn<T: Send + 'scope>(&self, f: impl FnOnce() -> T + Send + 'scope) -> ScopedJoinHandle<'scope, T> {
-        let (fixture, sp) = start("std::thread::scope");
+        let (fixture, sp, dec) = start("std::thread::scope");
         let slot: Slot = Default::default();
         let res = std::sync::Arc::new(Mutex::new(None));
         lock(&self.slots).push(slot.clone());
         let (slot2, res2) = (slot.clone(), res.clone());
         let inner = self.inner.spawn(move || {
-            let (r, log) = run_child(fixture, sp, f);
+            let (r, log) = run_child(fixture, sp, dec, f);
             let panicked = r.is_err();
             *lock(&res2) = Some(r);
             *lock(&slot2) = Some((log, panicked));
@@ -1135,11 +1138,10 @@ mod tests {
         assert_eq!(out, r#"{"flows":{"flow_a":[[[10],[20]],[[10],[4]]],"flow_b":[[[7]],[[7]]]}}"#);
         assert_eq!(source(), -1);
         assert!(parse_sources("1,x").is_err());
-        // an error in a variant (a sink on a spawned thread is one) still resets SOURCE
+        // an error in a variant (an unjoined thread is one) still resets SOURCE
         fn bad() {
             let _ = source();
-            let h = spawn(|| sink(1));
-            let _ = h.join();
+            drop(spawn(|| ()));
         }
         assert!(run_flows("rt.rs", &[("flow_bad", &bad)], &[6]).is_err());
         assert_eq!(source(), -1);
@@ -1157,8 +1159,7 @@ mod tests {
         assert_eq!(r[0].sinks, vec![4]);
         assert!(r[0].json().contains(",\"string_sinks\":[\"src6\"]"), "{}", r[0].json());
         fn bad_str() {
-            let h = spawn(|| sink_string("x"));
-            let _ = h.join();
+            drop(spawn(|| sink_string("x")));
         }
         assert!(explore("rt.rs", &bad_str).is_err());
         // the run check reports the string sinks apart from the int ones, only for the variants that recorded one;

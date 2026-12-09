@@ -135,17 +135,29 @@ fn two_live_children_mark_the_run_nondeterministic() {
 
 #[test]
 fn misuse_fails_the_run() {
-    let e = rt::run_seq(&[], F, &|| {
+    let e = rt::run_seq(&[], F, &|| drop(rt::spawn(|| ()))).unwrap_err();
+    assert!(e.contains("not joined"), "{e}");
+}
+
+// G18: a child answers d() from the spawner's sequence and records its sinks; join hands both back in the order of the code.
+#[test]
+fn a_child_takes_decisions_and_sinks_in_order() {
+    let r = rt::run_seq(&[true, false], F, &|| {
+        assert!(rt::d()); // the spawner's first decision
         rt::spawn(|| {
-            rt::d();
+            assert!(!rt::d()); // the child's is the second
+            rt::sink(5);
+            rt::sink_string("c");
         })
         .join()
         .unwrap();
+        rt::sink(6);
+        assert!(!rt::d()); // the third, past the sequence
     })
-    .unwrap_err();
-    assert!(e.contains("d() called on a spawned thread"), "{e}");
-    let e = rt::run_seq(&[], F, &|| drop(rt::spawn(|| ()))).unwrap_err();
-    assert!(e.contains("not joined"), "{e}");
+    .unwrap();
+    assert_eq!(r.sinks, vec![5, 6]);
+    assert_eq!(r.string_sinks, vec!["c".to_string()]);
+    assert_eq!(r.answered, vec![true, false, false]);
 }
 
 // A panic of the scope body: std joins the children and rethrows, and the wrapper merges their logs before it goes on.

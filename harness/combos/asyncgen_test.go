@@ -15,8 +15,8 @@ func TestGenerateAsyncDart(t *testing.T) {
 	if err := GenerateAsync(root, "dart"); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateAsync(root, "rust"); err == nil {
-		t.Error("Rust has no async generator yet, but GenerateAsync(rust) did not fail")
+	if err := GenerateAsync(root, "swift"); err == nil {
+		t.Error("there is no async generator for swift, but GenerateAsync(swift) did not fail")
 	}
 	na, err := dartNA(abs)
 	if err != nil {
@@ -107,6 +107,46 @@ func TestGenerateAsyncGoRet(t *testing.T) {
 	for _, want := range []string{"ctxRes <- x", "ctxR := <-ctxRes", "ctxCh <- x", "*ctxOut = x", "ctxR := ctxVal"} {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("the return fixture has no %q", want)
+		}
+	}
+}
+
+// G18: the Rust async set has one crate per fixture of the base set whose pkg cell is not n/a (or todo), with a variant per context
+// (thread, mpsc, scope); each context names the closure that std runs by a `capture` hop (the take declares its spawn from it), and
+// mpsc joins the sender before the reader calls the callee, so a body that panics leaves no thread behind.
+func TestGenerateAsyncRust(t *testing.T) {
+	root, _ := xmodRoot(t, "rust")
+	if err := GenerateAsync(root, "rust"); err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(root, "combos", "rust", "async", "fixtures")
+	src, err := os.ReadFile(filepath.Join(base, "assert", "fixture.rs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"_thread()", "_mpsc()", "_scope()", "std::thread::scope(|s| {", "s.spawn(|| {", "ctx_rx.recv()"} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("fixture.rs has no %s", want)
+		}
+	}
+	rec, err := os.ReadFile(filepath.Join(base, "assert", "combo.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c struct {
+		Variants []comboVariant `json:"variants"`
+	}
+	if err := json.Unmarshal(rec, &c); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"thread": "capture arg-param", "mpsc": "capture chan-send chan-recv arg-param", "scope": "capture capture arg-param"}
+	for _, v := range c.Variants {
+		var edges []string
+		for _, h := range v.Hops {
+			edges = append(edges, h.Edge)
+		}
+		if got := strings.Join(edges, " "); got != want[v.Ctx] {
+			t.Errorf("%s hops = %s, want %s", v.Func, got, want[v.Ctx])
 		}
 	}
 }

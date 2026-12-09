@@ -706,3 +706,15 @@ func TestGoStarts(t *testing.T) {
 		t.Errorf("goStarts = %v", got)
 	}
 }
+
+// G18: only the closure that a `capture` hop names is declared as run by a thread; no other hop is.
+func TestRustStarts(t *testing.T) {
+	vs := []ComboVariant{
+		{Hops: []Hop{{Edge: "capture", Callee: "fixture.rs:5:36 closure"}, {Edge: "arg-param", Callee: "fixture.rs:9:8 ctx_thread_e"}}},
+		{Hops: []Hop{{Edge: "capture", Callee: "fixture.rs:7:25 closure"}, {Edge: "capture", Callee: "fixture.rs:8:29 closure"}, {Edge: "chan-recv"}}},
+	}
+	got := rustStarts(vs)
+	if len(got) != 3 || !got["fixture.rs:5:36 closure"] || !got["fixture.rs:7:25 closure"] || !got["fixture.rs:8:29 closure"] {
+		t.Errorf("rustStarts = %v", got)
+	}
+}
