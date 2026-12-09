@@ -32,35 +32,36 @@ export PATH="$tmp/bin:$PATH" HARNESS="$tmp/bin/harness" GH_BODY="$tmp/body" GH_U
 cd "$tmp/repo"
 git init -q
 git config user.email t@t; git config user.name t; git config commit.gpgsign false
-mkdir release sub; echo "[]" > release/reasons.json; git add release; git commit -q -m one; git tag v1
-git commit -q --allow-empty -m two; git tag v2
+mkdir release sub; echo "[]" > release/reasons.json; git add release; git commit -q -m one; git tag v0.1.0
+git commit -q --allow-empty -m mid; git tag pre-docs-cleanup
+git commit -q --allow-empty -m two; git tag v0.2.0
 fail=0
 want() { # <what> <got> <want>
   if [ "$2" != "$3" ]; then printf 'FAIL: %s\n got:  %s\n want: %s\n' "$1" "$2" "$3"; fail=1; fi
 }
-want print "$(cd sub && "$script" v2 | head -1)" "diff v1 v2"
+want print "$(cd sub && "$script" v0.2.0 | head -1)" "diff v0.1.0 v0.2.0"
 want reasons "$(git status --porcelain)" ""
 printf 'generated notes\n' > "$GH_BODY"
-"$script" v2 --publish
+"$script" v0.2.0 --publish
 first=$(cat "$GH_BODY")
-want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v1 v2\n| summary table |\n\nEvery row: the release asset `truth-diff-v1-v2.md` (`truth-diff-v1-v2.json` is the same for a script; checksums in `truth-diff-v1-v2_checksums.txt`). A release without assets: run `harness truth-diff -old v1 -new v2 -format md`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version).\n<!-- /truth-diff -->')"
+want publish "$first" "$(printf 'generated notes\n\n<!-- truth-diff -->\ndiff v0.1.0 v0.2.0\n| summary table |\n\nEvery row: the release asset `truth-diff-v0.1.0-v0.2.0.md` (`truth-diff-v0.1.0-v0.2.0.json` is the same for a script; checksums in `truth-diff-v0.1.0-v0.2.0_checksums.txt`). A release without assets: run `harness truth-diff -old v0.1.0 -new v0.2.0 -format md`, see [Using a version](https://github.com/yagihash/rivus-bench#using-a-version).\n<!-- /truth-diff -->')"
 want no-upload "$(cat "$tmp/uploads" 2>/dev/null)" ""
 want per-row-lists-dropped "$(cat "$tmp/budget")" "1"
-"$script" v2 --publish
+"$script" v0.2.0 --publish
 want idempotent "$(cat "$GH_BODY")" "$first"
 # A long report (about 200000 characters) under a large MAXBODY: the stub ignores -max-bytes and -trim-note, and the script publishes it as is.
 printf '#!/usr/bin/env bash\necho "| summary table |"\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/trim"
 chmod +x "$tmp/bin/trim"
 printf 'generated notes\n' > "$GH_BODY"
-HARNESS="$tmp/bin/trim" MAXBODY=300000 "$script" v2 --publish
+HARNESS="$tmp/bin/trim" MAXBODY=300000 "$script" v0.2.0 --publish
 want no-upload-trim "$(cat "$tmp/uploads" 2>/dev/null)" ""
 # The real harness trims; the script must also refuse a block that is still too long (a stub that ignores the budget).
 printf '#!/usr/bin/env bash\nfor i in $(seq 3000); do echo "row $i of a very long report, row row row row row row row"; done\n' > "$tmp/bin/long"
 chmod +x "$tmp/bin/long"
 printf 'generated notes\n' > "$GH_BODY"; : > "$tmp/uploads"
-if HARNESS="$tmp/bin/long" "$script" v2 --publish 2>/dev/null; then echo "FAIL: a block over the limit was published"; fail=1; fi
+if HARNESS="$tmp/bin/long" "$script" v0.2.0 --publish 2>/dev/null; then echo "FAIL: a block over the limit was published"; fail=1; fi
 want untouched "$(cat "$GH_BODY")" "generated notes"
 want not-uploaded "$(cat "$tmp/uploads" 2>/dev/null)" ""
-if "$script" v1 2>/dev/null; then echo "FAIL: the first tag has no previous tag"; fail=1; fi
+if "$script" v0.1.0 2>/dev/null; then echo "FAIL: the first tag has no previous tag"; fail=1; fi
 [ "$fail" = 0 ] && echo "release-notes_test: ok"
 exit "$fail"
