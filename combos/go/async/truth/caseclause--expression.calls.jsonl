@@ -13,3 +13,12 @@
 {"callee":"fixture.go:41:6 ctxChanE","combo":"go-caseclause--expression@chan","ctx":"chan","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:65:2"}
 {"callee":"fixture.go:70:6 ctxWgE","combo":"go-caseclause--expression@wg","ctx":"wg","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:93:2"}
 {"callee":"fixture.go:97:6 ctxGoI","combo":"go-caseclause--expression@go","ctx":"go","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:119:2"}
+{"callee":"fixture.go:123:6 ctxChanI","combo":"go-caseclause--expression@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:144:2"}
+{"callee":"fixture.go:149:6 ctxWgI","combo":"go-caseclause--expression@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:173:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-caseclause--expression@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:36:2"}
+{"callee":"fixture.go:179:6 ctxGoC","combo":"go-caseclause--expression@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:200:2"}
+{"callee":"fixture.go:205:6 ctxChanC","combo":"go-caseclause--expression@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:226:2"}
+{"callee":"fixture.go:231:6 ctxWgC","combo":"go-caseclause--expression@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:255:2"}
+{"callee":"fixture.go:41:6 ctxChanE","combo":"go-caseclause--expression@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:62:2"}
+{"callee":"fixture.go:67:6 ctxWgE","combo":"go-caseclause--expression@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:91:2"}
+{"callee":"fixture.go:97:6 ctxGoI","combo":"go-caseclause--expression@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--expression","implicit":true,"kind":"go","site":"fixture.go:118:2"}

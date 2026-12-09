@@ -1,0 +1,12 @@
+func <<def:c=ctxChan{K}>>ctxChan{K}({PARAM} {TYPE}, ctxCh chan {TYPE}) {
+	{BODY}
+	<<hop:chan-send>>ctxCh <- {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxCh := make(chan {TYPE})
+	<<hop:arg-param=c>>go ctxChan{K}(ctxS, ctxCh)
+	ctxR := <<hop:chan-recv>><-ctxCh
+	sink(ctxR)
+}

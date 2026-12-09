@@ -13,3 +13,12 @@
 {"callee":"fixture.go:37:6 ctxChanE","combo":"go-branchstmt--goto-label@chan","ctx":"chan","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:57:2"}
 {"callee":"fixture.go:62:6 ctxWgE","combo":"go-branchstmt--goto-label@wg","ctx":"wg","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:81:2"}
 {"callee":"fixture.go:85:6 ctxGoI","combo":"go-branchstmt--goto-label@go","ctx":"go","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:103:2"}
+{"callee":"fixture.go:107:6 ctxChanI","combo":"go-branchstmt--goto-label@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:124:2"}
+{"callee":"fixture.go:129:6 ctxWgI","combo":"go-branchstmt--goto-label@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:149:2"}
+{"callee":"fixture.go:155:6 ctxGoC","combo":"go-branchstmt--goto-label@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:172:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-branchstmt--goto-label@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:32:2"}
+{"callee":"fixture.go:177:6 ctxChanC","combo":"go-branchstmt--goto-label@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:194:2"}
+{"callee":"fixture.go:199:6 ctxWgC","combo":"go-branchstmt--goto-label@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:219:2"}
+{"callee":"fixture.go:37:6 ctxChanE","combo":"go-branchstmt--goto-label@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:54:2"}
+{"callee":"fixture.go:59:6 ctxWgE","combo":"go-branchstmt--goto-label@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:79:2"}
+{"callee":"fixture.go:85:6 ctxGoI","combo":"go-branchstmt--goto-label@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--goto-label","implicit":true,"kind":"go","site":"fixture.go:102:2"}

@@ -13,3 +13,12 @@
 {"callee":"fixture.go:454:6 ctxWgSC","combo":"go-branchstmt--break-in-switch@wg","ctx":"wg","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:481:2"}
 {"callee":"fixture.go:45:6 ctxChanE","combo":"go-branchstmt--break-in-switch@chan","ctx":"chan","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:73:2"}
 {"callee":"fixture.go:78:6 ctxWgE","combo":"go-branchstmt--break-in-switch@wg","ctx":"wg","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:105:2"}
+{"callee":"fixture.go:109:6 ctxGoI","combo":"go-branchstmt--break-in-switch@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:134:2"}
+{"callee":"fixture.go:139:6 ctxChanI","combo":"go-branchstmt--break-in-switch@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:164:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-branchstmt--break-in-switch@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:40:2"}
+{"callee":"fixture.go:169:6 ctxWgI","combo":"go-branchstmt--break-in-switch@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:197:2"}
+{"callee":"fixture.go:203:6 ctxGoC","combo":"go-branchstmt--break-in-switch@go:ret","ctx":"go","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:228:2"}
+{"callee":"fixture.go:233:6 ctxChanC","combo":"go-branchstmt--break-in-switch@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:258:2"}
+{"callee":"fixture.go:263:6 ctxWgC","combo":"go-branchstmt--break-in-switch@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:291:2"}
+{"callee":"fixture.go:45:6 ctxChanE","combo":"go-branchstmt--break-in-switch@chan:ret","ctx":"chan","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:70:2"}
+{"callee":"fixture.go:75:6 ctxWgE","combo":"go-branchstmt--break-in-switch@wg:ret","ctx":"wg","dir":"ret","fixture":"branchstmt--break-in-switch","implicit":true,"kind":"go","site":"fixture.go:103:2"}

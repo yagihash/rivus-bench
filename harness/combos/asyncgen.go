@@ -59,9 +59,10 @@ func asyncDartDir(root string, ret bool) (dartDir, error) {
 	return d, nil
 }
 
-// asyncGoDir is the Go async set (the argument direction): combos/go/async/fixtures, one package like a base fixture. A fixture whose
-// `pkg` cell is n/a has no fixture here either; the cells of templates/go/combos/async/na.json and todo.json are skipped.
-func asyncGoDir(root string) (goDir, error) {
+// asyncGoDir is the Go async set: combos/go/async/fixtures, one package like a base fixture, in the argument direction or (ret) the
+// return one, whose fixtures are <fixture>--ret. A fixture whose `pkg` cell is n/a has no fixture here either; the cells of
+// templates/go/combos/async/na.json and todo.json (`<fixture>@<ctx>` or `<ctx>`, with `:ret` for the return direction) are skipped.
+func asyncGoDir(root string, ret bool) (goDir, error) {
 	d := argDir(root, "go")
 	cells := map[string]string{}
 	for _, f := range []string{"na", "todo"} {
@@ -70,19 +71,19 @@ func asyncGoDir(root string) (goDir, error) {
 			return d, err
 		}
 		for k, v := range m {
-			if !strings.HasSuffix(k, ":ret") { // the return direction is not generated yet
-				cells[k] = v
+			if base, isRet := strings.CutSuffix(k, ":ret"); isRet == ret {
+				cells[base] = v
 			}
 		}
 	}
 	var use []string
 	for _, c := range AsyncContexts("go") {
-		if cells[c] == "" && fileExists(AsyncTemplatePath(root, "go", c, false)) {
+		if cells[c] == "" && fileExists(AsyncTemplatePath(root, "go", c, ret)) {
 			use = append(use, c)
 		}
 	}
 	d.ctxs, d.cells, d.out, d.set = use, cells, filepath.Join("combos", "go", "async"), "go/async/fixtures"
-	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, false) }
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, ret) }
 	d.na = func(root, lang string) (map[string]string, error) {
 		base, err := readReasons(root, lang, "na")
 		out := map[string]string{}
@@ -94,18 +95,28 @@ func asyncGoDir(root string) (goDir, error) {
 		return out, err
 	}
 	d.hopOrder = map[string][]string{"chan": {"chan-send", "chan-recv"}} // the value is sent, then received; the receiver is written first in the text
+	if ret {
+		d.intOnly, d.rewrite, d.callerSink, d.suffix = true, true, true, asyncRetSuffix
+		d.hopOrder = map[string][]string{"go": {"arg-param", "return-result"}, "wg": {"arg-param", "return-result"},
+			"chan": {"arg-param", "chan-send", "chan-recv"}} // the goroutine's function is written first, its send before the caller's receive
+	}
 	return d, nil
 }
 
 // GenerateAsync is gen-combos -dir async: it writes combos/<lang>/async/fixtures from templates/<lang>/combos/async (both directions;
-// Dart, and Go's argument direction).
+// Dart and Go).
 func GenerateAsync(root, lang string) error {
 	if lang == "go" {
-		d, err := asyncGoDir(root)
-		if err != nil {
-			return err
+		for _, ret := range []bool{false, true} {
+			d, err := asyncGoDir(root, ret)
+			if err != nil {
+				return err
+			}
+			if err := generateGoFixtures(root, "go", d); err != nil {
+				return err
+			}
 		}
-		return generateGoFixtures(root, "go", d)
+		return nil
 	}
 	if lang != "dart" {
 		return fmt.Errorf("gen-combos -dir async: no generator for %s yet", lang)

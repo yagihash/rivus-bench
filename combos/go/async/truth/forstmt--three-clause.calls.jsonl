@@ -13,3 +13,12 @@
 {"callee":"fixture.go:58:6 ctxWgE","combo":"go-forstmt--three-clause@wg","ctx":"wg","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:75:2"}
 {"callee":"fixture.go:79:6 ctxGoI","combo":"go-forstmt--three-clause@go","ctx":"go","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:95:2"}
 {"callee":"fixture.go:99:6 ctxChanI","combo":"go-forstmt--three-clause@chan","ctx":"chan","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:117:2"}
+{"callee":"fixture.go:119:6 ctxWgI","combo":"go-forstmt--three-clause@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:137:2"}
+{"callee":"fixture.go:143:6 ctxGoC","combo":"go-forstmt--three-clause@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:158:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-forstmt--three-clause@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:30:2"}
+{"callee":"fixture.go:163:6 ctxChanC","combo":"go-forstmt--three-clause@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:178:2"}
+{"callee":"fixture.go:183:6 ctxWgC","combo":"go-forstmt--three-clause@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:201:2"}
+{"callee":"fixture.go:35:6 ctxChanE","combo":"go-forstmt--three-clause@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:50:2"}
+{"callee":"fixture.go:55:6 ctxWgE","combo":"go-forstmt--three-clause@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:73:2"}
+{"callee":"fixture.go:79:6 ctxGoI","combo":"go-forstmt--three-clause@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:94:2"}
+{"callee":"fixture.go:99:6 ctxChanI","combo":"go-forstmt--three-clause@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--three-clause","implicit":true,"kind":"go","site":"fixture.go:114:2"}

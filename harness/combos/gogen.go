@@ -81,6 +81,7 @@ type goDir struct {
 	xmod       bool                                               // G17: two modules, app/ and lib/ (goXmodDir)
 	isWork     bool                                               // the go.work direction (xworkDir's)
 	cells      map[string]string                                  // G18: the n/a and todo cells of the async tree, `<fixture>@<ctx>` or `<ctx>`
+	suffix     string                                             // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
 }
 
@@ -271,7 +272,7 @@ func generateGoFixtures(root, lang string, d goDir) error {
 			}
 		}
 		for _, u := range units {
-			files, err := fixtureFiles(lang, id, m, u.reps, u.use, tmpls, driver, u.d)
+			files, err := fixtureFiles(lang, id+d.suffix, m, u.reps, u.use, tmpls, driver, u.d)
 			if err != nil {
 				errs = append(errs, u.name+": "+err.Error())
 				continue
@@ -282,8 +283,8 @@ func generateGoFixtures(root, lang string, d goDir) error {
 					files["go.work"] = []byte("go " + goVer + "\n\nuse (\n\t./app\n\t./lib\n\t../../../../..\n)\n")
 				}
 			}
-			want[u.name] = true
-			dir := filepath.Join(out, u.name)
+			want[u.name+d.suffix] = true
+			dir := filepath.Join(out, u.name+d.suffix)
 			if err := os.RemoveAll(dir); err != nil {
 				return err
 			}
@@ -299,7 +300,7 @@ func generateGoFixtures(root, lang string, d goDir) error {
 	}
 	if ents, err := os.ReadDir(out); err == nil {
 		for _, e := range ents {
-			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") {
+			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") && strings.HasSuffix(e.Name(), asyncRetSuffix) == (d.suffix != "") { // the other direction of a shared directory is not ours
 				if err := os.RemoveAll(filepath.Join(out, e.Name())); err != nil {
 					return err
 				}

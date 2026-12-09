@@ -22,3 +22,15 @@
 {"callee":"fixture.go:47:6 ctxChanE","combo":"go-commclause--send-handoff@chan","ctx":"chan","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:67:2"}
 {"callee":"fixture.go:72:6 flow_handoff__wg_recv","combo":"go-commclause--send-handoff@wg","ctx":"wg","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:83:2"}
 {"callee":"fixture.go:77:6 ctxWgE","combo":"go-commclause--send-handoff@wg","ctx":"wg","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:96:2"}
+{"callee":"fixture.go:100:6 ctrl_1__go_recv","combo":"go-commclause--send-handoff@go:ret","ctx":"go","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:111:2"}
+{"callee":"fixture.go:105:6 ctxGoC","combo":"go-commclause--send-handoff@go:ret","ctx":"go","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:122:2"}
+{"callee":"fixture.go:127:6 ctrl_1__chan_recv","combo":"go-commclause--send-handoff@chan:ret","ctx":"chan","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:138:2"}
+{"callee":"fixture.go:132:6 ctxChanC","combo":"go-commclause--send-handoff@chan:ret","ctx":"chan","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:149:2"}
+{"callee":"fixture.go:154:6 ctrl_1__wg_recv","combo":"go-commclause--send-handoff@wg:ret","ctx":"wg","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:165:2"}
+{"callee":"fixture.go:159:6 ctxWgC","combo":"go-commclause--send-handoff@wg:ret","ctx":"wg","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:179:2"}
+{"callee":"fixture.go:15:6 flow_handoff__go_recv","combo":"go-commclause--send-handoff@go:ret","ctx":"go","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:26:2"}
+{"callee":"fixture.go:20:6 ctxGoE","combo":"go-commclause--send-handoff@go:ret","ctx":"go","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:37:2"}
+{"callee":"fixture.go:42:6 flow_handoff__chan_recv","combo":"go-commclause--send-handoff@chan:ret","ctx":"chan","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:53:2"}
+{"callee":"fixture.go:47:6 ctxChanE","combo":"go-commclause--send-handoff@chan:ret","ctx":"chan","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:64:2"}
+{"callee":"fixture.go:69:6 flow_handoff__wg_recv","combo":"go-commclause--send-handoff@wg:ret","ctx":"wg","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:80:2"}
+{"callee":"fixture.go:74:6 ctxWgE","combo":"go-commclause--send-handoff@wg:ret","ctx":"wg","dir":"ret","fixture":"commclause--send-handoff","implicit":true,"kind":"go","site":"fixture.go:94:2"}

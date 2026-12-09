@@ -22,3 +22,15 @@
 {"callee":"fixture.go:72:6 ctxWgE","combo":"go-starexpr--method@wg","ctx":"wg","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:87:2"}
 {"callee":"fixture.go:93:29 flowAcc_ctrl_1__go.add","combo":"go-starexpr--method@go","ctx":"go","fixture":"starexpr--method","implicit":false,"site":"fixture.go:103:7"}
 {"callee":"fixture.go:97:6 ctxGoC","combo":"go-starexpr--method@go","ctx":"go","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:111:2"}
+{"callee":"fixture.go:117:31 flowAcc_ctrl_1__chan.add","combo":"go-starexpr--method@chan:ret","ctx":"chan","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:127:7"}
+{"callee":"fixture.go:121:6 ctxChanC","combo":"go-starexpr--method@chan:ret","ctx":"chan","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:134:2"}
+{"callee":"fixture.go:141:29 flowAcc_ctrl_1__wg.add","combo":"go-starexpr--method@wg:ret","ctx":"wg","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:151:7"}
+{"callee":"fixture.go:145:6 ctxWgC","combo":"go-starexpr--method@wg:ret","ctx":"wg","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:161:2"}
+{"callee":"fixture.go:17:40 flowAcc_flow_method_deref__go.add","combo":"go-starexpr--method@go:ret","ctx":"go","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:27:7"}
+{"callee":"fixture.go:21:6 ctxGoE","combo":"go-starexpr--method@go:ret","ctx":"go","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:34:2"}
+{"callee":"fixture.go:41:42 flowAcc_flow_method_deref__chan.add","combo":"go-starexpr--method@chan:ret","ctx":"chan","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:51:7"}
+{"callee":"fixture.go:45:6 ctxChanE","combo":"go-starexpr--method@chan:ret","ctx":"chan","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:58:2"}
+{"callee":"fixture.go:65:40 flowAcc_flow_method_deref__wg.add","combo":"go-starexpr--method@wg:ret","ctx":"wg","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:75:7"}
+{"callee":"fixture.go:69:6 ctxWgE","combo":"go-starexpr--method@wg:ret","ctx":"wg","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:85:2"}
+{"callee":"fixture.go:93:29 flowAcc_ctrl_1__go.add","combo":"go-starexpr--method@go:ret","ctx":"go","dir":"ret","fixture":"starexpr--method","implicit":false,"site":"fixture.go:103:7"}
+{"callee":"fixture.go:97:6 ctxGoC","combo":"go-starexpr--method@go:ret","ctx":"go","dir":"ret","fixture":"starexpr--method","implicit":true,"kind":"go","site":"fixture.go:110:2"}
