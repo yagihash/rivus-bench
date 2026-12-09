@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.18.0](https://github.com/yagihash/rivus-bench/compare/v0.17.0...v0.18.0) - 2026-12-09
+
+### Features
+- feat(combos): Rust xmod context across workspace crates, E and C reps (G17-RUST 2/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/624
+- feat(combos): the Go xmod take and truth (G17-GO 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/621
+- feat(combos): the Go xwork context with a go.work (G17-GO 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/625
+- feat(combos): Dart xmod truth across packages (G17-DART 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/623
+### Other changes
+- feat(combos): the xmod context's plumbing, CI jobs and SPEC rows (G17-T1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/616
+- feat(combos): Rust xmod generator, workspace of app and lib (G17-RUST 1/2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/622
+- feat(combos): generate the Dart xmod fixtures (G17-DART 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/618
+- feat(combos): take the Dart xmod fixtures (G17-DART 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/620
+- feat(combos): the Go xmod generator, app and lib modules (G17-GO 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/619
+- fix(coverage): the Rust xmod todo cells show their reason (G17-CHECK F1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/626
+- fix(truthdiff): G17 xmod and xwork rows are new-variant, not new-program by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/627
+
 ## [v0.17.0](https://github.com/yagihash/rivus-bench/compare/v0.16.0...v0.17.0) - 2026-12-09
 
 ### Features
