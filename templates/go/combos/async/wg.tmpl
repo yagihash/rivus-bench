@@ -1,0 +1,12 @@
+func <<def:c=ctxWg{K}>>ctxWg{K}({PARAM} {TYPE}, ctxGroup *sync.WaitGroup) {
+	{BODY}
+	ctxGroup.Done()
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	var ctxGroup sync.WaitGroup
+	ctxGroup.Add(1)
+	<<hop:arg-param=c>>go ctxWg{K}(ctxS, &ctxGroup)
+	ctxGroup.Wait()
+}

@@ -1,0 +1,12 @@
+{"callee":"fixture.go:100:6 ctxGoC","combo":"go-commclause--default-first@go","ctx":"go","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:123:2"}
+{"callee":"fixture.go:127:6 ctxChanC","combo":"go-commclause--default-first@chan","ctx":"chan","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:152:2"}
+{"callee":"fixture.go:157:6 ctxWgC","combo":"go-commclause--default-first@wg","ctx":"wg","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:181:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-commclause--default-first@go","ctx":"go","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:38:2"}
+{"callee":"fixture.go:185:6 ctxGoSE","combo":"go-commclause--default-first@go","ctx":"go","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:208:2"}
+{"callee":"fixture.go:212:6 ctxChanSE","combo":"go-commclause--default-first@chan","ctx":"chan","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:237:2"}
+{"callee":"fixture.go:242:6 ctxWgSE","combo":"go-commclause--default-first@wg","ctx":"wg","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:266:2"}
+{"callee":"fixture.go:270:6 ctxGoSC","combo":"go-commclause--default-first@go","ctx":"go","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:293:2"}
+{"callee":"fixture.go:297:6 ctxChanSC","combo":"go-commclause--default-first@chan","ctx":"chan","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:322:2"}
+{"callee":"fixture.go:327:6 ctxWgSC","combo":"go-commclause--default-first@wg","ctx":"wg","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:351:2"}
+{"callee":"fixture.go:42:6 ctxChanE","combo":"go-commclause--default-first@chan","ctx":"chan","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:67:2"}
+{"callee":"fixture.go:72:6 ctxWgE","combo":"go-commclause--default-first@wg","ctx":"wg","fixture":"commclause--default-first","implicit":true,"kind":"go","site":"fixture.go:96:2"}

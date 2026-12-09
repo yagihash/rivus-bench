@@ -234,7 +234,7 @@ async_mode() {
     group "dart pub get"
     (cd grammar/dart && dart pub get)
   fi
-  if [ "$lang" = dart ]; then # the generated files are compared with the commit too (the other languages' generators come with their trees)
+  if [ "$lang" = dart ] || [ "$lang" = go ]; then # the generated files are compared with the commit too (Rust's generator comes with its tree)
     group "Check the async combos files ($lang)"
     "$HARNESS" gen-combos -lang "$lang" -dir async
     check_clean "combos/$lang/async"

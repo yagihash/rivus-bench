@@ -1,0 +1,176 @@
+{
+ "variants": [
+  {
+   "func": "flow_field_keep__go",
+   "base": "field-keep",
+   "ctx": "go",
+   "sink": "fixture.go:26:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:33:2",
+     "callee": "fixture.go:17:6 ctxGoE"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_keep__chan",
+   "base": "field-keep",
+   "ctx": "chan",
+   "sink": "fixture.go:49:2",
+   "hops": [
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:58:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:40:12",
+     "callee": "fixture.go:39:6 ctxChanE"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_keep__wg",
+   "base": "field-keep",
+   "ctx": "wg",
+   "sink": "fixture.go:73:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:81:2",
+     "callee": "fixture.go:64:6 ctxWgE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__go",
+   "base": "ctrl-1",
+   "ctx": "go",
+   "sink": "fixture.go:96:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:103:2",
+     "callee": "fixture.go:87:6 ctxGoC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__chan",
+   "base": "ctrl-1",
+   "ctx": "chan",
+   "sink": "fixture.go:119:2",
+   "hops": [
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:128:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:110:12",
+     "callee": "fixture.go:109:6 ctxChanC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__wg",
+   "base": "ctrl-1",
+   "ctx": "wg",
+   "sink": "fixture.go:143:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:151:2",
+     "callee": "fixture.go:134:6 ctxWgC"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_keep_string__go",
+   "base": "field-keep-string",
+   "ctx": "go",
+   "sink": "fixture.go:166:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:173:2",
+     "callee": "fixture.go:157:6 ctxGoSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_keep_string__chan",
+   "base": "field-keep-string",
+   "ctx": "chan",
+   "sink": "fixture.go:189:2",
+   "hops": [
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:198:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:180:12",
+     "callee": "fixture.go:179:6 ctxChanSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_field_keep_string__wg",
+   "base": "field-keep-string",
+   "ctx": "wg",
+   "sink": "fixture.go:213:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:221:2",
+     "callee": "fixture.go:204:6 ctxWgSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__go",
+   "base": "ctrl-2",
+   "ctx": "go",
+   "sink": "fixture.go:236:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:243:2",
+     "callee": "fixture.go:227:6 ctxGoSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__chan",
+   "base": "ctrl-2",
+   "ctx": "chan",
+   "sink": "fixture.go:259:2",
+   "hops": [
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:268:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:250:12",
+     "callee": "fixture.go:249:6 ctxChanSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__wg",
+   "base": "ctrl-2",
+   "ctx": "wg",
+   "sink": "fixture.go:283:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:291:2",
+     "callee": "fixture.go:274:6 ctxWgSC"
+    }
+   ]
+  }
+ ]
+}

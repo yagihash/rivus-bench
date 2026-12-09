@@ -1,0 +1,12 @@
+{"callee":"fixture.go:107:6 ctxChanC","combo":"go-commclause--recv-value@chan","ctx":"chan","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:127:2"}
+{"callee":"fixture.go:132:6 ctxWgC","combo":"go-commclause--recv-value@wg","ctx":"wg","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:151:2"}
+{"callee":"fixture.go:155:6 ctxGoSE","combo":"go-commclause--recv-value@go","ctx":"go","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:173:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-commclause--recv-value@go","ctx":"go","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:33:2"}
+{"callee":"fixture.go:177:6 ctxChanSE","combo":"go-commclause--recv-value@chan","ctx":"chan","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:197:2"}
+{"callee":"fixture.go:202:6 ctxWgSE","combo":"go-commclause--recv-value@wg","ctx":"wg","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:221:2"}
+{"callee":"fixture.go:225:6 ctxGoSC","combo":"go-commclause--recv-value@go","ctx":"go","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:243:2"}
+{"callee":"fixture.go:247:6 ctxChanSC","combo":"go-commclause--recv-value@chan","ctx":"chan","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:267:2"}
+{"callee":"fixture.go:272:6 ctxWgSC","combo":"go-commclause--recv-value@wg","ctx":"wg","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:291:2"}
+{"callee":"fixture.go:37:6 ctxChanE","combo":"go-commclause--recv-value@chan","ctx":"chan","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:57:2"}
+{"callee":"fixture.go:62:6 ctxWgE","combo":"go-commclause--recv-value@wg","ctx":"wg","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:81:2"}
+{"callee":"fixture.go:85:6 ctxGoC","combo":"go-commclause--recv-value@go","ctx":"go","fixture":"commclause--recv-value","implicit":true,"kind":"go","site":"fixture.go:103:2"}

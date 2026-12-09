@@ -59,9 +59,54 @@ func asyncDartDir(root string, ret bool) (dartDir, error) {
 	return d, nil
 }
 
+// asyncGoDir is the Go async set (the argument direction): combos/go/async/fixtures, one package like a base fixture. A fixture whose
+// `pkg` cell is n/a has no fixture here either; the cells of templates/go/combos/async/na.json and todo.json are skipped.
+func asyncGoDir(root string) (goDir, error) {
+	d := argDir(root, "go")
+	cells := map[string]string{}
+	for _, f := range []string{"na", "todo"} {
+		m, err := readReasons(root, "go", "async/"+f)
+		if err != nil {
+			return d, err
+		}
+		for k, v := range m {
+			if !strings.HasSuffix(k, ":ret") { // the return direction is not generated yet
+				cells[k] = v
+			}
+		}
+	}
+	var use []string
+	for _, c := range AsyncContexts("go") {
+		if cells[c] == "" && fileExists(AsyncTemplatePath(root, "go", c, false)) {
+			use = append(use, c)
+		}
+	}
+	d.ctxs, d.cells, d.out, d.set = use, cells, filepath.Join("combos", "go", "async"), "go/async/fixtures"
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, false) }
+	d.na = func(root, lang string) (map[string]string, error) {
+		base, err := readReasons(root, lang, "na")
+		out := map[string]string{}
+		for k, v := range base {
+			if id, ok := strings.CutSuffix(k, "@pkg"); ok {
+				out[id] = v
+			}
+		}
+		return out, err
+	}
+	d.hopOrder = map[string][]string{"chan": {"chan-send", "chan-recv"}} // the value is sent, then received; the receiver is written first in the text
+	return d, nil
+}
+
 // GenerateAsync is gen-combos -dir async: it writes combos/<lang>/async/fixtures from templates/<lang>/combos/async (both directions;
-// Dart so far).
+// Dart, and Go's argument direction).
 func GenerateAsync(root, lang string) error {
+	if lang == "go" {
+		d, err := asyncGoDir(root)
+		if err != nil {
+			return err
+		}
+		return generateGoFixtures(root, "go", d)
+	}
 	if lang != "dart" {
 		return fmt.Errorf("gen-combos -dir async: no generator for %s yet", lang)
 	}

@@ -1,6 +1,7 @@
 package combos
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,8 +15,8 @@ func TestGenerateAsyncDart(t *testing.T) {
 	if err := GenerateAsync(root, "dart"); err != nil {
 		t.Fatal(err)
 	}
-	if err := GenerateAsync(root, "go"); err == nil {
-		t.Error("Go has no async generator yet, but GenerateAsync(go) did not fail")
+	if err := GenerateAsync(root, "rust"); err == nil {
+		t.Error("Rust has no async generator yet, but GenerateAsync(rust) did not fail")
 	}
 	na, err := dartNA(abs)
 	if err != nil {
@@ -38,6 +39,47 @@ func TestGenerateAsyncDart(t *testing.T) {
 	for _, want := range []string{"__await()", "__then()", "__listen()", "__awaitfor()"} {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("fixture.dart has no %s", want)
+		}
+	}
+}
+
+// G18: the Go async set has one fixture per fixture of the base set whose pkg cell is not n/a, with a variant per context (go, chan, wg),
+// each calling the sink once (after the goroutine's completion), and the receive of chan is written before the send in the text but
+// is the second hop.
+func TestGenerateAsyncGo(t *testing.T) {
+	root, _ := xmodRoot(t, "go")
+	if err := GenerateAsync(root, "go"); err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(root, "combos", "go", "async", "fixtures")
+	if _, err := os.Stat(filepath.Join(base, "valuespec--package-call")); err == nil {
+		t.Error("valuespec--package-call has a pkg n/a cell, so it has no async fixture")
+	}
+	src, err := os.ReadFile(filepath.Join(base, "ifstmt--if", "fixture.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"__go()", "__chan()", "__wg()", "<-ctxDone", "ctxGroup.Wait()", "ctxCh <- ctxS"} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("fixture.go has no %s", want)
+		}
+	}
+	rec, err := os.ReadFile(filepath.Join(base, "ifstmt--if", "combo.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c struct {
+		Variants []comboVariant `json:"variants"`
+	}
+	if err := json.Unmarshal(rec, &c); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range c.Variants {
+		if v.Ctx != "chan" {
+			continue
+		}
+		if len(v.Hops) != 2 || v.Hops[0].Edge != "chan-send" || v.Hops[1].Edge != "chan-recv" || v.Hops[1].Callee == "" {
+			t.Errorf("%s hops = %+v", v.Func, v.Hops)
 		}
 	}
 }

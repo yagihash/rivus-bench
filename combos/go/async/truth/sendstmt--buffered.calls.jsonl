@@ -1,0 +1,12 @@
+{"callee":"fixture.go:112:6 ctxWgC","combo":"go-sendstmt--buffered@wg","ctx":"wg","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:127:2"}
+{"callee":"fixture.go:131:6 ctxGoSE","combo":"go-sendstmt--buffered@go","ctx":"go","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:145:2"}
+{"callee":"fixture.go:149:6 ctxChanSE","combo":"go-sendstmt--buffered@chan","ctx":"chan","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:165:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-sendstmt--buffered@go","ctx":"go","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:29:2"}
+{"callee":"fixture.go:170:6 ctxWgSE","combo":"go-sendstmt--buffered@wg","ctx":"wg","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:185:2"}
+{"callee":"fixture.go:189:6 ctxGoSC","combo":"go-sendstmt--buffered@go","ctx":"go","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:203:2"}
+{"callee":"fixture.go:207:6 ctxChanSC","combo":"go-sendstmt--buffered@chan","ctx":"chan","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:223:2"}
+{"callee":"fixture.go:228:6 ctxWgSC","combo":"go-sendstmt--buffered@wg","ctx":"wg","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:243:2"}
+{"callee":"fixture.go:33:6 ctxChanE","combo":"go-sendstmt--buffered@chan","ctx":"chan","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:49:2"}
+{"callee":"fixture.go:54:6 ctxWgE","combo":"go-sendstmt--buffered@wg","ctx":"wg","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:69:2"}
+{"callee":"fixture.go:73:6 ctxGoC","combo":"go-sendstmt--buffered@go","ctx":"go","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:87:2"}
+{"callee":"fixture.go:91:6 ctxChanC","combo":"go-sendstmt--buffered@chan","ctx":"chan","fixture":"sendstmt--buffered","implicit":true,"kind":"go","site":"fixture.go:107:2"}

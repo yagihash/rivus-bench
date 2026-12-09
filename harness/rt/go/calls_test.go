@@ -469,6 +469,35 @@ func TestGoroutineSite(t *testing.T) {
 	}
 }
 
+var received int
+
+func chanReceiver(ch chan int, done chan struct{}) {
+	defer rt.P(callee("chanReceiver"))()
+	received = <-ch
+	close(done)
+}
+
+// G18, the `chan` context: the goroutine's first frame is the function that receives from the channel, with no fixture frame under it,
+// so its call is the one of the go statement, recorded at that statement's line, and the sender's send is no call.
+func TestGoroutineReceivesFromChan(t *testing.T) {
+	var ln int
+	r := run(t, func() {
+		ch, done := make(chan int), make(chan struct{})
+		ln = here() + 1
+		rt.G(ln)
+		go chanReceiver(ch, done)
+		ch <- 7
+		<-done
+	})
+	if received != 7 {
+		t.Fatalf("received %d", received)
+	}
+	want := []rt.Call{{File: "calls_test.go", Line: ln, Callee: callee("chanReceiver")}}
+	if !reflect.DeepEqual(r.Calls, want) || len(r.Acts) != 1 || r.Acts[0].End != "return" {
+		t.Fatalf("%+v %+v", r.Calls, r.Acts)
+	}
+}
+
 func TestGoroutineMarkerUnused(t *testing.T) {
 	if _, err := rt.RunSeq(nil, func() { rt.G(here()) }); err == nil {
 		t.Error("want an error: the go statement started no goroutine")

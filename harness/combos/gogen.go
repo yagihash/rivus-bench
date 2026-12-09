@@ -80,6 +80,7 @@ type goDir struct {
 	hopOrder   map[string][]string                                // the order of the hops by context; nil keeps the text order
 	xmod       bool                                               // G17: two modules, app/ and lib/ (goXmodDir)
 	isWork     bool                                               // the go.work direction (xworkDir's)
+	cells      map[string]string                                  // G18: the n/a and todo cells of the async tree, `<fixture>@<ctx>` or `<ctx>`
 	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
 }
 
@@ -250,7 +251,7 @@ func generateGoFixtures(root, lang string, d goDir) error {
 		}
 		var use []string
 		for _, c := range ctxs {
-			if na[id+"@"+c] == "" && retNA[id] == "" {
+			if na[id+"@"+c] == "" && retNA[id] == "" && d.cells[id+"@"+c] == "" && d.cells[c] == "" {
 				use = append(use, c)
 			}
 		}

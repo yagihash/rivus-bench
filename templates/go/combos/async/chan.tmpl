@@ -1,0 +1,14 @@
+func <<def:c=ctxChan{K}>>ctxChan{K}(ctxCh chan {TYPE}, ctxDone chan struct{}) {
+	{PARAM} := <<hop:chan-recv=c>><-ctxCh
+	{BODY}
+	close(ctxDone)
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxCh := make(chan {TYPE})
+	ctxDone := make(chan struct{})
+	go ctxChan{K}(ctxCh, ctxDone)
+	<<hop:chan-send>>ctxCh <- ctxS
+	<-ctxDone
+}
