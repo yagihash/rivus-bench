@@ -46,8 +46,18 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 		return 0
+	} else if *dir == "async" { // G18: the body runs in an async or concurrent callee; Dart so far
+		if *typ != "int" {
+			fmt.Fprintln(stderr, "gen-combos: -dir async has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
+			return 2
+		}
+		if err := combos.GenerateAsync(*root, *lang); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+		return 0
 	} else if *dir != "" {
-		fmt.Fprintln(stderr, "gen-combos: -dir ret, xmod or empty")
+		fmt.Fprintln(stderr, "gen-combos: -dir ret, xmod, async or empty")
 		return 2
 	}
 	if *typ == "string" {

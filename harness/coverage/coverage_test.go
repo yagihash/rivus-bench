@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -505,6 +506,8 @@ func TestCombosAsyncMatrix(t *testing.T) {
 	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
 	w("combos/go/async/truth/basiclit.flow.jsonl", `{"id":"x--go","ctx":"go"}`+"\n"+`{"id":"x--go--ret","ctx":"go","dir":"ret"}`+"\n"+`{"id":"y--go--ret","ctx":"go","dir":"ret"}`+"\n")
 	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
+	w("templates/go/combos/async/go.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template: go and chan do, wg does not
+	w("templates/go/combos/async/chan.ret.tmpl", "{BODY}{RET}")
 	w("templates/go/combos/async/todo.json", `{"wg":"harness limit"}`)
 	w("templates/go/combos/async/na.json", `{"chan:ret":"n/a: the language says so"}`)
 	sum, err := BuildSummary(tmp)
@@ -529,6 +532,9 @@ func TestCombosAsyncMatrix(t *testing.T) {
 	}
 	if r := got["go-ifstmt--if@go"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
 		t.Errorf("a cell whose pkg cell is n/a = %+v", r)
+	}
+	if got["go-basiclit@wg:ret"].ID != "" || !slices.Equal(sum.CombosAsync["go"].NotBuilt, []string{"wg:ret"}) {
+		t.Errorf("a context with no return template has a return cell, or is not in not_built: %v", sum.CombosAsync["go"].NotBuilt)
 	}
 	if got["go-basiclit@await"].ID != "" || sum.CombosAsync["rust"] != nil {
 		t.Error("a context of another language, or a language without the tree, has cells")

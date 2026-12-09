@@ -1,0 +1,16 @@
+{"callee":"fixture.dart:101:14 ctxAwaitC","combo":"dart-fieldformalparameter@await","ctx":"await","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:112:9"}
+{"callee":"fixture.dart:120:14 ctxThenC","combo":"dart-fieldformalparameter@then","ctx":"then","fixture":"fieldformalparameter","implicit":true,"kind":"await-std","site":"fixture.dart:132:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:140:14 ctxListenC","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:155:18"}
+{"callee":"fixture.dart:153:68 func-lit","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":true,"kind":"std-callback","site":"fixture.dart:158:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:16:14 ctxAwaitE","combo":"dart-fieldformalparameter@await","ctx":"await","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:27:9"}
+{"callee":"fixture.dart:186:14 ctxAwaitSE","combo":"dart-fieldformalparameter@await","ctx":"await","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:197:9"}
+{"callee":"fixture.dart:205:14 ctxThenSE","combo":"dart-fieldformalparameter@then","ctx":"then","fixture":"fieldformalparameter","implicit":true,"kind":"await-std","site":"fixture.dart:217:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:225:14 ctxListenSE","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:240:18"}
+{"callee":"fixture.dart:238:74 func-lit","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":true,"kind":"std-callback","site":"fixture.dart:243:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:271:14 ctxAwaitSC","combo":"dart-fieldformalparameter@await","ctx":"await","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:282:9"}
+{"callee":"fixture.dart:290:14 ctxThenSC","combo":"dart-fieldformalparameter@then","ctx":"then","fixture":"fieldformalparameter","implicit":true,"kind":"await-std","site":"fixture.dart:302:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:310:14 ctxListenSC","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:325:18"}
+{"callee":"fixture.dart:323:74 func-lit","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":true,"kind":"std-callback","site":"fixture.dart:328:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:35:14 ctxThenE","combo":"dart-fieldformalparameter@then","ctx":"then","fixture":"fieldformalparameter","implicit":true,"kind":"await-std","site":"fixture.dart:47:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:55:14 ctxListenE","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":false,"site":"fixture.dart:70:18"}
+{"callee":"fixture.dart:68:68 func-lit","combo":"dart-fieldformalparameter@listen","ctx":"listen","fixture":"fieldformalparameter","implicit":true,"kind":"std-callback","site":"fixture.dart:73:10","via":"std","via_entry":"StreamController.add"}

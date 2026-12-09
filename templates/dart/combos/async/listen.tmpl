@@ -1,0 +1,20 @@
+Future<void> <<def:c=ctxListen{K}>>ctxListen{K}({TYPE} {PARAM}) async {
+  @@PROBE ctxListen{K}|ctxListen{K}@@
+  {BODY}
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  Future<void>? ctxPending;
+  final StreamController<{TYPE}> ctxCtl = StreamController<{TYPE}>(sync: true);
+  final StreamSubscription<{TYPE}> ctxSub = ctxCtl.stream.<<hop:stream-event=l>>listen(({TYPE} <<def:l=func-lit>>ctxV) {
+    @@PROBE func-lit|ctxV@@
+    ctxPending = <<hop:arg-param=c>>ctxListen{K}(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.<<hop:stream-add>>add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}

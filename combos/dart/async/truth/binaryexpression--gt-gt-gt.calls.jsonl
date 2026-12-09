@@ -1,0 +1,8 @@
+{"callee":"fixture.dart:111:68 func-lit","combo":"dart-binaryexpression--gt-gt-gt@listen","ctx":"listen","fixture":"binaryexpression--gt-gt-gt","implicit":true,"kind":"std-callback","site":"fixture.dart:116:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:11:14 ctxAwaitE","combo":"dart-binaryexpression--gt-gt-gt@await","ctx":"await","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:21:9"}
+{"callee":"fixture.dart:24:14 ctxThenE","combo":"dart-binaryexpression--gt-gt-gt@then","ctx":"then","fixture":"binaryexpression--gt-gt-gt","implicit":true,"kind":"await-std","site":"fixture.dart:35:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:38:14 ctxListenE","combo":"dart-binaryexpression--gt-gt-gt@listen","ctx":"listen","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:52:18"}
+{"callee":"fixture.dart:50:68 func-lit","combo":"dart-binaryexpression--gt-gt-gt@listen","ctx":"listen","fixture":"binaryexpression--gt-gt-gt","implicit":true,"kind":"std-callback","site":"fixture.dart:55:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:72:14 ctxAwaitC","combo":"dart-binaryexpression--gt-gt-gt@await","ctx":"await","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:82:9"}
+{"callee":"fixture.dart:85:14 ctxThenC","combo":"dart-binaryexpression--gt-gt-gt@then","ctx":"then","fixture":"binaryexpression--gt-gt-gt","implicit":true,"kind":"await-std","site":"fixture.dart:96:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:99:14 ctxListenC","combo":"dart-binaryexpression--gt-gt-gt@listen","ctx":"listen","fixture":"binaryexpression--gt-gt-gt","implicit":false,"site":"fixture.dart:113:18"}
