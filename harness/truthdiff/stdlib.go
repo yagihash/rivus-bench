@@ -2,8 +2,8 @@ package truthdiff
 
 import "strings"
 
-// The stdlib kinds (G16): the rows of stdlib/<lang>/truth/, one file per std kind
-// (strings, format, encoding, errors). The key is (lang, kind, id), where the
+// The stdlib kind (G16): the flow rows of stdlib/<lang>/truth/, one file per std kind
+// (strings, format, encoding, errors). The tree has no calls truth (a std call cannot be observed). The key is (lang, kind, id), where the
 // id names the function. They are optional: a tree without stdlib/ has no rows,
 // and its summary and digests are unchanged. The row fields std_func, std_kind,
 // std_pkg and verbatim are compared as fields; carry is a verdict.
@@ -13,13 +13,6 @@ func init() {
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "std-flow", "stdlib/", 4, "") },
 		PositionFields: []string{"source", "sink", "hop_sites"},
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type", "carry"},
-		Optional:       true,
-	})
-	Register(Kind{
-		Name:           "std-calls",
-		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "std-calls", "stdlib/", 4, "") },
-		Pair:           pairCalls,
-		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
 	})
 }

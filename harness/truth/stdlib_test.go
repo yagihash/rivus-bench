@@ -71,8 +71,8 @@ func TestTakeStdlib(t *testing.T) {
 	if n := strings.Count(flow, "\n"); n != 5 {
 		t.Errorf("%d rows, want one per entry (5)", n)
 	}
-	if _, ok := files["strings.calls.jsonl"]; !ok {
-		t.Errorf("no calls file: %v", files)
+	if _, ok := files["strings.calls.jsonl"]; ok {
+		t.Errorf("a stdlib take writes no calls file (a std call cannot be observed): %v", files)
 	}
 }
 
@@ -89,5 +89,13 @@ func TestTakeStdlibClaimMismatch(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: got %v, want %q", name, err, c.want)
 		}
+	}
+}
+
+// The stdlib tree has flow truth only (docs/SPEC.md §10): a std call cannot be observed, so no calls file is committed, empty or not.
+func TestNoStdlibCallsFiles(t *testing.T) {
+	m, err := filepath.Glob("../../stdlib/*/truth/*.calls.jsonl")
+	if err != nil || len(m) > 0 {
+		t.Errorf("stdlib calls files are not truth: %v %v", m, err)
 	}
 }
