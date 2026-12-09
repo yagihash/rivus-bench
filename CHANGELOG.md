@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.19.0](https://github.com/yagihash/rivus-bench/compare/v0.18.0...v0.19.0) - 2026-12-09
+
+### Features
+- feat(combos): Dart await, then, listen, awaitfor contexts (G18-DART-ARG) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/632
+- feat(combos): Dart async contexts, return direction (G18-DART-RET) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/633
+### Other changes
+- feat(tagpr): request a review from yagihash after the release PR by @yagihash in https://github.com/yagihash/rivus-bench/pull/628
+- feat(combos): async context machinery, CI jobs and SPEC (G18-T1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/630
+- feat(truth,coverage): 3-run determinism check for async fixtures (G18-T2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/631
+
 ## [v0.18.0](https://github.com/yagihash/rivus-bench/compare/v0.17.0...v0.18.0) - 2026-12-09
 
 ### Features
