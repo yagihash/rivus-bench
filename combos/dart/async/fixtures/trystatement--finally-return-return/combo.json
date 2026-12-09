@@ -1,0 +1,299 @@
+{
+ "variants": [
+  {
+   "func": "flow_frr_try__await",
+   "base": "frr-try",
+   "ctx": "await",
+   "sink": "fixture.dart:34:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:40:9",
+     "callee": "fixture.dart:26:14 ctxAwaitE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try__then",
+   "base": "frr-try",
+   "ctx": "then",
+   "sink": "fixture.dart:66:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:73:14",
+     "callee": "fixture.dart:58:14 ctxThenE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try__listen",
+   "base": "frr-try",
+   "ctx": "listen",
+   "sink": "fixture.dart:99:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:108:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:106:56",
+     "callee": "fixture.dart:91:14 ctxListenE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try__awaitfor",
+   "base": "frr-try",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:139:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:131:46"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:132:9"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_cond__await",
+   "base": "frr-cond",
+   "ctx": "await",
+   "sink": "fixture.dart:166:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:172:9",
+     "callee": "fixture.dart:158:14 ctxAwaitI"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_cond__then",
+   "base": "frr-cond",
+   "ctx": "then",
+   "sink": "fixture.dart:198:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:205:14",
+     "callee": "fixture.dart:190:14 ctxThenI"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_cond__listen",
+   "base": "frr-cond",
+   "ctx": "listen",
+   "sink": "fixture.dart:231:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:240:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:238:56",
+     "callee": "fixture.dart:223:14 ctxListenI"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_cond__awaitfor",
+   "base": "frr-cond",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:271:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:263:46"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:264:9"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__await",
+   "base": "ctrl-1",
+   "ctx": "await",
+   "sink": "fixture.dart:298:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:304:9",
+     "callee": "fixture.dart:290:14 ctxAwaitC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__then",
+   "base": "ctrl-1",
+   "ctx": "then",
+   "sink": "fixture.dart:330:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:337:14",
+     "callee": "fixture.dart:322:14 ctxThenC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__listen",
+   "base": "ctrl-1",
+   "ctx": "listen",
+   "sink": "fixture.dart:363:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:372:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:370:56",
+     "callee": "fixture.dart:355:14 ctxListenC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__awaitfor",
+   "base": "ctrl-1",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:403:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:395:46"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:396:9"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try_string__await",
+   "base": "frr-try-string",
+   "ctx": "await",
+   "sink": "fixture.dart:430:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:436:9",
+     "callee": "fixture.dart:422:14 ctxAwaitSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try_string__then",
+   "base": "frr-try-string",
+   "ctx": "then",
+   "sink": "fixture.dart:462:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:469:14",
+     "callee": "fixture.dart:454:14 ctxThenSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try_string__listen",
+   "base": "frr-try-string",
+   "ctx": "listen",
+   "sink": "fixture.dart:495:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:504:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:502:59",
+     "callee": "fixture.dart:487:14 ctxListenSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_frr_try_string__awaitfor",
+   "base": "frr-try-string",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:535:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:527:49"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:528:9"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__await",
+   "base": "ctrl-2",
+   "ctx": "await",
+   "sink": "fixture.dart:562:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:568:9",
+     "callee": "fixture.dart:554:14 ctxAwaitSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__then",
+   "base": "ctrl-2",
+   "ctx": "then",
+   "sink": "fixture.dart:594:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:601:14",
+     "callee": "fixture.dart:586:14 ctxThenSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__listen",
+   "base": "ctrl-2",
+   "ctx": "listen",
+   "sink": "fixture.dart:627:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:636:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:634:59",
+     "callee": "fixture.dart:619:14 ctxListenSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__awaitfor",
+   "base": "ctrl-2",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:667:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:659:49"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:660:9"
+    }
+   ]
+  }
+ ]
+}

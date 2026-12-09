@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:112:14 ctxListenC","combo":"dart-adjacentstrings@listen","ctx":"listen","fixture":"adjacentstrings","implicit":true,"kind":"std-callback","site":"fixture.dart:128:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:11:14 ctxAwaitI","combo":"dart-adjacentstrings@await","ctx":"await","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:24:9"}
+{"callee":"fixture.dart:147:14 ctxAwaitSI","combo":"dart-adjacentstrings@await","ctx":"await","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:160:9"}
+{"callee":"fixture.dart:163:14 ctxThenSI","combo":"dart-adjacentstrings@then","ctx":"then","fixture":"adjacentstrings","implicit":true,"kind":"await-std","site":"fixture.dart:177:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:180:14 ctxListenSI","combo":"dart-adjacentstrings@listen","ctx":"listen","fixture":"adjacentstrings","implicit":true,"kind":"std-callback","site":"fixture.dart:196:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:215:14 ctxAwaitSC","combo":"dart-adjacentstrings@await","ctx":"await","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:228:9"}
+{"callee":"fixture.dart:231:14 ctxThenSC","combo":"dart-adjacentstrings@then","ctx":"then","fixture":"adjacentstrings","implicit":true,"kind":"await-std","site":"fixture.dart:245:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:248:14 ctxListenSC","combo":"dart-adjacentstrings@listen","ctx":"listen","fixture":"adjacentstrings","implicit":true,"kind":"std-callback","site":"fixture.dart:264:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:27:14 ctxThenI","combo":"dart-adjacentstrings@then","ctx":"then","fixture":"adjacentstrings","implicit":true,"kind":"await-std","site":"fixture.dart:41:3","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:44:14 ctxListenI","combo":"dart-adjacentstrings@listen","ctx":"listen","fixture":"adjacentstrings","implicit":true,"kind":"std-callback","site":"fixture.dart:60:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:79:14 ctxAwaitC","combo":"dart-adjacentstrings@await","ctx":"await","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:92:9"}
+{"callee":"fixture.dart:95:14 ctxThenC","combo":"dart-adjacentstrings@then","ctx":"then","fixture":"adjacentstrings","implicit":true,"kind":"await-std","site":"fixture.dart:109:3","via":"std","via_entry":"Future.then"}

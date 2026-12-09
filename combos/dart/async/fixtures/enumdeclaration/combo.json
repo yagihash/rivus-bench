@@ -1,0 +1,122 @@
+{
+ "variants": [
+  {
+   "func": "flow_enum_values_select__await",
+   "base": "enum-values-select",
+   "ctx": "await",
+   "sink": "fixture.dart:18:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:24:9",
+     "callee": "fixture.dart:13:14 ctxAwaitI"
+    }
+   ]
+  },
+  {
+   "func": "flow_enum_values_select__then",
+   "base": "enum-values-select",
+   "ctx": "then",
+   "sink": "fixture.dart:34:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:41:14",
+     "callee": "fixture.dart:29:14 ctxThenI"
+    }
+   ]
+  },
+  {
+   "func": "flow_enum_values_select__listen",
+   "base": "enum-values-select",
+   "ctx": "listen",
+   "sink": "fixture.dart:51:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:60:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:58:56",
+     "callee": "fixture.dart:46:14 ctxListenI"
+    }
+   ]
+  },
+  {
+   "func": "flow_enum_values_select__awaitfor",
+   "base": "enum-values-select",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:75:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:70:46"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:71:9"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__await",
+   "base": "ctrl-1",
+   "ctx": "await",
+   "sink": "fixture.dart:86:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:92:9",
+     "callee": "fixture.dart:81:14 ctxAwaitC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__then",
+   "base": "ctrl-1",
+   "ctx": "then",
+   "sink": "fixture.dart:102:3",
+   "hops": [
+    {
+     "edge": "then-callback",
+     "site": "fixture.dart:109:14",
+     "callee": "fixture.dart:97:14 ctxThenC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__listen",
+   "base": "ctrl-1",
+   "ctx": "listen",
+   "sink": "fixture.dart:119:3",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:128:10"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:126:56",
+     "callee": "fixture.dart:114:14 ctxListenC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__awaitfor",
+   "base": "ctrl-1",
+   "ctx": "awaitfor",
+   "sink": "fixture.dart:143:5",
+   "hops": [
+    {
+     "edge": "stream-add",
+     "site": "fixture.dart:138:46"
+    },
+    {
+     "edge": "stream-event",
+     "site": "fixture.dart:139:9"
+    }
+   ]
+  }
+ ]
+}

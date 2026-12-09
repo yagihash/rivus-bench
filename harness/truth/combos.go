@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -178,6 +179,9 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 	l, err := ComboLang(l)
 	if err != nil {
 		return l, err
+	}
+	if l.Name == "dart" {
+		return l, nil // one package, built as a base fixture is
 	}
 	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
 	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
@@ -474,10 +478,44 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		}
 	}
 	var res []Resolved
-	if l.ResolveFiles != nil {
-		res, err = l.ResolveFiles(srcs, l.File, row.ComboKinds(), union)
-	} else {
-		res, err = l.Resolve(src, row.ComboKinds(), union)
+	resolve := func(kinds []string, es []Edge) ([]Resolved, error) {
+		if l.ResolveFiles != nil {
+			return l.ResolveFiles(srcs, l.File, kinds, es)
+		}
+		return l.Resolve(src, kinds, es)
+	}
+	if cbs := sdkCallbacks(rec.Variants); len(cbs) == 0 {
+		res, err = resolve(row.ComboKinds(), union)
+	} else { // an async context whose callee the SDK calls: that one call is an await-std (the caller is suspended at the `await`), which the context declares (see sdkCallbacks)
+		seen := map[string]bool{}
+		for _, e := range union {
+			kinds := row.ComboKinds()
+			seen[e.Callee] = true
+			if cbs[e.Callee] {
+				kinds = slices.Clone(kinds) // a callback of `Future.then` shows its suspended caller at the `await` (await-std); one of `Stream.listen` the call of the SDK that delivers the event (std-callback)
+				for _, k := range []string{"await-std", "std-callback"} {
+					if !slices.Contains(kinds, k) {
+						kinds = append(kinds, k)
+					}
+				}
+				if e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
+					e.Via = "std"
+				}
+			}
+			r, rerr := resolve(kinds, []Edge{e})
+			if ne := (*NotObservedError)(nil); errors.As(rerr, &ne) {
+				rerr = nil
+			}
+			if err = rerr; err != nil {
+				break
+			}
+			res = append(res, r...)
+		}
+		for _, cb := range sortedKeys(cbs) { // a call whose stack has no frame of the fixture has no site: it would be dropped, not recorded
+			if err == nil && !seen[cb] {
+				err = fmt.Errorf("the callback %s that the SDK calls was not observed with a site in the fixture", cb)
+			}
+		}
 	}
 	// a combos fixture has no fixture() part, so a listed kind may go unobserved; the other checks stay
 	if ne := (*NotObservedError)(nil); errors.As(err, &ne) {
@@ -501,6 +539,25 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	}
 	sort.Strings(rows)
 	return []byte(strings.Join(rows, "")), calls, nil
+}
+
+// sdkCallbackHops are the hops of an async context whose callee is called by the SDK, not by the fixture: `Future.then` calls the callback
+// and `Stream.listen` the listener. The call is an implicit one (an await-std: the stack ends at the `await` of the caller, via std) that the base row does not list, and the context
+// declares it with the hop's callee. Only an edge to that callee is claimed this way; any other implicit call must still be claimed by
+// the row's own kinds.
+var sdkCallbackHops = map[string]bool{"then-callback": true, "stream-event": true}
+
+// sdkCallbacks are the callees (as the edges name them) that the hops of the variants declare as called by the SDK.
+func sdkCallbacks(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if sdkCallbackHops[h.Edge] && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
 }
 
 // checkRet is the check of a return-direction variant: its hops are the ones of its context in the order of retHops, and its sink is

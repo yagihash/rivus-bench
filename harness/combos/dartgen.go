@@ -56,6 +56,8 @@ type dartDir struct {
 	callerSink bool                                            // the sink is in the caller: its line is found in the placed text
 	hopOrder   map[string][]string                             // the order of the hops by context; nil keeps the text order
 	xmod       bool                                            // G17: the fixture is two packages, app/ and lib/ (xmod.go)
+	onceLoop   bool                                            // G18: the `await for` of a template runs its body once (a stream of one element), so the d() count does not multiply it
+	imports    string                                          // G18: import lines that fixture.dart has besides the runtime's (dart:async for StreamSubscription)
 }
 
 // retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
@@ -267,6 +269,11 @@ func dartFill(m table.Meaning, l, name, from, val, sink string) string {
 	}
 	return l
 }
+
+// onceLoopRe is the `await for` line of an async template: it is a loop for the d() count of CheckDart (K times), but it runs once, over
+// a stream of the one value; the count reads it as a plain block. Only the text check is affected: the take counts the decisions of the
+// real runs.
+var onceLoopRe = regexp.MustCompile(`(?m)^(\s*)await for \(.*\) \{$`)
 
 var dartForInCallRe = regexp.MustCompile(`^(\s*)for \((final|var) (\w+) in (\w+)\((.*)\)\) \{$`)
 
@@ -602,7 +609,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 	if d.xmod {
 		appFile, mainFile = xmodApp+appFile, xmodApp+mainFile
 	}
-	var imports, parts string
+	imports, parts := d.imports, ""
 	for _, f := range exNames {
 		switch {
 		case dartPart(f):
@@ -650,9 +657,13 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 	}
 	full := head + strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n\nfinal Map<String, dynamic Function()> flowVariants = {" + strings.Join(mp, ", ") + "};\n"
 	problems := gen.CheckDart([]byte(head))
+	once := d.onceLoop
 	for i, ps := range pieces {
 		d := 0
 		for _, b := range ps {
+			if once {
+				b = onceLoopRe.ReplaceAllString(b, "$1{")
+			}
 			for _, p := range gen.CheckDart([]byte(b)) {
 				problems = append(problems, names[i]+": "+p)
 			}

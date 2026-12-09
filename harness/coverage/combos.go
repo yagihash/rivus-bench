@@ -325,6 +325,12 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
 		for _, ctx := range out.Contexts {
 			for _, sfx := range suffixes {
+				if sfx == ":ret" && tree == "async" && !exists(combos.AsyncTemplatePath(root, lang, ctx, true)) {
+					if id == ids[0] { // no return template yet: the context has no return cells, as in the return direction of G14 (NotBuilt)
+						out.NotBuilt = append(out.NotBuilt, ctx+sfx)
+					}
+					continue
+				}
 				cr := ComboRow{ID: lang + "-" + id + "@" + ctx + sfx, Kind: names[id][0], Variant: names[id][1], Fixture: id, Ctx: ctx, Reps: nr}
 				reason, isNA := xna[id+"@"+ctx+sfx]
 				if !isNA {

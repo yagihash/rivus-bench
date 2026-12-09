@@ -1,0 +1,8 @@
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxStream = Stream<{TYPE}>.fromIterable(<<hop:stream-add>><{TYPE}>[ctxS]);
+  await <<hop:stream-event>>for (final {PARAM} in ctxStream) {
+    {BODY}
+  }
+}

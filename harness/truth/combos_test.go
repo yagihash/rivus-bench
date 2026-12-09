@@ -682,3 +682,15 @@ func TestCheckRepeat(t *testing.T) {
 		t.Error("a failing run passed")
 	}
 }
+
+// G18: only the callee of a then-callback or stream-event hop is declared as called by the SDK; no other hop is.
+func TestSDKCallbacks(t *testing.T) {
+	vs := []ComboVariant{
+		{Hops: []Hop{{Edge: "then-callback", Callee: "fixture.dart:5:1 cb"}, {Edge: "arg-param", Callee: "fixture.dart:9:1 other"}}},
+		{Hops: []Hop{{Edge: "stream-event"}, {Edge: "stream-event", Callee: "fixture.dart:7:1 ls"}}},
+	}
+	got := sdkCallbacks(vs)
+	if len(got) != 2 || !got["fixture.dart:5:1 cb"] || !got["fixture.dart:7:1 ls"] {
+		t.Errorf("sdkCallbacks = %v", got)
+	}
+}
