@@ -248,19 +248,32 @@ async_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set combos-async
 }
 
-# `programs_mode <lang>`: the programs group of the combos job: the generated programs are compared with the
-# commit, then their truth is taken and compared. Nothing to do while the language has no programs/<lang>. Go, Dart and Rust have a take.
+# `programs_mode <lang>`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each
+# program is taken, one program per command so that the log has a timing line per program ("programs <lang> <name>: N s"), and compared.
+# A program with an async context is taken 3 times inside the command (harness/programs/ptake). Nothing to do while the language has no
+# programs/<lang>. Go, Dart and Rust have a take.
 programs_mode() {
   local lang=$1
   if [ ! -d "programs/$lang" ]; then
     echo "no programs/$lang: nothing to check"
     return 0
   fi
+  if [ "$lang" = dart ]; then
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
   group "Check the programs ($lang)"
   "$HARNESS" gen-programs -lang "$lang"
   check_clean "programs/$lang"
   group "Check the programs truth ($lang)"
-  "$HARNESS" take-truth -lang "$lang" -set programs -twice=false
+  local d name start
+  for d in programs/"$lang"/*/; do
+    name=$(basename "$d")
+    [ "$name" = truth ] && continue
+    start=$SECONDS
+    "$HARNESS" take-truth -lang "$lang" -set programs -only "$name" -twice=false
+    echo "programs $lang $name: $((SECONDS - start)) s"
+  done
   check_clean "programs/$lang"
   group "Check the programs grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set programs
