@@ -260,7 +260,7 @@ What changed between two versions is computed from git, not written by hand:
 
 ```
 harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file]
-                   [-kinds flow,calls,cfg,lists,perf,coverage,std-flow,std-calls] [-lang go,dart,rust]
+                   [-kinds flow,calls,cfg,lists,perf,coverage,std-flow] [-lang go,dart,rust]
                    [-reasons release/reasons.json]
 harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes.json]
 harness truth-diff -digest -new <ref> [-format json|md]
@@ -383,7 +383,6 @@ harness check-scale -dir DIR
 stdlib/<lang>/_meta.json                   the toolchain of the set
 stdlib/<lang>/<kind>/                      the fixture of a kind
 stdlib/<lang>/truth/<kind>.flow.jsonl      one row per variant
-stdlib/<lang>/truth/<kind>.calls.jsonl     the calls the probes saw
 templates/<lang>/stdlib/<kind>.json        the meaning table of a kind
 templates/<lang>/stdlib/na.json            the n/a cells (see below)
 ```
@@ -411,6 +410,6 @@ Every row has a `carry`, so a user can count the rows with or without `derived`:
 
 **Coverage cells.** A language with a `stdlib/<lang>/` tree has one cell per candidate function in `coverage.json` (key `stdlib`, id `<lang>-std-<kind>--<func>`; the operands of a function are one cell). A cell is `template` (with its `carry`), `n/a: <language reason>` (the keys `<kind>--<func>` of `templates/<lang>/stdlib/na.json`) or `todo: <reason>`. An `n/a` is only for a reason the language causes (`dart:core has no printf-style format function`); a function the harness cannot take is `todo`, never `n/a` (§7). COVERAGE.md and the site count the rows by `carry` for each kind. The `coverage` kind of `truth-diff` compares these cells.
 
-`take-truth -lang <l> -set stdlib [-only <kind>]` takes the set: it runs the variants of each kind with the four string sources (every decision sequence) and writes `stdlib/<lang>/truth/<kind>.flow.jsonl` (one row per variant) and `<kind>.calls.jsonl`. A row has `verbatim`, observed: every string the sink received contains the source string of its pass (false for an int sink). A `none` row has `flow: false` and `reason: no-dependence`. An implicit call that a run observes and no entry lists fails the take. (Go, Dart and Rust.)
+`take-truth -lang <l> -set stdlib [-only <kind>]` takes the set: it runs the variants of each kind with the four string sources (every decision sequence) and writes `stdlib/<lang>/truth/<kind>.flow.jsonl` (one row per variant). The stdlib tree has **flow truth only**: a std callee is named by the flow row's `std_func`, and there are no calls rows, because no probe can observe a call into the standard library (§3). A row has `verbatim`, observed: every string the sink received contains the source string of its pass (false for an int sink). A `none` row has `flow: false` and `reason: no-dependence`. An implicit call that a run observes and no entry lists fails the take. (Go, Dart and Rust.)
 
-**`truth-diff`.** The rows of `stdlib/` are two kinds of their own: `std-flow` (keyed by language, kind and row id; `carry` is a verdict field, so a changed carry is a `verdict` change; `std_func`, `std_kind`, `std_pkg` and `verbatim` are compared as fields) and `std-calls` (paired by shape and rank, as `calls`). A tree without `stdlib/` has no such rows. Their reasons follow §6: a function added to an existing kind is `new-variant`; a kind or a language that had no `stdlib/` before is `new-program`; the stdlib coverage cells are compared by the `coverage` kind.
+**`truth-diff`.** The rows of `stdlib/` are a kind of their own: `std-flow` (keyed by language, kind and row id; `carry` is a verdict field, so a changed carry is a `verdict` change; `std_func`, `std_kind`, `std_pkg` and `verbatim` are compared as fields). A tree without `stdlib/` has no such rows. Their reasons follow §6: a function added to an existing kind is `new-variant`; a kind or a language that had no `stdlib/` before is `new-program`; the stdlib coverage cells are compared by the `coverage` kind.

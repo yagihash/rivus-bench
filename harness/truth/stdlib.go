@@ -15,9 +15,10 @@ import (
 )
 
 // The stdlib set (docs/SPEC.md §10): stdlib/<lang>/<kind>/ is one fixture per kind, made by gen-stdlib from templates/<lang>/stdlib/<kind>.json,
-// and its truth is stdlib/<lang>/truth/<kind>.flow.jsonl (one row per entry, that is per operand of a std function) and <kind>.calls.jsonl.
+// and its truth is stdlib/<lang>/truth/<kind>.flow.jsonl (one row per entry, that is per operand of a std function). There is no calls truth:
+// a call into std is not a row (docs/SPEC.md §3) and no probe sees it, and the fixture functions the variants call have no probes either.
 // The take is the one of combos: the fixture is built once, its variants run with the four FlowSources (the string lane of §4.3, every
-// decision sequence), and the calls truth is what the probes saw in those runs. What is new is `carry`, which the run decides.
+// decision sequence), and the calls the probes saw are only checked (below). What is new is `carry`, which the run decides.
 //
 // carry. Over the four source strings (FlowSources as "src-1", "src6", "src-37", "src1000") the take counts the distinct sink values of the
 // variant: 1 is `none` (the result is the same for every source); 2 or 3 is `part` (a piece of the source: some sources collapse); 4 is
@@ -78,7 +79,7 @@ func WriteStdlib(root string, l Lang, files map[string][]byte, all bool) error {
 }
 
 // TakeStdlib takes the truth of the kinds of stdlib/<l.Name> that have a table (only the ones opt.Only selects; the files of the other
-// kinds are kept as committed): <kind>.flow.jsonl and <kind>.calls.jsonl. l is the result of StdlibLang.
+// kinds are kept as committed): <kind>.flow.jsonl. l is the result of StdlibLang.
 func TakeStdlib(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 	var kinds []string
 	for _, k := range table.StdKinds {
@@ -115,17 +116,17 @@ func TakeStdlib(root string, l Lang, opt TakeOptions) (map[string][]byte, error)
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			var flow, calls []byte
+			var flow []byte
 			var err error
 			if sel[i] {
-				flow, calls, err = takeStdKind(root, l, kind, tmp, opt.Builds)
+				flow, err = takeStdKind(root, l, kind, tmp, opt.Builds)
 			}
 			mu.Lock()
 			defer mu.Unlock()
 			if !sel[i] {
 				errs[i] = keepCommittedIn(StdlibDir(root, l.Name), kind, files)
 			} else {
-				files[kind+".flow.jsonl"], files[kind+".calls.jsonl"], errs[i] = flow, calls, err
+				files[kind+".flow.jsonl"], errs[i] = flow, err
 			}
 			if opt.Stats != nil {
 				if sel[i] {
@@ -196,21 +197,21 @@ func verbatim(perSource [][][]string) bool {
 	return any
 }
 
-func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow, calls []byte, err error) {
+func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []byte, err error) {
 	id := "stdlib-" + kind
-	fail := func(format string, a ...any) ([]byte, []byte, error) {
-		return nil, nil, fmt.Errorf("%s %s: %s", id, l.Name, fmt.Sprintf(format, a...))
+	fail := func(format string, a ...any) ([]byte, error) {
+		return nil, fmt.Errorf("%s %s: %s", id, l.Name, fmt.Sprintf(format, a...))
 	}
 	ms, err := table.LoadStdlib(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"), kind)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if errs := table.CheckStdlib(kind, ms); len(errs) > 0 {
 		return fail("%s", strings.Join(errs, "\n"))
 	}
 	src, err := os.ReadFile(filepath.Join(root, "stdlib", l.Name, kind, l.File))
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w (gen-stdlib writes it)", id, err)
+		return nil, fmt.Errorf("%s: %w (gen-stdlib writes it)", id, err)
 	}
 	wrapped, back, err := l.Wrap(src)
 	if err != nil {
@@ -280,14 +281,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow, c
 		es, _ := edgesOf([]rt.Run{{Calls: cs}})
 		union = append(union, es...)
 	}
-	// the calls the probes saw in the runs of every variant; no kind is listed, so an implicit call observed here fails
-	res, err := l.Resolve(src, nil, union)
-	if err != nil {
-		return fail("%v", err)
-	}
-	if calls, err = callLines(id, l.File, res, nil); err != nil {
+	// the calls the probes saw in the runs of every variant are not truth, but no kind is listed, so an implicit call observed here fails
+	if _, err = l.Resolve(src, nil, union); err != nil {
 		return fail("%v", err)
 	}
 	sort.Strings(rows)
-	return []byte(strings.Join(rows, "")), calls, nil
+	return []byte(strings.Join(rows, "")), nil
 }

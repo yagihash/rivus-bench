@@ -9,22 +9,19 @@ import (
 
 const stdRow = `{"fixture":"strings","id":"go-stdlib-strings.ToUpper","flow":true,"implicit":false,"type":"string","source":"a.go:3:1","sink":"a.go:9:1","std_func":"strings.ToUpper","std_pkg":"strings","std_kind":"strings","carry":"derived","verbatim":false}` + "\n"
 
-const stdCall = `{"fixture":"strings","site":"a.go:4:2","callee":"a.go:4:9 ToUpper","implicit":false,"kind":"static"}` + "\n"
+var stdKinds = []string{"std-flow"}
 
-var stdKinds = []string{"std-flow", "std-calls"}
-
-func stdTree(t *testing.T, flow, calls string) Tree {
+func stdTree(t *testing.T, flow string) Tree {
 	return tree(t, map[string]string{
-		"stdlib/go/truth/strings.flow.jsonl":  flow,
-		"stdlib/go/truth/strings.calls.jsonl": calls,
-		"stdlib/go/strings/main.go":           "package main", // a fixture file: not truth
-		"stdlib/go/_meta.json":                "{}",
+		"stdlib/go/truth/strings.flow.jsonl": flow,
+		"stdlib/go/strings/main.go":          "package main", // a fixture file: not truth
+		"stdlib/go/_meta.json":               "{}",
 	})
 }
 
 func TestStdAddedReasons(t *testing.T) {
-	cs, err := Diff(tree(t, nil), stdTree(t, stdRow, stdCall), stdKinds)
-	if err != nil || len(cs) != 2 {
+	cs, err := Diff(tree(t, nil), stdTree(t, stdRow), stdKinds)
+	if err != nil || len(cs) != 1 {
 		t.Fatalf("%v %+v", err, cs)
 	}
 	for _, c := range cs {
@@ -32,10 +29,10 @@ func TestStdAddedReasons(t *testing.T) {
 			t.Errorf("%+v", c)
 		}
 	}
-	if cs[1].Key != "go/strings/go-stdlib-strings.ToUpper" {
-		t.Errorf("key %+v", cs[1])
+	if cs[0].Key != "go/strings/go-stdlib-strings.ToUpper" {
+		t.Errorf("key %+v", cs[0])
 	}
-	if p := cs[1].paths(); len(p) != 1 || p[0] != "stdlib/go/truth/strings.flow.jsonl" {
+	if p := cs[0].paths(); len(p) != 1 || p[0] != "stdlib/go/truth/strings.flow.jsonl" {
 		t.Errorf("paths %v", p)
 	}
 	// A function added to an existing kind fixture is a new variant.
@@ -51,7 +48,7 @@ func TestStdAddedReasons(t *testing.T) {
 
 func TestStdCarryVerdictAndToolchain(t *testing.T) {
 	diff := func(n string) Change {
-		cs, err := Diff(stdTree(t, stdRow, ""), stdTree(t, n, ""), stdKinds)
+		cs, err := Diff(stdTree(t, stdRow), stdTree(t, n), stdKinds)
 		if err != nil || len(cs) != 1 {
 			t.Fatalf("%v %+v", err, cs)
 		}
@@ -73,14 +70,14 @@ func TestStdCarryVerdictAndToolchain(t *testing.T) {
 }
 
 func TestStdKeysFollowRules(t *testing.T) {
-	cs, err := Diff(stdTree(t, stdRow, stdCall), stdTree(t, "", ""), stdKinds)
+	cs, err := Diff(stdTree(t, stdRow), stdTree(t, ""), stdKinds)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := RemovedKeys(cs, nil); len(got) != 2 {
+	if got := RemovedKeys(cs, nil); len(got) != 1 {
 		t.Fatalf("a lost key must fail: %+v", got)
 	}
-	allow := []KeyChange{{Kind: "std-flow", Lang: "go", Fixture: "strings", Reason: "r"}, {Kind: "std-calls", Lang: "go", Fixture: "strings", Reason: "r"}}
+	allow := []KeyChange{{Kind: "std-flow", Lang: "go", Fixture: "strings", Reason: "r"}}
 	if got := RemovedKeys(cs, allow); len(got) != 0 {
 		t.Fatalf("entries must allow: %+v", got)
 	}
