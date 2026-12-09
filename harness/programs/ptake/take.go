@@ -5,6 +5,7 @@
 package ptake
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/programs"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
@@ -169,7 +171,30 @@ type unit struct {
 	pairs       int
 }
 
+// Runs is how many times a program is taken: 3 when its uses.ctxs has an async context (G18: a goroutine, a Stream listener or a thread
+// runs inside it), else 1. The runs must give the same flow and calls lines byte for byte; a difference fails the take, with the program
+// named, because the shape is then not deterministic (an order that the language does not decide leaked into it).
+func (p *Program) runs() int {
+	for _, c := range p.Reach.Uses.Ctxs {
+		if combos.IsAsync(c) {
+			return 3
+		}
+	}
+	return 1
+}
+
 func (p *Program) take(l Lang, root, tmp string) (*unit, error) {
+	first, err := p.takeOnce(l, root, tmp)
+	for i := 1; err == nil && i < p.runs(); i++ {
+		var again *unit
+		if again, err = p.takeOnce(l, root, tmp); err == nil && (!bytes.Equal(first.flow, again.flow) || !bytes.Equal(first.calls, again.calls)) {
+			err = fmt.Errorf("program %s: run %d of %d differs from run 1 (its uses.ctxs has an async context: the take is repeated and must not change)", p.Name, i+1, p.runs())
+		}
+	}
+	return first, err
+}
+
+func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	obs, err := l.Obs(p, root, tmp)
 	if err != nil {
 		return nil, fmt.Errorf("program %s: %w", p.Name, err)

@@ -1,6 +1,7 @@
 package ptake
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
@@ -29,6 +30,16 @@ func TestPickCallee(t *testing.T) {
 		got, err := p.pickCallee(c.seen, c.want)
 		if (err != nil) != (c.got == "") || got != c.got {
 			t.Errorf("pickCallee(%v, %q) = %q, %v; want %q", c.seen, c.want, got, err, c.got)
+		}
+	}
+}
+
+// A program with an async context in uses.ctxs is taken 3 times; one without, once.
+func TestRuns(t *testing.T) {
+	for ctxs, want := range map[string]int{"call": 1, "return": 1, "call,chan": 3, "listen": 3, "mpsc": 3, "scope": 3} {
+		p := &Program{Reach: &programs.Reach{Uses: programs.Uses{Ctxs: strings.Split(ctxs, ",")}}}
+		if got := p.runs(); got != want {
+			t.Errorf("ctxs %s: %d runs, want %d", ctxs, got, want)
 		}
 	}
 }

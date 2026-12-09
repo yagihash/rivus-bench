@@ -21,6 +21,12 @@ import (
 // Reasons is the closed set of §3.2 for an unreached control.
 var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instance", "before-write", "dead-branch", "other-request"}
 
+// Edges is the closed set of the edges a {{layer}} marker may have in reach.json layers: the edges of the combos (docs/SPEC.md §8), with the
+// G18 edges of the async contexts, which a program (G19) may use: chan-send, chan-recv, stream-add, stream-event, then-callback,
+// return-result and generic-bind.
+var Edges = []string{"arg-param", "generic-bind", "capture", "closure-call", "dispatch", "field-store", "field-load", "elem-store", "elem-load",
+	"ref-store", "ref-load", "return-result", "then-callback", "stream-add", "stream-event", "chan-send", "chan-recv"}
+
 var (
 	idRE     = regexp.MustCompile(`^[a-z0-9-]+$`)
 	markerRE = regexp.MustCompile(`\{\{(source|sink|layer) "([^"]*)"\}\}|\{\{(probe|fakes)\}\}`)
@@ -135,6 +141,11 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("%s marker id %q is used twice", m.Kind, m.ID)
 		}
 		ids[m.Kind][m.ID] = true
+	}
+	for _, l := range sortedStrKeys(r.Layers) {
+		if !slices.Contains(Edges, r.Layers[l]) {
+			add("layers: %q has the edge %q, which is not one of %v", l, r.Layers[l], Edges)
+		}
 	}
 	scen := map[string]bool{}
 	for _, s := range r.Scenarios {
@@ -299,6 +310,15 @@ func genOne(root, lang, name string, fakes map[string][]byte, files map[string][
 	}
 	files[filepath.Join(dir, "program.json")] = append(data, '\n')
 	return errs, job, nil
+}
+
+func sortedStrKeys(m map[string]string) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
 }
 
 func sortedKeys(m map[string][]byte) []string {
