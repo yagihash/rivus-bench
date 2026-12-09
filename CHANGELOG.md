@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.16.0](https://github.com/yagihash/rivus-bench/compare/v0.15.0...v0.16.0) - 2026-12-09
+
+### Features
+- feat(stdlib): Dart strings (G16-DART-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/602
+- feat(stdlib): Dart encoding (G16-DART-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/606
+- feat(stdlib): Dart errors (G16-DART-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/607
+### Other changes
+- fix(release): the truth diff of a release compares with the previous version tag, not any tag by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/601
+- fix(ci): take the Go combos truth in batches and log each batch by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/604
+- feat(stdlib): Dart format (G16-DART-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/605
+
 ## [v0.15.0](https://github.com/yagihash/rivus-bench/compare/v0.14.0...v0.15.0) - 2026-12-08
 
 ### Features
