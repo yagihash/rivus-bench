@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:45:7 func-lit","combo":"go-callexpr--closure@xmod","ctx":"xmod","fixture":"callexpr--closure","implicit":false,"site":"lib/carrier/carrier.go:51:7"}
 {"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-callexpr--closure@xmod","ctx":"xmod","fixture":"callexpr--closure","implicit":false,"site":"app/fixture.go:16:2"}
 {"callee":"lib/carrier/carrier.go:9:7 func-lit","combo":"go-callexpr--closure@xmod","ctx":"xmod","fixture":"callexpr--closure","implicit":false,"site":"lib/carrier/carrier.go:15:7"}
+{"callee":"lib/carrier/carrier.go:19:6 CtxXworkSE","combo":"go-callexpr--closure@xwork","ctx":"xwork","fixture":"callexpr--closure","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:21:7 func-lit","combo":"go-callexpr--closure@xwork","ctx":"xwork","fixture":"callexpr--closure","implicit":false,"site":"lib/carrier/carrier.go:27:7"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXworkE","combo":"go-callexpr--closure@xwork","ctx":"xwork","fixture":"callexpr--closure","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:9:7 func-lit","combo":"go-callexpr--closure@xwork","ctx":"xwork","fixture":"callexpr--closure","implicit":false,"site":"lib/carrier/carrier.go:15:7"}

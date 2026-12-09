@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_map_callback__xwork",
+   "base": "map-callback",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:37:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:28:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_map_callback_string__xwork",
+   "base": "map-callback-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:69:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:60:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

@@ -6,3 +6,7 @@
 {"callee":"lib/carrier/carrier.go:49:6 ctrl_2__xmod_work","combo":"go-exprstmt--call@xmod","ctx":"xmod","fixture":"exprstmt--call","implicit":false,"site":"lib/carrier/carrier.go:59:2"}
 {"callee":"lib/carrier/carrier.go:54:6 CtxXmodSC","combo":"go-exprstmt--call@xmod","ctx":"xmod","fixture":"exprstmt--call","implicit":false,"site":"app/fixture.go:31:2"}
 {"callee":"lib/carrier/carrier.go:7:6 flow_call_effect__xmod_work","combo":"go-exprstmt--call@xmod","ctx":"xmod","fixture":"exprstmt--call","implicit":false,"site":"lib/carrier/carrier.go:17:2"}
+{"callee":"lib/carrier/carrier.go:12:6 CtxXworkE","combo":"go-exprstmt--call@xwork","ctx":"xwork","fixture":"exprstmt--call","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:21:6 flow_call_effect_string__xwork_work","combo":"go-exprstmt--call@xwork","ctx":"xwork","fixture":"exprstmt--call","implicit":false,"site":"lib/carrier/carrier.go:31:2"}
+{"callee":"lib/carrier/carrier.go:26:6 CtxXworkSE","combo":"go-exprstmt--call@xwork","ctx":"xwork","fixture":"exprstmt--call","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flow_call_effect__xwork_work","combo":"go-exprstmt--call@xwork","ctx":"xwork","fixture":"exprstmt--call","implicit":false,"site":"lib/carrier/carrier.go:17:2"}

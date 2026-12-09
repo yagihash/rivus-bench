@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_assign_keep__xwork",
+   "base": "assign-keep",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:20:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_assign_copy_string__xwork",
+   "base": "assign-copy-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:36:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:23:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

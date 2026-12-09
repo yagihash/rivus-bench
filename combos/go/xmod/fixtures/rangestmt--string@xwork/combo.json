@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_string_rune__xwork",
+   "base": "string-rune",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:33:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:33:2",
+     "callee": "lib/carrier/carrier.go:24:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_string_rune_string__xwork",
+   "base": "string-rune-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:45:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:38:2",
+     "callee": "lib/carrier/carrier.go:36:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

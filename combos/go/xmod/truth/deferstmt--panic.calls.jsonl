@@ -10,3 +10,9 @@
 {"callee":"lib/carrier/carrier.go:63:6 CtxXmodSC","combo":"go-deferstmt--panic@xmod","ctx":"xmod","fixture":"deferstmt--panic","implicit":false,"site":"app/fixture.go:31:2"}
 {"callee":"lib/carrier/carrier.go:7:6 flow_panic_value__xmod_recover","combo":"go-deferstmt--panic@xmod","ctx":"xmod","fixture":"deferstmt--panic","implicit":false,"site":"lib/carrier/carrier.go:19:7"}
 {"callee":"lib/carrier/carrier.go:8:8 func-lit","combo":"go-deferstmt--panic@xmod","ctx":"xmod","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"lib/carrier/carrier.go:12:2","stmt":"lib/carrier/carrier.go:8:2"}
+{"callee":"lib/carrier/carrier.go:15:6 CtxXworkE","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:23:6 flow_panic_value_string__xwork_recover","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":false,"site":"lib/carrier/carrier.go:35:7"}
+{"callee":"lib/carrier/carrier.go:24:8 func-lit","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"lib/carrier/carrier.go:28:2","stmt":"lib/carrier/carrier.go:24:2"}
+{"callee":"lib/carrier/carrier.go:31:6 CtxXworkSE","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flow_panic_value__xwork_recover","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":false,"site":"lib/carrier/carrier.go:19:7"}
+{"callee":"lib/carrier/carrier.go:8:8 func-lit","combo":"go-deferstmt--panic@xwork","ctx":"xwork","fixture":"deferstmt--panic","implicit":true,"kind":"defer","site":"lib/carrier/carrier.go:12:2","stmt":"lib/carrier/carrier.go:8:2"}

@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_delete_rest__xwork",
+   "base": "delete-rest",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:11:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_delete_rest_string__xwork",
+   "base": "delete-rest-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:18:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:14:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

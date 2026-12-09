@@ -79,6 +79,16 @@ type goDir struct {
 	na         func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
 	hopOrder   map[string][]string                                // the order of the hops by context; nil keeps the text order
 	xmod       bool                                               // G17: two modules, app/ and lib/ (goXmodDir)
+	isWork     bool                                               // the go.work direction (xworkDir's)
+	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
+}
+
+// genUnit is one fixture directory of a generator run: its name, its direction, its representatives and its contexts.
+type genUnit struct {
+	name string
+	d    goDir
+	reps map[string]Rep
+	use  []string
 }
 
 func argDir(root, lang string) goDir {
@@ -92,7 +102,7 @@ const (
 	goXmodLib = "xmodlib"
 )
 
-// goXmodDir is the G17 direction: the argument direction with the callee in another module. The template (templates/go/combos/xmod/
+// xmodDir is the G17 direction: the argument direction with the callee in another module. The template (templates/go/combos/xmod/
 // xmod.tmpl) is the one of `pkg` with another name; the generator puts fixture.go and main.go into app/ and the file of the package
 // into lib/, and writes the two go.mod files. A fixture whose `pkg` or `xmod` cell is n/a (na.json) has no fixture: xmod does not widen the reps.
 func goXmodDir(root, lang string) goDir {
@@ -100,7 +110,11 @@ func goXmodDir(root, lang string) goDir {
 	if _, err := os.Stat(goXmodTemplate(root, lang)); err == nil {
 		ctxs = append(ctxs, "xmod")
 	}
-	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true,
+	w := goDir{isWork: true, ctxs: []string{"xwork"}, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true,
+		load: func(root, lang, _ string) (*Template, error) {
+			return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", "xwork.tmpl"), "xwork")
+		}}
+	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true, work: &w,
 		load: func(root, lang, _ string) (*Template, error) { return loadTemplate(goXmodTemplate(root, lang), "xmod") },
 		na: func(root, lang string) (map[string]string, error) {
 			out := map[string]string{}
@@ -132,15 +146,19 @@ func goXmodName(f string) string {
 }
 
 // goXmodGoMod is the go.mod of the module named mod: it requires the runtime (the root module) and, for the app, the lib, through
-// `replace` to relative paths (the fixture is at combos/go/xmod/fixtures/<id>). There is no go.sum: a replaced module needs none.
-func goXmodGoMod(goVersion, mod string, withLib bool) []byte {
+// `replace` to relative paths (replace false: none, the go.work of the fixture joins them) (the fixture is at combos/go/xmod/fixtures/<id>). There is no go.sum: a replaced module needs none.
+func goXmodGoMod(goVersion, mod string, withLib, replace bool) []byte {
 	const root = "github.com/yagihash/rivus-bench"
 	req, rep := "\t"+root+" v0.0.0\n", "\t"+root+" => ../../../../../..\n"
 	if withLib {
 		req += "\t" + goXmodLib + " v0.0.0\n"
 		rep += "\t" + goXmodLib + " => ../lib\n"
 	}
-	return []byte("module " + mod + "\n\ngo " + goVersion + "\n\nrequire (\n" + req + ")\n\nreplace (\n" + rep + ")\n")
+	text := "module " + mod + "\n\ngo " + goVersion + "\n\nrequire (\n" + req + ")\n"
+	if replace { // the go.work form has none: the workspace joins the modules
+		text += "\nreplace (\n" + rep + ")\n"
+	}
+	return []byte(text)
 }
 
 var goVersionLine = regexp.MustCompile(`(?m)^go\s+(\S+)\s*$`)
@@ -180,6 +198,11 @@ func generateGoFixtures(root, lang string, d goDir) error {
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
 		if tmpls[c], err = d.load(root, lang, c); err != nil {
+			return err
+		}
+	}
+	if d.work != nil {
+		if tmpls["xwork"], err = d.work.load(root, lang, "xwork"); err != nil {
 			return err
 		}
 	}
@@ -234,28 +257,42 @@ func generateGoFixtures(root, lang string, d goDir) error {
 		if len(use) == 0 {
 			continue // every cell of the fixture is n/a: no fixture
 		}
-		files, err := fixtureFiles(lang, id, m, reps[id], use, tmpls, driver, d)
-		if err != nil {
-			errs = append(errs, id+": "+err.Error())
-			continue
+		units := []genUnit{{id, d, reps[id], use}}
+		if w := d.work; w != nil { // the go.work form: the E representatives only, in a sibling directory <id>@xwork
+			er := map[string]Rep{}
+			for typ, r := range reps[id] {
+				if r.E != "" {
+					er[typ] = Rep{E: r.E}
+				}
+			}
+			if len(er) > 0 && na[id+"@"+w.ctxs[0]] == "" && retNA[id] == "" {
+				units = append(units, genUnit{id + "@" + w.ctxs[0], *w, er, w.ctxs})
+			}
 		}
-		if d.xmod {
-			files["app/go.mod"], files["lib/go.mod"] = goXmodGoMod(goVer, goXmodApp, true), goXmodGoMod(goVer, goXmodLib, false)
-		}
-		want[id] = true
-		dir := filepath.Join(out, id)
-		if err := os.RemoveAll(dir); err != nil {
-			return err
-		}
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		for name, data := range files {
-			if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+		for _, u := range units {
+			files, err := fixtureFiles(lang, id, m, u.reps, u.use, tmpls, driver, u.d)
+			if err != nil {
+				errs = append(errs, u.name+": "+err.Error())
+				continue
+			}
+			if u.d.xmod {
+				files["app/go.mod"], files["lib/go.mod"] = goXmodGoMod(goVer, goXmodApp, true, !u.d.isWork), goXmodGoMod(goVer, goXmodLib, false, !u.d.isWork)
+				if u.d.isWork {
+					files["go.work"] = []byte("go " + goVer + "\n\nuse (\n\t./app\n\t./lib\n\t../../../../..\n)\n")
+				}
+			}
+			want[u.name] = true
+			dir := filepath.Join(out, u.name)
+			if err := os.RemoveAll(dir); err != nil {
 				return err
 			}
-			if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
-				return err
+			for name, data := range files {
+				if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+					return err
+				}
+				if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+					return err
+				}
 			}
 		}
 	}

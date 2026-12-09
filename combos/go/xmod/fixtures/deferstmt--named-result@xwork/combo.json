@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_defer_result__xwork",
+   "base": "defer-result",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:19:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:14:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_defer_result_string__xwork",
+   "base": "defer-result-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:34:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:29:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

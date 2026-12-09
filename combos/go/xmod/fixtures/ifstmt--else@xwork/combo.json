@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_else_then__xwork",
+   "base": "else-then",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:17:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_else_then_string__xwork",
+   "base": "else-then-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:30:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:20:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

@@ -14,3 +14,11 @@
 {"callee":"lib/carrier/carrier.go:69:2 range-body","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:60:3"}
 {"callee":"lib/carrier/carrier.go:7:6 flowSeqflow_iterator_yield__xmod","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:18:17"}
 {"callee":"lib/carrier/carrier.go:8:9 func-lit","combo":"go-rangestmt--func-iterator@xmod","ctx":"xmod","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:18:2"}
+{"callee":"lib/carrier/carrier.go:13:6 CtxXworkE","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:18:2 range-body","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:9:3"}
+{"callee":"lib/carrier/carrier.go:24:6 flowSeqflow_iterator_yield_string__xwork","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:35:17"}
+{"callee":"lib/carrier/carrier.go:25:9 func-lit","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:35:2"}
+{"callee":"lib/carrier/carrier.go:30:6 CtxXworkSE","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:35:2 range-body","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:26:3"}
+{"callee":"lib/carrier/carrier.go:7:6 flowSeqflow_iterator_yield__xwork","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":false,"site":"lib/carrier/carrier.go:18:17"}
+{"callee":"lib/carrier/carrier.go:8:9 func-lit","combo":"go-rangestmt--func-iterator@xwork","ctx":"xwork","fixture":"rangestmt--func-iterator","implicit":true,"kind":"range-func","site":"lib/carrier/carrier.go:18:2"}

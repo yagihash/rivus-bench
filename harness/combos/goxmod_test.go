@@ -81,8 +81,17 @@ func TestGenerateGoXmod(t *testing.T) {
 		}
 	}
 	dir := filepath.Join(root, "combos", "go", "xmod", "fixtures")
-	if ents, _ := os.ReadDir(dir); len(ents) != want {
-		t.Errorf("%d xmod fixtures, want %d", len(ents), want)
+	ents, _ := os.ReadDir(dir)
+	got, work := 0, 0
+	for _, e := range ents {
+		if strings.HasSuffix(e.Name(), "@xwork") {
+			work++
+		} else {
+			got++
+		}
+	}
+	if got != want || work == 0 || work > want {
+		t.Errorf("%d xmod fixtures (want %d) and %d xwork ones", got, want, work)
 	}
 	fx := filepath.Join(dir, "arraytype")
 	for _, f := range []string{"app/go.mod", "app/fixture.go", "app/main.go", "lib/go.mod", "lib/carrier/carrier.go", "combo.json"} {
@@ -146,5 +155,40 @@ func TestGoXmodNotABaseContext(t *testing.T) {
 		if IsXmod(c) {
 			t.Errorf("%s is a context of combos/go/fixtures", c)
 		}
+	}
+}
+
+// The xwork fixture of a fixture with an E representative is a sibling directory <id>@xwork: its app/go.mod has no replace, a go.work
+// joins app, lib and the runtime, and it has the E variants only. It builds in workspace mode. A fixture with no E has none.
+func TestGenerateXwork(t *testing.T) {
+	root := goXmodRoot(t)
+	if err := GenerateXmod(root, "go"); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "combos", "go", "xmod", "fixtures")
+	fx := filepath.Join(dir, "arraytype@xwork")
+	mod, err := os.ReadFile(filepath.Join(fx, "app", "go.mod"))
+	if err != nil || strings.Contains(string(mod), "replace") {
+		t.Errorf("app/go.mod of xwork: %v\n%s", err, mod)
+	}
+	if work, err := os.ReadFile(filepath.Join(fx, "go.work")); err != nil || !strings.Contains(string(work), "./lib") {
+		t.Errorf("go.work: %v\n%s", err, work)
+	}
+	rec := readCombo(t, fx)
+	if len(rec.Variants) != 2 { // E of the int and of the string representative
+		t.Errorf("arraytype@xwork: %d variants", len(rec.Variants))
+	}
+	for _, v := range rec.Variants {
+		if v.Ctx != "xwork" || !strings.HasPrefix(v.Hops[0].Callee, "lib/carrier/carrier.go:") || !strings.Contains(v.Hops[0].Callee, "CtxXwork") {
+			t.Errorf("variant %+v", v)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "binaryexpr--bang-eq@xwork")); err == nil { // I and C representatives only
+		t.Error("binaryexpr--bang-eq has no E representative but has an xwork fixture")
+	}
+	cmd := exec.Command("go", "build", "-C", filepath.Join(fx, "app"), "-mod=readonly", "-o", filepath.Join(t.TempDir(), "app"), ".")
+	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOFLAGS=", "GOWORK="+filepath.Join(fx, "go.work"))
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("build: %v\n%s", err, b)
 	}
 }

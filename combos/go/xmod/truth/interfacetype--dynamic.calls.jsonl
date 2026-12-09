@@ -10,3 +10,9 @@
 {"callee":"lib/carrier/carrier.go:75:6 CtxXmodSE","combo":"go-interfacetype--dynamic@xmod","ctx":"xmod","fixture":"interfacetype--dynamic","implicit":false,"site":"app/fixture.go:26:2"}
 {"callee":"lib/carrier/carrier.go:92:25 ctrl_2__xmod_x.get","combo":"go-interfacetype--dynamic@xmod","ctx":"xmod","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:111:7"}
 {"callee":"lib/carrier/carrier.go:98:25 ctrl_2__xmod_y.get","combo":"go-interfacetype--dynamic@xmod","ctx":"xmod","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:111:7"}
+{"callee":"lib/carrier/carrier.go:11:38 flow_dynamic_first__xwork_x.get","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:30:7"}
+{"callee":"lib/carrier/carrier.go:17:38 flow_dynamic_first__xwork_y.get","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:30:7"}
+{"callee":"lib/carrier/carrier.go:21:6 CtxXworkE","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:38:45 flow_dynamic_first_string__xwork_x.get","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:57:7"}
+{"callee":"lib/carrier/carrier.go:44:45 flow_dynamic_first_string__xwork_y.get","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"lib/carrier/carrier.go:57:7"}
+{"callee":"lib/carrier/carrier.go:48:6 CtxXworkSE","combo":"go-interfacetype--dynamic@xwork","ctx":"xwork","fixture":"interfacetype--dynamic","implicit":false,"site":"app/fixture.go:21:2"}

@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_comma_ok_value__xwork",
+   "base": "comma-ok-value",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:16:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  },
+  {
+   "func": "flow_comma_ok_value_string__xwork",
+   "base": "comma-ok-value-string",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:28:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:19:6 CtxXworkSE"
+    }
+   ]
+  }
+ ]
+}

@@ -14,3 +14,11 @@
 {"callee":"lib/carrier/carrier.go:8:6 flow_map_callback__xmod_str","combo":"go-strings-map@xmod","ctx":"xmod","fixture":"strings-map","implicit":false,"site":"lib/carrier/carrier.go:32:7"}
 {"callee":"lib/carrier/carrier.go:92:6 CtxXmodSE","combo":"go-strings-map@xmod","ctx":"xmod","fixture":"strings-map","implicit":false,"site":"app/fixture.go:26:2"}
 {"callee":"lib/carrier/carrier.go:97:19 func-lit","combo":"go-strings-map@xmod","ctx":"xmod","fixture":"strings-map","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:97:7","via":"std","via_entry":"strings.Map"}
+{"callee":"lib/carrier/carrier.go:19:6 flow_map_callback__xwork_out","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"lib/carrier/carrier.go:36:7"}
+{"callee":"lib/carrier/carrier.go:28:6 CtxXworkE","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:33:19 func-lit","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:33:7","via":"std","via_entry":"strings.Map"}
+{"callee":"lib/carrier/carrier.go:40:6 flow_map_callback_string__xwork_str","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"lib/carrier/carrier.go:64:7"}
+{"callee":"lib/carrier/carrier.go:51:6 flow_map_callback_string__xwork_out","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"lib/carrier/carrier.go:68:7"}
+{"callee":"lib/carrier/carrier.go:60:6 CtxXworkSE","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:65:19 func-lit","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:65:7","via":"std","via_entry":"strings.Map"}
+{"callee":"lib/carrier/carrier.go:8:6 flow_map_callback__xwork_str","combo":"go-strings-map@xwork","ctx":"xwork","fixture":"strings-map","implicit":false,"site":"lib/carrier/carrier.go:32:7"}

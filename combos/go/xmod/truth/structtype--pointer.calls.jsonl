@@ -2,3 +2,5 @@
 {"callee":"lib/carrier/carrier.go:28:6 CtxXmodC","combo":"go-structtype--pointer@xmod","ctx":"xmod","fixture":"structtype--pointer","implicit":false,"site":"app/fixture.go:21:2"}
 {"callee":"lib/carrier/carrier.go:45:6 CtxXmodSE","combo":"go-structtype--pointer@xmod","ctx":"xmod","fixture":"structtype--pointer","implicit":false,"site":"app/fixture.go:26:2"}
 {"callee":"lib/carrier/carrier.go:62:6 CtxXmodSC","combo":"go-structtype--pointer@xmod","ctx":"xmod","fixture":"structtype--pointer","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:11:6 CtxXworkE","combo":"go-structtype--pointer@xwork","ctx":"xwork","fixture":"structtype--pointer","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:28:6 CtxXworkSE","combo":"go-structtype--pointer@xwork","ctx":"xwork","fixture":"structtype--pointer","implicit":false,"site":"app/fixture.go:21:2"}

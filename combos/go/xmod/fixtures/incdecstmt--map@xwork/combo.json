@@ -1,0 +1,17 @@
+{
+ "variants": [
+  {
+   "func": "flow_step_elem__xwork",
+   "base": "step-elem",
+   "ctx": "xwork",
+   "sink": "lib/carrier/carrier.go:12:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXworkE"
+    }
+   ]
+  }
+ ]
+}

@@ -1,2 +1,3 @@
 {"callee":"lib/carrier/carrier.go:16:6 CtxXmodC","combo":"go-binaryexpr--slash@xmod","ctx":"xmod","fixture":"binaryexpr--slash","implicit":false,"site":"app/fixture.go:21:2"}
 {"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-binaryexpr--slash@xmod","ctx":"xmod","fixture":"binaryexpr--slash","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXworkE","combo":"go-binaryexpr--slash@xwork","ctx":"xwork","fixture":"binaryexpr--slash","implicit":false,"site":"app/fixture.go:16:2"}
