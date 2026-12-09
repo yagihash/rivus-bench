@@ -15,10 +15,13 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0
 fi
+if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the programs and their truth)
+  programs_mode rust
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
   COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
-  programs_mode rust                   # the G15 programs
   stdlib_mode rust # the G16 std functions
   exit 0
 fi
