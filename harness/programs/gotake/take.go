@@ -153,7 +153,7 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 		return "", err
 	}
 	bin := filepath.Join(tmp, p.Name)
-	cmd := exec.Command("go", "build", "-gcflags=all=-l", "-overlay", ovPath, "-o", bin, "./"+Dir+"/"+p.Name)
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-gcflags=all=-l", "-overlay", ovPath, "-o", bin, "./"+Dir+"/"+p.Name)
 	cmd.Dir = root
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("build: %w\n%s", err, b)
