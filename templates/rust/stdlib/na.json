@@ -1,0 +1,1 @@
+{"format--runtime-format":"n/a: Rust format strings are literals checked at compile time, so the format cannot come from a value"}
