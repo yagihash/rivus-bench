@@ -1,0 +1,89 @@
+{
+  "scenarios": [
+    "bus-run",
+    "bus-cap",
+    "bus-note"
+  ],
+  "uses": {
+    "kinds": [
+      "GoStmt",
+      "SendStmt",
+      "ChanType",
+      "FuncLit",
+      "RangeStmt",
+      "InterfaceType",
+      "CompositeLit",
+      "SelectorExpr",
+      "IfStmt",
+      "ReturnStmt",
+      "UnaryExpr"
+    ],
+    "ctxs": [
+      "call",
+      "chan",
+      "closure",
+      "field",
+      "go",
+      "iface",
+      "return",
+      "wg"
+    ]
+  },
+  "layers": {
+    "send": "chan-send",
+    "recv": "chan-recv",
+    "route": "arg-param",
+    "deliver": "dispatch",
+    "adapt": "closure-call",
+    "aud": "dispatch",
+    "met": "arg-param",
+    "lstore": "field-store",
+    "lload": "field-load",
+    "pull": "return-result",
+    "last": "arg-param",
+    "dead": "closure-call",
+    "dsend": "chan-send",
+    "drecv": "chan-recv",
+    "dpub": "arg-param",
+    "rej": "dispatch",
+    "rdead": "arg-param",
+    "cfield": "field-store"
+  },
+  "implicit_calls": [
+    "go"
+  ],
+  "reach": [
+    {"scenario": "bus-run", "from": "s-amt", "to": "k-audit", "reached": true, "via": ["send", "recv", "route", "deliver=Auditor.Handle", "aud"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-amt", "to": "k-metric", "reached": true, "via": ["send", "recv", "route", "deliver=Func.Handle", "adapt=in:met", "met"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-user", "to": "k-audit", "reached": true, "via": ["send", "recv", "route", "deliver=Auditor.Handle", "aud"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-user", "to": "k-metric", "reached": true, "via": ["send", "recv", "route", "deliver=Func.Handle", "adapt=in:met", "met"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-note", "to": "k-last", "reached": true, "via": ["send", "recv", "route", "deliver=LastSeen.Handle", "lstore", "lload", "pull", "last"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-topic", "to": "k-dead", "reached": true, "via": ["send", "recv", "dead", "dsend", "drecv"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-topic", "to": "k-metric", "reached": true, "via": ["send", "recv", "dead", "dsend", "dpub"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-amt", "to": "k-audit", "reached": true, "via": ["send", "recv", "route", "deliver=Auditor.Handle", "aud"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-amt", "to": "k-metric", "reached": true, "via": ["send", "recv", "route", "deliver=Func.Handle", "adapt=in:met", "met"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-amt", "to": "k-dead", "reached": true, "implicit": true, "via": ["send", "recv", "route", "deliver=Auditor.Handle", "rej", "rdead", "dsend", "drecv"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-note", "to": "k-last", "reached": true, "via": ["send", "recv", "route", "deliver=LastSeen.Handle", "lstore", "lload", "pull", "last"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-cap", "to": "k-audit", "reached": true, "implicit": true, "via": ["cfield", "route", "deliver=Auditor.Handle", "aud"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-cap", "to": "k-dead", "reached": true, "implicit": true, "via": ["cfield", "route", "deliver=Auditor.Handle", "rej", "rdead", "dsend", "drecv"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-cap", "from": "s-cap", "to": "k-metric", "reached": true, "implicit": true, "via": ["cfield", "route", "deliver=Auditor.Handle", "rej", "rdead", "dpub"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-note", "from": "s-user", "to": "k-audit", "reached": true, "via": ["send", "recv", "route", "deliver=Auditor.Handle", "aud"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-note", "from": "s-user", "to": "k-metric", "reached": true, "via": ["send", "recv", "route", "deliver=Func.Handle", "adapt=in:met", "met"], "ctxs": ["call", "chan", "closure", "field", "go", "iface", "return", "wg"]},
+    {"scenario": "bus-run", "from": "s-user", "to": "k-last", "reached": false, "reason": "wrong-instance"},
+    {"scenario": "bus-run", "from": "s-note", "to": "k-metric", "reached": false, "reason": "sanitised"},
+    {"scenario": "bus-run", "from": "s-amt", "to": "k-dead", "reached": false, "reason": "other-field"},
+    {"scenario": "bus-run", "from": "s-note", "to": "k-audit", "reached": false, "reason": "other-field"},
+    {"scenario": "bus-run", "from": "s-cap", "to": "k-audit", "reached": false, "reason": "other-request"},
+    {"scenario": "bus-run", "from": "s-cap", "to": "k-dead", "reached": false, "reason": "other-request"},
+    {"scenario": "bus-cap", "from": "s-note", "to": "k-metric", "reached": false, "reason": "sanitised"},
+    {"scenario": "bus-cap", "from": "s-user", "to": "k-audit", "reached": false, "reason": "dead-branch"},
+    {"scenario": "bus-cap", "from": "s-user", "to": "k-metric", "reached": false, "reason": "dead-branch"},
+    {"scenario": "bus-cap", "from": "s-topic", "to": "k-dead", "reached": false, "reason": "dead-branch"},
+    {"scenario": "bus-cap", "from": "s-cap", "to": "k-last", "reached": false, "reason": "other-field"},
+    {"scenario": "bus-note", "from": "s-note", "to": "k-last", "reached": false, "reason": "overwritten"},
+    {"scenario": "bus-note", "from": "s-user", "to": "k-last", "reached": false, "reason": "wrong-instance"},
+    {"scenario": "bus-note", "from": "s-amt", "to": "k-audit", "reached": false, "reason": "dead-branch"},
+    {"scenario": "bus-note", "from": "s-topic", "to": "k-dead", "reached": false, "reason": "dead-branch"},
+    {"scenario": "bus-note", "from": "s-cap", "to": "k-audit", "reached": false, "reason": "other-request"}
+  ]
+}
