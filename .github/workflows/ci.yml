@@ -511,6 +511,10 @@ jobs:
     if: needs.changes.outputs.combos-async-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
     permissions:
       contents: read
 
@@ -536,7 +540,7 @@ jobs:
           cache: true
 
       - name: Run the Dart async combos checks
-        run: ./scripts/ci/dart.sh async
+        run: ./scripts/ci/dart.sh async ${{ matrix.shard }} 2
 
   combos-async-rust:
     needs: changes

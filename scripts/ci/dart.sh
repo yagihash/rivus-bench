@@ -8,7 +8,7 @@ set -euo pipefail
 # `dart.sh xmod` is the `combos-xmod-dart` job (G17: a callee in another module); `dart.sh combos` is the `combos-dart` job; no argument is
 # the `dart` job.
 if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs in an async or concurrent callee)
-  COMBOS_BATCH=20 async_mode dart
+  COMBOS_BATCH=20 async_mode dart "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of two shards
   exit 0
 fi
 if [ "${1:-}" = xmod ]; then
