@@ -1,0 +1,13 @@
+Future<int> <<def:c=ctxThen{K}>>ctxThen{K}({TYPE} {PARAM}) async {
+  @@PROBE ctxThen{K}|ctxThen{K}@@
+  {BODY}
+  return {RET};
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final Future<{TYPE}> ctxF = Future<{TYPE}>.value(ctxS);
+  final ctxR = <<hop:return-result=c>>await ctxF.<<hop:then-callback=c>>then(ctxThen{K});
+  sink(ctxR);
+}

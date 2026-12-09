@@ -106,6 +106,9 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 			if kind == "combo-xmod-calls" || kind == "combo-async-calls" { // a fixture has several contexts (xmod and xwork; the async ones, two directions), whose calls inside lib/ can be at the same sites
 				ctx, _ := m["ctx"].(string)
 				key += "/" + ctx
+				if m["dir"] == "ret" { // the return direction of an async fixture calls the same sites (G18)
+					key += "/ret"
+				}
 			}
 			if dir != "" {
 				key = lang + "/" + dir + "/" + key[len(lang)+1:]

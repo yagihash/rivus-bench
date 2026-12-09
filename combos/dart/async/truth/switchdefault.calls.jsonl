@@ -14,3 +14,11 @@
 {"callee":"fixture.dart:353:74 func-lit","combo":"dart-switchdefault@listen","ctx":"listen","fixture":"switchdefault","implicit":true,"kind":"std-callback","site":"fixture.dart:358:10","via":"std","via_entry":"StreamController.add"}
 {"callee":"fixture.dart:54:14 ctxListenE","combo":"dart-switchdefault@listen","ctx":"listen","fixture":"switchdefault","implicit":false,"site":"fixture.dart:76:18"}
 {"callee":"fixture.dart:74:68 func-lit","combo":"dart-switchdefault@listen","ctx":"listen","fixture":"switchdefault","implicit":true,"kind":"std-callback","site":"fixture.dart:79:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:109:13 ctxAwaitC","combo":"dart-switchdefault@await:ret","ctx":"await","dir":"ret","fixture":"switchdefault","implicit":false,"site":"fixture.dart:127:22"}
+{"callee":"fixture.dart:11:13 ctxAwaitE","combo":"dart-switchdefault@await:ret","ctx":"await","dir":"ret","fixture":"switchdefault","implicit":false,"site":"fixture.dart:29:22"}
+{"callee":"fixture.dart:131:13 ctxThenC","combo":"dart-switchdefault@then:ret","ctx":"then","dir":"ret","fixture":"switchdefault","implicit":true,"kind":"await-std","site":"fixture.dart:150:16","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:154:13 ctxListenC","combo":"dart-switchdefault@listen:ret","ctx":"listen","dir":"ret","fixture":"switchdefault","implicit":false,"site":"fixture.dart:179:26"}
+{"callee":"fixture.dart:174:68 func-lit","combo":"dart-switchdefault@listen:ret","ctx":"listen","dir":"ret","fixture":"switchdefault","implicit":true,"kind":"std-callback","site":"fixture.dart:180:10","via":"std","via_entry":"StreamController.add"}
+{"callee":"fixture.dart:33:13 ctxThenE","combo":"dart-switchdefault@then:ret","ctx":"then","dir":"ret","fixture":"switchdefault","implicit":true,"kind":"await-std","site":"fixture.dart:52:16","via":"std","via_entry":"Future.then"}
+{"callee":"fixture.dart:56:13 ctxListenE","combo":"dart-switchdefault@listen:ret","ctx":"listen","dir":"ret","fixture":"switchdefault","implicit":false,"site":"fixture.dart:81:26"}
+{"callee":"fixture.dart:76:68 func-lit","combo":"dart-switchdefault@listen:ret","ctx":"listen","dir":"ret","fixture":"switchdefault","implicit":true,"kind":"std-callback","site":"fixture.dart:82:10","via":"std","via_entry":"StreamController.add"}

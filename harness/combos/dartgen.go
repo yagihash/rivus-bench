@@ -57,6 +57,7 @@ type dartDir struct {
 	hopOrder   map[string][]string                             // the order of the hops by context; nil keeps the text order
 	xmod       bool                                            // G17: the fixture is two packages, app/ and lib/ (xmod.go)
 	onceLoop   bool                                            // G18: the `await for` of a template runs its body once (a stream of one element), so the d() count does not multiply it
+	suffix     string                                          // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	imports    string                                          // G18: import lines that fixture.dart has besides the runtime's (dart:async for StreamSubscription)
 }
 
@@ -211,8 +212,8 @@ func generateDartFixtures(root string, d dartDir) error {
 			errs = append(errs, id+": "+err.Error())
 			continue
 		}
-		want[id] = true
-		dir := filepath.Join(out, id)
+		want[id+d.suffix] = true
+		dir := filepath.Join(out, id+d.suffix)
 		if err := os.RemoveAll(dir); err != nil {
 			return err
 		}
@@ -230,7 +231,7 @@ func generateDartFixtures(root string, d dartDir) error {
 	}
 	if ents, err := os.ReadDir(out); err == nil {
 		for _, e := range ents {
-			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") {
+			if e.IsDir() && !want[e.Name()] && !strings.HasPrefix(e.Name(), ".") && strings.HasSuffix(e.Name(), asyncRetSuffix) == (d.suffix != "") { // the other direction of a shared directory is not ours
 				if err := os.RemoveAll(filepath.Join(out, e.Name())); err != nil {
 					return err
 				}
