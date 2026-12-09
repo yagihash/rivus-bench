@@ -16,7 +16,7 @@ This is the contract between the benchmark and a tool that reads its truth: wher
 fixtures/<lang>/<fixture-id>/   generated programs (fixture.<ext>, a driver, and for Rust Cargo.toml)
 truth/<lang>/                   the truth of the fixtures, taken by running them (§2)
 stdlib/<lang>/                  std functions, one fixture per kind (§10)
-combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction) (§8)
+combos/<lang>/                  one row's syntax inside a context (argument direction; return/ for the return direction, xmod/ for a callee in another module) (§8)
 programs/<lang>/                synthetic programs with several sources and sinks (§8)
 perf/<lang>/<shape>/<size>/     small scale programs with truth (§9)
 release/                        key-changes.json (§5) and reasons.json (§6)
@@ -240,9 +240,9 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 | bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
 | `_meta.json` | one per language | `lang` | no | every key |
 | perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
-| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`); calls: shape and rank | no | as flow and calls, plus `ctx`, `dir`, `hops` |
+| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`); calls: shape and rank | no | as flow and calls, plus `ctx`, `dir`, `hops` |
 | prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs` |
-| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
+| coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction; `@xmod` and `@xwork` for the other-module contexts); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
 
 `truth/rust/_inputs.json`, `*.inputs`, `grammar/`, `fixtures/` and the `d` and `choices` debugging fields are not compared.
 
@@ -306,6 +306,7 @@ Each row's state is `template` (a fixture and truth exist), `nondeterministic` (
 - **An `n/a` always has a reason, and only a reason the language causes** (the syntax cannot be written in a program that runs, or has no meaning there). A structural row (a syntax that only exists inside another row's) says `n/a: structural: <reason>` and names the rows that contain it. "Hard" is not a reason.
 - **A cell the harness cannot take** (a limit of the harness: a probe step, a resolver pattern, a build step) is `todo` with its reason, never `n/a`.
 - Syntax that exists only behind a language experiment flag (Dart) has the reason `experimental <flag>: <reason>`; it becomes a template when the experiment is part of the language.
+- **Other module (`xmod`, `xwork`, §8).** A fixture whose `pkg` cell is `n/a` or `todo` has the same state and reason in `xmod` (`xmod` does not widen the representatives). Rust has `xmod` only for the `E` and `C` representatives: the `I` representatives' `xmod` cells are `todo` with the reason "G17 covers E and C reps only for Rust (the user, 2026-12-09)". An `xmod`/`xwork` cell that is `todo` is not a failure of `check-grammar --no-todo`.
 - A program that another language has and this one has no template for is `not_built: <reason>` in the programs matrix, not `todo`.
 
 ## 8. Combos, return direction and programs
@@ -325,6 +326,17 @@ Each row's state is `template` (a fixture and truth exist), `nondeterministic` (
 Dart `ref` is `n/a`: Dart has no pointer or reference argument, so a callee cannot write into a caller's variable. A flow row of a combo has the base fields and `ctx`, `combo` (`<lang>-<fixture>@<ctx>`, the coverage id of the cell) and `hops`: `[{"edge","site","callee"}]` in the order the value takes them (`callee` only on a call edge). Calls rows have `ctx` and `combo` too; they are taken from the flow runs, so they include the context's edges and the implicit calls of the body. There is no cfg truth for combos.
 
 **Return direction** (`combos/<lang>/return/`): the source is in the caller, the syntax is in the callee body, the body returns the value and the sink is in the caller. Rows have `"dir":"ret"`, the `combo` id ends in `:ret` (`go-ifstmt--if@closure:ret`), the flow id is `<flow id>--<ctx>--ret`, and the hops end with `return-result` (a call edge), or are the store and load of `field`, `elem` and `ref`. A missing `dir` means the argument direction. `grep '@closure:ret"'` finds the return direction only, `grep '"combo":"go-ifstmt--if@closure"'` the argument direction only. A fixture whose value reaches the sink only through an implicit callee with a fixed signature (Rust `fmt`, `drop`) is `n/a` in every context of the return direction.
+
+**Other module** (`combos/<lang>/xmod/`, contexts `xmod` and `xwork`): the callee is in **another module with its own manifest**, not in a package of the same module (`pkg`). The tree is laid out like `return/` (`fixtures/`, `truth/`, `_meta.json`, which adds `"modules": 2` and the join form), and taken with `take-truth -set combos-xmod`. It is the argument direction only (no `ret` rows), with one hop, `arg-param`, and the fields of a `pkg` row. The fixtures are the representatives of `reps.json` and `reps-string.json`.
+
+| join form | language | the two modules |
+|---|---|---|
+| `replace` | Go (`xmod`) | `app/go.mod` requires `lib` and the root module (the `rt` runtime) with `replace` to relative paths; no `go.sum`; the callee is an exported function of a package of `lib` |
+| `work` | Go (`xwork`, E representatives only) | a committed `go.work` joins `app` and `lib`, with no `replace` |
+| `path-dep` | Dart | `app/pubspec.yaml` has `dependencies: xmod_lib: {path: ../lib}`; the callee is imported as `package:xmod_lib/...` |
+| `workspace` | Rust (E and C representatives only) | a workspace with `members = ["app", "lib"]`, `[workspace.dependencies]` for `lib` and the runtime, and `workspace = true` in the members |
+
+The flow id is `<flow id>--xmod` (`--xwork`), the `combo` and coverage id `<lang>-<fixture>@xmod` (`@xwork`), and `ctx` is `"xmod"` or `"xwork"`. A `callee` and a `site` are paths relative to the fixture's directory (`<id>/`), so they begin with `app/` or `lib/`. Calls rows come from the same runs; there is no cfg truth.
 
 **Programs** (`programs/<lang>/<name>/`) are synthetic programs with layers stacked and several sources and sinks: `reqhandler`, `cfgreader`, `eventloop`, `pipeline` (Rust has the first three and `pipeline` as `not_built` until built). Network, file and database I/O are in-process fakes. Each has scenarios (entry functions); in one pass exactly one source takes the pass value and the others a constant.
 

@@ -146,7 +146,12 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 		}
 	}
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
-	ctxs := combos.Contexts(lang)
+	var ctxs []combos.Context
+	for _, c := range combos.Contexts(lang) {
+		if !combos.IsXmod(c.Name) { // G17's contexts have their own matrix (buildComboXmod)
+			ctxs = append(ctxs, c)
+		}
+	}
 	if ret {
 		// A context is part of the return matrix once its return template exists. A context that is n/a as a whole
 		// (inherited from G13) stays, whatever its template.
@@ -235,6 +240,100 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 	return out, nil
 }
 
+// buildComboXmod is the matrix of the G17 contexts: the cells <lang>-<fixture>@xmod (and @xwork, Go only) of every fixture of reps.json,
+// filled from combos/<lang>/xmod. It is nil while the language has no such tree. A cell is n/a when templates/<lang>/combos/xmod/na.json
+// says so (<fixture>@<ctx> or <ctx>) or its pkg cell is n/a (the same state and reason: xmod does not widen the reps), template when the
+// tree has rows of its ctx, else todo (with the reason of xmod/todo.json, same keys, if any).
+func buildComboXmod(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	base := filepath.Join(root, "combos", lang, "xmod")
+	if !exists(base) {
+		return nil, nil
+	}
+	reps, err := combos.Read(root, lang)
+	if err != nil {
+		return nil, err
+	}
+	na, err := naReasons(root, lang)
+	if err != nil {
+		return nil, err
+	}
+	xna, err := readFlat(filepath.Join(root, "templates", lang, "combos", "xmod", "na.json"))
+	if err != nil {
+		return nil, err
+	}
+	xtodo, err := readFlat(filepath.Join(root, "templates", lang, "combos", "xmod", "todo.json"))
+	if err != nil {
+		return nil, err
+	}
+	out := &ComboLang{Contexts: []string{"xmod"}, Rows: []ComboRow{}}
+	if lang == "go" {
+		out.Contexts = append(out.Contexts, "xwork")
+	}
+	ids := make([]string, 0, len(reps))
+	for id := range reps {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool {
+		a, b := names[ids[i]], names[ids[j]]
+		if a != b {
+			return a[0] < b[0] || a[0] == b[0] && a[1] < b[1]
+		}
+		return ids[i] < ids[j]
+	})
+	c := &out.Counts
+	for _, id := range ids {
+		r := reps[id]
+		nr := 0
+		for _, s := range []string{r.E, r.I, r.C} {
+			if s != "" {
+				nr++
+			}
+		}
+		if names[id][0] == "" {
+			return nil, fmt.Errorf("combos/%s/reps.json: fixture %q has no row with that fixture in templates/%s/rows", lang, id, lang)
+		}
+		c.BaseRows++
+		c.Reps += nr
+		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
+		for _, ctx := range out.Contexts {
+			cr := ComboRow{ID: lang + "-" + id + "@" + ctx, Kind: names[id][0], Variant: names[id][1], Fixture: id, Ctx: ctx, Reps: nr}
+			reason, isNA := xna[id+"@"+ctx]
+			if !isNA {
+				reason, isNA = xna[ctx]
+			}
+			if !isNA {
+				reason, isNA = na[id+"@pkg"]
+			}
+			if !isNA {
+				reason, isNA = na["pkg"]
+			}
+			if n, err := countRows(flowPath, ctx); err != nil {
+				return nil, err
+			} else if isNA {
+				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+				c.NA++
+			} else if cr.FlowRows = n; n > 0 {
+				cr.State = "template"
+				if cr.CallsRows, err = countRows(filepath.Join(base, "truth", id+".calls.jsonl"), ctx); err != nil {
+					return nil, err
+				}
+				c.Template++
+			} else {
+				cr.State, cr.Reason = "todo", xtodo[id+"@"+ctx]
+				if cr.Reason == "" {
+					cr.Reason = xtodo[ctx]
+				}
+				c.Todo++
+			}
+			c.FlowRows += cr.FlowRows
+			c.CallsRows += cr.CallsRows
+			c.Cells++
+			out.Rows = append(out.Rows, cr)
+		}
+	}
+	return out, nil
+}
+
 func (r ComboRow) name() string {
 	if r.Variant == "-" || r.Variant == "" {
 		return r.Kind
@@ -255,6 +354,11 @@ func combosSection(sum Summary) string {
 // combosRetSection renders the "Contexts, return direction (G14)" section, in the same shape.
 func combosRetSection(sum Summary) string {
 	return matrixSection(sum.CombosRet, "Contexts, return direction (G14)", "The same cells in the return direction: the callee returns the value and the caller passes it to the sink (cells `<fixture>@<ctx>:ret`, from combos/<lang>/return).")
+}
+
+// combosXmodSection renders the "Contexts, other module (G17)" section, in the same shape.
+func combosXmodSection(sum Summary) string {
+	return matrixSection(sum.CombosXmod, "Contexts, other module (G17)", "The callee is in another module with its own manifest (cells `<fixture>@xmod` and, for Go, `<fixture>@xwork`, from combos/<lang>/xmod).")
 }
 
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
@@ -298,7 +402,8 @@ func matrixSection(m map[string]*ComboLang, title, intro string) string {
 // CheckCombosNoTodo is the combos part of check-grammar --no-todo: it reads the cells the same way the Contexts
 // sections and coverage.json do (BuildSummary), and returns one problem for each cell of lang, in the argument
 // direction (<fixture>@<ctx>) and in the return direction (<fixture>@<ctx>:ret), that is todo or n/a without a reason.
-// A context listed in not_built has no cells, so it is not reported.
+// A context listed in not_built has no cells, so it is not reported. The G17 cells (xmod, xwork) are not checked: a todo with its reason
+// is their state for what a language does not cover yet.
 func CheckCombosNoTodo(root, lang string) []string {
 	sum, err := BuildSummary(root)
 	if err != nil {

@@ -10,11 +10,16 @@ import (
 	"github.com/yagihash/rivus-bench/harness/truth"
 )
 
-// runCombos is take-truth and check-grammar with -set combos (the fixtures of combos/<lang>/fixtures) and -set combos-ret (combos/<lang>/return/fixtures).
-func runCombos(cmd, lang, root, only string, twice, ret bool, stdout, stderr *os.File) int {
+// runCombos is take-truth and check-grammar with -set combos (the fixtures of combos/<lang>/fixtures), -set combos-ret
+// (combos/<lang>/return/fixtures) and -set combos-xmod (combos/<lang>/xmod/fixtures, G17; no tree yet is not an error, nothing is done).
+func runCombos(cmd, lang, root, only string, twice bool, set string, stdout, stderr *os.File) int {
+	ret := set == "combos-ret"
 	name, comboLang, check, takeSet, write := "combos", truth.ComboLang, truth.CheckComboFiles, truth.TakeCombos, truth.WriteCombos
 	if ret {
 		name, comboLang, check, takeSet, write = "combos-ret", truth.ComboRetLang, truth.CheckComboRetFiles, truth.TakeCombosRet, truth.WriteCombosRet
+	}
+	if set == "combos-xmod" {
+		name, comboLang, check, takeSet, write = "combos-xmod", truth.ComboXmodLang, truth.CheckComboXmodFiles, truth.TakeCombosXmod, truth.WriteCombosXmod
 	}
 	base, ok := truth.Langs[lang]
 	if !ok {
@@ -40,6 +45,9 @@ func runCombos(cmd, lang, root, only string, twice, ret bool, stdout, stderr *os
 	metaPath := toolver.MetaPath(root, "combos", lang)
 	if ret {
 		metaPath = filepath.Join(root, "combos", lang, "return", "_meta.json")
+	}
+	if set == "combos-xmod" {
+		metaPath = filepath.Join(root, "combos", lang, "xmod", "_meta.json")
 	}
 	toolver.Warn(stderr, lang, metaPath)
 	opt := truth.TakeOptions{Only: truth.SplitOnly(only), Stats: &truth.TakeStats{}}

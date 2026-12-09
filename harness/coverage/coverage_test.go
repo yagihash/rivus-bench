@@ -369,3 +369,60 @@ func TestCountRowsUntagged(t *testing.T) {
 		t.Fatal("a truth row without ctx was counted")
 	}
 }
+
+// G17: the xmod matrix exists only with a combos/<lang>/xmod tree; its cells are template (rows of the ctx), n/a (the pkg cell's, or
+// xmod/na.json), or todo with the reason of xmod/todo.json; the G13 and return matrices do not get the contexts.
+func TestCombosXmodMatrix(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	sum, err := BuildSummary(tmp)
+	if err != nil || sum.CombosXmod != nil {
+		t.Fatalf("no xmod tree: %v %+v", err, sum.CombosXmod)
+	}
+	for _, c := range append(append([]string{}, sum.Combos["go"].Contexts...), sum.CombosRet["go"].Contexts...) {
+		if c == "xmod" || c == "xwork" {
+			t.Errorf("context %s is in the G13 or return matrix", c)
+		}
+	}
+	w := func(rel, s string) {
+		p := filepath.Join(tmp, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("combos/go/xmod/truth/basiclit.flow.jsonl", `{"id":"x--xmod","combo":"go-basiclit@xmod","ctx":"xmod"}`+"\n")
+	w("templates/go/combos/xmod/todo.json", `{"xwork":"G17 covers E reps only"}`)
+	if sum, err = BuildSummary(tmp); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range sum.CombosXmod["go"].Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-basiclit@xmod"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("xmod cell = %+v", r)
+	}
+	if r := got["go-basiclit@xwork"]; r.State != "todo" || r.Reason != "G17 covers E reps only" {
+		t.Errorf("xwork cell = %+v", r)
+	}
+	if r := got["go-ifstmt--if@xmod"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
+		t.Errorf("a cell whose pkg cell is n/a = %+v", r)
+	}
+	if c := sum.CombosXmod["go"].Counts; c.Cells != 4 || c.Template != 1 || c.NA != 2 || c.Todo != 1 {
+		t.Errorf("counts = %+v", c)
+	}
+	if sum.CombosXmod["rust"] != nil || !strings.Contains(combosXmodSection(sum), "### Go") {
+		t.Error("only Go has the tree; the section names it")
+	}
+	for _, e := range CheckCombosNoTodo(tmp, "go") {
+		if strings.Contains(e, "@xmod") || strings.Contains(e, "@xwork") {
+			t.Errorf("a todo xmod cell is no failure of --no-todo: %v", e)
+		}
+	}
+}

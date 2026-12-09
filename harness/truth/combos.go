@@ -94,17 +94,68 @@ func ComboRetDir(root, lang string) string {
 	return filepath.Join(root, "combos", lang, "return", "truth")
 }
 
-// comboBase is the root of a set: combos/<lang>, or combos/<lang>/return.
-func comboBase(lang string, ret bool) string {
-	if ret {
-		return filepath.Join("combos", lang, "return")
+// The trees under combos/<lang>/ besides the base one: the sets "return" (G14) and "xmod" (G17).
+const (
+	setReturn = "return"
+	setXmod   = "xmod"
+)
+
+// comboBase is the root of a set: combos/<lang> (set ""), combos/<lang>/return or combos/<lang>/xmod.
+func comboBase(lang, set string) string { return filepath.Join("combos", lang, set) }
+
+// ComboXmodLang is ComboLang for the fixtures of combos/<lang>/xmod/fixtures (G17). A fixture there has two modules, so the build is
+// each language's own; a language whose build is not written yet fails when a fixture is taken (an empty tree takes nothing).
+func ComboXmodLang(l Lang) (Lang, error) {
+	l, err := ComboLang(l)
+	if err != nil {
+		return l, err
 	}
-	return filepath.Join("combos", lang)
+	name := l.Name
+	l.Build = func(string, string, string, []byte) (string, error) {
+		return "", fmt.Errorf("combos/%s/xmod: the build of a two-module fixture is not written yet", name)
+	}
+	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) {
+		return "", fmt.Errorf("combos/%s/xmod: the build of a two-module fixture is not written yet", name)
+	}
+	return l, nil
+}
+
+// ComboXmodDir is combos/<lang>/xmod/truth.
+func ComboXmodDir(root, lang string) string {
+	return filepath.Join(root, comboBase(lang, setXmod), "truth")
+}
+
+// TakeCombosXmod is TakeCombos for the fixtures of combos/<lang>/xmod/fixtures: rows of the contexts xmod and xwork, with no dir. The
+// tree may not exist yet, or be empty: nothing is taken then.
+func TakeCombosXmod(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, setXmod), "fixtures")); err != nil && !os.IsNotExist(err) {
+		return nil, err
+	} else if len(ents) == 0 {
+		return map[string][]byte{}, nil
+	}
+	return takeComboSet(root, l, opt, setXmod)
+}
+
+// WriteCombosXmod writes the files of TakeCombosXmod to combos/<lang>/xmod/truth.
+func WriteCombosXmod(root, lang string, files map[string][]byte) error {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setXmod))); os.IsNotExist(err) {
+		return nil // no tree, no files: taking never creates the tree
+	}
+	return writeDir(ComboXmodDir(root, lang), files)
+}
+
+// CheckComboXmodFiles is CheckComboFiles for combos/<lang>/xmod/truth: every row has the ctx xmod or xwork.
+// A language with no tree yet has nothing to check.
+func CheckComboXmodFiles(root, lang string) []string {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setXmod))); os.IsNotExist(err) {
+		return nil
+	}
+	return checkComboFiles(root, lang, setXmod)
 }
 
 // TakeCombosRet is TakeCombos for the return direction: the fixtures of combos/<lang>/return/fixtures, rows with dir "ret".
 func TakeCombosRet(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
-	return takeComboSet(root, l, opt, true)
+	return takeComboSet(root, l, opt, setReturn)
 }
 
 // WriteCombosRet writes the files of TakeCombosRet to combos/<lang>/return/truth.
@@ -116,15 +167,15 @@ func WriteCombosRet(root, lang string, files map[string][]byte) error {
 // kept as committed): <id>.flow.jsonl and <id>.calls.jsonl. l is the result of ComboLang. The meaning table and the row of <id> are
 // those of the base fixture.
 func TakeCombos(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
-	return takeComboSet(root, l, opt, false)
+	return takeComboSet(root, l, opt, "")
 }
 
-func takeComboSet(root string, l Lang, opt TakeOptions, ret bool) (map[string][]byte, error) {
+func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string][]byte, error) {
 	byID, meaning, _, err := loadFixtures(root, l)
 	if err != nil {
 		return nil, err
 	}
-	ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, ret), "fixtures"))
+	ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, set), "fixtures"))
 	if err != nil {
 		return nil, err
 	}
@@ -164,13 +215,13 @@ func takeComboSet(root string, l Lang, opt TakeOptions, ret bool) (map[string][]
 			if !sel[i] || !byID[id].OnHost() {
 				mu.Lock()
 				defer mu.Unlock()
-				errs[i] = keepCommittedIn(filepath.Join(root, comboBase(l.Name, ret), "truth"), id, files)
+				errs[i] = keepCommittedIn(filepath.Join(root, comboBase(l.Name, set), "truth"), id, files)
 				if opt.Stats != nil {
 					opt.Stats.Left++
 				}
 				return
 			}
-			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, ret)
+			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set)
 			mu.Lock()
 			defer mu.Unlock()
 			if opt.Stats != nil {
@@ -197,7 +248,7 @@ func WriteCombos(root, lang string, files map[string][]byte) error {
 	return writeDir(ComboDir(root, lang), files)
 }
 
-func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, ret bool) (flow, calls []byte, err error) {
+func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, set string) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
 		return nil, nil, fmt.Errorf("combo %s: %s", id, fmt.Sprintf(format, a...))
 	}
@@ -207,7 +258,8 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if m.FreshProcess {
 		return fail("a fresh_process row is not in the combos set yet")
 	}
-	dir := filepath.Join(root, comboBase(l.Name, ret), "fixtures", id)
+	ret := set == setReturn
+	dir := filepath.Join(root, comboBase(l.Name, set), "fixtures", id)
 	src, err := os.ReadFile(filepath.Join(dir, l.File))
 	if err != nil {
 		return nil, nil, err
@@ -437,14 +489,15 @@ func checkHops(id string, vs []ComboVariant, calls []byte) error {
 
 // CheckComboFiles checks the truth files of combos/<lang>/truth (check-grammar -set combos): the flow rows are well formed, and every
 // flow row has ctx, combo and hops, and every calls row ctx and combo, with the combo string of its fixture and ctx.
-func CheckComboFiles(root, lang string) []string { return checkComboFiles(root, lang, false) }
+func CheckComboFiles(root, lang string) []string { return checkComboFiles(root, lang, "") }
 
 // CheckComboRetFiles is CheckComboFiles for combos/<lang>/return/truth: every row also has dir "ret", and the combo string ends in ":ret".
-func CheckComboRetFiles(root, lang string) []string { return checkComboFiles(root, lang, true) }
+func CheckComboRetFiles(root, lang string) []string { return checkComboFiles(root, lang, setReturn) }
 
-func checkComboFiles(root, lang string, ret bool) []string {
-	dir := filepath.Join(root, comboBase(lang, ret), "truth")
-	errs := CheckFlowDir(root, filepath.Join(comboBase(lang, ret), "truth"))
+func checkComboFiles(root, lang, set string) []string {
+	ret := set == setReturn
+	dir := filepath.Join(root, comboBase(lang, set), "truth")
+	errs := CheckFlowDir(root, filepath.Join(comboBase(lang, set), "truth"))
 	for _, kind := range []string{"flow", "calls"} {
 		files, _ := filepath.Glob(filepath.Join(dir, "*."+kind+".jsonl"))
 		for _, f := range files {
@@ -464,6 +517,9 @@ func checkComboFiles(root, lang string, ret bool) []string {
 					if row["dir"] != RetDir {
 						errs = append(errs, fmt.Sprintf("%s:%d: a return-direction row needs `dir`: %q", filepath.Base(f), i+1, RetDir))
 					}
+				}
+				if set == setXmod && row["ctx"] != "xmod" && row["ctx"] != "xwork" {
+					errs = append(errs, fmt.Sprintf("%s:%d: a row of the xmod tree has the ctx %q, not xmod or xwork", filepath.Base(f), i+1, row["ctx"]))
 				}
 				if row["combo"] != want || row["ctx"] == nil || (kind == "flow" && row["hops"] == nil) {
 					errs = append(errs, fmt.Sprintf("%s:%d: a %s row needs `ctx`, `combo` (%s)%s", filepath.Base(f), i+1, kind, want, map[bool]string{true: " and `hops`"}[kind == "flow"]))

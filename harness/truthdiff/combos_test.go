@@ -234,3 +234,48 @@ func TestReturnReadersIgnoreStrayFiles(t *testing.T) {
 		t.Errorf("stray files were read: %v", cs)
 	}
 }
+
+const xmodFlow = `{"fixture":"f","id":"x--xmod","combo":"go-f@xmod","ctx":"xmod","flow":true,"func":"a","implicit":false,"sink":"app/c.go:5:1","source":"app/c.go:3:1","hops":[{"edge":"arg-param","site":"app/c.go:4:1","callee":"lib/l.go:2:6 g"}]}` + "\n"
+
+func xmodTree(t *testing.T, flow string) Tree {
+	return tree(t, map[string]string{"combos/go/xmod/truth/f.flow.jsonl": flow})
+}
+
+var xmodKinds = append([]string{"combo-xmod-flow", "combo-xmod-calls"}, retKinds...)
+
+// G17: the xmod tree has kinds of its own, the base and return readers do not see it, and a lost key is reported.
+func TestComboXmodKinds(t *testing.T) {
+	cs, err := Diff(tree(t, nil), tree(t, map[string]string{"combos/go/xmod/_meta.json": "{}"}), xmodKinds)
+	if err != nil || len(cs) != 0 {
+		t.Fatalf("an empty tree is no change: %v %v", cs, err)
+	}
+	cs, err = Diff(tree(t, nil), xmodTree(t, xmodFlow), xmodKinds)
+	if err != nil || len(cs) != 1 {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	if c := cs[0]; c.Class != Added || c.Kind != "combo-xmod-flow" || c.Ctx != "xmod" || c.Key != "go/xmod/f/x--xmod" {
+		t.Errorf("got %+v", c)
+	}
+	if got := cs[0].paths(); len(got) != 1 || got[0] != "combos/go/xmod/truth/f.flow.jsonl" {
+		t.Errorf("paths %v", got)
+	}
+	if ctx, _, ok := comboCoverage("go-f@xwork"); !ok || ctx != "xwork" || !(Change{Key: "go-f@xwork"}).isXmodCell() {
+		t.Error("an xwork cell is a combo cell of the xmod tree")
+	}
+}
+
+func TestComboXmodCheckKeys(t *testing.T) {
+	check := func(allow []KeyChange) []Change {
+		cs, err := Diff(xmodTree(t, xmodFlow), xmodTree(t, ""), xmodKinds)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return RemovedKeys(cs, allow)
+	}
+	if got := check(nil); len(got) != 1 {
+		t.Fatalf("lost key not reported: %+v", got)
+	}
+	if got := check([]KeyChange{{Kind: "flow", Lang: "go", Fixture: "f", ID: "x"}}); len(got) != 0 {
+		t.Errorf("an entry of the base id does not cover it: %+v", got)
+	}
+}

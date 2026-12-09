@@ -168,6 +168,9 @@ func (c Change) paths() []string {
 	if k, ok := strings.CutPrefix(c.Kind, "prog-"); ok {
 		return []string{"programs/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
+	if k, ok := strings.CutPrefix(c.Kind, "combo-xmod-"); ok {
+		return []string{"combos/" + c.Lang + "/xmod/truth/" + c.Fixture + "." + k + ".jsonl"}
+	}
 	if k, ok := strings.CutPrefix(c.Kind, "combo-ret-"); ok {
 		return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
@@ -175,6 +178,9 @@ func (c Change) paths() []string {
 		return []string{"combos/" + c.Lang + "/truth/" + c.Fixture + "." + k + ".jsonl"}
 	}
 	if c.Kind == "coverage" && c.Ctx != "" {
+		if c.isXmodCell() {
+			return []string{"combos/" + c.Lang + "/xmod/truth/" + c.Fixture + ".*"}
+		}
 		if c.isRetCell() {
 			return []string{"combos/" + c.Lang + "/return/truth/" + c.Fixture + ".*"}
 		}
@@ -202,6 +208,9 @@ func (c Change) fallbackPaths() []string {
 	if c.Kind != "coverage" || c.Ctx == "" || c.Lang == "" || c.Fixture == "" {
 		return nil
 	}
+	if c.isXmodCell() { // G17: the xmod contexts are cells of the xmod tree; their n/a and todo are in the tree's own files
+		return []string{"combos/" + c.Lang + "/xmod/fixtures/" + c.Fixture}
+	}
 	if c.isRetCell() { // G14: the return direction has its own cell tables and fixtures
 		return []string{"combos/" + c.Lang + "/return/fixtures/" + c.Fixture,
 			"templates/" + c.Lang + "/combos/ret/na.json", "templates/" + c.Lang + "/combos/ret/todo.json"}
@@ -219,6 +228,12 @@ func progCoverage(c Change) bool {
 func (c Change) isRetCell() bool {
 	_, ret, ok := comboCoverage(c.Key)
 	return ok && ret
+}
+
+// isXmodCell reports whether a coverage change is a cell of the xmod or xwork context (id "<lang>-<fixture>@xmod" or "@xwork").
+func (c Change) isXmodCell() bool {
+	ctx, _, ok := comboCoverage(c.Key)
+	return ok && (ctx == "xmod" || ctx == "xwork")
 }
 
 func (o Override) matches(c Change) bool {
