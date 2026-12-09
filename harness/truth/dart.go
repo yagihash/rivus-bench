@@ -503,8 +503,12 @@ func dartBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 	if err := os.WriteFile(filepath.Join(dir, "fixtures", "dart", ".dart_tool", "package_config.json"), []byte(cfg), 0o644); err != nil {
 		return "", err
 	}
-	dill := filepath.Join(tmp, id+".dill")
-	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(fx, "main.dart"))
+	return dartCompile(filepath.Join(tmp, id+".dill"), filepath.Join(fx, "main.dart"))
+}
+
+// dartCompile compiles main to the kernel file dill (the package config is found next to it).
+func dartCompile(dill, main string) (string, error) {
+	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, main)
 	var stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stderr, &stderr
 	if err := cmd.Run(); err != nil {

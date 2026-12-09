@@ -111,6 +111,10 @@ func ComboXmodLang(l Lang) (Lang, error) {
 		return l, err
 	}
 	name := l.Name
+	if name == "dart" {
+		l.File, l.Extras, l.BuildExtra = "app/fixture.dart", dartXmodExtras, dartXmodBuild
+		return l, nil
+	}
 	l.Build = func(string, string, string, []byte) (string, error) {
 		return "", fmt.Errorf("combos/%s/xmod: the build of a two-module fixture is not written yet", name)
 	}
