@@ -1,0 +1,234 @@
+{
+  "program": "eventbus",
+  "lang": "go",
+  "files": [
+    "bus/bus.go",
+    "bus/pub.go",
+    "effects.go",
+    "entry.go",
+    "stubs.go",
+    "subs/subs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "layer",
+      "id": "adapt",
+      "file": "bus/bus.go",
+      "line": 20,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "deliver",
+      "file": "bus/bus.go",
+      "line": 43,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "send",
+      "file": "bus/pub.go",
+      "line": 7,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "recv",
+      "file": "bus/pub.go",
+      "line": 15,
+      "col": 6
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "bus/pub.go",
+      "line": 16,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "dead",
+      "file": "bus/pub.go",
+      "line": 18,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "drecv",
+      "file": "effects.go",
+      "line": 38,
+      "col": 6
+    },
+    {
+      "kind": "sink",
+      "id": "k-dead",
+      "file": "effects.go",
+      "line": 40,
+      "col": 3
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.go",
+      "line": 49,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rdead",
+      "file": "effects.go",
+      "line": 55,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-metric",
+      "file": "effects.go",
+      "line": 61,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dsend",
+      "file": "effects.go",
+      "line": 66,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dpub",
+      "file": "effects.go",
+      "line": 68,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-last",
+      "file": "effects.go",
+      "line": 74,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-amt",
+      "file": "entry.go",
+      "line": 12,
+      "col": 38
+    },
+    {
+      "kind": "source",
+      "id": "s-user",
+      "file": "entry.go",
+      "line": 16,
+      "col": 41
+    },
+    {
+      "kind": "source",
+      "id": "s-note",
+      "file": "entry.go",
+      "line": 20,
+      "col": 40
+    },
+    {
+      "kind": "source",
+      "id": "s-topic",
+      "file": "entry.go",
+      "line": 24,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "cfield",
+      "file": "entry.go",
+      "line": 32,
+      "col": 36
+    },
+    {
+      "kind": "layer",
+      "id": "met",
+      "file": "entry.go",
+      "line": 35,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "pull",
+      "file": "entry.go",
+      "line": 58,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "last",
+      "file": "entry.go",
+      "line": 59,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-cap",
+      "file": "entry.go",
+      "line": 69,
+      "col": 61
+    },
+    {
+      "kind": "layer",
+      "id": "rej",
+      "file": "subs/subs.go",
+      "line": 20,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "aud",
+      "file": "subs/subs.go",
+      "line": 23,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lstore",
+      "file": "subs/subs.go",
+      "line": 33,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "lload",
+      "file": "subs/subs.go",
+      "line": 38,
+      "col": 9
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "GoStmt",
+      "SendStmt",
+      "ChanType",
+      "FuncLit",
+      "RangeStmt",
+      "InterfaceType",
+      "CompositeLit",
+      "SelectorExpr",
+      "IfStmt",
+      "ReturnStmt",
+      "UnaryExpr"
+    ],
+    "ctxs": [
+      "call",
+      "chan",
+      "closure",
+      "field",
+      "go",
+      "iface",
+      "return",
+      "wg"
+    ]
+  },
+  "uses_kinds": "source"
+}
