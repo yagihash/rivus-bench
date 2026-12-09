@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.17.0](https://github.com/yagihash/rivus-bench/compare/v0.16.0...v0.17.0) - 2026-12-09
+
+### Features
+- feat(stdlib): Rust strings (G16-RUST-1) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/608
+- feat(stdlib): Rust format (G16-RUST-2) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/610
+- feat(stdlib): Rust encoding (G16-RUST-3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/611
+### Other changes
+- feat(stdlib): Rust errors (G16-RUST-4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/612
+- docs: the stdlib rules in docs/SPEC.md (G16-DOC) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/613
+- ci: log the peak memory and wall time of each combos take batch by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/614
+- fix(stdlib): no calls truth for the stdlib tree (std calls are not observable) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/615
+
 ## [v0.16.0](https://github.com/yagihash/rivus-bench/compare/v0.15.0...v0.16.0) - 2026-12-09
 
 ### Features
