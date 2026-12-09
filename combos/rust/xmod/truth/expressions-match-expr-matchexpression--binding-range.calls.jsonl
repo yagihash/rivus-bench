@@ -1,0 +1,2 @@
+{"callee":"lib/src/lib.rs:21:8 ctx_xmod_c","combo":"rust-expressions-match-expr-matchexpression--binding-range@xmod","ctx":"xmod","fixture":"expressions-match-expr-matchexpression--binding-range","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-expressions-match-expr-matchexpression--binding-range@xmod","ctx":"xmod","fixture":"expressions-match-expr-matchexpression--binding-range","implicit":false,"site":"app/fixture.rs:15:5"}

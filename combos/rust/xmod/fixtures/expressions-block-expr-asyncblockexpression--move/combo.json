@@ -1,0 +1,56 @@
+{
+ "variants": [
+  {
+   "func": "flow_move_capture_xmod",
+   "base": "move-capture",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:25:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:15:5",
+     "callee": "lib/src/lib.rs:17:8 ctx_xmod_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:47:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:21:5",
+     "callee": "lib/src/lib.rs:39:8 ctx_xmod_c"
+    }
+   ]
+  },
+  {
+   "func": "flow_move_capture_string_xmod",
+   "base": "move-capture-string",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:69:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:27:5",
+     "callee": "lib/src/lib.rs:61:8 ctx_xmod_se"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:91:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:33:5",
+     "callee": "lib/src/lib.rs:83:8 ctx_xmod_sc"
+    }
+   ]
+  }
+ ]
+}

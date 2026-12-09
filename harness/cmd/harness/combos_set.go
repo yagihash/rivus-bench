@@ -73,7 +73,7 @@ func runCombos(cmd, lang, root, only string, twice bool, set string, stdout, std
 	if err == nil && ret && len(opt.Only) == 0 {
 		err = writeComboMetaAt(root, lang, filepath.Join("combos", lang, "return"))
 	}
-	if err == nil && set == "combos-xmod" && len(opt.Only) == 0 && lang == "go" && len(files) > 0 {
+	if err == nil && set == "combos-xmod" && len(opt.Only) == 0 && len(files) > 0 {
 		err = writeComboMetaAt(root, lang, filepath.Join("combos", lang, "xmod"))
 	}
 	if err != nil {

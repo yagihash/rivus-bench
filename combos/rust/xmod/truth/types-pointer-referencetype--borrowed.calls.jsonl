@@ -1,0 +1,6 @@
+{"callee":"lib/src/lib.rs:25:8 ctx_xmod_c","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:44:8 ctx_xmod_se","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:49:12 FlAcc::fl_acc","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"lib/src/lib.rs:59:10"}
+{"callee":"lib/src/lib.rs:63:8 ctx_xmod_sc","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:68:12 FlAcc::fl_acc","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"lib/src/lib.rs:78:10"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-types-pointer-referencetype--borrowed@xmod","ctx":"xmod","fixture":"types-pointer-referencetype--borrowed","implicit":false,"site":"app/fixture.rs:15:5"}

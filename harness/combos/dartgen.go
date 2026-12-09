@@ -55,6 +55,7 @@ type dartDir struct {
 	rewrite    bool                                            // the body is rewritten to return the sink's value (RewriteBody)
 	callerSink bool                                            // the sink is in the caller: its line is found in the placed text
 	hopOrder   map[string][]string                             // the order of the hops by context; nil keeps the text order
+	xmod       bool                                            // G17: the fixture is two packages, app/ and lib/ (xmod.go)
 }
 
 // retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
@@ -597,11 +598,21 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			names = append(names, fn)
 		}
 	}
+	appFile, mainFile := "fixture.dart", "main.dart"
+	if d.xmod {
+		appFile, mainFile = xmodApp+appFile, xmodApp+mainFile
+	}
 	var imports, parts string
 	for _, f := range exNames {
-		if dartPart(f) {
+		switch {
+		case dartPart(f):
 			parts += "part '" + f + "';\n"
-		} else {
+		case d.xmod:
+			if !strings.HasPrefix(f, xmodLibDir) {
+				return nil, fmt.Errorf("the xmod template writes %s, which is not below %s", f, xmodLibDir)
+			}
+			imports += "import 'package:" + xmodLibPkg + "/" + strings.TrimPrefix(f, xmodLibDir) + "' as carrier;\n"
+		default:
 			imports += "import '" + f + "' as carrier;\n"
 		}
 	}
@@ -617,7 +628,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 	site := func(p dartPos) string {
 		n := p.file
 		if n == "" {
-			n = "fixture.dart"
+			n = appFile
 		}
 		return n + ":" + strconv.Itoa(skips[p.file]+p.line) + ":" + strconv.Itoa(p.col)
 	}
@@ -652,7 +663,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			problems = append(problems, fmt.Sprintf("%s: %d d() sites (limit %d per variant)", names[i], d, gen.MaxDVariant))
 		}
 	}
-	probed, perrs := gen.FillProbes([]byte(full))
+	probed, perrs := gen.FillProbesFile([]byte(full), appFile)
 	problems = append(append(problems, perrs...), gen.Wrapped(probed)...)
 	// the runtime counts a frame of these files as a fixture frame, so a call made in one of them has its site there
 	var quoted []string
@@ -660,9 +671,16 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 		quoted = append(quoted, "'"+f+"'")
 	}
 	if len(quoted) > 0 {
-		driver = []byte(strings.Replace(string(driver), "flows: flowVariants", "flows: flowVariants, extraFiles: ["+strings.Join(quoted, ", ")+"]", 1))
+		args := "flows: flowVariants, extraFiles: [" + strings.Join(quoted, ", ") + "]"
+		if d.xmod { // the frames of the other package are package: URIs; the runtime maps them to the file's path below the fixture
+			args += ", fixtureFile: '" + appFile + "', packageRoots: {'package:" + xmodLibPkg + "/': '" + xmodLibDir + "'}"
+		}
+		driver = []byte(strings.Replace(string(driver), "flows: flowVariants", args, 1))
 	}
-	out := map[string][]byte{"fixture.dart": probed, "main.dart": driver}
+	out := map[string][]byte{appFile: probed, mainFile: driver}
+	if d.xmod {
+		out[xmodApp+"pubspec.yaml"], out["lib/pubspec.yaml"] = xmodPubspec("xmod_app", xmodLibPkg+": {path: ../lib}"), xmodPubspec(xmodLibPkg, "")
+	}
 	for _, f := range exNames {
 		src := dartHeader(f) + strings.TrimRight(strings.Join(exLines[f], "\n"), "\n") + "\n"
 		pr, errs := gen.FillProbesFile([]byte(src), f)
