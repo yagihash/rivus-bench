@@ -1,0 +1,17 @@
+pub fn <<def:c=ctx_thread_{k}>>ctx_thread_{k}({PARAM}: {TYPE}) -> {TYPE} {
+    @@PROBE ctx_thread_{k}|ctx_thread_{k}@@
+    {BODY}
+    {RET}
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_h = std::thread::spawn(<<hop:capture=cl>><<def:cl=closure>>move || -> {TYPE} {
+        @@PROBE closure|move@@
+        <<hop:arg-param=c>><<hop:return-result=c>>ctx_thread_{k}(ctx_s)
+    });
+    let ctx_j = ctx_h.join();
+    let ctx_r = ctx_j.unwrap();
+    sink(ctx_r);
+}

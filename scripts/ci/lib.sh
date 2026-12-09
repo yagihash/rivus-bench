@@ -224,8 +224,10 @@ xmod_mode() {
 # contexts whose body runs inside an async or concurrent callee, in both directions) is taken twice and each take is compared with the
 # commit, so the two takes are equal to each other and to the commit (the rows must be deterministic: the take itself runs every variant 3
 # times per source value), then its files are checked. Nothing to do while combos/<lang>/async does not exist.
+# `async_mode <lang> <shard> <shards>` takes every <shards>th fixture, from the <shard>th (1-based), so that a job stays under its time limit
+# (the files and the grammar are checked whole by each shard; the take of a fixture does not depend on the others).
 async_mode() {
-  local lang=$1 pass
+  local lang=$1 shard=${2:-1} shards=${3:-1} pass
   if [ ! -d "combos/$lang/async" ]; then
     echo "no combos/$lang/async: nothing to check"
     return 0
@@ -239,7 +241,7 @@ async_mode() {
   check_clean "combos/$lang/async"
   for pass in 1 2; do
     group "Check the async combos truth ($lang, take $pass of 2)"
-    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures" | grep -v -e "--ret\$")"
+    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures" | grep -v -e "--ret\$" | awk -v s="$shard" -v n="$shards" 'NR % n == s % n')"
     check_clean "combos/$lang/async"
   done
   group "Check the async combos grammar ($lang)"

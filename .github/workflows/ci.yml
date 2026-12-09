@@ -543,6 +543,10 @@ jobs:
     if: needs.changes.outputs.combos-async-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
     permissions:
       contents: read
 
@@ -563,8 +567,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Rust async combos checks
-        run: ./scripts/ci/rust.sh async
+      - name: Run the Rust async combos checks (shard ${{ matrix.shard }} of 2)
+        run: ./scripts/ci/rust.sh async ${{ matrix.shard }} 2
 
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.

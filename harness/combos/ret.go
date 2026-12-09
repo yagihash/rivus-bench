@@ -256,6 +256,9 @@ var retHopOrder = map[string][]string{
 	"generic": {"arg-param", "generic-bind", "return-result"}, "closure": {"capture", "closure-call", "return-result"},
 	"iface": {"arg-param", "dispatch", "return-result"}, "field": {"arg-param", "field-store", "field-load"},
 	"elem": {"arg-param", "elem-store", "elem-load"}, "ref": {"arg-param", "ref-store", "ref-load"},
+	// G18 Rust: the closure that std runs (two for scope), then the call in it and its result; the sender's value goes over the channel
+	"thread": {"capture", "arg-param", "return-result"}, "scope": {"capture", "capture", "arg-param", "return-result"},
+	"mpsc": {"capture", "arg-param", "chan-send", "chan-recv"},
 }
 
 // sortHops puts the hops in the order of names (a stable sort: two hops of one name keep their text order).
