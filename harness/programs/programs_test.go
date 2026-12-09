@@ -120,3 +120,20 @@ func TestDartKindsBatch(t *testing.T) {
 		t.Fatalf("%v", got)
 	}
 }
+
+// The async contexts of a language (G18) and the G18 edges are accepted; the contexts of another language and an unknown edge are not.
+func TestCheckAsyncAndEdges(t *testing.T) {
+	for lang, ctx := range map[string]string{"go": "chan", "dart": "listen", "rust": "mpsc"} {
+		r := &Reach{Uses: Uses{Ctxs: []string{ctx}}, Layers: map[string]string{"a": "chan-send", "b": "chan-recv", "c": "stream-add", "d": "stream-event", "e": "then-callback", "f": "return-result", "g": "generic-bind"}}
+		if errs := r.Check(lang, nil); len(errs) > 0 {
+			t.Errorf("%s %s: %v", lang, ctx, errs)
+		}
+	}
+	r := &Reach{Uses: Uses{Ctxs: []string{"chan"}}, Layers: map[string]string{"a": "teleport"}}
+	got := strings.Join(r.Check("dart", nil), "\n")
+	for _, w := range []string{`"chan" is not a context of dart`, `"teleport"`} {
+		if !strings.Contains(got, w) {
+			t.Errorf("no %q in\n%s", w, got)
+		}
+	}
+}
