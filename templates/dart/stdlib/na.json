@@ -1,1 +1,1 @@
-{"format--sprintf": "n/a: dart:core has no printf-style format function"}
+{"format--sprintf": "n/a: dart:core has no printf-style format function", "errors--errors.Unwrap": "n/a: dart:core has no wrapped-cause chain", "errors--errors.Join": "n/a: dart:core has no wrapped-cause chain"}
