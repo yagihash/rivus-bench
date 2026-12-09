@@ -48,7 +48,7 @@ type comboHop struct {
 func TemplateContexts(root, lang string) []string {
 	var out []string
 	for _, c := range Contexts(lang) {
-		if c.NA != "" || IsXmod(c.Name) { // the xmod contexts have a tree of their own (xmodDir)
+		if c.NA != "" || IsXmod(c.Name) { // the xmod contexts have a tree of their own (goXmodDir)
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(root, "templates", lang, "combos", c.Name+".tmpl")); err == nil {
@@ -67,15 +67,6 @@ func GenerateFixtures(root, lang string) error {
 	return generateGoFixtures(root, lang, argDir(root, lang))
 }
 
-// GenerateXmod writes combos/<lang>/xmod/fixtures (G17) from the representatives and templates/<lang>/combos/xmod. Only Go has them so
-// far; a language without the template writes nothing (and does not make the tree).
-func GenerateXmod(root, lang string) error {
-	if lang != "go" {
-		return nil
-	}
-	return generateGoFixtures(root, lang, xmodDir(root, lang))
-}
-
 // goDir is one direction of the Go generator: the argument direction (G13) or the return direction (G14), chosen once from -dir.
 type goDir struct {
 	intOnly    bool                                               // the string representatives are dropped
@@ -87,7 +78,7 @@ type goDir struct {
 	load       func(root, lang, ctx string) (*Template, error)    // the template loader
 	na         func(root, lang string) (map[string]string, error) // the fixtures that are n/a as a whole, by id
 	hopOrder   map[string][]string                                // the order of the hops by context; nil keeps the text order
-	xmod       bool                                               // G17: two modules, app/ and lib/ (xmodDir)
+	xmod       bool                                               // G17: two modules, app/ and lib/ (goXmodDir)
 	isWork     bool                                               // the go.work direction (xworkDir's)
 	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
 }
@@ -107,16 +98,16 @@ func argDir(root, lang string) goDir {
 
 // The module paths of an xmod fixture. They have no dot: a `replace` joins them to the directories, nothing is fetched.
 const (
-	xmodApp = "xmodapp"
-	xmodLib = "xmodlib"
+	goXmodApp = "xmodapp"
+	goXmodLib = "xmodlib"
 )
 
 // xmodDir is the G17 direction: the argument direction with the callee in another module. The template (templates/go/combos/xmod/
 // xmod.tmpl) is the one of `pkg` with another name; the generator puts fixture.go and main.go into app/ and the file of the package
 // into lib/, and writes the two go.mod files. A fixture whose `pkg` or `xmod` cell is n/a (na.json) has no fixture: xmod does not widen the reps.
-func xmodDir(root, lang string) goDir {
+func goXmodDir(root, lang string) goDir {
 	ctxs := []string{}
-	if _, err := os.Stat(xmodTemplate(root, lang)); err == nil {
+	if _, err := os.Stat(goXmodTemplate(root, lang)); err == nil {
 		ctxs = append(ctxs, "xmod")
 	}
 	w := goDir{isWork: true, ctxs: []string{"xwork"}, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true,
@@ -124,7 +115,7 @@ func xmodDir(root, lang string) goDir {
 			return loadTemplate(filepath.Join(root, "templates", lang, "combos", "xmod", "xwork.tmpl"), "xwork")
 		}}
 	return goDir{ctxs: ctxs, out: filepath.Join("combos", lang, "xmod"), set: lang + "/xmod/fixtures", xmod: true, work: &w,
-		load: func(root, lang, _ string) (*Template, error) { return loadTemplate(xmodTemplate(root, lang), "xmod") },
+		load: func(root, lang, _ string) (*Template, error) { return loadTemplate(goXmodTemplate(root, lang), "xmod") },
 		na: func(root, lang string) (map[string]string, error) {
 			out := map[string]string{}
 			for _, f := range []struct{ file, ctx string }{{"na", "pkg"}, {filepath.Join("xmod", "na"), "xmod"}} {
@@ -142,26 +133,26 @@ func xmodDir(root, lang string) goDir {
 		}}
 }
 
-func xmodTemplate(root, lang string) string {
+func goXmodTemplate(root, lang string) string {
 	return filepath.Join(root, "templates", lang, "combos", "xmod", "xmod.tmpl")
 }
 
-// xmodName is the path of a file of the fixture in the xmod tree: the file of the package is in lib/, the others in app/.
-func xmodName(f string) string {
+// goXmodName is the path of a file of the fixture in the xmod tree: the file of the package is in lib/, the others in app/.
+func goXmodName(f string) string {
 	if strings.Contains(f, "/") {
 		return "lib/" + f
 	}
 	return "app/" + f
 }
 
-// xmodGoMod is the go.mod of the module named mod: it requires the runtime (the root module) and, for the app, the lib, through
+// goXmodGoMod is the go.mod of the module named mod: it requires the runtime (the root module) and, for the app, the lib, through
 // `replace` to relative paths (replace false: none, the go.work of the fixture joins them) (the fixture is at combos/go/xmod/fixtures/<id>). There is no go.sum: a replaced module needs none.
-func xmodGoMod(goVersion, mod string, withLib, replace bool) []byte {
+func goXmodGoMod(goVersion, mod string, withLib, replace bool) []byte {
 	const root = "github.com/yagihash/rivus-bench"
 	req, rep := "\t"+root+" v0.0.0\n", "\t"+root+" => ../../../../../..\n"
 	if withLib {
-		req += "\t" + xmodLib + " v0.0.0\n"
-		rep += "\t" + xmodLib + " => ../lib\n"
+		req += "\t" + goXmodLib + " v0.0.0\n"
+		rep += "\t" + goXmodLib + " => ../lib\n"
 	}
 	text := "module " + mod + "\n\ngo " + goVersion + "\n\nrequire (\n" + req + ")\n"
 	if replace { // the go.work form has none: the workspace joins the modules
@@ -285,7 +276,7 @@ func generateGoFixtures(root, lang string, d goDir) error {
 				continue
 			}
 			if u.d.xmod {
-				files["app/go.mod"], files["lib/go.mod"] = xmodGoMod(goVer, xmodApp, true, !u.d.isWork), xmodGoMod(goVer, xmodLib, false, !u.d.isWork)
+				files["app/go.mod"], files["lib/go.mod"] = goXmodGoMod(goVer, goXmodApp, true, !u.d.isWork), goXmodGoMod(goVer, goXmodLib, false, !u.d.isWork)
 				if u.d.isWork {
 					files["go.work"] = []byte("go " + goVer + "\n\nuse (\n\t./app\n\t./lib\n\t../../../../..\n)\n")
 				}
@@ -613,7 +604,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 	rn := func(f string) string { return f } // the name of a file in the fixture's tree
 	prefix := "github.com/yagihash/rivus-bench/combos/" + d.set + "/" + id + "/"
 	if d.xmod {
-		rn, prefix = xmodName, xmodLib+"/"
+		rn, prefix = goXmodName, goXmodLib+"/"
 	}
 	pkgImport, err := pkgImportsAt(prefix, extraNames)
 	if err != nil {
@@ -716,7 +707,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 		moved := map[string][]byte{}
 		for f, b := range out {
 			if f != "combo.json" {
-				f = xmodName(f)
+				f = goXmodName(f)
 			}
 			moved[f] = b
 		}

@@ -1,0 +1,2 @@
+{"callee":"lib/src/lib.rs:19:8 ctx_xmod_c","combo":"rust-items-unions-union--fields@xmod","ctx":"xmod","fixture":"items-unions-union--fields","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-unions-union--fields@xmod","ctx":"xmod","fixture":"items-unions-union--fields","implicit":false,"site":"app/fixture.rs:15:5"}

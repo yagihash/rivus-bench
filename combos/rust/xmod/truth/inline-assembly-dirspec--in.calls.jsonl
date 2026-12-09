@@ -1,0 +1,2 @@
+{"callee":"lib/src/lib.rs:27:8 ctx_xmod_c","combo":"rust-inline-assembly-dirspec--in@xmod","ctx":"xmod","fixture":"inline-assembly-dirspec--in","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:8:8 ctx_xmod_e","combo":"rust-inline-assembly-dirspec--in@xmod","ctx":"xmod","fixture":"inline-assembly-dirspec--in","implicit":false,"site":"app/fixture.rs:15:5"}

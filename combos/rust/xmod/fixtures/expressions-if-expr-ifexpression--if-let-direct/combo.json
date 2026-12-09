@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_let_payload_xmod",
+   "base": "let-payload",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:18:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:15:5",
+     "callee": "lib/src/lib.rs:6:8 ctx_xmod_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:33:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:21:5",
+     "callee": "lib/src/lib.rs:21:8 ctx_xmod_c"
+    }
+   ]
+  }
+ ]
+}

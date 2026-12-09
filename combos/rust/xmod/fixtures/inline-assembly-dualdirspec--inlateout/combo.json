@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_asm_inlateout_x_xmod",
+   "base": "asm-inlateout-x",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:23:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:15:5",
+     "callee": "lib/src/lib.rs:8:8 ctx_xmod_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/src/lib.rs:42:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.rs:21:5",
+     "callee": "lib/src/lib.rs:27:8 ctx_xmod_c"
+    }
+   ]
+  }
+ ]
+}

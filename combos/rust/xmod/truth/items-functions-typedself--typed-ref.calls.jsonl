@@ -1,0 +1,8 @@
+{"callee":"lib/src/lib.rs:11:12 FlCell::fl_get","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"lib/src/lib.rs:18:15"}
+{"callee":"lib/src/lib.rs:22:8 ctx_xmod_c","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"app/fixture.rs:21:5"}
+{"callee":"lib/src/lib.rs:27:12 FlCell::fl_get","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"lib/src/lib.rs:34:15"}
+{"callee":"lib/src/lib.rs:38:8 ctx_xmod_se","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"app/fixture.rs:27:5"}
+{"callee":"lib/src/lib.rs:43:12 FlCell::fl_get","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"lib/src/lib.rs:50:15"}
+{"callee":"lib/src/lib.rs:54:8 ctx_xmod_sc","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"app/fixture.rs:33:5"}
+{"callee":"lib/src/lib.rs:59:12 FlCell::fl_get","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"lib/src/lib.rs:66:15"}
+{"callee":"lib/src/lib.rs:6:8 ctx_xmod_e","combo":"rust-items-functions-typedself--typed-ref@xmod","ctx":"xmod","fixture":"items-functions-typedself--typed-ref","implicit":false,"site":"app/fixture.rs:15:5"}
