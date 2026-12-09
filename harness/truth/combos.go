@@ -53,6 +53,9 @@ var retHops = map[string][]string{
 	"generic": {"arg-param", "generic-bind", "return-result"}, "closure": {"capture", "closure-call", "return-result"},
 	"iface": {"arg-param", "dispatch", "return-result"}, "field": {"arg-param", "field-store", "field-load"},
 	"elem": {"arg-param", "elem-store", "elem-load"}, "ref": {"arg-param", "ref-store", "ref-load"},
+	// G18, the async contexts: the awaited result, the value of the `then` chain, the value a listener or an `await for` receives
+	"await": {"arg-param", "return-result"}, "then": {"then-callback", "return-result"},
+	"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.
@@ -181,7 +184,11 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 		return l, err
 	}
 	if l.Name == "dart" {
-		return l, nil // one package, built as a base fixture is
+		in := filepath.Join("combos", "dart", "async", "fixtures") // one package, built as a base fixture is, from its own tree (<id> and <id>--ret)
+		l.BuildExtra = func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+			return dartBuildIn(in, root, id, tmp, wrapped, extra)
+		}
+		return l, nil
 	}
 	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
 	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
@@ -245,8 +252,10 @@ func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string]
 	}
 	var ids []string
 	for _, e := range ents {
-		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") && !strings.Contains(e.Name(), "@") { // <id>@xwork is taken with <id>
-			ids = append(ids, e.Name())
+		// <id>--ret (G18) is taken with <id>
+		n, isRet := strings.CutSuffix(e.Name(), retDir)
+		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") && (isRet || !strings.Contains(n, "@")) && !slices.Contains(ids, n) { // <id>@xwork too
+			ids = append(ids, n)
 		}
 	}
 	sel := make([]bool, len(ids))
@@ -285,7 +294,18 @@ func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string]
 				}
 				return
 			}
-			flow, calls, err := takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, "")
+			var flow, calls []byte
+			var err error
+			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id)); serr == nil || set != setAsync {
+				flow, calls, err = takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, "")
+			}
+			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id+retDir)); err == nil && serr == nil && set == setAsync {
+				// the return direction of an async fixture: its rows (dir "ret") follow those of the argument direction
+				var rf, rc []byte
+				if rf, rc, err = takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, retDir); err == nil {
+					flow, calls = append(flow, rf...), append(calls, rc...)
+				}
+			}
 			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id+xworkDir)); err == nil && serr == nil {
 				// the go.work form of the same fixture: its rows (ctx xwork) follow those of xmod
 				var wf, wc []byte
@@ -322,6 +342,9 @@ func WriteCombos(root, lang string, files map[string][]byte) error {
 // xworkDir is the suffix of the directory of the go.work form of a fixture (G17): combos/go/xmod/fixtures/<id>@xwork.
 const xworkDir = "@xwork"
 
+// retDir is the suffix of the directory of the return direction of an async fixture (G18): combos/<lang>/async/fixtures/<id>--ret.
+const retDir = "--ret"
+
 // takeCombo takes the fixture in the directory <id><sub> (sub is "" or xworkDir) of the set.
 func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, tmp string, builds *Builds, set, sub string) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
@@ -333,7 +356,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	if m.FreshProcess {
 		return fail("a fresh_process row is not in the combos set yet")
 	}
-	ret := set == setReturn
+	ret := set == setReturn || sub == retDir
 	dir := filepath.Join(root, comboBase(l.Name, set), "fixtures", id+sub)
 	src, err := os.ReadFile(filepath.Join(dir, l.File))
 	if err != nil {

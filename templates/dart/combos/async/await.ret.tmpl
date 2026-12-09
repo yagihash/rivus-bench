@@ -1,0 +1,12 @@
+Future<int> <<def:c=ctxAwait{K}>>ctxAwait{K}({TYPE} {PARAM}) async {
+  @@PROBE ctxAwait{K}|ctxAwait{K}@@
+  {BODY}
+  return {RET};
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxR = await <<hop:arg-param=c>><<hop:return-result=c>>ctxAwait{K}(ctxS);
+  sink(ctxR);
+}

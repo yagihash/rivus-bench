@@ -241,7 +241,7 @@ async_mode() {
   fi
   for pass in 1 2; do
     group "Check the async combos truth ($lang, take $pass of 2)"
-    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures")"
+    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures" | grep -v -e "--ret\$")"
     check_clean "combos/$lang/async"
   done
   group "Check the async combos grammar ($lang)"
