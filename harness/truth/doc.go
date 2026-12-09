@@ -203,4 +203,10 @@
 //
 // How CI runs the take, and the Rust input hash that lets a pull request skip unchanged fixtures, are in
 // scripts/ci/lib.sh and inputs.go.
+//
+// # Workers
+//
+// A take runs one worker per CPU; each worker starts toolchain processes (dart VMs, go builds, cargo). On a local machine
+// ask for fewer: `take-truth -j N` or the environment variable RIVUS_BENCH_JOBS=N (the flag overrides the variable; the
+// default, and what CI uses, is runtime.NumCPU()). See Workers.
 package truth

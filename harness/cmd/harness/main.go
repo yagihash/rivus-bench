@@ -8,7 +8,7 @@
 //	harness check-scale -lang L [-only globs] | -dir dir
 //	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]  
 //	harness gen-programs -lang go|dart|rust [-root .]  ; check-grammar -set programs checks it
-//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
+//	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-j n] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]
 package main
 
 import (
@@ -64,12 +64,14 @@ func run(args []string, stdout, stderr *os.File) int {
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
 	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18) instead of fixtures/<lang> and truth/<lang>")
+	jobs := fs.Int("j", 0, "take-truth: number of workers (default: $RIVUS_BENCH_JOBS, else the number of CPUs); each worker starts toolchain processes, so use a small number on a local machine")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
 	site := fs.String("site", "", "coverage: output directory for the GitHub Pages site (index.html, COVERAGE.md, coverage.json, badges/*.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
+	truth.JobsFlag = *jobs
 	if *set == "programs" {
 		if args[0] == "take-truth" && (*lang == "go" || *lang == "dart" || *lang == "rust") && !*noTodo && *timings == "" && !*skip && !*archOnly && !*verify {
 			return runTakePrograms(*lang, *root, *only, *twice, stderr)
