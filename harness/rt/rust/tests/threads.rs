@@ -160,6 +160,40 @@ fn a_child_takes_decisions_and_sinks_in_order() {
     assert_eq!(r.answered, vec![true, false, false]);
 }
 
+// The child's decisions are the code's order only when nobody else decides meanwhile; otherwise the run fails (no silent answer twice).
+#[test]
+fn overlapping_decisions_or_sinks_fail_the_run() {
+    let e = rt::run_seq(&[true, true], F, &|| {
+        let h = rt::spawn(|| {
+            rt::d();
+        });
+        rt::d(); // the spawner decides while the child is live
+        h.join().unwrap();
+    })
+    .unwrap_err();
+    assert!(e.contains("took decisions or sinks"), "{e}");
+    let e = rt::run_seq(&[], F, &|| {
+        let a = rt::spawn(|| {
+            rt::d();
+        });
+        let b = rt::spawn(|| {
+            rt::d();
+        });
+        a.join().unwrap();
+        b.join().unwrap();
+    })
+    .unwrap_err();
+    assert!(e.contains("took decisions or sinks"), "{e}");
+    let e = rt::run_seq(&[], F, &|| {
+        let a = rt::spawn(|| rt::sink(1));
+        let b = rt::spawn(|| ());
+        a.join().unwrap();
+        b.join().unwrap();
+    })
+    .unwrap_err();
+    assert!(e.contains("took decisions or sinks"), "{e}");
+}
+
 // A panic of the scope body: std joins the children and rethrows, and the wrapper merges their logs before it goes on.
 #[test]
 fn a_panicking_scope_body_keeps_the_children_marks() {

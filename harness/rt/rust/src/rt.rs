@@ -144,7 +144,7 @@
 //  3. nondeterministic, for two live threads. The row has a fixture and the deterministic truth, as Go's `go`
 //     statement: the `scope: func` sequences of each function and the calls; the run line is
 //     {"scope":"run","omitted":"nondeterministic",...}. Each function stays on one thread, d() is called in
-//     the spawner only (the cursor of a child would depend on the interleaving), and the spawner waits until a child has started before the next spawn. Each child
+//     the spawner only, and the spawner waits until a child has started before the next spawn. Each child
 //     keeps a log of its own, as in 2, appended at join in the order of the joins, which is the order of the
 //     code and not of the run; the function lines and the calls do not depend on it, and the repeat runs
 //     (rt.Repeats) compare the runs without the order.
@@ -927,6 +927,7 @@ unsafe impl<A: std::alloc::GlobalAlloc> std::alloc::GlobalAlloc for Gate<A> {
 
 /// What a child leaves behind: the part of its state the joiner takes over.
 struct Log {
+    from: usize,
     cur: usize,
     count: usize,
     sinks: Vec<i64>,
@@ -963,6 +964,7 @@ fn spawn_file(file: &str, fixture: &str) -> String {
 
 /// The body of a child thread: runs `f` with a state of its own and keeps its log even if `f` panics.
 fn run_child<T>(fixture: String, sp: Spawn, dec: Decisions, f: impl FnOnce() -> T) -> (std::thread::Result<T>, Log) {
+    let from = dec.1;
     STATE.with(|s| *s.borrow_mut() = State { active: true, fixture, child: Some(sp), seq: dec.0, cur: dec.1, count: dec.2, ..State::default() });
     PANIC.with(|p| *p.borrow_mut() = None);
     let res = panic::catch_unwind(AssertUnwindSafe(f));
@@ -970,13 +972,19 @@ fn run_child<T>(fixture: String, sp: Spawn, dec: Decisions, f: impl FnOnce() -> 
     if s.live > 0 {
         s.error.get_or_insert(format!("rt: {} thread(s) spawned by a child were not joined", s.live));
     }
-    (res, Log { cur: s.cur, count: s.count, sinks: s.sinks, string_sinks: s.string_sinks, marks: s.marks, lines: s.lines, calls: s.calls, acts: s.acts, error: s.error, nondet: s.nondet })
+    (res, Log { from, cur: s.cur, count: s.count, sinks: s.sinks, string_sinks: s.string_sinks, marks: s.marks, lines: s.lines, calls: s.calls, acts: s.acts, error: s.error, nondet: s.nondet })
 }
 
 /// Appends a child's log to the current thread's, as if the child's code ran at this point.
 fn merge(l: Log) {
     with_state("join", |s| {
         let base = s.marks.len();
+        // The child answered from the cursor it was given at the spawn. That is the code's order only when nobody else took a decision
+        // meanwhile (the spawner after the spawn, or another child) and no other child was live; otherwise two decision points would
+        // read the same answer, so the run fails. The same for the sinks: a second live thread makes their order the scheduler's.
+        if (l.cur > l.from && s.cur != l.from) || ((l.cur > l.from || !l.sinks.is_empty() || !l.string_sinks.is_empty()) && s.nondet) {
+            s.error.get_or_insert("rt: a spawned thread took decisions or sinks while another thread was live or the spawner had decided since the spawn".to_string());
+        }
         s.cur = s.cur.max(l.cur);
         s.count = s.count.max(l.count);
         s.sinks.extend(l.sinks);
