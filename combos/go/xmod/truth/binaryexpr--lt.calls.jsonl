@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:11:6 flowKeystring","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:47:7"}
+{"callee":"lib/carrier/carrier.go:11:6 flowKeystring","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:48:7"}
+{"callee":"lib/carrier/carrier.go:11:6 flowKeystring","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:61:7"}
+{"callee":"lib/carrier/carrier.go:11:6 flowKeystring","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:62:7"}
+{"callee":"lib/carrier/carrier.go:16:6 CtxXmodI","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"app/fixture.go:25:2"}
+{"callee":"lib/carrier/carrier.go:30:6 CtxXmodC","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"app/fixture.go:30:2"}
+{"callee":"lib/carrier/carrier.go:44:6 CtxXmodSI","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"app/fixture.go:35:2"}
+{"callee":"lib/carrier/carrier.go:58:6 CtxXmodSC","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"app/fixture.go:40:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flowKeyint","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:19:7"}
+{"callee":"lib/carrier/carrier.go:7:6 flowKeyint","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:20:7"}
+{"callee":"lib/carrier/carrier.go:7:6 flowKeyint","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:33:7"}
+{"callee":"lib/carrier/carrier.go:7:6 flowKeyint","combo":"go-binaryexpr--lt@xmod","ctx":"xmod","fixture":"binaryexpr--lt","implicit":false,"site":"lib/carrier/carrier.go:34:7"}

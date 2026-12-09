@@ -1,0 +1,4 @@
+{"callee":"lib/carrier/carrier.go:14:6 CtxXmodE","combo":"go-structtype--shadow@xmod","ctx":"xmod","fixture":"structtype--shadow","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:32:6 CtxXmodC","combo":"go-structtype--shadow@xmod","ctx":"xmod","fixture":"structtype--shadow","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:50:6 CtxXmodSE","combo":"go-structtype--shadow@xmod","ctx":"xmod","fixture":"structtype--shadow","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:68:6 CtxXmodSC","combo":"go-structtype--shadow@xmod","ctx":"xmod","fixture":"structtype--shadow","implicit":false,"site":"app/fixture.go:31:2"}

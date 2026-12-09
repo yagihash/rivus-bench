@@ -1,0 +1,69 @@
+{
+ "variants": [
+  {
+   "func": "flow_chain_first__xmod",
+   "base": "chain-first",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:19:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:16:2",
+     "callee": "lib/carrier/carrier.go:7:6 CtxXmodE"
+    }
+   ]
+  },
+  {
+   "func": "flow_chain_cond__xmod",
+   "base": "chain-cond",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:34:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:21:2",
+     "callee": "lib/carrier/carrier.go:22:6 CtxXmodI"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__xmod",
+   "base": "ctrl-1",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:49:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:26:2",
+     "callee": "lib/carrier/carrier.go:37:6 CtxXmodC"
+    }
+   ]
+  },
+  {
+   "func": "flow_chain_first_string__xmod",
+   "base": "chain-first-string",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:64:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:31:2",
+     "callee": "lib/carrier/carrier.go:52:6 CtxXmodSE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__xmod",
+   "base": "ctrl-2",
+   "ctx": "xmod",
+   "sink": "lib/carrier/carrier.go:79:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "app/fixture.go:36:2",
+     "callee": "lib/carrier/carrier.go:67:6 CtxXmodSC"
+    }
+   ]
+  }
+ ]
+}

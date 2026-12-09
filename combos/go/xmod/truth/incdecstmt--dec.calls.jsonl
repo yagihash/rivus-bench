@@ -1,0 +1,2 @@
+{"callee":"lib/carrier/carrier.go:15:6 CtxXmodC","combo":"go-incdecstmt--dec@xmod","ctx":"xmod","fixture":"incdecstmt--dec","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:7:6 CtxXmodE","combo":"go-incdecstmt--dec@xmod","ctx":"xmod","fixture":"incdecstmt--dec","implicit":false,"site":"app/fixture.go:16:2"}

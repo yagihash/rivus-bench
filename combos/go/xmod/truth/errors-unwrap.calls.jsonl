@@ -1,0 +1,8 @@
+{"callee":"lib/carrier/carrier.go:101:25 ctrl_2__xmod_w.Unwrap","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:111:9","via":"std","via_entry":"errors.Unwrap"}
+{"callee":"lib/carrier/carrier.go:105:6 CtxXmodSC","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:20:37 flow_unwrap_method__xmod_w.Unwrap","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:30:9","via":"std","via_entry":"errors.Unwrap"}
+{"callee":"lib/carrier/carrier.go:24:6 CtxXmodE","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:47:25 ctrl_1__xmod_w.Unwrap","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:57:9","via":"std","via_entry":"errors.Unwrap"}
+{"callee":"lib/carrier/carrier.go:51:6 CtxXmodC","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:74:44 flow_unwrap_method_string__xmod_w.Unwrap","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:84:9","via":"std","via_entry":"errors.Unwrap"}
+{"callee":"lib/carrier/carrier.go:78:6 CtxXmodSE","combo":"go-errors-unwrap@xmod","ctx":"xmod","fixture":"errors-unwrap","implicit":false,"site":"app/fixture.go:26:2"}

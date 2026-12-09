@@ -1,0 +1,4 @@
+{"callee":"lib/carrier/carrier.go:13:22 func-lit","combo":"go-sort-search@xmod","ctx":"xmod","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:13:7","via":"std","via_entry":"sort.Search"}
+{"callee":"lib/carrier/carrier.go:19:6 CtxXmodC","combo":"go-sort-search@xmod","ctx":"xmod","fixture":"sort-search","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:24:22 func-lit","combo":"go-sort-search@xmod","ctx":"xmod","fixture":"sort-search","implicit":true,"kind":"std-callback","site":"lib/carrier/carrier.go:24:7","via":"std","via_entry":"sort.Search"}
+{"callee":"lib/carrier/carrier.go:8:6 CtxXmodI","combo":"go-sort-search@xmod","ctx":"xmod","fixture":"sort-search","implicit":false,"site":"app/fixture.go:16:2"}

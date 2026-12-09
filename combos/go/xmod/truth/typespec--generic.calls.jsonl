@@ -1,0 +1,8 @@
+{"callee":"lib/carrier/carrier.go:13:6 CtxXmodE","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"app/fixture.go:22:2"}
+{"callee":"lib/carrier/carrier.go:22:6 CtxXmodC","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"app/fixture.go:27:2"}
+{"callee":"lib/carrier/carrier.go:31:6 CtxXmodSE","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"app/fixture.go:32:2"}
+{"callee":"lib/carrier/carrier.go:40:6 CtxXmodSC","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"app/fixture.go:37:2"}
+{"callee":"lib/carrier/carrier.go:9:22 flowBoxT.get","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"lib/carrier/carrier.go:18:7"}
+{"callee":"lib/carrier/carrier.go:9:22 flowBoxT.get","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"lib/carrier/carrier.go:27:7"}
+{"callee":"lib/carrier/carrier.go:9:22 flowBoxT.get","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"lib/carrier/carrier.go:36:7"}
+{"callee":"lib/carrier/carrier.go:9:22 flowBoxT.get","combo":"go-typespec--generic@xmod","ctx":"xmod","fixture":"typespec--generic","implicit":false,"site":"lib/carrier/carrier.go:45:7"}

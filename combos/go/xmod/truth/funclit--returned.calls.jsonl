@@ -1,0 +1,12 @@
+{"callee":"lib/carrier/carrier.go:14:6 CtxXmodE","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"app/fixture.go:16:2"}
+{"callee":"lib/carrier/carrier.go:23:6 flowCounter_ctrl_1__xmod","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:34:7"}
+{"callee":"lib/carrier/carrier.go:24:9 func-lit","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:35:7"}
+{"callee":"lib/carrier/carrier.go:30:6 CtxXmodC","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"app/fixture.go:21:2"}
+{"callee":"lib/carrier/carrier.go:39:6 flowCounter_flow_returned_capture_string__xmod","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:50:7"}
+{"callee":"lib/carrier/carrier.go:40:9 func-lit","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:51:7"}
+{"callee":"lib/carrier/carrier.go:46:6 CtxXmodSE","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"app/fixture.go:26:2"}
+{"callee":"lib/carrier/carrier.go:55:6 flowCounter_ctrl_2__xmod","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:66:7"}
+{"callee":"lib/carrier/carrier.go:56:9 func-lit","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:67:7"}
+{"callee":"lib/carrier/carrier.go:62:6 CtxXmodSC","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"app/fixture.go:31:2"}
+{"callee":"lib/carrier/carrier.go:7:6 flowCounter_flow_returned_capture__xmod","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:18:7"}
+{"callee":"lib/carrier/carrier.go:8:9 func-lit","combo":"go-funclit--returned@xmod","ctx":"xmod","fixture":"funclit--returned","implicit":false,"site":"lib/carrier/carrier.go:19:7"}
