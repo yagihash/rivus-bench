@@ -1,0 +1,12 @@
+func <<def:c=ctxGo{K}>>ctxGo{K}({PARAM} {TYPE}, ctxRes chan {TYPE}) {
+	{BODY}
+	ctxRes <- {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxRes := make(chan {TYPE}, 1)
+	<<hop:arg-param=c>><<hop:return-result=c>>go ctxGo{K}(ctxS, ctxRes)
+	ctxR := <-ctxRes
+	sink(ctxR)
+}

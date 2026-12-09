@@ -1,0 +1,118 @@
+{
+ "variants": [
+  {
+   "func": "flow_op_left__go",
+   "base": "op-left",
+   "ctx": "go",
+   "sink": "fixture.go:29:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:27:2",
+     "callee": "fixture.go:15:6 ctxGoE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:27:2",
+     "callee": "fixture.go:15:6 ctxGoE"
+    }
+   ]
+  },
+  {
+   "func": "flow_op_left__chan",
+   "base": "op-left",
+   "ctx": "chan",
+   "sink": "fixture.go:46:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:44:2",
+     "callee": "fixture.go:32:6 ctxChanE"
+    },
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:38:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:45:10"
+    }
+   ]
+  },
+  {
+   "func": "flow_op_left__wg",
+   "base": "op-left",
+   "ctx": "wg",
+   "sink": "fixture.go:67:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:64:2",
+     "callee": "fixture.go:49:6 ctxWgE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:64:2",
+     "callee": "fixture.go:49:6 ctxWgE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__go",
+   "base": "ctrl-1",
+   "ctx": "go",
+   "sink": "fixture.go:84:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:82:2",
+     "callee": "fixture.go:70:6 ctxGoC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:82:2",
+     "callee": "fixture.go:70:6 ctxGoC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__chan",
+   "base": "ctrl-1",
+   "ctx": "chan",
+   "sink": "fixture.go:101:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:99:2",
+     "callee": "fixture.go:87:6 ctxChanC"
+    },
+    {
+     "edge": "chan-send",
+     "site": "fixture.go:93:2"
+    },
+    {
+     "edge": "chan-recv",
+     "site": "fixture.go:100:10"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__wg",
+   "base": "ctrl-1",
+   "ctx": "wg",
+   "sink": "fixture.go:122:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:119:2",
+     "callee": "fixture.go:104:6 ctxWgC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:119:2",
+     "callee": "fixture.go:104:6 ctxWgC"
+    }
+   ]
+  }
+ ]
+}

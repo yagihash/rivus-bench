@@ -13,3 +13,12 @@
 {"callee":"fixture.go:40:6 ctxChanE","combo":"go-forstmt--bare@chan","ctx":"chan","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:63:2"}
 {"callee":"fixture.go:68:6 ctxWgE","combo":"go-forstmt--bare@wg","ctx":"wg","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:90:2"}
 {"callee":"fixture.go:94:6 ctxGoI","combo":"go-forstmt--bare@go","ctx":"go","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:115:2"}
+{"callee":"fixture.go:119:6 ctxChanI","combo":"go-forstmt--bare@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:139:2"}
+{"callee":"fixture.go:144:6 ctxWgI","combo":"go-forstmt--bare@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:167:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-forstmt--bare@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:35:2"}
+{"callee":"fixture.go:173:6 ctxGoC","combo":"go-forstmt--bare@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:193:2"}
+{"callee":"fixture.go:198:6 ctxChanC","combo":"go-forstmt--bare@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:218:2"}
+{"callee":"fixture.go:223:6 ctxWgC","combo":"go-forstmt--bare@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:246:2"}
+{"callee":"fixture.go:40:6 ctxChanE","combo":"go-forstmt--bare@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:60:2"}
+{"callee":"fixture.go:65:6 ctxWgE","combo":"go-forstmt--bare@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:88:2"}
+{"callee":"fixture.go:94:6 ctxGoI","combo":"go-forstmt--bare@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--bare","implicit":true,"kind":"go","site":"fixture.go:114:2"}

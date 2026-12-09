@@ -22,3 +22,15 @@
 {"callee":"fixture.go:52:6 ctxChanE","combo":"go-typeassertexpr--interface@chan","ctx":"chan","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:71:2"}
 {"callee":"fixture.go:80:42 flowG_flow_assert_interface__wg.get","combo":"go-typeassertexpr--interface@wg","ctx":"wg","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:92:7"}
 {"callee":"fixture.go:84:6 ctxWgE","combo":"go-typeassertexpr--interface@wg","ctx":"wg","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:102:2"}
+{"callee":"fixture.go:110:27 flowG_ctrl_1__go.get","combo":"go-typeassertexpr--interface@go:ret","ctx":"go","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:122:7"}
+{"callee":"fixture.go:114:6 ctxGoC","combo":"go-typeassertexpr--interface@go:ret","ctx":"go","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:130:2"}
+{"callee":"fixture.go:139:29 flowG_ctrl_1__chan.get","combo":"go-typeassertexpr--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:151:7"}
+{"callee":"fixture.go:143:6 ctxChanC","combo":"go-typeassertexpr--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:159:2"}
+{"callee":"fixture.go:168:27 flowG_ctrl_1__wg.get","combo":"go-typeassertexpr--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:180:7"}
+{"callee":"fixture.go:172:6 ctxWgC","combo":"go-typeassertexpr--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:191:2"}
+{"callee":"fixture.go:19:42 flowG_flow_assert_interface__go.get","combo":"go-typeassertexpr--interface@go:ret","ctx":"go","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:31:7"}
+{"callee":"fixture.go:23:6 ctxGoE","combo":"go-typeassertexpr--interface@go:ret","ctx":"go","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:39:2"}
+{"callee":"fixture.go:48:44 flowG_flow_assert_interface__chan.get","combo":"go-typeassertexpr--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:60:7"}
+{"callee":"fixture.go:52:6 ctxChanE","combo":"go-typeassertexpr--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:68:2"}
+{"callee":"fixture.go:77:42 flowG_flow_assert_interface__wg.get","combo":"go-typeassertexpr--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"typeassertexpr--interface","implicit":false,"site":"fixture.go:89:7"}
+{"callee":"fixture.go:81:6 ctxWgE","combo":"go-typeassertexpr--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"typeassertexpr--interface","implicit":true,"kind":"go","site":"fixture.go:100:2"}

@@ -13,3 +13,12 @@
 {"callee":"fixture.go:58:6 ctxWgE","combo":"go-ifstmt--init@wg","ctx":"wg","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:75:2"}
 {"callee":"fixture.go:79:6 ctxGoI","combo":"go-ifstmt--init@go","ctx":"go","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:95:2"}
 {"callee":"fixture.go:99:6 ctxChanI","combo":"go-ifstmt--init@chan","ctx":"chan","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:117:2"}
+{"callee":"fixture.go:119:6 ctxWgI","combo":"go-ifstmt--init@wg:ret","ctx":"wg","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:137:2"}
+{"callee":"fixture.go:143:6 ctxGoC","combo":"go-ifstmt--init@go:ret","ctx":"go","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:158:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-ifstmt--init@go:ret","ctx":"go","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:30:2"}
+{"callee":"fixture.go:163:6 ctxChanC","combo":"go-ifstmt--init@chan:ret","ctx":"chan","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:178:2"}
+{"callee":"fixture.go:183:6 ctxWgC","combo":"go-ifstmt--init@wg:ret","ctx":"wg","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:201:2"}
+{"callee":"fixture.go:35:6 ctxChanE","combo":"go-ifstmt--init@chan:ret","ctx":"chan","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:50:2"}
+{"callee":"fixture.go:55:6 ctxWgE","combo":"go-ifstmt--init@wg:ret","ctx":"wg","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:73:2"}
+{"callee":"fixture.go:79:6 ctxGoI","combo":"go-ifstmt--init@go:ret","ctx":"go","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:94:2"}
+{"callee":"fixture.go:99:6 ctxChanI","combo":"go-ifstmt--init@chan:ret","ctx":"chan","dir":"ret","fixture":"ifstmt--init","implicit":true,"kind":"go","site":"fixture.go:114:2"}

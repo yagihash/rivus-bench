@@ -56,6 +56,8 @@ var retHops = map[string][]string{
 	// G18, the async contexts: the awaited result, the value of the `then` chain, the value a listener or an `await for` receives
 	"await": {"arg-param", "return-result"}, "then": {"then-callback", "return-result"},
 	"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"},
+	// Go: the one-shot result chan, and the shared variable read after Wait (both come back at the `go` statement); an unbuffered chan
+	"go": {"arg-param", "return-result"}, "wg": {"arg-param", "return-result"}, "chan": {"arg-param", "chan-send", "chan-recv"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.

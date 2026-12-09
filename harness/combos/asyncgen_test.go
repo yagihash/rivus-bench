@@ -83,3 +83,30 @@ func TestGenerateAsyncGo(t *testing.T) {
 		}
 	}
 }
+
+// G18: the Go return direction is generated into <fixture>--ret next to <fixture>, with the sink in the caller and the result sent
+// back by a channel or a shared variable; the argument fixtures are not touched.
+func TestGenerateAsyncGoRet(t *testing.T) {
+	root, _ := xmodRoot(t, "go")
+	if err := GenerateAsync(root, "go"); err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(root, "combos", "go", "async", "fixtures")
+	for _, d := range []string{"ifstmt--if", "ifstmt--if--ret"} {
+		if _, err := os.Stat(filepath.Join(base, d, "fixture.go")); err != nil {
+			t.Errorf("%s has no fixture: %v", d, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(base, "valuespec--package-call--ret")); err == nil {
+		t.Error("valuespec--package-call has a pkg n/a cell, so it has no return fixture either")
+	}
+	src, err := os.ReadFile(filepath.Join(base, "ifstmt--if--ret", "fixture.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"ctxRes <- x", "ctxR := <-ctxRes", "ctxCh <- x", "*ctxOut = x", "ctxR := ctxVal"} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("the return fixture has no %q", want)
+		}
+	}
+}

@@ -22,3 +22,15 @@
 {"callee":"fixture.go:52:6 ctxChanE","combo":"go-structtype--interface@chan","ctx":"chan","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:67:2"}
 {"callee":"fixture.go:76:40 flow_holder_receiver__wg_impl.get","combo":"go-structtype--interface@wg","ctx":"wg","fixture":"structtype--interface","implicit":false,"site":"fixture.go:87:7"}
 {"callee":"fixture.go:82:6 ctxWgE","combo":"go-structtype--interface@wg","ctx":"wg","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:96:2"}
+{"callee":"fixture.go:104:26 ctrl_1__go_impl.get","combo":"go-structtype--interface@go:ret","ctx":"go","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:115:7"}
+{"callee":"fixture.go:110:6 ctxGoC","combo":"go-structtype--interface@go:ret","ctx":"go","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:122:2"}
+{"callee":"fixture.go:131:28 ctrl_1__chan_impl.get","combo":"go-structtype--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:142:7"}
+{"callee":"fixture.go:137:6 ctxChanC","combo":"go-structtype--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:149:2"}
+{"callee":"fixture.go:158:26 ctrl_1__wg_impl.get","combo":"go-structtype--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:169:7"}
+{"callee":"fixture.go:164:6 ctxWgC","combo":"go-structtype--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:179:2"}
+{"callee":"fixture.go:19:40 flow_holder_receiver__go_impl.get","combo":"go-structtype--interface@go:ret","ctx":"go","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:30:7"}
+{"callee":"fixture.go:25:6 ctxGoE","combo":"go-structtype--interface@go:ret","ctx":"go","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:37:2"}
+{"callee":"fixture.go:46:42 flow_holder_receiver__chan_impl.get","combo":"go-structtype--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:57:7"}
+{"callee":"fixture.go:52:6 ctxChanE","combo":"go-structtype--interface@chan:ret","ctx":"chan","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:64:2"}
+{"callee":"fixture.go:73:40 flow_holder_receiver__wg_impl.get","combo":"go-structtype--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"structtype--interface","implicit":false,"site":"fixture.go:84:7"}
+{"callee":"fixture.go:79:6 ctxWgE","combo":"go-structtype--interface@wg:ret","ctx":"wg","dir":"ret","fixture":"structtype--interface","implicit":true,"kind":"go","site":"fixture.go:94:2"}

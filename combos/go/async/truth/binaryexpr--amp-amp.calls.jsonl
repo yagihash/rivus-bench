@@ -13,3 +13,12 @@
 {"callee":"fixture.go:56:6 ctxWgE","combo":"go-binaryexpr--amp-amp@wg","ctx":"wg","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:72:2"}
 {"callee":"fixture.go:76:6 ctxGoI","combo":"go-binaryexpr--amp-amp@go","ctx":"go","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:91:2"}
 {"callee":"fixture.go:95:6 ctxChanI","combo":"go-binaryexpr--amp-amp@chan","ctx":"chan","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:112:2"}
+{"callee":"fixture.go:114:6 ctxWgI","combo":"go-binaryexpr--amp-amp@wg:ret","ctx":"wg","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:131:2"}
+{"callee":"fixture.go:137:6 ctxGoC","combo":"go-binaryexpr--amp-amp@go:ret","ctx":"go","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:151:2"}
+{"callee":"fixture.go:156:6 ctxChanC","combo":"go-binaryexpr--amp-amp@chan:ret","ctx":"chan","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:170:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-binaryexpr--amp-amp@go:ret","ctx":"go","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:29:2"}
+{"callee":"fixture.go:175:6 ctxWgC","combo":"go-binaryexpr--amp-amp@wg:ret","ctx":"wg","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:192:2"}
+{"callee":"fixture.go:34:6 ctxChanE","combo":"go-binaryexpr--amp-amp@chan:ret","ctx":"chan","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:48:2"}
+{"callee":"fixture.go:53:6 ctxWgE","combo":"go-binaryexpr--amp-amp@wg:ret","ctx":"wg","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:70:2"}
+{"callee":"fixture.go:76:6 ctxGoI","combo":"go-binaryexpr--amp-amp@go:ret","ctx":"go","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:90:2"}
+{"callee":"fixture.go:95:6 ctxChanI","combo":"go-binaryexpr--amp-amp@chan:ret","ctx":"chan","dir":"ret","fixture":"binaryexpr--amp-amp","implicit":true,"kind":"go","site":"fixture.go:109:2"}

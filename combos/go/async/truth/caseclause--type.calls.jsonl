@@ -13,3 +13,12 @@
 {"callee":"fixture.go:412:6 ctxWgSC","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:436:2"}
 {"callee":"fixture.go:42:6 ctxChanE","combo":"go-caseclause--type@chan","ctx":"chan","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:67:2"}
 {"callee":"fixture.go:72:6 ctxWgE","combo":"go-caseclause--type@wg","ctx":"wg","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:96:2"}
+{"callee":"fixture.go:100:6 ctxGoI","combo":"go-caseclause--type@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:122:2"}
+{"callee":"fixture.go:127:6 ctxChanI","combo":"go-caseclause--type@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:149:2"}
+{"callee":"fixture.go:154:6 ctxWgI","combo":"go-caseclause--type@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:179:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-caseclause--type@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:37:2"}
+{"callee":"fixture.go:185:6 ctxGoC","combo":"go-caseclause--type@go:ret","ctx":"go","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:207:2"}
+{"callee":"fixture.go:212:6 ctxChanC","combo":"go-caseclause--type@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:234:2"}
+{"callee":"fixture.go:239:6 ctxWgC","combo":"go-caseclause--type@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:264:2"}
+{"callee":"fixture.go:42:6 ctxChanE","combo":"go-caseclause--type@chan:ret","ctx":"chan","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:64:2"}
+{"callee":"fixture.go:69:6 ctxWgE","combo":"go-caseclause--type@wg:ret","ctx":"wg","dir":"ret","fixture":"caseclause--type","implicit":true,"kind":"go","site":"fixture.go:94:2"}

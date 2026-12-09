@@ -13,3 +13,12 @@
 {"callee":"fixture.go:38:6 ctxChanE","combo":"go-forstmt--infinite@chan","ctx":"chan","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:59:2"}
 {"callee":"fixture.go:64:6 ctxWgE","combo":"go-forstmt--infinite@wg","ctx":"wg","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:84:2"}
 {"callee":"fixture.go:88:6 ctxGoI","combo":"go-forstmt--infinite@go","ctx":"go","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:107:2"}
+{"callee":"fixture.go:111:6 ctxChanI","combo":"go-forstmt--infinite@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:129:2"}
+{"callee":"fixture.go:134:6 ctxWgI","combo":"go-forstmt--infinite@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:155:2"}
+{"callee":"fixture.go:15:6 ctxGoE","combo":"go-forstmt--infinite@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:33:2"}
+{"callee":"fixture.go:161:6 ctxGoC","combo":"go-forstmt--infinite@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:179:2"}
+{"callee":"fixture.go:184:6 ctxChanC","combo":"go-forstmt--infinite@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:202:2"}
+{"callee":"fixture.go:207:6 ctxWgC","combo":"go-forstmt--infinite@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:228:2"}
+{"callee":"fixture.go:38:6 ctxChanE","combo":"go-forstmt--infinite@chan:ret","ctx":"chan","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:56:2"}
+{"callee":"fixture.go:61:6 ctxWgE","combo":"go-forstmt--infinite@wg:ret","ctx":"wg","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:82:2"}
+{"callee":"fixture.go:88:6 ctxGoI","combo":"go-forstmt--infinite@go:ret","ctx":"go","dir":"ret","fixture":"forstmt--infinite","implicit":true,"kind":"go","site":"fixture.go:106:2"}
