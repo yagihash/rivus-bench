@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.21.0](https://github.com/yagihash/rivus-bench/compare/v0.20.0...v0.21.0) - 2026-12-09
+
+### Features
+- feat(combos): Rust thread, mpsc, scope contexts, argument direction (G18-RUST-ARG) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/639
+### Other changes
+- feat(combos): Rust thread contexts, return direction (G18-RUST-RET) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/641
+
 ## [v0.20.0](https://github.com/yagihash/rivus-bench/compare/v0.19.0...v0.20.0) - 2026-12-09
 
 ### Features
