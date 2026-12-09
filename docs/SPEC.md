@@ -260,7 +260,7 @@ What changed between two versions is computed from git, not written by hand:
 
 ```
 harness truth-diff -old <ref> -new <ref> [-root .] [-format json|md] [-o file]
-                   [-kinds flow,calls,cfg,lists,perf,coverage] [-lang go,dart,rust]
+                   [-kinds flow,calls,cfg,lists,perf,coverage,std-flow,std-calls] [-lang go,dart,rust]
                    [-reasons release/reasons.json]
 harness truth-diff -check-keys -old <ref> -new <ref> [-allow release/key-changes.json]
 harness truth-diff -digest -new <ref> [-format json|md]
@@ -379,6 +379,15 @@ harness check-scale -dir DIR
 
 ## 10. Std functions (`stdlib/`)
 
+```
+stdlib/<lang>/_meta.json                   the toolchain of the set
+stdlib/<lang>/<kind>/                      the fixture of a kind
+stdlib/<lang>/truth/<kind>.flow.jsonl      one row per variant
+stdlib/<lang>/truth/<kind>.calls.jsonl     the calls the probes saw
+templates/<lang>/stdlib/<kind>.json        the meaning table of a kind
+templates/<lang>/stdlib/na.json            the n/a cells (see below)
+```
+
 `stdlib/<lang>/<kind>/` has one fixture per kind (`strings`, `format`, `encoding`, `errors`; a closed list) with one variant per operand of each std function it covers: the call and nothing else. The tables are `templates/<lang>/stdlib/<kind>.json`; `harness gen-stdlib -lang <l>` writes the fixtures and `check-grammar -lang <l> -set stdlib` checks them. A language with no table for a kind has no fixture for it.
 
 A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-strings.ToUpper`, `go-stdlib-strings.ReplaceAll@old`), and it is stable. A row says its function (`std_func`, `std_pkg`, `std_kind`) and its `carry`, which every row has:
@@ -390,8 +399,18 @@ A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-st
 | `derived` | an int that it decides (a length, an index; a bool is sunk as 0/1) |
 | `none` | nothing of it: the result is the same for every source (`flow` is false, `reason: no-dependence`) |
 
-A table's `carry` is a claim; the run decides (the number of distinct sink values over the four `flow_sources`) and a mismatch fails the take. Every kind has at least one row of each carry, and each `derived` row has a `none` control of its kind.
+**The carry rule.** A table's `carry` is a claim; the run decides, and a mismatch fails the take in either direction. The take runs each variant with the four string sources (`src-1`, `src6`, `src-37`, `src1000`) and counts the distinct values the sink received:
 
-**Coverage cells.** A language with a `stdlib/<lang>/` tree has one cell per candidate function in `coverage.json` (key `stdlib`, id `<lang>-std-<kind>--<func>`; the operands of a function are one cell). A cell is `template` (with its `carry`), `n/a: <language reason>` (the keys `<kind>--<func>` of `templates/<lang>/stdlib/na.json`) or `todo: <reason>`. COVERAGE.md and the site count the rows by `carry` for each kind. The `coverage` kind of `truth-diff` compares these cells.
+| distinct sink values | carry |
+|---|---|
+| 1 | `none` |
+| 2 or 3 | `part` |
+| 4 | `whole` for a string sink, `derived` for an int sink (a length, an index, a bool as 0/1) |
+
+Every row has a `carry`, so a user can count the rows with or without `derived`: `whole` + `part` are the rows whose sink holds a piece of the source string, `derived` are the rows that only decide a number. Every kind has at least one row of each carry, and each `derived` row has a `none` control of its kind.
+
+**Coverage cells.** A language with a `stdlib/<lang>/` tree has one cell per candidate function in `coverage.json` (key `stdlib`, id `<lang>-std-<kind>--<func>`; the operands of a function are one cell). A cell is `template` (with its `carry`), `n/a: <language reason>` (the keys `<kind>--<func>` of `templates/<lang>/stdlib/na.json`) or `todo: <reason>`. An `n/a` is only for a reason the language causes (`dart:core has no printf-style format function`); a function the harness cannot take is `todo`, never `n/a` (§7). COVERAGE.md and the site count the rows by `carry` for each kind. The `coverage` kind of `truth-diff` compares these cells.
 
 `take-truth -lang <l> -set stdlib [-only <kind>]` takes the set: it runs the variants of each kind with the four string sources (every decision sequence) and writes `stdlib/<lang>/truth/<kind>.flow.jsonl` (one row per variant) and `<kind>.calls.jsonl`. A row has `verbatim`, observed: every string the sink received contains the source string of its pass (false for an int sink). A `none` row has `flow: false` and `reason: no-dependence`. An implicit call that a run observes and no entry lists fails the take. (Go, Dart and Rust.)
+
+**`truth-diff`.** The rows of `stdlib/` are two kinds of their own: `std-flow` (keyed by language, kind and row id; `carry` is a verdict field, so a changed carry is a `verdict` change; `std_func`, `std_kind`, `std_pkg` and `verbatim` are compared as fields) and `std-calls` (paired by shape and rank, as `calls`). A tree without `stdlib/` has no such rows. Their reasons follow §6: a function added to an existing kind is `new-variant`; a kind or a language that had no `stdlib/` before is `new-program`; the stdlib coverage cells are compared by the `coverage` kind.

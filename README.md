@@ -30,6 +30,6 @@ git submodule add https://github.com/yagihash/rivus-bench bench && git -C bench 
 
 A commit between tags is pinned by its SHA: `git -C bench checkout <40-hex-sha>`, or `https://github.com/yagihash/rivus-bench/archive/<sha>.tar.gz`. A tag and a SHA do not move; a branch does, so do not pin `main`.
 
-What to read: `truth/<lang>/` (the rows), `perf/` (the scale programs), `combos/` and `programs/`, and `truth/<lang>/_meta.json` (the toolchain the truth was taken with). What a row means, how rows are keyed and how to read the difference between two versions: [docs/SPEC.md](docs/SPEC.md).
+What to read: `truth/<lang>/` (the rows), `perf/` (the scale programs), `combos/` and `programs/`, `stdlib/` (std functions, see SPEC §10), and `truth/<lang>/_meta.json` (the toolchain the truth was taken with). What a row means, how rows are keyed and how to read the difference between two versions: [docs/SPEC.md](docs/SPEC.md).
 
 The coverage table is published after each merge to main: <https://yagihash.github.io/rivus-bench/>.
