@@ -247,3 +247,129 @@ pub fn ctrl_1_escape_debug() {
     let r = e.to_string();
     sink_string(r);
 }
+
+pub fn flow_from_utf8_outside_b() {
+    let _a = p("fixture.rs:251:8 flow_from_utf8_outside_b");
+    let s = source_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let o = String::from_utf8(b);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_from_utf8_outside_b() {
+    let _a = p("fixture.rs:266:8 ctrl_1_from_utf8_outside_b");
+    let s = "c10".to_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let o = String::from_utf8(b);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_from_utf8_outside_other() {
+    let _a = p("fixture.rs:281:8 flow_from_utf8_outside_other");
+    let s = source_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let p = &b[..8];
+    let v = p.to_vec();
+    let o = String::from_utf8(v);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_from_utf8_outside_other() {
+    let _a = p("fixture.rs:298:8 ctrl_1_from_utf8_outside_other");
+    let s = "c10".to_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let p = &b[..8];
+    let v = p.to_vec();
+    let o = String::from_utf8(v);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_str_from_utf8_outside_a() {
+    let _a = p("fixture.rs:315:8 flow_str_from_utf8_outside_a");
+    let s = source_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\",\"b\":\"k\"}";
+    b.extend_from_slice(t);
+    let o = std::str::from_utf8(&b);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_str_from_utf8_outside_a() {
+    let _a = p("fixture.rs:330:8 ctrl_1_str_from_utf8_outside_a");
+    let s = "c10".to_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\",\"b\":\"k\"}";
+    b.extend_from_slice(t);
+    let o = std::str::from_utf8(&b);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn flow_str_from_utf8_outside_other() {
+    let _a = p("fixture.rs:345:8 flow_str_from_utf8_outside_other");
+    let s = source_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let p = &b[..8];
+    let o = std::str::from_utf8(p);
+    let r = o.unwrap();
+    sink_string(r);
+}
+
+pub fn ctrl_1_str_from_utf8_outside_other() {
+    let _a = p("fixture.rs:361:8 ctrl_1_str_from_utf8_outside_other");
+    let s = "c10".to_string();
+    let mut b = Vec::new();
+    let h = b"{\"a\":\"k\",\"b\":\"";
+    b.extend_from_slice(h);
+    let sb = s.as_bytes();
+    b.extend_from_slice(sb);
+    let t = b"\"}";
+    b.extend_from_slice(t);
+    let p = &b[..8];
+    let o = std::str::from_utf8(p);
+    let r = o.unwrap();
+    sink_string(r);
+}
