@@ -38,7 +38,7 @@ import (
 //
 // The take runs the Go, the Dart and the Rust driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
 // not read by the take: dartBuildIn writes the package configuration; Rust builds each kind's crate stdlib/rust/<kind> (its package is named <kind>) in the layout of a fixture,
-// as the other sets do). Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
+// as the other sets do). An entry lists the implicit-call kinds of its call (`implicit_calls`, `std-callback` for a closure that std runs); an implicit call that a run observes and no listed kind claims fails.
 
 // StdlibMeta is the name of the record of the toolchain of the set, in stdlib/<lang>.
 const StdlibMeta = "_meta.json"
@@ -218,6 +218,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	if errs := table.CheckStdlib(kind, ms); len(errs) > 0 {
 		return fail("%s", strings.Join(errs, "\n"))
 	}
+	implicit, err := table.StdImplicitCalls(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"))
+	if err != nil {
+		return nil, err
+	}
 	src, err := os.ReadFile(filepath.Join(root, "stdlib", l.Name, kind, l.File))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w (gen-stdlib writes it)", id, err)
@@ -240,7 +244,6 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	}
 	lines := strings.Split(string(src), "\n")
 	var rows []string
-	var union []Edge
 	for _, m := range ms {
 		f := m.Flows[0]
 		fn, sinkT := table.FuncName(f.ID), table.SinkType(f)
@@ -294,12 +297,12 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 		if err = MapBack([]rt.Run{{Calls: cs}}, back); err != nil {
 			return fail("%s: %v", fn, err)
 		}
+		// the calls the probes saw in the runs of the variant are not truth: an implicit call observed here that none of the entry's
+		// implicit_calls kinds claims fails (a listed kind that is not observed is allowed)
 		es, _ := edgesOf([]rt.Run{{Calls: cs}})
-		union = append(union, es...)
-	}
-	// the calls the probes saw in the runs of every variant are not truth, but no kind is listed, so an implicit call observed here fails
-	if _, err = l.Resolve(src, nil, union); err != nil {
-		return fail("%v", err)
+		if _, err = l.Resolve(src, implicit[m.Row], es); err != nil {
+			return fail("%s: %v", m.Row, err)
+		}
 	}
 	sort.Strings(rows)
 	return []byte(strings.Join(rows, "")), nil

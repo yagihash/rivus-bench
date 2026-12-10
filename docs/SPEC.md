@@ -438,6 +438,8 @@ A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-st
 
 **The `collections` kind** has the functions that hold elements: Go's `slices` and `maps`, and the collection types of Dart and Rust. Its rows are deterministic: a collection holds one element or a fixed list, and a map is read by a fixed key or through sorted keys, never by iteration order. A row that passes a closure to the function names the closure in its operand: `@pass` (the closure only decides), `@mod` (the closure changes the value; in Go it writes a captured variable) and `@const` (the closure ignores the element, the `none` control). The other operands are `@elem`, `@key`, `@val` and `@other`. A function that the language's standard library does not have (Go's `map`, `filter` and `fold`) is an `n/a` cell. A lazy adapter is run to its end (`.toList()`), and a closure over a copy changes nothing outside: a row whose value is never observed because of that (a lazy adapter that is never iterated, a write to a copy) is `none` and stays `none` with no mark, since the language causes it.
 
+An entry of a table may list `implicit_calls`: the implicit-call kinds that its call makes (`std-callback` for a closure that the std function calls, `range-func` for a loop over an iterator). The take allows a listed kind that no run observes, and fails on an implicit call that a run observes and no listed kind of that entry claims.
+
 **The carry rule.** A table's `carry` is a claim; the run decides, and a mismatch fails the take in either direction. The take runs each variant with the four string sources (`src-1`, `src6`, `src-37`, `src1000`) and counts the distinct values the sink received:
 
 | distinct sink values | carry |
