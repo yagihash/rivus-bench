@@ -116,7 +116,7 @@
       "id": "s-id",
       "file": "main.rs",
       "line": 27,
-      "col": 39
+      "col": 42
     },
     {
       "kind": "probe",
@@ -131,6 +131,13 @@
       "col": 5
     },
     {
+      "kind": "source",
+      "id": "s-n",
+      "file": "main.rs",
+      "line": 39,
+      "col": 17
+    },
+    {
       "kind": "probe",
       "file": "mw.rs",
       "line": 6,
@@ -138,112 +145,118 @@
     },
     {
       "kind": "layer",
+      "id": "wrap",
+      "file": "mw.rs",
+      "line": 8,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "layer",
       "id": "route",
       "file": "mw.rs",
-      "line": 7,
+      "line": 16,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 17,
+      "line": 26,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 19,
+      "line": 28,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 25,
+      "line": 34,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 41,
+      "line": 50,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 47,
+      "line": 56,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 59,
+      "line": 68,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 66,
+      "line": 75,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 69,
+      "line": 78,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 81,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "logn",
       "file": "mw.rs",
-      "line": 71,
+      "line": 83,
       "col": 20
     },
     {
       "kind": "layer",
       "id": "logr",
       "file": "mw.rs",
-      "line": 71,
+      "line": 83,
       "col": 20
     },
     {
       "kind": "layer",
       "id": "ulog",
       "file": "mw.rs",
-      "line": 72,
+      "line": 84,
       "col": 22
     },
     {
       "kind": "layer",
       "id": "tlog",
       "file": "mw.rs",
-      "line": 73,
+      "line": 85,
       "col": 21
     },
     {
       "kind": "layer",
       "id": "size",
       "file": "mw.rs",
-      "line": 75,
+      "line": 87,
       "col": 33
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 82,
+      "line": 95,
       "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "mw.rs",
-      "line": 85,
-      "col": 9
-    },
-    {
-      "kind": "layer",
-      "id": "authn",
-      "file": "mw.rs",
-      "line": 92,
-      "col": 9
     },
     {
       "kind": "probe",
@@ -254,58 +267,89 @@
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 100,
+      "line": 101,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "authn",
+      "file": "mw.rs",
+      "line": 108,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 115,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 117,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 119,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "limn",
       "file": "mw.rs",
-      "line": 101,
+      "line": 123,
       "col": 24
     },
     {
       "kind": "layer",
       "id": "limr",
       "file": "mw.rs",
-      "line": 101,
+      "line": 123,
       "col": 24
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 109,
+      "line": 132,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 112,
+      "line": 135,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 138,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "recn",
       "file": "mw.rs",
-      "line": 113,
+      "line": 139,
       "col": 19
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 124,
+      "line": 151,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 133,
+      "line": 160,
       "col": 5
     },
     {
       "kind": "probe",
       "file": "mw.rs",
-      "line": 139,
+      "line": 166,
       "col": 5
     },
     {

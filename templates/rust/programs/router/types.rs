@@ -63,3 +63,6 @@ impl Ctx {
 
 /// A handler answers a request, or fails with the text of the failure; a middleware takes the next handler and gives one.
 pub type Handler = Box<dyn Fn(&mut Ctx, &Req) -> Result<Resp, String>>;
+
+/// A middleware wraps the next handler: the chain builds the handler of a request from them.
+pub type Middleware = Box<dyn Fn(Handler) -> Handler>;
