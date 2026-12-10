@@ -31,13 +31,37 @@ pub fn flow_for_first_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:37:8 CtxObjE::run");
+        let arr: [i64; 2] = [ctx_src, 20];
+        let mut x: i64 = 30;
+        let _u: i64 = 40;
+        for v in arr {
+            x += &v;
+        }
+        sink(x);
+    }
+}
+
+pub fn flow_for_first_any_method() {
+    let _a = p("fixture.rs:49:8 flow_for_first_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:36:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:60:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:39:34 closure");
+        let _a = p("fixture.rs:63:34 closure");
         let arr: [i64; 2] = [10, 20];
         let mut x: i64 = 30;
         let _u: i64 = ctx_src;
@@ -51,4 +75,28 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:83:8 CtxObjC::run");
+        let arr: [i64; 2] = [10, 20];
+        let mut x: i64 = 30;
+        let _u: i64 = ctx_src;
+        for v in arr {
+            x += &v;
+        }
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:95:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

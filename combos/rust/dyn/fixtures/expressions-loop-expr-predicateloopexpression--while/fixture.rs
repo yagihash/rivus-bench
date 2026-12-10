@@ -37,13 +37,43 @@ pub fn flow_while_body_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:43:8 CtxObjE::run");
+        let n: i64 = if d() || 30 < 0 {
+            0
+        } else {
+            2
+        };
+        let mut x: i64 = 20;
+        let _u: i64 = 40;
+        let mut i: i64 = 0;
+        while i < n {
+            x = ctx_src;
+            i += 1;
+        }
+        sink(x);
+    }
+}
+
+pub fn flow_while_body_any_method() {
+    let _a = p("fixture.rs:61:8 flow_while_body_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFni = Box<dyn Fn(i64)>;
 
 pub fn flow_while_cond_any_downcast() {
-    let _a = p("fixture.rs:42:8 flow_while_cond_any_downcast");
+    let _a = p("fixture.rs:72:8 flow_while_cond_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFni = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:45:34 closure");
+        let _a = p("fixture.rs:75:34 closure");
         let n: i64 = if d() || ctx_src < 0 {
             0
         } else {
@@ -65,13 +95,43 @@ pub fn flow_while_cond_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjI;
+
+impl CtxObjI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:101:8 CtxObjI::run");
+        let n: i64 = if d() || ctx_src < 0 {
+            0
+        } else {
+            2
+        };
+        let mut x: i64 = 20;
+        let _u: i64 = 40;
+        let mut i: i64 = 0;
+        while i < n {
+            x = 10;
+            i += 1;
+        }
+        sink(x);
+    }
+}
+
+pub fn flow_while_cond_any_method() {
+    let _a = p("fixture.rs:119:8 flow_while_cond_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjI);
+    let ctx_d = ctx_a.downcast::<CtxObjI>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:70:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:130:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:73:34 closure");
+        let _a = p("fixture.rs:133:34 closure");
         let n: i64 = if d() || 30 < 0 {
             0
         } else {
@@ -93,13 +153,43 @@ pub fn ctrl_1_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:159:8 CtxObjC::run");
+        let n: i64 = if d() || 30 < 0 {
+            0
+        } else {
+            2
+        };
+        let mut x: i64 = 20;
+        let _u: i64 = ctx_src;
+        let mut i: i64 = 0;
+        while i < n {
+            x = 10;
+            i += 1;
+        }
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:177:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnsc = Box<dyn Fn(String)>;
 
 pub fn ctrl_2_any_downcast() {
-    let _a = p("fixture.rs:98:8 ctrl_2_any_downcast");
+    let _a = p("fixture.rs:188:8 ctrl_2_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:101:35 closure");
+        let _a = p("fixture.rs:191:35 closure");
         let n: i64 = if d() || 30 < 0 {
             0
         } else {
@@ -119,4 +209,34 @@ pub fn ctrl_2_any_downcast() {
     let ctx_f: &Box<dyn Fn(String)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjSC;
+
+impl CtxObjSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:217:8 CtxObjSC::run");
+        let n: i64 = if d() || 30 < 0 {
+            0
+        } else {
+            2
+        };
+        let mut x: String = "c20".to_string();
+        let _u: String = ctx_src;
+        let mut i: i64 = 0;
+        while i < n {
+            x = "c10".to_string();
+            i += 1;
+        }
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_any_method() {
+    let _a = p("fixture.rs:235:8 ctrl_2_any_method");
+    let ctx_s = source_string();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSC);
+    let ctx_d = ctx_a.downcast::<CtxObjSC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

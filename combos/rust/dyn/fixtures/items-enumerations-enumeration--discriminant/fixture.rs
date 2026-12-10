@@ -38,13 +38,44 @@ pub fn flow_select_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjI;
+
+impl CtxObjI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:44:8 CtxObjI::run");
+        enum FlK {
+            X = 1,
+            Y = 5,
+            Z,
+        }
+        let n: i64 = ctx_src & 1;
+        let u: i64 = 20;
+        let k = if n == 0 {
+            FlK::X
+        } else {
+            FlK::Y
+        };
+        let r = k as i64;
+        sink(r);
+    }
+}
+
+pub fn flow_select_any_method() {
+    let _a = p("fixture.rs:63:8 flow_select_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjI);
+    let ctx_d = ctx_a.downcast::<CtxObjI>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:43:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:74:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:46:34 closure");
+        let _a = p("fixture.rs:77:34 closure");
         enum FlK {
             X = 1,
             Y = 5,
@@ -65,4 +96,35 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:104:8 CtxObjC::run");
+        enum FlK {
+            X = 1,
+            Y = 5,
+            Z,
+        }
+        let n: i64 = 10 & 1;
+        let u: i64 = ctx_src;
+        let k = if n == 0 {
+            FlK::X
+        } else {
+            FlK::Y
+        };
+        let r = k as i64;
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:123:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

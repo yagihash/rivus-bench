@@ -44,13 +44,48 @@ pub fn flow_asm_lateout_any_downcast() {
     sink(ctx_r);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:50:8 CtxObjE::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let a: u64 = ctx_src as u64;
+            let w: u64 = 20 as u64;
+            let y: u64;
+            unsafe {
+                asm!(
+                    "lea {o}, [{a} + 1]",
+                    a = in(reg) a,
+                    o = lateout(reg) y,
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = y as i64;
+        }
+        ctx_res
+    }
+}
+
+pub fn flow_asm_lateout_any_method() {
+    let _a = p("fixture.rs:72:8 flow_asm_lateout_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
+    sink(ctx_r);
+}
+
 type CtxFnc = Box<dyn Fn(i64) -> i64>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:49:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:84:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:52:34 closure");
+        let _a = p("fixture.rs:87:34 closure");
         #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
         #[cfg(target_arch = "x86_64")]
         {
@@ -74,5 +109,40 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64) -> i64> =
         ctx_d.unwrap();
     let ctx_r = ctx_f(ctx_s);
+    sink(ctx_r);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:118:8 CtxObjC::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let a: u64 = 10 as u64;
+            let w: u64 = ctx_src as u64;
+            let y: u64;
+            unsafe {
+                asm!(
+                    "lea {o}, [{a} + 1]",
+                    a = in(reg) a,
+                    o = lateout(reg) y,
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = y as i64;
+        }
+        ctx_res
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:140:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
     sink(ctx_r);
 }

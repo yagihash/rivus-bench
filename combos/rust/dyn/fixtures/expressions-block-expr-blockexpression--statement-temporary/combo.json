@@ -14,15 +14,41 @@
    ]
   },
   {
-   "func": "ctrl_1_any_downcast",
-   "base": "ctrl-1",
-   "ctx": "any-downcast",
-   "sink": "fixture.rs:100:9",
+   "func": "flow_statement_end_any_method",
+   "base": "statement-end",
+   "ctx": "any-method",
+   "sink": "fixture.rs:98:9",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:107:5",
-     "callee": "fixture.rs:66:34 closure"
+     "site": "fixture.rs:109:11",
+     "callee": "fixture.rs:64:8 CtxObjI::run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:151:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:158:5",
+     "callee": "fixture.rs:117:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_method",
+   "base": "ctrl-1",
+   "ctx": "any-method",
+   "sink": "fixture.rs:198:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:209:11",
+     "callee": "fixture.rs:164:8 CtxObjC::run"
     }
    ]
   },
@@ -30,12 +56,25 @@
    "func": "flow_statement_end_string_any_downcast",
    "base": "statement-end-string",
    "ctx": "any-downcast",
-   "sink": "fixture.rs:149:9",
+   "sink": "fixture.rs:251:9",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:156:5",
-     "callee": "fixture.rs:115:35 closure"
+     "site": "fixture.rs:258:5",
+     "callee": "fixture.rs:217:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_statement_end_string_any_method",
+   "base": "statement-end-string",
+   "ctx": "any-method",
+   "sink": "fixture.rs:298:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:309:11",
+     "callee": "fixture.rs:264:8 CtxObjSI::run"
     }
    ]
   },
@@ -43,12 +82,25 @@
    "func": "ctrl_2_any_downcast",
    "base": "ctrl-2",
    "ctx": "any-downcast",
-   "sink": "fixture.rs:198:9",
+   "sink": "fixture.rs:351:9",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:205:5",
-     "callee": "fixture.rs:164:35 closure"
+     "site": "fixture.rs:358:5",
+     "callee": "fixture.rs:317:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_any_method",
+   "base": "ctrl-2",
+   "ctx": "any-method",
+   "sink": "fixture.rs:398:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:409:11",
+     "callee": "fixture.rs:364:8 CtxObjSC::run"
     }
    ]
   }

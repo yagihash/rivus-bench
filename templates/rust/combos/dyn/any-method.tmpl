@@ -1,0 +1,17 @@
+struct CtxObj{K};
+
+impl CtxObj{K} {
+    fn <<def:c=CtxObj{K}::run>>run(&self, {PARAM}: {TYPE}) {
+        @@PROBE CtxObj{K}::run|run@@
+        {BODY}
+    }
+}
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObj{K});
+    let ctx_d = ctx_a.downcast::<CtxObj{K}>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.<<hop:arg-param=c>>run(ctx_s);
+}

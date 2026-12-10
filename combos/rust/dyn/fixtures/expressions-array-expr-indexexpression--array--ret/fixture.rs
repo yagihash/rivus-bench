@@ -34,13 +34,40 @@ pub fn flow_first_any_downcast() {
     sink(ctx_r);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:40:8 CtxObjE::run");
+        let _k = 40;
+        let x = ctx_src;
+        let y = 20;
+        let a = [x, y];
+        let i = ((30 / 10) & 1) as usize;
+        let f = a[0].clone();
+        let t = a[i].clone();
+        let r = if crate::rt::d() { f } else { t };
+        r
+    }
+}
+
+pub fn flow_first_any_method() {
+    let _a = p("fixture.rs:54:8 flow_first_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
+    sink(ctx_r);
+}
+
 type CtxFni = Box<dyn Fn(i64) -> i64>;
 
 pub fn flow_select_any_downcast() {
-    let _a = p("fixture.rs:39:8 flow_select_any_downcast");
+    let _a = p("fixture.rs:66:8 flow_select_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFni = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:42:34 closure");
+        let _a = p("fixture.rs:69:34 closure");
         let _k = 40;
         let x = 10;
         let y = 20;
@@ -59,13 +86,40 @@ pub fn flow_select_any_downcast() {
     sink(ctx_r);
 }
 
+struct CtxObjI;
+
+impl CtxObjI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:92:8 CtxObjI::run");
+        let _k = 40;
+        let x = 10;
+        let y = 20;
+        let a = [x, y];
+        let i = ((ctx_src / 10) & 1) as usize;
+        let f = a[0].clone();
+        let t = a[i].clone();
+        let r = if crate::rt::d() { f } else { t };
+        r
+    }
+}
+
+pub fn flow_select_any_method() {
+    let _a = p("fixture.rs:106:8 flow_select_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjI);
+    let ctx_d = ctx_a.downcast::<CtxObjI>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
+    sink(ctx_r);
+}
+
 type CtxFnc = Box<dyn Fn(i64) -> i64>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:64:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:118:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:67:34 closure");
+        let _a = p("fixture.rs:121:34 closure");
         let _k = ctx_src;
         let x = 10;
         let y = 20;
@@ -81,5 +135,32 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64) -> i64> =
         ctx_d.unwrap();
     let ctx_r = ctx_f(ctx_s);
+    sink(ctx_r);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:144:8 CtxObjC::run");
+        let _k = ctx_src;
+        let x = 10;
+        let y = 20;
+        let a = [x, y];
+        let i = ((30 / 10) & 1) as usize;
+        let f = a[0].clone();
+        let t = a[i].clone();
+        let r = if crate::rt::d() { f } else { t };
+        r
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:158:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
     sink(ctx_r);
 }

@@ -44,23 +44,60 @@ pub fn flow_arg_any_downcast() {
     sink(ctx_r);
 }
 
-type CtxFnc = Box<dyn Fn(i64) -> i64>;
+struct CtxObjE;
 
-pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:49:8 ctrl_1_any_downcast");
-    let ctx_s = source();
-    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:52:34 closure");
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:50:8 CtxObjE::run");
         struct OvM<T>(T);
         
         impl<T: Clone> OvM<T> {
             fn add(&self, v: T) -> T {
-                let _a = p("fixture.rs:57:16 add");
+                let _a = p("fixture.rs:55:16 add");
                 if crate::rt::d() { self.0.clone() } else { v }
             }
         
             fn set(&mut self, v: T) {
-                let _a = p("fixture.rs:62:16 set");
+                let _a = p("fixture.rs:60:16 set");
+                self.0 = v;
+            }
+        }
+        let a: i64 = 10;
+        let b: i64 = ctx_src;
+        let _k = 30;
+        let mut m = OvM(a);
+        m.set(b);
+        m.0
+    }
+}
+
+pub fn flow_arg_any_method() {
+    let _a = p("fixture.rs:74:8 flow_arg_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
+    sink(ctx_r);
+}
+
+type CtxFnc = Box<dyn Fn(i64) -> i64>;
+
+pub fn ctrl_1_any_downcast() {
+    let _a = p("fixture.rs:86:8 ctrl_1_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
+        let _a = p("fixture.rs:89:34 closure");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:94:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:99:16 set");
                 self.0 = v;
             }
         }
@@ -76,5 +113,42 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64) -> i64> =
         ctx_d.unwrap();
     let ctx_r = ctx_f(ctx_s);
+    sink(ctx_r);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:122:8 CtxObjC::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:127:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:132:16 set");
+                self.0 = v;
+            }
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let _k = 30;
+        let mut m = OvM(a);
+        m.set(b);
+        m.0
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:146:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
     sink(ctx_r);
 }

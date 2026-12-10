@@ -66,7 +66,7 @@ var retHops = map[string][]string{
 	// G22, the dyn contexts: the dynamic call is the arg-param hop, and its result the return-result one
 	"reflect-call": {"arg-param", "return-result"}, "reflect-method": {"arg-param", "return-result"}, "reflect-index": {"arg-param", "return-result"},
 	"dynamic-call": {"arg-param", "return-result"}, "dynamic-fn": {"arg-param", "return-result"}, "fn-apply": {"arg-param", "return-result"},
-	"any-downcast": {"arg-param", "return-result"},
+	"any-downcast": {"arg-param", "return-result"}, "any-method": {"arg-param", "return-result"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.
@@ -128,7 +128,7 @@ func twoDir(set string) bool { return set == setAsync || set == setDyn }
 var treeCtxs = map[string]map[string]bool{
 	setAsync: asyncCtxs,
 	setDyn: {"reflect-call": true, "reflect-method": true, "reflect-index": true, "dynamic-call": true, "dynamic-fn": true, "fn-apply": true,
-		"any-downcast": true},
+		"any-downcast": true, "any-method": true},
 }
 
 // asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
