@@ -26,6 +26,8 @@ var (
 	methodAtRe = regexp.MustCompile(`^\.?\s*([\w$]+)`)
 	topLineRe  = regexp.MustCompile(`(?m)^[^\s}/]`)
 	identEndRe = regexp.MustCompile(`[\w$]+$`)
+	// the class Function written before `.apply` (G22 D4): not a variable or a member called Function
+	functionRecvRe = regexp.MustCompile(`(?:^|[^\w$.])Function$`)
 )
 
 // staticViaEntry is "Type.method" for the SDK call whose method name starts the site text
@@ -61,6 +63,9 @@ func staticViaEntry(src, text string, off int) (string, error) {
 		if !strings.HasPrefix(text, ".") {
 			recv = strings.TrimSuffix(strings.TrimSuffix(recv, "."), "?")
 		}
+	}
+	if name == "apply" && functionRecvRe.MatchString(recv) { // Function.apply(f, args): a static call, the receiver is the class
+		return "Function.apply", nil
 	}
 	t, err := staticType(src, recv, len(recv), 0)
 	if err != nil {
