@@ -1,6 +1,0 @@
-{"collections--map-value-write@entry-and-modify": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture",
-"collections--Vec::retain": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture",
-"collections--HashMap::retain": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture",
-"collections--Iterator::find": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture",
-"collections--Iterator::any": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture",
-"collections--Iterator::position": "the std callback name is not in rustStdEntries; adding it changes the Rust shared input hash and re-takes every Rust fixture. It is added after the hash is narrowed per fixture"}
