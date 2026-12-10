@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.27.0](https://github.com/yagihash/rivus-bench/compare/v0.26.0...v0.27.0) - 2026-12-10
+
+### Other changes
+- fix(stdlib): Rust todo cells for callbacks not yet taken; reasons.json reads grown coverage cells as new-variant by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/675
+- ci: split the go job into tests and truth takes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/674
+- perf(truth): Rust input hash per fixture: groups, std entries by name, lookup guard by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/677
+- ci: audit sample of the Rust input hash by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/678
+- feat(stdlib): Rust rows for entry-and-modify, retain, find, any, position by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/679
+
 ## [v0.26.0](https://github.com/yagihash/rivus-bench/compare/v0.25.0...v0.26.0) - 2026-12-10
 
 ### Features
