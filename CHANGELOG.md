@@ -4,6 +4,8 @@
 
 ### Features
 - feat(programs): plugins program in Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/650
+### Other changes
+- feat(programs): plugins program in Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/652
 
 ## [v0.23.0](https://github.com/yagihash/rivus-bench/compare/v0.22.0...v0.23.0) - 2026-12-10
 
