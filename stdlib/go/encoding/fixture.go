@@ -249,6 +249,196 @@ func ctrl_1_quote_enc() {rt.P("fixture.go:246:6 ctrl_1_quote_enc")
 	sinkString(r)
 }
 
+func flow_json_outside_a() {rt.P("fixture.go:252:6 flow_json_outside_a")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.A
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_a() {rt.P("fixture.go:266:6 ctrl_1_json_outside_a")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.A
+	sinkString(r)
+}
+
+func flow_json_outside_b() {rt.P("fixture.go:280:6 flow_json_outside_b")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"a":"k","b":` + string(q) + `}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.B
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_b() {rt.P("fixture.go:294:6 ctrl_1_json_outside_b")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"a":"k","b":` + string(q) + `}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.B
+	sinkString(r)
+}
+
+func flow_json_outside_other() {rt.P("fixture.go:308:6 flow_json_outside_other")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"a":"k","b":` + string(q) + `}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.A
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_other() {rt.P("fixture.go:322:6 ctrl_1_json_outside_other")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"a":"k","b":` + string(q) + `}`
+	bs := []byte(js)
+	var out struct {
+		A string `json:"a"`
+		B string `json:"b"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.A
+	sinkString(r)
+}
+
+func flow_json_outside_nested() {rt.P("fixture.go:336:6 flow_json_outside_nested")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"n":{"a":` + string(q) + `}}`
+	bs := []byte(js)
+	var out struct {
+		N struct {
+			A string `json:"a"`
+		} `json:"n"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.N.A
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_nested() {rt.P("fixture.go:351:6 ctrl_1_json_outside_nested")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"n":{"a":` + string(q) + `}}`
+	bs := []byte(js)
+	var out struct {
+		N struct {
+			A string `json:"a"`
+		} `json:"n"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.N.A
+	sinkString(r)
+}
+
+func flow_json_outside_array() {rt.P("fixture.go:366:6 flow_json_outside_array")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"l":[` + string(q) + `]}`
+	bs := []byte(js)
+	var out struct {
+		L []string `json:"l"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.L[0]
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_array() {rt.P("fixture.go:379:6 ctrl_1_json_outside_array")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"l":[` + string(q) + `]}`
+	bs := []byte(js)
+	var out struct {
+		L []string `json:"l"`
+	}
+	json.Unmarshal(bs, &out)
+	r := out.L[0]
+	sinkString(r)
+}
+
+func flow_json_outside_map() {rt.P("fixture.go:392:6 flow_json_outside_map")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out map[string]any
+	json.Unmarshal(bs, &out)
+	v := out["a"]
+	r, _ := v.(string)
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_map() {rt.P("fixture.go:404:6 ctrl_1_json_outside_map")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out map[string]any
+	json.Unmarshal(bs, &out)
+	v := out["a"]
+	r, _ := v.(string)
+	sinkString(r)
+}
+
+func flow_json_outside_rawmessage() {rt.P("fixture.go:416:6 flow_json_outside_rawmessage")
+	s := sourceString()
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out struct {
+		A json.RawMessage `json:"a"`
+	}
+	json.Unmarshal(bs, &out)
+	r := string(out.A)
+	sinkString(r)
+}
+
+func ctrl_1_json_outside_rawmessage() {rt.P("fixture.go:429:6 ctrl_1_json_outside_rawmessage")
+	s := "c10"
+	q, _ := json.Marshal(s)
+	js := `{"a":` + string(q) + `,"b":"k"}`
+	bs := []byte(js)
+	var out struct {
+		A json.RawMessage `json:"a"`
+	}
+	json.Unmarshal(bs, &out)
+	r := string(out.A)
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_json_marshal": flow_json_marshal,
 	"ctrl_1_json_marshal": ctrl_1_json_marshal,
@@ -280,4 +470,18 @@ var flowVariants = map[string]func(){
 	"ctrl_1_atoi_digits": ctrl_1_atoi_digits,
 	"flow_quote_enc": flow_quote_enc,
 	"ctrl_1_quote_enc": ctrl_1_quote_enc,
+	"flow_json_outside_a": flow_json_outside_a,
+	"ctrl_1_json_outside_a": ctrl_1_json_outside_a,
+	"flow_json_outside_b": flow_json_outside_b,
+	"ctrl_1_json_outside_b": ctrl_1_json_outside_b,
+	"flow_json_outside_other": flow_json_outside_other,
+	"ctrl_1_json_outside_other": ctrl_1_json_outside_other,
+	"flow_json_outside_nested": flow_json_outside_nested,
+	"ctrl_1_json_outside_nested": ctrl_1_json_outside_nested,
+	"flow_json_outside_array": flow_json_outside_array,
+	"ctrl_1_json_outside_array": ctrl_1_json_outside_array,
+	"flow_json_outside_map": flow_json_outside_map,
+	"ctrl_1_json_outside_map": ctrl_1_json_outside_map,
+	"flow_json_outside_rawmessage": flow_json_outside_rawmessage,
+	"ctrl_1_json_outside_rawmessage": ctrl_1_json_outside_rawmessage,
 }
