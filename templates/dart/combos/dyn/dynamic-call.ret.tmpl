@@ -1,0 +1,15 @@
+class CtxDyn{K} {
+  Future<int> <<def:c=CtxDyn{K}.m>>m({TYPE} {PARAM}) async {
+    @@PROBE CtxDyn{K}.m|m@@
+    {BODY}
+    return {RET};
+  }
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  dynamic ctxD = CtxDyn{K}();
+  final int ctxR = await ctxD.<<hop:arg-param=c>><<hop:return-result=c>>m(ctxS);
+  sink(ctxR);
+}

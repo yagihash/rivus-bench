@@ -11,6 +11,10 @@ if [ "${1:-}" = async ]; then # the `combos-async-dart` job (G18: the body runs 
   COMBOS_BATCH=20 async_mode dart "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of two shards
   exit 0
 fi
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-dart` job (G22: the callee is reached by a `dynamic` call or Function.apply)
+  COMBOS_BATCH=20 dyn_mode dart "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=20 xmod_mode dart
   exit 0

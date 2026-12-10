@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:12:16 CtxDynI.m","combo":"dart-isexpression@dynamic-call","ctx":"dynamic-call","fixture":"isexpression","implicit":false,"site":"fixture.dart:26:14"}
+{"callee":"fixture.dart:29:14 ctxDynFnI","combo":"dart-isexpression@dynamic-fn","ctx":"dynamic-fn","fixture":"isexpression","implicit":false,"site":"fixture.dart:42:13"}
+{"callee":"fixture.dart:45:14 ctxApplyI","combo":"dart-isexpression@fn-apply","ctx":"fn-apply","fixture":"isexpression","implicit":true,"kind":"std-callback","site":"fixture.dart:57:18","via":"std","via_entry":"Function.apply"}
+{"callee":"fixture.dart:61:16 CtxDynC.m","combo":"dart-isexpression@dynamic-call","ctx":"dynamic-call","fixture":"isexpression","implicit":false,"site":"fixture.dart:75:14"}
+{"callee":"fixture.dart:78:14 ctxDynFnC","combo":"dart-isexpression@dynamic-fn","ctx":"dynamic-fn","fixture":"isexpression","implicit":false,"site":"fixture.dart:91:13"}
+{"callee":"fixture.dart:94:14 ctxApplyC","combo":"dart-isexpression@fn-apply","ctx":"fn-apply","fixture":"isexpression","implicit":true,"kind":"std-callback","site":"fixture.dart:106:18","via":"std","via_entry":"Function.apply"}
+{"callee":"fixture.dart:12:15 CtxDynI.m","combo":"dart-isexpression@dynamic-call:ret","ctx":"dynamic-call","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:26:31"}
+{"callee":"fixture.dart:30:13 ctxDynFnI","combo":"dart-isexpression@dynamic-fn:ret","ctx":"dynamic-fn","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:43:30"}
+{"callee":"fixture.dart:47:13 ctxApplyI","combo":"dart-isexpression@fn-apply:ret","ctx":"fn-apply","dir":"ret","fixture":"isexpression","implicit":true,"kind":"std-callback","site":"fixture.dart:59:35","via":"std","via_entry":"Function.apply"}
+{"callee":"fixture.dart:64:15 CtxDynC.m","combo":"dart-isexpression@dynamic-call:ret","ctx":"dynamic-call","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:78:31"}
+{"callee":"fixture.dart:82:13 ctxDynFnC","combo":"dart-isexpression@dynamic-fn:ret","ctx":"dynamic-fn","dir":"ret","fixture":"isexpression","implicit":false,"site":"fixture.dart:95:30"}
+{"callee":"fixture.dart:99:13 ctxApplyC","combo":"dart-isexpression@fn-apply:ret","ctx":"fn-apply","dir":"ret","fixture":"isexpression","implicit":true,"kind":"std-callback","site":"fixture.dart:111:35","via":"std","via_entry":"Function.apply"}
