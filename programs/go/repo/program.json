@@ -1,0 +1,232 @@
+{
+  "program": "repo",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "repo/model.go",
+    "repo/repo.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-row",
+      "file": "effects.go",
+      "line": 15,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-pub",
+      "file": "effects.go",
+      "line": 36,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.go",
+      "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ckey",
+      "file": "effects.go",
+      "line": 45,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "body",
+      "file": "entry.go",
+      "line": 29,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-tenant",
+      "file": "entry.go",
+      "line": 33,
+      "col": 9
+    },
+    {
+      "kind": "source",
+      "id": "s-name",
+      "file": "entry.go",
+      "line": 37,
+      "col": 25
+    },
+    {
+      "kind": "source",
+      "id": "s-email",
+      "file": "entry.go",
+      "line": 37,
+      "col": 56
+    },
+    {
+      "kind": "source",
+      "id": "s-item",
+      "file": "entry.go",
+      "line": 58,
+      "col": 42
+    },
+    {
+      "kind": "source",
+      "id": "s-qty",
+      "file": "entry.go",
+      "line": 58,
+      "col": 71
+    },
+    {
+      "kind": "source",
+      "id": "s-key",
+      "file": "entry.go",
+      "line": 69,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "cache",
+      "file": "entry.go",
+      "line": 70,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "tover",
+      "file": "repo/repo.go",
+      "line": 36,
+      "col": 4
+    },
+    {
+      "kind": "layer",
+      "id": "tadd",
+      "file": "repo/repo.go",
+      "line": 40,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "tget",
+      "file": "repo/repo.go",
+      "line": 44,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "tset",
+      "file": "repo/repo.go",
+      "line": 59,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "gk",
+      "file": "repo/repo.go",
+      "line": 64,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "tload",
+      "file": "repo/repo.go",
+      "line": 65,
+      "col": 14
+    },
+    {
+      "kind": "layer",
+      "id": "enc",
+      "file": "repo/repo.go",
+      "line": 71,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "put",
+      "file": "repo/repo.go",
+      "line": 72,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rows",
+      "file": "repo/repo.go",
+      "line": 78,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "dec",
+      "file": "repo/repo.go",
+      "line": 80,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "pred",
+      "file": "repo/repo.go",
+      "line": 91,
+      "col": 6
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "repo/repo.go",
+      "line": 100,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "cget",
+      "file": "repo/repo.go",
+      "line": 128,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "load",
+      "file": "repo/repo.go",
+      "line": 130,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "cset",
+      "file": "repo/repo.go",
+      "line": 133,
+      "col": 3
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FuncLit",
+      "DeferStmt",
+      "CompositeLit",
+      "SelectorExpr",
+      "IndexExpr",
+      "RangeStmt",
+      "IfStmt",
+      "ReturnStmt",
+      "InterfaceType",
+      "CallExpr"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "field",
+      "generic",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
