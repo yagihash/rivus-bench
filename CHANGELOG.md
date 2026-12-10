@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.24.0](https://github.com/yagihash/rivus-bench/compare/v0.23.0...v0.24.0) - 2026-12-10
+
+### Features
+- feat(programs): plugins program in Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/650
+
 ## [v0.23.0](https://github.com/yagihash/rivus-bench/compare/v0.22.0...v0.23.0) - 2026-12-10
 
 ### Other changes
