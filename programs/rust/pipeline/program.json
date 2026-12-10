@@ -285,6 +285,13 @@
       "col": 9
     },
     {
+      "kind": "layer",
+      "id": "step",
+      "file": "pipe/stage.rs",
+      "line": 19,
+      "col": 19
+    },
+    {
       "kind": "probe",
       "file": "pipe/stage.rs",
       "line": 26,
@@ -298,28 +305,15 @@
     },
     {
       "kind": "layer",
-      "id": "step",
-      "file": "pipe/stage.rs",
-      "line": 34,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "pipe/stage.rs",
-      "line": 39,
-      "col": 5
-    },
-    {
-      "kind": "layer",
       "id": "run",
       "file": "pipe/stage.rs",
-      "line": 41,
+      "line": 35,
       "col": 15
     },
     {
       "kind": "probe",
       "file": "pipe/stage.rs",
-      "line": 54,
+      "line": 48,
       "col": 5
     },
     {

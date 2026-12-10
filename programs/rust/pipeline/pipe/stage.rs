@@ -16,7 +16,7 @@ impl<T: Clone> Stage<T> {
     /// run puts v through the stage and keeps the result.
     pub fn run(&mut self, v: T) -> T {
         
-        let out = apply(&*self.f, v);
+        let out = (self.f)(v);
         self.seen.push(out.clone());
         out
     }
@@ -26,12 +26,6 @@ impl<T: Clone> Stage<T> {
         
         self.seen.last().cloned()
     }
-}
-
-/// apply calls the closure of a stage.
-fn apply<T>(f: &dyn Fn(T) -> T, v: T) -> T {
-    
-    f(v)
 }
 
 /// chain puts v through the stages in order.
