@@ -14,7 +14,7 @@ func TestReturnFormCounts(t *testing.T) {
 	want := map[string]map[Form]int{
 		"go":   {FormT: 164},
 		"dart": {FormT: 201, FormV: 11},
-		"rust": {FormT: 202, FormV: 16, FormX: 14},
+		"rust": {FormT: 204, FormV: 17, FormX: 14},
 	}
 	for lang, w := range want {
 		forms, err := ReturnForms(repoRoot, lang)

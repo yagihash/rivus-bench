@@ -1,0 +1,2 @@
+{"callee":"fixture.rs:13:4 one","fixture":"expressions-call-expr-callexpression--field","implicit":false,"site":"fixture.rs:37:9"}
+{"callee":"fixture.rs:25:4 double","fixture":"expressions-call-expr-callexpression--field","implicit":false,"site":"fixture.rs:36:13"}

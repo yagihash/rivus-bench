@@ -25,5 +25,32 @@
       {"id": "arg", "from": "A", "to": "SINK", "via": "field", "implicit": false},
       {"id": "arg-string", "from": "A", "to": "SINK", "via": "field", "implicit": false, "type": "string"}
     ]
+  },
+  {
+    "row": "expressions/call-expr.CallExpression#loop-variable", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["fn ov_first<T>(a: T, _b: T) -> T {", "    @@PROBE ov_first|ov_first@@", "    a", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let fs: [fn({TYPE}, {TYPE}) -> {TYPE}; 1] = [ov_first];", "for f in fs {", "    let r = f(a, b);", "    {SINK}(r);", "    break;", "}"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "expressions/call-expr.CallExpression#field", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["fn ov_first<T>(a: T, _b: T) -> T {", "    @@PROBE ov_first|ov_first@@", "    a", "}", "struct OvH<T> {", "    f: fn(T, T) -> T,", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let h = OvH { f: ov_first };", "let r = (h.f)(a, b);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
+    ]
+  },
+  {
+    "row": "expressions/call-expr.CallExpression#element", "slots": ["A", "B", "SINK"], "control": "B",
+    "decls": ["fn ov_first<T>(a: T, _b: T) -> T {", "    @@PROBE ov_first|ov_first@@", "    a", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let fs: [fn({TYPE}, {TYPE}) -> {TYPE}; 1] = [ov_first];", "let r = fs[0](a, b);", "{SINK}(r);"],
+    "flows": [
+      {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
+      {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
+    ]
   }
 ]
