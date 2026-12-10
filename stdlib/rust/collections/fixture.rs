@@ -747,3 +747,1377 @@ pub fn ctrl_1_iter_filter_count() {
     let n = m.count() as i64;
     sink(n);
 }
+
+pub fn flow_vec_push_elem() {
+    let _a = p("fixture.rs:751:8 flow_vec_push_elem");
+    let s = source_string();
+    let mut xs = Vec::new();
+    xs.push(s);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_push_elem() {
+    let _a = p("fixture.rs:760:8 ctrl_1_vec_push_elem");
+    let s = "c10".to_string();
+    let mut xs = Vec::new();
+    xs.push(s);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_insert_elem() {
+    let _a = p("fixture.rs:769:8 flow_vec_insert_elem");
+    let s = source_string();
+    let mut xs = vec!["a".to_string()];
+    xs.insert(1, s);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_insert_elem() {
+    let _a = p("fixture.rs:778:8 ctrl_1_vec_insert_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["a".to_string()];
+    xs.insert(1, s);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_insert_other() {
+    let _a = p("fixture.rs:787:8 flow_vec_insert_other");
+    let s = source_string();
+    let mut xs = vec![s];
+    let a = "a".to_string();
+    xs.insert(1, a);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_insert_other() {
+    let _a = p("fixture.rs:797:8 ctrl_1_vec_insert_other");
+    let s = "c10".to_string();
+    let mut xs = vec![s];
+    let a = "a".to_string();
+    xs.insert(1, a);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_pop_elem() {
+    let _a = p("fixture.rs:807:8 flow_vec_pop_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string(), s];
+    let o = xs.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_pop_elem() {
+    let _a = p("fixture.rs:816:8 ctrl_1_vec_pop_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string(), s];
+    let o = xs.pop();
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_vec_remove_elem() {
+    let _a = p("fixture.rs:825:8 flow_vec_remove_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string(), s];
+    let r = xs.remove(1);
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_remove_elem() {
+    let _a = p("fixture.rs:833:8 ctrl_1_vec_remove_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string(), s];
+    let r = xs.remove(1);
+    sink_string(r);
+}
+
+pub fn flow_vec_remove_other() {
+    let _a = p("fixture.rs:841:8 flow_vec_remove_other");
+    let s = source_string();
+    let mut xs = vec![s, "k".to_string()];
+    let r = xs.remove(1);
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_remove_other() {
+    let _a = p("fixture.rs:849:8 ctrl_1_vec_remove_other");
+    let s = "c10".to_string();
+    let mut xs = vec![s, "k".to_string()];
+    let r = xs.remove(1);
+    sink_string(r);
+}
+
+pub fn flow_vec_extend_elem() {
+    let _a = p("fixture.rs:857:8 flow_vec_extend_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string()];
+    let ys = vec![s];
+    xs.extend(ys);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_extend_elem() {
+    let _a = p("fixture.rs:867:8 ctrl_1_vec_extend_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string()];
+    let ys = vec![s];
+    xs.extend(ys);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_append_elem() {
+    let _a = p("fixture.rs:877:8 flow_vec_append_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string()];
+    let mut ys = vec![s];
+    xs.append(&mut ys);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_append_elem() {
+    let _a = p("fixture.rs:887:8 ctrl_1_vec_append_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string()];
+    let mut ys = vec![s];
+    xs.append(&mut ys);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_reverse_elem() {
+    let _a = p("fixture.rs:897:8 flow_vec_reverse_elem");
+    let s = source_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.reverse();
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_reverse_elem() {
+    let _a = p("fixture.rs:906:8 ctrl_1_vec_reverse_elem");
+    let s = "c10".to_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.reverse();
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_reverse_other() {
+    let _a = p("fixture.rs:915:8 flow_vec_reverse_other");
+    let s = source_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.reverse();
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_reverse_other() {
+    let _a = p("fixture.rs:924:8 ctrl_1_vec_reverse_other");
+    let s = "c10".to_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.reverse();
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_sort_elem() {
+    let _a = p("fixture.rs:933:8 flow_vec_sort_elem");
+    let s = source_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort();
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_sort_elem() {
+    let _a = p("fixture.rs:942:8 ctrl_1_vec_sort_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort();
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_sort_other() {
+    let _a = p("fixture.rs:951:8 flow_vec_sort_other");
+    let s = source_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort();
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_sort_other() {
+    let _a = p("fixture.rs:960:8 ctrl_1_vec_sort_other");
+    let s = "c10".to_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort();
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_swap_elem() {
+    let _a = p("fixture.rs:969:8 flow_vec_swap_elem");
+    let s = source_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.swap(0, 1);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_swap_elem() {
+    let _a = p("fixture.rs:978:8 ctrl_1_vec_swap_elem");
+    let s = "c10".to_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.swap(0, 1);
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_truncate_elem() {
+    let _a = p("fixture.rs:987:8 flow_vec_truncate_elem");
+    let s = source_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.truncate(1);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_truncate_elem() {
+    let _a = p("fixture.rs:996:8 ctrl_1_vec_truncate_elem");
+    let s = "c10".to_string();
+    let mut xs = vec![s, "k".to_string()];
+    xs.truncate(1);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_truncate_other() {
+    let _a = p("fixture.rs:1005:8 flow_vec_truncate_other");
+    let s = source_string();
+    let mut xs = vec!["k".to_string(), s];
+    xs.truncate(1);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_truncate_other() {
+    let _a = p("fixture.rs:1014:8 ctrl_1_vec_truncate_other");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string(), s];
+    xs.truncate(1);
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_drain_elem() {
+    let _a = p("fixture.rs:1023:8 flow_vec_drain_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string(), s];
+    let d = xs.drain(1..);
+    let v: Vec<String> = d.collect();
+    let r = v[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_drain_elem() {
+    let _a = p("fixture.rs:1033:8 ctrl_1_vec_drain_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string(), s];
+    let d = xs.drain(1..);
+    let v: Vec<String> = d.collect();
+    let r = v[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_split_off_elem() {
+    let _a = p("fixture.rs:1043:8 flow_vec_split_off_elem");
+    let s = source_string();
+    let mut xs = vec!["k".to_string(), s];
+    let ys = xs.split_off(1);
+    let r = ys[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_split_off_elem() {
+    let _a = p("fixture.rs:1052:8 ctrl_1_vec_split_off_elem");
+    let s = "c10".to_string();
+    let mut xs = vec!["k".to_string(), s];
+    let ys = xs.split_off(1);
+    let r = ys[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_clone_elem() {
+    let _a = p("fixture.rs:1061:8 flow_vec_clone_elem");
+    let s = source_string();
+    let xs = vec![s];
+    let ys = xs.clone();
+    let r = ys[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_clone_elem() {
+    let _a = p("fixture.rs:1070:8 ctrl_1_vec_clone_elem");
+    let s = "c10".to_string();
+    let xs = vec![s];
+    let ys = xs.clone();
+    let r = ys[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_first_elem() {
+    let _a = p("fixture.rs:1079:8 flow_vec_first_elem");
+    let s = source_string();
+    let xs = vec![s];
+    let o = xs.first();
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_first_elem() {
+    let _a = p("fixture.rs:1089:8 ctrl_1_vec_first_elem");
+    let s = "c10".to_string();
+    let xs = vec![s];
+    let o = xs.first();
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_get_elem() {
+    let _a = p("fixture.rs:1099:8 flow_vec_get_elem");
+    let s = source_string();
+    let xs = vec!["k".to_string(), s];
+    let o = xs.get(1);
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_get_elem() {
+    let _a = p("fixture.rs:1109:8 ctrl_1_vec_get_elem");
+    let s = "c10".to_string();
+    let xs = vec!["k".to_string(), s];
+    let o = xs.get(1);
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_join_elem() {
+    let _a = p("fixture.rs:1119:8 flow_vec_join_elem");
+    let s = source_string();
+    let xs = vec![s, "k".to_string()];
+    let r = xs.join(",");
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_join_elem() {
+    let _a = p("fixture.rs:1127:8 ctrl_1_vec_join_elem");
+    let s = "c10".to_string();
+    let xs = vec![s, "k".to_string()];
+    let r = xs.join(",");
+    sink_string(r);
+}
+
+pub fn flow_vec_contains_elem() {
+    let _a = p("fixture.rs:1135:8 flow_vec_contains_elem");
+    let s = source_string();
+    let xs = vec![s];
+    let k = "k".to_string();
+    let ok = xs.contains(&k);
+    let n = if ok { 1i64 } else { 0 };
+    sink(n);
+}
+
+pub fn ctrl_1_vec_contains_elem() {
+    let _a = p("fixture.rs:1145:8 ctrl_1_vec_contains_elem");
+    let s = "c10".to_string();
+    let xs = vec![s];
+    let k = "k".to_string();
+    let ok = xs.contains(&k);
+    let n = if ok { 1i64 } else { 0 };
+    sink(n);
+}
+
+pub fn flow_vec_sort_by_pass() {
+    let _a = p("fixture.rs:1155:8 flow_vec_sort_by_pass");
+    let s = source_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort_by(|a, b| {
+    let _a = p("fixture.rs:1159:16 flow_vec_sort_by_pass.cl");
+    let x = a.len();
+    let y = b.len();
+    x.cmp(&y)
+    });
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_sort_by_pass() {
+    let _a = p("fixture.rs:1169:8 ctrl_1_vec_sort_by_pass");
+    let s = "c10".to_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort_by(|a, b| {
+    let _a = p("fixture.rs:1173:16 ctrl_1_vec_sort_by_pass.cl");
+    let x = a.len();
+    let y = b.len();
+    x.cmp(&y)
+    });
+    let r = xs[1].clone();
+    sink_string(r);
+}
+
+pub fn flow_vec_sort_by_const() {
+    let _a = p("fixture.rs:1183:8 flow_vec_sort_by_const");
+    let s = source_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort_by(|a, b| {
+    let _a = p("fixture.rs:1187:16 flow_vec_sort_by_const.cl");
+    std::cmp::Ordering::Equal
+    });
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_vec_sort_by_const() {
+    let _a = p("fixture.rs:1195:8 ctrl_1_vec_sort_by_const");
+    let s = "c10".to_string();
+    let mut xs = vec!["a".to_string(), s];
+    xs.sort_by(|a, b| {
+    let _a = p("fixture.rs:1199:16 ctrl_1_vec_sort_by_const.cl");
+    std::cmp::Ordering::Equal
+    });
+    let r = xs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_insert_val() {
+    let _a = p("fixture.rs:1207:8 flow_hashmap_insert_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_insert_val() {
+    let _a = p("fixture.rs:1216:8 ctrl_1_hashmap_insert_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_insert_key() {
+    let _a = p("fixture.rs:1225:8 flow_hashmap_insert_key");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let it = m.into_keys();
+    let ks: Vec<String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_insert_key() {
+    let _a = p("fixture.rs:1236:8 ctrl_1_hashmap_insert_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let it = m.into_keys();
+    let ks: Vec<String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_insert_other() {
+    let _a = p("fixture.rs:1247:8 flow_hashmap_insert_other");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let v = "v".to_string();
+    m.insert("j", v);
+    let r = m["j"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_insert_other() {
+    let _a = p("fixture.rs:1258:8 ctrl_1_hashmap_insert_other");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let v = "v".to_string();
+    m.insert("j", v);
+    let r = m["j"].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_get_val() {
+    let _a = p("fixture.rs:1269:8 flow_hashmap_get_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let o = m.get("k");
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_get_val() {
+    let _a = p("fixture.rs:1280:8 ctrl_1_hashmap_get_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let o = m.get("k");
+    let e = o.unwrap();
+    let r = e.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_remove_val() {
+    let _a = p("fixture.rs:1291:8 flow_hashmap_remove_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let o = m.remove("k");
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_remove_val() {
+    let _a = p("fixture.rs:1301:8 ctrl_1_hashmap_remove_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let o = m.remove("k");
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_entry_val() {
+    let _a = p("fixture.rs:1311:8 flow_hashmap_entry_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let v = e.or_insert(s);
+    let r = v.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_entry_val() {
+    let _a = p("fixture.rs:1321:8 ctrl_1_hashmap_entry_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    let e = m.entry("k");
+    let v = e.or_insert(s);
+    let r = v.clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_extend_val() {
+    let _a = p("fixture.rs:1331:8 flow_hashmap_extend_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    let ps = vec![("k", s)];
+    m.extend(ps);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_extend_val() {
+    let _a = p("fixture.rs:1341:8 ctrl_1_hashmap_extend_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    let ps = vec![("k", s)];
+    m.extend(ps);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_clone_val() {
+    let _a = p("fixture.rs:1351:8 flow_hashmap_clone_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let c = m.clone();
+    let r = c["k"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_clone_val() {
+    let _a = p("fixture.rs:1361:8 ctrl_1_hashmap_clone_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let c = m.clone();
+    let r = c["k"].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_clone_other() {
+    let _a = p("fixture.rs:1371:8 flow_hashmap_clone_other");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let v = "v".to_string();
+    m.insert("j", v);
+    let c = m.clone();
+    let r = c["j"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_clone_other() {
+    let _a = p("fixture.rs:1383:8 ctrl_1_hashmap_clone_other");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let v = "v".to_string();
+    m.insert("j", v);
+    let c = m.clone();
+    let r = c["j"].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_values_val() {
+    let _a = p("fixture.rs:1395:8 flow_hashmap_values_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_values_val() {
+    let _a = p("fixture.rs:1406:8 ctrl_1_hashmap_values_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_values_key() {
+    let _a = p("fixture.rs:1417:8 flow_hashmap_values_key");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    let v = "v".to_string();
+    m.insert(s, v);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_values_key() {
+    let _a = p("fixture.rs:1429:8 ctrl_1_hashmap_values_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    let v = "v".to_string();
+    m.insert(s, v);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_keys_key() {
+    let _a = p("fixture.rs:1441:8 flow_hashmap_keys_key");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_keys_key() {
+    let _a = p("fixture.rs:1452:8 ctrl_1_hashmap_keys_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_keys_val() {
+    let _a = p("fixture.rs:1463:8 flow_hashmap_keys_val");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
+    let r = ks[0].to_string();
+    sink_string(r);
+}
+
+pub fn ctrl_1_hashmap_keys_val() {
+    let _a = p("fixture.rs:1474:8 ctrl_1_hashmap_keys_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", s);
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
+    let r = ks[0].to_string();
+    sink_string(r);
+}
+
+pub fn flow_hashmap_contains_key_key() {
+    let _a = p("fixture.rs:1485:8 flow_hashmap_contains_key_key");
+    let s = source_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let ok = m.contains_key("k");
+    let n = if ok { 1i64 } else { 0 };
+    sink(n);
+}
+
+pub fn ctrl_1_hashmap_contains_key_key() {
+    let _a = p("fixture.rs:1495:8 ctrl_1_hashmap_contains_key_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::HashMap::new();
+    m.insert(s, "v");
+    let ok = m.contains_key("k");
+    let n = if ok { 1i64 } else { 0 };
+    sink(n);
+}
+
+pub fn flow_btreemap_insert_val() {
+    let _a = p("fixture.rs:1505:8 flow_btreemap_insert_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_insert_val() {
+    let _a = p("fixture.rs:1514:8 ctrl_1_btreemap_insert_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_insert_key() {
+    let _a = p("fixture.rs:1523:8 flow_btreemap_insert_key");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert(s, "v");
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.0.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_insert_key() {
+    let _a = p("fixture.rs:1534:8 ctrl_1_btreemap_insert_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert(s, "v");
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.0.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_first_key_value_val() {
+    let _a = p("fixture.rs:1545:8 flow_btreemap_first_key_value_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.1.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_first_key_value_val() {
+    let _a = p("fixture.rs:1556:8 ctrl_1_btreemap_first_key_value_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.1.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_first_key_value_other() {
+    let _a = p("fixture.rs:1567:8 flow_btreemap_first_key_value_other");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    let v = "v".to_string();
+    m.insert("a", v);
+    m.insert("k", s);
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.1.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_first_key_value_other() {
+    let _a = p("fixture.rs:1580:8 ctrl_1_btreemap_first_key_value_other");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    let v = "v".to_string();
+    m.insert("a", v);
+    m.insert("k", s);
+    let o = m.first_key_value();
+    let e = o.unwrap();
+    let r = e.1.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_pop_last_val() {
+    let _a = p("fixture.rs:1593:8 flow_btreemap_pop_last_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.pop_last();
+    let e = o.unwrap();
+    let r = e.1;
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_pop_last_val() {
+    let _a = p("fixture.rs:1604:8 ctrl_1_btreemap_pop_last_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.pop_last();
+    let e = o.unwrap();
+    let r = e.1;
+    sink_string(r);
+}
+
+pub fn flow_btreemap_remove_val() {
+    let _a = p("fixture.rs:1615:8 flow_btreemap_remove_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.remove("k");
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_remove_val() {
+    let _a = p("fixture.rs:1625:8 ctrl_1_btreemap_remove_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let o = m.remove("k");
+    let r = o.unwrap_or_default();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_entry_val() {
+    let _a = p("fixture.rs:1635:8 flow_btreemap_entry_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let v = e.or_insert(s);
+    let r = v.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_entry_val() {
+    let _a = p("fixture.rs:1645:8 ctrl_1_btreemap_entry_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    let e = m.entry("k");
+    let v = e.or_insert(s);
+    let r = v.clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_values_val() {
+    let _a = p("fixture.rs:1655:8 flow_btreemap_values_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_values_val() {
+    let _a = p("fixture.rs:1666:8 ctrl_1_btreemap_values_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
+    let r = vs[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_keys_key() {
+    let _a = p("fixture.rs:1677:8 flow_btreemap_keys_key");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert(s, "v");
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_keys_key() {
+    let _a = p("fixture.rs:1688:8 ctrl_1_btreemap_keys_key");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert(s, "v");
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
+    let r = ks[0].clone();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_keys_val() {
+    let _a = p("fixture.rs:1699:8 flow_btreemap_keys_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
+    let r = ks[0].to_string();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_keys_val() {
+    let _a = p("fixture.rs:1710:8 ctrl_1_btreemap_keys_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    m.insert("k", s);
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
+    let r = ks[0].to_string();
+    sink_string(r);
+}
+
+pub fn flow_btreemap_append_val() {
+    let _a = p("fixture.rs:1721:8 flow_btreemap_append_val");
+    let s = source_string();
+    let mut m = std::collections::BTreeMap::new();
+    let v = "v".to_string();
+    m.insert("a", v);
+    let mut o = std::collections::BTreeMap::new();
+    o.insert("k", s);
+    m.append(&mut o);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_btreemap_append_val() {
+    let _a = p("fixture.rs:1734:8 ctrl_1_btreemap_append_val");
+    let s = "c10".to_string();
+    let mut m = std::collections::BTreeMap::new();
+    let v = "v".to_string();
+    m.insert("a", v);
+    let mut o = std::collections::BTreeMap::new();
+    o.insert("k", s);
+    m.append(&mut o);
+    let r = m["k"].clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_values_mut() {
+    let _a = p("fixture.rs:1747:8 flow_mvw_values_mut");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vs = m.values_mut();
+    for v in vs {
+    v.f = s.clone();
+    }
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_values_mut() {
+    let _a = p("fixture.rs:1767:8 ctrl_1_mvw_values_mut");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vs = m.values_mut();
+    for v in vs {
+    v.f = s.clone();
+    }
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_iter_mut_closure() {
+    let _a = p("fixture.rs:1787:8 flow_mvw_iter_mut_closure");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let it = m.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:1800:17 flow_mvw_iter_mut_closure.cl");
+    e.1.f = s.clone();
+    });
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_iter_mut_closure() {
+    let _a = p("fixture.rs:1808:8 ctrl_1_mvw_iter_mut_closure");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let it = m.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:1821:17 ctrl_1_mvw_iter_mut_closure.cl");
+    e.1.f = s.clone();
+    });
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_get_mut() {
+    let _a = p("fixture.rs:1829:8 flow_mvw_get_mut");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get_mut("k");
+    let v = o.unwrap();
+    v.f = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_get_mut() {
+    let _a = p("fixture.rs:1848:8 ctrl_1_mvw_get_mut");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get_mut("k");
+    let v = o.unwrap();
+    v.f = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_values_refcell() {
+    let _a = p("fixture.rs:1867:8 flow_mvw_values_refcell");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let c = std::cell::RefCell::new(t);
+    m.insert("k", c);
+    let vs = m.values();
+    for v in vs {
+    let mut b = v.borrow_mut();
+    b.f = s.clone();
+    }
+    let c2 = &m["k"];
+    let b2 = c2.borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_values_refcell() {
+    let _a = p("fixture.rs:1891:8 ctrl_1_mvw_values_refcell");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let c = std::cell::RefCell::new(t);
+    m.insert("k", c);
+    let vs = m.values();
+    for v in vs {
+    let mut b = v.borrow_mut();
+    b.f = s.clone();
+    }
+    let c2 = &m["k"];
+    let b2 = c2.borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_values_mut_other_field() {
+    let _a = p("fixture.rs:1915:8 flow_mvw_values_mut_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vs = m.values_mut();
+    for v in vs {
+    v.g = s.clone();
+    }
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_values_mut_other_field() {
+    let _a = p("fixture.rs:1935:8 ctrl_1_mvw_values_mut_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vs = m.values_mut();
+    for v in vs {
+    v.g = s.clone();
+    }
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_iter_mut_closure_other_field() {
+    let _a = p("fixture.rs:1955:8 flow_mvw_iter_mut_closure_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let it = m.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:1968:17 flow_mvw_iter_mut_closure_other_field.cl");
+    e.1.g = s.clone();
+    });
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_iter_mut_closure_other_field() {
+    let _a = p("fixture.rs:1976:8 ctrl_1_mvw_iter_mut_closure_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let it = m.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:1989:17 ctrl_1_mvw_iter_mut_closure_other_field.cl");
+    e.1.g = s.clone();
+    });
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_get_mut_other_field() {
+    let _a = p("fixture.rs:1997:8 flow_mvw_get_mut_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get_mut("k");
+    let v = o.unwrap();
+    v.g = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_get_mut_other_field() {
+    let _a = p("fixture.rs:2016:8 ctrl_1_mvw_get_mut_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let o = m.get_mut("k");
+    let v = o.unwrap();
+    v.g = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_values_refcell_other_field() {
+    let _a = p("fixture.rs:2035:8 flow_mvw_values_refcell_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let c = std::cell::RefCell::new(t);
+    m.insert("k", c);
+    let vs = m.values();
+    for v in vs {
+    let mut b = v.borrow_mut();
+    b.g = s.clone();
+    }
+    let c2 = &m["k"];
+    let b2 = c2.borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_values_refcell_other_field() {
+    let _a = p("fixture.rs:2059:8 ctrl_1_mvw_values_refcell_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    let c = std::cell::RefCell::new(t);
+    m.insert("k", c);
+    let vs = m.values();
+    for v in vs {
+    let mut b = v.borrow_mut();
+    b.g = s.clone();
+    }
+    let c2 = &m["k"];
+    let b2 = c2.borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_mvw_values_cloned_copy() {
+    let _a = p("fixture.rs:2083:8 flow_mvw_values_cloned_copy");
+    let s = source_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vi = m.values();
+    let it = vi.cloned();
+    let mut vs: Vec<T> = it.collect();
+    vs[0].f = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_mvw_values_cloned_copy() {
+    let _a = p("fixture.rs:2104:8 ctrl_1_mvw_values_cloned_copy");
+    let s = "c10".to_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut m = std::collections::HashMap::new();
+    m.insert("k", t);
+    let vi = m.values();
+    let it = vi.cloned();
+    let mut vs: Vec<T> = it.collect();
+    vs[0].f = s;
+    let r = m["k"].f.clone();
+    sink_string(r);
+}
