@@ -510,7 +510,16 @@ void sink(int v) => _current('sink')?.sinks.add(v);
 
 /// The string form of [source] (docs/SPEC.md §4): "src" and the decimal of the source value
 /// ("src-1" outside a flow check), so that it changes with it.
-String sourceString() => 'src$_sourceValue';
+///
+/// A source value of [probeBase] or more is a probe pass of the stdlib take (docs/SPEC.md §10): it returns the probe string
+/// `probeStrings[value - probeBase]`. The list is the same in the Go and Rust runtimes (a test of harness/truth compares them).
+String sourceString() {
+  final i = _sourceValue - probeBase;
+  return i >= 0 && i < probeStrings.length ? probeStrings[i] : 'src$_sourceValue';
+}
+
+const int probeBase = 1000000;
+const List<String> probeStrings = ['12345', '-7', 'true', 'false', '', '{"a":1}', 'aGVsbG8=', '68656c6c6f', 'a%20b'];
 
 /// The sink of the string variants: records the string in the run, apart from [sink], so the
 /// int traces do not change. The run's map has "stringSinks" only if something was recorded.

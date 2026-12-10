@@ -544,9 +544,19 @@ pub fn sink(v: i64) {
 
 /// The string form of `source()` (docs/SPEC.md §4): "src" and the decimal of the source value
 /// ("src-1" outside a flow check), so that it changes with it.
+///
+/// A source value of `PROBE_BASE` or more is a probe pass of the stdlib take (docs/SPEC.md §10): it returns the probe string
+/// `PROBE_STRINGS[value - PROBE_BASE]`. The list is the same in the Go and Dart runtimes (a test of harness/truth compares them).
 pub fn source_string() -> String {
-    format!("src{}", source())
+    let v = source();
+    match usize::try_from(v - PROBE_BASE) {
+        Ok(i) if i < PROBE_STRINGS.len() => PROBE_STRINGS[i].to_string(),
+        _ => format!("src{}", v),
+    }
 }
+
+pub const PROBE_BASE: i64 = 1_000_000;
+pub const PROBE_STRINGS: [&str; 9] = ["12345", "-7", "true", "false", "", "{\"a\":1}", "aGVsbG8=", "68656c6c6f", "a%20b"];
 
 /// The sink of the string variants: records the string in the run, apart from `sink()`, so
 /// the int traces do not change. It takes anything that is a string (`String`, `&str`, `&String`), so that a

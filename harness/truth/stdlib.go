@@ -27,6 +27,14 @@ import (
 // row's `verbatim` is observed too: every string the sink received contains the source string of its pass. A `none` row has flow false and
 // reason no-dependence. The control of each entry (ctrl_1_<id>) is checked as a control, but has no row: one row per variant is the contract.
 //
+// value_dependent (the probe pass). A `none` row says the four sources give one result, but the source strings are all alike ("src6"), so a
+// parse or a test of the text (int.tryParse(s) ?? 0, s.isEmpty) hides its dependence on the value. After the carry decision the take runs the
+// same fixture once more with the probe strings of rt.ProbeStrings (digits, a negative number, true, false, an empty string, a JSON object, a
+// base64, a hex and a URL-escaped string; source value rt.ProbeBase+i makes the runtimes' source_string return probe i; the lists of the
+// three runtimes are the same, which a test checks), and counts the distinct sink values over the probes. A `none` row with 2 or more is
+// marked value_dependent: true; the others omit the field. The pass only marks: flow, carry and reason are the ones decided above. The pass
+// is run twice and the take fails when the marks differ.
+//
 // The take runs the Go, the Dart and the Rust driver (the string lane, the carry decision and verbatim are shared; Dart's stdlib/dart/pubspec.yaml is
 // not read by the take: dartBuildIn writes the package configuration; Rust builds each kind's crate stdlib/rust/<kind> (its package is named <kind>) in the layout of a fixture,
 // as the other sets do). Implicit calls are not listed by an entry yet, so an implicit call that a run observes fails.
@@ -225,6 +233,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	if err != nil {
 		return fail("%v", err)
 	}
+	marks, err := probeMarks(l, art, ms)
+	if err != nil {
+		return fail("%v", err)
+	}
 	lines := strings.Split(string(src), "\n")
 	var rows []string
 	var union []Edge
@@ -268,6 +280,9 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 		row["std_func"], row["std_pkg"], row["std_kind"], row["carry"], row["verbatim"] = m.Std, m.Pkg, m.Kind, got, vb
 		if got == "none" {
 			row["reason"] = "no-dependence"
+			if marks[fn] {
+				row["value_dependent"] = true
+			}
 		}
 		line, err := Canon(row)
 		if err != nil {
@@ -287,4 +302,48 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	}
 	sort.Strings(rows)
 	return []byte(strings.Join(rows, "")), nil
+}
+
+// probeMarks is the probe pass: the functions of the variants of ms (the ones with a none carry) whose sink takes more than one value over
+// the probe strings. It runs twice and fails when the two passes differ (a mark has to be stable).
+func probeMarks(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
+	var first map[string]bool
+	for pass := 0; pass < 2; pass++ {
+		got, err := probePass(l, art, ms)
+		if err != nil {
+			return nil, err
+		}
+		if pass == 0 {
+			first = got
+		} else if fmt.Sprint(first) != fmt.Sprint(got) {
+			return nil, fmt.Errorf("the probe marks are not stable: %v then %v", first, got)
+		}
+	}
+	return first, nil
+}
+
+func probePass(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
+	var srcs []int
+	for i := range rt.ProbeStrings {
+		srcs = append(srcs, rt.ProbeBase+i)
+	}
+	obs, strs, err := l.Flows(art, srcs, "")
+	if err != nil {
+		return nil, fmt.Errorf("probe pass: %w", err)
+	}
+	marks := map[string]bool{}
+	for _, m := range ms {
+		f := m.Flows[0]
+		if f.Carry != "none" {
+			continue
+		}
+		fn, n := table.FuncName(f.ID), 0
+		if table.SinkType(f) == table.TypeString {
+			n = distinctSinks(strs[fn])
+		} else {
+			n = distinctSinks(obs[fn])
+		}
+		marks[fn] = n > 1
+	}
+	return marks, nil
 }

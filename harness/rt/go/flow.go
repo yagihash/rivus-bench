@@ -57,7 +57,20 @@ func Sink(v int) {
 
 // SourceString is the string form of Source (docs/SPEC.md §4): "src" and the decimal of the
 // source value of the current pass ("src-1" outside the check), so that it changes with it.
-func SourceString() string { return "src" + strconv.Itoa(sourceValue) }
+//
+// A source value of ProbeBase or more is a probe pass of the stdlib take (docs/SPEC.md §10): SourceString returns the probe string
+// ProbeStrings[value-ProbeBase]. The list is the same in the Dart and Rust runtimes (a test of harness/truth compares them).
+func SourceString() string {
+	if i := sourceValue - ProbeBase; i >= 0 && i < len(ProbeStrings) {
+		return ProbeStrings[i]
+	}
+	return "src" + strconv.Itoa(sourceValue)
+}
+
+// ProbeBase is the first source value of a probe string; ProbeStrings are the probe source strings.
+const ProbeBase = 1000000
+
+var ProbeStrings = []string{"12345", "-7", "true", "false", "", `{"a":1}`, "aGVsbG8=", "68656c6c6f", "a%20b"}
 
 // SinkString records the string the sink of a string variant receives in the current run.
 // It is kept apart from Sink, so the int traces do not change.
