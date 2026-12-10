@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.26.0](https://github.com/yagihash/rivus-bench/compare/v0.25.0...v0.26.0) - 2026-12-10
+
+### Features
+- feat(stdlib): Rust Vec, HashMap, BTreeMap and map-value-write rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/670
+- feat(stdlib): Rust from_utf8 rows of bytes from outside by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/671
+### Other changes
+- feat(stdlib): G20-T4 element-write rows for slice, List and Vec in 3 languages by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/673
+
 ## [v0.25.0](https://github.com/yagihash/rivus-bench/compare/v0.24.0...v0.25.0) - 2026-12-10
 
 ### Features
