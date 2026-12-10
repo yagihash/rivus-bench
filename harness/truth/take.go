@@ -3,6 +3,8 @@ package truth
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -11,6 +13,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -456,6 +459,10 @@ type TakeOptions struct {
 	Index bool
 	// Skip (with Index) does not take a fixture whose hash equals the recorded one and whose truth files exist: its files stay as committed.
 	Skip bool
+	// Audit (with Skip) takes Audit fixtures that Skip would have left as committed, the ones with the smallest sha256(AuditSeed + id), and fails,
+	// naming the fixture, when a truth file of one differs from the committed one: an input that the hash misses (inputs.go).
+	Audit     int
+	AuditSeed string
 	// Builds, when not nil, keeps the built fixtures of this take for the next take with the same Builds (-twice: the second take runs
 	// the binaries of the first, since only the runs can differ between two takes of the same sources).
 	Builds *Builds
@@ -604,6 +611,33 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 		sharedChanged = oldShared != shared
 	}
 	hashes := make([]string, len(ids))
+	audited := map[int]bool{} // indexes of the fixtures taken for the audit
+	if opt.Skip && opt.Audit > 0 && hasher != nil && !sharedChanged {
+		type cand struct {
+			i   int
+			key string
+		}
+		var cs []cand
+		for i, id := range ids {
+			row, ok := byID[id]
+			if !ok || !row.OnHost() || (len(opt.Only) > 0 && !slices.Contains(opt.Only, id)) {
+				continue
+			}
+			m, has := meaning[id]
+			var mp *table.Meaning
+			if has {
+				mp = &m
+			}
+			if h, err := hasher(id, row, mp); err == nil && old[id] == h && truthExists(root, l.Name, id, has) {
+				sum := sha256.Sum256([]byte(opt.AuditSeed + id))
+				cs = append(cs, cand{i, hex.EncodeToString(sum[:])})
+			}
+		}
+		sort.Slice(cs, func(a, b int) bool { return cs[a].key < cs[b].key })
+		for _, c := range cs[:min(opt.Audit, len(cs))] {
+			audited[c.i] = true
+		}
+	}
 	why := make([]byte, len(ids)) // why a fixture is kept: 'u' not asked for, 'a' another machine's, 's' unchanged
 	sel := make([]bool, len(ids))
 	for i := range sel {
@@ -662,7 +696,7 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 					errs[i] = fmt.Errorf("%s: input hash: %w", id, errs[i])
 					return
 				}
-				if opt.Skip && !sharedChanged && old[id] == hashes[i] && row.OnHost() && truthExists(root, l.Name, id, has) {
+				if opt.Skip && !sharedChanged && !audited[i] && old[id] == hashes[i] && row.OnHost() && truthExists(root, l.Name, id, has) {
 					kept[i], why[i] = true, 's'
 					return
 				}
@@ -745,6 +779,19 @@ func TakeWith(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
 			continue
 		}
 		files[id+".cfg.jsonl"], files[id+".calls.jsonl"] = outs[i].cfg, outs[i].calls
+		if audited[i] {
+			was := map[string][]byte{}
+			if err := keepCommitted(root, l.Name, id, was); err != nil {
+				return nil, err
+			}
+			now := map[string][]byte{id + ".cfg.jsonl": outs[i].cfg, id + ".calls.jsonl": outs[i].calls}
+			if outs[i].flow != nil {
+				now[id+".flow.jsonl"] = outs[i].flow
+			}
+			if err := Same(was, now); err != nil {
+				return nil, fmt.Errorf("%s: audit of the input hash: -skip-unchanged would have kept its truth, but taking it again gives another (%v): an input is missing from the hash (harness/truth/inputs.go)", id, err)
+			}
+		}
 		if outs[i].flow != nil {
 			if err := CheckFlowRows(id+".flow.jsonl", outs[i].flow); err != nil {
 				return nil, err

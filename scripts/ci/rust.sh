@@ -131,7 +131,10 @@ timings="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/rust-timings.jsonl"
 rm -f "$timings"
 if [ "$mode" = pr ]; then
   "$HARNESS" take-truth -lang rust -verify-inputs
-  "$HARNESS" take-truth -lang rust -twice=false -skip-unchanged -timings "$timings"
+  # The audit: 24 fixtures that -skip-unchanged keeps are taken too (picked by sha256 of the head of the pull request + id). The job fails, naming the
+  # fixture, when its truth differs from the committed one: an input that the hash does not cover (harness/truth/inputs.go).
+  audit_seed=$(git rev-parse HEAD^2 2>/dev/null || git rev-parse HEAD)
+  "$HARNESS" take-truth -lang rust -twice=false -skip-unchanged -audit-inputs 24 -audit-seed "$audit_seed" -timings "$timings"
   # The `arch` rows are taken only on linux/amd64, and their index entries do not depend on the shared hash, so a change of the harness,
   # the runtime or the toolchain (the `shared` hash of the index differs from the base's) is checked here: take their truth again.
   # The checkout of a pull request is the merge commit; its first parent is the base.
