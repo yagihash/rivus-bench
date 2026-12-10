@@ -65,7 +65,7 @@ func run(args []string, stdout, stderr *os.File) int {
 	audit := fs.Int("audit-inputs", 0, "take-truth -lang rust -skip-unchanged: also take n fixtures that it would skip, picked by sha256(-audit-seed + id), and fail if a truth file differs")
 	auditSeed := fs.String("audit-seed", "", "take-truth -audit-inputs: the seed of the pick (the head of the pull request)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
-	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18) instead of fixtures/<lang> and truth/<lang>")
+	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18), \"combos-dyn\" on combos/<lang>/dyn (G22) instead of fixtures/<lang> and truth/<lang>")
 	jobs := fs.Int("j", 0, "take-truth: number of workers (default: $RIVUS_BENCH_JOBS, else the number of CPUs when $CI is set, else at most 4); each worker starts toolchain processes, so use a small number on a local machine")
 	noTodo := fs.Bool("no-todo", false, "check-grammar: fail when a row is todo or has flow truth no: todo")
 	out := fs.String("o", "", "coverage: output directory for COVERAGE.md and coverage.json")
@@ -95,8 +95,8 @@ func run(args []string, stdout, stderr *os.File) int {
 		return runCheckStdlib(*lang, *root, stdout, stderr)
 	}
 	if *set != "" {
-		if (*set != "combos" && *set != "combos-ret" && *set != "combos-xmod" && *set != "combos-async") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
-			fmt.Fprintln(stderr, args[0]+": -set combos, -set combos-ret, -set combos-xmod and -set combos-async are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
+		if (*set != "combos" && *set != "combos-ret" && *set != "combos-xmod" && *set != "combos-async" && *set != "combos-dyn") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
+			fmt.Fprintln(stderr, args[0]+": -set combos, -set combos-ret, -set combos-xmod, -set combos-async and -set combos-dyn are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
 			return 2
 		}
 		return runCombos(args[0], *lang, *root, *only, *twice, *set, stdout, stderr)

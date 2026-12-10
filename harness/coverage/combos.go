@@ -153,7 +153,7 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
 	var ctxs []combos.Context
 	for _, c := range combos.Contexts(lang) {
-		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) { // G17's and G18's contexts have their own matrices (buildComboXmod, buildComboAsync)
+		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) && !combos.IsDyn(c.Name) { // G17's, G18's and G22's contexts have their own matrices (buildComboXmod, buildComboAsync; the dyn one comes with its rows)
 			ctxs = append(ctxs, c)
 		}
 	}

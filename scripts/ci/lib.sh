@@ -226,26 +226,33 @@ xmod_mode() {
 # times per source value), then its files are checked. Nothing to do while combos/<lang>/async does not exist.
 # `async_mode <lang> <shard> <shards>` takes every <shards>th fixture, from the <shard>th (1-based), so that a job stays under its time limit
 # (the files and the grammar are checked whole by each shard; the take of a fixture does not depend on the others).
-async_mode() {
-  local lang=$1 shard=${2:-1} shards=${3:-1} pass
-  if [ ! -d "combos/$lang/async" ]; then
-    echo "no combos/$lang/async: nothing to check"
+async_mode() { tree_mode async "$@"; }
+
+# `dyn_mode <lang> [<shard> <shards>]`: the `combos-dyn-<lang>` job (G22: the callee is reached by a dynamic call: reflect, dynamic,
+# Function.apply, dyn Any), the same checks as async_mode on combos/<lang>/dyn.
+dyn_mode() { tree_mode dyn "$@"; }
+
+# `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn).
+tree_mode() {
+  local tree=$1 lang=$2 shard=${3:-1} shards=${4:-1} pass
+  if [ ! -d "combos/$lang/$tree" ]; then
+    echo "no combos/$lang/$tree: nothing to check"
     return 0
   fi
   if [ "$lang" = dart ]; then
     group "dart pub get"
     (cd grammar/dart && dart pub get)
   fi
-  group "Check the async combos files ($lang)" # the generated files are compared with the commit too
-  "$HARNESS" gen-combos -lang "$lang" -dir async
-  check_clean "combos/$lang/async"
+  group "Check the $tree combos files ($lang)" # the generated files are compared with the commit too
+  "$HARNESS" gen-combos -lang "$lang" -dir "$tree"
+  check_clean "combos/$lang/$tree"
   for pass in 1 2; do
-    group "Check the async combos truth ($lang, take $pass of 2)"
-    combos_take "$lang" combos-async "$(ls "combos/$lang/async/fixtures" | grep -v -e "--ret\$" | awk -v s="$shard" -v n="$shards" 'NR % n == s % n')"
-    check_clean "combos/$lang/async"
+    group "Check the $tree combos truth ($lang, take $pass of 2)"
+    combos_take "$lang" "combos-$tree" "$(ls "combos/$lang/$tree/fixtures" | grep -v -e "--ret\$" | awk -v s="$shard" -v n="$shards" 'NR % n == s % n')"
+    check_clean "combos/$lang/$tree"
   done
-  group "Check the async combos grammar ($lang)"
-  "$HARNESS" check-grammar -lang "$lang" -set combos-async
+  group "Check the $tree combos grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set "combos-$tree"
 }
 
 # `programs_mode <lang>`: the `programs-<lang>` job (G15, G19): the generated programs are compared with the commit, then the truth of each

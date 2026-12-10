@@ -62,11 +62,14 @@ func asyncDartDir(root string, ret bool) (dartDir, error) {
 // asyncGoDir is the Go async set: combos/go/async/fixtures, one package like a base fixture, in the argument direction or (ret) the
 // return one, whose fixtures are <fixture>--ret. A fixture whose `pkg` cell is n/a has no fixture here either; the cells of
 // templates/go/combos/async/na.json and todo.json (`<fixture>@<ctx>` or `<ctx>`, with `:ret` for the return direction) are skipped.
-func asyncGoDir(root string, ret bool) (goDir, error) {
+func asyncGoDir(root string, ret bool) (goDir, error) { return treeGoDir(root, TreeAsync, ret) }
+
+// treeGoDir is asyncGoDir for either tree: the Go dyn set (G22) is combos/go/dyn/fixtures, built the same way.
+func treeGoDir(root, tree string, ret bool) (goDir, error) {
 	d := argDir(root, "go")
 	cells := map[string]string{}
 	for _, f := range []string{"na", "todo"} {
-		m, err := readReasons(root, "go", "async/"+f)
+		m, err := readReasons(root, "go", tree+"/"+f)
 		if err != nil {
 			return d, err
 		}
@@ -77,13 +80,13 @@ func asyncGoDir(root string, ret bool) (goDir, error) {
 		}
 	}
 	var use []string
-	for _, c := range AsyncContexts("go") {
-		if cells[c] == "" && fileExists(AsyncTemplatePath(root, "go", c, ret)) {
+	for _, c := range TreeContexts(tree, "go") {
+		if cells[c] == "" && fileExists(TreeTemplatePath(root, "go", tree, c, ret)) {
 			use = append(use, c)
 		}
 	}
-	d.ctxs, d.cells, d.out, d.set = use, cells, filepath.Join("combos", "go", "async"), "go/async/fixtures"
-	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, ret) }
+	d.ctxs, d.cells, d.out, d.set = use, cells, filepath.Join("combos", "go", tree), "go/"+tree+"/fixtures"
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadTreeTemplate(root, lang, tree, ctx, ret) }
 	d.na = func(root, lang string) (map[string]string, error) {
 		base, err := readReasons(root, lang, "na")
 		out := map[string]string{}
@@ -153,7 +156,14 @@ func asyncRustDir(root string, ret bool) (rustDir, error) {
 
 // GenerateAsync is gen-combos -dir async: it writes combos/<lang>/async/fixtures from templates/<lang>/combos/async (both directions
 // for the three languages).
-func GenerateAsync(root, lang string) error {
+func GenerateAsync(root, lang string) error { return GenerateTree(root, lang, TreeAsync) }
+
+// GenerateTree is gen-combos -dir async or dyn. The dyn set (G22) has only Go so far: the generators of the other languages come with their
+// contexts.
+func GenerateTree(root, lang, tree string) error {
+	if tree == TreeDyn && lang != "go" {
+		return fmt.Errorf("gen-combos -dir dyn: no generator for %s yet", lang)
+	}
 	if lang == "rust" {
 		for _, ret := range []bool{false, true} {
 			d, err := asyncRustDir(root, ret)
@@ -168,7 +178,7 @@ func GenerateAsync(root, lang string) error {
 	}
 	if lang == "go" {
 		for _, ret := range []bool{false, true} {
-			d, err := asyncGoDir(root, ret)
+			d, err := treeGoDir(root, tree, ret)
 			if err != nil {
 				return err
 			}
