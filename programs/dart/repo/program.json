@@ -1,0 +1,488 @@
+{
+  "program": "repo",
+  "lang": "dart",
+  "files": [
+    "effects.dart",
+    "main.dart",
+    "repo.dart",
+    "types.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-row",
+      "file": "effects.dart",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 27,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 39,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-pub",
+      "file": "effects.dart",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 46,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.dart",
+      "line": 48,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 53,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-ckey",
+      "file": "effects.dart",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 14,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 20,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 27,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "body",
+      "file": "main.dart",
+      "line": 30,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 37,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-tenant",
+      "file": "main.dart",
+      "line": 38,
+      "col": 10
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 42,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-name",
+      "file": "main.dart",
+      "line": 43,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-email",
+      "file": "main.dart",
+      "line": 43,
+      "col": 39
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 48,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 50,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 64,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 66,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-item",
+      "file": "main.dart",
+      "line": 67,
+      "col": 42
+    },
+    {
+      "kind": "source",
+      "id": "s-qty",
+      "file": "main.dart",
+      "line": 67,
+      "col": 66
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 81,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 83,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-key",
+      "file": "main.dart",
+      "line": 84,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "cache",
+      "file": "main.dart",
+      "line": 85,
+      "col": 24
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tover",
+      "file": "repo.dart",
+      "line": 18,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "tadd",
+      "file": "repo.dart",
+      "line": 22,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tget",
+      "file": "repo.dart",
+      "line": 28,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 42,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tset",
+      "file": "repo.dart",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 47,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "gk",
+      "file": "repo.dart",
+      "line": 48,
+      "col": 21
+    },
+    {
+      "kind": "layer",
+      "id": "tload",
+      "file": "repo.dart",
+      "line": 50,
+      "col": 22
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 56,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "enc",
+      "file": "repo.dart",
+      "line": 58,
+      "col": 24
+    },
+    {
+      "kind": "layer",
+      "id": "put",
+      "file": "repo.dart",
+      "line": 59,
+      "col": 8
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 64,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "rows",
+      "file": "repo.dart",
+      "line": 66,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "dec",
+      "file": "repo.dart",
+      "line": 69,
+      "col": 22
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 76,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "pred",
+      "file": "repo.dart",
+      "line": 81,
+      "col": 15
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 89,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "repo.dart",
+      "line": 92,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 100,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 102,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 110,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 112,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 120,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 122,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 131,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 145,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "repo.dart",
+      "line": 149,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "cget",
+      "file": "repo.dart",
+      "line": 153,
+      "col": 14
+    },
+    {
+      "kind": "layer",
+      "id": "load",
+      "file": "repo.dart",
+      "line": 155,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "cset",
+      "file": "repo.dart",
+      "line": 158,
+      "col": 7
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 17,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 35,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 54,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 78,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 84,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 93,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 99,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FunctionExpression",
+      "TryStatement",
+      "ListLiteral",
+      "IfStatement",
+      "ForStatement",
+      "MethodDeclaration",
+      "ClassDeclaration",
+      "StringInterpolation",
+      "ReturnStatement",
+      "GenericTypeAlias"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "field",
+      "generic",
+      "iface",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
