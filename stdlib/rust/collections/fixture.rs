@@ -2121,3 +2121,527 @@ pub fn ctrl_1_mvw_values_cloned_copy() {
     let r = m["k"].f.clone();
     sink_string(r);
 }
+
+pub fn flow_ew_iter_mut() {
+    let _a = p("fixture.rs:2125:8 flow_ew_iter_mut");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in v.iter_mut() {
+    e.f = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_iter_mut() {
+    let _a = p("fixture.rs:2143:8 ctrl_1_ew_iter_mut");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in v.iter_mut() {
+    e.f = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_iter_mut_other_field() {
+    let _a = p("fixture.rs:2161:8 flow_ew_iter_mut_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in v.iter_mut() {
+    e.g = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_iter_mut_other_field() {
+    let _a = p("fixture.rs:2179:8 ctrl_1_ew_iter_mut_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in v.iter_mut() {
+    e.g = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_for_mut_ref() {
+    let _a = p("fixture.rs:2197:8 flow_ew_for_mut_ref");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in &mut v {
+    e.f = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_for_mut_ref() {
+    let _a = p("fixture.rs:2215:8 ctrl_1_ew_for_mut_ref");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in &mut v {
+    e.f = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_for_mut_ref_other_field() {
+    let _a = p("fixture.rs:2233:8 flow_ew_for_mut_ref_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in &mut v {
+    e.g = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_for_mut_ref_other_field() {
+    let _a = p("fixture.rs:2251:8 ctrl_1_ew_for_mut_ref_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    for e in &mut v {
+    e.g = s.clone();
+    }
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_iter_mut_for_each() {
+    let _a = p("fixture.rs:2269:8 flow_ew_iter_mut_for_each");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let it = v.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:2281:17 flow_ew_iter_mut_for_each.cl");
+    e.f = s.clone();
+    });
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_iter_mut_for_each() {
+    let _a = p("fixture.rs:2289:8 ctrl_1_ew_iter_mut_for_each");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let it = v.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:2301:17 ctrl_1_ew_iter_mut_for_each.cl");
+    e.f = s.clone();
+    });
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_iter_mut_for_each_other_field() {
+    let _a = p("fixture.rs:2309:8 flow_ew_iter_mut_for_each_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let it = v.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:2321:17 flow_ew_iter_mut_for_each_other_field.cl");
+    e.g = s.clone();
+    });
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_iter_mut_for_each_other_field() {
+    let _a = p("fixture.rs:2329:8 ctrl_1_ew_iter_mut_for_each_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let it = v.iter_mut();
+    it.for_each(|e| {
+    let _a = p("fixture.rs:2341:17 ctrl_1_ew_iter_mut_for_each_other_field.cl");
+    e.g = s.clone();
+    });
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_index() {
+    let _a = p("fixture.rs:2349:8 flow_ew_index");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    v[0].f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_index() {
+    let _a = p("fixture.rs:2365:8 ctrl_1_ew_index");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    v[0].f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_index_other_field() {
+    let _a = p("fixture.rs:2381:8 flow_ew_index_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    v[0].g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_index_other_field() {
+    let _a = p("fixture.rs:2397:8 ctrl_1_ew_index_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    v[0].g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_get_mut() {
+    let _a = p("fixture.rs:2413:8 flow_ew_get_mut");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let o = v.get_mut(0);
+    let e = o.unwrap();
+    e.f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_get_mut() {
+    let _a = p("fixture.rs:2431:8 ctrl_1_ew_get_mut");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let o = v.get_mut(0);
+    let e = o.unwrap();
+    e.f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_get_mut_other_field() {
+    let _a = p("fixture.rs:2449:8 flow_ew_get_mut_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let o = v.get_mut(0);
+    let e = o.unwrap();
+    e.g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_get_mut_other_field() {
+    let _a = p("fixture.rs:2467:8 ctrl_1_ew_get_mut_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let mut v = vec![t];
+    let o = v.get_mut(0);
+    let e = o.unwrap();
+    e.g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_cloned_copy() {
+    let _a = p("fixture.rs:2485:8 flow_ew_cloned_copy");
+    let s = source_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let v = vec![t];
+    let vi = v.iter();
+    let ci = vi.cloned();
+    let mut cs: Vec<T> = ci.collect();
+    cs[0].f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_cloned_copy() {
+    let _a = p("fixture.rs:2505:8 ctrl_1_ew_cloned_copy");
+    let s = "c10".to_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let v = vec![t];
+    let vi = v.iter();
+    let ci = vi.cloned();
+    let mut cs: Vec<T> = ci.collect();
+    cs[0].f = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_cloned_copy_other_field() {
+    let _a = p("fixture.rs:2525:8 flow_ew_cloned_copy_other_field");
+    let s = source_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let v = vec![t];
+    let vi = v.iter();
+    let ci = vi.cloned();
+    let mut cs: Vec<T> = ci.collect();
+    cs[0].g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_cloned_copy_other_field() {
+    let _a = p("fixture.rs:2545:8 ctrl_1_ew_cloned_copy_other_field");
+    let s = "c10".to_string();
+    #[derive(Clone)]
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let v = vec![t];
+    let vi = v.iter();
+    let ci = vi.cloned();
+    let mut cs: Vec<T> = ci.collect();
+    cs[0].g = s;
+    let r = v[0].f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_refcell() {
+    let _a = p("fixture.rs:2565:8 flow_ew_refcell");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let c = std::cell::RefCell::new(t);
+    let v = vec![std::rc::Rc::new(c)];
+    for e in v.iter() {
+    let mut b = e.borrow_mut();
+    b.f = s.clone();
+    }
+    let b2 = v[0].borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_refcell() {
+    let _a = p("fixture.rs:2586:8 ctrl_1_ew_refcell");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let c = std::cell::RefCell::new(t);
+    let v = vec![std::rc::Rc::new(c)];
+    for e in v.iter() {
+    let mut b = e.borrow_mut();
+    b.f = s.clone();
+    }
+    let b2 = v[0].borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn flow_ew_refcell_other_field() {
+    let _a = p("fixture.rs:2607:8 flow_ew_refcell_other_field");
+    let s = source_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let c = std::cell::RefCell::new(t);
+    let v = vec![std::rc::Rc::new(c)];
+    for e in v.iter() {
+    let mut b = e.borrow_mut();
+    b.g = s.clone();
+    }
+    let b2 = v[0].borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}
+
+pub fn ctrl_1_ew_refcell_other_field() {
+    let _a = p("fixture.rs:2628:8 ctrl_1_ew_refcell_other_field");
+    let s = "c10".to_string();
+    struct T {
+    f: String,
+    g: String,
+    }
+    let f0 = String::new();
+    let g0 = String::new();
+    let t = T { f: f0, g: g0 };
+    let c = std::cell::RefCell::new(t);
+    let v = vec![std::rc::Rc::new(c)];
+    for e in v.iter() {
+    let mut b = e.borrow_mut();
+    b.g = s.clone();
+    }
+    let b2 = v[0].borrow();
+    let r = b2.f.clone();
+    sink_string(r);
+}

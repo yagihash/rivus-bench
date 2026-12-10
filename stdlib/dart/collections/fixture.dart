@@ -1758,4 +1758,400 @@ void ctrl_1_map_value_write_entries_map_lazy_other_field() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_list_add_elem': flow_list_add_elem, 'ctrl_1_list_add_elem': ctrl_1_list_add_elem, 'flow_list_add_other': flow_list_add_other, 'ctrl_1_list_add_other': ctrl_1_list_add_other, 'flow_list_addall_elem': flow_list_addall_elem, 'ctrl_1_list_addall_elem': ctrl_1_list_addall_elem, 'flow_list_insert_elem': flow_list_insert_elem, 'ctrl_1_list_insert_elem': ctrl_1_list_insert_elem, 'flow_list_removeat_elem': flow_list_removeat_elem, 'ctrl_1_list_removeat_elem': ctrl_1_list_removeat_elem, 'flow_list_removeat_other': flow_list_removeat_other, 'ctrl_1_list_removeat_other': ctrl_1_list_removeat_other, 'flow_list_removelast_elem': flow_list_removelast_elem, 'ctrl_1_list_removelast_elem': ctrl_1_list_removelast_elem, 'flow_list_sort_elem': flow_list_sort_elem, 'ctrl_1_list_sort_elem': ctrl_1_list_sort_elem, 'flow_list_sort_other': flow_list_sort_other, 'ctrl_1_list_sort_other': ctrl_1_list_sort_other, 'flow_list_sort_index': flow_list_sort_index, 'ctrl_1_list_sort_index': ctrl_1_list_sort_index, 'flow_list_sublist_elem': flow_list_sublist_elem, 'ctrl_1_list_sublist_elem': ctrl_1_list_sublist_elem, 'flow_list_reversed_elem': flow_list_reversed_elem, 'ctrl_1_list_reversed_elem': ctrl_1_list_reversed_elem, 'flow_list_reversed_other': flow_list_reversed_other, 'ctrl_1_list_reversed_other': ctrl_1_list_reversed_other, 'flow_list_indexof_key': flow_list_indexof_key, 'ctrl_1_list_indexof_key': ctrl_1_list_indexof_key, 'flow_list_contains_elem': flow_list_contains_elem, 'ctrl_1_list_contains_elem': ctrl_1_list_contains_elem, 'flow_list_from_elem': flow_list_from_elem, 'ctrl_1_list_from_elem': ctrl_1_list_from_elem, 'flow_iterable_first_elem': flow_iterable_first_elem, 'ctrl_1_iterable_first_elem': ctrl_1_iterable_first_elem, 'flow_iterable_last_other': flow_iterable_last_other, 'ctrl_1_iterable_last_other': ctrl_1_iterable_last_other, 'flow_iterable_join_elem': flow_iterable_join_elem, 'ctrl_1_iterable_join_elem': ctrl_1_iterable_join_elem, 'flow_iterable_join_len': flow_iterable_join_len, 'ctrl_1_iterable_join_len': ctrl_1_iterable_join_len, 'flow_iterable_skip_elem': flow_iterable_skip_elem, 'ctrl_1_iterable_skip_elem': ctrl_1_iterable_skip_elem, 'flow_iterable_take_other': flow_iterable_take_other, 'ctrl_1_iterable_take_other': ctrl_1_iterable_take_other, 'flow_iterable_followedby_elem': flow_iterable_followedby_elem, 'ctrl_1_iterable_followedby_elem': ctrl_1_iterable_followedby_elem, 'flow_iterable_toset_elem': flow_iterable_toset_elem, 'ctrl_1_iterable_toset_elem': ctrl_1_iterable_toset_elem, 'flow_set_add_elem': flow_set_add_elem, 'ctrl_1_set_add_elem': ctrl_1_set_add_elem, 'flow_set_contains_elem': flow_set_contains_elem, 'ctrl_1_set_contains_elem': ctrl_1_set_contains_elem, 'flow_set_union_elem': flow_set_union_elem, 'ctrl_1_set_union_elem': ctrl_1_set_union_elem, 'flow_list_removewhere_pass': flow_list_removewhere_pass, 'ctrl_1_list_removewhere_pass': ctrl_1_list_removewhere_pass, 'flow_list_removewhere_const': flow_list_removewhere_const, 'ctrl_1_list_removewhere_const': ctrl_1_list_removewhere_const, 'flow_list_sort_pass': flow_list_sort_pass, 'ctrl_1_list_sort_pass': ctrl_1_list_sort_pass, 'flow_list_foreach_mod': flow_list_foreach_mod, 'ctrl_1_list_foreach_mod': ctrl_1_list_foreach_mod, 'flow_list_foreach_const': flow_list_foreach_const, 'ctrl_1_list_foreach_const': ctrl_1_list_foreach_const, 'flow_iterable_map_mod': flow_iterable_map_mod, 'ctrl_1_iterable_map_mod': ctrl_1_iterable_map_mod, 'flow_iterable_map_const': flow_iterable_map_const, 'ctrl_1_iterable_map_const': ctrl_1_iterable_map_const, 'flow_iterable_where_pass': flow_iterable_where_pass, 'ctrl_1_iterable_where_pass': ctrl_1_iterable_where_pass, 'flow_iterable_where_const': flow_iterable_where_const, 'ctrl_1_iterable_where_const': ctrl_1_iterable_where_const, 'flow_iterable_where_startswith': flow_iterable_where_startswith, 'ctrl_1_iterable_where_startswith': ctrl_1_iterable_where_startswith, 'flow_iterable_expand_mod': flow_iterable_expand_mod, 'ctrl_1_iterable_expand_mod': ctrl_1_iterable_expand_mod, 'flow_iterable_expand_const': flow_iterable_expand_const, 'ctrl_1_iterable_expand_const': ctrl_1_iterable_expand_const, 'flow_iterable_fold_mod': flow_iterable_fold_mod, 'ctrl_1_iterable_fold_mod': ctrl_1_iterable_fold_mod, 'flow_iterable_fold_pass': flow_iterable_fold_pass, 'ctrl_1_iterable_fold_pass': ctrl_1_iterable_fold_pass, 'flow_iterable_fold_const': flow_iterable_fold_const, 'ctrl_1_iterable_fold_const': ctrl_1_iterable_fold_const, 'flow_iterable_reduce_mod': flow_iterable_reduce_mod, 'ctrl_1_iterable_reduce_mod': ctrl_1_iterable_reduce_mod, 'flow_iterable_reduce_const': flow_iterable_reduce_const, 'ctrl_1_iterable_reduce_const': ctrl_1_iterable_reduce_const, 'flow_iterable_reduce_other': flow_iterable_reduce_other, 'ctrl_1_iterable_reduce_other': ctrl_1_iterable_reduce_other, 'flow_iterable_firstwhere_pass': flow_iterable_firstwhere_pass, 'ctrl_1_iterable_firstwhere_pass': ctrl_1_iterable_firstwhere_pass, 'flow_iterable_firstwhere_const': flow_iterable_firstwhere_const, 'ctrl_1_iterable_firstwhere_const': ctrl_1_iterable_firstwhere_const, 'flow_iterable_any_pass': flow_iterable_any_pass, 'ctrl_1_iterable_any_pass': ctrl_1_iterable_any_pass, 'flow_iterable_any_const': flow_iterable_any_const, 'ctrl_1_iterable_any_const': ctrl_1_iterable_any_const, 'flow_map_addall_val': flow_map_addall_val, 'ctrl_1_map_addall_val': ctrl_1_map_addall_val, 'flow_map_from_val': flow_map_from_val, 'ctrl_1_map_from_val': ctrl_1_map_from_val, 'flow_map_entries_val': flow_map_entries_val, 'ctrl_1_map_entries_val': ctrl_1_map_entries_val, 'flow_map_entries_key': flow_map_entries_key, 'ctrl_1_map_entries_key': ctrl_1_map_entries_key, 'flow_map_keys_key': flow_map_keys_key, 'ctrl_1_map_keys_key': ctrl_1_map_keys_key, 'flow_map_keys_val': flow_map_keys_val, 'ctrl_1_map_keys_val': ctrl_1_map_keys_val, 'flow_map_values_val': flow_map_values_val, 'ctrl_1_map_values_val': ctrl_1_map_values_val, 'flow_map_values_key': flow_map_values_key, 'ctrl_1_map_values_key': ctrl_1_map_values_key, 'flow_map_remove_val': flow_map_remove_val, 'ctrl_1_map_remove_val': ctrl_1_map_remove_val, 'flow_map_containskey_key': flow_map_containskey_key, 'ctrl_1_map_containskey_key': ctrl_1_map_containskey_key, 'flow_map_putifabsent_mod': flow_map_putifabsent_mod, 'ctrl_1_map_putifabsent_mod': ctrl_1_map_putifabsent_mod, 'flow_map_putifabsent_const': flow_map_putifabsent_const, 'ctrl_1_map_putifabsent_const': ctrl_1_map_putifabsent_const, 'flow_map_update_mod': flow_map_update_mod, 'ctrl_1_map_update_mod': ctrl_1_map_update_mod, 'flow_map_update_const': flow_map_update_const, 'ctrl_1_map_update_const': ctrl_1_map_update_const, 'flow_map_foreach_mod': flow_map_foreach_mod, 'ctrl_1_map_foreach_mod': ctrl_1_map_foreach_mod, 'flow_map_foreach_const': flow_map_foreach_const, 'ctrl_1_map_foreach_const': ctrl_1_map_foreach_const, 'flow_map_removewhere_pass': flow_map_removewhere_pass, 'ctrl_1_map_removewhere_pass': ctrl_1_map_removewhere_pass, 'flow_map_map_mod': flow_map_map_mod, 'ctrl_1_map_map_mod': ctrl_1_map_map_mod, 'flow_map_value_write_values_loop': flow_map_value_write_values_loop, 'ctrl_1_map_value_write_values_loop': ctrl_1_map_value_write_values_loop, 'flow_map_value_write_values_loop_other_field': flow_map_value_write_values_loop_other_field, 'ctrl_1_map_value_write_values_loop_other_field': ctrl_1_map_value_write_values_loop_other_field, 'flow_map_value_write_values_tolist_loop': flow_map_value_write_values_tolist_loop, 'ctrl_1_map_value_write_values_tolist_loop': ctrl_1_map_value_write_values_tolist_loop, 'flow_map_value_write_values_tolist_loop_other_field': flow_map_value_write_values_tolist_loop_other_field, 'ctrl_1_map_value_write_values_tolist_loop_other_field': ctrl_1_map_value_write_values_tolist_loop_other_field, 'flow_map_value_write_values_var_loop': flow_map_value_write_values_var_loop, 'ctrl_1_map_value_write_values_var_loop': ctrl_1_map_value_write_values_var_loop, 'flow_map_value_write_values_var_loop_other_field': flow_map_value_write_values_var_loop_other_field, 'ctrl_1_map_value_write_values_var_loop_other_field': ctrl_1_map_value_write_values_var_loop_other_field, 'flow_map_value_write_entries_map_forced': flow_map_value_write_entries_map_forced, 'ctrl_1_map_value_write_entries_map_forced': ctrl_1_map_value_write_entries_map_forced, 'flow_map_value_write_entries_map_forced_other_field': flow_map_value_write_entries_map_forced_other_field, 'ctrl_1_map_value_write_entries_map_forced_other_field': ctrl_1_map_value_write_entries_map_forced_other_field, 'flow_map_value_write_entries_foreach': flow_map_value_write_entries_foreach, 'ctrl_1_map_value_write_entries_foreach': ctrl_1_map_value_write_entries_foreach, 'flow_map_value_write_entries_foreach_other_field': flow_map_value_write_entries_foreach_other_field, 'ctrl_1_map_value_write_entries_foreach_other_field': ctrl_1_map_value_write_entries_foreach_other_field, 'flow_map_value_write_entries_map_lazy': flow_map_value_write_entries_map_lazy, 'ctrl_1_map_value_write_entries_map_lazy': ctrl_1_map_value_write_entries_map_lazy, 'flow_map_value_write_entries_map_lazy_other_field': flow_map_value_write_entries_map_lazy_other_field, 'ctrl_1_map_value_write_entries_map_lazy_other_field': ctrl_1_map_value_write_entries_map_lazy_other_field};
+class Ewflow_elem_write_for_in {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_for_in() {
+  p('fixture.dart:1766:6 flow_elem_write_for_in');
+  var s = sourceString();
+  List<Ewflow_elem_write_for_in> xs = [Ewflow_elem_write_for_in()];
+  for (var e in xs) {
+    e.f = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_for_in {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_for_in() {
+  p('fixture.dart:1782:6 ctrl_1_elem_write_for_in');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_for_in> xs = [Ewctrl_1_elem_write_for_in()];
+  for (var e in xs) {
+    e.f = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_for_in_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_for_in_other_field() {
+  p('fixture.dart:1798:6 flow_elem_write_for_in_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_for_in_other_field> xs = [Ewflow_elem_write_for_in_other_field()];
+  for (var e in xs) {
+    e.g = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_for_in_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_for_in_other_field() {
+  p('fixture.dart:1814:6 ctrl_1_elem_write_for_in_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_for_in_other_field> xs = [Ewctrl_1_elem_write_for_in_other_field()];
+  for (var e in xs) {
+    e.g = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_tolist_for_in {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_tolist_for_in() {
+  p('fixture.dart:1830:6 flow_elem_write_tolist_for_in');
+  var s = sourceString();
+  List<Ewflow_elem_write_tolist_for_in> xs = [Ewflow_elem_write_tolist_for_in()];
+  for (var e in xs.toList()) {
+    e.f = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_tolist_for_in {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_tolist_for_in() {
+  p('fixture.dart:1846:6 ctrl_1_elem_write_tolist_for_in');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_tolist_for_in> xs = [Ewctrl_1_elem_write_tolist_for_in()];
+  for (var e in xs.toList()) {
+    e.f = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_tolist_for_in_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_tolist_for_in_other_field() {
+  p('fixture.dart:1862:6 flow_elem_write_tolist_for_in_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_tolist_for_in_other_field> xs = [Ewflow_elem_write_tolist_for_in_other_field()];
+  for (var e in xs.toList()) {
+    e.g = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_tolist_for_in_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_tolist_for_in_other_field() {
+  p('fixture.dart:1878:6 ctrl_1_elem_write_tolist_for_in_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_tolist_for_in_other_field> xs = [Ewctrl_1_elem_write_tolist_for_in_other_field()];
+  for (var e in xs.toList()) {
+    e.g = s;
+  }
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_foreach {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_foreach() {
+  p('fixture.dart:1894:6 flow_elem_write_foreach');
+  var s = sourceString();
+  List<Ewflow_elem_write_foreach> xs = [Ewflow_elem_write_foreach()];
+  xs.forEach((e) {
+    p('fixture.dart:1898:14 flow_elem_write_foreach.lit');
+    e.f = s;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_foreach {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_foreach() {
+  p('fixture.dart:1911:6 ctrl_1_elem_write_foreach');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_foreach> xs = [Ewctrl_1_elem_write_foreach()];
+  xs.forEach((e) {
+    p('fixture.dart:1915:14 ctrl_1_elem_write_foreach.lit');
+    e.f = s;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_foreach_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_foreach_other_field() {
+  p('fixture.dart:1928:6 flow_elem_write_foreach_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_foreach_other_field> xs = [Ewflow_elem_write_foreach_other_field()];
+  xs.forEach((e) {
+    p('fixture.dart:1932:14 flow_elem_write_foreach_other_field.lit');
+    e.g = s;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_foreach_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_foreach_other_field() {
+  p('fixture.dart:1945:6 ctrl_1_elem_write_foreach_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_foreach_other_field> xs = [Ewctrl_1_elem_write_foreach_other_field()];
+  xs.forEach((e) {
+    p('fixture.dart:1949:14 ctrl_1_elem_write_foreach_other_field.lit');
+    e.g = s;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_map_forced {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_map_forced() {
+  p('fixture.dart:1962:6 flow_elem_write_map_forced');
+  var s = sourceString();
+  List<Ewflow_elem_write_map_forced> xs = [Ewflow_elem_write_map_forced()];
+  xs.map((e) {
+    p('fixture.dart:1966:10 flow_elem_write_map_forced.lit');
+    e.f = s;
+    return e;
+  }).toList();
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_map_forced {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_map_forced() {
+  p('fixture.dart:1980:6 ctrl_1_elem_write_map_forced');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_map_forced> xs = [Ewctrl_1_elem_write_map_forced()];
+  xs.map((e) {
+    p('fixture.dart:1984:10 ctrl_1_elem_write_map_forced.lit');
+    e.f = s;
+    return e;
+  }).toList();
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_map_forced_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_map_forced_other_field() {
+  p('fixture.dart:1998:6 flow_elem_write_map_forced_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_map_forced_other_field> xs = [Ewflow_elem_write_map_forced_other_field()];
+  xs.map((e) {
+    p('fixture.dart:2002:10 flow_elem_write_map_forced_other_field.lit');
+    e.g = s;
+    return e;
+  }).toList();
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_map_forced_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_map_forced_other_field() {
+  p('fixture.dart:2016:6 ctrl_1_elem_write_map_forced_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_map_forced_other_field> xs = [Ewctrl_1_elem_write_map_forced_other_field()];
+  xs.map((e) {
+    p('fixture.dart:2020:10 ctrl_1_elem_write_map_forced_other_field.lit');
+    e.g = s;
+    return e;
+  }).toList();
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_map_lazy {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_map_lazy() {
+  p('fixture.dart:2034:6 flow_elem_write_map_lazy');
+  var s = sourceString();
+  List<Ewflow_elem_write_map_lazy> xs = [Ewflow_elem_write_map_lazy()];
+  xs.map((e) {
+    p('fixture.dart:2038:10 flow_elem_write_map_lazy.lit');
+    e.f = s;
+    return e;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_map_lazy {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_map_lazy() {
+  p('fixture.dart:2052:6 ctrl_1_elem_write_map_lazy');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_map_lazy> xs = [Ewctrl_1_elem_write_map_lazy()];
+  xs.map((e) {
+    p('fixture.dart:2056:10 ctrl_1_elem_write_map_lazy.lit');
+    e.f = s;
+    return e;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_map_lazy_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_map_lazy_other_field() {
+  p('fixture.dart:2070:6 flow_elem_write_map_lazy_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_map_lazy_other_field> xs = [Ewflow_elem_write_map_lazy_other_field()];
+  xs.map((e) {
+    p('fixture.dart:2074:10 flow_elem_write_map_lazy_other_field.lit');
+    e.g = s;
+    return e;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_map_lazy_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_map_lazy_other_field() {
+  p('fixture.dart:2088:6 ctrl_1_elem_write_map_lazy_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_map_lazy_other_field> xs = [Ewctrl_1_elem_write_map_lazy_other_field()];
+  xs.map((e) {
+    p('fixture.dart:2092:10 ctrl_1_elem_write_map_lazy_other_field.lit');
+    e.g = s;
+    return e;
+  });
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_index {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_index() {
+  p('fixture.dart:2106:6 flow_elem_write_index');
+  var s = sourceString();
+  List<Ewflow_elem_write_index> xs = [Ewflow_elem_write_index()];
+  xs[0].f = s;
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_index {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_index() {
+  p('fixture.dart:2120:6 ctrl_1_elem_write_index');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_index> xs = [Ewctrl_1_elem_write_index()];
+  xs[0].f = s;
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewflow_elem_write_index_other_field {
+  String f = '';
+  String g = '';
+}
+
+void flow_elem_write_index_other_field() {
+  p('fixture.dart:2134:6 flow_elem_write_index_other_field');
+  var s = sourceString();
+  List<Ewflow_elem_write_index_other_field> xs = [Ewflow_elem_write_index_other_field()];
+  xs[0].g = s;
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+class Ewctrl_1_elem_write_index_other_field {
+  String f = '';
+  String g = '';
+}
+
+void ctrl_1_elem_write_index_other_field() {
+  p('fixture.dart:2148:6 ctrl_1_elem_write_index_other_field');
+  var s = "c10";
+  List<Ewctrl_1_elem_write_index_other_field> xs = [Ewctrl_1_elem_write_index_other_field()];
+  xs[0].g = s;
+  var r = xs[0].f;
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_list_add_elem': flow_list_add_elem, 'ctrl_1_list_add_elem': ctrl_1_list_add_elem, 'flow_list_add_other': flow_list_add_other, 'ctrl_1_list_add_other': ctrl_1_list_add_other, 'flow_list_addall_elem': flow_list_addall_elem, 'ctrl_1_list_addall_elem': ctrl_1_list_addall_elem, 'flow_list_insert_elem': flow_list_insert_elem, 'ctrl_1_list_insert_elem': ctrl_1_list_insert_elem, 'flow_list_removeat_elem': flow_list_removeat_elem, 'ctrl_1_list_removeat_elem': ctrl_1_list_removeat_elem, 'flow_list_removeat_other': flow_list_removeat_other, 'ctrl_1_list_removeat_other': ctrl_1_list_removeat_other, 'flow_list_removelast_elem': flow_list_removelast_elem, 'ctrl_1_list_removelast_elem': ctrl_1_list_removelast_elem, 'flow_list_sort_elem': flow_list_sort_elem, 'ctrl_1_list_sort_elem': ctrl_1_list_sort_elem, 'flow_list_sort_other': flow_list_sort_other, 'ctrl_1_list_sort_other': ctrl_1_list_sort_other, 'flow_list_sort_index': flow_list_sort_index, 'ctrl_1_list_sort_index': ctrl_1_list_sort_index, 'flow_list_sublist_elem': flow_list_sublist_elem, 'ctrl_1_list_sublist_elem': ctrl_1_list_sublist_elem, 'flow_list_reversed_elem': flow_list_reversed_elem, 'ctrl_1_list_reversed_elem': ctrl_1_list_reversed_elem, 'flow_list_reversed_other': flow_list_reversed_other, 'ctrl_1_list_reversed_other': ctrl_1_list_reversed_other, 'flow_list_indexof_key': flow_list_indexof_key, 'ctrl_1_list_indexof_key': ctrl_1_list_indexof_key, 'flow_list_contains_elem': flow_list_contains_elem, 'ctrl_1_list_contains_elem': ctrl_1_list_contains_elem, 'flow_list_from_elem': flow_list_from_elem, 'ctrl_1_list_from_elem': ctrl_1_list_from_elem, 'flow_iterable_first_elem': flow_iterable_first_elem, 'ctrl_1_iterable_first_elem': ctrl_1_iterable_first_elem, 'flow_iterable_last_other': flow_iterable_last_other, 'ctrl_1_iterable_last_other': ctrl_1_iterable_last_other, 'flow_iterable_join_elem': flow_iterable_join_elem, 'ctrl_1_iterable_join_elem': ctrl_1_iterable_join_elem, 'flow_iterable_join_len': flow_iterable_join_len, 'ctrl_1_iterable_join_len': ctrl_1_iterable_join_len, 'flow_iterable_skip_elem': flow_iterable_skip_elem, 'ctrl_1_iterable_skip_elem': ctrl_1_iterable_skip_elem, 'flow_iterable_take_other': flow_iterable_take_other, 'ctrl_1_iterable_take_other': ctrl_1_iterable_take_other, 'flow_iterable_followedby_elem': flow_iterable_followedby_elem, 'ctrl_1_iterable_followedby_elem': ctrl_1_iterable_followedby_elem, 'flow_iterable_toset_elem': flow_iterable_toset_elem, 'ctrl_1_iterable_toset_elem': ctrl_1_iterable_toset_elem, 'flow_set_add_elem': flow_set_add_elem, 'ctrl_1_set_add_elem': ctrl_1_set_add_elem, 'flow_set_contains_elem': flow_set_contains_elem, 'ctrl_1_set_contains_elem': ctrl_1_set_contains_elem, 'flow_set_union_elem': flow_set_union_elem, 'ctrl_1_set_union_elem': ctrl_1_set_union_elem, 'flow_list_removewhere_pass': flow_list_removewhere_pass, 'ctrl_1_list_removewhere_pass': ctrl_1_list_removewhere_pass, 'flow_list_removewhere_const': flow_list_removewhere_const, 'ctrl_1_list_removewhere_const': ctrl_1_list_removewhere_const, 'flow_list_sort_pass': flow_list_sort_pass, 'ctrl_1_list_sort_pass': ctrl_1_list_sort_pass, 'flow_list_foreach_mod': flow_list_foreach_mod, 'ctrl_1_list_foreach_mod': ctrl_1_list_foreach_mod, 'flow_list_foreach_const': flow_list_foreach_const, 'ctrl_1_list_foreach_const': ctrl_1_list_foreach_const, 'flow_iterable_map_mod': flow_iterable_map_mod, 'ctrl_1_iterable_map_mod': ctrl_1_iterable_map_mod, 'flow_iterable_map_const': flow_iterable_map_const, 'ctrl_1_iterable_map_const': ctrl_1_iterable_map_const, 'flow_iterable_where_pass': flow_iterable_where_pass, 'ctrl_1_iterable_where_pass': ctrl_1_iterable_where_pass, 'flow_iterable_where_const': flow_iterable_where_const, 'ctrl_1_iterable_where_const': ctrl_1_iterable_where_const, 'flow_iterable_where_startswith': flow_iterable_where_startswith, 'ctrl_1_iterable_where_startswith': ctrl_1_iterable_where_startswith, 'flow_iterable_expand_mod': flow_iterable_expand_mod, 'ctrl_1_iterable_expand_mod': ctrl_1_iterable_expand_mod, 'flow_iterable_expand_const': flow_iterable_expand_const, 'ctrl_1_iterable_expand_const': ctrl_1_iterable_expand_const, 'flow_iterable_fold_mod': flow_iterable_fold_mod, 'ctrl_1_iterable_fold_mod': ctrl_1_iterable_fold_mod, 'flow_iterable_fold_pass': flow_iterable_fold_pass, 'ctrl_1_iterable_fold_pass': ctrl_1_iterable_fold_pass, 'flow_iterable_fold_const': flow_iterable_fold_const, 'ctrl_1_iterable_fold_const': ctrl_1_iterable_fold_const, 'flow_iterable_reduce_mod': flow_iterable_reduce_mod, 'ctrl_1_iterable_reduce_mod': ctrl_1_iterable_reduce_mod, 'flow_iterable_reduce_const': flow_iterable_reduce_const, 'ctrl_1_iterable_reduce_const': ctrl_1_iterable_reduce_const, 'flow_iterable_reduce_other': flow_iterable_reduce_other, 'ctrl_1_iterable_reduce_other': ctrl_1_iterable_reduce_other, 'flow_iterable_firstwhere_pass': flow_iterable_firstwhere_pass, 'ctrl_1_iterable_firstwhere_pass': ctrl_1_iterable_firstwhere_pass, 'flow_iterable_firstwhere_const': flow_iterable_firstwhere_const, 'ctrl_1_iterable_firstwhere_const': ctrl_1_iterable_firstwhere_const, 'flow_iterable_any_pass': flow_iterable_any_pass, 'ctrl_1_iterable_any_pass': ctrl_1_iterable_any_pass, 'flow_iterable_any_const': flow_iterable_any_const, 'ctrl_1_iterable_any_const': ctrl_1_iterable_any_const, 'flow_map_addall_val': flow_map_addall_val, 'ctrl_1_map_addall_val': ctrl_1_map_addall_val, 'flow_map_from_val': flow_map_from_val, 'ctrl_1_map_from_val': ctrl_1_map_from_val, 'flow_map_entries_val': flow_map_entries_val, 'ctrl_1_map_entries_val': ctrl_1_map_entries_val, 'flow_map_entries_key': flow_map_entries_key, 'ctrl_1_map_entries_key': ctrl_1_map_entries_key, 'flow_map_keys_key': flow_map_keys_key, 'ctrl_1_map_keys_key': ctrl_1_map_keys_key, 'flow_map_keys_val': flow_map_keys_val, 'ctrl_1_map_keys_val': ctrl_1_map_keys_val, 'flow_map_values_val': flow_map_values_val, 'ctrl_1_map_values_val': ctrl_1_map_values_val, 'flow_map_values_key': flow_map_values_key, 'ctrl_1_map_values_key': ctrl_1_map_values_key, 'flow_map_remove_val': flow_map_remove_val, 'ctrl_1_map_remove_val': ctrl_1_map_remove_val, 'flow_map_containskey_key': flow_map_containskey_key, 'ctrl_1_map_containskey_key': ctrl_1_map_containskey_key, 'flow_map_putifabsent_mod': flow_map_putifabsent_mod, 'ctrl_1_map_putifabsent_mod': ctrl_1_map_putifabsent_mod, 'flow_map_putifabsent_const': flow_map_putifabsent_const, 'ctrl_1_map_putifabsent_const': ctrl_1_map_putifabsent_const, 'flow_map_update_mod': flow_map_update_mod, 'ctrl_1_map_update_mod': ctrl_1_map_update_mod, 'flow_map_update_const': flow_map_update_const, 'ctrl_1_map_update_const': ctrl_1_map_update_const, 'flow_map_foreach_mod': flow_map_foreach_mod, 'ctrl_1_map_foreach_mod': ctrl_1_map_foreach_mod, 'flow_map_foreach_const': flow_map_foreach_const, 'ctrl_1_map_foreach_const': ctrl_1_map_foreach_const, 'flow_map_removewhere_pass': flow_map_removewhere_pass, 'ctrl_1_map_removewhere_pass': ctrl_1_map_removewhere_pass, 'flow_map_map_mod': flow_map_map_mod, 'ctrl_1_map_map_mod': ctrl_1_map_map_mod, 'flow_map_value_write_values_loop': flow_map_value_write_values_loop, 'ctrl_1_map_value_write_values_loop': ctrl_1_map_value_write_values_loop, 'flow_map_value_write_values_loop_other_field': flow_map_value_write_values_loop_other_field, 'ctrl_1_map_value_write_values_loop_other_field': ctrl_1_map_value_write_values_loop_other_field, 'flow_map_value_write_values_tolist_loop': flow_map_value_write_values_tolist_loop, 'ctrl_1_map_value_write_values_tolist_loop': ctrl_1_map_value_write_values_tolist_loop, 'flow_map_value_write_values_tolist_loop_other_field': flow_map_value_write_values_tolist_loop_other_field, 'ctrl_1_map_value_write_values_tolist_loop_other_field': ctrl_1_map_value_write_values_tolist_loop_other_field, 'flow_map_value_write_values_var_loop': flow_map_value_write_values_var_loop, 'ctrl_1_map_value_write_values_var_loop': ctrl_1_map_value_write_values_var_loop, 'flow_map_value_write_values_var_loop_other_field': flow_map_value_write_values_var_loop_other_field, 'ctrl_1_map_value_write_values_var_loop_other_field': ctrl_1_map_value_write_values_var_loop_other_field, 'flow_map_value_write_entries_map_forced': flow_map_value_write_entries_map_forced, 'ctrl_1_map_value_write_entries_map_forced': ctrl_1_map_value_write_entries_map_forced, 'flow_map_value_write_entries_map_forced_other_field': flow_map_value_write_entries_map_forced_other_field, 'ctrl_1_map_value_write_entries_map_forced_other_field': ctrl_1_map_value_write_entries_map_forced_other_field, 'flow_map_value_write_entries_foreach': flow_map_value_write_entries_foreach, 'ctrl_1_map_value_write_entries_foreach': ctrl_1_map_value_write_entries_foreach, 'flow_map_value_write_entries_foreach_other_field': flow_map_value_write_entries_foreach_other_field, 'ctrl_1_map_value_write_entries_foreach_other_field': ctrl_1_map_value_write_entries_foreach_other_field, 'flow_map_value_write_entries_map_lazy': flow_map_value_write_entries_map_lazy, 'ctrl_1_map_value_write_entries_map_lazy': ctrl_1_map_value_write_entries_map_lazy, 'flow_map_value_write_entries_map_lazy_other_field': flow_map_value_write_entries_map_lazy_other_field, 'ctrl_1_map_value_write_entries_map_lazy_other_field': ctrl_1_map_value_write_entries_map_lazy_other_field, 'flow_elem_write_for_in': flow_elem_write_for_in, 'ctrl_1_elem_write_for_in': ctrl_1_elem_write_for_in, 'flow_elem_write_for_in_other_field': flow_elem_write_for_in_other_field, 'ctrl_1_elem_write_for_in_other_field': ctrl_1_elem_write_for_in_other_field, 'flow_elem_write_tolist_for_in': flow_elem_write_tolist_for_in, 'ctrl_1_elem_write_tolist_for_in': ctrl_1_elem_write_tolist_for_in, 'flow_elem_write_tolist_for_in_other_field': flow_elem_write_tolist_for_in_other_field, 'ctrl_1_elem_write_tolist_for_in_other_field': ctrl_1_elem_write_tolist_for_in_other_field, 'flow_elem_write_foreach': flow_elem_write_foreach, 'ctrl_1_elem_write_foreach': ctrl_1_elem_write_foreach, 'flow_elem_write_foreach_other_field': flow_elem_write_foreach_other_field, 'ctrl_1_elem_write_foreach_other_field': ctrl_1_elem_write_foreach_other_field, 'flow_elem_write_map_forced': flow_elem_write_map_forced, 'ctrl_1_elem_write_map_forced': ctrl_1_elem_write_map_forced, 'flow_elem_write_map_forced_other_field': flow_elem_write_map_forced_other_field, 'ctrl_1_elem_write_map_forced_other_field': ctrl_1_elem_write_map_forced_other_field, 'flow_elem_write_map_lazy': flow_elem_write_map_lazy, 'ctrl_1_elem_write_map_lazy': ctrl_1_elem_write_map_lazy, 'flow_elem_write_map_lazy_other_field': flow_elem_write_map_lazy_other_field, 'ctrl_1_elem_write_map_lazy_other_field': ctrl_1_elem_write_map_lazy_other_field, 'flow_elem_write_index': flow_elem_write_index, 'ctrl_1_elem_write_index': ctrl_1_elem_write_index, 'flow_elem_write_index_other_field': flow_elem_write_index_other_field, 'ctrl_1_elem_write_index_other_field': ctrl_1_elem_write_index_other_field};
