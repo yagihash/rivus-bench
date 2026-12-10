@@ -79,7 +79,10 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 // in the file sets from such a call. This is the one form of a method call on a std value
 // that has a name here (D2: reflect's Call and CallSlice run the fixture function they are
 // given, so the call reaches std and std calls back); any other value still fails the take.
-func isReflectValue(f *ast.File, e ast.Expr) bool {
+func isReflectValue(f *ast.File, e ast.Expr) bool { return isReflectValueSeen(f, e, map[string]bool{}) }
+
+// isReflectValueSeen is isReflectValue with the locals already being resolved: an assignment cycle (`f = f`, `a := b; b := a`) is not a reflect value.
+func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
 	for {
 		p, ok := e.(*ast.ParenExpr)
 		if !ok {
@@ -98,6 +101,11 @@ func isReflectValue(f *ast.File, e ast.Expr) bool {
 		}
 		return sel.Sel.Name == "MethodByName" || sel.Sel.Name == "Method"
 	case *ast.Ident:
+		if seen[x.Name] {
+			return false
+		}
+		seen[x.Name] = true
+		defer delete(seen, x.Name)
 		set := 0
 		ok := true
 		ast.Inspect(f, func(n ast.Node) bool {
@@ -106,7 +114,7 @@ func isReflectValue(f *ast.File, e ast.Expr) bool {
 				for i, l := range s.Lhs {
 					if id, isID := l.(*ast.Ident); isID && id.Name == x.Name {
 						set++
-						if len(s.Rhs) != len(s.Lhs) || !isReflectValue(f, s.Rhs[i]) {
+						if len(s.Rhs) != len(s.Lhs) || !isReflectValueSeen(f, s.Rhs[i], seen) {
 							ok = false
 						}
 					}
@@ -115,7 +123,7 @@ func isReflectValue(f *ast.File, e ast.Expr) bool {
 				for i, id := range s.Names {
 					if id.Name == x.Name {
 						set++
-						if len(s.Values) != len(s.Names) || !isReflectValue(f, s.Values[i]) {
+						if len(s.Values) != len(s.Names) || !isReflectValueSeen(f, s.Values[i], seen) {
 							ok = false
 						}
 					}
