@@ -38,6 +38,7 @@ jobs:
       combos-async-rust: ${{ steps.filter.outputs.combos-async-rust }}
       combos-dyn-go: ${{ steps.filter.outputs.combos-dyn-go }}
       combos-dyn-dart: ${{ steps.filter.outputs.combos-dyn-dart }}
+      combos-dyn-rust: ${{ steps.filter.outputs.combos-dyn-rust }}
       stdlib-go: ${{ steps.filter.outputs.stdlib-go }}
       stdlib-dart: ${{ steps.filter.outputs.stdlib-dart }}
       stdlib-rust: ${{ steps.filter.outputs.stdlib-rust }}
@@ -206,7 +207,7 @@ jobs:
               - 'combos/rust/async/**'
               - 'templates/rust/combos/async/**'
 
-            # G22: the combos whose callee is reached by a dynamic call (combos/<lang>/dyn): Go reflect and Dart dynamic; Rust's job comes with its contexts.
+            # G22: the combos whose callee is reached by a dynamic call (combos/<lang>/dyn): Go reflect, Dart dynamic and Rust dyn Any.
             combos-dyn-go:
               - *common
               - 'scripts/ci/go.sh'
@@ -218,6 +219,12 @@ jobs:
               - 'grammar/dart/**'
               - 'combos/dart/dyn/**'
               - 'templates/dart/combos/dyn/**'
+            combos-dyn-rust:
+              - *common
+              - 'scripts/ci/rust.sh'
+              - 'rust-toolchain.toml'
+              - 'combos/rust/dyn/**'
+              - 'templates/rust/combos/dyn/**'
 
             # G16, G20: the std functions of the language (stdlib/<lang>, templates/<lang>/stdlib) and their truth, one job per language in 2 shards.
             stdlib-go:
@@ -806,6 +813,38 @@ jobs:
       - name: Run the Rust async combos checks (shard ${{ matrix.shard }} of 2)
         run: ./scripts/ci/rust.sh async ${{ matrix.shard }} 2
 
+  combos-dyn-rust:
+    needs: changes
+    if: needs.changes.outputs.combos-dyn-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2] # the takes of half of the fixtures each, to stay under 6 minutes
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Rust dyn combos checks (shard ${{ matrix.shard }} of 2)
+        run: ./scripts/ci/rust.sh dyn ${{ matrix.shard }} 2
+
   # G16, G20: the std functions, one job per language; what each checks is the `stdlib` mode of scripts/ci/<lang>.sh.
   stdlib-go:
     needs: changes
@@ -907,7 +946,7 @@ jobs:
   # The user's order for splitting jobs that near the 6 minute line: go (done: go + truth-go) -> combos-async-go -> combos-rust -> combos-go -> dart.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, stdlib-go, stdlib-dart, stdlib-rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, stdlib-go, stdlib-dart, stdlib-rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -916,4 +955,4 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
-          filter-outputs: workflows ghmint go truth-go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust combos-dyn-go combos-dyn-dart stdlib-go stdlib-dart stdlib-rust
+          filter-outputs: workflows ghmint go truth-go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust combos-dyn-go combos-dyn-dart combos-dyn-rust stdlib-go stdlib-dart stdlib-rust

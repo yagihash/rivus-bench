@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_range_value_any_downcast",
+   "base": "range-value",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:29:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:35:5",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:55:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:61:5",
+     "callee": "fixture.rs:43:34 closure"
+    }
+   ]
+  }
+ ]
+}

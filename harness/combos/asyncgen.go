@@ -114,12 +114,15 @@ func treeGoDir(root, tree string, ret bool) (goDir, error) {
 // contexts do not widen the representatives), and the fixtures of ret/na.json (form X) have no return crate; the cells of
 // templates/rust/combos/async/na.json and todo.json (`<fixture>@<ctx>`, or `<ctx>` for the whole context, with `:ret` for the return
 // direction) have no variant.
-func asyncRustDir(root string, ret bool) (rustDir, error) {
+func asyncRustDir(root string, ret bool) (rustDir, error) { return treeRustDir(root, TreeAsync, ret) }
+
+// treeRustDir is asyncRustDir for either tree: the Rust dyn set (G22) is combos/rust/dyn/fixtures, built the same way.
+func treeRustDir(root, tree string, ret bool) (rustDir, error) {
 	d, err := argRustDir(root)
 	if err != nil {
 		return d, err
 	}
-	ctxs := AsyncContexts("rust")
+	ctxs := TreeContexts(tree, "rust")
 	for _, m := range []map[string]string{d.na, d.todo} {
 		for k, v := range m {
 			if id, ok := strings.CutSuffix(k, "@pkg"); ok {
@@ -130,7 +133,7 @@ func asyncRustDir(root string, ret bool) (rustDir, error) {
 		}
 	}
 	for f, m := range map[string]map[string]string{"na": d.na, "todo": d.todo} {
-		cells, err := readReasons(root, "rust", "async/"+f)
+		cells, err := readReasons(root, "rust", tree+"/"+f)
 		if err != nil {
 			return d, err
 		}
@@ -142,12 +145,12 @@ func asyncRustDir(root string, ret bool) (rustDir, error) {
 	}
 	var use []string
 	for _, c := range ctxs {
-		if d.na[c] == "" && d.todo[c] == "" && fileExists(AsyncTemplatePath(root, "rust", c, ret)) {
+		if d.na[c] == "" && d.todo[c] == "" && fileExists(TreeTemplatePath(root, "rust", tree, c, ret)) {
 			use = append(use, c)
 		}
 	}
-	d.ctxs, d.out = use, filepath.Join("combos", "rust", "async", "fixtures")
-	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, ret) }
+	d.ctxs, d.out = use, filepath.Join("combos", "rust", tree, "fixtures")
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadTreeTemplate(root, lang, tree, ctx, ret) }
 	if ret {
 		d.ret, d.suffix = true, asyncRetSuffix
 		if d.retNA, err = readReasons(root, "rust", filepath.Join("ret", "na")); err != nil {
@@ -161,15 +164,11 @@ func asyncRustDir(root string, ret bool) (rustDir, error) {
 // for the three languages).
 func GenerateAsync(root, lang string) error { return GenerateTree(root, lang, TreeAsync) }
 
-// GenerateTree is gen-combos -dir async or dyn. The dyn set (G22) has no Rust yet: the generators of the other languages come with their
-// contexts.
+// GenerateTree is gen-combos -dir async or dyn (both directions, for the three languages).
 func GenerateTree(root, lang, tree string) error {
-	if tree == TreeDyn && lang == "rust" {
-		return fmt.Errorf("gen-combos -dir dyn: no generator for %s yet", lang)
-	}
 	if lang == "rust" {
 		for _, ret := range []bool{false, true} {
-			d, err := asyncRustDir(root, ret)
+			d, err := treeRustDir(root, tree, ret)
 			if err != nil {
 				return err
 			}

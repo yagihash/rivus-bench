@@ -1,0 +1,69 @@
+{
+ "variants": [
+  {
+   "func": "flow_label_outer_any_downcast",
+   "base": "label-outer",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:33:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:39:5",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_label_cond_any_downcast",
+   "base": "label-cond",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:63:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:69:5",
+     "callee": "fixture.rs:47:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:93:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:99:5",
+     "callee": "fixture.rs:77:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_label_outer_string_any_downcast",
+   "base": "label-outer-string",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:123:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:129:5",
+     "callee": "fixture.rs:107:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_any_downcast",
+   "base": "ctrl-2",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:153:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:159:5",
+     "callee": "fixture.rs:137:35 closure"
+    }
+   ]
+  }
+ ]
+}

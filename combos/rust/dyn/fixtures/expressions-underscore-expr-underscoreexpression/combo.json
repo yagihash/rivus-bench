@@ -1,0 +1,82 @@
+{
+ "variants": [
+  {
+   "func": "flow_destructure_any_downcast",
+   "base": "destructure",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:44:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:50:5",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_value_any_downcast",
+   "base": "drop-value",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:85:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:91:5",
+     "callee": "fixture.rs:58:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:126:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:132:5",
+     "callee": "fixture.rs:99:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_destructure_string_any_downcast",
+   "base": "destructure-string",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:167:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:173:5",
+     "callee": "fixture.rs:140:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_drop_value_string_any_downcast",
+   "base": "drop-value-string",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:208:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:214:5",
+     "callee": "fixture.rs:181:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_any_downcast",
+   "base": "ctrl-2",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:249:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:255:5",
+     "callee": "fixture.rs:222:35 closure"
+    }
+   ]
+  }
+ ]
+}

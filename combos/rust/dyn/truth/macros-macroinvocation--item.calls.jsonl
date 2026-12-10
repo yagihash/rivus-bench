@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:101:35 closure","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:121:5"}
+{"callee":"fixture.rs:105:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:114:17"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:37:5"}
+{"callee":"fixture.rs:21:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:30:17"}
+{"callee":"fixture.rs:45:34 closure","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:65:5"}
+{"callee":"fixture.rs:49:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:58:17"}
+{"callee":"fixture.rs:73:35 closure","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:93:5"}
+{"callee":"fixture.rs:77:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast","ctx":"any-downcast","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:86:17"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-macros-macroinvocation--item@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:37:17"}
+{"callee":"fixture.rs:21:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:30:17"}
+{"callee":"fixture.rs:46:34 closure","combo":"rust-macros-macroinvocation--item@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:66:17"}
+{"callee":"fixture.rs:50:20 alpha","combo":"rust-macros-macroinvocation--item@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"macros-macroinvocation--item","implicit":false,"site":"fixture.rs:59:17"}

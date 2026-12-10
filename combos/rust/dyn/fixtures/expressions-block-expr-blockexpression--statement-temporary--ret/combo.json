@@ -1,0 +1,40 @@
+{
+ "variants": [
+  {
+   "func": "flow_statement_end_any_downcast",
+   "base": "statement-end",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:61:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:60:17",
+     "callee": "fixture.rs:17:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:60:17",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:113:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:112:17",
+     "callee": "fixture.rs:69:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:112:17",
+     "callee": "fixture.rs:69:34 closure"
+    }
+   ]
+  }
+ ]
+}

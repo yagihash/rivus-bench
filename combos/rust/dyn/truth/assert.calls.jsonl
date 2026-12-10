@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:105:35 closure","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:141:5"}
+{"callee":"fixture.rs:108:12 rec","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:120:17"}
+{"callee":"fixture.rs:116:16 fmt","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":true,"kind":"fmt","site":"fixture.rs:135:9","stmt":"fixture.rs:135:9","via":"std","via_entry":"std::assert"}
+{"callee":"fixture.rs:149:35 closure","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:185:5"}
+{"callee":"fixture.rs:152:12 rec","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:164:17"}
+{"callee":"fixture.rs:160:16 fmt","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":true,"kind":"fmt","site":"fixture.rs:179:9","stmt":"fixture.rs:179:9","via":"std","via_entry":"std::assert"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:53:5"}
+{"callee":"fixture.rs:20:12 rec","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:32:17"}
+{"callee":"fixture.rs:28:16 fmt","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":true,"kind":"fmt","site":"fixture.rs:47:9","stmt":"fixture.rs:47:9","via":"std","via_entry":"std::assert"}
+{"callee":"fixture.rs:61:34 closure","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:97:5"}
+{"callee":"fixture.rs:64:12 rec","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":false,"site":"fixture.rs:76:17"}
+{"callee":"fixture.rs:72:16 fmt","combo":"rust-assert@any-downcast","ctx":"any-downcast","fixture":"assert","implicit":true,"kind":"fmt","site":"fixture.rs:91:9","stmt":"fixture.rs:91:9","via":"std","via_entry":"std::assert"}

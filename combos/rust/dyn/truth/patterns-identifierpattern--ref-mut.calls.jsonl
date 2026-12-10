@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:113:35 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast","ctx":"any-downcast","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:137:5"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast","ctx":"any-downcast","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:41:5"}
+{"callee":"fixture.rs:49:34 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast","ctx":"any-downcast","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:73:5"}
+{"callee":"fixture.rs:81:35 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast","ctx":"any-downcast","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:105:5"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:41:17"}
+{"callee":"fixture.rs:50:34 closure","combo":"rust-patterns-identifierpattern--ref-mut@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"patterns-identifierpattern--ref-mut","implicit":false,"site":"fixture.rs:74:17"}

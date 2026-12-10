@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_asm_label_any_downcast",
+   "base": "asm-label",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:37:13",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:44:5",
+     "callee": "fixture.rs:19:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:70:13",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:77:5",
+     "callee": "fixture.rs:52:34 closure"
+    }
+   ]
+  }
+ ]
+}

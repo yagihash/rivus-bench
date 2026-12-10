@@ -1,0 +1,76 @@
+use crate::rt::{p, t};
+
+pub fn fixture() {
+    let _a = p("fixture.rs:3:8 fixture");
+    t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{sink, source};
+
+type CtxFne = Box<dyn Fn(i64)>;
+
+pub fn flow_left_any_downcast() {
+    let _a = p("fixture.rs:14:8 flow_left_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFne = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:17:34 closure");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:22:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = ctx_src;
+        let y: i64 = 20;
+        let _k = 30;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        sink(x ^ w.0);
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFne>();
+    let ctx_f: &Box<dyn Fn(i64)> =
+        ctx_d.unwrap();
+    ctx_f(ctx_s);
+}
+
+type CtxFnc = Box<dyn Fn(i64)>;
+
+pub fn ctrl_1_any_downcast() {
+    let _a = p("fixture.rs:47:8 ctrl_1_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:50:34 closure");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:55:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = 10;
+        let y: i64 = 20;
+        let _k = ctx_src;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        sink(x ^ w.0);
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFnc>();
+    let ctx_f: &Box<dyn Fn(i64)> =
+        ctx_d.unwrap();
+    ctx_f(ctx_s);
+}
