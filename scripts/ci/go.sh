@@ -18,11 +18,14 @@ if [ "${1:-}" = programs ]; then # the `programs-go` job (G15, G19: the programs
   programs_mode go
   exit 0
 fi
+if [ "${1:-}" = stdlib ]; then # the `stdlib-go` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+  stdlib_mode go "${2:-1}" "${3:-1}"
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   # In batches: the job was killed (exit 143) in one take of all the fixtures; the batches also log where it stops.
   COMBOS_BATCH=40 combos_mode go
   COMBOS_BATCH=40 combos_ret_mode go # the return direction (CI choice A)
-  stdlib_mode go # the G16 std functions
   exit 0
 fi
 

@@ -19,10 +19,13 @@ if [ "${1:-}" = programs ]; then # the `programs-dart` job (G15, G19: the progra
   programs_mode dart
   exit 0
 fi
+if [ "${1:-}" = stdlib ]; then # the `stdlib-dart` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+  stdlib_mode dart "${2:-1}" "${3:-1}"
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=20 combos_mode dart
   COMBOS_BATCH=20 combos_ret_mode dart # the return direction (CI choice A)
-  stdlib_mode dart # the G16 std functions
   exit 0
 fi
 

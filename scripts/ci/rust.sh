@@ -19,10 +19,13 @@ if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the progra
   programs_mode rust
   exit 0
 fi
+if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functions; shard N of M takes every Mth kind)
+  stdlib_mode rust "${2:-1}" "${3:-1}"
+  exit 0
+fi
 if [ "${1:-}" = combos ]; then
   COMBOS_BATCH=30 combos_mode rust
   COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
-  stdlib_mode rust # the G16 std functions
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"

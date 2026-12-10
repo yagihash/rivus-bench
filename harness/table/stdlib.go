@@ -13,7 +13,7 @@ import (
 // row's id is StdlibID(lang, row). The claim is checked against the runs (a later stage); LoadStdlib checks the form only.
 
 // StdKinds is the closed list of kinds of the stdlib tables.
-var StdKinds = []string{"strings", "format", "encoding", "errors"}
+var StdKinds = []string{"strings", "format", "encoding", "errors", "collections"}
 
 // Carries are the values of a claim: whole (the sink is the source), part (a piece of it), derived (an int decided by it), none.
 var Carries = []string{"whole", "part", "derived", "none"}

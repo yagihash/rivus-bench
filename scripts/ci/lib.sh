@@ -279,10 +279,12 @@ programs_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set programs
 }
 
-# `stdlib_mode <lang>`: the stdlib group of the combos job (G16): the generated stdlib/<lang> files are compared with the commit and the
+# `stdlib_mode <lang> [<shard> <shards>]`: the `stdlib-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
 # set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
+# The take is per kind: shard <shard> (1-based) of <shards> takes every <shards>th kind (the files and the grammar are checked whole by each shard),
+# so that a job stays under its time limit as the kinds grow.
 stdlib_mode() {
-  local lang=$1
+  local lang=$1 shard=${2:-1} shards=${3:-1} kinds
   if [ ! -d "templates/$lang/stdlib" ]; then
     echo "no templates/$lang/stdlib: nothing to check"
     return 0
@@ -290,8 +292,11 @@ stdlib_mode() {
   group "Check the stdlib files ($lang)"
   "$HARNESS" gen-stdlib -lang "$lang"
   check_clean "stdlib/$lang"
-  group "Check the stdlib truth ($lang)"
-  "$HARNESS" take-truth -lang "$lang" -set stdlib -twice=false
+  kinds=$(ls "templates/$lang/stdlib" | sed -n 's/\.json$//p' | grep -v '^na$' | awk -v s="$shard" -v n="$shards" 'NR % n == s % n' | paste -sd, -)
+  group "Check the stdlib truth ($lang, shard $shard of $shards: $kinds)"
+  if [ -n "$kinds" ]; then
+    "$HARNESS" take-truth -lang "$lang" -set stdlib -only "$kinds" -twice=false
+  fi
   check_clean "stdlib/$lang"
   group "Check the stdlib grammar ($lang)"
   "$HARNESS" check-grammar -lang "$lang" -set stdlib

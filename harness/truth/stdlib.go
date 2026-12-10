@@ -17,6 +17,7 @@ import (
 // The stdlib set (docs/SPEC.md §10): stdlib/<lang>/<kind>/ is one fixture per kind, made by gen-stdlib from templates/<lang>/stdlib/<kind>.json,
 // and its truth is stdlib/<lang>/truth/<kind>.flow.jsonl (one row per entry, that is per operand of a std function). There is no calls truth:
 // a call into std is not a row (docs/SPEC.md §3) and no probe sees it, and the fixture functions the variants call have no probes either.
+// The `collections` kind has no take of its own: its rows are tables like the other kinds, and CI takes the kinds in 2 shards per language (scripts/ci/lib.sh stdlib_mode).
 // The take is the one of combos: the fixture is built once, its variants run with the four FlowSources (the string lane of §4.3, every
 // decision sequence), and the calls the probes saw are only checked (below). What is new is `carry`, which the run decides.
 //

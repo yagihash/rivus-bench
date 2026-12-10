@@ -425,7 +425,7 @@ templates/<lang>/stdlib/<kind>.json        the meaning table of a kind
 templates/<lang>/stdlib/na.json            the n/a cells (see below)
 ```
 
-`stdlib/<lang>/<kind>/` has one fixture per kind (`strings`, `format`, `encoding`, `errors`; a closed list) with one variant per operand of each std function it covers: the call and nothing else. The tables are `templates/<lang>/stdlib/<kind>.json`; `harness gen-stdlib -lang <l>` writes the fixtures and `check-grammar -lang <l> -set stdlib` checks them. A language with no table for a kind has no fixture for it.
+`stdlib/<lang>/<kind>/` has one fixture per kind (`strings`, `format`, `encoding`, `errors`, `collections`; a closed list) with one variant per operand of each std function it covers: the call and nothing else. The tables are `templates/<lang>/stdlib/<kind>.json`; `harness gen-stdlib -lang <l>` writes the fixtures and `check-grammar -lang <l> -set stdlib` checks them. A language with no table for a kind has no fixture for it.
 
 A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-strings.ToUpper`, `go-stdlib-strings.ReplaceAll@old`), and it is stable. A row says its function (`std_func`, `std_pkg`, `std_kind`) and its `carry`, which every row has:
 
@@ -435,6 +435,8 @@ A row's id names the function: `<lang>-stdlib-<func>[@<operand>]` (`go-stdlib-st
 | `part` | a piece of it |
 | `derived` | an int that it decides (a length, an index; a bool is sunk as 0/1) |
 | `none` | nothing of it: the result is the same for every source (`flow` is false, `reason: no-dependence`) |
+
+**The `collections` kind** has the functions that hold elements: Go's `slices` and `maps`, and the collection types of Dart and Rust. Its rows are deterministic: a collection holds one element or a fixed list, and a map is read by a fixed key or through sorted keys, never by iteration order. A row that passes a closure to the function names the closure in its operand: `@pass` (the closure only decides), `@mod` (the closure changes the value; in Go it writes a captured variable) and `@const` (the closure ignores the element, the `none` control). The other operands are `@elem`, `@key`, `@val` and `@other`. A function that the language's standard library does not have (Go's `map`, `filter` and `fold`) is an `n/a` cell. A lazy adapter is run to its end (`.toList()`), and a closure over a copy changes nothing outside: a row whose value is never observed because of that (a lazy adapter that is never iterated, a write to a copy) is `none` and stays `none` with no mark, since the language causes it.
 
 **The carry rule.** A table's `carry` is a claim; the run decides, and a mismatch fails the take in either direction. The take runs each variant with the four string sources (`src-1`, `src6`, `src-37`, `src1000`) and counts the distinct values the sink received:
 
