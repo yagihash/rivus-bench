@@ -55,21 +55,33 @@ func LoadRetTemplate(root, lang, ctx string) (*Template, error) {
 
 // AsyncTemplatePath is templates/<lang>/combos/async/<ctx>.tmpl (the argument direction) or <ctx>.ret.tmpl (the return direction, G18).
 func AsyncTemplatePath(root, lang, ctx string, ret bool) string {
+	return TreeTemplatePath(root, lang, TreeAsync, ctx, ret)
+}
+
+// TreeTemplatePath is the template of a context of a two-direction tree (TreeAsync, TreeDyn): templates/<lang>/combos/<tree>/<ctx>.tmpl, or
+// <ctx>.ret.tmpl for the return direction.
+func TreeTemplatePath(root, lang, tree, ctx string, ret bool) string {
 	if ret {
 		ctx += ".ret"
 	}
-	return filepath.Join(root, "templates", lang, "combos", "async", ctx+".tmpl")
+	return filepath.Join(root, "templates", lang, "combos", tree, ctx+".tmpl")
 }
 
 // LoadAsyncTemplate reads the template of an async context (G18); the return one has {RET} as the ret templates have, and the hops of
 // the async edges (SPEC §8). The caller asks only for a context of AsyncContexts(lang).
 func LoadAsyncTemplate(root, lang, ctx string, ret bool) (*Template, error) {
-	if !slices.Contains(AsyncContexts(lang), ctx) {
-		return nil, fmt.Errorf("%s is not an async context of %s", ctx, lang)
+	return LoadTreeTemplate(root, lang, TreeAsync, ctx, ret)
+}
+
+// LoadTreeTemplate is LoadAsyncTemplate for either tree (G22 has the dyn one). The caller asks only for a context of TreeContexts(tree, lang).
+func LoadTreeTemplate(root, lang, tree, ctx string, ret bool) (*Template, error) {
+	if !slices.Contains(TreeContexts(tree, lang), ctx) {
+		return nil, fmt.Errorf("%s is not a %s context of %s", ctx, tree, lang)
 	}
-	t, err := loadTemplate(AsyncTemplatePath(root, lang, ctx, ret), ctx)
+	p := TreeTemplatePath(root, lang, tree, ctx, ret)
+	t, err := loadTemplate(p, ctx)
 	if err == nil && ret && !strings.Contains(t.Text, "{RET}") {
-		return nil, fmt.Errorf("%s: no {RET}", AsyncTemplatePath("", lang, ctx, ret))
+		return nil, fmt.Errorf("%s: no {RET}", TreeTemplatePath("", lang, tree, ctx, ret))
 	}
 	return t, err
 }

@@ -635,7 +635,7 @@ func TestCheckComboAsyncFiles(t *testing.T) {
 	if errs := check(row("go", "go-f@go", `"dir":"ret",`)); len(errs) != 1 {
 		t.Errorf("a ret row with the argument combo id: %v", errs)
 	}
-	if errs := check(row("xmod", "go-f@xmod", "")); len(errs) != 1 || !strings.Contains(errs[0], "not an async context") {
+	if errs := check(row("xmod", "go-f@xmod", "")); len(errs) != 1 || !strings.Contains(errs[0], "not one of its contexts") {
 		t.Errorf("an xmod row in the async tree: %v", errs)
 	}
 	n := 0
@@ -754,5 +754,54 @@ func TestListenerSite(t *testing.T) {
 	}
 	if r := got[0]; !r.Implicit || r.Kind != "std-callback" || r.ViaEntry != "StreamController.add" || r.Line != 12 || r.Col != 7 {
 		t.Errorf("got %+v", r)
+	}
+}
+
+// G22: check-grammar -set combos-dyn passes with no tree; the tree's rows have a dyn ctx, and `dir` (ret or absent) tells the combo id; the list
+// of its contexts is the one of harness/combos.
+func TestCheckComboDynFiles(t *testing.T) {
+	root := t.TempDir()
+	if errs := CheckComboDynFiles(root, "go"); len(errs) != 0 {
+		t.Fatalf("no tree: %v", errs)
+	}
+	dir := filepath.Join(root, "combos", "go", "dyn", "truth")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	row := func(ctx, combo, extra string) string {
+		return `{"combo":"` + combo + `","ctx":"` + ctx + `",` + extra + `"fixture":"f","flow":true,"func":"a","hops":[],"id":"x--` + ctx + `","implicit":false,"sink":"fixture.go:5:1","source":"fixture.go:3:1","type":"int"}` + "\n"
+	}
+	check := func(lines ...string) []string {
+		if err := os.WriteFile(filepath.Join(dir, "f.flow.jsonl"), []byte(strings.Join(lines, "")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return CheckComboDynFiles(root, "go")
+	}
+	if errs := check(row("reflect-call", "go-f@reflect-call", ""), row("reflect-index", "go-f@reflect-index:ret", `"dir":"ret",`)); len(errs) != 0 {
+		t.Errorf("both directions: %v", errs)
+	}
+	if errs := check(row("go", "go-f@go", "")); len(errs) != 1 || !strings.Contains(errs[0], "not one of its contexts") {
+		t.Errorf("an async row in the dyn tree: %v", errs)
+	}
+	n := 0
+	for _, l := range []string{"go", "dart", "rust"} {
+		for _, c := range combos.DynContexts(l) {
+			n++
+			if !treeCtxs[setDyn][c] {
+				t.Errorf("%s is not in the dyn contexts here", c)
+			}
+		}
+	}
+	if n != len(treeCtxs[setDyn]) {
+		t.Errorf("%d dyn contexts in harness/combos, %d here", n, len(treeCtxs[setDyn]))
+	}
+}
+
+// G22: the callees that a dyn context declares as run by reflect.Value.Call are those of its arg-param hops, and no other.
+func TestGoReflectCallees(t *testing.T) {
+	vs := []ComboVariant{{Hops: []Hop{{Edge: "arg-param", Site: "f.go:3:1", Callee: "f.go:9:6"}, {Edge: "return-result", Callee: "f.go:9:6"}, {Edge: "capture", Callee: "f.go:4:1"}}}}
+	got := goReflectCallees(vs)
+	if len(got) != 1 || !got["f.go:9:6"] {
+		t.Errorf("callees = %v", got)
 	}
 }

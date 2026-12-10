@@ -10,6 +10,10 @@ if [ "${1:-}" = async ]; then # the `combos-async-go` job (G18: the body runs in
   COMBOS_BATCH=40 async_mode go
   exit 0
 fi
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-go` job (G22: the callee is reached by reflect)
+  COMBOS_BATCH=40 dyn_mode go "${2:-1}" "${3:-1}"
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0

@@ -63,6 +63,9 @@ var retHops = map[string][]string{
 	// Rust: the closure that std runs (two for scope) and the call in it, whose result `join` hands back; a value sent over a channel
 	"thread": {"capture", "arg-param", "return-result"}, "scope": {"capture", "capture", "arg-param", "return-result"},
 	"mpsc": {"capture", "arg-param", "chan-send", "chan-recv"},
+	// G22, the dyn contexts: the dynamic call is the arg-param hop, and its result the return-result one (any-downcast of Rust comes with its template)
+	"reflect-call": {"arg-param", "return-result"}, "reflect-method": {"arg-param", "return-result"}, "reflect-index": {"arg-param", "return-result"},
+	"dynamic-call": {"arg-param", "return-result"}, "dynamic-fn": {"arg-param", "return-result"}, "fn-apply": {"arg-param", "return-result"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.
@@ -109,12 +112,23 @@ func ComboRetDir(root, lang string) string {
 	return filepath.Join(root, "combos", lang, "return", "truth")
 }
 
-// The trees under combos/<lang>/ besides the base one: the sets "return" (G14), "xmod" (G17) and "async" (G18).
+// The trees under combos/<lang>/ besides the base one: the sets "return" (G14), "xmod" (G17), "async" (G18) and "dyn" (G22).
 const (
 	setReturn = "return"
 	setXmod   = "xmod"
 	setAsync  = "async"
+	setDyn    = "dyn"
 )
+
+// twoDir tells whether the set holds both directions in one tree (<id> and <id>--ret): the async and the dyn ones.
+func twoDir(set string) bool { return set == setAsync || set == setDyn }
+
+// treeCtxs are the contexts of the trees that hold both directions, by set; the rows of a tree have one of its contexts.
+var treeCtxs = map[string]map[string]bool{
+	setAsync: asyncCtxs,
+	setDyn: {"reflect-call": true, "reflect-method": true, "reflect-index": true, "dynamic-call": true, "dynamic-fn": true, "fn-apply": true,
+		"any-downcast": true},
+}
 
 // asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
 var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
@@ -185,20 +199,25 @@ func CheckComboXmodFiles(root, lang string) []string {
 
 // ComboAsyncLang is ComboLang for the fixtures of combos/<lang>/async/fixtures (G18). The build of an async fixture is not written yet:
 // an empty tree takes nothing, and a fixture fails with that reason.
-func ComboAsyncLang(l Lang) (Lang, error) {
+func ComboAsyncLang(l Lang) (Lang, error) { return comboTreeLang(l, setAsync) }
+
+// ComboDynLang is ComboLang for the fixtures of combos/<lang>/dyn/fixtures (G22), built like the async ones.
+func ComboDynLang(l Lang) (Lang, error) { return comboTreeLang(l, setDyn) }
+
+func comboTreeLang(l Lang, tree string) (Lang, error) {
 	l, err := ComboLang(l)
 	if err != nil {
 		return l, err
 	}
 	if l.Name == "dart" {
-		in := filepath.Join("combos", "dart", "async", "fixtures") // one package, built as a base fixture is, from its own tree (<id> and <id>--ret)
+		in := filepath.Join("combos", "dart", tree, "fixtures") // one package, built as a base fixture is, from its own tree (<id> and <id>--ret)
 		l.BuildExtra = func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 			return dartBuildIn(in, root, id, tmp, wrapped, extra)
 		}
 		return l, nil
 	}
 	if l.Name == "go" {
-		in := filepath.Join("combos", "go", "async", "fixtures") // one package, built as a base fixture is, from its own tree
+		in := filepath.Join("combos", "go", tree, "fixtures") // one package, built as a base fixture is, from its own tree
 		l.Build = func(root, id, tmp string, wrapped []byte) (string, error) {
 			return goBuildIn(in, root, id, tmp, wrapped)
 		}
@@ -206,13 +225,13 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 		return l, nil
 	}
 	if l.Name == "rust" {
-		in := filepath.Join("combos", "rust", "async", "fixtures") // one crate, built as a base fixture is, from its own tree
+		in := filepath.Join("combos", "rust", tree, "fixtures") // one crate, built as a base fixture is, from its own tree
 		l.BuildExtra = func(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 			return rustBuildIn(in, root, id, tmp, wrapped, extra)
 		}
 		return l, nil
 	}
-	err = fmt.Errorf("combos/%s/async: the build of an async fixture is not written yet", l.Name)
+	err = fmt.Errorf("combos/%s/%s: the build of a fixture is not written yet", l.Name, tree)
 	l.Build = func(string, string, string, []byte) (string, error) { return "", err }
 	l.BuildExtra = func(string, string, string, []byte, map[string][]byte) (string, error) { return "", err }
 	return l, nil
@@ -221,29 +240,52 @@ func ComboAsyncLang(l Lang) (Lang, error) {
 // TakeCombosAsync is TakeCombos for the fixtures of combos/<lang>/async/fixtures: rows of the async contexts, in the argument direction
 // (no dir) and the return direction (dir "ret"). The tree may not exist yet, or be empty: nothing is taken then.
 func TakeCombosAsync(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
-	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, setAsync), "fixtures")); err != nil && !os.IsNotExist(err) {
+	return takeCombosTree(root, l, opt, setAsync)
+}
+
+// TakeCombosDyn is TakeCombos for the fixtures of combos/<lang>/dyn/fixtures (G22), in both directions like the async set.
+func TakeCombosDyn(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	return takeCombosTree(root, l, opt, setDyn)
+}
+
+func takeCombosTree(root string, l Lang, opt TakeOptions, set string) (map[string][]byte, error) {
+	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, set), "fixtures")); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	} else if len(ents) == 0 {
 		return map[string][]byte{}, nil
 	}
-	return takeComboSet(root, l, opt, setAsync)
+	return takeComboSet(root, l, opt, set)
 }
 
 // WriteCombosAsync writes the files of TakeCombosAsync to combos/<lang>/async/truth; with no tree it writes nothing.
 func WriteCombosAsync(root, lang string, files map[string][]byte) error {
-	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setAsync))); os.IsNotExist(err) {
+	return writeCombosTree(root, lang, setAsync, files)
+}
+
+// WriteCombosDyn writes the files of TakeCombosDyn to combos/<lang>/dyn/truth; with no tree it writes nothing.
+func WriteCombosDyn(root, lang string, files map[string][]byte) error {
+	return writeCombosTree(root, lang, setDyn, files)
+}
+
+func writeCombosTree(root, lang, set string, files map[string][]byte) error {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
 		return nil
 	}
-	return writeDir(filepath.Join(root, comboBase(lang, setAsync), "truth"), files)
+	return writeDir(filepath.Join(root, comboBase(lang, set), "truth"), files)
 }
 
 // CheckComboAsyncFiles is CheckComboFiles for combos/<lang>/async/truth: every row has an async ctx, and a row with dir "ret" has the
 // combo string ending in ":ret". A language with no tree yet has nothing to check.
-func CheckComboAsyncFiles(root, lang string) []string {
-	if _, err := os.Stat(filepath.Join(root, comboBase(lang, setAsync))); os.IsNotExist(err) {
+func CheckComboAsyncFiles(root, lang string) []string { return checkComboTree(root, lang, setAsync) }
+
+// CheckComboDynFiles is CheckComboAsyncFiles for combos/<lang>/dyn/truth: every row has a dyn ctx.
+func CheckComboDynFiles(root, lang string) []string { return checkComboTree(root, lang, setDyn) }
+
+func checkComboTree(root, lang, set string) []string {
+	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
 		return nil
 	}
-	return checkComboFiles(root, lang, setAsync)
+	return checkComboFiles(root, lang, set)
 }
 
 // TakeCombosRet is TakeCombos for the return direction: the fixtures of combos/<lang>/return/fixtures, rows with dir "ret".
@@ -318,10 +360,10 @@ func takeComboSet(root string, l Lang, opt TakeOptions, set string) (map[string]
 			}
 			var flow, calls []byte
 			var err error
-			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id)); serr == nil || set != setAsync {
+			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id)); serr == nil || !twoDir(set) {
 				flow, calls, err = takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, "")
 			}
-			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id+retDir)); err == nil && serr == nil && set == setAsync {
+			if _, serr := os.Stat(filepath.Join(root, comboBase(l.Name, set), "fixtures", id+retDir)); err == nil && serr == nil && twoDir(set) {
 				// the return direction of an async fixture: its rows (dir "ret") follow those of the argument direction
 				var rf, rc []byte
 				if rf, rc, err = takeCombo(root, l, id, byID[id], meaning[id], tmp, opt.Builds, set, retDir); err == nil {
@@ -426,7 +468,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		return fail("%v", err)
 	}
 	obs, strs, log, err := l.FlowCalls(art, FlowSources)
-	if err == nil && set == setAsync { // G18: the async forms are deterministic by design; the take proves it
+	if err == nil && twoDir(set) { // G18, G22: the async forms are deterministic by design; the take proves it
 		err = checkRepeat(l.FlowCalls, art, obs, strs)
 	}
 	if err != nil {
@@ -544,6 +586,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		if set == setAsync {
 			for c := range goStarts(rec.Variants) {
 				declared[c] = []string{"go"}
+			}
+		}
+		if set == setDyn { // G22: the function that a reflect call reaches is called by reflect.Value.Call, an implicit std-callback the base row does not list
+			for c := range goReflectCallees(rec.Variants) {
+				declared[c] = []string{"std-callback"}
 			}
 		}
 	} else if l.Name == "rust" {
@@ -689,6 +736,20 @@ func goStarts(vs []ComboVariant) map[string]bool {
 	return out
 }
 
+// goReflectCallees are the callees that the arg-param hops of the variants of a dyn context name: the function a `reflect.Value.Call` runs.
+// Only an edge to one of them is claimed by the context's declared std-callback; any other implicit call must still be claimed by the row.
+func goReflectCallees(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if h.Edge == "arg-param" && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
+}
+
 // rustStarts are the callees that the hops of the variants declare as run by a thread: the closure that a `capture` hop names in the
 // async contexts of Rust (the closure of `thread::spawn`, and of `s.spawn` and `thread::scope`). std runs it from the spawn, an implicit
 // call that the base row does not list; the resolver reads the spawn from the text at the site (thread-spawn or thread-scope).
@@ -793,14 +854,14 @@ func checkComboFiles(root, lang, set string) []string {
 						errs = append(errs, fmt.Sprintf("%s:%d: a return-direction row needs `dir`: %q", filepath.Base(f), i+1, RetDir))
 					}
 				}
-				if set == setAsync { // one tree for both directions: dir is "ret" or absent, and tells the combo string
+				if twoDir(set) { // one tree for both directions: dir is "ret" or absent, and tells the combo string
 					if d, has := row["dir"]; has && d != RetDir {
 						errs = append(errs, fmt.Sprintf("%s:%d: `dir` is %q or absent, not %v", filepath.Base(f), i+1, RetDir, d))
 					} else if has {
 						want += ":" + RetDir
 					}
-					if c, _ := row["ctx"].(string); !asyncCtxs[c] {
-						errs = append(errs, fmt.Sprintf("%s:%d: a row of the async tree has the ctx %q, not an async context", filepath.Base(f), i+1, row["ctx"]))
+					if c, _ := row["ctx"].(string); !treeCtxs[set][c] {
+						errs = append(errs, fmt.Sprintf("%s:%d: a row of the %s tree has the ctx %q, not one of its contexts", filepath.Base(f), i+1, set, row["ctx"]))
 					}
 				}
 				if set == setXmod && row["ctx"] != "xmod" && row["ctx"] != "xwork" {

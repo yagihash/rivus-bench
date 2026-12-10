@@ -46,18 +46,18 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 		return 0
-	} else if *dir == "async" { // G18: the body runs in an async or concurrent callee; Dart so far
+	} else if *dir == "async" || *dir == "dyn" { // G18: the body runs in an async or concurrent callee; G22: the callee is reached by a dynamic call
 		if *typ != "int" {
-			fmt.Fprintln(stderr, "gen-combos: -dir async has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
+			fmt.Fprintln(stderr, "gen-combos: -dir", *dir, "has no -type", *typ, "(both types are generated from reps.json and reps-string.json)")
 			return 2
 		}
-		if err := combos.GenerateAsync(*root, *lang); err != nil {
+		if err := combos.GenerateTree(*root, *lang, *dir); err != nil {
 			fmt.Fprintln(stderr, "gen-combos:", err)
 			return 1
 		}
 		return 0
 	} else if *dir != "" {
-		fmt.Fprintln(stderr, "gen-combos: -dir ret, xmod, async or empty")
+		fmt.Fprintln(stderr, "gen-combos: -dir ret, xmod, async, dyn or empty")
 		return 2
 	}
 	if *typ == "string" {
@@ -100,6 +100,12 @@ func runGenCombos(args []string, stderr *os.File) int {
 			return 1
 		}
 	}
+	if _, err := os.Stat(filepath.Join(*root, "combos", *lang, "dyn")); err == nil { // G22: the toolchain record of the dyn set
+		if err := writeComboMetaAt(*root, *lang, filepath.Join("combos", *lang, "dyn")); err != nil {
+			fmt.Fprintln(stderr, "gen-combos:", err)
+			return 1
+		}
+	}
 	return 0
 }
 
@@ -125,6 +131,9 @@ func writeComboMetaAt(root, lang, dir string) error {
 	}
 	if filepath.Base(dir) == "async" { // G18: the async contexts of the language
 		m["contexts"] = combos.AsyncContexts(lang)
+	}
+	if filepath.Base(dir) == "dyn" { // G22: the dyn contexts of the language
+		m["contexts"] = combos.DynContexts(lang)
 	}
 	if filepath.Base(dir) == "xmod" { // G17: two modules, joined by the manifest (SPEC §8)
 		m["contexts"], m["modules"], m["join"] = combos.XmodContexts(lang), 2, combos.XmodJoin(lang)

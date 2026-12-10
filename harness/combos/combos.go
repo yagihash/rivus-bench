@@ -33,7 +33,8 @@ type Context struct{ Name, NA string }
 // manifest: xmod joins the two by the manifest (replace, path dependency, workspace), xwork (Go only) by a committed go.work. Their
 // fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
 var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
-	"await", "then", "listen", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope"}
+	"await", "then", "listen", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
+	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast"}
 
 // The async contexts (G18): the body of the construct runs inside an async or concurrent callee, with one writer and one reader that
 // blocks on the writer's completion. Each language has its own (asyncOwn); the others are n/a with a reason of the language. Their
@@ -47,6 +48,46 @@ var asyncNA = map[string]string{
 	"dart": "n/a: Dart has no goroutine, channel or WaitGroup (its concurrency is isolates, which G18 excludes) and no OS thread, mpsc channel or scoped thread",
 	"go":   "n/a: Go has no async/await, Future, Stream or `await for` (its concurrency is goroutines and channels), and no OS thread, mpsc channel or scoped thread",
 	"rust": "n/a: Rust async needs a third-party runtime (tokio), which G18 excludes, so it has no await, Future, Stream or `await for`; its threads and channels are `thread`, `mpsc` and `scope`, not goroutines, `chan` or WaitGroup",
+}
+
+// The dyn contexts (G22): the callee is reached by a dynamic call (Go `reflect`, Dart `dynamic` and `Function.apply`, Rust `dyn Any`). Each
+// language has its own (dynOwn); the others are n/a with a reason of the language. Their fixtures are the tree combos/<lang>/dyn: see IsDyn.
+var dynOwn = map[string][]string{
+	"go": {"reflect-call", "reflect-method", "reflect-index"}, "dart": {"dynamic-call", "dynamic-fn", "fn-apply"}, "rust": {"any-downcast"},
+}
+
+// dynNA is the reason a language has no dyn context of another's: a cause of the language.
+var dynNA = map[string]string{
+	"go":   "n/a: Go has no `dynamic` type or Function.apply and no `dyn Any` downcast (its dynamic calls are `reflect.Value.Call`)",
+	"dart": "n/a: Dart has no `reflect` package at run time (dart:mirrors is out of scope) and no `dyn Any` downcast (its dynamic calls are `dynamic` receivers and Function.apply)",
+	"rust": "n/a: Rust has no runtime reflection, `dynamic` type or Function.apply (std::any only tests and recovers a type: it cannot look up a function or method by name)",
+}
+
+// Tree names of the two-direction trees under combos/<lang>: the async one (G18) and the dyn one (G22).
+const (
+	TreeAsync = "async"
+	TreeDyn   = "dyn"
+)
+
+// IsDyn tells whether the context is one of the G22 contexts, which have a tree of their own (combos/<lang>/dyn).
+func IsDyn(ctx string) bool {
+	for _, cs := range dynOwn {
+		if slices.Contains(cs, ctx) {
+			return true
+		}
+	}
+	return false
+}
+
+// DynContexts are the dyn contexts of a language (G22); the contexts of combos/<lang>/dyn/_meta.json.
+func DynContexts(lang string) []string { return dynOwn[lang] }
+
+// TreeContexts are the contexts of a language in the two-direction tree (TreeAsync or TreeDyn).
+func TreeContexts(tree, lang string) []string {
+	if tree == TreeDyn {
+		return dynOwn[lang]
+	}
+	return asyncOwn[lang]
 }
 
 // IsAsync tells whether the context is one of the G18 contexts, which have a tree of their own (combos/<lang>/async).
@@ -75,6 +116,9 @@ func Contexts(lang string) []Context {
 		}
 		if IsAsync(n) && !slices.Contains(asyncOwn[lang], n) {
 			c.NA = asyncNA[lang]
+		}
+		if IsDyn(n) && !slices.Contains(dynOwn[lang], n) {
+			c.NA = dynNA[lang]
 		}
 		cs = append(cs, c)
 	}
