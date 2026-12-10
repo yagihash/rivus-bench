@@ -602,7 +602,7 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// only the first cell of the rows of the kinds table of §2.6: the header `| kind |` to the first line that is no table row
+	// only the first cell of the rows of the kinds table of §3: the header `| kind |` to the first line that is no table row
 	var table strings.Builder
 	in, sec := false, false
 	for _, l := range strings.Split(string(b), "\n") {
@@ -629,30 +629,48 @@ func TestDesignListsEveryRustKind(t *testing.T) {
 	}
 }
 
-// The backtrace column counts characters, the source offset bytes: a multi-byte character before the `|` of the binding
-// does not move the closure off its binding.
-func TestRustClosureCallNonASCII(t *testing.T) {
-	src := "let é = 1; let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:29 closure\");\n};\nf(1);\n"
-	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure"}
-	if !rustClosureCall(map[string][]string{"fixture.rs": strings.Split(src, "\n")}, "fixture.rs", "", "f(1);", e) {
-		t.Error("a closure bound after a multi-byte character was not tied to its variable")
-	}
+// A call through a value (a closure variable, a loop variable, a parameter, a field, an element) is written in the source as a call, so it
+// is explicit whatever function the value holds. A call whose head is no bound value, or that std makes, is not.
+func TestResolveRustValueCall(t *testing.T) {
+	src := `let é = 1; let mut f = move |x| {
+    let _a = p("fixture.rs:1:29 closure");
+};
+f(1);
+g(2);
+for h in hs {
+    h(3);
 }
-
-// A closure has no name to look for: its call `f(x)` is explicit when an earlier line binds the variable to a closure,
-// and a closure that std calls (or one that the variable is not bound to) is not.
-func TestResolveRustClosureCall(t *testing.T) {
-	src := "let mut f = move |x| {\n    let _a = p(\"fixture.rs:1:18 closure\");\n};\nf(1);\ng(2);\n"
-	e := Edge{Line: 4, Col: 1, Callee: "fixture.rs:1:18 closure"}
-	if res, err := ResolveRust([]byte(src), nil, []Edge{e}); err != nil || res[0].Implicit {
-		t.Errorf("a call of a closure through its variable: %v %v", res, err)
+fn run(k: fn(i32) -> i32, s: &S) {
+    k(4);
+    (s.cb)(5);
+    (*k)(6);
+    fs[0](7);
+}
+struct S {
+    cb: Box<dyn Fn(i32)>,
+    n: i32,
+}
+(s.n)(8);
+`
+	explicit := []Edge{{Line: 4, Col: 1}, {Line: 7, Col: 5}, {Line: 10, Col: 5}, {Line: 11, Col: 5}, {Line: 12, Col: 5}}
+	for _, e := range explicit {
+		e.Callee = "fixture.rs:1:29 closure"
+		if res, err := ResolveRust([]byte(src), nil, []Edge{e}); err != nil || res[0].Implicit {
+			t.Errorf("%+v is not explicit: %v %v", e, res, err)
+		}
 	}
-	// another closure than the one the variable is bound to (a shadowed or rebound variable), one that is not at a `|` of a binding
-	for _, e := range []Edge{{Line: 5, Col: 1, Callee: e.Callee}, {Line: 4, Col: 1, Callee: e.Callee, Via: "std"},
-		{Line: 4, Col: 1, Callee: "fixture.rs:1:15 closure"}, {Line: 4, Col: 1, Callee: "fixture.rs:9:1 closure"}} {
+	// not bound, a field of another type, a call that std makes, and a site that is no call of a value
+	implicit := []Edge{{Line: 5, Col: 1, Callee: "fixture.rs:1:29 closure"}, {Line: 19, Col: 1, Callee: "fixture.rs:1:29 closure"},
+		{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure", Via: "std"}, {Line: 1, Col: 1, Callee: "fixture.rs:1:29 closure"}}
+	for _, e := range implicit {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}
+	}
+	// a closure called where it is written
+	iife := "let y = (|x| {\n    p(1);\n})(2);\n"
+	if res, err := ResolveRust([]byte(iife), nil, []Edge{{Line: 1, Col: 9, Callee: "fixture.rs:1:10 closure"}}); err != nil || res[0].Implicit {
+		t.Errorf("iife: %v %v", res, err)
 	}
 }
 
@@ -1173,8 +1191,8 @@ func TestResolveRustFnPointerIf(t *testing.T) {
 			t.Errorf("%s: %+v %v", name, res, err)
 		}
 	}
-	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 other"}}); err == nil {
-		t.Error("a function that the pointer never holds was read as explicit")
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 other"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a typed pointer is explicit whatever it holds: %+v %v", res, err)
 	}
 }
 
@@ -1186,8 +1204,8 @@ func TestResolveRustFnPointerIfMultiLine(t *testing.T) {
 			t.Errorf("%s: %+v %v", name, res, err)
 		}
 	}
-	if _, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:9:4 other"}}); err == nil {
-		t.Error("a function that the pointer never holds was read as explicit")
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:9:4 other"}}); err != nil || res[0].Implicit {
+		t.Errorf("a call through a typed pointer is explicit whatever it holds: %+v %v", res, err)
 	}
 }
 

@@ -103,7 +103,7 @@ var rustConstructs = map[string]func(pre, text string, e Edge) bool{
 // rustBoxNewRe matches the text from the site of an allocation that std makes through the global allocator: `Box::new(`.
 var rustBoxNewRe = regexp.MustCompile(`^Box::new\s*\(`)
 
-// rustOpKind is a kind of implicit call that an operator on a type of the fixture makes (§2.6): the std::ops or std::cmp
+// rustOpKind is a kind of implicit call that an operator on a type of the fixture makes (§3): the std::ops or std::cmp
 // impl of the fixture is called, with no function of std between it and the expression, or with the provided method
 // of std between them (`a < b` calls std's provided `PartialOrd::lt`, which calls the `partial_cmp` of the fixture: the call
 // is `via: "std"`). The site the backtrace gives is the start of the expression, the left operand; the cause is the operator, so
@@ -443,7 +443,7 @@ var (
 	rustProcDeriveNameRe = regexp.MustCompile(`^\w+\s*[,)]`)
 )
 
-// rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§2.6): the backtrace gives the start of
+// rustMacroRe matches a std macro at the site of an implicit call that the macro makes (§3): the backtrace gives the start of
 // the invocation (`println!`, or `std::println!`), the cause and the site at once. Group 1 is the macro's name.
 var rustMacroRe = regexp.MustCompile(`^(?:std::)?(\w+)!`)
 
@@ -489,7 +489,7 @@ func rustCallRe(name string) *regexp.Regexp {
 
 // rustFnPointerCall tells whether the text at a site is a call `f(` through a variable that an earlier line of the fixture binds
 // to the callee (`let f: fn(i32) -> i32 = name;`, or a later `f = name;`: a pointer that holds either of two functions has an edge to each) or that is a parameter of the enclosing function.
-// The call is written in the source as a call (explicit, §2.6); that the variable is the function item is read from its `let`, so a
+// The call is written in the source as a call (explicit, §3); that the variable is the function item is read from its `let`, so a
 // call that the source does not show as one (`for x in make()`) is not taken for it. The limits: the `let` form is tied to the callee by
 // name, but a parameter is not (the function it holds is what the caller passes, which this function alone does not show), so the
 // call of a parameter is explicit whatever its callee is; and the parameter is looked for in the signature of the nearest `fn`
@@ -515,7 +515,13 @@ func rustFnPointerCall(before []string, text, name string) bool {
 			}
 		}
 	}
-	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + m[1] + `\s*:`)
+	return rustParamOf(before, m[1])
+}
+
+// rustParamOf tells whether name is a parameter of the nearest `fn` above the site, which may span several lines (up to its `{` or `;`),
+// so a closure or nested fn between the two is read as the enclosing one.
+func rustParamOf(before []string, name string) bool {
+	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + name + `\s*:`)
 	for i := len(before) - 1; i >= 0; i-- {
 		if rustFnLineRe.MatchString(before[i]) {
 			sig := ""
@@ -551,34 +557,83 @@ var rustFnLineRe = regexp.MustCompile(`\bfn\s+\w+`)
 
 var rustFnPtrCallRe = regexp.MustCompile(`^(\w+)\s*\(`)
 
-// rustClosureBindRe matches a `let` that binds a variable (group 1) to a closure: the `|` that starts the closure is group 2.
-var rustClosureBindRe = regexp.MustCompile(`\blet\s+(?:mut\s+)?(\w+)\b[^=;]*=\s*(?:move\s+)?(\|)`)
+// rustValueCallRes are the heads of a call through a value, at the start of the text of a site: `f(`, `a.b(`, `(a.b)(` and `(*a)(`
+// (group 1 is the path), `a[i](` (group 2 is the path of the container).
+var rustValueCallRes = []*regexp.Regexp{
+	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\(`),
+	regexp.MustCompile(`^\(\s*\*?\s*(\w+(?:\.\w+)*)\s*\)\s*\(`),
+	regexp.MustCompile(`^(\w+(?:\.\w+)*)\s*\[[^\]]*\]\s*\(`),
+}
 
-// rustClosureCall tells whether the text at a site is a call `f(` of the closure that an earlier line binds to the variable:
-// `let mut f = move |x| {`. The call is written in the source as a call (explicit, §2.6) and the closure has no name to look for
-// (its id is `fixture.rs:L:C closure`, the position of its first `|`), so the binding is what ties the variable to the callee, as for a
-// function pointer: the `|` of the binding has to be at the position of the callee id, so a variable that is shadowed or bound to
-// another closure is not taken for this one. A closure that std calls is reached through `via: "std"` and never takes this path.
-func rustClosureCall(files map[string][]string, site, pre, text string, e Edge) bool {
-	m := rustFnPtrCallRe.FindStringSubmatch(text)
-	iife := rustClosureIIFERe.FindStringSubmatchIndex(text)
-	cm := rustClosureIDRe.FindStringSubmatch(e.Callee)
-	if (m == nil && iife == nil) || cm == nil {
-		return false
+// rustValueCall tells whether the text at a site is a call whose head is a value that the source binds: a variable that a `let` binds
+// to a closure (or gives a type with `fn(`, `Fn`), a `for` pattern variable, a parameter, or a field whose type is a closure, `Box<dyn Fn..>`
+// or `fn(..)`. `f(x)`, `(self.f)(x)`, `(*f)(x)` and `fs[i](x)` are written in the source as calls, so they are explicit whatever function the
+// value holds (SPEC §3); the closure has no name to look for (its id is `fixture.rs:L:C closure`) and a function item that the value holds
+// is not the name the source writes. before is the source above the site, and pre the text of its line in front of it.
+// A closure that std calls is reached through `via: "std"` and never takes this path.
+func rustValueCall(files map[string][]string, before []string, pre, text string) bool {
+	for _, re := range rustValueCallRes {
+		m := re.FindStringSubmatch(text)
+		if m == nil {
+			continue
+		}
+		path := strings.Split(m[1], ".")
+		if len(path) > 1 { // a field: its declaration, in any file of the fixture
+			return rustFieldIsFn(files, path[len(path)-1])
+		}
+		return rustVarIsValue(append(before[:len(before):len(before)], pre), path[0])
 	}
-	file := cm[1]
-	l, _ := strconv.Atoi(cm[2])
-	c, _ := strconv.Atoi(cm[3])
-	lines := files[file]
-	if l < 1 || l > len(lines) {
-		return false
+	return false
+}
+
+// rustFieldIsFn tells whether a struct declares a field called name of a closure, `Box<dyn Fn..>` or `fn(..)` type: the type has `fn(` or
+// `Fn`, or is a type parameter bound by `Fn` (`F` with `F: Fn(..)`).
+func rustFieldIsFn(files map[string][]string, name string) bool {
+	field := regexp.MustCompile(`^\s*(?:pub(?:\([^)]*\))?\s+)?` + name + `\s*:\s*(.*?),?\s*$`)
+	for _, lines := range files {
+		for _, l := range lines {
+			m := field.FindStringSubmatch(l)
+			if m == nil {
+				continue
+			}
+			if rustFnTypeRe.MatchString(m[1]) {
+				return true
+			}
+			if rustTypeParamRe.MatchString(m[1]) && regexp.MustCompile(`\b`+m[1]+`\s*:\s*(?:\w+\s*\+\s*)*Fn`).MatchString(strings.Join(lines, "\n")) {
+				return true
+			}
+		}
 	}
-	if iife != nil { // `(|x| ..)(arg)`: the closure is written where it is called, so its first `|` is in the site's text
-		return file == site && l == e.Line && utf8.RuneCountInString(pre)+utf8.RuneCountInString(text[:iife[2]])+1 == c
+	return false
+}
+
+var (
+	rustFnTypeRe    = regexp.MustCompile(`\bfn\s*\(|\bFn(?:Mut|Once)?\b`)
+	rustTypeParamRe = regexp.MustCompile(`^[A-Z]\w*$`)
+)
+
+// rustVarIsValue tells whether an earlier line (or the text before the site) binds the variable name to a value that is called: a `let` that
+// binds it to a closure (`= move |x| ..`, `= Box::new(|x| ..)`, `= vec![|x| ..]`) or whose type has `fn(` or `Fn`, a `for` pattern that
+// binds it, or a parameter of the enclosing function. The scope is not tracked: a binding anywhere above counts.
+func rustVarIsValue(before []string, name string) bool {
+	let := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b([^=;]*)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
+	start := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b`)
+	for_ := regexp.MustCompile(`\bfor\b[^;{}]*\b` + name + `\b[^;{}]*\bin\b`)
+	for i, l := range before {
+		if for_.MatchString(l) {
+			return true
+		}
+		if start.MatchString(l) {
+			stmt := l
+			for k := i + 1; k < len(before) && !strings.Contains(stmt, ";") && k < i+8; k++ { // one statement, up to its `;`
+				stmt += "\n" + before[k]
+			}
+			if m := let.FindStringSubmatch(stmt); m != nil && (m[2] != "" || rustFnTypeRe.MatchString(m[1])) {
+				return true
+			}
+		}
 	}
-	// the closure is bound to the variable in its own file, which is not always the site's (a context in another file) nor above it
-	b := rustClosureBindRe.FindStringSubmatchIndex(lines[l-1])
-	return b != nil && lines[l-1][b[2]:b[3]] == m[1] && utf8.RuneCountInString(lines[l-1][:b[4]])+1 == c
+	return rustParamOf(before, name)
 }
 
 // rustClosureIDRe is the id of a closure: its file, and the line and column of its first `|`. rustClosureIIFERe matches the text of a closure that is called where it is written.
@@ -586,6 +641,19 @@ var (
 	rustClosureIDRe   = regexp.MustCompile(`^(.+):(\d+):(\d+) closure$`)
 	rustClosureIIFERe = regexp.MustCompile(`^\(\s*(?:move\s+)?(\|)`)
 )
+
+// rustClosureIIFE tells whether the text at a site is a closure called where it is written, `(|x| ..)(arg)`: its first `|` is in the
+// site's text, at the position of the callee id.
+func rustClosureIIFE(site, pre, text string, e Edge) bool {
+	iife := rustClosureIIFERe.FindStringSubmatchIndex(text)
+	cm := rustClosureIDRe.FindStringSubmatch(e.Callee)
+	if iife == nil || cm == nil {
+		return false
+	}
+	l, _ := strconv.Atoi(cm[2])
+	c, _ := strconv.Atoi(cm[3])
+	return cm[1] == site && l == e.Line && utf8.RuneCountInString(pre)+utf8.RuneCountInString(text[:iife[2]])+1 == c
+}
 
 var rustAsmRe = regexp.MustCompile(`^asm!\(`)
 
@@ -666,7 +734,8 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
-		if sym || e.Via != "" || !named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustClosureCall(all, file, pre, text, e) || rustUseAliasCall(lines[:e.Line-1], text, name)) {
+		value := e.Via == "" && (rustValueCall(all, lines[:e.Line-1], pre, text) || rustClosureIIFE(file, pre, text, e))
+		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
@@ -764,7 +833,7 @@ var rustNoMangleRe = regexp.MustCompile(`^\s*#\[(?:unsafe\()?no_mangle\)?\]`)
 
 // rustNoMangleAt says whether the definition that the callee id "fixture.rs:L:C name" names has a `#[no_mangle]` attribute
 // (`#[unsafe(no_mangle)]` in edition 2024) in the lines above it, before the previous item: a call of it written through an
-// `extern` declaration is resolved by the linker, by symbol, and is the kind `extern-symbol` (§2.6).
+// `extern` declaration is resolved by the linker, by symbol, and is the kind `extern-symbol` (§3).
 func rustNoMangleAt(files map[string][]string, callee string) bool {
 	m := calleeAtRe.FindStringSubmatch(callee)
 	if m == nil {
