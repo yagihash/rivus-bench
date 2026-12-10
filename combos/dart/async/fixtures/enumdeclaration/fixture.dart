@@ -67,10 +67,36 @@ Future<void> flow_enum_values_select__listen() async {
   await ctxPending;
 }
 
+enum Shadeflow_enum_values_select__listen_async { lo, hi }
+
+Future<void> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:72:14 ctxListenAI');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Shadeflow_enum_values_select__listen_async.values[a & 1].index;
+  sink(r);
+}
+
+Future<void> flow_enum_values_select__listen_async() async {
+  p('fixture.dart:80:14 flow_enum_values_select__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:85:68 func-lit');
+    ctxPending = ctxListenAI(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
 enum Shadeflow_enum_values_select__awaitfor { lo, hi }
 
 Future<void> flow_enum_values_select__awaitfor() async {
-  p('fixture.dart:72:14 flow_enum_values_select__awaitfor');
+  p('fixture.dart:98:14 flow_enum_values_select__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -84,7 +110,7 @@ Future<void> flow_enum_values_select__awaitfor() async {
 enum Shadectrl_1__await { lo, hi }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:86:14 ctxAwaitC');
+  p('fixture.dart:112:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final r = Shadectrl_1__await.values[a & 1].index;
@@ -92,7 +118,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:94:14 ctrl_1__await');
+  p('fixture.dart:120:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -100,7 +126,7 @@ Future<void> ctrl_1__await() async {
 enum Shadectrl_1__then { lo, hi }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:102:14 ctxThenC');
+  p('fixture.dart:128:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final r = Shadectrl_1__then.values[a & 1].index;
@@ -108,7 +134,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:110:14 ctrl_1__then');
+  p('fixture.dart:136:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -117,7 +143,7 @@ Future<void> ctrl_1__then() async {
 enum Shadectrl_1__listen { lo, hi }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:119:14 ctxListenC');
+  p('fixture.dart:145:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final r = Shadectrl_1__listen.values[a & 1].index;
@@ -125,13 +151,39 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:127:14 ctrl_1__listen');
+  p('fixture.dart:153:14 ctrl_1__listen');
   final ctxS = source();
   Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:132:68 func-lit');
+    p('fixture.dart:158:68 func-lit');
     ctxPending = ctxListenC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+enum Shadectrl_1__listen_async { lo, hi }
+
+Future<void> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:171:14 ctxListenAC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Shadectrl_1__listen_async.values[a & 1].index;
+  sink(r);
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:179:14 ctrl_1__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:184:68 func-lit');
+    ctxPending = ctxListenAC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -143,7 +195,7 @@ Future<void> ctrl_1__listen() async {
 enum Shadectrl_1__awaitfor { lo, hi }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:145:14 ctrl_1__awaitfor');
+  p('fixture.dart:197:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -154,4 +206,4 @@ Future<void> ctrl_1__awaitfor() async {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__await': flow_enum_values_select__await, 'flow_enum_values_select__then': flow_enum_values_select__then, 'flow_enum_values_select__listen': flow_enum_values_select__listen, 'flow_enum_values_select__awaitfor': flow_enum_values_select__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__await': flow_enum_values_select__await, 'flow_enum_values_select__then': flow_enum_values_select__then, 'flow_enum_values_select__listen': flow_enum_values_select__listen, 'flow_enum_values_select__listen_async': flow_enum_values_select__listen_async, 'flow_enum_values_select__awaitfor': flow_enum_values_select__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor};

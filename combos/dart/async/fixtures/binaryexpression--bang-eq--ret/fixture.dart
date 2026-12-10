@@ -94,15 +94,50 @@ Future<void> flow_left__listen() async {
   sink(ctxGot);
 }
 
+int kflow_left__listen_async(int v) {
+  p('fixture.dart:97:5 kflow_left__listen_async');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as int;
+}
+
+Future<int> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:104:13 ctxListenAI');
+  final u = 30;
+  final l0 = ctxSrc;
+  final r0 = 20;
+  final l = kflow_left__listen_async(l0);
+  final rr = kflow_left__listen_async(r0);
+  final r = l != rr;
+  return r ? 1 : 0;
+}
+
+Future<void> flow_left__listen_async() async {
+  p('fixture.dart:115:14 flow_left__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:120:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAI(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 int kflow_left__awaitfor(int v) {
-  p('fixture.dart:97:5 kflow_left__awaitfor');
+  p('fixture.dart:132:5 kflow_left__awaitfor');
   final Object o = v;
   final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
   return r as int;
 }
 
 Future<void> flow_left__awaitfor() async {
-  p('fixture.dart:104:14 flow_left__awaitfor');
+  p('fixture.dart:139:14 flow_left__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -119,14 +154,14 @@ Future<void> flow_left__awaitfor() async {
 }
 
 int kctrl_1__await(int v) {
-  p('fixture.dart:121:5 kctrl_1__await');
+  p('fixture.dart:156:5 kctrl_1__await');
   final Object o = v;
   final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
   return r as int;
 }
 
 Future<int> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:128:13 ctxAwaitC');
+  p('fixture.dart:163:13 ctxAwaitC');
   final u = ctxSrc;
   final l0 = 10;
   final r0 = 20;
@@ -137,21 +172,21 @@ Future<int> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:139:14 ctrl_1__await');
+  p('fixture.dart:174:14 ctrl_1__await');
   final ctxS = source();
   final ctxR = await ctxAwaitC(ctxS);
   sink(ctxR);
 }
 
 int kctrl_1__then(int v) {
-  p('fixture.dart:146:5 kctrl_1__then');
+  p('fixture.dart:181:5 kctrl_1__then');
   final Object o = v;
   final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
   return r as int;
 }
 
 Future<int> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:153:13 ctxThenC');
+  p('fixture.dart:188:13 ctxThenC');
   final u = ctxSrc;
   final l0 = 10;
   final r0 = 20;
@@ -162,7 +197,7 @@ Future<int> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:164:14 ctrl_1__then');
+  p('fixture.dart:199:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenC);
@@ -170,14 +205,14 @@ Future<void> ctrl_1__then() async {
 }
 
 int kctrl_1__listen(int v) {
-  p('fixture.dart:172:5 kctrl_1__listen');
+  p('fixture.dart:207:5 kctrl_1__listen');
   final Object o = v;
   final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
   return r as int;
 }
 
 Future<int> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:179:13 ctxListenC');
+  p('fixture.dart:214:13 ctxListenC');
   final u = ctxSrc;
   final l0 = 10;
   final r0 = 20;
@@ -188,12 +223,12 @@ Future<int> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:190:14 ctrl_1__listen');
+  p('fixture.dart:225:14 ctrl_1__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:195:68 func-lit');
+    p('fixture.dart:230:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
@@ -204,15 +239,50 @@ Future<void> ctrl_1__listen() async {
   sink(ctxGot);
 }
 
+int kctrl_1__listen_async(int v) {
+  p('fixture.dart:242:5 kctrl_1__listen_async');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as int;
+}
+
+Future<int> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:249:13 ctxListenAC');
+  final u = ctxSrc;
+  final l0 = 10;
+  final r0 = 20;
+  final l = kctrl_1__listen_async(l0);
+  final rr = kctrl_1__listen_async(r0);
+  final r = l != rr;
+  return r ? 1 : 0;
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:260:14 ctrl_1__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:265:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAC(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 int kctrl_1__awaitfor(int v) {
-  p('fixture.dart:207:5 kctrl_1__awaitfor');
+  p('fixture.dart:277:5 kctrl_1__awaitfor');
   final Object o = v;
   final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
   return r as int;
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:214:14 ctrl_1__awaitfor');
+  p('fixture.dart:284:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -228,4 +298,4 @@ Future<void> ctrl_1__awaitfor() async {
   sink(ctxGot);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_left__await': flow_left__await, 'flow_left__then': flow_left__then, 'flow_left__listen': flow_left__listen, 'flow_left__awaitfor': flow_left__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_left__await': flow_left__await, 'flow_left__then': flow_left__then, 'flow_left__listen': flow_left__listen, 'flow_left__listen_async': flow_left__listen_async, 'flow_left__awaitfor': flow_left__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor};

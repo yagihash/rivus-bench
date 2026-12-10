@@ -97,19 +97,55 @@ Future<void> flow_const_arg_getter__listen() async {
   sink(ctxGot);
 }
 
+class Kflow_const_arg_getter__listen_async {
+  final int a;
+  final int b;
+  const Kflow_const_arg_getter__listen_async(this.a) : b = 0;
+
+  int get sum {
+    p('fixture.dart:105:11 Kflow_const_arg_getter__listen_async.sum');
+    return a + b;
+  }
+}
+
+Future<int> ctxListenAE(int ctxSrc) async {
+  p('fixture.dart:111:13 ctxListenAE');
+  final a = ctxSrc;
+  final u = 20;
+  final r = Kflow_const_arg_getter__listen_async(a).sum;
+  return r;
+}
+
+Future<void> flow_const_arg_getter__listen_async() async {
+  p('fixture.dart:119:14 flow_const_arg_getter__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:124:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAE(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 class Kflow_const_arg_getter__awaitfor {
   final int a;
   final int b;
   const Kflow_const_arg_getter__awaitfor(this.a) : b = 0;
 
   int get sum {
-    p('fixture.dart:105:11 Kflow_const_arg_getter__awaitfor.sum');
+    p('fixture.dart:141:11 Kflow_const_arg_getter__awaitfor.sum');
     return a + b;
   }
 }
 
 Future<void> flow_const_arg_getter__awaitfor() async {
-  p('fixture.dart:111:14 flow_const_arg_getter__awaitfor');
+  p('fixture.dart:147:14 flow_const_arg_getter__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -128,13 +164,13 @@ class Kctrl_1__await {
   const Kctrl_1__await(this.a) : b = 0;
 
   int get sum {
-    p('fixture.dart:130:11 Kctrl_1__await.sum');
+    p('fixture.dart:166:11 Kctrl_1__await.sum');
     return a + b;
   }
 }
 
 Future<int> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:136:13 ctxAwaitC');
+  p('fixture.dart:172:13 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final r = Kctrl_1__await(a).sum;
@@ -142,7 +178,7 @@ Future<int> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:144:14 ctrl_1__await');
+  p('fixture.dart:180:14 ctrl_1__await');
   final ctxS = source();
   final ctxR = await ctxAwaitC(ctxS);
   sink(ctxR);
@@ -154,13 +190,13 @@ class Kctrl_1__then {
   const Kctrl_1__then(this.a) : b = 0;
 
   int get sum {
-    p('fixture.dart:156:11 Kctrl_1__then.sum');
+    p('fixture.dart:192:11 Kctrl_1__then.sum');
     return a + b;
   }
 }
 
 Future<int> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:162:13 ctxThenC');
+  p('fixture.dart:198:13 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final r = Kctrl_1__then(a).sum;
@@ -168,7 +204,7 @@ Future<int> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:170:14 ctrl_1__then');
+  p('fixture.dart:206:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenC);
@@ -181,13 +217,13 @@ class Kctrl_1__listen {
   const Kctrl_1__listen(this.a) : b = 0;
 
   int get sum {
-    p('fixture.dart:183:11 Kctrl_1__listen.sum');
+    p('fixture.dart:219:11 Kctrl_1__listen.sum');
     return a + b;
   }
 }
 
 Future<int> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:189:13 ctxListenC');
+  p('fixture.dart:225:13 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final r = Kctrl_1__listen(a).sum;
@@ -195,16 +231,52 @@ Future<int> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:197:14 ctrl_1__listen');
+  p('fixture.dart:233:14 ctrl_1__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:202:68 func-lit');
+    p('fixture.dart:238:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   final int ctxR = await ctxListenC(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
+class Kctrl_1__listen_async {
+  final int a;
+  final int b;
+  const Kctrl_1__listen_async(this.a) : b = 0;
+
+  int get sum {
+    p('fixture.dart:255:11 Kctrl_1__listen_async.sum');
+    return a + b;
+  }
+}
+
+Future<int> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:261:13 ctxListenAC');
+  final a = 10;
+  final u = ctxSrc;
+  final r = Kctrl_1__listen_async(a).sum;
+  return r;
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:269:14 ctrl_1__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:274:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAC(ctxS);
   ctxCtl.add(ctxR);
   ctxCtl.close();
   await ctxDone;
@@ -217,13 +289,13 @@ class Kctrl_1__awaitfor {
   const Kctrl_1__awaitfor(this.a) : b = 0;
 
   int get sum {
-    p('fixture.dart:219:11 Kctrl_1__awaitfor.sum');
+    p('fixture.dart:291:11 Kctrl_1__awaitfor.sum');
     return a + b;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:225:14 ctrl_1__awaitfor');
+  p('fixture.dart:297:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -236,4 +308,4 @@ Future<void> ctrl_1__awaitfor() async {
   sink(ctxGot);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_const_arg_getter__await': flow_const_arg_getter__await, 'flow_const_arg_getter__then': flow_const_arg_getter__then, 'flow_const_arg_getter__listen': flow_const_arg_getter__listen, 'flow_const_arg_getter__awaitfor': flow_const_arg_getter__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_const_arg_getter__await': flow_const_arg_getter__await, 'flow_const_arg_getter__then': flow_const_arg_getter__then, 'flow_const_arg_getter__listen': flow_const_arg_getter__listen, 'flow_const_arg_getter__listen_async': flow_const_arg_getter__listen_async, 'flow_const_arg_getter__awaitfor': flow_const_arg_getter__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor};

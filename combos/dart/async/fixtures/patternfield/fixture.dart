@@ -88,6 +88,39 @@ Future<void> flow_patfield_second__listen() async {
   await ctxPending;
 }
 
+class Pairflow_patfield_second__listen_async {
+  final int first;
+  final int second;
+  const Pairflow_patfield_second__listen_async(this.first, this.second);
+}
+
+Future<void> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:97:14 ctxListenAI');
+  final a = 10;
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second__listen_async(a, b);
+  final u = 30;
+  if (pr case Pairflow_patfield_second__listen_async(second: var v)) {
+    sink(v);
+  }
+}
+
+Future<void> flow_patfield_second__listen_async() async {
+  p('fixture.dart:108:14 flow_patfield_second__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:113:68 func-lit');
+    ctxPending = ctxListenAI(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
 class Pairflow_patfield_second__awaitfor {
   final int first;
   final int second;
@@ -95,7 +128,7 @@ class Pairflow_patfield_second__awaitfor {
 }
 
 Future<void> flow_patfield_second__awaitfor() async {
-  p('fixture.dart:97:14 flow_patfield_second__awaitfor');
+  p('fixture.dart:130:14 flow_patfield_second__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -116,7 +149,7 @@ class Pairctrl_1__await {
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:118:14 ctxAwaitC');
+  p('fixture.dart:151:14 ctxAwaitC');
   final a = 10;
   final b = 20;
   final pr = Pairctrl_1__await(a, b);
@@ -127,7 +160,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:129:14 ctrl_1__await');
+  p('fixture.dart:162:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -139,7 +172,7 @@ class Pairctrl_1__then {
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:141:14 ctxThenC');
+  p('fixture.dart:174:14 ctxThenC');
   final a = 10;
   final b = 20;
   final pr = Pairctrl_1__then(a, b);
@@ -150,7 +183,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:152:14 ctrl_1__then');
+  p('fixture.dart:185:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -163,7 +196,7 @@ class Pairctrl_1__listen {
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:165:14 ctxListenC');
+  p('fixture.dart:198:14 ctxListenC');
   final a = 10;
   final b = 20;
   final pr = Pairctrl_1__listen(a, b);
@@ -174,13 +207,46 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:176:14 ctrl_1__listen');
+  p('fixture.dart:209:14 ctrl_1__listen');
   final ctxS = source();
   Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:181:68 func-lit');
+    p('fixture.dart:214:68 func-lit');
     ctxPending = ctxListenC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Pairctrl_1__listen_async {
+  final int first;
+  final int second;
+  const Pairctrl_1__listen_async(this.first, this.second);
+}
+
+Future<void> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:231:14 ctxListenAC');
+  final a = 10;
+  final b = 20;
+  final pr = Pairctrl_1__listen_async(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_1__listen_async(second: var v)) {
+    sink(v);
+  }
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:242:14 ctrl_1__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:247:68 func-lit');
+    ctxPending = ctxListenAC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -196,7 +262,7 @@ class Pairctrl_1__awaitfor {
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:198:14 ctrl_1__awaitfor');
+  p('fixture.dart:264:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -217,7 +283,7 @@ class Pairflow_patfield_second_string__await {
 }
 
 Future<void> ctxAwaitSI(String ctxSrc) async {
-  p('fixture.dart:219:14 ctxAwaitSI');
+  p('fixture.dart:285:14 ctxAwaitSI');
   final a = "c10";
   final b = ctxSrc;
   final pr = Pairflow_patfield_second_string__await(a, b);
@@ -228,7 +294,7 @@ Future<void> ctxAwaitSI(String ctxSrc) async {
 }
 
 Future<void> flow_patfield_second_string__await() async {
-  p('fixture.dart:230:14 flow_patfield_second_string__await');
+  p('fixture.dart:296:14 flow_patfield_second_string__await');
   final ctxS = sourceString();
   await ctxAwaitSI(ctxS);
 }
@@ -240,7 +306,7 @@ class Pairflow_patfield_second_string__then {
 }
 
 Future<void> ctxThenSI(String ctxSrc) async {
-  p('fixture.dart:242:14 ctxThenSI');
+  p('fixture.dart:308:14 ctxThenSI');
   final a = "c10";
   final b = ctxSrc;
   final pr = Pairflow_patfield_second_string__then(a, b);
@@ -251,7 +317,7 @@ Future<void> ctxThenSI(String ctxSrc) async {
 }
 
 Future<void> flow_patfield_second_string__then() async {
-  p('fixture.dart:253:14 flow_patfield_second_string__then');
+  p('fixture.dart:319:14 flow_patfield_second_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSI);
@@ -264,7 +330,7 @@ class Pairflow_patfield_second_string__listen {
 }
 
 Future<void> ctxListenSI(String ctxSrc) async {
-  p('fixture.dart:266:14 ctxListenSI');
+  p('fixture.dart:332:14 ctxListenSI');
   final a = "c10";
   final b = ctxSrc;
   final pr = Pairflow_patfield_second_string__listen(a, b);
@@ -275,13 +341,46 @@ Future<void> ctxListenSI(String ctxSrc) async {
 }
 
 Future<void> flow_patfield_second_string__listen() async {
-  p('fixture.dart:277:14 flow_patfield_second_string__listen');
+  p('fixture.dart:343:14 flow_patfield_second_string__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:282:74 func-lit');
+    p('fixture.dart:348:74 func-lit');
     ctxPending = ctxListenSI(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Pairflow_patfield_second_string__listen_async {
+  final String first;
+  final String second;
+  const Pairflow_patfield_second_string__listen_async(this.first, this.second);
+}
+
+Future<void> ctxListenASI(String ctxSrc) async {
+  p('fixture.dart:365:14 ctxListenASI');
+  final a = "c10";
+  final b = ctxSrc;
+  final pr = Pairflow_patfield_second_string__listen_async(a, b);
+  final u = "c30";
+  if (pr case Pairflow_patfield_second_string__listen_async(second: var v)) {
+    sinkString(v);
+  }
+}
+
+Future<void> flow_patfield_second_string__listen_async() async {
+  p('fixture.dart:376:14 flow_patfield_second_string__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:381:74 func-lit');
+    ctxPending = ctxListenASI(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -297,7 +396,7 @@ class Pairflow_patfield_second_string__awaitfor {
 }
 
 Future<void> flow_patfield_second_string__awaitfor() async {
-  p('fixture.dart:299:14 flow_patfield_second_string__awaitfor');
+  p('fixture.dart:398:14 flow_patfield_second_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -318,7 +417,7 @@ class Pairctrl_2__await {
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:320:14 ctxAwaitSC');
+  p('fixture.dart:419:14 ctxAwaitSC');
   final a = "c10";
   final b = "c20";
   final pr = Pairctrl_2__await(a, b);
@@ -329,7 +428,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:331:14 ctrl_2__await');
+  p('fixture.dart:430:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -341,7 +440,7 @@ class Pairctrl_2__then {
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:343:14 ctxThenSC');
+  p('fixture.dart:442:14 ctxThenSC');
   final a = "c10";
   final b = "c20";
   final pr = Pairctrl_2__then(a, b);
@@ -352,7 +451,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:354:14 ctrl_2__then');
+  p('fixture.dart:453:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -365,7 +464,7 @@ class Pairctrl_2__listen {
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:367:14 ctxListenSC');
+  p('fixture.dart:466:14 ctxListenSC');
   final a = "c10";
   final b = "c20";
   final pr = Pairctrl_2__listen(a, b);
@@ -376,13 +475,46 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:378:14 ctrl_2__listen');
+  p('fixture.dart:477:14 ctrl_2__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:383:74 func-lit');
+    p('fixture.dart:482:74 func-lit');
     ctxPending = ctxListenSC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Pairctrl_2__listen_async {
+  final String first;
+  final String second;
+  const Pairctrl_2__listen_async(this.first, this.second);
+}
+
+Future<void> ctxListenASC(String ctxSrc) async {
+  p('fixture.dart:499:14 ctxListenASC');
+  final a = "c10";
+  final b = "c20";
+  final pr = Pairctrl_2__listen_async(a, b);
+  final u = ctxSrc;
+  if (pr case Pairctrl_2__listen_async(second: var v)) {
+    sinkString(v);
+  }
+}
+
+Future<void> ctrl_2__listen_async() async {
+  p('fixture.dart:510:14 ctrl_2__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:515:74 func-lit');
+    ctxPending = ctxListenASC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -398,7 +530,7 @@ class Pairctrl_2__awaitfor {
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:400:14 ctrl_2__awaitfor');
+  p('fixture.dart:532:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -412,4 +544,4 @@ Future<void> ctrl_2__awaitfor() async {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__await': flow_patfield_second__await, 'flow_patfield_second__then': flow_patfield_second__then, 'flow_patfield_second__listen': flow_patfield_second__listen, 'flow_patfield_second__awaitfor': flow_patfield_second__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_patfield_second_string__await': flow_patfield_second_string__await, 'flow_patfield_second_string__then': flow_patfield_second_string__then, 'flow_patfield_second_string__listen': flow_patfield_second_string__listen, 'flow_patfield_second_string__awaitfor': flow_patfield_second_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__awaitfor': ctrl_2__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__await': flow_patfield_second__await, 'flow_patfield_second__then': flow_patfield_second__then, 'flow_patfield_second__listen': flow_patfield_second__listen, 'flow_patfield_second__listen_async': flow_patfield_second__listen_async, 'flow_patfield_second__awaitfor': flow_patfield_second__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_patfield_second_string__await': flow_patfield_second_string__await, 'flow_patfield_second_string__then': flow_patfield_second_string__then, 'flow_patfield_second_string__listen': flow_patfield_second_string__listen, 'flow_patfield_second_string__listen_async': flow_patfield_second_string__listen_async, 'flow_patfield_second_string__awaitfor': flow_patfield_second_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__listen_async': ctrl_2__listen_async, 'ctrl_2__awaitfor': ctrl_2__awaitfor};

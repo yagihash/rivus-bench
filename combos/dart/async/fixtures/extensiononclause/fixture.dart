@@ -103,6 +103,44 @@ Future<void> flow_extension_on_sub_method_arg__listen() async {
   await ctxPending;
 }
 
+class Bqflow_extension_on_sub_method_arg__listen_async {
+  int v = 0;
+}
+
+class Sqflow_extension_on_sub_method_arg__listen_async extends Bqflow_extension_on_sub_method_arg__listen_async {}
+
+extension SqExtflow_extension_on_sub_method_arg__listen_async on Sqflow_extension_on_sub_method_arg__listen_async {
+  int addSub(int by) {
+    p('fixture.dart:113:7 SqExtflow_extension_on_sub_method_arg__listen_async.addSub');
+    return v + by;
+  }
+}
+
+Future<void> ctxListenAE(int ctxSrc) async {
+  p('fixture.dart:119:14 ctxListenAE');
+  final a = ctxSrc;
+  final u = 20;
+  final s = Sqflow_extension_on_sub_method_arg__listen_async();
+  final r = s.addSub(a);
+  sink(r);
+}
+
+Future<void> flow_extension_on_sub_method_arg__listen_async() async {
+  p('fixture.dart:128:14 flow_extension_on_sub_method_arg__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:133:68 func-lit');
+    ctxPending = ctxListenAE(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
 class Bqflow_extension_on_sub_method_arg__awaitfor {
   int v = 0;
 }
@@ -111,13 +149,13 @@ class Sqflow_extension_on_sub_method_arg__awaitfor extends Bqflow_extension_on_s
 
 extension SqExtflow_extension_on_sub_method_arg__awaitfor on Sqflow_extension_on_sub_method_arg__awaitfor {
   int addSub(int by) {
-    p('fixture.dart:113:7 SqExtflow_extension_on_sub_method_arg__awaitfor.addSub');
+    p('fixture.dart:151:7 SqExtflow_extension_on_sub_method_arg__awaitfor.addSub');
     return v + by;
   }
 }
 
 Future<void> flow_extension_on_sub_method_arg__awaitfor() async {
-  p('fixture.dart:119:14 flow_extension_on_sub_method_arg__awaitfor');
+  p('fixture.dart:157:14 flow_extension_on_sub_method_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -137,13 +175,13 @@ class Sqctrl_1__await extends Bqctrl_1__await {}
 
 extension SqExtctrl_1__await on Sqctrl_1__await {
   int addSub(int by) {
-    p('fixture.dart:139:7 SqExtctrl_1__await.addSub');
+    p('fixture.dart:177:7 SqExtctrl_1__await.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:145:14 ctxAwaitC');
+  p('fixture.dart:183:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final s = Sqctrl_1__await();
@@ -152,7 +190,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:154:14 ctrl_1__await');
+  p('fixture.dart:192:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -165,13 +203,13 @@ class Sqctrl_1__then extends Bqctrl_1__then {}
 
 extension SqExtctrl_1__then on Sqctrl_1__then {
   int addSub(int by) {
-    p('fixture.dart:167:7 SqExtctrl_1__then.addSub');
+    p('fixture.dart:205:7 SqExtctrl_1__then.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:173:14 ctxThenC');
+  p('fixture.dart:211:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final s = Sqctrl_1__then();
@@ -180,7 +218,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:182:14 ctrl_1__then');
+  p('fixture.dart:220:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -194,13 +232,13 @@ class Sqctrl_1__listen extends Bqctrl_1__listen {}
 
 extension SqExtctrl_1__listen on Sqctrl_1__listen {
   int addSub(int by) {
-    p('fixture.dart:196:7 SqExtctrl_1__listen.addSub');
+    p('fixture.dart:234:7 SqExtctrl_1__listen.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:202:14 ctxListenC');
+  p('fixture.dart:240:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final s = Sqctrl_1__listen();
@@ -209,13 +247,51 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:211:14 ctrl_1__listen');
+  p('fixture.dart:249:14 ctrl_1__listen');
   final ctxS = source();
   Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:216:68 func-lit');
+    p('fixture.dart:254:68 func-lit');
     ctxPending = ctxListenC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Bqctrl_1__listen_async {
+  int v = 0;
+}
+
+class Sqctrl_1__listen_async extends Bqctrl_1__listen_async {}
+
+extension SqExtctrl_1__listen_async on Sqctrl_1__listen_async {
+  int addSub(int by) {
+    p('fixture.dart:272:7 SqExtctrl_1__listen_async.addSub');
+    return v + by;
+  }
+}
+
+Future<void> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:278:14 ctxListenAC');
+  final a = 10;
+  final u = ctxSrc;
+  final s = Sqctrl_1__listen_async();
+  final r = s.addSub(a);
+  sink(r);
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:287:14 ctrl_1__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:292:68 func-lit');
+    ctxPending = ctxListenAC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -232,13 +308,13 @@ class Sqctrl_1__awaitfor extends Bqctrl_1__awaitfor {}
 
 extension SqExtctrl_1__awaitfor on Sqctrl_1__awaitfor {
   int addSub(int by) {
-    p('fixture.dart:234:7 SqExtctrl_1__awaitfor.addSub');
+    p('fixture.dart:310:7 SqExtctrl_1__awaitfor.addSub');
     return v + by;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:240:14 ctrl_1__awaitfor');
+  p('fixture.dart:316:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -258,13 +334,13 @@ class Sqflow_extension_on_sub_method_arg_string__await extends Bqflow_extension_
 
 extension SqExtflow_extension_on_sub_method_arg_string__await on Sqflow_extension_on_sub_method_arg_string__await {
   String addSub(String by) {
-    p('fixture.dart:260:10 SqExtflow_extension_on_sub_method_arg_string__await.addSub');
+    p('fixture.dart:336:10 SqExtflow_extension_on_sub_method_arg_string__await.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:266:14 ctxAwaitSE');
+  p('fixture.dart:342:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   final s = Sqflow_extension_on_sub_method_arg_string__await();
@@ -273,7 +349,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_on_sub_method_arg_string__await() async {
-  p('fixture.dart:275:14 flow_extension_on_sub_method_arg_string__await');
+  p('fixture.dart:351:14 flow_extension_on_sub_method_arg_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -286,13 +362,13 @@ class Sqflow_extension_on_sub_method_arg_string__then extends Bqflow_extension_o
 
 extension SqExtflow_extension_on_sub_method_arg_string__then on Sqflow_extension_on_sub_method_arg_string__then {
   String addSub(String by) {
-    p('fixture.dart:288:10 SqExtflow_extension_on_sub_method_arg_string__then.addSub');
+    p('fixture.dart:364:10 SqExtflow_extension_on_sub_method_arg_string__then.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:294:14 ctxThenSE');
+  p('fixture.dart:370:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   final s = Sqflow_extension_on_sub_method_arg_string__then();
@@ -301,7 +377,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_on_sub_method_arg_string__then() async {
-  p('fixture.dart:303:14 flow_extension_on_sub_method_arg_string__then');
+  p('fixture.dart:379:14 flow_extension_on_sub_method_arg_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -315,13 +391,13 @@ class Sqflow_extension_on_sub_method_arg_string__listen extends Bqflow_extension
 
 extension SqExtflow_extension_on_sub_method_arg_string__listen on Sqflow_extension_on_sub_method_arg_string__listen {
   String addSub(String by) {
-    p('fixture.dart:317:10 SqExtflow_extension_on_sub_method_arg_string__listen.addSub');
+    p('fixture.dart:393:10 SqExtflow_extension_on_sub_method_arg_string__listen.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:323:14 ctxListenSE');
+  p('fixture.dart:399:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   final s = Sqflow_extension_on_sub_method_arg_string__listen();
@@ -330,13 +406,51 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_extension_on_sub_method_arg_string__listen() async {
-  p('fixture.dart:332:14 flow_extension_on_sub_method_arg_string__listen');
+  p('fixture.dart:408:14 flow_extension_on_sub_method_arg_string__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:337:74 func-lit');
+    p('fixture.dart:413:74 func-lit');
     ctxPending = ctxListenSE(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Bqflow_extension_on_sub_method_arg_string__listen_async {
+  String v = "";
+}
+
+class Sqflow_extension_on_sub_method_arg_string__listen_async extends Bqflow_extension_on_sub_method_arg_string__listen_async {}
+
+extension SqExtflow_extension_on_sub_method_arg_string__listen_async on Sqflow_extension_on_sub_method_arg_string__listen_async {
+  String addSub(String by) {
+    p('fixture.dart:431:10 SqExtflow_extension_on_sub_method_arg_string__listen_async.addSub');
+    return v + by;
+  }
+}
+
+Future<void> ctxListenASE(String ctxSrc) async {
+  p('fixture.dart:437:14 ctxListenASE');
+  final a = ctxSrc;
+  final u = "c20";
+  final s = Sqflow_extension_on_sub_method_arg_string__listen_async();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+Future<void> flow_extension_on_sub_method_arg_string__listen_async() async {
+  p('fixture.dart:446:14 flow_extension_on_sub_method_arg_string__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:451:74 func-lit');
+    ctxPending = ctxListenASE(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -353,13 +467,13 @@ class Sqflow_extension_on_sub_method_arg_string__awaitfor extends Bqflow_extensi
 
 extension SqExtflow_extension_on_sub_method_arg_string__awaitfor on Sqflow_extension_on_sub_method_arg_string__awaitfor {
   String addSub(String by) {
-    p('fixture.dart:355:10 SqExtflow_extension_on_sub_method_arg_string__awaitfor.addSub');
+    p('fixture.dart:469:10 SqExtflow_extension_on_sub_method_arg_string__awaitfor.addSub');
     return v + by;
   }
 }
 
 Future<void> flow_extension_on_sub_method_arg_string__awaitfor() async {
-  p('fixture.dart:361:14 flow_extension_on_sub_method_arg_string__awaitfor');
+  p('fixture.dart:475:14 flow_extension_on_sub_method_arg_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -379,13 +493,13 @@ class Sqctrl_2__await extends Bqctrl_2__await {}
 
 extension SqExtctrl_2__await on Sqctrl_2__await {
   String addSub(String by) {
-    p('fixture.dart:381:10 SqExtctrl_2__await.addSub');
+    p('fixture.dart:495:10 SqExtctrl_2__await.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:387:14 ctxAwaitSC');
+  p('fixture.dart:501:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final s = Sqctrl_2__await();
@@ -394,7 +508,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:396:14 ctrl_2__await');
+  p('fixture.dart:510:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -407,13 +521,13 @@ class Sqctrl_2__then extends Bqctrl_2__then {}
 
 extension SqExtctrl_2__then on Sqctrl_2__then {
   String addSub(String by) {
-    p('fixture.dart:409:10 SqExtctrl_2__then.addSub');
+    p('fixture.dart:523:10 SqExtctrl_2__then.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:415:14 ctxThenSC');
+  p('fixture.dart:529:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final s = Sqctrl_2__then();
@@ -422,7 +536,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:424:14 ctrl_2__then');
+  p('fixture.dart:538:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -436,13 +550,13 @@ class Sqctrl_2__listen extends Bqctrl_2__listen {}
 
 extension SqExtctrl_2__listen on Sqctrl_2__listen {
   String addSub(String by) {
-    p('fixture.dart:438:10 SqExtctrl_2__listen.addSub');
+    p('fixture.dart:552:10 SqExtctrl_2__listen.addSub');
     return v + by;
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:444:14 ctxListenSC');
+  p('fixture.dart:558:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final s = Sqctrl_2__listen();
@@ -451,13 +565,51 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:453:14 ctrl_2__listen');
+  p('fixture.dart:567:14 ctrl_2__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:458:74 func-lit');
+    p('fixture.dart:572:74 func-lit');
     ctxPending = ctxListenSC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Bqctrl_2__listen_async {
+  String v = "";
+}
+
+class Sqctrl_2__listen_async extends Bqctrl_2__listen_async {}
+
+extension SqExtctrl_2__listen_async on Sqctrl_2__listen_async {
+  String addSub(String by) {
+    p('fixture.dart:590:10 SqExtctrl_2__listen_async.addSub');
+    return v + by;
+  }
+}
+
+Future<void> ctxListenASC(String ctxSrc) async {
+  p('fixture.dart:596:14 ctxListenASC');
+  final a = "c10";
+  final u = ctxSrc;
+  final s = Sqctrl_2__listen_async();
+  final r = s.addSub(a);
+  sinkString(r);
+}
+
+Future<void> ctrl_2__listen_async() async {
+  p('fixture.dart:605:14 ctrl_2__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:610:74 func-lit');
+    ctxPending = ctxListenASC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -474,13 +626,13 @@ class Sqctrl_2__awaitfor extends Bqctrl_2__awaitfor {}
 
 extension SqExtctrl_2__awaitfor on Sqctrl_2__awaitfor {
   String addSub(String by) {
-    p('fixture.dart:476:10 SqExtctrl_2__awaitfor.addSub');
+    p('fixture.dart:628:10 SqExtctrl_2__awaitfor.addSub');
     return v + by;
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:482:14 ctrl_2__awaitfor');
+  p('fixture.dart:634:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -492,4 +644,4 @@ Future<void> ctrl_2__awaitfor() async {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg__await': flow_extension_on_sub_method_arg__await, 'flow_extension_on_sub_method_arg__then': flow_extension_on_sub_method_arg__then, 'flow_extension_on_sub_method_arg__listen': flow_extension_on_sub_method_arg__listen, 'flow_extension_on_sub_method_arg__awaitfor': flow_extension_on_sub_method_arg__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_extension_on_sub_method_arg_string__await': flow_extension_on_sub_method_arg_string__await, 'flow_extension_on_sub_method_arg_string__then': flow_extension_on_sub_method_arg_string__then, 'flow_extension_on_sub_method_arg_string__listen': flow_extension_on_sub_method_arg_string__listen, 'flow_extension_on_sub_method_arg_string__awaitfor': flow_extension_on_sub_method_arg_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__awaitfor': ctrl_2__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg__await': flow_extension_on_sub_method_arg__await, 'flow_extension_on_sub_method_arg__then': flow_extension_on_sub_method_arg__then, 'flow_extension_on_sub_method_arg__listen': flow_extension_on_sub_method_arg__listen, 'flow_extension_on_sub_method_arg__listen_async': flow_extension_on_sub_method_arg__listen_async, 'flow_extension_on_sub_method_arg__awaitfor': flow_extension_on_sub_method_arg__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_extension_on_sub_method_arg_string__await': flow_extension_on_sub_method_arg_string__await, 'flow_extension_on_sub_method_arg_string__then': flow_extension_on_sub_method_arg_string__then, 'flow_extension_on_sub_method_arg_string__listen': flow_extension_on_sub_method_arg_string__listen, 'flow_extension_on_sub_method_arg_string__listen_async': flow_extension_on_sub_method_arg_string__listen_async, 'flow_extension_on_sub_method_arg_string__awaitfor': flow_extension_on_sub_method_arg_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__listen_async': ctrl_2__listen_async, 'ctrl_2__awaitfor': ctrl_2__awaitfor};

@@ -33,14 +33,14 @@ type Context struct{ Name, NA string }
 // manifest: xmod joins the two by the manifest (replace, path dependency, workspace), xwork (Go only) by a committed go.work. Their
 // fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
 var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
-	"await", "then", "listen", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
+	"await", "then", "listen", "listen-async", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
 	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast"}
 
 // The async contexts (G18): the body of the construct runs inside an async or concurrent callee, with one writer and one reader that
 // blocks on the writer's completion. Each language has its own (asyncOwn); the others are n/a with a reason of the language. Their
 // fixtures are the tree combos/<lang>/async, not combos/<lang>/fixtures: see IsAsync.
 var asyncOwn = map[string][]string{
-	"dart": {"await", "then", "listen", "awaitfor"}, "go": {"go", "chan", "wg"}, "rust": {"thread", "mpsc", "scope"},
+	"dart": {"await", "then", "listen", "listen-async", "awaitfor"}, "go": {"go", "chan", "wg"}, "rust": {"thread", "mpsc", "scope"},
 }
 
 // asyncNA is the reason a language has no async context of another's: a cause of the language.
