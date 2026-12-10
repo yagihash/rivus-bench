@@ -1,5 +1,25 @@
 # Changelog
 
+## [v0.25.0](https://github.com/yagihash/rivus-bench/compare/v0.24.0...v0.25.0) - 2026-12-10
+
+### Features
+- feat(stdlib): mark std flow rows that depend on the source value by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/654
+- feat(programs): router program in Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/657
+- feat(programs): router program in Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/658
+- feat(programs): repo program in Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/661
+- feat(stdlib): collections kind in Go, slices rows, stdlib CI shards by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/663
+- feat(stdlib): Go closure and maps rows, implicit_calls of stdlib entries by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/664
+- feat(stdlib): Go map-value-write and json outside rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/665
+- feat(stdlib): collections kind in Dart, Iterable, List and Set rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/666
+- feat(stdlib): Dart closure, Map and map-value-write rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/667
+- feat(stdlib): Dart jsonDecode and utf8.decode rows from outside by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/668
+- feat(stdlib): Rust Iterator rows of the collections kind by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/669
+### Other changes
+- feat(programs): plugins program in Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/656
+- feat(programs): router program in Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/659
+- feat(programs): repo program in Go by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/660
+- feat(programs): repo program in Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/662
+
 ## [v0.24.0](https://github.com/yagihash/rivus-bench/compare/v0.23.0...v0.24.0) - 2026-12-10
 
 ### Features
