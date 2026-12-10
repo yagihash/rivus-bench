@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.31.0](https://github.com/yagihash/rivus-bench/compare/v0.30.0...v0.31.0) - 2026-12-10
+
+### Features
+- feat(combos): Dart dyn contexts dynamic-call, dynamic-fn, fn-apply (G22-T3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/698
+### Other changes
+- feat(combos): dyn context set infra and combos-dyn-go job (G22-T2 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/694
+- feat(combos): Go dyn contexts reflect-call, -method, -index (G22-T2 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/695
+- feat(coverage): matrix of the dyn contexts (G22-T2 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/696
+- feat(combos): Dart listen-async context (default StreamController) (G22-T4) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/699
+
 ## [v0.30.0](https://github.com/yagihash/rivus-bench/compare/v0.29.0...v0.30.0) - 2026-12-10
 
 ### Other changes
