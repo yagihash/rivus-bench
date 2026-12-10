@@ -586,6 +586,17 @@ func rustValueCall(files map[string][]string, before []string, pre, text string)
 	return false
 }
 
+// rustValueCallee tells whether a callee can be what a value holds: a closure, or a function with no type or trait in its name. The
+// call of a method (`T::add`, `T::deref`, `T::fmt`) at a site that starts with a value's call (`f(a) + b`) is made by an operator or
+// another construct, not by that call, so it stays implicit and an implicit kind has to claim it.
+func rustValueCallee(callee string) bool {
+	if rustClosureIDRe.MatchString(callee) {
+		return true
+	}
+	n := callee[strings.LastIndex(callee, " ")+1:]
+	return rustNameRe.MatchString(n) && !strings.Contains(n, "::")
+}
+
 // rustFieldIsFn tells whether a struct declares a field called name of a closure, `Box<dyn Fn..>` or `fn(..)` type: the type has `fn(` or
 // `Fn`, or is a type parameter bound by `Fn` (`F` with `F: Fn(..)`).
 func rustFieldIsFn(files map[string][]string, name string) bool {
@@ -734,7 +745,7 @@ func ResolveRustFiles(srcs map[string][]byte, main string, kinds []string, edges
 		r := Resolved{Edge: e}
 		name, named := rustCalleeName(e.Callee)
 		sym := e.Via == "" && named && slices.Contains(kinds, "extern-symbol") && rustNoMangleAt(all, e.Callee) && rustCallRe(name).MatchString(text)
-		value := e.Via == "" && (rustValueCall(all, lines[:e.Line-1], pre, text) || rustClosureIIFE(file, pre, text, e))
+		value := e.Via == "" && (rustValueCallee(e.Callee) && rustValueCall(all, lines[:e.Line-1], pre, text) || rustClosureIIFE(file, pre, text, e))
 		if sym || e.Via != "" || !value && (!named || !(rustCallRe(name).MatchString(text) || rustFnPointerCall(lines[:e.Line-1], text, name) || rustUseAliasCall(lines[:e.Line-1], text, name))) {
 			r.Implicit = true
 			var ks []string
