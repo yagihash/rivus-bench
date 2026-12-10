@@ -2,6 +2,7 @@ package truthdiff
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 )
 
@@ -49,5 +50,63 @@ func TestGrownCell(t *testing.T) {
 		if got.Reason != tc.want || got.PR != tc.wantPR {
 			t.Errorf("%s: %s #%d, want %s #%d", tc.name, got.Reason, got.PR, tc.want, tc.wantPR)
 		}
+	}
+}
+
+func TestCellTakesReasonOfFixtureRows(t *testing.T) {
+	cell := func(o, n map[string]any) Change {
+		a := Row{Kind: "coverage", Lang: "rust", Fixture: "prog-router", Key: "rust-prog-router", Fields: o}
+		b := a
+		b.Fields = n
+		c, ok := Compare(kinds["coverage"], a, b)
+		if !ok {
+			t.Fatal("no change")
+		}
+		return c
+	}
+	row := func(fx string, class string) Change {
+		return Change{Kind: "prog-calls", Lang: "rust", Fixture: fx, Key: "rust/" + fx + "/x", Class: class}
+	}
+	g := func(title string, trailer ...string) GitLog {
+		return fakeGit{log: map[string][]Commit{"programs/rust/truth/router.calls.jsonl": {mergeCommit("m", 5, title)}}, pr: map[string][]string{"m": trailer}}
+	}
+	shrink := cell(map[string]any{"rows": num(9)}, map[string]any{"rows": num(7)})
+	mixed := cell(map[string]any{"rows": num(9), "reached": num(3)}, map[string]any{"rows": num(11), "reached": num(4)})
+	for _, tc := range []struct {
+		name string
+		c    Change
+		rows []Change
+		g    GitLog
+		want string
+	}{
+		{"shrink after template-fix", shrink, []Change{row("router", Fields)}, g("fix: x"), TemplateFix},
+		{"mixed after new-program", mixed, []Change{row("router", Added)}, g("feat: x", "Truth-Reason: new-program"), NewProgram},
+		{"added and removed rows of one fix PR", shrink, []Change{row("router", Added), row("router", Removed)}, g("fix: x"), TemplateFix},
+		{"no row change", shrink, []Change{row("other", Fields)}, g("fix: x"), Unknown},
+		{"PR without a class", shrink, []Change{row("router", Fields)}, g("chore: x"), Unknown},
+		{"moved rows do not count", shrink, []Change{row("router", Moved), row("router", Fields)}, g("fix: x"), TemplateFix},
+	} {
+		cs := append([]Change{tc.c}, tc.rows...)
+		if err := Classify(cs, Context{Old: flowTree(t, base), Git: tc.g}); err != nil {
+			t.Fatal(err)
+		}
+		if cs[0].Reason != tc.want {
+			t.Errorf("%s: %s, want %s", tc.name, cs[0].Reason, tc.want)
+		}
+	}
+}
+
+type failGit struct{}
+
+func (failGit) Log(_, _ string, _ ...string) ([]Commit, error) { return nil, errors.New("git failed") }
+func (failGit) PRCommits(string) ([]string, error)             { return nil, errors.New("git failed") }
+
+func TestGrownCellGitErrorStops(t *testing.T) {
+	c, ok := Compare(kinds["coverage"], stdCell(map[string]any{"rows": num(9)}), stdCell(map[string]any{"rows": num(11)}))
+	if !ok {
+		t.Fatal("no change")
+	}
+	if err := Classify([]Change{c}, Context{Old: flowTree(t, base), Git: failGit{}}); err == nil {
+		t.Error("a failing git log was swallowed")
 	}
 }
