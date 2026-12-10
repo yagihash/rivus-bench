@@ -6,7 +6,7 @@ import "strings"
 // (strings, format, encoding, errors). The tree has no calls truth (a std call cannot be observed). The key is (lang, kind, id), where the
 // id names the function. They are optional: a tree without stdlib/ has no rows,
 // and its summary and digests are unchanged. The row fields std_func, std_kind,
-// std_pkg and verbatim are compared as fields; carry is a verdict.
+// std_pkg, verbatim and value_dependent are compared as fields; carry is a verdict.
 func init() {
 	Register(Kind{
 		Name:           "std-flow",

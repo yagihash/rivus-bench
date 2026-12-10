@@ -3,11 +3,13 @@ package truth
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 )
 
 // stdlibRoot is a repository in a temporary directory with the testdata table testdata/stdlib/strings.json as templates/go/stdlib/strings.json
@@ -97,5 +99,30 @@ func TestNoStdlibCallsFiles(t *testing.T) {
 	m, err := filepath.Glob("../../stdlib/*/truth/*.calls.jsonl")
 	if err != nil || len(m) > 0 {
 		t.Errorf("stdlib calls files are not truth: %v %v", m, err)
+	}
+}
+
+// The probe strings (value_dependent) are the same list, in the same order, in the three runtimes.
+func TestProbeStringsAgree(t *testing.T) {
+	var want []string
+	for _, s := range rt.ProbeStrings {
+		want = append(want, strconv.Quote(s))
+	}
+	list := strings.Join(want, ", ")
+	for p, q := range map[string]func(string) string{
+		"../rt/dart/lib/rt.dart": func(s string) string { return "'" + strings.ReplaceAll(strings.Trim(s, `"`), `\"`, `"`) + "'" },
+		"../rt/rust/src/rt.rs":   func(s string) string { return s },
+	} {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var items []string
+		for _, w := range want {
+			items = append(items, q(w))
+		}
+		if !strings.Contains(string(b), strings.Join(items, ", ")) {
+			t.Errorf("%s does not have the probe list %s", p, list)
+		}
 	}
 }
