@@ -4,6 +4,8 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -44,5 +46,61 @@ func TestGoViaEntry(t *testing.T) {
 		case c.err != "" && (err == nil || !strings.Contains(err.Error(), c.err)):
 			t.Errorf("%q: got %q, %v, want an error with %q", c.body, got, err, c.err)
 		}
+	}
+}
+
+// reflect's Call and CallSlice are the one std method call with a name: the value has to come from reflect.ValueOf, MethodByName or Method.
+func TestGoViaEntryReflect(t *testing.T) {
+	cases := []struct {
+		file string
+		want []string // the via_entry (or "!" for a failure) of each Call or CallSlice, in source order
+	}{
+		{"testdata/reflect/call.go", []string{"reflect.Value.Call", "reflect.Value.Call", "reflect.Value.CallSlice", "reflect.Value.Call"}},
+		{"testdata/reflect/other.go", []string{"!", "!"}},
+	}
+	for _, c := range cases {
+		src, err := os.ReadFile(c.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), c.file, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		ast.Inspect(f, func(n ast.Node) bool {
+			if call, ok := n.(*ast.CallExpr); ok {
+				if sel, ok := call.Fun.(*ast.SelectorExpr); ok && (sel.Sel.Name == "Call" || sel.Sel.Name == "CallSlice") {
+					v, err := goViaEntry(f, call)
+					if err != nil {
+						v = "!"
+					}
+					got = append(got, v)
+				}
+			}
+			return true
+		})
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, want %q", c.file, got, c.want)
+		}
+	}
+}
+
+// A reflect call that a run observes (via std) is an implicit std-callback at the Call, with the entry reflect.Value.Call; without the kind it still fails.
+func TestResolveReflectCall(t *testing.T) {
+	src, err := os.ReadFile("testdata/reflect/call.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	edge := Edge{Line: 14, Callee: "x add", Via: "std"}
+	got, err := Resolve(src, []string{"std-callback"}, []Edge{edge})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := got[0]; r.Col != 2 || !r.Implicit || r.Kind != "std-callback" || r.ViaEntry != "reflect.Value.Call" {
+		t.Errorf("got %+v", r)
+	}
+	if _, err := Resolve(src, nil, []Edge{edge}); err == nil {
+		t.Error("want an error: std-callback is not listed")
 	}
 }
