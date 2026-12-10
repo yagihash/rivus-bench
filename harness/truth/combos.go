@@ -611,7 +611,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		for _, e := range union {
 			kinds := row.ComboKinds()
 			seen[e.Callee] = true
-			if add, ok := declared[e.Callee]; ok {
+			if add, ok := declared[e.Callee]; ok && set == setDyn {
+				kinds = add // a reflect call is claimed by the context's std-callback alone: the row's own kinds (tostring, std-callback) match the same call node and would make it ambiguous
+			} else if ok {
 				kinds = slices.Clone(kinds) // a callback of `Future.then` shows its suspended caller at the `await` (await-std); one of `Stream.listen` the call of the SDK that delivers the event (std-callback)
 				for _, k := range add {
 					if !slices.Contains(kinds, k) {

@@ -3,6 +3,7 @@ package combos
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -30,17 +31,23 @@ func TestDynContexts(t *testing.T) {
 	}
 }
 
-// G22: gen-combos -dir dyn writes nothing for Go while there is no template under templates/go/combos/dyn, and has no generator for the other
-// languages yet; running it twice leaves the same tree.
+// G22: the dyn generator has no language but Go yet, and running it twice leaves the same tree.
 func TestGenerateTreeDyn(t *testing.T) {
 	root, _ := xmodRoot(t, "go")
+	var first []byte
 	for i := 0; i < 2; i++ {
 		if err := GenerateTree(root, "go", TreeDyn); err != nil {
 			t.Fatal(err)
 		}
-	}
-	if ents, err := os.ReadDir(filepath.Join(root, "combos", "go", "dyn", "fixtures")); err == nil && len(ents) > 0 {
-		t.Errorf("fixtures without a template: %v", ents)
+		b, err := os.ReadFile(filepath.Join(root, "combos", "go", "dyn", "fixtures", "ifstmt--if", "fixture.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = b
+		} else if string(first) != string(b) {
+			t.Error("a second generation changed the fixture")
+		}
 	}
 	for _, lang := range []string{"dart", "rust"} {
 		if err := GenerateTree(root, lang, TreeDyn); err == nil {
@@ -56,4 +63,31 @@ func containsStr(xs []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// G22: the Go dyn set has one fixture per fixture of the base set whose pkg cell is not n/a (and one --ret next to it), with a variant per
+// context; each dynamic call is on a line of its own and is the arg-param hop; the function names have no hyphen.
+func TestGenerateDynGo(t *testing.T) {
+	root, _ := xmodRoot(t, "go")
+	if err := GenerateTree(root, "go", TreeDyn); err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(root, "combos", "go", "dyn", "fixtures")
+	if _, err := os.Stat(filepath.Join(base, "valuespec--package-call")); err == nil {
+		t.Error("valuespec--package-call has a pkg n/a cell, so it has no dyn fixture")
+	}
+	for dir, wants := range map[string][]string{
+		"ifstmt--if":      {"__reflect_call()", "__reflect_method()", "__reflect_index()", `ctxT.MethodByName("M")`, "ctxT.Method(0)", "ctxF.Call(ctxA)"},
+		"ifstmt--if--ret": {"ctxF.Call(ctxA)[0]", "ctxV.Interface().(int)", "sink(ctxR)"},
+	} {
+		src, err := os.ReadFile(filepath.Join(base, dir, "fixture.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(string(src), want) {
+				t.Errorf("%s/fixture.go has no %s", dir, want)
+			}
+		}
+	}
 }

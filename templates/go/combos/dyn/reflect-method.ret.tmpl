@@ -1,0 +1,16 @@
+type ctxRm{K} struct{}
+
+func (ctxRm{K}) <<def:c=ctxRm{K}.M>>M({PARAM} {TYPE}) {TYPE} {
+	{BODY}
+	return {RET}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxT := reflect.ValueOf(ctxRm{K}{})
+	ctxM := ctxT.MethodByName("M")
+	ctxA := []reflect.Value{reflect.ValueOf(ctxS)}
+	ctxV := <<hop:arg-param=c>><<hop:return-result=c>>ctxM.Call(ctxA)[0]
+	ctxR := ctxV.Interface().({TYPE})
+	sink(ctxR)
+}

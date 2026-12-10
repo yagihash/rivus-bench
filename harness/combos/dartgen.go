@@ -446,7 +446,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name
 			}
-			fn += "__" + c
+			fn += "__" + strings.ReplaceAll(c, "-", "_") // a context name may have a hyphen (G22)
 			var declLines []string
 			for _, l := range append(append([]string{}, m.Decls...), m.Body...) {
 				declLines = append(declLines, dartFill(m, l, fn, rv.from, rv.val, rv.sink))

@@ -54,6 +54,21 @@ func init() {
 		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
 	})
+	// G22: the dyn tree (combos/<lang>/dyn/truth/), the same shape as the async one.
+	Register(Kind{
+		Name:           "combo-dyn-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-dyn-flow", "combos/", 5, "dyn") },
+		PositionFields: []string{"source", "sink", "hop_sites"},
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-dyn-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-dyn-calls", "combos/", 5, "dyn") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
 	Register(Kind{
 		Name:           "combo-ret-calls",
 		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },

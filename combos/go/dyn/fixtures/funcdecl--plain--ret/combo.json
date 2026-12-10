@@ -1,0 +1,112 @@
+{
+ "variants": [
+  {
+   "func": "flow_param_result__reflect_call",
+   "base": "param-result",
+   "ctx": "reflect-call",
+   "sink": "fixture.go:41:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:39:10",
+     "callee": "fixture.go:24:6 ctxRfE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:39:10",
+     "callee": "fixture.go:24:6 ctxRfE"
+    }
+   ]
+  },
+  {
+   "func": "flow_param_result__reflect_method",
+   "base": "param-result",
+   "ctx": "reflect-method",
+   "sink": "fixture.go:73:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:71:10",
+     "callee": "fixture.go:55:15 ctxRmE.M"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:71:10",
+     "callee": "fixture.go:55:15 ctxRmE.M"
+    }
+   ]
+  },
+  {
+   "func": "flow_param_result__reflect_index",
+   "base": "param-result",
+   "ctx": "reflect-index",
+   "sink": "fixture.go:105:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:103:10",
+     "callee": "fixture.go:87:15 ctxRxE.M"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:103:10",
+     "callee": "fixture.go:87:15 ctxRxE.M"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__reflect_call",
+   "base": "ctrl-1",
+   "ctx": "reflect-call",
+   "sink": "fixture.go:134:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:132:10",
+     "callee": "fixture.go:117:6 ctxRfC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:132:10",
+     "callee": "fixture.go:117:6 ctxRfC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__reflect_method",
+   "base": "ctrl-1",
+   "ctx": "reflect-method",
+   "sink": "fixture.go:166:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:164:10",
+     "callee": "fixture.go:148:15 ctxRmC.M"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:164:10",
+     "callee": "fixture.go:148:15 ctxRmC.M"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__reflect_index",
+   "base": "ctrl-1",
+   "ctx": "reflect-index",
+   "sink": "fixture.go:198:2",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.go:196:10",
+     "callee": "fixture.go:180:15 ctxRxC.M"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.go:196:10",
+     "callee": "fixture.go:180:15 ctxRxC.M"
+    }
+   ]
+  }
+ ]
+}

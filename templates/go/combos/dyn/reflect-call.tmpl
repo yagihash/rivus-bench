@@ -1,0 +1,10 @@
+func <<def:c=ctxRf{K}>>ctxRf{K}({PARAM} {TYPE}) {
+	{BODY}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxF := reflect.ValueOf(ctxRf{K})
+	ctxA := []reflect.Value{reflect.ValueOf(ctxS)}
+	<<hop:arg-param=c>>ctxF.Call(ctxA)
+}

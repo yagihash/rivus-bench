@@ -1,0 +1,13 @@
+type ctxRx{K} struct{}
+
+func (ctxRx{K}) <<def:c=ctxRx{K}.M>>M({PARAM} {TYPE}) {
+	{BODY}
+}
+
+func {FUNC}() {
+	ctxS := {SOURCE}()
+	ctxT := reflect.ValueOf(ctxRx{K}{})
+	ctxM := ctxT.Method(0)
+	ctxA := []reflect.Value{reflect.ValueOf(ctxS)}
+	<<hop:arg-param=c>>ctxM.Call(ctxA)
+}

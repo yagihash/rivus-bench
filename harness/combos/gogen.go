@@ -472,7 +472,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name
 			}
-			fn += "__" + c
+			fn += "__" + strings.ReplaceAll(c, "-", "_") // a context name may have a hyphen (G22)
 			var body []string
 			sinkIdx := -1
 			for _, l := range m.Body {

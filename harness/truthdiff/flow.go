@@ -103,7 +103,7 @@ func pathWanted(parts []string, dir string) bool {
 	}
 	sub := ""
 	if len(parts) > 2 {
-		sub = map[string]string{"return": "ret", "xmod": "xmod", "async": "async"}[parts[2]] // the trees under combos/<lang>/: their dir
+		sub = map[string]string{"return": "ret", "xmod": "xmod", "async": "async", "dyn": "dyn"}[parts[2]] // the trees under combos/<lang>/: their dir
 	}
 	if dir == "" {
 		return sub == ""
