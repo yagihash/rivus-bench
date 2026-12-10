@@ -1,4 +1,8 @@
 [
   {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"},
-  {"lang": "dart", "fixture": "catchclauseparameter", "class": "new-variant"}
+  {"lang": "dart", "fixture": "catchclauseparameter", "class": "new-variant"},
+  {"kind": "coverage", "lang": "dart", "fixture": "encoding", "id": "dart-std-encoding--jsonDecode", "class": "new-variant"},
+  {"kind": "coverage", "lang": "dart", "fixture": "encoding", "id": "dart-std-encoding--utf8.decode", "class": "new-variant"},
+  {"kind": "coverage", "lang": "go", "fixture": "encoding", "id": "go-std-encoding--json.Unmarshal", "class": "new-variant"},
+  {"kind": "coverage", "lang": "rust", "fixture": "encoding", "id": "rust-std-encoding--String::from_utf8", "class": "new-variant"}
 ]

@@ -14,6 +14,7 @@ func stdRoot(t *testing.T) string {
 	root := t.TempDir()
 	writeFile(t, root, "templates/go/stdlib/strings.json", stdTable)
 	writeFile(t, root, "templates/go/stdlib/na.json", `{"strings--strings.NoSuch": "n/a: the language has none"}`)
+	writeFile(t, root, "templates/go/stdlib/todo.json", `{"strings--strings.Fields": "the probe cannot take it", "strings--strings.ToUpper": "ignored: it has truth"}`)
 	writeFile(t, root, "stdlib/go/_meta.json", "{}")
 	writeFile(t, root, "stdlib/go/truth/strings.flow.jsonl",
 		`{"id":"go-stdlib-strings.ToUpper@s","std_func":"strings.ToUpper","carry":"whole","flow":true}`+"\n")
@@ -28,13 +29,14 @@ func TestStdlibCells(t *testing.T) {
 	}
 	var got []string
 	for _, r := range sum.Stdlib["go"].Rows {
-		got = append(got, r.ID+"="+r.State+"/"+r.Carry)
+		got = append(got, r.ID+"="+r.State+"/"+r.Carry+"/"+r.Reason)
 	}
-	want := "go-std-strings--strings.Index=todo/,go-std-strings--strings.NoSuch=n/a/,go-std-strings--strings.ToUpper=template/whole"
+	want := "go-std-strings--strings.Fields=todo//the probe cannot take it,go-std-strings--strings.Index=todo//no truth taken," +
+		"go-std-strings--strings.NoSuch=n/a//the language has none,go-std-strings--strings.ToUpper=template/whole/"
 	if strings.Join(got, ",") != want {
 		t.Errorf("cells %v", got)
 	}
-	if k := sum.Stdlib["go"].Kinds[0]; k.Cells != 3 || k.Carry["whole"] != 1 {
+	if k := sum.Stdlib["go"].Kinds[0]; k.Cells != 4 || k.Carry["whole"] != 1 {
 		t.Errorf("kind %+v", k)
 	}
 	md := stdlibSection(sum)
