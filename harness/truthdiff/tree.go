@@ -6,7 +6,17 @@
 // and no verdict change (state, flow, string). A Truth-Reason trailer of the newest pull request that
 // touched the cell's kind truth (stdlib/<lang>/truth/<kind>.*) replaces new-variant; a feat or fix
 // title does not. A shrinking count, a lost carry value or any other field stays unknown unless
-// release/reasons.json names it.
+// the next rule or release/reasons.json names it.
+//
+// Coverage cells follow the rows of their fixture: a coverage cell that changed takes the class of
+// the pull request (its Truth-Reason trailer, else its title) that changed the rows of the same
+// fixture in the same diff (calls, flow, cfg and the other kinds of the same tree: base, std, prog,
+// or the combo tree of the cell; moved rows are not counted). It does not matter whether those rows
+// were added, removed or changed, nor whether the cell's counts grew or shrank. When the rows were
+// changed by several pull requests whose classes differ, or by a pull request that names no class,
+// the cell is not decided by this rule: it is a grown cell (above), else unknown, because no single
+// reason is true of it. This rule comes before the grown-cell rule, which is for a cell whose rows
+// did not change.
 package truthdiff
 
 import (

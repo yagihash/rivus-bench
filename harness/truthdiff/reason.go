@@ -121,6 +121,8 @@ func Classify(changes []Change, ctx Context) error {
 	// Two work trees have no commits to ask: the PR rule is off.
 	useGit := ctx.Git != nil && !(ctx.OldRef == "WORKTREE" && ctx.NewRef == "WORKTREE")
 	prs := map[string]prInfo{}
+	var deferred []int
+	prClass := make([]string, len(changes)) // the class of the PR of each change (its trailer or title), whatever the structure says
 	for i := range changes {
 		c := &changes[i]
 		reason := structure(*c, oldFix, changed)
@@ -144,34 +146,42 @@ func Classify(changes []Change, ctx Context) error {
 			}
 			c.PR = info.pr
 			c.PRs = info.prs
+			prClass[i] = info.class
 			if reason == "" {
 				reason = info.class
 			}
 		}
-		if reason == "" && c.grownCell() {
-			reason = NewVariant
-			if useGit {
-				info, err := lookupPR(ctx, c.grownPaths())
-				if err != nil {
-					return err
-				}
-				if info.pr != 0 {
-					c.PR, c.PRs = info.pr, info.prs
-				}
-				if info.trailer != "" {
-					reason = info.trailer
-				}
+		if reason == "" && c.Kind == "coverage" && (c.Class == Fields || c.Class == Verdict) {
+			deferred = append(deferred, i) // the reason of the fixture's rows decides it, below
+			continue
+		}
+		c.Reason = settle(ctx, c, reason, useGit)
+	}
+	if len(deferred) == 0 {
+		return nil
+	}
+	rows := map[string]*rowReasons{}
+	for i := range changes {
+		c := changes[i]
+		if c.Kind == "coverage" || c.Reason == Positions {
+			continue // a moved row does not change a count
+		}
+		k := c.treeKey()
+		if rows[k] == nil {
+			rows[k] = &rowReasons{}
+		}
+		rows[k].add(c, prClass[i])
+	}
+	for _, i := range deferred {
+		c := &changes[i]
+		reason := ""
+		if r := rows[c.treeKey()]; r != nil && len(r.classes) == 1 { // "" when that PR names no class
+			reason = r.classes[0]
+			if c.PR == 0 {
+				c.PR = r.pr
 			}
 		}
-		if reason == "" {
-			reason = Unknown
-		}
-		for _, o := range ctx.Overrides {
-			if o.matches(*c) {
-				reason = o.Class
-			}
-		}
-		c.Reason = reason
+		c.Reason = settle(ctx, c, reason, useGit)
 	}
 	return nil
 }
@@ -533,4 +543,88 @@ func (c Change) grownPaths() []string {
 		return []string{"stdlib/" + c.Lang + "/truth/" + c.Fixture + ".*"}
 	}
 	return c.paths()
+}
+
+// settle is the end of Classify for one change: a grown cell, unknown, then release/reasons.json.
+func settle(ctx Context, c *Change, reason string, useGit bool) string {
+	if reason == "" && c.grownCell() {
+		reason = NewVariant
+		if useGit {
+			if info, err := lookupPR(ctx, c.grownPaths()); err == nil {
+				if info.pr != 0 {
+					c.PR, c.PRs = info.pr, info.prs
+				}
+				if info.trailer != "" {
+					reason = info.trailer
+				}
+			}
+		}
+	}
+	if reason == "" {
+		reason = Unknown
+	}
+	for _, o := range ctx.Overrides {
+		if o.matches(*c) {
+			reason = o.Class
+		}
+	}
+	return reason
+}
+
+// rowReasons are the classes of the pull requests that changed the rows of one fixture (moved rows aside), and the PR of the first.
+type rowReasons struct {
+	classes []string
+	pr      int
+}
+
+func (r *rowReasons) add(c Change, class string) {
+	for _, x := range r.classes {
+		if x == class {
+			return
+		}
+	}
+	r.classes = append(r.classes, class)
+	if r.pr == 0 {
+		r.pr = c.PR
+	}
+}
+
+// treeKey names the fixture of a change in its tree: a row and the coverage cell of its fixture have the same key.
+// The tree is the language, and the part of the repository the fixture is in (basic, std, prog, one of the combo trees).
+func (c Change) treeKey() string {
+	tree := "base"
+	switch {
+	case c.Kind == "coverage":
+		switch {
+		case stdCoverage(c):
+			tree = "std"
+		case progCoverage(c):
+			tree = "prog"
+		case c.isXmodCell():
+			tree = "xmod"
+		case c.isAsyncCell():
+			tree = "async"
+		case c.isRetCell():
+			tree = "ret"
+		case c.Ctx != "":
+			tree = "combo"
+		}
+	case strings.HasPrefix(c.Kind, "std-"):
+		tree = "std"
+	case strings.HasPrefix(c.Kind, "prog-"):
+		tree = "prog"
+	case strings.HasPrefix(c.Kind, "combo-xmod-"):
+		tree = "xmod"
+	case strings.HasPrefix(c.Kind, "combo-async-"):
+		tree = "async"
+	case strings.HasPrefix(c.Kind, "combo-ret-"):
+		tree = "ret"
+	case strings.HasPrefix(c.Kind, "combo-"):
+		tree = "combo"
+	}
+	fx := strings.TrimPrefix(c.Fixture, "prog-") // a program's cell is "prog-<name>", its rows are "<name>"
+	if tree != "prog" {
+		fx = c.Fixture
+	}
+	return c.Lang + "/" + tree + "/" + fx
 }
