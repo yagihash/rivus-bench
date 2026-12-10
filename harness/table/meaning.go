@@ -171,13 +171,13 @@ type Meaning struct {
 	// value is set when a lazy or package-level initializer runs: it runs once per process, so one process could try one source value only.
 	FreshProcess bool `json:"fresh_process,omitempty"`
 	// Std, Pkg and Kind are the fields of a stdlib entry (stdlib.go): the std function, its package and the kind of the table.
-	Std   string `json:"std,omitempty"`
-	Pkg   string `json:"pkg,omitempty"`
-	Kind  string `json:"kind,omitempty"`
+	Std  string `json:"std,omitempty"`
+	Pkg  string `json:"pkg,omitempty"`
+	Kind string `json:"kind,omitempty"`
 	// ImplicitCalls are the implicit-call kinds the entry's call makes (stdlib entries: `std-callback` for a closure that std calls). An implicit
 	// call that a run observes and no listed kind claims fails the take; a listed kind that is not observed is allowed.
 	ImplicitCalls []string `json:"implicit_calls,omitempty"`
-	Flows []Flow `json:"flows"`
+	Flows         []Flow   `json:"flows"`
 }
 
 // FuncName is the name of the variant function of a flow id.
