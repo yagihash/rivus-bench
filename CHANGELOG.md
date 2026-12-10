@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.28.0](https://github.com/yagihash/rivus-bench/compare/v0.27.0...v0.28.0) - 2026-12-10
+
+### Other changes
+- fix(truthdiff): grown coverage cells read as new-variant by rule by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/682
+- feat(truth): Rust resolver reads closure-valued calls as explicit by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/680
+- feat(truth): Rust call-expr variants for loop-variable, field and element calls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/681
+
 ## [v0.27.0](https://github.com/yagihash/rivus-bench/compare/v0.26.0...v0.27.0) - 2026-12-10
 
 ### Other changes
