@@ -148,6 +148,21 @@ func Classify(changes []Change, ctx Context) error {
 				reason = info.class
 			}
 		}
+		if reason == "" && c.grownCell() {
+			reason = NewVariant
+			if useGit {
+				info, err := lookupPR(ctx, c.grownPaths())
+				if err != nil {
+					return err
+				}
+				if info.pr != 0 {
+					c.PR, c.PRs = info.pr, info.prs
+				}
+				if info.trailer != "" {
+					reason = info.trailer
+				}
+			}
+		}
 		if reason == "" {
 			reason = Unknown
 		}
@@ -353,9 +368,10 @@ func structure(c Change, oldFix, toolchainChanged map[string]bool) string {
 }
 
 type prInfo struct {
-	pr    int
-	class string
-	prs   []PRRef
+	pr      int
+	class   string
+	trailer string // the class of an explicit Truth-Reason trailer only
+	prs     []PRRef
 }
 
 // lookupPR is rule 2: the newest commit of old..new that touched path.
@@ -383,7 +399,7 @@ func lookupPR(ctx Context, paths []string) (prInfo, error) {
 	}
 	for _, msg := range msgs {
 		if m := trailer.FindStringSubmatch(msg); m != nil && classes[m[1]] {
-			info.class = m[1]
+			info.class, info.trailer = m[1], m[1]
 			return info, nil
 		}
 	}
@@ -451,4 +467,70 @@ func (g ExecGitLog) PRCommits(merge string) ([]string, error) {
 		return nil, err
 	}
 	return strings.Split(out, "\x00"), nil
+}
+
+// grownCell reports a coverage change of an existing cell that only grew: the fields that differ are
+// rows and carry, rows did not shrink, the carry set (values joined by "/") kept every old value,
+// and something grew. A shrinking count, a lost carry value, any other field and any verdict change
+// (state, flow, string) are not a grown cell: they stay unknown unless reasons.json names them.
+func (c Change) grownCell() bool {
+	if c.Kind != "coverage" || c.Class != Fields {
+		return false
+	}
+	grew := false
+	for f, nv := range c.New {
+		ov := c.Old[f]
+		switch f {
+		case "rows":
+			o, e1 := asInt(ov)
+			n, e2 := asInt(nv)
+			if e1 != nil || e2 != nil || n < o {
+				return false
+			}
+			grew = grew || n > o
+		case "carry":
+			o, n := carrySet(ov), carrySet(nv)
+			for v := range o {
+				if !n[v] {
+					return false
+				}
+			}
+			grew = grew || len(n) > len(o)
+		default:
+			return false
+		}
+	}
+	return grew
+}
+
+func asInt(v any) (int, error) {
+	switch x := v.(type) {
+	case json.Number:
+		n, err := x.Int64()
+		return int(n), err
+	case int:
+		return x, nil
+	case float64:
+		return int(x), nil
+	}
+	return 0, fmt.Errorf("not a number: %v", v)
+}
+
+func carrySet(v any) map[string]bool {
+	m := map[string]bool{}
+	if s, ok := v.(string); ok && s != "" {
+		for _, p := range strings.Split(s, "/") {
+			m[p] = true
+		}
+	}
+	return m
+}
+
+// grownPaths are the files whose pull request may name the reason of a grown cell: the stdlib truth
+// of the cell's kind, or (a cell of another tree) the files of paths().
+func (c Change) grownPaths() []string {
+	if stdCoverage(c) && c.Fixture != "" {
+		return []string{"stdlib/" + c.Lang + "/truth/" + c.Fixture + ".*"}
+	}
+	return c.paths()
 }
