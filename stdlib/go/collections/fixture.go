@@ -1171,6 +1171,230 @@ func ctrl_1_mvw_range_values_copy() {rt.P("fixture.go:1159:6 ctrl_1_mvw_range_va
 	sinkString(r)
 }
 
+func flow_ew_range_ptr() {rt.P("fixture.go:1174:6 flow_ew_range_ptr")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for _, v := range xs {
+		v.f = s
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_range_ptr() {rt.P("fixture.go:1188:6 ctrl_1_ew_range_ptr")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for _, v := range xs {
+		v.f = s
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_range_ptr_other_field() {rt.P("fixture.go:1202:6 flow_ew_range_ptr_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for _, v := range xs {
+		v.g = s
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_range_ptr_other_field() {rt.P("fixture.go:1216:6 ctrl_1_ew_range_ptr_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for _, v := range xs {
+		v.g = s
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_range_copy() {rt.P("fixture.go:1230:6 flow_ew_range_copy")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	for _, v := range xs {
+		v.f = s
+		_ = v
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_range_copy() {rt.P("fixture.go:1245:6 ctrl_1_ew_range_copy")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	for _, v := range xs {
+		v.f = s
+		_ = v
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_range_copy_other_field() {rt.P("fixture.go:1260:6 flow_ew_range_copy_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	for _, v := range xs {
+		v.g = s
+		_ = v
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_range_copy_other_field() {rt.P("fixture.go:1275:6 ctrl_1_ew_range_copy_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	for _, v := range xs {
+		v.g = s
+		_ = v
+	}
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_index() {rt.P("fixture.go:1290:6 flow_ew_index")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	xs[0].f = s
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_index() {rt.P("fixture.go:1302:6 ctrl_1_ew_index")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	xs[0].f = s
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_index_other_field() {rt.P("fixture.go:1314:6 flow_ew_index_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	xs[0].g = s
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_index_other_field() {rt.P("fixture.go:1326:6 ctrl_1_ew_index_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []T{{}}
+	xs[0].g = s
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_slices_values_ptr() {rt.P("fixture.go:1338:6 flow_ew_slices_values_ptr")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for v := range slices.Values(xs) {rt.PB("fixture.go:1345:2 range-body")
+		v.f = s
+	}
+	rt.T(3)
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_slices_values_ptr() {rt.P("fixture.go:1353:6 ctrl_1_ew_slices_values_ptr")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for v := range slices.Values(xs) {rt.PB("fixture.go:1360:2 range-body")
+		v.f = s
+	}
+	rt.T(3)
+	r := xs[0].f
+	sinkString(r)
+}
+
+func flow_ew_slices_values_ptr_other_field() {rt.P("fixture.go:1368:6 flow_ew_slices_values_ptr_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for v := range slices.Values(xs) {rt.PB("fixture.go:1375:2 range-body")
+		v.g = s
+	}
+	rt.T(3)
+	r := xs[0].f
+	sinkString(r)
+}
+
+func ctrl_1_ew_slices_values_ptr_other_field() {rt.P("fixture.go:1383:6 ctrl_1_ew_slices_values_ptr_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	xs := []*T{{}}
+	for v := range slices.Values(xs) {rt.PB("fixture.go:1390:2 range-body")
+		v.g = s
+	}
+	rt.T(3)
+	r := xs[0].f
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_slices_clone_elem": flow_slices_clone_elem,
 	"ctrl_1_slices_clone_elem": ctrl_1_slices_clone_elem,
@@ -1286,4 +1510,20 @@ var flowVariants = map[string]func(){
 	"ctrl_1_mvw_values_var_other_field": ctrl_1_mvw_values_var_other_field,
 	"flow_mvw_range_values_copy": flow_mvw_range_values_copy,
 	"ctrl_1_mvw_range_values_copy": ctrl_1_mvw_range_values_copy,
+	"flow_ew_range_ptr": flow_ew_range_ptr,
+	"ctrl_1_ew_range_ptr": ctrl_1_ew_range_ptr,
+	"flow_ew_range_ptr_other_field": flow_ew_range_ptr_other_field,
+	"ctrl_1_ew_range_ptr_other_field": ctrl_1_ew_range_ptr_other_field,
+	"flow_ew_range_copy": flow_ew_range_copy,
+	"ctrl_1_ew_range_copy": ctrl_1_ew_range_copy,
+	"flow_ew_range_copy_other_field": flow_ew_range_copy_other_field,
+	"ctrl_1_ew_range_copy_other_field": ctrl_1_ew_range_copy_other_field,
+	"flow_ew_index": flow_ew_index,
+	"ctrl_1_ew_index": ctrl_1_ew_index,
+	"flow_ew_index_other_field": flow_ew_index_other_field,
+	"ctrl_1_ew_index_other_field": ctrl_1_ew_index_other_field,
+	"flow_ew_slices_values_ptr": flow_ew_slices_values_ptr,
+	"ctrl_1_ew_slices_values_ptr": ctrl_1_ew_slices_values_ptr,
+	"flow_ew_slices_values_ptr_other_field": flow_ew_slices_values_ptr_other_field,
+	"ctrl_1_ew_slices_values_ptr_other_field": ctrl_1_ew_slices_values_ptr_other_field,
 }
