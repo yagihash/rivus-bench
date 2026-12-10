@@ -1,5 +1,14 @@
 // mw: the router, the middleware and the handlers.
-use crate::types::{Ctx, Handler, Req, Resp, Shared};
+use crate::types::{Ctx, Handler, Middleware, Req, Resp, Shared};
+
+/// chain wraps h in the middleware, the first of which is the outermost.
+pub fn chain(mut h: Handler, ms: Vec<Middleware>) -> Handler {
+    {{probe}}
+    for m in ms.iter().rev() {
+        h = {{layer "wrap"}}m(h);
+    }
+    h
+}
 
 /// run calls a handler.
 fn run(h: &Handler, c: &mut Ctx, r: &Req) -> Result<Resp, String> {
@@ -62,7 +71,10 @@ fn drop(&mut self) {
 }
 
 /// log_mw writes the access line and the size of the response after the inner layers have answered.
-pub fn log_mw(out: &Shared, next: Handler) -> Handler {
+pub fn log_mw(out: &Shared) -> Middleware {
+    {{probe}}
+    let out = out.clone();
+    Box::new(move |next: Handler| -> Handler {
     {{probe}}
     let out = out.clone();
     Box::new(move |c: &mut Ctx, r: &Req| -> Result<Resp, String> {
@@ -75,10 +87,14 @@ pub fn log_mw(out: &Shared, next: Handler) -> Handler {
         out.borrow_mut().metric({{layer "size"}}resp.text.len() as i64);
         Ok(resp)
     })
+    })
 }
 
 /// auth_mw lets the request through when the client is known; else it answers 401 itself and the inner layers never see the request.
-pub fn auth_mw(ok: bool, out: &Shared, next: Handler) -> Handler {
+pub fn auth_mw(ok: bool, out: &Shared) -> Middleware {
+    {{probe}}
+    let out = out.clone();
+    Box::new(move |next: Handler| -> Handler {
     {{probe}}
     let out = out.clone();
     Box::new(move |c: &mut Ctx, r: &Req| -> Result<Resp, String> {
@@ -91,21 +107,31 @@ pub fn auth_mw(ok: bool, out: &Shared, next: Handler) -> Handler {
         c.set("tok", &r.token);
         {{layer "authn"}}next(c, r)
     })
+    })
 }
 
-/// limit_mw adds what is left of the quota to the text of the response on the way up.
-pub fn limit_mw(max: i64, next: Handler) -> Handler {
+/// limit_mw refuses the request when the client has used its quota, and else adds what is left to the text of the response.
+pub fn limit_mw(used: i64, max: i64) -> Middleware {
+    {{probe}}
+    Box::new(move |next: Handler| -> Handler {
     {{probe}}
     Box::new(move |c: &mut Ctx, r: &Req| -> Result<Resp, String> {
         {{probe}}
+        if used + 1 > max {
+            return Ok(Resp { status: 429, text: format!("slow down {}", used) });
+        }
         let mut resp = {{layer "limn"}}{{layer "limr"}}next(c, r)?;
-        resp.text.push_str(&format!(" left={}", max));
+        resp.text.push_str(&format!(" left={}", max - used));
         Ok(resp)
+    })
     })
 }
 
 /// recover_mw answers 500 when an inner layer fails, and reports what failed.
-pub fn recover_mw(out: &Shared, next: Handler) -> Handler {
+pub fn recover_mw(out: &Shared) -> Middleware {
+    {{probe}}
+    let out = out.clone();
+    Box::new(move |next: Handler| -> Handler {
     {{probe}}
     let out = out.clone();
     Box::new(move |c: &mut Ctx, r: &Req| -> Result<Resp, String> {
@@ -116,6 +142,7 @@ pub fn recover_mw(out: &Shared, next: Handler) -> Handler {
             return Ok(Resp { status: 500, text: String::from("internal") });
         }
         res
+    })
     })
 }
 
