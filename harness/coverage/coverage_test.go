@@ -552,3 +552,53 @@ func TestCombosAsyncMatrix(t *testing.T) {
 		t.Error("a todo async cell is a failure of --no-todo")
 	}
 }
+
+// G22: the dyn matrix has the cells of the dyn contexts of the language, in both directions, from combos/<lang>/dyn; the base matrices do not
+// have them, and a language without the tree has no matrix.
+func TestCombosDynMatrix(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := BuildSummary(tmp); err != nil || sum.CombosDyn != nil || strings.Contains(combosDynSection(sum), "###") {
+		t.Fatalf("no dyn tree: %v %+v", err, sum.CombosDyn)
+	}
+	w := func(rel, s string) {
+		p := filepath.Join(tmp, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("combos/go/dyn/truth/basiclit.flow.jsonl", `{"id":"x--reflect-call","ctx":"reflect-call"}`+"\n"+`{"id":"x--reflect-call--ret","ctx":"reflect-call","dir":"ret"}`+"\n")
+	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
+	w("templates/go/combos/dyn/reflect-call.ret.tmpl", "{BODY}{RET}") // a context has return cells once it has a return template
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range sum.CombosDyn["go"].Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-basiclit@reflect-call"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("argument cell = %+v", r)
+	}
+	if r := got["go-basiclit@reflect-call:ret"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("return cell = %+v", r)
+	}
+	if got["go-basiclit@reflect-index:ret"].ID != "" || !slices.Equal(sum.CombosDyn["go"].NotBuilt, []string{"reflect-method:ret", "reflect-index:ret"}) {
+		t.Errorf("a context with no return template has a return cell, or is not in not_built: %v", sum.CombosDyn["go"].NotBuilt)
+	}
+	if got["go-basiclit@dynamic-call"].ID != "" || sum.CombosDyn["dart"] != nil {
+		t.Error("a context of another language, or a language without the tree, has cells")
+	}
+	for _, c := range append(append([]string{}, sum.Combos["go"].Contexts...), sum.CombosRet["go"].Contexts...) {
+		if combos.IsDyn(c) {
+			t.Errorf("context %s is in the G13 or return matrix", c)
+		}
+	}
+}

@@ -153,7 +153,7 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 	out := &ComboLang{Contexts: []string{}, Rows: []ComboRow{}}
 	var ctxs []combos.Context
 	for _, c := range combos.Contexts(lang) {
-		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) && !combos.IsDyn(c.Name) { // G17's, G18's and G22's contexts have their own matrices (buildComboXmod, buildComboAsync; the dyn one comes with its rows)
+		if !combos.IsXmod(c.Name) && !combos.IsAsync(c.Name) && !combos.IsDyn(c.Name) { // G17's, G18's and G22's contexts have their own matrices (buildComboXmod, buildComboAsync, buildComboDyn)
 			ctxs = append(ctxs, c)
 		}
 	}
@@ -265,6 +265,12 @@ func buildComboAsync(root, lang string, names map[string][2]string) (*ComboLang,
 	return buildComboTree(root, lang, names, "async", combos.AsyncContexts(lang), true)
 }
 
+// buildComboDyn is the matrix of the G22 contexts: the cells <lang>-<fixture>@<ctx> and @<ctx>:ret of the dyn contexts the language has
+// (combos.DynContexts), from combos/<lang>/dyn, in the same shape as buildComboAsync.
+func buildComboDyn(root, lang string, names map[string][2]string) (*ComboLang, error) {
+	return buildComboTree(root, lang, names, "dyn", combos.DynContexts(lang), true)
+}
+
 // buildComboTree is buildComboXmod and buildComboAsync: tree is the directory below combos/<lang>, ctxs the contexts of the matrix; with
 // both set the cells come in the two directions (the id of the return one ends in :ret), counted by the `dir` of the rows.
 func buildComboTree(root, lang string, names map[string][2]string, tree string, ctxs []string, both bool) (*ComboLang, error) {
@@ -325,7 +331,7 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
 		for _, ctx := range out.Contexts {
 			for _, sfx := range suffixes {
-				if sfx == ":ret" && tree == "async" && !exists(combos.AsyncTemplatePath(root, lang, ctx, true)) {
+				if sfx == ":ret" && (tree == "async" || tree == "dyn") && !exists(combos.TreeTemplatePath(root, lang, tree, ctx, true)) {
 					if id == ids[0] { // no return template yet: the context has no return cells, as in the return direction of G14 (NotBuilt)
 						out.NotBuilt = append(out.NotBuilt, ctx+sfx)
 					}
@@ -414,6 +420,11 @@ func combosAsyncSection(sum Summary) string {
 	return matrixSection(sum.CombosAsync, "Contexts, async (G18)", "The body of the construct runs inside an async or concurrent callee (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/async; Dart `await`, `then`, `listen`, `awaitfor`, Go `go`, `chan`, `wg`, Rust `thread`, `mpsc`, `scope`).")
 }
 
+// combosDynSection renders the "Contexts, dynamic call (G22)" section, in the same shape.
+func combosDynSection(sum Summary) string {
+	return matrixSection(sum.CombosDyn, "Contexts, dynamic call (G22)", "The callee is reached by a dynamic call (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/dyn; Go `reflect-call`, `reflect-method`, `reflect-index`).")
+}
+
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
 	var b, nb strings.Builder
 	for _, l := range Langs {
@@ -456,13 +467,13 @@ func matrixSection(m map[string]*ComboLang, title, intro string) string {
 // sections and coverage.json do (BuildSummary), and returns one problem for each cell of lang, in the argument
 // direction (<fixture>@<ctx>) and in the return direction (<fixture>@<ctx>:ret), that is todo or n/a without a reason.
 // A context listed in not_built has no cells, so it is not reported. The G17 cells (xmod, xwork) are not checked: a todo with its reason
-// is their state for what a language does not cover yet. The G18 cells (async) are checked like the others: no exception.
+// is their state for what a language does not cover yet. The G18 cells (async) and the G22 ones (dyn) are checked like the others: no exception.
 func CheckCombosNoTodo(root, lang string) []string {
 	sum, err := BuildSummary(root)
 	if err != nil {
 		return []string{err.Error()}
 	}
-	return append(append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...), checkComboCells(sum.CombosAsync[lang])...)
+	return append(append(append(checkComboCells(sum.Combos[lang]), checkComboCells(sum.CombosRet[lang])...), checkComboCells(sum.CombosAsync[lang])...), checkComboCells(sum.CombosDyn[lang])...)
 }
 
 func checkComboCells(cl *ComboLang) []string {
