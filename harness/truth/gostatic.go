@@ -64,9 +64,74 @@ func goViaEntry(f *ast.File, n ast.Node) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("the std function is not written as pkg.Func")
 	}
+	if (sel.Sel.Name == "Call" || sel.Sel.Name == "CallSlice") && isReflectValue(f, sel.X) {
+		return "reflect.Value." + sel.Sel.Name, nil
+	}
 	id, ok := sel.X.(*ast.Ident)
 	if !ok || !importNames(f)[id.Name] {
 		return "", fmt.Errorf("the std function is not written as pkg.Func with pkg an import (a method of a value has no static name here: call a function of a package)")
 	}
 	return id.Name + "." + sel.Sel.Name, nil
+}
+
+// isReflectValue reports whether e is a reflect.Value as the source makes it: a call of
+// reflect.ValueOf, of a `.MethodByName` or of a `.Method`, or a local that every assignment
+// in the file sets from such a call. This is the one form of a method call on a std value
+// that has a name here (D2: reflect's Call and CallSlice run the fixture function they are
+// given, so the call reaches std and std calls back); any other value still fails the take.
+func isReflectValue(f *ast.File, e ast.Expr) bool { return isReflectValueSeen(f, e, map[string]bool{}) }
+
+// isReflectValueSeen is isReflectValue with the locals already being resolved: an assignment cycle (`f = f`, `a := b; b := a`) is not a reflect value.
+func isReflectValueSeen(f *ast.File, e ast.Expr, seen map[string]bool) bool {
+	for {
+		p, ok := e.(*ast.ParenExpr)
+		if !ok {
+			break
+		}
+		e = p.X
+	}
+	switch x := e.(type) {
+	case *ast.CallExpr:
+		sel, ok := x.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return false
+		}
+		if id, ok := sel.X.(*ast.Ident); ok && id.Name == "reflect" && sel.Sel.Name == "ValueOf" {
+			return importNames(f)["reflect"]
+		}
+		return sel.Sel.Name == "MethodByName" || sel.Sel.Name == "Method"
+	case *ast.Ident:
+		if seen[x.Name] {
+			return false
+		}
+		seen[x.Name] = true
+		defer delete(seen, x.Name)
+		set := 0
+		ok := true
+		ast.Inspect(f, func(n ast.Node) bool {
+			switch s := n.(type) {
+			case *ast.AssignStmt:
+				for i, l := range s.Lhs {
+					if id, isID := l.(*ast.Ident); isID && id.Name == x.Name {
+						set++
+						if len(s.Rhs) != len(s.Lhs) || !isReflectValueSeen(f, s.Rhs[i], seen) {
+							ok = false
+						}
+					}
+				}
+			case *ast.ValueSpec:
+				for i, id := range s.Names {
+					if id.Name == x.Name {
+						set++
+						if len(s.Values) != len(s.Names) || !isReflectValueSeen(f, s.Values[i], seen) {
+							ok = false
+						}
+					}
+				}
+			}
+			return true
+		})
+		return set > 0 && ok
+	}
+	return false
 }
