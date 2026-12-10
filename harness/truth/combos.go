@@ -57,7 +57,7 @@ var retHops = map[string][]string{
 	"elem": {"arg-param", "elem-store", "elem-load"}, "ref": {"arg-param", "ref-store", "ref-load"},
 	// G18, the async contexts: the awaited result, the value of the `then` chain, the value a listener or an `await for` receives
 	"await": {"arg-param", "return-result"}, "then": {"then-callback", "return-result"},
-	"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"},
+	"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "listen-async": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"},
 	// Go: the one-shot result chan, and the shared variable read after Wait (both come back at the `go` statement); an unbuffered chan
 	"go": {"arg-param", "return-result"}, "wg": {"arg-param", "return-result"}, "chan": {"arg-param", "chan-send", "chan-recv"},
 	// Rust: the closure that std runs (two for scope) and the call in it, whose result `join` hands back; a value sent over a channel
@@ -131,7 +131,7 @@ var treeCtxs = map[string]map[string]bool{
 }
 
 // asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
-var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
+var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "listen-async": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
 	"thread": true, "mpsc": true, "scope": true}
 
 // comboBase is the root of a set: combos/<lang> (set ""), combos/<lang>/return or combos/<lang>/xmod.

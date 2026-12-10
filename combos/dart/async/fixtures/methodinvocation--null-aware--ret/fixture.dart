@@ -94,15 +94,50 @@ Future<void> flow_null_aware_arg__listen() async {
   sink(ctxGot);
 }
 
+class Fxflow_null_aware_arg__listen_async {
+  int m(int a) {
+    p('fixture.dart:98:7 Fxflow_null_aware_arg__listen_async.m');
+    return a;
+  }
+}
+
+Future<int> ctxListenAE(int ctxSrc) async {
+  p('fixture.dart:104:13 ctxListenAE');
+  final c = 20;
+  final u = 30;
+  final a = ctxSrc;
+  final base = Fxflow_null_aware_arg__listen_async();
+  final Fxflow_null_aware_arg__listen_async? o = c >= 0 && d() ? base : null;
+  final r = o?.m(a);
+  return r ?? 0;
+}
+
+Future<void> flow_null_aware_arg__listen_async() async {
+  p('fixture.dart:115:14 flow_null_aware_arg__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:120:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAE(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 class Fxflow_null_aware_arg__awaitfor {
   int m(int a) {
-    p('fixture.dart:98:7 Fxflow_null_aware_arg__awaitfor.m');
+    p('fixture.dart:133:7 Fxflow_null_aware_arg__awaitfor.m');
     return a;
   }
 }
 
 Future<void> flow_null_aware_arg__awaitfor() async {
-  p('fixture.dart:104:14 flow_null_aware_arg__awaitfor');
+  p('fixture.dart:139:14 flow_null_aware_arg__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -120,13 +155,13 @@ Future<void> flow_null_aware_arg__awaitfor() async {
 
 class Fxflow_null_aware_cond__await {
   int m(int a) {
-    p('fixture.dart:122:7 Fxflow_null_aware_cond__await.m');
+    p('fixture.dart:157:7 Fxflow_null_aware_cond__await.m');
     return a;
   }
 }
 
 Future<int> ctxAwaitI(int ctxSrc) async {
-  p('fixture.dart:128:13 ctxAwaitI');
+  p('fixture.dart:163:13 ctxAwaitI');
   final c = ctxSrc;
   final u = 30;
   final a = 10;
@@ -137,7 +172,7 @@ Future<int> ctxAwaitI(int ctxSrc) async {
 }
 
 Future<void> flow_null_aware_cond__await() async {
-  p('fixture.dart:139:14 flow_null_aware_cond__await');
+  p('fixture.dart:174:14 flow_null_aware_cond__await');
   final ctxS = source();
   final ctxR = await ctxAwaitI(ctxS);
   sink(ctxR);
@@ -145,13 +180,13 @@ Future<void> flow_null_aware_cond__await() async {
 
 class Fxflow_null_aware_cond__then {
   int m(int a) {
-    p('fixture.dart:147:7 Fxflow_null_aware_cond__then.m');
+    p('fixture.dart:182:7 Fxflow_null_aware_cond__then.m');
     return a;
   }
 }
 
 Future<int> ctxThenI(int ctxSrc) async {
-  p('fixture.dart:153:13 ctxThenI');
+  p('fixture.dart:188:13 ctxThenI');
   final c = ctxSrc;
   final u = 30;
   final a = 10;
@@ -162,7 +197,7 @@ Future<int> ctxThenI(int ctxSrc) async {
 }
 
 Future<void> flow_null_aware_cond__then() async {
-  p('fixture.dart:164:14 flow_null_aware_cond__then');
+  p('fixture.dart:199:14 flow_null_aware_cond__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenI);
@@ -171,13 +206,13 @@ Future<void> flow_null_aware_cond__then() async {
 
 class Fxflow_null_aware_cond__listen {
   int m(int a) {
-    p('fixture.dart:173:7 Fxflow_null_aware_cond__listen.m');
+    p('fixture.dart:208:7 Fxflow_null_aware_cond__listen.m');
     return a;
   }
 }
 
 Future<int> ctxListenI(int ctxSrc) async {
-  p('fixture.dart:179:13 ctxListenI');
+  p('fixture.dart:214:13 ctxListenI');
   final c = ctxSrc;
   final u = 30;
   final a = 10;
@@ -188,12 +223,12 @@ Future<int> ctxListenI(int ctxSrc) async {
 }
 
 Future<void> flow_null_aware_cond__listen() async {
-  p('fixture.dart:190:14 flow_null_aware_cond__listen');
+  p('fixture.dart:225:14 flow_null_aware_cond__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:195:68 func-lit');
+    p('fixture.dart:230:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
@@ -204,15 +239,50 @@ Future<void> flow_null_aware_cond__listen() async {
   sink(ctxGot);
 }
 
+class Fxflow_null_aware_cond__listen_async {
+  int m(int a) {
+    p('fixture.dart:243:7 Fxflow_null_aware_cond__listen_async.m');
+    return a;
+  }
+}
+
+Future<int> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:249:13 ctxListenAI');
+  final c = ctxSrc;
+  final u = 30;
+  final a = 10;
+  final base = Fxflow_null_aware_cond__listen_async();
+  final Fxflow_null_aware_cond__listen_async? o = c >= 0 && d() ? base : null;
+  final r = o?.m(a);
+  return r ?? 0;
+}
+
+Future<void> flow_null_aware_cond__listen_async() async {
+  p('fixture.dart:260:14 flow_null_aware_cond__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:265:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAI(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 class Fxflow_null_aware_cond__awaitfor {
   int m(int a) {
-    p('fixture.dart:208:7 Fxflow_null_aware_cond__awaitfor.m');
+    p('fixture.dart:278:7 Fxflow_null_aware_cond__awaitfor.m');
     return a;
   }
 }
 
 Future<void> flow_null_aware_cond__awaitfor() async {
-  p('fixture.dart:214:14 flow_null_aware_cond__awaitfor');
+  p('fixture.dart:284:14 flow_null_aware_cond__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -230,13 +300,13 @@ Future<void> flow_null_aware_cond__awaitfor() async {
 
 class Fxctrl_1__await {
   int m(int a) {
-    p('fixture.dart:232:7 Fxctrl_1__await.m');
+    p('fixture.dart:302:7 Fxctrl_1__await.m');
     return a;
   }
 }
 
 Future<int> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:238:13 ctxAwaitC');
+  p('fixture.dart:308:13 ctxAwaitC');
   final c = 20;
   final u = ctxSrc;
   final a = 10;
@@ -247,7 +317,7 @@ Future<int> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:249:14 ctrl_1__await');
+  p('fixture.dart:319:14 ctrl_1__await');
   final ctxS = source();
   final ctxR = await ctxAwaitC(ctxS);
   sink(ctxR);
@@ -255,13 +325,13 @@ Future<void> ctrl_1__await() async {
 
 class Fxctrl_1__then {
   int m(int a) {
-    p('fixture.dart:257:7 Fxctrl_1__then.m');
+    p('fixture.dart:327:7 Fxctrl_1__then.m');
     return a;
   }
 }
 
 Future<int> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:263:13 ctxThenC');
+  p('fixture.dart:333:13 ctxThenC');
   final c = 20;
   final u = ctxSrc;
   final a = 10;
@@ -272,7 +342,7 @@ Future<int> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:274:14 ctrl_1__then');
+  p('fixture.dart:344:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenC);
@@ -281,13 +351,13 @@ Future<void> ctrl_1__then() async {
 
 class Fxctrl_1__listen {
   int m(int a) {
-    p('fixture.dart:283:7 Fxctrl_1__listen.m');
+    p('fixture.dart:353:7 Fxctrl_1__listen.m');
     return a;
   }
 }
 
 Future<int> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:289:13 ctxListenC');
+  p('fixture.dart:359:13 ctxListenC');
   final c = 20;
   final u = ctxSrc;
   final a = 10;
@@ -298,12 +368,12 @@ Future<int> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:300:14 ctrl_1__listen');
+  p('fixture.dart:370:14 ctrl_1__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:305:68 func-lit');
+    p('fixture.dart:375:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
@@ -314,15 +384,50 @@ Future<void> ctrl_1__listen() async {
   sink(ctxGot);
 }
 
+class Fxctrl_1__listen_async {
+  int m(int a) {
+    p('fixture.dart:388:7 Fxctrl_1__listen_async.m');
+    return a;
+  }
+}
+
+Future<int> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:394:13 ctxListenAC');
+  final c = 20;
+  final u = ctxSrc;
+  final a = 10;
+  final base = Fxctrl_1__listen_async();
+  final Fxctrl_1__listen_async? o = c >= 0 && d() ? base : null;
+  final r = o?.m(a);
+  return r ?? 0;
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:405:14 ctrl_1__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:410:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAC(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 class Fxctrl_1__awaitfor {
   int m(int a) {
-    p('fixture.dart:318:7 Fxctrl_1__awaitfor.m');
+    p('fixture.dart:423:7 Fxctrl_1__awaitfor.m');
     return a;
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:324:14 ctrl_1__awaitfor');
+  p('fixture.dart:429:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -338,4 +443,4 @@ Future<void> ctrl_1__awaitfor() async {
   sink(ctxGot);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_arg__await': flow_null_aware_arg__await, 'flow_null_aware_arg__then': flow_null_aware_arg__then, 'flow_null_aware_arg__listen': flow_null_aware_arg__listen, 'flow_null_aware_arg__awaitfor': flow_null_aware_arg__awaitfor, 'flow_null_aware_cond__await': flow_null_aware_cond__await, 'flow_null_aware_cond__then': flow_null_aware_cond__then, 'flow_null_aware_cond__listen': flow_null_aware_cond__listen, 'flow_null_aware_cond__awaitfor': flow_null_aware_cond__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_arg__await': flow_null_aware_arg__await, 'flow_null_aware_arg__then': flow_null_aware_arg__then, 'flow_null_aware_arg__listen': flow_null_aware_arg__listen, 'flow_null_aware_arg__listen_async': flow_null_aware_arg__listen_async, 'flow_null_aware_arg__awaitfor': flow_null_aware_arg__awaitfor, 'flow_null_aware_cond__await': flow_null_aware_cond__await, 'flow_null_aware_cond__then': flow_null_aware_cond__then, 'flow_null_aware_cond__listen': flow_null_aware_cond__listen, 'flow_null_aware_cond__listen_async': flow_null_aware_cond__listen_async, 'flow_null_aware_cond__awaitfor': flow_null_aware_cond__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor};

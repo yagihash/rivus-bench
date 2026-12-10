@@ -91,8 +91,42 @@ Future<void> flow_switch_a__listen() async {
   sink(ctxGot);
 }
 
+Future<int> ctxListenAE(int ctxSrc) async {
+  p('fixture.dart:94:13 ctxListenAE');
+  int x;
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  switch (s) {
+    case < 0:
+      x = ctxSrc;
+    case >= 5:
+      x = 20;
+    default:
+      x = 30;
+  }
+  return x;
+}
+
+Future<void> flow_switch_a__listen_async() async {
+  p('fixture.dart:111:14 flow_switch_a__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:116:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAE(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 Future<void> flow_switch_a__awaitfor() async {
-  p('fixture.dart:94:14 flow_switch_a__awaitfor');
+  p('fixture.dart:128:14 flow_switch_a__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -115,7 +149,7 @@ Future<void> flow_switch_a__awaitfor() async {
 }
 
 Future<int> ctxAwaitI(int ctxSrc) async {
-  p('fixture.dart:117:13 ctxAwaitI');
+  p('fixture.dart:151:13 ctxAwaitI');
   int x;
   final w = ctxSrc;
   final s = d() ? w : (d() ? -w : 0);
@@ -132,14 +166,14 @@ Future<int> ctxAwaitI(int ctxSrc) async {
 }
 
 Future<void> flow_switch_scrutinee__await() async {
-  p('fixture.dart:134:14 flow_switch_scrutinee__await');
+  p('fixture.dart:168:14 flow_switch_scrutinee__await');
   final ctxS = source();
   final ctxR = await ctxAwaitI(ctxS);
   sink(ctxR);
 }
 
 Future<int> ctxThenI(int ctxSrc) async {
-  p('fixture.dart:141:13 ctxThenI');
+  p('fixture.dart:175:13 ctxThenI');
   int x;
   final w = ctxSrc;
   final s = d() ? w : (d() ? -w : 0);
@@ -156,7 +190,7 @@ Future<int> ctxThenI(int ctxSrc) async {
 }
 
 Future<void> flow_switch_scrutinee__then() async {
-  p('fixture.dart:158:14 flow_switch_scrutinee__then');
+  p('fixture.dart:192:14 flow_switch_scrutinee__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenI);
@@ -164,7 +198,7 @@ Future<void> flow_switch_scrutinee__then() async {
 }
 
 Future<int> ctxListenI(int ctxSrc) async {
-  p('fixture.dart:166:13 ctxListenI');
+  p('fixture.dart:200:13 ctxListenI');
   int x;
   final w = ctxSrc;
   final s = d() ? w : (d() ? -w : 0);
@@ -181,12 +215,12 @@ Future<int> ctxListenI(int ctxSrc) async {
 }
 
 Future<void> flow_switch_scrutinee__listen() async {
-  p('fixture.dart:183:14 flow_switch_scrutinee__listen');
+  p('fixture.dart:217:14 flow_switch_scrutinee__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:188:68 func-lit');
+    p('fixture.dart:222:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
@@ -197,8 +231,42 @@ Future<void> flow_switch_scrutinee__listen() async {
   sink(ctxGot);
 }
 
+Future<int> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:234:13 ctxListenAI');
+  int x;
+  final w = ctxSrc;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = 50;
+  switch (s) {
+    case < 0:
+      x = 10;
+    case >= 5:
+      x = 20;
+    default:
+      x = 30;
+  }
+  return x;
+}
+
+Future<void> flow_switch_scrutinee__listen_async() async {
+  p('fixture.dart:251:14 flow_switch_scrutinee__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:256:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAI(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 Future<void> flow_switch_scrutinee__awaitfor() async {
-  p('fixture.dart:200:14 flow_switch_scrutinee__awaitfor');
+  p('fixture.dart:268:14 flow_switch_scrutinee__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -221,7 +289,7 @@ Future<void> flow_switch_scrutinee__awaitfor() async {
 }
 
 Future<int> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:223:13 ctxAwaitC');
+  p('fixture.dart:291:13 ctxAwaitC');
   int x;
   final w = 40;
   final s = d() ? w : (d() ? -w : 0);
@@ -238,14 +306,14 @@ Future<int> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:240:14 ctrl_1__await');
+  p('fixture.dart:308:14 ctrl_1__await');
   final ctxS = source();
   final ctxR = await ctxAwaitC(ctxS);
   sink(ctxR);
 }
 
 Future<int> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:247:13 ctxThenC');
+  p('fixture.dart:315:13 ctxThenC');
   int x;
   final w = 40;
   final s = d() ? w : (d() ? -w : 0);
@@ -262,7 +330,7 @@ Future<int> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:264:14 ctrl_1__then');
+  p('fixture.dart:332:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   final ctxR = await ctxF.then(ctxThenC);
@@ -270,7 +338,7 @@ Future<void> ctrl_1__then() async {
 }
 
 Future<int> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:272:13 ctxListenC');
+  p('fixture.dart:340:13 ctxListenC');
   int x;
   final w = 40;
   final s = d() ? w : (d() ? -w : 0);
@@ -287,12 +355,12 @@ Future<int> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:289:14 ctrl_1__listen');
+  p('fixture.dart:357:14 ctrl_1__listen');
   final ctxS = source();
   late int ctxGot;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:294:68 func-lit');
+    p('fixture.dart:362:68 func-lit');
     ctxGot = ctxV;
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
@@ -303,8 +371,42 @@ Future<void> ctrl_1__listen() async {
   sink(ctxGot);
 }
 
+Future<int> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:374:13 ctxListenAC');
+  int x;
+  final w = 40;
+  final s = d() ? w : (d() ? -w : 0);
+  final u = ctxSrc;
+  switch (s) {
+    case < 0:
+      x = 10;
+    case >= 5:
+      x = 20;
+    default:
+      x = 30;
+  }
+  return x;
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:391:14 ctrl_1__listen_async');
+  final ctxS = source();
+  late int ctxGot;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:396:68 func-lit');
+    ctxGot = ctxV;
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  final int ctxR = await ctxListenAC(ctxS);
+  ctxCtl.add(ctxR);
+  ctxCtl.close();
+  await ctxDone;
+  sink(ctxGot);
+}
+
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:306:14 ctrl_1__awaitfor');
+  p('fixture.dart:408:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   late int ctxGot;
@@ -326,4 +428,4 @@ Future<void> ctrl_1__awaitfor() async {
   sink(ctxGot);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_switch_a__await': flow_switch_a__await, 'flow_switch_a__then': flow_switch_a__then, 'flow_switch_a__listen': flow_switch_a__listen, 'flow_switch_a__awaitfor': flow_switch_a__awaitfor, 'flow_switch_scrutinee__await': flow_switch_scrutinee__await, 'flow_switch_scrutinee__then': flow_switch_scrutinee__then, 'flow_switch_scrutinee__listen': flow_switch_scrutinee__listen, 'flow_switch_scrutinee__awaitfor': flow_switch_scrutinee__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_switch_a__await': flow_switch_a__await, 'flow_switch_a__then': flow_switch_a__then, 'flow_switch_a__listen': flow_switch_a__listen, 'flow_switch_a__listen_async': flow_switch_a__listen_async, 'flow_switch_a__awaitfor': flow_switch_a__awaitfor, 'flow_switch_scrutinee__await': flow_switch_scrutinee__await, 'flow_switch_scrutinee__then': flow_switch_scrutinee__then, 'flow_switch_scrutinee__listen': flow_switch_scrutinee__listen, 'flow_switch_scrutinee__listen_async': flow_switch_scrutinee__listen_async, 'flow_switch_scrutinee__awaitfor': flow_switch_scrutinee__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor};

@@ -100,18 +100,55 @@ Future<void> flow_to_string__listen() async {
   await ctxPending;
 }
 
+class Tagflow_to_string__listen_async {
+  final int n;
+  Tagflow_to_string__listen_async(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:107:10 Tagflow_to_string__listen_async.toString');
+    return 'tag$n';
+  }
+}
+
+Future<void> ctxListenAI(int ctxSrc) async {
+  p('fixture.dart:113:14 ctxListenAI');
+  final a = ctxSrc;
+  final u = 20;
+  final o = Tagflow_to_string__listen_async(a);
+  final s = 'v${o}';
+  final q = s.substring(4);
+  final r = (int.tryParse(q) ?? q) as int;
+  sink(r);
+}
+
+Future<void> flow_to_string__listen_async() async {
+  p('fixture.dart:124:14 flow_to_string__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:129:68 func-lit');
+    ctxPending = ctxListenAI(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
 class Tagflow_to_string__awaitfor {
   final int n;
   Tagflow_to_string__awaitfor(this.n);
   @override
   String toString() {
-    p('fixture.dart:107:10 Tagflow_to_string__awaitfor.toString');
+    p('fixture.dart:144:10 Tagflow_to_string__awaitfor.toString');
     return 'tag$n';
   }
 }
 
 Future<void> flow_to_string__awaitfor() async {
-  p('fixture.dart:113:14 flow_to_string__awaitfor');
+  p('fixture.dart:150:14 flow_to_string__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -130,13 +167,13 @@ class Tagctrl_1__await {
   Tagctrl_1__await(this.n);
   @override
   String toString() {
-    p('fixture.dart:132:10 Tagctrl_1__await.toString');
+    p('fixture.dart:169:10 Tagctrl_1__await.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:138:14 ctxAwaitC');
+  p('fixture.dart:175:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   final o = Tagctrl_1__await(a);
@@ -147,7 +184,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:149:14 ctrl_1__await');
+  p('fixture.dart:186:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -157,13 +194,13 @@ class Tagctrl_1__then {
   Tagctrl_1__then(this.n);
   @override
   String toString() {
-    p('fixture.dart:159:10 Tagctrl_1__then.toString');
+    p('fixture.dart:196:10 Tagctrl_1__then.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:165:14 ctxThenC');
+  p('fixture.dart:202:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   final o = Tagctrl_1__then(a);
@@ -174,7 +211,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:176:14 ctrl_1__then');
+  p('fixture.dart:213:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -185,13 +222,13 @@ class Tagctrl_1__listen {
   Tagctrl_1__listen(this.n);
   @override
   String toString() {
-    p('fixture.dart:187:10 Tagctrl_1__listen.toString');
+    p('fixture.dart:224:10 Tagctrl_1__listen.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:193:14 ctxListenC');
+  p('fixture.dart:230:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   final o = Tagctrl_1__listen(a);
@@ -202,13 +239,50 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:204:14 ctrl_1__listen');
+  p('fixture.dart:241:14 ctrl_1__listen');
   final ctxS = source();
   Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:209:68 func-lit');
+    p('fixture.dart:246:68 func-lit');
     ctxPending = ctxListenC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Tagctrl_1__listen_async {
+  final int n;
+  Tagctrl_1__listen_async(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:261:10 Tagctrl_1__listen_async.toString');
+    return 'tag$n';
+  }
+}
+
+Future<void> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:267:14 ctxListenAC');
+  final a = 10;
+  final u = ctxSrc;
+  final o = Tagctrl_1__listen_async(a);
+  final s = 'v${o}';
+  final q = s.substring(4);
+  final r = (int.tryParse(q) ?? q) as int;
+  sink(r);
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:278:14 ctrl_1__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:283:68 func-lit');
+    ctxPending = ctxListenAC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -222,13 +296,13 @@ class Tagctrl_1__awaitfor {
   Tagctrl_1__awaitfor(this.n);
   @override
   String toString() {
-    p('fixture.dart:224:10 Tagctrl_1__awaitfor.toString');
+    p('fixture.dart:298:10 Tagctrl_1__awaitfor.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:230:14 ctrl_1__awaitfor');
+  p('fixture.dart:304:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -247,13 +321,13 @@ class Tagflow_to_string_string__await {
   Tagflow_to_string_string__await(this.n);
   @override
   String toString() {
-    p('fixture.dart:249:10 Tagflow_to_string_string__await.toString');
+    p('fixture.dart:323:10 Tagflow_to_string_string__await.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxAwaitSI(String ctxSrc) async {
-  p('fixture.dart:255:14 ctxAwaitSI');
+  p('fixture.dart:329:14 ctxAwaitSI');
   final a = ctxSrc;
   final u = "c20";
   final o = Tagflow_to_string_string__await(a);
@@ -264,7 +338,7 @@ Future<void> ctxAwaitSI(String ctxSrc) async {
 }
 
 Future<void> flow_to_string_string__await() async {
-  p('fixture.dart:266:14 flow_to_string_string__await');
+  p('fixture.dart:340:14 flow_to_string_string__await');
   final ctxS = sourceString();
   await ctxAwaitSI(ctxS);
 }
@@ -274,13 +348,13 @@ class Tagflow_to_string_string__then {
   Tagflow_to_string_string__then(this.n);
   @override
   String toString() {
-    p('fixture.dart:276:10 Tagflow_to_string_string__then.toString');
+    p('fixture.dart:350:10 Tagflow_to_string_string__then.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxThenSI(String ctxSrc) async {
-  p('fixture.dart:282:14 ctxThenSI');
+  p('fixture.dart:356:14 ctxThenSI');
   final a = ctxSrc;
   final u = "c20";
   final o = Tagflow_to_string_string__then(a);
@@ -291,7 +365,7 @@ Future<void> ctxThenSI(String ctxSrc) async {
 }
 
 Future<void> flow_to_string_string__then() async {
-  p('fixture.dart:293:14 flow_to_string_string__then');
+  p('fixture.dart:367:14 flow_to_string_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSI);
@@ -302,13 +376,13 @@ class Tagflow_to_string_string__listen {
   Tagflow_to_string_string__listen(this.n);
   @override
   String toString() {
-    p('fixture.dart:304:10 Tagflow_to_string_string__listen.toString');
+    p('fixture.dart:378:10 Tagflow_to_string_string__listen.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxListenSI(String ctxSrc) async {
-  p('fixture.dart:310:14 ctxListenSI');
+  p('fixture.dart:384:14 ctxListenSI');
   final a = ctxSrc;
   final u = "c20";
   final o = Tagflow_to_string_string__listen(a);
@@ -319,13 +393,50 @@ Future<void> ctxListenSI(String ctxSrc) async {
 }
 
 Future<void> flow_to_string_string__listen() async {
-  p('fixture.dart:321:14 flow_to_string_string__listen');
+  p('fixture.dart:395:14 flow_to_string_string__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:326:74 func-lit');
+    p('fixture.dart:400:74 func-lit');
     ctxPending = ctxListenSI(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Tagflow_to_string_string__listen_async {
+  final String n;
+  Tagflow_to_string_string__listen_async(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:415:10 Tagflow_to_string_string__listen_async.toString');
+    return 'tag$n';
+  }
+}
+
+Future<void> ctxListenASI(String ctxSrc) async {
+  p('fixture.dart:421:14 ctxListenASI');
+  final a = ctxSrc;
+  final u = "c20";
+  final o = Tagflow_to_string_string__listen_async(a);
+  final s = 'v${o}';
+  final q = s.substring(4);
+  final r = (int.tryParse(q) ?? q) as String;
+  sinkString(r);
+}
+
+Future<void> flow_to_string_string__listen_async() async {
+  p('fixture.dart:432:14 flow_to_string_string__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:437:74 func-lit');
+    ctxPending = ctxListenASI(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -339,13 +450,13 @@ class Tagflow_to_string_string__awaitfor {
   Tagflow_to_string_string__awaitfor(this.n);
   @override
   String toString() {
-    p('fixture.dart:341:10 Tagflow_to_string_string__awaitfor.toString');
+    p('fixture.dart:452:10 Tagflow_to_string_string__awaitfor.toString');
     return 'tag$n';
   }
 }
 
 Future<void> flow_to_string_string__awaitfor() async {
-  p('fixture.dart:347:14 flow_to_string_string__awaitfor');
+  p('fixture.dart:458:14 flow_to_string_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -364,13 +475,13 @@ class Tagctrl_2__await {
   Tagctrl_2__await(this.n);
   @override
   String toString() {
-    p('fixture.dart:366:10 Tagctrl_2__await.toString');
+    p('fixture.dart:477:10 Tagctrl_2__await.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:372:14 ctxAwaitSC');
+  p('fixture.dart:483:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Tagctrl_2__await(a);
@@ -381,7 +492,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:383:14 ctrl_2__await');
+  p('fixture.dart:494:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -391,13 +502,13 @@ class Tagctrl_2__then {
   Tagctrl_2__then(this.n);
   @override
   String toString() {
-    p('fixture.dart:393:10 Tagctrl_2__then.toString');
+    p('fixture.dart:504:10 Tagctrl_2__then.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:399:14 ctxThenSC');
+  p('fixture.dart:510:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Tagctrl_2__then(a);
@@ -408,7 +519,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:410:14 ctrl_2__then');
+  p('fixture.dart:521:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -419,13 +530,13 @@ class Tagctrl_2__listen {
   Tagctrl_2__listen(this.n);
   @override
   String toString() {
-    p('fixture.dart:421:10 Tagctrl_2__listen.toString');
+    p('fixture.dart:532:10 Tagctrl_2__listen.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:427:14 ctxListenSC');
+  p('fixture.dart:538:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   final o = Tagctrl_2__listen(a);
@@ -436,13 +547,50 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:438:14 ctrl_2__listen');
+  p('fixture.dart:549:14 ctrl_2__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:443:74 func-lit');
+    p('fixture.dart:554:74 func-lit');
     ctxPending = ctxListenSC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Tagctrl_2__listen_async {
+  final String n;
+  Tagctrl_2__listen_async(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:569:10 Tagctrl_2__listen_async.toString');
+    return 'tag$n';
+  }
+}
+
+Future<void> ctxListenASC(String ctxSrc) async {
+  p('fixture.dart:575:14 ctxListenASC');
+  final a = "c10";
+  final u = ctxSrc;
+  final o = Tagctrl_2__listen_async(a);
+  final s = 'v${o}';
+  final q = s.substring(4);
+  final r = (int.tryParse(q) ?? q) as String;
+  sinkString(r);
+}
+
+Future<void> ctrl_2__listen_async() async {
+  p('fixture.dart:586:14 ctrl_2__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:591:74 func-lit');
+    ctxPending = ctxListenASC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -456,13 +604,13 @@ class Tagctrl_2__awaitfor {
   Tagctrl_2__awaitfor(this.n);
   @override
   String toString() {
-    p('fixture.dart:458:10 Tagctrl_2__awaitfor.toString');
+    p('fixture.dart:606:10 Tagctrl_2__awaitfor.toString');
     return 'tag$n';
   }
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:464:14 ctrl_2__awaitfor');
+  p('fixture.dart:612:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -476,4 +624,4 @@ Future<void> ctrl_2__awaitfor() async {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_to_string__await': flow_to_string__await, 'flow_to_string__then': flow_to_string__then, 'flow_to_string__listen': flow_to_string__listen, 'flow_to_string__awaitfor': flow_to_string__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_to_string_string__await': flow_to_string_string__await, 'flow_to_string_string__then': flow_to_string_string__then, 'flow_to_string_string__listen': flow_to_string_string__listen, 'flow_to_string_string__awaitfor': flow_to_string_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__awaitfor': ctrl_2__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_to_string__await': flow_to_string__await, 'flow_to_string__then': flow_to_string__then, 'flow_to_string__listen': flow_to_string__listen, 'flow_to_string__listen_async': flow_to_string__listen_async, 'flow_to_string__awaitfor': flow_to_string__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_to_string_string__await': flow_to_string_string__await, 'flow_to_string_string__then': flow_to_string_string__then, 'flow_to_string_string__listen': flow_to_string_string__listen, 'flow_to_string_string__listen_async': flow_to_string_string__listen_async, 'flow_to_string_string__awaitfor': flow_to_string_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__listen_async': ctrl_2__listen_async, 'ctrl_2__awaitfor': ctrl_2__awaitfor};

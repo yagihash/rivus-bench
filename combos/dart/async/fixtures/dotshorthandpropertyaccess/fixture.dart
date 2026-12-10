@@ -82,6 +82,37 @@ Future<void> flow_static_field__listen() async {
   await ctxPending;
 }
 
+class Dshflow_static_field__listen_async {
+  final int n;
+  Dshflow_static_field__listen_async(this.n);
+  static Dshflow_static_field__listen_async last = Dshflow_static_field__listen_async(0);
+}
+
+Future<void> ctxListenAE(int ctxSrc) async {
+  p('fixture.dart:91:14 ctxListenAE');
+  final a = ctxSrc;
+  final u = 20;
+  Dshflow_static_field__listen_async.last = Dshflow_static_field__listen_async(a);
+  final Dshflow_static_field__listen_async b = .last;
+  sink(b.n);
+}
+
+Future<void> flow_static_field__listen_async() async {
+  p('fixture.dart:100:14 flow_static_field__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:105:68 func-lit');
+    ctxPending = ctxListenAE(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
 class Dshflow_static_field__awaitfor {
   final int n;
   Dshflow_static_field__awaitfor(this.n);
@@ -89,7 +120,7 @@ class Dshflow_static_field__awaitfor {
 }
 
 Future<void> flow_static_field__awaitfor() async {
-  p('fixture.dart:91:14 flow_static_field__awaitfor');
+  p('fixture.dart:122:14 flow_static_field__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -108,7 +139,7 @@ class Dshctrl_1__await {
 }
 
 Future<void> ctxAwaitC(int ctxSrc) async {
-  p('fixture.dart:110:14 ctxAwaitC');
+  p('fixture.dart:141:14 ctxAwaitC');
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__await.last = Dshctrl_1__await(a);
@@ -117,7 +148,7 @@ Future<void> ctxAwaitC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__await() async {
-  p('fixture.dart:119:14 ctrl_1__await');
+  p('fixture.dart:150:14 ctrl_1__await');
   final ctxS = source();
   await ctxAwaitC(ctxS);
 }
@@ -129,7 +160,7 @@ class Dshctrl_1__then {
 }
 
 Future<void> ctxThenC(int ctxSrc) async {
-  p('fixture.dart:131:14 ctxThenC');
+  p('fixture.dart:162:14 ctxThenC');
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__then.last = Dshctrl_1__then(a);
@@ -138,7 +169,7 @@ Future<void> ctxThenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__then() async {
-  p('fixture.dart:140:14 ctrl_1__then');
+  p('fixture.dart:171:14 ctrl_1__then');
   final ctxS = source();
   final Future<int> ctxF = Future<int>.value(ctxS);
   await ctxF.then(ctxThenC);
@@ -151,7 +182,7 @@ class Dshctrl_1__listen {
 }
 
 Future<void> ctxListenC(int ctxSrc) async {
-  p('fixture.dart:153:14 ctxListenC');
+  p('fixture.dart:184:14 ctxListenC');
   final a = 10;
   final u = ctxSrc;
   Dshctrl_1__listen.last = Dshctrl_1__listen(a);
@@ -160,13 +191,44 @@ Future<void> ctxListenC(int ctxSrc) async {
 }
 
 Future<void> ctrl_1__listen() async {
-  p('fixture.dart:162:14 ctrl_1__listen');
+  p('fixture.dart:193:14 ctrl_1__listen');
   final ctxS = source();
   Future<void>? ctxPending;
   final StreamController<int> ctxCtl = StreamController<int>(sync: true);
   final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
-    p('fixture.dart:167:68 func-lit');
+    p('fixture.dart:198:68 func-lit');
     ctxPending = ctxListenC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Dshctrl_1__listen_async {
+  final int n;
+  Dshctrl_1__listen_async(this.n);
+  static Dshctrl_1__listen_async last = Dshctrl_1__listen_async(0);
+}
+
+Future<void> ctxListenAC(int ctxSrc) async {
+  p('fixture.dart:215:14 ctxListenAC');
+  final a = 10;
+  final u = ctxSrc;
+  Dshctrl_1__listen_async.last = Dshctrl_1__listen_async(a);
+  final Dshctrl_1__listen_async b = .last;
+  sink(b.n);
+}
+
+Future<void> ctrl_1__listen_async() async {
+  p('fixture.dart:224:14 ctrl_1__listen_async');
+  final ctxS = source();
+  Future<void>? ctxPending;
+  final StreamController<int> ctxCtl = StreamController<int>();
+  final StreamSubscription<int> ctxSub = ctxCtl.stream.listen((int ctxV) {
+    p('fixture.dart:229:68 func-lit');
+    ctxPending = ctxListenAC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -182,7 +244,7 @@ class Dshctrl_1__awaitfor {
 }
 
 Future<void> ctrl_1__awaitfor() async {
-  p('fixture.dart:184:14 ctrl_1__awaitfor');
+  p('fixture.dart:246:14 ctrl_1__awaitfor');
   final ctxS = source();
   final ctxStream = Stream<int>.fromIterable(<int>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -201,7 +263,7 @@ class Dshflow_static_field_string__await {
 }
 
 Future<void> ctxAwaitSE(String ctxSrc) async {
-  p('fixture.dart:203:14 ctxAwaitSE');
+  p('fixture.dart:265:14 ctxAwaitSE');
   final a = ctxSrc;
   final u = "c20";
   Dshflow_static_field_string__await.last = Dshflow_static_field_string__await(a);
@@ -210,7 +272,7 @@ Future<void> ctxAwaitSE(String ctxSrc) async {
 }
 
 Future<void> flow_static_field_string__await() async {
-  p('fixture.dart:212:14 flow_static_field_string__await');
+  p('fixture.dart:274:14 flow_static_field_string__await');
   final ctxS = sourceString();
   await ctxAwaitSE(ctxS);
 }
@@ -222,7 +284,7 @@ class Dshflow_static_field_string__then {
 }
 
 Future<void> ctxThenSE(String ctxSrc) async {
-  p('fixture.dart:224:14 ctxThenSE');
+  p('fixture.dart:286:14 ctxThenSE');
   final a = ctxSrc;
   final u = "c20";
   Dshflow_static_field_string__then.last = Dshflow_static_field_string__then(a);
@@ -231,7 +293,7 @@ Future<void> ctxThenSE(String ctxSrc) async {
 }
 
 Future<void> flow_static_field_string__then() async {
-  p('fixture.dart:233:14 flow_static_field_string__then');
+  p('fixture.dart:295:14 flow_static_field_string__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSE);
@@ -244,7 +306,7 @@ class Dshflow_static_field_string__listen {
 }
 
 Future<void> ctxListenSE(String ctxSrc) async {
-  p('fixture.dart:246:14 ctxListenSE');
+  p('fixture.dart:308:14 ctxListenSE');
   final a = ctxSrc;
   final u = "c20";
   Dshflow_static_field_string__listen.last = Dshflow_static_field_string__listen(a);
@@ -253,13 +315,44 @@ Future<void> ctxListenSE(String ctxSrc) async {
 }
 
 Future<void> flow_static_field_string__listen() async {
-  p('fixture.dart:255:14 flow_static_field_string__listen');
+  p('fixture.dart:317:14 flow_static_field_string__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:260:74 func-lit');
+    p('fixture.dart:322:74 func-lit');
     ctxPending = ctxListenSE(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Dshflow_static_field_string__listen_async {
+  final String n;
+  Dshflow_static_field_string__listen_async(this.n);
+  static Dshflow_static_field_string__listen_async last = Dshflow_static_field_string__listen_async("");
+}
+
+Future<void> ctxListenASE(String ctxSrc) async {
+  p('fixture.dart:339:14 ctxListenASE');
+  final a = ctxSrc;
+  final u = "c20";
+  Dshflow_static_field_string__listen_async.last = Dshflow_static_field_string__listen_async(a);
+  final Dshflow_static_field_string__listen_async b = .last;
+  sinkString(b.n);
+}
+
+Future<void> flow_static_field_string__listen_async() async {
+  p('fixture.dart:348:14 flow_static_field_string__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:353:74 func-lit');
+    ctxPending = ctxListenASE(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -275,7 +368,7 @@ class Dshflow_static_field_string__awaitfor {
 }
 
 Future<void> flow_static_field_string__awaitfor() async {
-  p('fixture.dart:277:14 flow_static_field_string__awaitfor');
+  p('fixture.dart:370:14 flow_static_field_string__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -294,7 +387,7 @@ class Dshctrl_2__await {
 }
 
 Future<void> ctxAwaitSC(String ctxSrc) async {
-  p('fixture.dart:296:14 ctxAwaitSC');
+  p('fixture.dart:389:14 ctxAwaitSC');
   final a = "c10";
   final u = ctxSrc;
   Dshctrl_2__await.last = Dshctrl_2__await(a);
@@ -303,7 +396,7 @@ Future<void> ctxAwaitSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__await() async {
-  p('fixture.dart:305:14 ctrl_2__await');
+  p('fixture.dart:398:14 ctrl_2__await');
   final ctxS = sourceString();
   await ctxAwaitSC(ctxS);
 }
@@ -315,7 +408,7 @@ class Dshctrl_2__then {
 }
 
 Future<void> ctxThenSC(String ctxSrc) async {
-  p('fixture.dart:317:14 ctxThenSC');
+  p('fixture.dart:410:14 ctxThenSC');
   final a = "c10";
   final u = ctxSrc;
   Dshctrl_2__then.last = Dshctrl_2__then(a);
@@ -324,7 +417,7 @@ Future<void> ctxThenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__then() async {
-  p('fixture.dart:326:14 ctrl_2__then');
+  p('fixture.dart:419:14 ctrl_2__then');
   final ctxS = sourceString();
   final Future<String> ctxF = Future<String>.value(ctxS);
   await ctxF.then(ctxThenSC);
@@ -337,7 +430,7 @@ class Dshctrl_2__listen {
 }
 
 Future<void> ctxListenSC(String ctxSrc) async {
-  p('fixture.dart:339:14 ctxListenSC');
+  p('fixture.dart:432:14 ctxListenSC');
   final a = "c10";
   final u = ctxSrc;
   Dshctrl_2__listen.last = Dshctrl_2__listen(a);
@@ -346,13 +439,44 @@ Future<void> ctxListenSC(String ctxSrc) async {
 }
 
 Future<void> ctrl_2__listen() async {
-  p('fixture.dart:348:14 ctrl_2__listen');
+  p('fixture.dart:441:14 ctrl_2__listen');
   final ctxS = sourceString();
   Future<void>? ctxPending;
   final StreamController<String> ctxCtl = StreamController<String>(sync: true);
   final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
-    p('fixture.dart:353:74 func-lit');
+    p('fixture.dart:446:74 func-lit');
     ctxPending = ctxListenSC(ctxV);
+  });
+  final Future<void> ctxDone = ctxSub.asFuture<void>();
+  ctxCtl.add(ctxS);
+  ctxCtl.close();
+  await ctxDone;
+  await ctxPending;
+}
+
+class Dshctrl_2__listen_async {
+  final String n;
+  Dshctrl_2__listen_async(this.n);
+  static Dshctrl_2__listen_async last = Dshctrl_2__listen_async("");
+}
+
+Future<void> ctxListenASC(String ctxSrc) async {
+  p('fixture.dart:463:14 ctxListenASC');
+  final a = "c10";
+  final u = ctxSrc;
+  Dshctrl_2__listen_async.last = Dshctrl_2__listen_async(a);
+  final Dshctrl_2__listen_async b = .last;
+  sinkString(b.n);
+}
+
+Future<void> ctrl_2__listen_async() async {
+  p('fixture.dart:472:14 ctrl_2__listen_async');
+  final ctxS = sourceString();
+  Future<void>? ctxPending;
+  final StreamController<String> ctxCtl = StreamController<String>();
+  final StreamSubscription<String> ctxSub = ctxCtl.stream.listen((String ctxV) {
+    p('fixture.dart:477:74 func-lit');
+    ctxPending = ctxListenASC(ctxV);
   });
   final Future<void> ctxDone = ctxSub.asFuture<void>();
   ctxCtl.add(ctxS);
@@ -368,7 +492,7 @@ class Dshctrl_2__awaitfor {
 }
 
 Future<void> ctrl_2__awaitfor() async {
-  p('fixture.dart:370:14 ctrl_2__awaitfor');
+  p('fixture.dart:494:14 ctrl_2__awaitfor');
   final ctxS = sourceString();
   final ctxStream = Stream<String>.fromIterable(<String>[ctxS]);
   await for (final ctxSrc in ctxStream) {
@@ -380,4 +504,4 @@ Future<void> ctrl_2__awaitfor() async {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_static_field__await': flow_static_field__await, 'flow_static_field__then': flow_static_field__then, 'flow_static_field__listen': flow_static_field__listen, 'flow_static_field__awaitfor': flow_static_field__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_static_field_string__await': flow_static_field_string__await, 'flow_static_field_string__then': flow_static_field_string__then, 'flow_static_field_string__listen': flow_static_field_string__listen, 'flow_static_field_string__awaitfor': flow_static_field_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__awaitfor': ctrl_2__awaitfor};
+final Map<String, dynamic Function()> flowVariants = {'flow_static_field__await': flow_static_field__await, 'flow_static_field__then': flow_static_field__then, 'flow_static_field__listen': flow_static_field__listen, 'flow_static_field__listen_async': flow_static_field__listen_async, 'flow_static_field__awaitfor': flow_static_field__awaitfor, 'ctrl_1__await': ctrl_1__await, 'ctrl_1__then': ctrl_1__then, 'ctrl_1__listen': ctrl_1__listen, 'ctrl_1__listen_async': ctrl_1__listen_async, 'ctrl_1__awaitfor': ctrl_1__awaitfor, 'flow_static_field_string__await': flow_static_field_string__await, 'flow_static_field_string__then': flow_static_field_string__then, 'flow_static_field_string__listen': flow_static_field_string__listen, 'flow_static_field_string__listen_async': flow_static_field_string__listen_async, 'flow_static_field_string__awaitfor': flow_static_field_string__awaitfor, 'ctrl_2__await': ctrl_2__await, 'ctrl_2__then': ctrl_2__then, 'ctrl_2__listen': ctrl_2__listen, 'ctrl_2__listen_async': ctrl_2__listen_async, 'ctrl_2__awaitfor': ctrl_2__awaitfor};

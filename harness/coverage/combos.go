@@ -417,7 +417,7 @@ func combosXmodSection(sum Summary) string {
 
 // combosAsyncSection renders the "Contexts, async (G18)" section, in the same shape.
 func combosAsyncSection(sum Summary) string {
-	return matrixSection(sum.CombosAsync, "Contexts, async (G18)", "The body of the construct runs inside an async or concurrent callee (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/async; Dart `await`, `then`, `listen`, `awaitfor`, Go `go`, `chan`, `wg`, Rust `thread`, `mpsc`, `scope`).")
+	return matrixSection(sum.CombosAsync, "Contexts, async (G18)", "The body of the construct runs inside an async or concurrent callee (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/async; Dart `await`, `then`, `listen`, `listen-async`, `awaitfor`, Go `go`, `chan`, `wg`, Rust `thread`, `mpsc`, `scope`).")
 }
 
 // combosDynSection renders the "Contexts, dynamic call (G22)" section, in the same shape.

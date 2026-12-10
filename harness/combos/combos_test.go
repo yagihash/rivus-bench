@@ -60,14 +60,14 @@ func TestAsyncContexts(t *testing.T) {
 }
 
 func TestContexts(t *testing.T) {
-	for lang, na := range map[string]int{"go": 11, "dart": 11, "rust": 13} { // G18: the 7 async contexts of the other two languages, Dart's ref too; G22: the dyn contexts of the others
+	for lang, na := range map[string]int{"go": 12, "dart": 11, "rust": 14} { // G18: the 7 async contexts of the other two languages, Dart's ref too; G22: the dyn contexts of the others
 		n := 0
 		for _, c := range Contexts(lang) {
 			if c.NA != "" {
 				n++
 			}
 		}
-		if len(Contexts(lang)) != 28 || n != na { // the nine of G13, xmod and xwork (G17), the ten of G18, the seven of G22
+		if len(Contexts(lang)) != 29 || n != na { // the nine of G13, xmod and xwork (G17), the eleven of G18 and G22-T4, the seven of G22
 			t.Errorf("%s: %d contexts, %d n/a", lang, len(Contexts(lang)), n)
 		}
 	}

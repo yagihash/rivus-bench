@@ -53,11 +53,11 @@ func treeDartDir(root, tree string, ret bool) (dartDir, error) {
 	}
 	d.ctxs, d.na, d.out, d.imports, d.onceLoop = use, na, filepath.Join("combos", "dart", tree, "fixtures"), "import 'dart:async';\n", true
 	d.load = func(root, lang, ctx string) (*Template, error) { return LoadTreeTemplate(root, lang, tree, ctx, ret) }
-	d.hopOrder = map[string][]string{"listen": {"stream-add", "stream-event", "arg-param"}} // the value is added, then delivered; the listener is written first in the text
+	d.hopOrder = map[string][]string{"listen": {"stream-add", "stream-event", "arg-param"}, "listen-async": {"stream-add", "stream-event", "arg-param"}} // the value is added, then delivered; the listener is written first in the text
 	if ret {
 		d.intOnly, d.rewrite, d.callerSink, d.suffix = true, true, true, asyncRetSuffix
 		d.hopOrder = map[string][]string{"await": {"arg-param", "return-result"}, "then": {"then-callback", "return-result"},
-			"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"}}
+			"listen": {"arg-param", "return-result", "stream-add", "stream-event"}, "listen-async": {"arg-param", "return-result", "stream-add", "stream-event"}, "awaitfor": {"stream-add", "stream-event"}}
 	}
 	return d, nil
 }
