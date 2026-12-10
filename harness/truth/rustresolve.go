@@ -519,7 +519,8 @@ func rustFnPointerCall(before []string, text, name string) bool {
 }
 
 // rustParamOf tells whether name is a parameter of the nearest `fn` above the site, which may span several lines (up to its `{` or `;`),
-// so a closure or nested fn between the two is read as the enclosing one.
+// so a closure or nested fn between the two is read as the enclosing one, or a parameter of a closure above it (`|a, next: T|`, typed or not,
+// see rustClosureParamOf).
 func rustParamOf(before []string, name string) bool {
 	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + name + `\s*:`)
 	for i := len(before) - 1; i >= 0; i-- {
@@ -531,7 +532,44 @@ func rustParamOf(before []string, name string) bool {
 					break
 				}
 			}
-			return param.MatchString(sig)
+			if param.MatchString(sig) {
+				return true
+			}
+			break
+		}
+	}
+	return rustClosureParamOf(before, name)
+}
+
+// rustClosureHeadRe is the parameter list of a closure: its `|..|` after a token that can start an expression (`(`, `,`, `=`, `{`, `move`, `return`
+// or the start of a line), so that a bitwise or between two operands is not read as one.
+var rustClosureHeadRe = regexp.MustCompile(`(?:^|[(,={]|\bmove|\breturn)\s*\|([^|]*)\|`)
+
+// rustClosureParamOf tells whether name is a parameter of a closure written above the site: the text between its `|` has, at the top level,
+// a pattern `name`, `mut name`, `&name` or `name: T`. As for the other bindings, the scope is not tracked: a closure above counts.
+func rustClosureParamOf(before []string, name string) bool {
+	text := strings.Join(before, "\n")
+	pat := regexp.MustCompile(`^\s*(?:&\s*)*(?:mut\s+)?` + name + `\s*(?::.*)?$`)
+	for _, m := range rustClosureHeadRe.FindAllStringSubmatch(text, -1) {
+		depth, from := 0, 0
+		for i := 0; i <= len(m[1]); i++ {
+			if i < len(m[1]) {
+				switch m[1][i] {
+				case '<', '(', '[':
+					depth++
+				case '>', ')', ']':
+					if i == 0 || m[1][i-1] != '-' { // not the arrow of a `fn(..) -> T` type
+						depth--
+					}
+				}
+				if m[1][i] != ',' || depth != 0 {
+					continue
+				}
+			}
+			if pat.MatchString(m[1][from:i]) {
+				return true
+			}
+			from = i + 1
 		}
 	}
 	return false

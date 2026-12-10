@@ -27,6 +27,7 @@
   "expressions-block-expr-unsafeblockexpression": {"E":"unsafe-deref-string","C":"ctrl-2"},
   "expressions-call-expr-callexpression--constructor": {"E":"arg-string","C":"ctrl-2"},
   "expressions-call-expr-callexpression--element": {"E":"arg-string","C":"ctrl-2"},
+  "expressions-call-expr-callexpression--closure-parameter": {"E":"arg-string","C":"ctrl-2"},
   "expressions-call-expr-callexpression--field": {"E":"arg-string","C":"ctrl-2"},
   "expressions-call-expr-callexpression--fn": {"E":"arg-string","C":"ctrl-2"},
   "expressions-call-expr-callexpression--fn-pointer": {"E":"arg-string","C":"ctrl-2"},
