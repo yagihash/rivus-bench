@@ -1,4 +1,8 @@
+{"callee":"fixture.rs:112:8 CtxObjC::run","combo":"rust-inline-assembly-dirspec--out@any-method","ctx":"any-method","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:139:11"}
 {"callee":"fixture.rs:19:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast","ctx":"any-downcast","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:42:5"}
-{"callee":"fixture.rs:50:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast","ctx":"any-downcast","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:73:5"}
+{"callee":"fixture.rs:48:8 CtxObjE::run","combo":"rust-inline-assembly-dirspec--out@any-method","ctx":"any-method","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:75:11"}
+{"callee":"fixture.rs:83:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast","ctx":"any-downcast","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:106:5"}
+{"callee":"fixture.rs:121:8 CtxObjC::run","combo":"rust-inline-assembly-dirspec--out@any-method:ret","ctx":"any-method","dir":"ret","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:150:23"}
 {"callee":"fixture.rs:19:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:44:17"}
-{"callee":"fixture.rs:53:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:78:17"}
+{"callee":"fixture.rs:51:8 CtxObjE::run","combo":"rust-inline-assembly-dirspec--out@any-method:ret","ctx":"any-method","dir":"ret","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:80:23"}
+{"callee":"fixture.rs:89:34 closure","combo":"rust-inline-assembly-dirspec--out@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"inline-assembly-dirspec--out","implicit":false,"site":"fixture.rs:114:17"}
