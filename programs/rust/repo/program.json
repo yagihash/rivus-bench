@@ -394,40 +394,34 @@
     {
       "kind": "probe",
       "file": "repo.rs",
-      "line": 163,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "load",
-      "file": "repo.rs",
-      "line": 164,
-      "col": 5
-    },
-    {
-      "kind": "probe",
-      "file": "repo.rs",
-      "line": 176,
+      "line": 170,
       "col": 9
     },
     {
       "kind": "probe",
       "file": "repo.rs",
-      "line": 181,
+      "line": 175,
       "col": 9
     },
     {
       "kind": "layer",
       "id": "cget",
       "file": "repo.rs",
-      "line": 185,
+      "line": 179,
       "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "load",
+      "file": "repo.rs",
+      "line": 181,
+      "col": 17
     },
     {
       "kind": "layer",
       "id": "cset",
       "file": "repo.rs",
-      "line": 190,
+      "line": 184,
       "col": 13
     },
     {

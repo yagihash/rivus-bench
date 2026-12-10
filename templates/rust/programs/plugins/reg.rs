@@ -14,12 +14,6 @@ fn bind<P: Plugin + 'static>(x: P) -> Box<dyn Plugin> {
     Box::new({{layer "bind"}}x)
 }
 
-/// make calls a factory.
-fn make(f: &Factory, c: &Cfg) -> Box<dyn Plugin> {
-    {{probe}}
-    {{layer "mk"}}f(c)
-}
-
 /// Registry holds the entries, and the default factory.
 pub struct Registry {
     entries: Vec<Entry>,
@@ -43,10 +37,10 @@ impl Registry {
         {{probe}}
         for e in self.entries.iter() {
             if e.name == name {
-                return make(&e.build, c);
+                return {{layer "mk"}}(e.build)(c);
             }
         }
-        make(&self.fallback, c)
+        {{layer "dmk"}}(self.fallback)(c)
     }
 }
 

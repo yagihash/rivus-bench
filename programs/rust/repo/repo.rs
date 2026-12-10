@@ -158,12 +158,6 @@ fn bucket(scope: &str) -> String {
     String::from("b0")
 }
 
-/// run_load calls a loader.
-fn run_load<V>(load: &Loader<V>, key: &str) -> Option<V> {
-    
-    load(key)
-}
-
 pub struct Cached<V: Clone> {
     load: Loader<V>,
     out: Shared,
@@ -184,7 +178,7 @@ impl<V: Clone> Cached<V> {
         if self.ckey == ck {
             return self.val.clone();
         }
-        let v = run_load(&self.load, key);
+        let v = (self.load)(key);
         if let Some(x) = &v {
             self.ckey = ck;
             self.val = Some(x.clone());
