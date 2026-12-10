@@ -1257,3 +1257,32 @@ func TestResolveRustCatchUnwind(t *testing.T) {
 		}
 	}
 }
+
+// Calls through a `dyn Any` (G22 D6): the call of a closure that downcast_ref recovers is a call of a value (explicit) when the local's type
+// is written with Fn; a method of a struct recovered with downcast_ref or downcast is an ordinary method call.
+func TestResolveRustDowncastCalls(t *testing.T) {
+	b, err := os.ReadFile("testdata/dyn_any/fixture.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the edges a real run reports for this file (a scratch take of it)
+	edges := []Edge{
+		{Line: 22, Col: 5, Callee: "fixture.rs:17:50 closure"},
+		{Line: 24, Col: 36, Callee: "fixture.rs:8:8 m"},
+		{Line: 27, Col: 7, Callee: "fixture.rs:8:8 m"},
+	}
+	got, err := RustLang.Resolve(b, nil, edges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range got {
+		if r.Implicit {
+			t.Errorf("implicit: %+v", r)
+		}
+	}
+	// without the written type the closure call is not known to be a call of a value: it fails, it is not taken as explicit
+	untyped := strings.Replace(string(b), "let f: &Box<dyn Fn(i32) -> i32> = ", "let f = ", 1)
+	if _, err := RustLang.Resolve([]byte(untyped), nil, edges[:1]); err == nil {
+		t.Error("an untyped downcast_ref closure call passed")
+	}
+}

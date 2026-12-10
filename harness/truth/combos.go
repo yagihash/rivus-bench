@@ -10,8 +10,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -452,6 +454,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	var rows []string
 	var union []Edge
 	ctxOf := map[Edge]string{}
+	siteDerived := map[Edge]bool{} // the edges whose site is read from the hops, not from the stack
 	have := map[string]bool{}
 	for _, v := range rec.Variants {
 		bs, ok := bases[v.Base]
@@ -499,6 +502,13 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 				return fail("%s: %v", v.Func, err)
 			}
 			fes, _ := edgesOf([]rt.Run{{Calls: byFile[f]}})
+			if f == "" { // a listener of a default StreamController: no fixture frame, the site is the `add` (see listenerSite)
+				for _, c := range byFile[f] {
+					if e, ok := listenerSite(c, v); ok {
+						es, siteDerived[e] = append(es, e), true
+					}
+				}
+			}
 			for _, e := range fes {
 				if f != "" && f != l.File {
 					e.File = f
@@ -592,6 +602,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		if ret {
 			m["combo"], m["dir"] = m["combo"].(string)+":"+RetDir, RetDir
 		}
+		if siteDerived[union[i]] {
+			m["derived"] = DerivedSite
+		}
 		return m
 	})
 	if err != nil {
@@ -621,6 +634,41 @@ func sdkCallbacks(vs []ComboVariant) map[string]bool {
 		}
 	}
 	return out
+}
+
+// DerivedSite is the value of the `derived` field of a combos calls row whose site is not seen in the stack but read from the fixture (§3).
+const DerivedSite = "site"
+
+// hopSiteRe splits a hop site "file:line:col".
+var hopSiteRe = regexp.MustCompile(`^[^:]+:([1-9]\d*):([1-9]\d*)$`)
+
+// listenerSite is the edge of the listener of a default (not sync) StreamController, which the SDK runs from a microtask: its stack has
+// no frame of the fixture (checked on the Dart 3 VM: the awaiter chain of `await sub.asFuture()` is not part of StackTrace.current there),
+// so the run gives no site. The site is the `add` that the variant's `stream-add` hop names, the call that delivers the event, as in the
+// sync case; the row says `derived: "site"`. It only applies to a call with no fixture frame (File "", Line 0) of the callee that the
+// variant's `stream-event` hop names, with the variant's `stream-add` hop: any other call of the fixture is not rewritten, and a listener
+// with no `stream-add` hop keeps having no site, which fails the take.
+func listenerSite(c rt.Call, v ComboVariant) (Edge, bool) {
+	if c.File != "" || c.Line != 0 || c.Init || c.Callee == "" {
+		return Edge{}, false
+	}
+	var add string
+	listens := false
+	for _, h := range v.Hops {
+		switch {
+		case h.Edge == "stream-add":
+			add = h.Site
+		case h.Edge == "stream-event" && h.Callee == c.Callee:
+			listens = true
+		}
+	}
+	m := hopSiteRe.FindStringSubmatch(add)
+	if !listens || m == nil {
+		return Edge{}, false
+	}
+	line, _ := strconv.Atoi(m[1])
+	col, _ := strconv.Atoi(m[2])
+	return Edge{Line: line, Col: col, Callee: c.Callee, Via: "std"}, true
 }
 
 // goStartHops are the hops of a Go async context that name the function a `go` statement starts: the argument of `go f(x)`, and the

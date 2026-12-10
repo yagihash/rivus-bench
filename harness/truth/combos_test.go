@@ -718,3 +718,41 @@ func TestRustStarts(t *testing.T) {
 		t.Errorf("rustStarts = %v", got)
 	}
 }
+
+// The listener of a default StreamController runs from a microtask: its stack has no fixture frame (File "", line 0), so the site is the
+// `add` that the stream-add hop names, and the std-callback resolves there with the via_entry StreamController.add.
+func TestListenerSite(t *testing.T) {
+	const listener = "fixture.dart:8:68 func-lit"
+	v := ComboVariant{Func: "f", Hops: []Hop{
+		{Edge: "stream-add", Site: "fixture.dart:12:7"},
+		{Edge: "stream-event", Site: "fixture.dart:8:56", Callee: listener},
+	}}
+	e, ok := listenerSite(rt.Call{Callee: listener}, v)
+	if !ok || e != (Edge{Line: 12, Col: 7, Callee: listener, Via: "std"}) {
+		t.Fatalf("got %+v, %v", e, ok)
+	}
+	for name, c := range map[string]rt.Call{
+		"a call with a site":    {File: "fixture.dart", Line: 3, Col: 1, Callee: listener},
+		"another callee":        {Callee: "fixture.dart:3:14 body"},
+		"a package init call":   {Callee: listener, Init: true},
+		"a call of the nothing": {},
+	} {
+		if e, ok := listenerSite(c, v); ok {
+			t.Errorf("%s: rewritten to %+v", name, e)
+		}
+	}
+	if e, ok := listenerSite(rt.Call{Callee: listener}, ComboVariant{Hops: v.Hops[1:]}); ok {
+		t.Errorf("a variant with no stream-add hop: rewritten to %+v", e)
+	}
+	b, err := os.ReadFile("testdata/listen/fixture.dart")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ResolveDartFiles(map[string][]byte{"fixture.dart": b}, "fixture.dart", []string{"std-callback"}, []Edge{e})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := got[0]; !r.Implicit || r.Kind != "std-callback" || r.ViaEntry != "StreamController.add" || r.Line != 12 || r.Col != 7 {
+		t.Errorf("got %+v", r)
+	}
+}
