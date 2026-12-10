@@ -56,7 +56,7 @@ func TestRustTakeGoFilesAreListed(t *testing.T) {
 		}
 	}
 	walk("harness/truth")
-	listed := slices.Concat(rustTakeGo, rustTakeGoNotUsed)
+	listed := slices.Concat(rustTakeGo, rustTakeGoNotUsed, rustGroupCalls, rustGroupFlow, rustTakeGoByName)
 	for dir := range seen {
 		for _, f := range goFiles(t, dir) {
 			if !slices.Contains(listed, f) {
@@ -72,7 +72,7 @@ func TestRustTakeGoFilesAreListed(t *testing.T) {
 			t.Errorf("listed file %s is in a package that the take does not import", f)
 		}
 	}
-	if slices.ContainsFunc(rustTakeGo, func(f string) bool { return slices.Contains(rustTakeGoNotUsed, f) }) {
+	if slices.ContainsFunc(slices.Concat(rustTakeGo, rustGroupCalls, rustGroupFlow, rustTakeGoByName), func(f string) bool { return slices.Contains(rustTakeGoNotUsed, f) }) {
 		t.Error("a file is on both lists")
 	}
 }
@@ -90,7 +90,7 @@ func TestRustInputs(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, f := range slices.Concat(rustTakeGo, []string{"harness/rt/rust/Cargo.toml", "harness/rt/rust/src/rt.rs"}) {
+	for _, f := range slices.Concat(rustTakeGo, rustGroupCalls, rustGroupFlow, rustTakeGoByName, []string{"harness/rt/rust/Cargo.toml", "harness/rt/rust/src/rt.rs"}) {
 		put(f, "x")
 	}
 	put("fixtures/rust/a/fixture.rs", "fn a() {}")
@@ -194,7 +194,7 @@ pub fn fixture() {
     t(1);
 }
 `)
-	for _, f := range rustTakeGo {
+	for _, f := range slices.Concat(rustTakeGo, rustGroupCalls, rustGroupFlow) {
 		p := filepath.Join(root, f)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -307,7 +307,7 @@ pub fn fixture() {
     t(1);
 }
 `)
-	for _, f := range rustTakeGo {
+	for _, f := range slices.Concat(rustTakeGo, rustGroupCalls, rustGroupFlow) {
 		p := filepath.Join(root, f)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -361,5 +361,98 @@ pub fn fixture() {
 		if !strings.HasPrefix(msgs[i], w) {
 			t.Errorf("msg %d = %q, want prefix %q", i, msgs[i], w)
 		}
+	}
+}
+
+// TestRustInputsGroups: a file of a group moves the hash of the fixtures that read the group and no other (the calls group: every fixture; the
+// flow group: a fixture with a meaning table), and a std entry moves the hash of a fixture that calls it by name and no other.
+func TestRustInputsGroups(t *testing.T) {
+	needCargo(t)
+	root := t.TempDir()
+	put := func(name, content string) {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range slices.Concat(rustTakeGo, rustGroupCalls, rustGroupFlow, rustTakeGoByName, []string{"harness/rt/rust/Cargo.toml", "harness/rt/rust/src/rt.rs"}) {
+		put(f, "x")
+	}
+	put("fixtures/rust/plain/fixture.rs", "fn a() { v.iter().for_each(f); let n = v.iter().count(); }")
+	put("fixtures/rust/other/fixture.rs", "fn a() { let s: i32 = v.iter().sum::<i32>(); }")
+	row := table.Row{Kind: "K", Variant: "v"}
+	hash := func(id string, m *table.Meaning) string {
+		t.Helper()
+		_, f, err := RustInputs(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h, err := f(id, row, m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return h
+	}
+	meaning := &table.Meaning{Row: "K#v"}
+	base, baseOther, baseFlow := hash("plain", nil), hash("other", nil), hash("plain", meaning)
+	for _, f := range rustGroupCalls {
+		put(f, "y")
+		if hash("plain", nil) == base || hash("other", nil) == baseOther {
+			t.Errorf("%s (group calls) did not change every fixture's hash", f)
+		}
+		put(f, "x")
+	}
+	for _, f := range rustGroupFlow {
+		put(f, "y")
+		if hash("plain", nil) != base {
+			t.Errorf("%s (group flow) changed a fixture with no flow", f)
+		}
+		if hash("plain", meaning) == baseFlow {
+			t.Errorf("%s (group flow) did not change a fixture with flow", f)
+		}
+		put(f, "x")
+	}
+	for _, f := range rustTakeGo { // the base: every fixture
+		put(f, "y")
+		if hash("plain", nil) != base {
+			t.Errorf("%s changed a fixture hash: it belongs in the shared hash only", f)
+		}
+		if sh, _, _ := RustInputs(root); sh == "" {
+			t.Fatal("no shared hash")
+		}
+		put(f, "x")
+	}
+	if got := rustStdNamesIn("a.for_each(f); b.count (); c.sum::<i32>(); my_fold(1); x.fold"); !slices.Equal(got, []string{"count", "for_each", "sum"}) {
+		t.Errorf("names = %v", got)
+	}
+	saved := rustStdEntries["sum"]
+	rustStdEntries["sum"] = "Iterator::sum2"
+	defer func() { rustStdEntries["sum"] = saved }()
+	if hash("plain", nil) != base {
+		t.Error("an entry the fixture does not call changed its hash")
+	}
+	if hash("other", nil) == baseOther {
+		t.Error("an entry the fixture calls did not change its hash")
+	}
+	rustStdEntries["count"] = "Iterator::count2"
+	if hash("plain", nil) == base {
+		t.Error("a called entry did not change the hash")
+	}
+	rustStdEntries["count"] = "Iterator::count"
+}
+
+// TestRustStdGuard: the resolver fails with "input not in hash" for an entry that the hash does not cover.
+func TestRustStdGuard(t *testing.T) {
+	if err := rustStdGuard("at", "fold(0, f)", []string{"fold"}); err != nil {
+		t.Error(err)
+	}
+	if err := rustStdGuard("at", "fold(0, f)", nil); err == nil || !strings.Contains(err.Error(), "input not in hash") {
+		t.Errorf("err = %v", err)
+	}
+	if err := rustStdGuard("at", "mine(0)", nil); err != nil {
+		t.Error(err)
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -30,7 +31,16 @@ import (
 // that fixture's own hash file (two such pull requests do not conflict). -skip-unchanged and -verify-inputs read a changed shared hash as "every
 // fixture changed" (the truth is taken again for all, which is the point) and a changed fixture hash as that fixture only.
 //
-// Where it is recorded. The shared hash is in the committed index truth/rust/_inputs.json: {"schema":3,"shared":"<sha256>"}. Each fixture hash is
+// What the fixture hash covers beyond its own files (schema 4). The shared hash is the base: the Go files of rustTakeGo, the runtime, the
+// toolchain and the build flags. Two groups of Go files are hashed into the fixture's hash instead, so that a change to them re-takes only the
+// fixtures that read them: rustGroupCalls (the resolver, rustresolve.go: every fixture) and rustGroupFlow (the value-flow files: a fixture with a meaning
+// table). The data the resolver reads by name, rustStdEntries (rustdata.go), enters the hash as the entries whose name the fixture source
+// calls (`name(` or `name::<`, rustStdNamesIn), so adding an entry re-takes the fixtures that call it. A hash that misses an input would let
+// -skip-unchanged keep a stale truth, so a miss must fail: rustStdGuard fails the take at a site that reads an entry the hash does not cover;
+// TestRustInputsGroups changes each group file and checks that the hash moves; TestRustTakeGoFilesAreListed finds a Go file on no list;
+// and the audit sample of the pull request job (take-truth -audit-inputs) takes again some of the fixtures that -skip-unchanged kept.
+//
+// Where it is recorded. The shared hash is in the committed index truth/rust/_inputs.json: {"schema":4,"shared":"<sha256>"}. Each fixture hash is
 // in a file of its own beside the fixture's truth, truth/rust/<id>.inputs: one line, the sha256, and a newline. Before schema 3 every fixture's
 // hash was in the index (schema 2, still read as it was), and an index of schema 1 (one hash per fixture that included the shared inputs) is read
 // as empty: everything is stale. The hash is not a field of each cfg file's header line because that would put a value that only says "when"
@@ -72,15 +82,25 @@ const InputsFile = "_inputs.json"
 // Go and the Dart take use, so a change in them does not move the Rust truth. A file in neither list fails the test: a new file
 // must be put on one of them, and the hash of every fixture changes when it goes on the first.
 var rustTakeGo = []string{
-	"harness/gen/flow.go", "harness/gen/gen.go", "harness/gen/rust.go",
-	"harness/rt/go/calls.go", "harness/rt/go/flow.go", "harness/rt/go/rt.go",
+	"harness/gen/gen.go", "harness/gen/rust.go",
+	"harness/rt/go/calls.go", "harness/rt/go/rt.go",
 	"grammar/rust/lexical/lexical.go",
 	"harness/table/arch.go", "harness/table/dir.go", "harness/table/experiment.go", "harness/table/experiment_check.go",
-	"harness/table/lexical.go", "harness/table/meaning.go", "harness/table/operators.go", "harness/table/part.go", "harness/table/table.go",
-	"harness/truth/canon.go", "harness/truth/columns.go", "harness/truth/flow.go", "harness/truth/flowcheck.go", "harness/truth/funcs.go", "harness/truth/inputs.go",
+	"harness/table/lexical.go", "harness/table/operators.go", "harness/table/part.go", "harness/table/table.go",
+	"harness/truth/canon.go", "harness/truth/columns.go", "harness/truth/funcs.go", "harness/truth/inputs.go",
 	"harness/truth/rust.go", "harness/truth/rustsdk.go", "harness/truth/take.go", "harness/truth/timings.go",
 	"harness/wrap/rust.go", "harness/wrap/wrap.go",
 }
+
+// rustGroupCalls and rustGroupFlow are Go files that only part of the takes read: the resolver (every fixture has calls), and the value-flow
+// check (only a fixture with a meaning table has flow). Their hash is part of a fixture's hash, not of the shared one, so a change to
+// the flow files re-takes the fixtures with flow only. rustTakeGoByName is the data that the resolver reads by name (rustStdEntries):
+// a fixture's hash has the entries whose name its source calls (rustStdNamesIn), not the file.
+var (
+	rustGroupCalls   = []string{"harness/truth/rustresolve.go"}
+	rustGroupFlow    = []string{"harness/gen/flow.go", "harness/rt/go/flow.go", "harness/table/meaning.go", "harness/truth/flow.go", "harness/truth/flowcheck.go"}
+	rustTakeGoByName = []string{"harness/truth/rustdata.go"}
+)
 
 var rustTakeGoNotUsed = []string{
 	"harness/gen/dart.go", "harness/gen/stdlib.go", "harness/table/stdlib.go", "harness/table/stringreason.go",
@@ -144,6 +164,25 @@ func RustInputs(root string) (string, func(id string, row table.Row, m *table.Me
 	part(h, "rustc", []byte(strings.Join(vv, "\n")))
 	part(h, "CARGO_PROFILE_DEV_OVERFLOW_CHECKS", []byte(os.Getenv("CARGO_PROFILE_DEV_OVERFLOW_CHECKS")))
 	shared := hex.EncodeToString(h.Sum(nil))
+	group := func(files []string) ([]byte, error) { // the files of a group, hashed as one
+		gh := sha256.New()
+		for _, f := range files {
+			b, err := os.ReadFile(filepath.Join(root, f))
+			if err != nil {
+				return nil, err
+			}
+			part(gh, f, b)
+		}
+		return gh.Sum(nil), nil
+	}
+	calls, err := group(rustGroupCalls)
+	if err != nil {
+		return "", nil, err
+	}
+	flow, err := group(rustGroupFlow)
+	if err != nil {
+		return "", nil, err
+	}
 	return shared, func(id string, row table.Row, m *table.Meaning) (string, error) {
 		h := sha256.New() // one per call: the take hashes its fixtures in parallel
 		part(h, "id", []byte(id))
@@ -172,7 +211,20 @@ func RustInputs(root string) (string, func(id string, row table.Row, m *table.Me
 			return "", err
 		}
 		part(h, "row", rb)
+		part(h, "group calls", calls)
+		var all []byte
+		for _, n := range names {
+			b, err := os.ReadFile(filepath.Join(src, filepath.FromSlash(n)))
+			if err != nil {
+				return "", err
+			}
+			all = append(all, b...)
+		}
+		for _, n := range rustStdNamesIn(string(all)) {
+			part(h, "std "+n, []byte(rustStdEntries[n]))
+		}
 		if m != nil {
+			part(h, "group flow", flow)
 			mb, err := json.Marshal(m)
 			if err != nil {
 				return "", err
@@ -184,10 +236,23 @@ func RustInputs(root string) (string, func(id string, row table.Row, m *table.Me
 	}, nil
 }
 
+// rustStdNamesIn is the sorted names of rustStdEntries that the source calls, written `name(` or `name::<` (white space allowed before them):
+// the entries that are in the hash of a fixture. The resolver fails when it uses an entry whose name is not here (rustStdGuard).
+func rustStdNamesIn(src string) []string {
+	var out []string
+	for n := range rustStdEntries {
+		if regexp.MustCompile(`\b` + n + `\s*(?:\(|::<)`).MatchString(src) {
+			out = append(out, n)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 // inputsSchema is the version of the index. Schema 1 had one hash per fixture that included the shared inputs; it is read as "everything
-// stale". Schema 2 had every fixture's hash in the index ("fixtures"); schema 3 keeps only the shared hash there, and each fixture's hash
+// stale". Schema 2 had every fixture's hash in the index ("fixtures"); schema 3 keeps only the shared hash there (schema 4 changes what a fixture's hash covers: the calls group, the flow group, the std entries by name; it is read as empty), and each fixture's hash
 // is in truth/<lang>/<id>.inputs, so that two tasks on different fixtures never write the same file.
-const inputsSchema = 3
+const inputsSchema = 4
 
 // InputsExt is the suffix of a fixture's hash file, beside its .cfg.jsonl: one line, the sha256, and a newline.
 const InputsExt = ".inputs"
@@ -212,7 +277,7 @@ func ReadInputs(root, lang string) (string, map[string]string, error) {
 		return "", nil, fmt.Errorf("%s: %w", InputsFile, err)
 	}
 	switch v.Schema {
-	case 1:
+	case 1, 3:
 		return "", map[string]string{}, nil
 	case 2:
 		if v.Fixtures == nil {
