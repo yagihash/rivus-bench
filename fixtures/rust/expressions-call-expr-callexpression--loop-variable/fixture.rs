@@ -50,44 +50,48 @@ fn ov_first<T>(a: T, _b: T) -> T {
 
 pub fn flow_arg() {
     let _a = p("fixture.rs:51:8 flow_arg");
+    let a: i64 = source();
+    let b: i64 = 20;
     let fs: [fn(i64, i64) -> i64; 1] = [ov_first];
     for f in fs {
-        let a: i64 = source();
-        let b: i64 = 20;
         let r = f(a, b);
         sink(r);
+        break;
     }
 }
 
 pub fn flow_arg_string() {
-    let _a = p("fixture.rs:62:8 flow_arg_string");
+    let _a = p("fixture.rs:63:8 flow_arg_string");
+    let a: String = source_string();
+    let b: String = "c20".to_string();
     let fs: [fn(String, String) -> String; 1] = [ov_first];
     for f in fs {
-        let a: String = source_string();
-        let b: String = "c20".to_string();
         let r = f(a, b);
         sink_string(r);
+        break;
     }
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:73:8 ctrl_1");
+    let _a = p("fixture.rs:75:8 ctrl_1");
+    let a: i64 = 10;
+    let b: i64 = source();
     let fs: [fn(i64, i64) -> i64; 1] = [ov_first];
     for f in fs {
-        let a: i64 = 10;
-        let b: i64 = source();
         let r = f(a, b);
         sink(r);
+        break;
     }
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:84:8 ctrl_2");
+    let _a = p("fixture.rs:87:8 ctrl_2");
+    let a: String = "c10".to_string();
+    let b: String = source_string();
     let fs: [fn(String, String) -> String; 1] = [ov_first];
     for f in fs {
-        let a: String = "c10".to_string();
-        let b: String = source_string();
         let r = f(a, b);
         sink_string(r);
+        break;
     }
 }

@@ -29,7 +29,7 @@
   {
     "row": "expressions/call-expr.CallExpression#loop-variable", "slots": ["A", "B", "SINK"], "control": "B",
     "decls": ["fn ov_first<T>(a: T, _b: T) -> T {", "    @@PROBE ov_first|ov_first@@", "    a", "}"],
-    "body": ["let fs: [fn({TYPE}, {TYPE}) -> {TYPE}; 1] = [ov_first];", "for f in fs {", "    let a: {TYPE} = {A};", "    let b: {TYPE} = {B};", "    let r = f(a, b);", "    {SINK}(r);", "}"],
+    "body": ["let a: {TYPE} = {A};", "let b: {TYPE} = {B};", "let fs: [fn({TYPE}, {TYPE}) -> {TYPE}; 1] = [ov_first];", "for f in fs {", "    let r = f(a, b);", "    {SINK}(r);", "    break;", "}"],
     "flows": [
       {"id": "arg", "from": "A", "to": "SINK", "via": "call", "implicit": false},
       {"id": "arg-string", "from": "A", "to": "SINK", "via": "call", "implicit": false, "type": "string"}
