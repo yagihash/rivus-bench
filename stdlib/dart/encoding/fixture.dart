@@ -293,4 +293,224 @@ void ctrl_1_code_unit_at() {
   sink(n);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_json_encode': flow_json_encode, 'ctrl_1_json_encode': ctrl_1_json_encode, 'flow_json_roundtrip': flow_json_roundtrip, 'ctrl_1_json_roundtrip': ctrl_1_json_roundtrip, 'flow_json_other': flow_json_other, 'ctrl_1_json_other': ctrl_1_json_other, 'flow_b64_encode': flow_b64_encode, 'ctrl_1_b64_encode': ctrl_1_b64_encode, 'flow_b64_decode': flow_b64_decode, 'ctrl_1_b64_decode': ctrl_1_b64_decode, 'flow_b64_decode_prefix': flow_b64_decode_prefix, 'ctrl_1_b64_decode_prefix': ctrl_1_b64_decode_prefix, 'flow_encode_component': flow_encode_component, 'ctrl_1_encode_component': ctrl_1_encode_component, 'flow_decode_component': flow_decode_component, 'ctrl_1_decode_component': ctrl_1_decode_component, 'flow_hex_encode': flow_hex_encode, 'ctrl_1_hex_encode': ctrl_1_hex_encode, 'flow_hex_encode_len': flow_hex_encode_len, 'ctrl_1_hex_encode_len': ctrl_1_hex_encode_len, 'flow_hex_encode_prefix_len': flow_hex_encode_prefix_len, 'ctrl_1_hex_encode_prefix_len': ctrl_1_hex_encode_prefix_len, 'flow_utf8_encode': flow_utf8_encode, 'ctrl_1_utf8_encode': ctrl_1_utf8_encode, 'flow_utf8_decode': flow_utf8_decode, 'ctrl_1_utf8_decode': ctrl_1_utf8_decode, 'flow_try_parse_source': flow_try_parse_source, 'ctrl_1_try_parse_source': ctrl_1_try_parse_source, 'flow_parse_digits': flow_parse_digits, 'ctrl_1_parse_digits': ctrl_1_parse_digits, 'flow_code_unit_at': flow_code_unit_at, 'ctrl_1_code_unit_at': ctrl_1_code_unit_at};
+class Joflow_json_outside_a {
+  final String a;
+  final String b;
+  Joflow_json_outside_a(this.a, this.b);
+  factory Joflow_json_outside_a.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:300:33 Joflow_json_outside_a.fromJson');
+    return Joflow_json_outside_a(j['a'] as String, j['b'] as String);
+  }
+}
+
+void flow_json_outside_a() {
+  p('fixture.dart:306:6 flow_json_outside_a');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"a":$q,"b":"k"}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joflow_json_outside_a.fromJson(m);
+  var r = o.a;
+  sinkString(r);
+}
+
+class Joctrl_1_json_outside_a {
+  final String a;
+  final String b;
+  Joctrl_1_json_outside_a(this.a, this.b);
+  factory Joctrl_1_json_outside_a.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:322:35 Joctrl_1_json_outside_a.fromJson');
+    return Joctrl_1_json_outside_a(j['a'] as String, j['b'] as String);
+  }
+}
+
+void ctrl_1_json_outside_a() {
+  p('fixture.dart:328:6 ctrl_1_json_outside_a');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"a":$q,"b":"k"}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joctrl_1_json_outside_a.fromJson(m);
+  var r = o.a;
+  sinkString(r);
+}
+
+class Joflow_json_outside_b {
+  final String a;
+  final String b;
+  Joflow_json_outside_b(this.a, this.b);
+  factory Joflow_json_outside_b.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:344:33 Joflow_json_outside_b.fromJson');
+    return Joflow_json_outside_b(j['a'] as String, j['b'] as String);
+  }
+}
+
+void flow_json_outside_b() {
+  p('fixture.dart:350:6 flow_json_outside_b');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"a":"k","b":$q}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joflow_json_outside_b.fromJson(m);
+  var r = o.b;
+  sinkString(r);
+}
+
+class Joctrl_1_json_outside_b {
+  final String a;
+  final String b;
+  Joctrl_1_json_outside_b(this.a, this.b);
+  factory Joctrl_1_json_outside_b.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:366:35 Joctrl_1_json_outside_b.fromJson');
+    return Joctrl_1_json_outside_b(j['a'] as String, j['b'] as String);
+  }
+}
+
+void ctrl_1_json_outside_b() {
+  p('fixture.dart:372:6 ctrl_1_json_outside_b');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"a":"k","b":$q}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joctrl_1_json_outside_b.fromJson(m);
+  var r = o.b;
+  sinkString(r);
+}
+
+class Joflow_json_outside_other {
+  final String a;
+  final String b;
+  Joflow_json_outside_other(this.a, this.b);
+  factory Joflow_json_outside_other.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:388:37 Joflow_json_outside_other.fromJson');
+    return Joflow_json_outside_other(j['a'] as String, j['b'] as String);
+  }
+}
+
+void flow_json_outside_other() {
+  p('fixture.dart:394:6 flow_json_outside_other');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"a":"k","b":$q}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joflow_json_outside_other.fromJson(m);
+  var r = o.a;
+  sinkString(r);
+}
+
+class Joctrl_1_json_outside_other {
+  final String a;
+  final String b;
+  Joctrl_1_json_outside_other(this.a, this.b);
+  factory Joctrl_1_json_outside_other.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:410:39 Joctrl_1_json_outside_other.fromJson');
+    return Joctrl_1_json_outside_other(j['a'] as String, j['b'] as String);
+  }
+}
+
+void ctrl_1_json_outside_other() {
+  p('fixture.dart:416:6 ctrl_1_json_outside_other');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"a":"k","b":$q}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var o = Joctrl_1_json_outside_other.fromJson(m);
+  var r = o.a;
+  sinkString(r);
+}
+
+class Jnflow_json_outside_nested {
+  final String a;
+  Jnflow_json_outside_nested(this.a);
+  factory Jnflow_json_outside_nested.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:431:38 Jnflow_json_outside_nested.fromJson');
+    return Jnflow_json_outside_nested(j['a'] as String);
+  }
+}
+
+void flow_json_outside_nested() {
+  p('fixture.dart:437:6 flow_json_outside_nested');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"n":{"a":$q}}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var n = m['n'] as Map<String, dynamic>;
+  var o = Jnflow_json_outside_nested.fromJson(n);
+  var r = o.a;
+  sinkString(r);
+}
+
+class Jnctrl_1_json_outside_nested {
+  final String a;
+  Jnctrl_1_json_outside_nested(this.a);
+  factory Jnctrl_1_json_outside_nested.fromJson(Map<String, dynamic> j) {
+    p('fixture.dart:453:40 Jnctrl_1_json_outside_nested.fromJson');
+    return Jnctrl_1_json_outside_nested(j['a'] as String);
+  }
+}
+
+void ctrl_1_json_outside_nested() {
+  p('fixture.dart:459:6 ctrl_1_json_outside_nested');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"n":{"a":$q}}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var n = m['n'] as Map<String, dynamic>;
+  var o = Jnctrl_1_json_outside_nested.fromJson(n);
+  var r = o.a;
+  sinkString(r);
+}
+
+void flow_json_outside_list() {
+  p('fixture.dart:472:6 flow_json_outside_list');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"l":[$q]}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var l = m['l'] as List<dynamic>;
+  var r = l[0] as String;
+  sinkString(r);
+}
+
+void ctrl_1_json_outside_list() {
+  p('fixture.dart:484:6 ctrl_1_json_outside_list');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"l":[$q]}';
+  var d = jsonDecode(js);
+  var m = d as Map<String, dynamic>;
+  var l = m['l'] as List<dynamic>;
+  var r = l[0] as String;
+  sinkString(r);
+}
+
+void flow_utf8_decode_outside() {
+  p('fixture.dart:496:6 flow_utf8_decode_outside');
+  var s = sourceString();
+  var q = jsonEncode(s);
+  var js = '{"a":$q}';
+  var bs = utf8.encode(js);
+  var r = utf8.decode(bs);
+  sinkString(r);
+}
+
+void ctrl_1_utf8_decode_outside() {
+  p('fixture.dart:506:6 ctrl_1_utf8_decode_outside');
+  var s = "c10";
+  var q = jsonEncode(s);
+  var js = '{"a":$q}';
+  var bs = utf8.encode(js);
+  var r = utf8.decode(bs);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_json_encode': flow_json_encode, 'ctrl_1_json_encode': ctrl_1_json_encode, 'flow_json_roundtrip': flow_json_roundtrip, 'ctrl_1_json_roundtrip': ctrl_1_json_roundtrip, 'flow_json_other': flow_json_other, 'ctrl_1_json_other': ctrl_1_json_other, 'flow_b64_encode': flow_b64_encode, 'ctrl_1_b64_encode': ctrl_1_b64_encode, 'flow_b64_decode': flow_b64_decode, 'ctrl_1_b64_decode': ctrl_1_b64_decode, 'flow_b64_decode_prefix': flow_b64_decode_prefix, 'ctrl_1_b64_decode_prefix': ctrl_1_b64_decode_prefix, 'flow_encode_component': flow_encode_component, 'ctrl_1_encode_component': ctrl_1_encode_component, 'flow_decode_component': flow_decode_component, 'ctrl_1_decode_component': ctrl_1_decode_component, 'flow_hex_encode': flow_hex_encode, 'ctrl_1_hex_encode': ctrl_1_hex_encode, 'flow_hex_encode_len': flow_hex_encode_len, 'ctrl_1_hex_encode_len': ctrl_1_hex_encode_len, 'flow_hex_encode_prefix_len': flow_hex_encode_prefix_len, 'ctrl_1_hex_encode_prefix_len': ctrl_1_hex_encode_prefix_len, 'flow_utf8_encode': flow_utf8_encode, 'ctrl_1_utf8_encode': ctrl_1_utf8_encode, 'flow_utf8_decode': flow_utf8_decode, 'ctrl_1_utf8_decode': ctrl_1_utf8_decode, 'flow_try_parse_source': flow_try_parse_source, 'ctrl_1_try_parse_source': ctrl_1_try_parse_source, 'flow_parse_digits': flow_parse_digits, 'ctrl_1_parse_digits': ctrl_1_parse_digits, 'flow_code_unit_at': flow_code_unit_at, 'ctrl_1_code_unit_at': ctrl_1_code_unit_at, 'flow_json_outside_a': flow_json_outside_a, 'ctrl_1_json_outside_a': ctrl_1_json_outside_a, 'flow_json_outside_b': flow_json_outside_b, 'ctrl_1_json_outside_b': ctrl_1_json_outside_b, 'flow_json_outside_other': flow_json_outside_other, 'ctrl_1_json_outside_other': ctrl_1_json_outside_other, 'flow_json_outside_nested': flow_json_outside_nested, 'ctrl_1_json_outside_nested': ctrl_1_json_outside_nested, 'flow_json_outside_list': flow_json_outside_list, 'ctrl_1_json_outside_list': ctrl_1_json_outside_list, 'flow_utf8_decode_outside': flow_utf8_decode_outside, 'ctrl_1_utf8_decode_outside': ctrl_1_utf8_decode_outside};
