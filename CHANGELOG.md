@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.23.0](https://github.com/yagihash/rivus-bench/compare/v0.22.0...v0.23.0) - 2026-12-10
+
+### Other changes
+- feat(programs): eventbus program in Dart by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/647
+- feat(programs): eventbus program in Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/649
+
 ## [v0.22.0](https://github.com/yagihash/rivus-bench/compare/v0.21.0...v0.22.0) - 2026-12-09
 
 ### Features
