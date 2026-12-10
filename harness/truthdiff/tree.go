@@ -1,5 +1,12 @@
 // Package truthdiff compares the truth of two versions of the repository.
 // It uses the standard library only, and it does not import harness/truth.
+//
+// Grown coverage cells: a coverage change of an existing cell is new-variant by rule when only its
+// rows count grew, or its carry set (values joined by "/") only gained values, with nothing removed
+// and no verdict change (state, flow, string). A Truth-Reason trailer of the newest pull request that
+// touched the cell's kind truth (stdlib/<lang>/truth/<kind>.*) replaces new-variant; a feat or fix
+// title does not. A shrinking count, a lost carry value or any other field stays unknown unless
+// release/reasons.json names it.
 package truthdiff
 
 import (
