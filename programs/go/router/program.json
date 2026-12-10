@@ -1,0 +1,209 @@
+{
+  "program": "router",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "mw/mw.go",
+    "mw/ware.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.go",
+      "line": 25,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-met",
+      "file": "effects.go",
+      "line": 30,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-err",
+      "file": "effects.go",
+      "line": 35,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-resp",
+      "file": "effects.go",
+      "line": 41,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "recn",
+      "file": "entry.go",
+      "line": 46,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "write",
+      "file": "entry.go",
+      "line": 59,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-hdr",
+      "file": "entry.go",
+      "line": 63,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-body",
+      "file": "entry.go",
+      "line": 63,
+      "col": 65
+    },
+    {
+      "kind": "source",
+      "id": "s-tok",
+      "file": "entry.go",
+      "line": 63,
+      "col": 96
+    },
+    {
+      "kind": "source",
+      "id": "s-id",
+      "file": "entry.go",
+      "line": 68,
+      "col": 36
+    },
+    {
+      "kind": "source",
+      "id": "s-n",
+      "file": "entry.go",
+      "line": 78,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "bset",
+      "file": "mw/mw.go",
+      "line": 38,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "bget",
+      "file": "mw/mw.go",
+      "line": 43,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "wrap",
+      "file": "mw/mw.go",
+      "line": 53,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "mw/mw.go",
+      "line": 78,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "logn",
+      "file": "mw/ware.go",
+      "line": 14,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "logr",
+      "file": "mw/ware.go",
+      "line": 14,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "ulog",
+      "file": "mw/ware.go",
+      "line": 15,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "tlog",
+      "file": "mw/ware.go",
+      "line": 16,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "size",
+      "file": "mw/ware.go",
+      "line": 18,
+      "col": 15
+    },
+    {
+      "kind": "layer",
+      "id": "chk",
+      "file": "mw/ware.go",
+      "line": 28,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "authn",
+      "file": "mw/ware.go",
+      "line": 34,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "limn",
+      "file": "mw/ware.go",
+      "line": 46,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "limr",
+      "file": "mw/ware.go",
+      "line": 46,
+      "col": 12
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FuncLit",
+      "DeferStmt",
+      "CompositeLit",
+      "SelectorExpr",
+      "IndexExpr",
+      "RangeStmt",
+      "IfStmt",
+      "ReturnStmt",
+      "CallExpr"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "field",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
