@@ -1,0 +1,423 @@
+{
+  "program": "plugins",
+  "lang": "dart",
+  "files": [
+    "effects.dart",
+    "main.dart",
+    "plug.dart",
+    "reg.dart",
+    "types.dart"
+  ],
+  "fakes": [
+    "db.dart",
+    "fs.dart",
+    "net.dart"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-file",
+      "file": "effects.dart",
+      "line": 21,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 27,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-net",
+      "file": "effects.dart",
+      "line": 29,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 35,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-db",
+      "file": "effects.dart",
+      "line": 37,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "effects.dart",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.dart",
+      "line": 45,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 10,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "open",
+      "file": "main.dart",
+      "line": 11,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "tstore",
+      "file": "main.dart",
+      "line": 13,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 18,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-path",
+      "file": "main.dart",
+      "line": 19,
+      "col": 14
+    },
+    {
+      "kind": "source",
+      "id": "s-addr",
+      "file": "main.dart",
+      "line": 19,
+      "col": 38
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 23,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-data",
+      "file": "main.dart",
+      "line": 24,
+      "col": 14
+    },
+    {
+      "kind": "source",
+      "id": "s-n",
+      "file": "main.dart",
+      "line": 24,
+      "col": 38
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 29,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "send",
+      "file": "main.dart",
+      "line": 30,
+      "col": 6
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 35,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 44,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "main.dart",
+      "line": 54,
+      "col": 3
+    },
+    {
+      "kind": "source",
+      "id": "s-name",
+      "file": "main.dart",
+      "line": 57,
+      "col": 31
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 9,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "pstore",
+      "file": "plug.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 15,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "pload",
+      "file": "plug.dart",
+      "line": 16,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "file",
+      "file": "plug.dart",
+      "line": 17,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 27,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "astore",
+      "file": "plug.dart",
+      "line": 28,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 33,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "aload",
+      "file": "plug.dart",
+      "line": 34,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "net",
+      "file": "plug.dart",
+      "line": 35,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 49,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "db",
+      "file": "plug.dart",
+      "line": 50,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 61,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 66,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "tload",
+      "file": "plug.dart",
+      "line": 67,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "log",
+      "file": "plug.dart",
+      "line": 68,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "inner",
+      "file": "plug.dart",
+      "line": 69,
+      "col": 10
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 79,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "plug.dart",
+      "line": 84,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 10,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 17,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "bind",
+      "file": "reg.dart",
+      "line": 18,
+      "col": 12
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 29,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 35,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "mk",
+      "file": "reg.dart",
+      "line": 44,
+      "col": 23
+    },
+    {
+      "kind": "layer",
+      "id": "dmk",
+      "file": "reg.dart",
+      "line": 47,
+      "col": 20
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 56,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 60,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 65,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 70,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 75,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.dart",
+      "line": 82,
+      "col": 3
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 9,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.dart",
+      "line": 19,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ClassDeclaration",
+      "MethodDeclaration",
+      "FunctionExpression",
+      "GenericTypeAlias",
+      "ForStatement",
+      "IfStatement",
+      "StringInterpolation"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "field",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
