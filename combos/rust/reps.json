@@ -26,6 +26,7 @@
   "expressions-block-expr-blockexpression--tail-temporary": {"I":"tail-temporary","C":"ctrl-1"},
   "expressions-block-expr-blockexpression--value": {"E":"tail-value","C":"ctrl-1"},
   "expressions-block-expr-unsafeblockexpression": {"E":"unsafe-deref","C":"ctrl-1"},
+  "expressions-call-expr-callexpression--closure-parameter": {"E":"arg","C":"ctrl-1"},
   "expressions-call-expr-callexpression--constructor": {"E":"arg","C":"ctrl-1"},
   "expressions-call-expr-callexpression--element": {"E":"arg","C":"ctrl-1"},
   "expressions-call-expr-callexpression--field": {"E":"arg","C":"ctrl-1"},

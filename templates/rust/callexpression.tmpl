@@ -73,6 +73,17 @@ pub fn fixture() {
         one(),
     );
     t(100 + v);
+{{- else if eq .Variant "closure-parameter"}}
+    // The parameter of a closure holds a function pointer; the call through it is written as a call.
+    let apply = |f: fn(i32) -> i32, x: i32| {
+        {{probe "closure" "|"}}
+        f(x)
+    };
+    let v = apply(
+        double,
+        one(),
+    );
+    t(100 + v);
 {{- else}}
     // A function pointer holds a function item; calling it calls that function.
     let f: fn(i32) -> i32 = double;

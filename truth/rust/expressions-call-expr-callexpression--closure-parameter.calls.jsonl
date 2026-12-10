@@ -1,0 +1,3 @@
+{"callee":"fixture.rs:21:4 double","fixture":"expressions-call-expr-callexpression--closure-parameter","implicit":false,"site":"fixture.rs:33:9"}
+{"callee":"fixture.rs:31:17 closure","fixture":"expressions-call-expr-callexpression--closure-parameter","implicit":false,"site":"fixture.rs:35:13"}
+{"callee":"fixture.rs:9:4 one","fixture":"expressions-call-expr-callexpression--closure-parameter","implicit":false,"site":"fixture.rs:37:9"}

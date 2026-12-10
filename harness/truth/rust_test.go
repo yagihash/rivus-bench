@@ -651,8 +651,18 @@ struct S {
     n: i32,
 }
 (s.n)(8);
+let mk = |a: i32, next: Box<dyn Fn(i32)>, &mut g| move |c: &mut C| {
+    next(9);
+    g(10);
+    a(11);
+    z(12);
+};
+let w = |p: fn(i32) -> i32, q| {
+    q(13);
+};
 `
-	explicit := []Edge{{Line: 4, Col: 1}, {Line: 7, Col: 5}, {Line: 10, Col: 5}, {Line: 11, Col: 5}, {Line: 12, Col: 5}}
+	explicit := []Edge{{Line: 4, Col: 1}, {Line: 7, Col: 5}, {Line: 10, Col: 5}, {Line: 11, Col: 5}, {Line: 12, Col: 5},
+		{Line: 21, Col: 5}, {Line: 22, Col: 5}, {Line: 23, Col: 5}, {Line: 27, Col: 5}}
 	for _, e := range explicit {
 		e.Callee = "fixture.rs:1:29 closure"
 		if res, err := ResolveRust([]byte(src), nil, []Edge{e}); err != nil || res[0].Implicit {
@@ -661,7 +671,8 @@ struct S {
 	}
 	// not bound, a field of another type, a call that std makes, and a site that is no call of a value
 	implicit := []Edge{{Line: 5, Col: 1, Callee: "fixture.rs:1:29 closure"}, {Line: 19, Col: 1, Callee: "fixture.rs:1:29 closure"},
-		{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure", Via: "std"}, {Line: 1, Col: 1, Callee: "fixture.rs:1:29 closure"}}
+		{Line: 4, Col: 1, Callee: "fixture.rs:1:29 closure", Via: "std"}, {Line: 1, Col: 1, Callee: "fixture.rs:1:29 closure"},
+		{Line: 24, Col: 5, Callee: "fixture.rs:1:29 closure"}} // z is no parameter of any closure
 	for _, e := range implicit {
 		if _, err := ResolveRust([]byte(src), nil, []Edge{e}); err == nil {
 			t.Errorf("%+v was taken for an explicit call", e)
