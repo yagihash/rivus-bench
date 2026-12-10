@@ -225,6 +225,22 @@ pub fn fixture() {
 	if s := take(TakeOptions{Skip: true}); s.Taken != 0 || s.Left != 2 {
 		t.Errorf("unchanged tree: %+v", s)
 	}
+	// The audit takes fixtures that Skip keeps: one of two; it passes while the truth agrees, and names the fixture when a hash misses an input
+	// (here the committed truth of both is damaged, which a take on the same inputs cannot reproduce).
+	if s := take(TakeOptions{Skip: true, Audit: 1, AuditSeed: "head"}); s.Taken != 1 || s.Left != 1 {
+		t.Errorf("audit of one: %+v", s)
+	}
+	for _, id := range []string{"k--one", "k--two"} {
+		if err := os.WriteFile(filepath.Join(root, "truth", "rust", id+".calls.jsonl"), []byte("stale\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := TakeWith(root, RustLang, TakeOptions{Index: true, Skip: true, Audit: 2, AuditSeed: "head"}); err == nil || !strings.Contains(err.Error(), "audit of the input hash") {
+		t.Errorf("audit of a stale truth: %v", err)
+	}
+	if err := WriteLang(root, "rust", mustTake(t, root)); err != nil { // restore
+		t.Fatal(err)
+	}
 	fx := filepath.Join(root, "fixtures", "rust", "k--two", "fixture.rs")
 	b, _ := os.ReadFile(fx)
 	if err := os.WriteFile(fx, append(b, "// edit\n"...), 0o644); err != nil {
@@ -455,4 +471,14 @@ func TestRustStdGuard(t *testing.T) {
 	if err := rustStdGuard("at", "mine(0)", nil); err != nil {
 		t.Error(err)
 	}
+}
+
+// mustTake takes every fixture of the tree again, with the index.
+func mustTake(t *testing.T, root string) map[string][]byte {
+	t.Helper()
+	files, err := TakeWith(root, RustLang, TakeOptions{Index: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
 }

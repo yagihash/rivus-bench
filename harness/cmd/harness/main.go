@@ -62,6 +62,8 @@ func run(args []string, stdout, stderr *os.File) int {
 	only := fs.String("only", "", "take-truth: take only the fixtures whose directory name matches one of these globs (comma-separated); the other fixtures' truth files are left as they are")
 	skip := fs.Bool("skip-unchanged", false, "take-truth -lang rust: do not take a fixture whose input hash equals the one in truth/rust/<id>.inputs (the shared one: _inputs.json) and whose truth files exist")
 	archOnly := fs.Bool("arch-only", false, "take-truth -lang rust: take only the rows with an `arch` (taken on their machine; elsewhere left as committed)")
+	audit := fs.Int("audit-inputs", 0, "take-truth -lang rust -skip-unchanged: also take n fixtures that it would skip, picked by sha256(-audit-seed + id), and fail if a truth file differs")
+	auditSeed := fs.String("audit-seed", "", "take-truth -audit-inputs: the seed of the pick (the head of the pull request)")
 	verify := fs.Bool("verify-inputs", false, "take-truth -lang rust: recompute the input hashes and fail when truth/rust/_inputs.json or an <id>.inputs file disagrees with the files; builds nothing")
 	set := fs.String("set", "", "take-truth, check-grammar: \"combos\" works on combos/<lang> (fixtures and truth of the combinations), \"combos-ret\" on combos/<lang>/return (the return direction), \"combos-xmod\" on combos/<lang>/xmod (G17), \"combos-async\" on combos/<lang>/async (G18) instead of fixtures/<lang> and truth/<lang>")
 	jobs := fs.Int("j", 0, "take-truth: number of workers (default: $RIVUS_BENCH_JOBS, else the number of CPUs when $CI is set, else at most 4); each worker starts toolchain processes, so use a small number on a local machine")
@@ -181,9 +183,13 @@ func run(args []string, stdout, stderr *os.File) int {
 			return 0
 		}
 		toolver.Warn(stderr, *lang, toolver.MetaPath(*root, "", *lang))
-		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip, ArchOnly: *archOnly}
+		opt := truth.TakeOptions{Timings: tm, Only: truth.SplitOnly(*only), Index: *lang == "rust", Skip: *skip, ArchOnly: *archOnly, Audit: *audit, AuditSeed: *auditSeed}
 		if *archOnly && *lang != "rust" {
 			fmt.Fprintln(stderr, "take-truth: -arch-only is for -lang rust only")
+			return 2
+		}
+		if *audit > 0 && !*skip {
+			fmt.Fprintln(stderr, "take-truth: -audit-inputs goes with -skip-unchanged")
 			return 2
 		}
 		if *skip && *lang != "rust" {

@@ -299,6 +299,8 @@ gh attestation verify truth-diff-v0.5.1-v0.6.0.json --repo yagihash/rivus-bench 
 
 **Release checks.** CI fails a release PR that raises the major version, one that is a patch while the truth changed since the latest tag, and one that is a minor while the truth did not change.
 
+**Rust input hash.** `truth/rust/<id>.inputs` is a hash of what decides that fixture's truth, so a pull request re-takes only the fixtures whose hash moved: the fixture's files, its row and meaning table, the shared inputs (the runtime, the toolchain, the build and run code), the resolver, the value-flow code (for a fixture with flow), and the std entries whose name the fixture calls. A truth file that changes without its hash changing fails CI, and every pull request also takes 24 fixtures that it would have kept (`take-truth -audit-inputs 24`, picked from the head of the pull request) and fails, naming the fixture, when their truth differs from the committed one. The files are not part of the truth: they are not compared by `truth-diff`.
+
 **Toolchain.** The committed truth is taken with CI's toolchain (`go.mod`, the `sdk:` pin in `ci.yml`, `rust-toolchain.toml`). `take-truth` and `check-scale` warn on stderr when the local Go, Dart or Rust differs from `_meta.json`; CI's take is authoritative.
 
 ## 7. The coverage table and `n/a`
