@@ -21,6 +21,7 @@ jobs:
       workflows: ${{ steps.filter.outputs.workflows }}
       ghmint: ${{ steps.filter.outputs.ghmint }}
       go: ${{ steps.filter.outputs.go }}
+      truth-go: ${{ steps.filter.outputs.truth-go }}
       dart: ${{ steps.filter.outputs.dart }}
       rust: ${{ steps.filter.outputs.rust }}
       combos-go: ${{ steps.filter.outputs.combos-go }}
@@ -94,6 +95,16 @@ jobs:
               - 'templates/**'
               - 'README.md'
               - 'docs/SPEC.md' # read by a test of harness/truth
+            # The truth-go job (the takes of the go job's former half) reads the same files as the go job.
+            truth-go:
+              - *common
+              - 'scripts/ci/go.sh'
+              - 'grammar/**'
+              - 'fixtures/go/**'
+              - 'truth/go/**'
+              - 'templates/**'
+              - 'README.md'
+              - 'docs/SPEC.md'
             dart:
               - *common
               - 'scripts/ci/dart.sh'
@@ -318,7 +329,8 @@ jobs:
       - name: Run the Rust checks
         run: ./scripts/ci/rust.sh
 
-  # Stage 2: the Go grammar, fixtures and truth. What the job checks is in scripts/ci/go.sh.
+  # Stage 2: the Go tests (vet, go test, the race detector). The grammar, fixtures and truth are the truth-go job: one job took 317 s
+  # (run #671), and each job should stay under 6 minutes. What the job checks is in scripts/ci/go.sh.
   go:
     needs: changes
     if: needs.changes.outputs.go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
@@ -348,6 +360,30 @@ jobs:
 
       - name: Run the Go checks
         run: ./scripts/ci/go.sh
+
+  # Stage 2: the Go grammar, fixtures, scale programs and truth take (`go.sh truth`).
+  truth-go:
+    needs: changes
+    if: needs.changes.outputs.truth-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Go truth checks
+        run: ./scripts/ci/go.sh truth
 
   # G13: the combinations of a syntax and a context. One job per language, in parallel with the job of the same
   # language; what each checks is the `combos` mode of scripts/ci/<lang>.sh.
@@ -793,9 +829,10 @@ jobs:
 
   # The one check that a ruleset requires. Every job above is in `needs`: it fails when one of them failed or was cancelled, and passes
   # when they passed or were skipped (no workflow changed). A job added above has to be added here.
+  # The user's order for splitting jobs that near the 6 minute line: go (done: go + truth-go) -> combos-async-go -> combos-rust -> combos-go -> dart.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, stdlib-go, stdlib-dart, stdlib-rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, stdlib-go, stdlib-dart, stdlib-rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -804,4 +841,4 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
-          filter-outputs: workflows ghmint go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust stdlib-go stdlib-dart stdlib-rust
+          filter-outputs: workflows ghmint go truth-go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust stdlib-go stdlib-dart stdlib-rust
