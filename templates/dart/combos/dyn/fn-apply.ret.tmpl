@@ -1,0 +1,12 @@
+Future<int> <<def:c=ctxApply{K}>>ctxApply{K}({TYPE} {PARAM}) async {
+  @@PROBE ctxApply{K}|ctxApply{K}@@
+  {BODY}
+  return {RET};
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final int ctxR = await Function.<<hop:arg-param=c>><<hop:return-result=c>>apply(ctxApply{K}, [ctxS]);
+  sink(ctxR);
+}

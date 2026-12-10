@@ -17,12 +17,15 @@ import (
 const asyncRetSuffix = "--ret"
 
 // asyncDartDir is the Dart async set: combos/dart/async/fixtures, in the argument direction, or with ret in the return one.
-func asyncDartDir(root string, ret bool) (dartDir, error) {
+func asyncDartDir(root string, ret bool) (dartDir, error) { return treeDartDir(root, TreeAsync, ret) }
+
+// treeDartDir is asyncDartDir for either tree: the Dart dyn set (G22) is combos/dart/dyn/fixtures, built the same way.
+func treeDartDir(root, tree string, ret bool) (dartDir, error) {
 	d, err := argDartDir(root)
 	if err != nil {
 		return d, err
 	}
-	ctxs := AsyncContexts("dart")
+	ctxs := TreeContexts(tree, "dart")
 	na := map[string]string{}
 	for k, v := range d.na {
 		if id, ok := strings.CutSuffix(k, "@pkg"); ok {
@@ -32,7 +35,7 @@ func asyncDartDir(root string, ret bool) (dartDir, error) {
 		}
 	}
 	for _, f := range []string{"na", "todo"} { // an n/a or todo cell has no fixture; the coverage tells the two apart
-		cells, err := readReasons(root, "dart", "async/"+f)
+		cells, err := readReasons(root, "dart", tree+"/"+f)
 		if err != nil {
 			return d, err
 		}
@@ -44,12 +47,12 @@ func asyncDartDir(root string, ret bool) (dartDir, error) {
 	}
 	var use []string
 	for _, c := range ctxs {
-		if na[c] == "" && (!ret || fileExists(AsyncTemplatePath(root, "dart", c, true))) {
+		if na[c] == "" && fileExists(TreeTemplatePath(root, "dart", tree, c, ret)) {
 			use = append(use, c)
 		}
 	}
-	d.ctxs, d.na, d.out, d.imports, d.onceLoop = use, na, filepath.Join("combos", "dart", "async", "fixtures"), "import 'dart:async';\n", true
-	d.load = func(root, lang, ctx string) (*Template, error) { return LoadAsyncTemplate(root, lang, ctx, ret) }
+	d.ctxs, d.na, d.out, d.imports, d.onceLoop = use, na, filepath.Join("combos", "dart", tree, "fixtures"), "import 'dart:async';\n", true
+	d.load = func(root, lang, ctx string) (*Template, error) { return LoadTreeTemplate(root, lang, tree, ctx, ret) }
 	d.hopOrder = map[string][]string{"listen": {"stream-add", "stream-event", "arg-param"}} // the value is added, then delivered; the listener is written first in the text
 	if ret {
 		d.intOnly, d.rewrite, d.callerSink, d.suffix = true, true, true, asyncRetSuffix
@@ -158,10 +161,10 @@ func asyncRustDir(root string, ret bool) (rustDir, error) {
 // for the three languages).
 func GenerateAsync(root, lang string) error { return GenerateTree(root, lang, TreeAsync) }
 
-// GenerateTree is gen-combos -dir async or dyn. The dyn set (G22) has only Go so far: the generators of the other languages come with their
+// GenerateTree is gen-combos -dir async or dyn. The dyn set (G22) has no Rust yet: the generators of the other languages come with their
 // contexts.
 func GenerateTree(root, lang, tree string) error {
-	if tree == TreeDyn && lang != "go" {
+	if tree == TreeDyn && lang == "rust" {
 		return fmt.Errorf("gen-combos -dir dyn: no generator for %s yet", lang)
 	}
 	if lang == "rust" {
@@ -192,7 +195,7 @@ func GenerateTree(root, lang, tree string) error {
 		return fmt.Errorf("gen-combos -dir async: no generator for %s", lang)
 	}
 	for _, ret := range []bool{false, true} {
-		d, err := asyncDartDir(root, ret)
+		d, err := treeDartDir(root, tree, ret)
 		if err != nil {
 			return err
 		}

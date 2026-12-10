@@ -599,6 +599,10 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 				declared[c] = []string{"thread-spawn", "thread-scope"}
 			}
 		}
+	} else if set == setDyn { // G22: Function.apply calls the function it is given, an implicit std-callback the base row does not list; a `dynamic` call is explicit and needs no declaration
+		for c := range dartApplyCallees(rec.Variants) {
+			declared[c] = []string{"std-callback"}
+		}
 	} else {
 		for c := range sdkCallbacks(rec.Variants) {
 			declared[c] = []string{"await-std", "std-callback"}
@@ -745,6 +749,20 @@ func goReflectCallees(vs []ComboVariant) map[string]bool {
 	for _, v := range vs {
 		for _, h := range v.Hops {
 			if h.Edge == "arg-param" && h.Callee != "" {
+				out[h.Callee] = true
+			}
+		}
+	}
+	return out
+}
+
+// dartApplyCallees are the callees that the arg-param hops of the fn-apply variants name: the function a `Function.apply` runs. Only an edge to
+// one of them is claimed by the context's declared std-callback; any other implicit call must still be claimed by the row.
+func dartApplyCallees(vs []ComboVariant) map[string]bool {
+	out := map[string]bool{}
+	for _, v := range vs {
+		for _, h := range v.Hops {
+			if v.Ctx == "fn-apply" && h.Edge == "arg-param" && h.Callee != "" {
 				out[h.Callee] = true
 			}
 		}

@@ -1,0 +1,82 @@
+{
+ "variants": [
+  {
+   "func": "flow_operand__dynamic_call",
+   "base": "operand",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:16:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:24:14",
+     "callee": "fixture.dart:12:16 CtxDynE.m"
+    }
+   ]
+  },
+  {
+   "func": "flow_operand__dynamic_fn",
+   "base": "operand",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:31:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:38:13",
+     "callee": "fixture.dart:27:14 ctxDynFnE"
+    }
+   ]
+  },
+  {
+   "func": "flow_operand__fn_apply",
+   "base": "operand",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:45:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:51:18",
+     "callee": "fixture.dart:41:14 ctxApplyE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_call",
+   "base": "ctrl-1",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:59:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:67:14",
+     "callee": "fixture.dart:55:16 CtxDynC.m"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_fn",
+   "base": "ctrl-1",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:74:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:81:13",
+     "callee": "fixture.dart:70:14 ctxDynFnC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__fn_apply",
+   "base": "ctrl-1",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:88:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:94:18",
+     "callee": "fixture.dart:84:14 ctxApplyC"
+    }
+   ]
+  }
+ ]
+}

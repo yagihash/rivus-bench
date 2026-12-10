@@ -1,0 +1,11 @@
+Future<void> <<def:c=ctxDynFn{K}>>ctxDynFn{K}({TYPE} {PARAM}) async {
+  @@PROBE ctxDynFn{K}|ctxDynFn{K}@@
+  {BODY}
+}
+
+Future<void> {FUNC}() async {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  dynamic ctxF = ctxDynFn{K};
+  await ctxF<<hop:arg-param=c>>(ctxS);
+}

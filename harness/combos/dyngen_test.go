@@ -31,7 +31,7 @@ func TestDynContexts(t *testing.T) {
 	}
 }
 
-// G22: the dyn generator has no language but Go yet, and running it twice leaves the same tree.
+// G22: the dyn generator has no Rust yet, and running it twice leaves the same tree.
 func TestGenerateTreeDyn(t *testing.T) {
 	root, _ := xmodRoot(t, "go")
 	var first []byte
@@ -49,10 +49,8 @@ func TestGenerateTreeDyn(t *testing.T) {
 			t.Error("a second generation changed the fixture")
 		}
 	}
-	for _, lang := range []string{"dart", "rust"} {
-		if err := GenerateTree(root, lang, TreeDyn); err == nil {
-			t.Errorf("there is no dyn generator for %s yet, but GenerateTree did not fail", lang)
-		}
+	if err := GenerateTree(root, "rust", TreeDyn); err == nil {
+		t.Error("there is no dyn generator for rust yet, but GenerateTree did not fail")
 	}
 }
 
@@ -87,6 +85,41 @@ func TestGenerateDynGo(t *testing.T) {
 		for _, want := range wants {
 			if !strings.Contains(string(src), want) {
 				t.Errorf("%s/fixture.go has no %s", dir, want)
+			}
+		}
+	}
+}
+
+// G22: the Dart dyn set has a fixture and a --ret one per fixture of the base set whose pkg cell is not n/a; the dynamic call is on the line of
+// its own with the arg-param hop, it is awaited, and generating twice leaves the same tree.
+func TestGenerateDynDart(t *testing.T) {
+	root, _ := xmodRoot(t, "dart")
+	var first []byte
+	for i := 0; i < 2; i++ {
+		if err := GenerateTree(root, "dart", TreeDyn); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(filepath.Join(root, "combos", "dart", "dyn", "fixtures", "argumentlist", "fixture.dart"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = b
+		} else if string(first) != string(b) {
+			t.Error("a second generation changed the fixture")
+		}
+	}
+	for dir, wants := range map[string][]string{
+		"argumentlist":      {"dynamic ctxD = CtxDynE();", "await ctxD.m(ctxS);", "dynamic ctxF = ctxDynFnE;", "await ctxF(ctxS);"},
+		"argumentlist--ret": {"final int ctxR = await ctxD.m(ctxS);", "final int ctxR = await ctxF(ctxS);", "sink(ctxR);"},
+	} {
+		src, err := os.ReadFile(filepath.Join(root, "combos", "dart", "dyn", "fixtures", dir, "fixture.dart"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(string(src), want) {
+				t.Errorf("%s/fixture.dart has no %s", dir, want)
 			}
 		}
 	}

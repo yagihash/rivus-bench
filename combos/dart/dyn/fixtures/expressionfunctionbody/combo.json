@@ -1,0 +1,160 @@
+{
+ "variants": [
+  {
+   "func": "flow_arrow_body_result__dynamic_call",
+   "base": "arrow-body-result",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:19:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:27:14",
+     "callee": "fixture.dart:14:16 CtxDynE.m"
+    }
+   ]
+  },
+  {
+   "func": "flow_arrow_body_result__dynamic_fn",
+   "base": "arrow-body-result",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:37:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:44:13",
+     "callee": "fixture.dart:32:14 ctxDynFnE"
+    }
+   ]
+  },
+  {
+   "func": "flow_arrow_body_result__fn_apply",
+   "base": "arrow-body-result",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:54:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:60:18",
+     "callee": "fixture.dart:49:14 ctxApplyE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_call",
+   "base": "ctrl-1",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:71:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:79:14",
+     "callee": "fixture.dart:66:16 CtxDynC.m"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_fn",
+   "base": "ctrl-1",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:89:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:96:13",
+     "callee": "fixture.dart:84:14 ctxDynFnC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__fn_apply",
+   "base": "ctrl-1",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:106:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:112:18",
+     "callee": "fixture.dart:101:14 ctxApplyC"
+    }
+   ]
+  },
+  {
+   "func": "flow_arrow_body_result_string__dynamic_call",
+   "base": "arrow-body-result-string",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:123:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:131:14",
+     "callee": "fixture.dart:118:16 CtxDynSE.m"
+    }
+   ]
+  },
+  {
+   "func": "flow_arrow_body_result_string__dynamic_fn",
+   "base": "arrow-body-result-string",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:141:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:148:13",
+     "callee": "fixture.dart:136:14 ctxDynFnSE"
+    }
+   ]
+  },
+  {
+   "func": "flow_arrow_body_result_string__fn_apply",
+   "base": "arrow-body-result-string",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:158:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:164:18",
+     "callee": "fixture.dart:153:14 ctxApplySE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__dynamic_call",
+   "base": "ctrl-2",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:175:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:183:14",
+     "callee": "fixture.dart:170:16 CtxDynSC.m"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__dynamic_fn",
+   "base": "ctrl-2",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:193:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:200:13",
+     "callee": "fixture.dart:188:14 ctxDynFnSC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__fn_apply",
+   "base": "ctrl-2",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:210:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:216:18",
+     "callee": "fixture.dart:205:14 ctxApplySC"
+    }
+   ]
+  }
+ ]
+}

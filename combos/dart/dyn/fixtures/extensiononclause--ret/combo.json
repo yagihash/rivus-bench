@@ -1,0 +1,112 @@
+{
+ "variants": [
+  {
+   "func": "flow_extension_on_sub_method_arg__dynamic_call",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:40:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:39:31",
+     "callee": "fixture.dart:25:15 CtxDynE.m"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:39:31",
+     "callee": "fixture.dart:25:15 CtxDynE.m"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__dynamic_fn",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:70:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:69:30",
+     "callee": "fixture.dart:56:13 ctxDynFnE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:69:30",
+     "callee": "fixture.dart:56:13 ctxDynFnE"
+    }
+   ]
+  },
+  {
+   "func": "flow_extension_on_sub_method_arg__fn_apply",
+   "base": "extension-on-sub-method-arg",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:99:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:98:35",
+     "callee": "fixture.dart:86:13 ctxApplyE"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:98:35",
+     "callee": "fixture.dart:86:13 ctxApplyE"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_call",
+   "base": "ctrl-1",
+   "ctx": "dynamic-call",
+   "sink": "fixture.dart:131:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:130:31",
+     "callee": "fixture.dart:116:15 CtxDynC.m"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:130:31",
+     "callee": "fixture.dart:116:15 CtxDynC.m"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__dynamic_fn",
+   "base": "ctrl-1",
+   "ctx": "dynamic-fn",
+   "sink": "fixture.dart:161:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:160:30",
+     "callee": "fixture.dart:147:13 ctxDynFnC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:160:30",
+     "callee": "fixture.dart:147:13 ctxDynFnC"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__fn_apply",
+   "base": "ctrl-1",
+   "ctx": "fn-apply",
+   "sink": "fixture.dart:190:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:189:35",
+     "callee": "fixture.dart:177:13 ctxApplyC"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:189:35",
+     "callee": "fixture.dart:177:13 ctxApplyC"
+    }
+   ]
+  }
+ ]
+}

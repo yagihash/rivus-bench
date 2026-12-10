@@ -805,3 +805,16 @@ func TestGoReflectCallees(t *testing.T) {
 		t.Errorf("callees = %v", got)
 	}
 }
+
+// G22: the callees that a dyn context declares as run by Function.apply are those of the arg-param hops of the fn-apply variants, and no other.
+func TestDartApplyCallees(t *testing.T) {
+	vs := []ComboVariant{
+		{Ctx: "fn-apply", Hops: []Hop{{Edge: "arg-param", Callee: "fixture.dart:5:14 ctxApplyE"}}},
+		{Ctx: "dynamic-fn", Hops: []Hop{{Edge: "arg-param", Callee: "fixture.dart:9:14 ctxDynFnE"}}},
+		{Ctx: "fn-apply", Hops: []Hop{{Edge: "return-result", Callee: "fixture.dart:12:14 other"}}},
+	}
+	got := dartApplyCallees(vs)
+	if len(got) != 1 || !got["fixture.dart:5:14 ctxApplyE"] {
+		t.Errorf("got %v", got)
+	}
+}
