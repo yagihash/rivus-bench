@@ -917,6 +917,260 @@ func ctrl_1_maps_deletefunc_mod() {rt.P("fixture.go:909:6 ctrl_1_maps_deletefunc
 	sinkString(got)
 }
 
+func flow_mvw_range_values_ptr() {rt.P("fixture.go:920:6 flow_mvw_range_values_ptr")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for _, v := range m {
+		v.f = s
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_range_values_ptr() {rt.P("fixture.go:934:6 ctrl_1_mvw_range_values_ptr")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for _, v := range m {
+		v.f = s
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_range_values_ptr_other_field() {rt.P("fixture.go:948:6 flow_mvw_range_values_ptr_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for _, v := range m {
+		v.g = s
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_range_values_ptr_other_field() {rt.P("fixture.go:962:6 ctrl_1_mvw_range_values_ptr_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for _, v := range m {
+		v.g = s
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_maps_values_ptr() {rt.P("fixture.go:976:6 flow_mvw_maps_values_ptr")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for v := range maps.Values(m) {rt.PB("fixture.go:983:2 range-body")
+		v.f = s
+	}
+	rt.T(3)
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_maps_values_ptr() {rt.P("fixture.go:991:6 ctrl_1_mvw_maps_values_ptr")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for v := range maps.Values(m) {rt.PB("fixture.go:998:2 range-body")
+		v.f = s
+	}
+	rt.T(3)
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_maps_values_ptr_other_field() {rt.P("fixture.go:1006:6 flow_mvw_maps_values_ptr_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for v := range maps.Values(m) {rt.PB("fixture.go:1013:2 range-body")
+		v.g = s
+	}
+	rt.T(3)
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_maps_values_ptr_other_field() {rt.P("fixture.go:1021:6 ctrl_1_mvw_maps_values_ptr_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	for v := range maps.Values(m) {rt.PB("fixture.go:1028:2 range-body")
+		v.g = s
+	}
+	rt.T(3)
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_collect_values_ptr() {rt.P("fixture.go:1036:6 flow_mvw_collect_values_ptr")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	sq := maps.Values(m)
+	vs := slices.Collect(sq)
+	vs[0].f = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_collect_values_ptr() {rt.P("fixture.go:1050:6 ctrl_1_mvw_collect_values_ptr")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	sq := maps.Values(m)
+	vs := slices.Collect(sq)
+	vs[0].f = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_collect_values_ptr_other_field() {rt.P("fixture.go:1064:6 flow_mvw_collect_values_ptr_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	sq := maps.Values(m)
+	vs := slices.Collect(sq)
+	vs[0].g = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_collect_values_ptr_other_field() {rt.P("fixture.go:1078:6 ctrl_1_mvw_collect_values_ptr_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	sq := maps.Values(m)
+	vs := slices.Collect(sq)
+	vs[0].g = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_values_var() {rt.P("fixture.go:1092:6 flow_mvw_values_var")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	v := m["k"]
+	v.f = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_values_var() {rt.P("fixture.go:1105:6 ctrl_1_mvw_values_var")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	v := m["k"]
+	v.f = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_values_var_other_field() {rt.P("fixture.go:1118:6 flow_mvw_values_var_other_field")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	v := m["k"]
+	v.g = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_values_var_other_field() {rt.P("fixture.go:1131:6 ctrl_1_mvw_values_var_other_field")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]*T{"k": &T{}}
+	v := m["k"]
+	v.g = s
+	r := m["k"].f
+	sinkString(r)
+}
+
+func flow_mvw_range_values_copy() {rt.P("fixture.go:1144:6 flow_mvw_range_values_copy")
+	s := sourceString()
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]T{"k": {}}
+	for _, v := range m {
+		v.f = s
+		_ = v
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
+func ctrl_1_mvw_range_values_copy() {rt.P("fixture.go:1159:6 ctrl_1_mvw_range_values_copy")
+	s := "c10"
+	type T struct {
+		f string
+		g string
+	}
+	m := map[string]T{"k": {}}
+	for _, v := range m {
+		v.f = s
+		_ = v
+	}
+	r := m["k"].f
+	sinkString(r)
+}
+
 var flowVariants = map[string]func(){
 	"flow_slices_clone_elem": flow_slices_clone_elem,
 	"ctrl_1_slices_clone_elem": ctrl_1_slices_clone_elem,
@@ -1014,4 +1268,22 @@ var flowVariants = map[string]func(){
 	"ctrl_1_maps_deletefunc_const": ctrl_1_maps_deletefunc_const,
 	"flow_maps_deletefunc_mod": flow_maps_deletefunc_mod,
 	"ctrl_1_maps_deletefunc_mod": ctrl_1_maps_deletefunc_mod,
+	"flow_mvw_range_values_ptr": flow_mvw_range_values_ptr,
+	"ctrl_1_mvw_range_values_ptr": ctrl_1_mvw_range_values_ptr,
+	"flow_mvw_range_values_ptr_other_field": flow_mvw_range_values_ptr_other_field,
+	"ctrl_1_mvw_range_values_ptr_other_field": ctrl_1_mvw_range_values_ptr_other_field,
+	"flow_mvw_maps_values_ptr": flow_mvw_maps_values_ptr,
+	"ctrl_1_mvw_maps_values_ptr": ctrl_1_mvw_maps_values_ptr,
+	"flow_mvw_maps_values_ptr_other_field": flow_mvw_maps_values_ptr_other_field,
+	"ctrl_1_mvw_maps_values_ptr_other_field": ctrl_1_mvw_maps_values_ptr_other_field,
+	"flow_mvw_collect_values_ptr": flow_mvw_collect_values_ptr,
+	"ctrl_1_mvw_collect_values_ptr": ctrl_1_mvw_collect_values_ptr,
+	"flow_mvw_collect_values_ptr_other_field": flow_mvw_collect_values_ptr_other_field,
+	"ctrl_1_mvw_collect_values_ptr_other_field": ctrl_1_mvw_collect_values_ptr_other_field,
+	"flow_mvw_values_var": flow_mvw_values_var,
+	"ctrl_1_mvw_values_var": ctrl_1_mvw_values_var,
+	"flow_mvw_values_var_other_field": flow_mvw_values_var_other_field,
+	"ctrl_1_mvw_values_var_other_field": ctrl_1_mvw_values_var_other_field,
+	"flow_mvw_range_values_copy": flow_mvw_range_values_copy,
+	"ctrl_1_mvw_range_values_copy": ctrl_1_mvw_range_values_copy,
 }
