@@ -1,0 +1,369 @@
+{
+  "program": "router",
+  "lang": "rust",
+  "files": [
+    "effects.rs",
+    "main.rs",
+    "mw.rs",
+    "types.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 15,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 22,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.rs",
+      "line": 24,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 28,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-met",
+      "file": "effects.rs",
+      "line": 30,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 34,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-err",
+      "file": "effects.rs",
+      "line": 36,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 40,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-resp",
+      "file": "effects.rs",
+      "line": 42,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 11,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-hdr",
+      "file": "main.rs",
+      "line": 16,
+      "col": 17
+    },
+    {
+      "kind": "source",
+      "id": "s-body",
+      "file": "main.rs",
+      "line": 17,
+      "col": 15
+    },
+    {
+      "kind": "source",
+      "id": "s-tok",
+      "file": "main.rs",
+      "line": 18,
+      "col": 16
+    },
+    {
+      "kind": "layer",
+      "id": "write",
+      "file": "main.rs",
+      "line": 21,
+      "col": 20
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 26,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-id",
+      "file": "main.rs",
+      "line": 27,
+      "col": 39
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 32,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 38,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 6,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "mw.rs",
+      "line": 7,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 17,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 25,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 41,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 47,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 59,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 66,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 69,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "logn",
+      "file": "mw.rs",
+      "line": 71,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "logr",
+      "file": "mw.rs",
+      "line": 71,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "ulog",
+      "file": "mw.rs",
+      "line": 72,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "tlog",
+      "file": "mw.rs",
+      "line": 73,
+      "col": 21
+    },
+    {
+      "kind": "layer",
+      "id": "size",
+      "file": "mw.rs",
+      "line": 75,
+      "col": 33
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 82,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 85,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "authn",
+      "file": "mw.rs",
+      "line": 92,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 98,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 100,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "limn",
+      "file": "mw.rs",
+      "line": 101,
+      "col": 24
+    },
+    {
+      "kind": "layer",
+      "id": "limr",
+      "file": "mw.rs",
+      "line": 101,
+      "col": 24
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 109,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 112,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "recn",
+      "file": "mw.rs",
+      "line": 113,
+      "col": 19
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 124,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 133,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "mw.rs",
+      "line": 139,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "types.rs",
+      "line": 36,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "types.rs",
+      "line": 41,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "types.rs",
+      "line": 52,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "bset",
+      "file": "types.rs",
+      "line": 54,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "types.rs",
+      "line": 58,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "bget",
+      "file": "types.rs",
+      "line": 60,
+      "col": 9
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ClosureExpression",
+      "Implementation",
+      "IteratorLoopExpression",
+      "IfExpression",
+      "MatchExpression",
+      "StructExpression",
+      "CallExpression"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "field",
+      "return",
+      "ref"
+    ]
+  },
+  "uses_kinds": "declared"
+}

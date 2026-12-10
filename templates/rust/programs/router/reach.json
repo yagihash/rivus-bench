@@ -1,0 +1,382 @@
+{
+ "scenarios": [
+  "rt-ok",
+  "rt-deny",
+  "rt-health"
+ ],
+ "uses": {
+  "kinds": [
+   "ClosureExpression",
+   "Implementation",
+   "IteratorLoopExpression",
+   "IfExpression",
+   "MatchExpression",
+   "StructExpression",
+   "CallExpression"
+  ],
+  "ctxs": [
+   "call",
+   "closure",
+   "field",
+   "return",
+   "ref"
+  ]
+ },
+ "layers": {
+  "route": "closure-call",
+  "recn": "closure-call",
+  "logn": "closure-call",
+  "logr": "return-result",
+  "authn": "closure-call",
+  "limn": "closure-call",
+  "limr": "return-result",
+  "bset": "field-store",
+  "bget": "field-load",
+  "ulog": "return-result",
+  "tlog": "return-result",
+  "size": "field-load",
+  "write": "arg-param"
+ },
+ "implicit_calls": [
+  "fmt",
+  "drop"
+ ],
+ "reach": [
+  {
+   "scenario": "rt-ok",
+   "from": "s-body",
+   "to": "k-resp",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "authn",
+    "limn",
+    "route",
+    "limr",
+    "logr",
+    "write"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-body",
+   "to": "k-met",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "authn",
+    "limn",
+    "route",
+    "limr",
+    "logr",
+    "size"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-body",
+   "to": "k-err",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "authn",
+    "limn",
+    "route"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-hdr",
+   "to": "k-log",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "bset",
+    "ulog"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-hdr",
+   "to": "k-resp",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "bset",
+    "authn",
+    "limn",
+    "route",
+    "bget",
+    "limr",
+    "logr",
+    "write"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-hdr",
+   "to": "k-met",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "bset",
+    "authn",
+    "limn",
+    "route",
+    "bget",
+    "limr",
+    "logr",
+    "size"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-id",
+   "to": "k-log",
+   "reached": true,
+   "via": [
+    "recn"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-id",
+   "to": "k-resp",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "authn",
+    "limn",
+    "bset",
+    "route",
+    "bget",
+    "limr",
+    "logr",
+    "write"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-id",
+   "to": "k-met",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn",
+    "authn",
+    "limn",
+    "bset",
+    "route",
+    "bget",
+    "limr",
+    "logr",
+    "size"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-hdr",
+   "to": "k-err",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-tok",
+   "to": "k-err",
+   "reached": true,
+   "via": [
+    "recn",
+    "logn"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "field",
+    "return"
+   ]
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-tok",
+   "to": "k-log",
+   "reached": false,
+   "reason": "sanitised"
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-tok",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "rt-ok",
+   "from": "s-tok",
+   "to": "k-err",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-body",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-body",
+   "to": "k-met",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-body",
+   "to": "k-err",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-hdr",
+   "to": "k-log",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-hdr",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-tok",
+   "to": "k-log",
+   "reached": false,
+   "reason": "sanitised"
+  },
+  {
+   "scenario": "rt-deny",
+   "from": "s-id",
+   "to": "k-met",
+   "reached": false,
+   "reason": "other-request"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-hdr",
+   "to": "k-log",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-hdr",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-body",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "other-field"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-tok",
+   "to": "k-log",
+   "reached": false,
+   "reason": "sanitised"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-id",
+   "to": "k-resp",
+   "reached": false,
+   "reason": "other-request"
+  },
+  {
+   "scenario": "rt-health",
+   "from": "s-tok",
+   "to": "k-met",
+   "reached": false,
+   "reason": "other-field"
+  }
+ ]
+}
