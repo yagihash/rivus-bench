@@ -76,7 +76,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
   - Dart: `<pos>` is the declaration's name token (a named constructor: the name after the dot; an unnamed one: the class name; an operator: the `operator` keyword; a getter or setter: its name). `<name>` is `f`, `T.m`, `T.named`, `T`, `T.+`, `T.[]`, `T.v`, or `func-lit` for a closure.
   - Rust: `<pos>` is the first whole-word token of the declaration as the template set it; `<name>` is `f`, `T::m`, ...
 - `site` is the position of the call in the caller. A call made by the runtime has the site the language reports (§3).
-- `implicit` is `true` when the source has no call expression for that callee at the site. `kind` names the implicit call (§3) and is absent for explicit calls.
+- `implicit` is `true` when the source has no call expression for that callee at the site. A call through a closure-valued variable, loop variable, parameter, field or element, `f(x)`, `(self.f)(x)` or `fs[i](x)`, is written in the source as a call, so it is explicit, whatever function the value holds. `kind` names the implicit call (§3) and is absent for explicit calls.
 - `stmt` is the position of the statement that caused an implicit call, when the site is not it (§3 lists it per kind). A deferred call and an explicit call of the same function at the same site are two lines, told apart by `implicit` and `stmt`.
 - `via` is `"std"` when the immediate caller is in the standard library; `site` is then the nearest fixture frame. `via_entry` is the std function the fixture called to get there, as the source writes it (`sort.Slice`, `List.sort`, `Iterator::count`), never a runtime-internal name. `via_syntax` (Dart, Rust; instead of `via_entry`, only with `via`) names the syntax that called into std when the source calls no API: Dart `interpolation`, `sync-star-iteration`; Rust `for-iteration`, `try-operator`, `comparison-operator`, `derive`.
 - `order`, `modes` as for cfg. `derived` (Dart only, value `"static"`): see below.
@@ -123,7 +123,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 - `super-ctor`: the implicit `super()` of a generative constructor; `site` and `stmt` are the constructor's name in its declaration (or the class name).
 - `redirect-ctor`: the target of a redirecting factory; `site` is the creation expression.
 
-**Rust**: the table below (`site`/`stmt`/`via` fields as in §2.2).
+**Rust**: the table below (`site`/`stmt`/`via` fields as in §2.2). A call through a closure-valued variable, loop variable, parameter, field or element, `f(x)`, `(self.f)(x)` or `fs[i](x)`, is written in the source as a call, so it is explicit, whatever function the value holds.
 
 ### Rust implicit-call kinds
 

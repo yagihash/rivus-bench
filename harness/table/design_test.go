@@ -43,7 +43,7 @@ func TestFlowReasonsInDesign(t *testing.T) {
 }
 
 // TestImplicitKindsInDesign: every implicit-call kind that a Go or Dart row lists is named (in backticks) in docs/SPEC.md.
-// The Rust kinds have their own, stricter check (harness/truth, the table of §2.6).
+// The Rust kinds have their own, stricter check (harness/truth, the table of §3).
 func TestImplicitKindsInDesign(t *testing.T) {
 	s := designText(t)
 	for _, lang := range []string{"go", "dart"} {
