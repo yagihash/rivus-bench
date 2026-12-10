@@ -1,0 +1,222 @@
+{
+  "program": "plugins",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "plug/plug.go",
+    "reg/reg.go",
+    "stubs.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-file",
+      "file": "effects.go",
+      "line": 24,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-net",
+      "file": "effects.go",
+      "line": 30,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-db",
+      "file": "effects.go",
+      "line": 36,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-log",
+      "file": "effects.go",
+      "line": 42,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "open",
+      "file": "entry.go",
+      "line": 29,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "tstore",
+      "file": "entry.go",
+      "line": 31,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-path",
+      "file": "entry.go",
+      "line": 36,
+      "col": 23
+    },
+    {
+      "kind": "source",
+      "id": "s-addr",
+      "file": "entry.go",
+      "line": 36,
+      "col": 53
+    },
+    {
+      "kind": "source",
+      "id": "s-data",
+      "file": "entry.go",
+      "line": 40,
+      "col": 23
+    },
+    {
+      "kind": "source",
+      "id": "s-n",
+      "file": "entry.go",
+      "line": 40,
+      "col": 50
+    },
+    {
+      "kind": "layer",
+      "id": "send",
+      "file": "entry.go",
+      "line": 45,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-name",
+      "file": "entry.go",
+      "line": 69,
+      "col": 18
+    },
+    {
+      "kind": "layer",
+      "id": "pstore",
+      "file": "plug/plug.go",
+      "line": 26,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "pload",
+      "file": "plug/plug.go",
+      "line": 32,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "file",
+      "file": "plug/plug.go",
+      "line": 33,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "astore",
+      "file": "plug/plug.go",
+      "line": 45,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "aload",
+      "file": "plug/plug.go",
+      "line": 51,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "net",
+      "file": "plug/plug.go",
+      "line": 52,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "db",
+      "file": "plug/plug.go",
+      "line": 62,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "tload",
+      "file": "plug/plug.go",
+      "line": 74,
+      "col": 7
+    },
+    {
+      "kind": "layer",
+      "id": "log",
+      "file": "plug/plug.go",
+      "line": 75,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "inner",
+      "file": "plug/plug.go",
+      "line": 76,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "sinner",
+      "file": "plug/plug.go",
+      "line": 88,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "bind",
+      "file": "reg/reg.go",
+      "line": 41,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "mk",
+      "file": "reg/reg.go",
+      "line": 48,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "dmk",
+      "file": "reg/reg.go",
+      "line": 51,
+      "col": 9
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "InterfaceType",
+      "FuncLit",
+      "CompositeLit",
+      "SelectorExpr",
+      "RangeStmt",
+      "IfStmt",
+      "ReturnStmt",
+      "StarExpr"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "field",
+      "iface",
+      "pkg",
+      "ref",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
