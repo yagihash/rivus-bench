@@ -667,16 +667,14 @@ struct S {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}
 	}
-	// a method that an operator calls at a site that starts with the call of a value is not that call
-	op := "let f = |x| x;\nlet y = f(a) + b;\n"
-	for _, e := range []Edge{{Line: 2, Col: 9, Callee: "fixture.rs:9:8 T::add"}, {Line: 2, Col: 9, Callee: "fixture.rs:9:8 add"}} {
-		if e.Callee == "fixture.rs:9:8 add" {
-			if res, err := ResolveRust([]byte(op), nil, []Edge{e}); err != nil || res[0].Implicit {
-				t.Errorf("a free function through a value is explicit: %v %v", res, err)
-			}
-		} else if _, err := ResolveRust([]byte(op), []string{"op-binary"}, []Edge{e}); err == nil {
-			t.Errorf("%+v was taken for an explicit call", e)
-		}
+	// a method that an operator calls at a site that starts with the call of a value is not that call (the id is the bare name: the
+	// declaration inside `impl` tells it); a free function, also in a module, is
+	op := "impl Add for T {\n    fn add(self, o: T) -> T {\n    }\n}\nmod m {\n    fn two() {\n    }\n}\nlet f = |x| x;\nlet y = f(a) + b;\n"
+	if _, err := ResolveRust([]byte(op), []string{"op-binary"}, []Edge{{Line: 10, Col: 9, Callee: "fixture.rs:2:8 add"}}); err == nil {
+		t.Error("the add of an impl was taken for an explicit call")
+	}
+	if res, err := ResolveRust([]byte(op), nil, []Edge{{Line: 10, Col: 9, Callee: "fixture.rs:6:8 two"}}); err != nil || res[0].Implicit {
+		t.Errorf("a free function in a module through a value is explicit: %v %v", res, err)
 	}
 	// a closure called where it is written
 	iife := "let y = (|x| {\n    p(1);\n})(2);\n"
@@ -1202,7 +1200,7 @@ func TestResolveRustFnPointerIf(t *testing.T) {
 			t.Errorf("%s: %+v %v", name, res, err)
 		}
 	}
-	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:9:4 other"}}); err != nil || res[0].Implicit {
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 3, Col: 5, Callee: "fixture.rs:4:1 other"}}); err != nil || res[0].Implicit {
 		t.Errorf("a call through a typed pointer is explicit whatever it holds: %+v %v", res, err)
 	}
 }
@@ -1215,7 +1213,7 @@ func TestResolveRustFnPointerIfMultiLine(t *testing.T) {
 			t.Errorf("%s: %+v %v", name, res, err)
 		}
 	}
-	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:9:4 other"}}); err != nil || res[0].Implicit {
+	if res, err := ResolveRust([]byte(src), nil, []Edge{{Line: 7, Col: 13, Callee: "fixture.rs:4:1 other"}}); err != nil || res[0].Implicit {
 		t.Errorf("a call through a typed pointer is explicit whatever it holds: %+v %v", res, err)
 	}
 }
