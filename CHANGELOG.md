@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.29.0](https://github.com/yagihash/rivus-bench/compare/v0.28.0...v0.29.0) - 2026-12-10
+
+### Other changes
+- fix(truth): read the parameters of a closure as bound heads in the Rust resolver by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/684
+- feat(programs): restore the Rust router to the Go and Dart shape by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/685
+
 ## [v0.28.0](https://github.com/yagihash/rivus-bench/compare/v0.27.0...v0.28.0) - 2026-12-10
 
 ### Other changes
