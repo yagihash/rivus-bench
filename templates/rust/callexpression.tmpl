@@ -5,6 +5,12 @@ struct W(i32);
 enum E {
     V(i32),
 }
+{{- if eq .Variant "field"}}
+
+struct Holder {
+    f: fn(i32) -> i32,
+}
+{{- end}}
 
 fn one() -> i32 {
     {{probe "one"}}
@@ -43,6 +49,30 @@ pub fn fixture() {
     );
     let E::V(x) = e;
     t(100 + w.0 * 10 + x);
+{{- else if eq .Variant "loop-variable"}}
+    // The loop variable holds a function pointer; the call through it is written as a call.
+    let fs: [fn(i32) -> i32; 1] = [double];
+    let mut v = 0;
+    for f in fs {
+        v = f(
+            one(),
+        );
+    }
+    t(100 + v);
+{{- else if eq .Variant "field"}}
+    // A field holds a function pointer; the call through it is written as a call.
+    let h = Holder { f: double };
+    let v = (h.f)(
+        one(),
+    );
+    t(100 + v);
+{{- else if eq .Variant "element"}}
+    // An element of an array holds a function pointer; the call through it is written as a call.
+    let fs: [fn(i32) -> i32; 1] = [double];
+    let v = fs[0](
+        one(),
+    );
+    t(100 + v);
 {{- else}}
     // A function pointer holds a function item; calling it calls that function.
     let f: fn(i32) -> i32 = double;

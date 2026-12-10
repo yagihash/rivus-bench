@@ -1,0 +1,4 @@
+{"fixture":"expressions-call-expr-callexpression--element","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.rs:72:5","source":"fixture.rs:69:18","type":"int"}
+{"fixture":"expressions-call-expr-callexpression--element","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.rs:81:5","source":"fixture.rs:78:21","type":"string"}
+{"fixture":"expressions-call-expr-callexpression--element","flow":true,"func":"flow_arg","id":"arg","implicit":false,"sink":"fixture.rs:54:5","source":"fixture.rs:50:18","type":"int"}
+{"fixture":"expressions-call-expr-callexpression--element","flow":true,"func":"flow_arg_string","id":"arg-string","implicit":false,"sink":"fixture.rs:63:5","source":"fixture.rs:59:21","type":"string"}
