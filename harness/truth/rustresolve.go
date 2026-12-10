@@ -616,7 +616,7 @@ var (
 // binds it to a closure (`= move |x| ..`, `= Box::new(|x| ..)`, `= vec![|x| ..]`) or whose type has `fn(` or `Fn`, a `for` pattern that
 // binds it, or a parameter of the enclosing function. The scope is not tracked: a binding anywhere above counts.
 func rustVarIsValue(before []string, name string) bool {
-	let := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b([^=;]*)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
+	let := regexp.MustCompile(`(?s)\blet\s+(?:mut\s+)?` + name + `\b(.*?)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
 	start := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b`)
 	for_ := regexp.MustCompile(`\bfor\b[^;{}]*\b` + name + `\b[^;{}]*\bin\b`)
 	for i, l := range before {
