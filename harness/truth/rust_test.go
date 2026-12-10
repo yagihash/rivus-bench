@@ -667,6 +667,17 @@ struct S {
 			t.Errorf("%+v was taken for an explicit call", e)
 		}
 	}
+	// a method that an operator calls at a site that starts with the call of a value is not that call
+	op := "let f = |x| x;\nlet y = f(a) + b;\n"
+	for _, e := range []Edge{{Line: 2, Col: 9, Callee: "fixture.rs:9:8 T::add"}, {Line: 2, Col: 9, Callee: "fixture.rs:9:8 add"}} {
+		if e.Callee == "fixture.rs:9:8 add" {
+			if res, err := ResolveRust([]byte(op), nil, []Edge{e}); err != nil || res[0].Implicit {
+				t.Errorf("a free function through a value is explicit: %v %v", res, err)
+			}
+		} else if _, err := ResolveRust([]byte(op), []string{"op-binary"}, []Edge{e}); err == nil {
+			t.Errorf("%+v was taken for an explicit call", e)
+		}
+	}
 	// a closure called where it is written
 	iife := "let y = (|x| {\n    p(1);\n})(2);\n"
 	if res, err := ResolveRust([]byte(iife), nil, []Edge{{Line: 1, Col: 9, Callee: "fixture.rs:1:10 closure"}}); err != nil || res[0].Implicit {
