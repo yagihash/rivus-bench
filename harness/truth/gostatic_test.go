@@ -56,7 +56,7 @@ func TestGoViaEntryReflect(t *testing.T) {
 		want []string // the via_entry (or "!" for a failure) of each Call or CallSlice, in source order
 	}{
 		{"testdata/reflect/call.go", []string{"reflect.Value.Call", "reflect.Value.Call", "reflect.Value.CallSlice", "reflect.Value.Call"}},
-		{"testdata/reflect/other.go", []string{"!", "!"}},
+		{"testdata/reflect/other.go", []string{"!", "!", "!", "!"}},
 	}
 	for _, c := range cases {
 		src, err := os.ReadFile(c.file)

@@ -13,3 +13,13 @@ func main() {
 	v = c
 	v.Call(nil)
 }
+
+func cycles() {
+	f := reflect.ValueOf(1)
+	f = f
+	f.Call(nil)
+	a := reflect.ValueOf(1)
+	b := a
+	a = b
+	a.Call(nil)
+}
