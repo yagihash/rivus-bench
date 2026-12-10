@@ -1,0 +1,41 @@
+{
+  "scenarios": ["plug-file", "plug-two", "plug-default"],
+  "uses": {
+    "kinds": ["InterfaceType", "FuncLit", "CompositeLit", "SelectorExpr", "RangeStmt", "IfStmt", "ReturnStmt", "StarExpr"],
+    "ctxs": ["call", "closure", "field", "iface", "pkg", "ref", "return"]
+  },
+  "layers": {"send": "dispatch", "inner": "dispatch", "file": "dispatch", "net": "dispatch", "db": "dispatch", "log": "dispatch", "open": "arg-param", "mk": "closure-call", "dmk": "closure-call", "bind": "generic-bind",
+    "pstore": "field-store", "pload": "field-load", "astore": "field-store", "aload": "field-load", "tstore": "field-store", "tload": "field-load"},
+  "reach": [
+    {"scenario": "plug-file", "from": "s-data", "to": "k-file", "reached": true, "via": ["send=Logged.Send", "inner=File.Send", "file"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-file", "from": "s-data", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-file", "from": "s-path", "to": "k-file", "reached": true, "via": ["open", "bind", "pstore", "pload", "file"], "ctxs": ["call", "closure", "field", "iface", "pkg", "ref", "return"]},
+    {"scenario": "plug-file", "from": "s-n", "to": "k-db", "reached": true, "via": ["send=Logged.Send", "inner=DB.Send", "db"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-file", "from": "s-n", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-two", "from": "s-data", "to": "k-file", "reached": true, "via": ["send=Logged.Send", "inner=File.Send", "file"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-two", "from": "s-data", "to": "k-net", "reached": true, "via": ["send=Logged.Send", "inner=Net.Send", "net"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-two", "from": "s-data", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-two", "from": "s-addr", "to": "k-net", "reached": true, "via": ["open", "astore", "aload", "net"], "ctxs": ["call", "closure", "field", "iface", "pkg", "ref", "return"]},
+    {"scenario": "plug-two", "from": "s-n", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-default", "from": "s-name", "to": "k-log", "reached": true, "via": ["tstore", "tload", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-default", "from": "s-data", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-default", "from": "s-data", "to": "k-net", "reached": true, "via": ["send=Logged.Send", "inner=Net.Send", "net"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-default", "from": "s-n", "to": "k-db", "reached": true, "via": ["send=Logged.Send", "inner=DB.Send", "db"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-default", "from": "s-n", "to": "k-log", "reached": true, "via": ["send=Logged.Send", "log"], "ctxs": ["call", "field", "iface", "pkg", "ref"]},
+    {"scenario": "plug-file", "from": "s-addr", "to": "k-file", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-file", "from": "s-n", "to": "k-file", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-file", "from": "s-data", "to": "k-db", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-file", "from": "s-addr", "to": "k-net", "reached": false, "reason": "dead-branch"},
+    {"scenario": "plug-file", "from": "s-name", "to": "k-log", "reached": false, "reason": "other-request"},
+    {"scenario": "plug-two", "from": "s-path", "to": "k-file", "reached": false, "reason": "wrong-instance"},
+    {"scenario": "plug-two", "from": "s-addr", "to": "k-file", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-two", "from": "s-n", "to": "k-net", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-two", "from": "s-n", "to": "k-db", "reached": false, "reason": "dead-branch"},
+    {"scenario": "plug-default", "from": "s-data", "to": "k-file", "reached": false, "reason": "overwritten"},
+    {"scenario": "plug-default", "from": "s-data", "to": "k-db", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-default", "from": "s-n", "to": "k-net", "reached": false, "reason": "other-field"},
+    {"scenario": "plug-default", "from": "s-name", "to": "k-db", "reached": false, "reason": "wrong-instance"},
+    {"scenario": "plug-default", "from": "s-path", "to": "k-file", "reached": false, "reason": "other-request"},
+    {"scenario": "plug-default", "from": "s-addr", "to": "k-net", "reached": false, "reason": "other-request"}
+  ]
+}
