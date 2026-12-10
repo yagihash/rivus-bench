@@ -1,0 +1,453 @@
+{
+  "program": "eventbus",
+  "lang": "rust",
+  "files": [
+    "bus.rs",
+    "effects.rs",
+    "main.rs",
+    "pubsub.rs",
+    "subs.rs"
+  ],
+  "fakes": [
+    "conn.rs",
+    "db.rs",
+    "fs.rs"
+  ],
+  "markers": [
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 28,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 36,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 43,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "adapt",
+      "file": "bus.rs",
+      "line": 44,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 54,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 60,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 66,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "deliver",
+      "file": "bus.rs",
+      "line": 70,
+      "col": 34
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 19,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 25,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-metric",
+      "file": "effects.rs",
+      "line": 27,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 32,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "dsend",
+      "file": "effects.rs",
+      "line": 33,
+      "col": 22
+    },
+    {
+      "kind": "layer",
+      "id": "dpub",
+      "file": "effects.rs",
+      "line": 34,
+      "col": 14
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 39,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-last",
+      "file": "effects.rs",
+      "line": 41,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 46,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 50,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "dcap",
+      "file": "effects.rs",
+      "line": 51,
+      "col": 29
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 52,
+      "col": 17
+    },
+    {
+      "kind": "sink",
+      "id": "k-dead",
+      "file": "effects.rs",
+      "line": 60,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 67,
+      "col": 9
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.rs",
+      "line": 69,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "effects.rs",
+      "line": 74,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "rdead",
+      "file": "effects.rs",
+      "line": 76,
+      "col": 14
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 13,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 19,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-amt",
+      "file": "main.rs",
+      "line": 20,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 24,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-user",
+      "file": "main.rs",
+      "line": 25,
+      "col": 21
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 29,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-note",
+      "file": "main.rs",
+      "line": 30,
+      "col": 20
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 34,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-topic",
+      "file": "main.rs",
+      "line": 35,
+      "col": 17
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 42,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "cfield",
+      "file": "main.rs",
+      "line": 46,
+      "col": 56
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 51,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "met",
+      "file": "main.rs",
+      "line": 52,
+      "col": 25
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 58,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 65,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 77,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 82,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "pull",
+      "file": "main.rs",
+      "line": 88,
+      "col": 30
+    },
+    {
+      "kind": "layer",
+      "id": "last",
+      "file": "main.rs",
+      "line": 89,
+      "col": 20
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 94,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 100,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 106,
+      "col": 5
+    },
+    {
+      "kind": "source",
+      "id": "s-cap",
+      "file": "main.rs",
+      "line": 107,
+      "col": 53
+    },
+    {
+      "kind": "probe",
+      "file": "main.rs",
+      "line": 112,
+      "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "pubsub.rs",
+      "line": 7,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "send",
+      "file": "pubsub.rs",
+      "line": 9,
+      "col": 12
+    },
+    {
+      "kind": "probe",
+      "file": "pubsub.rs",
+      "line": 16,
+      "col": 5
+    },
+    {
+      "kind": "layer",
+      "id": "recv",
+      "file": "pubsub.rs",
+      "line": 17,
+      "col": 27
+    },
+    {
+      "kind": "layer",
+      "id": "route",
+      "file": "pubsub.rs",
+      "line": 18,
+      "col": 19
+    },
+    {
+      "kind": "layer",
+      "id": "dead",
+      "file": "pubsub.rs",
+      "line": 20,
+      "col": 13
+    },
+    {
+      "kind": "probe",
+      "file": "subs.rs",
+      "line": 21,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "rej",
+      "file": "subs.rs",
+      "line": 23,
+      "col": 35
+    },
+    {
+      "kind": "layer",
+      "id": "aud",
+      "file": "subs.rs",
+      "line": 26,
+      "col": 31
+    },
+    {
+      "kind": "probe",
+      "file": "subs.rs",
+      "line": 37,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "subs.rs",
+      "line": 43,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lload",
+      "file": "subs.rs",
+      "line": 44,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "subs.rs",
+      "line": 51,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "lstore",
+      "file": "subs.rs",
+      "line": 52,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "subs.rs",
+      "line": 58,
+      "col": 5
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "ClosureExpression",
+      "TraitObjectType",
+      "Implementation",
+      "IteratorLoopExpression",
+      "PredicatePatternLoopExpression",
+      "IfExpression",
+      "StructExpression",
+      "CallExpression"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "field",
+      "iface",
+      "mpsc",
+      "return",
+      "scope",
+      "thread"
+    ]
+  },
+  "uses_kinds": "declared"
+}

@@ -184,6 +184,10 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	if p.Srcs[Main] == nil {
 		return prog.Obs{}, fmt.Errorf("program %s: no %s", p.Name, Main)
 	}
+	tmp, err := os.MkdirTemp(tmp, "obs") // a program with an async context is taken more than once with one tmp
+	if err != nil {
+		return prog.Obs{}, err
+	}
 	maps := map[string]*wrap.Map{}
 	extra := map[string][]byte{}
 	var main []byte
