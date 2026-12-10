@@ -8,7 +8,8 @@
 // title does not. A shrinking count, a lost carry value or any other field stays unknown unless
 // the next rule or release/reasons.json names it.
 //
-// Coverage cells follow the rows of their fixture: a coverage cell that changed takes the class of
+// Coverage cells follow the rows of their fixture: when the pull request that touched the cell's own
+// files names a class, that comes first; otherwise a coverage cell that changed takes the class of
 // the pull request (its Truth-Reason trailer, else its title) that changed the rows of the same
 // fixture in the same diff (calls, flow, cfg and the other kinds of the same tree: base, std, prog,
 // or the combo tree of the cell; moved rows are not counted). It does not matter whether those rows

@@ -2,6 +2,7 @@ package truthdiff
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 )
 
@@ -92,5 +93,20 @@ func TestCellTakesReasonOfFixtureRows(t *testing.T) {
 		if cs[0].Reason != tc.want {
 			t.Errorf("%s: %s, want %s", tc.name, cs[0].Reason, tc.want)
 		}
+	}
+}
+
+type failGit struct{}
+
+func (failGit) Log(_, _ string, _ ...string) ([]Commit, error) { return nil, errors.New("git failed") }
+func (failGit) PRCommits(string) ([]string, error)             { return nil, errors.New("git failed") }
+
+func TestGrownCellGitErrorStops(t *testing.T) {
+	c, ok := Compare(kinds["coverage"], stdCell(map[string]any{"rows": num(9)}), stdCell(map[string]any{"rows": num(11)}))
+	if !ok {
+		t.Fatal("no change")
+	}
+	if err := Classify([]Change{c}, Context{Old: flowTree(t, base), Git: failGit{}}); err == nil {
+		t.Error("a failing git log was swallowed")
 	}
 }

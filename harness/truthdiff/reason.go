@@ -155,7 +155,11 @@ func Classify(changes []Change, ctx Context) error {
 			deferred = append(deferred, i) // the reason of the fixture's rows decides it, below
 			continue
 		}
-		c.Reason = settle(ctx, c, reason, useGit)
+		r, err := settle(ctx, c, reason, useGit)
+		if err != nil {
+			return err
+		}
+		c.Reason = r
 	}
 	if len(deferred) == 0 {
 		return nil
@@ -181,7 +185,11 @@ func Classify(changes []Change, ctx Context) error {
 				c.PR = r.pr
 			}
 		}
-		c.Reason = settle(ctx, c, reason, useGit)
+		r, err := settle(ctx, c, reason, useGit)
+		if err != nil {
+			return err
+		}
+		c.Reason = r
 	}
 	return nil
 }
@@ -546,17 +554,19 @@ func (c Change) grownPaths() []string {
 }
 
 // settle is the end of Classify for one change: a grown cell, unknown, then release/reasons.json.
-func settle(ctx Context, c *Change, reason string, useGit bool) string {
+func settle(ctx Context, c *Change, reason string, useGit bool) (string, error) {
 	if reason == "" && c.grownCell() {
 		reason = NewVariant
 		if useGit {
-			if info, err := lookupPR(ctx, c.grownPaths()); err == nil {
-				if info.pr != 0 {
-					c.PR, c.PRs = info.pr, info.prs
-				}
-				if info.trailer != "" {
-					reason = info.trailer
-				}
+			info, err := lookupPR(ctx, c.grownPaths())
+			if err != nil {
+				return "", err
+			}
+			if info.pr != 0 {
+				c.PR, c.PRs = info.pr, info.prs
+			}
+			if info.trailer != "" {
+				reason = info.trailer
 			}
 		}
 	}
@@ -568,7 +578,7 @@ func settle(ctx Context, c *Change, reason string, useGit bool) string {
 			reason = o.Class
 		}
 	}
-	return reason
+	return reason, nil
 }
 
 // rowReasons are the classes of the pull requests that changed the rows of one fixture (moved rows aside), and the PR of the first.
