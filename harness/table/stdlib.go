@@ -21,7 +21,7 @@ var StdKinds = []string{"strings", "format", "encoding", "errors", "collections"
 // Carries are the values of a claim: whole (the sink is the source), part (a piece of it), derived (an int decided by it), none.
 var Carries = []string{"whole", "part", "derived", "none"}
 
-var stdRowRe = regexp.MustCompile(`^([A-Za-z_][\w.:/*-]*)(@[a-z][a-z0-9_-]*)?$`)
+var stdRowRe = regexp.MustCompile(`^([A-Za-z_][\w.:/*]*(?:-[\w.:/*]+)*)(@[a-z][a-z0-9_]*(?:-[a-z0-9_]+)*)?$`)
 
 // StdlibID is the id of the truth row of a stdlib entry: <lang>-stdlib-<func>[@<operand>], which names the function and is stable.
 func StdlibID(lang, row string) string { return lang + "-stdlib-" + row }

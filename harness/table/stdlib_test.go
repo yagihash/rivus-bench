@@ -26,3 +26,17 @@ func TestLoadStdlibHyphenRowsAndImplicitCalls(t *testing.T) {
 		}
 	}
 }
+
+// The row form stays bounded: a `-` may not start or end an operand, and an operand may not be empty.
+func TestStdRowReBounds(t *testing.T) {
+	for _, row := range []string{"f@-a", "f@a-", "f@", "f@A", "f@a b", "@a"} {
+		if stdRowRe.MatchString(row) {
+			t.Errorf("%q is accepted", row)
+		}
+	}
+	for _, row := range []string{"f@a-b", "map-value-write@range-values-ptr", "json.Unmarshal@outside-a"} {
+		if !stdRowRe.MatchString(row) {
+			t.Errorf("%q is rejected", row)
+		}
+	}
+}

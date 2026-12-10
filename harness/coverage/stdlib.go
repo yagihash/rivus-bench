@@ -37,7 +37,8 @@ type StdLang struct {
 	Rows  []StdRow  `json:"rows"`
 }
 
-// buildStdlib reads the stdlib matrix of lang. nil when stdlib/<lang> is absent.
+// buildStdlib reads the stdlib matrix of lang. A cell is a std function; a key `<kind>--<func>@<operand>` of na.json is a cell of its own (a shape of
+// an operation that the language does not allow, docs/SPEC.md §10). nil when stdlib/<lang> is absent.
 func buildStdlib(root, lang string) (*StdLang, error) {
 	if !exists(filepath.Join(root, "stdlib", lang)) {
 		return nil, nil
