@@ -34,14 +34,8 @@ impl Subscriber for Func {
     /// handle calls the closure.
     fn handle(&mut self, ev: &Event) {
         {{probe}}
-        apply(&mut *self.f, ev);
+        {{layer "adapt"}}(self.f)(ev);
     }
-}
-
-/// apply calls the closure it is given.
-fn apply(f: &mut dyn FnMut(&Event), ev: &Event) {
-    {{probe}}
-    {{layer "adapt"}}f(ev);
 }
 
 /// Bus holds its subscribers in a Vec: an event goes to them in the order they subscribed.

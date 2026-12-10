@@ -664,7 +664,7 @@ func rustFieldIsFn(files map[string][]string, name string) bool {
 			if m == nil {
 				continue
 			}
-			if rustFnTypeRe.MatchString(m[1]) {
+			if rustFnTypeRe.MatchString(m[1]) || rustAliasIsFn(files, m[1]) {
 				return true
 			}
 			if rustTypeParamRe.MatchString(m[1]) && regexp.MustCompile(`\b`+m[1]+`\s*:\s*(?:\w+\s*\+\s*)*Fn`).MatchString(strings.Join(lines, "\n")) {
@@ -675,7 +675,24 @@ func rustFieldIsFn(files map[string][]string, name string) bool {
 	return false
 }
 
+// rustAliasIsFn tells whether a field type is a name (`Factory`, `Loader<V>`) that a `type Name<..> = ..;` of the fixture makes a closure,
+// `Box<dyn Fn..>` or `fn(..)` type: a field of such a type is called as `(self.f)(x)` like one that writes the type out.
+func rustAliasIsFn(files map[string][]string, typ string) bool {
+	m := rustTypeNameRe.FindStringSubmatch(typ)
+	if m == nil {
+		return false
+	}
+	alias := regexp.MustCompile(`(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?type\s+` + m[1] + `\b[^=;]*=([^;]*);`)
+	for _, lines := range files {
+		if am := alias.FindStringSubmatch(strings.Join(lines, "\n")); am != nil && rustFnTypeRe.MatchString(am[1]) {
+			return true
+		}
+	}
+	return false
+}
+
 var (
+	rustTypeNameRe  = regexp.MustCompile(`^(\w+)(?:<.*>)?$`)
 	rustFnTypeRe    = regexp.MustCompile(`\bfn\s*\(|\bFn(?:Mut|Once)?\b`)
 	rustTypeParamRe = regexp.MustCompile(`^[A-Z]\w*$`)
 )

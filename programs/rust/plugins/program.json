@@ -322,15 +322,8 @@
     {
       "kind": "probe",
       "file": "reg.rs",
-      "line": 19,
-      "col": 5
-    },
-    {
-      "kind": "layer",
-      "id": "mk",
-      "file": "reg.rs",
-      "line": 20,
-      "col": 5
+      "line": 25,
+      "col": 9
     },
     {
       "kind": "probe",
@@ -345,7 +338,15 @@
       "col": 9
     },
     {
-      "kind": "probe",
+      "kind": "layer",
+      "id": "mk",
+      "file": "reg.rs",
+      "line": 40,
+      "col": 24
+    },
+    {
+      "kind": "layer",
+      "id": "dmk",
       "file": "reg.rs",
       "line": 43,
       "col": 9
@@ -353,8 +354,14 @@
     {
       "kind": "probe",
       "file": "reg.rs",
-      "line": 55,
+      "line": 49,
       "col": 5
+    },
+    {
+      "kind": "probe",
+      "file": "reg.rs",
+      "line": 52,
+      "col": 9
     },
     {
       "kind": "probe",
@@ -372,12 +379,6 @@
       "kind": "probe",
       "file": "reg.rs",
       "line": 70,
-      "col": 9
-    },
-    {
-      "kind": "probe",
-      "file": "reg.rs",
-      "line": 76,
       "col": 9
     },
     {

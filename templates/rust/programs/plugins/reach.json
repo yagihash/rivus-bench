@@ -33,6 +33,7 @@
     "log": "dispatch",
     "open": "arg-param",
     "mk": "closure-call",
+    "dmk": "closure-call",
     "bind": "generic-bind",
     "pstore": "field-store",
     "pload": "field-load",

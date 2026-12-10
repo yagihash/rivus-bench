@@ -27,17 +27,17 @@
       "col": 9
     },
     {
-      "kind": "probe",
-      "file": "bus.rs",
-      "line": 43,
-      "col": 5
-    },
-    {
       "kind": "layer",
       "id": "adapt",
       "file": "bus.rs",
-      "line": 44,
-      "col": 5
+      "line": 37,
+      "col": 9
+    },
+    {
+      "kind": "probe",
+      "file": "bus.rs",
+      "line": 48,
+      "col": 9
     },
     {
       "kind": "probe",
@@ -52,16 +52,10 @@
       "col": 9
     },
     {
-      "kind": "probe",
-      "file": "bus.rs",
-      "line": 66,
-      "col": 9
-    },
-    {
       "kind": "layer",
       "id": "deliver",
       "file": "bus.rs",
-      "line": 70,
+      "line": 64,
       "col": 34
     },
     {
