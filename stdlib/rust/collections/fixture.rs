@@ -1397,8 +1397,8 @@ pub fn flow_hashmap_values_val() {
     let s = source_string();
     let mut m = std::collections::HashMap::new();
     m.insert("k", s);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1408,8 +1408,8 @@ pub fn ctrl_1_hashmap_values_val() {
     let s = "c10".to_string();
     let mut m = std::collections::HashMap::new();
     m.insert("k", s);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1420,8 +1420,8 @@ pub fn flow_hashmap_values_key() {
     let mut m = std::collections::HashMap::new();
     let v = "v".to_string();
     m.insert(s, v);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1432,8 +1432,8 @@ pub fn ctrl_1_hashmap_values_key() {
     let mut m = std::collections::HashMap::new();
     let v = "v".to_string();
     m.insert(s, v);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1657,8 +1657,8 @@ pub fn flow_btreemap_values_val() {
     let s = source_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert("k", s);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1668,8 +1668,8 @@ pub fn ctrl_1_btreemap_values_val() {
     let s = "c10".to_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert("k", s);
-    let it = m.into_values();
-    let vs: Vec<String> = it.collect();
+    let it = m.values();
+    let vs: Vec<&String> = it.collect();
     let r = vs[0].clone();
     sink_string(r);
 }
@@ -1679,8 +1679,8 @@ pub fn flow_btreemap_keys_key() {
     let s = source_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert(s, "v");
-    let it = m.into_keys();
-    let ks: Vec<String> = it.collect();
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
     let r = ks[0].clone();
     sink_string(r);
 }
@@ -1690,8 +1690,8 @@ pub fn ctrl_1_btreemap_keys_key() {
     let s = "c10".to_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert(s, "v");
-    let it = m.into_keys();
-    let ks: Vec<String> = it.collect();
+    let it = m.keys();
+    let ks: Vec<&String> = it.collect();
     let r = ks[0].clone();
     sink_string(r);
 }
@@ -1701,8 +1701,8 @@ pub fn flow_btreemap_keys_val() {
     let s = source_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert("k", s);
-    let it = m.into_keys();
-    let ks: Vec<&str> = it.collect();
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
     let r = ks[0].to_string();
     sink_string(r);
 }
@@ -1712,8 +1712,8 @@ pub fn ctrl_1_btreemap_keys_val() {
     let s = "c10".to_string();
     let mut m = std::collections::BTreeMap::new();
     m.insert("k", s);
-    let it = m.into_keys();
-    let ks: Vec<&str> = it.collect();
+    let it = m.keys();
+    let ks: Vec<&&str> = it.collect();
     let r = ks[0].to_string();
     sink_string(r);
 }
