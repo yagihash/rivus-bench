@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.30.0](https://github.com/yagihash/rivus-bench/compare/v0.29.0...v0.30.0) - 2026-12-10
+
+### Other changes
+- feat(programs): Rust eventbus, repo and plugins call closures directly by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/687
+- feat(programs): Rust pipeline calls the stage closure directly by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/689
+- fix(truthdiff): coverage cell changes take the Truth-Reason of the PR that changed the fixture's rows by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/690
+- feat(truth): G22-T1 resolve reflect.Value.Call as via_entry by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/691
+- feat(truth): G22-T1 resolve Function.apply as via_entry, pin dynamic calls explicit by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/692
+- feat(truth): G22-T1 site of a default-StreamController listener, check Rust downcast calls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/693
+
 ## [v0.29.0](https://github.com/yagihash/rivus-bench/compare/v0.28.0...v0.29.0) - 2026-12-10
 
 ### Other changes
