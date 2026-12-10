@@ -64,10 +64,13 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 // input hash covers (a new field there would move the hash of every Rust fixture).
 func StdImplicitCalls(path string) (map[string][]string, error) {
 	plain, kinds, err := splitImplicit(path)
+	if err != nil {
+		return nil, err
+	}
 	if plain != path {
 		os.RemoveAll(filepath.Dir(plain))
 	}
-	return kinds, err
+	return kinds, nil
 }
 
 // splitImplicit reads a stdlib table and, when an entry has `implicit_calls`, writes the table without that field to a temporary directory
@@ -81,7 +84,7 @@ func splitImplicit(path string) (string, map[string][]string, error) {
 	}
 	var raw []map[string]json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
-		return path, nil, nil // LoadMeaning reports the form
+		return "", nil, fmt.Errorf("%s: %w", path, err)
 	}
 	kinds, found := map[string][]string{}, false
 	for _, e := range raw {
@@ -109,7 +112,11 @@ func splitImplicit(path string) (string, map[string][]string, error) {
 		return "", nil, err
 	}
 	plain := filepath.Join(dir, filepath.Base(path))
-	return plain, kinds, os.WriteFile(plain, out, 0o644)
+	if err := os.WriteFile(plain, out, 0o644); err != nil {
+		os.RemoveAll(dir)
+		return "", nil, err
+	}
+	return plain, kinds, nil
 }
 
 // CheckStdlib returns the problems of the entries of one kind taken together: it has at least one claim of each carry. A derived claim
