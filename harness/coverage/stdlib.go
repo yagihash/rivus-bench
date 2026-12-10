@@ -12,7 +12,8 @@ import (
 
 // StdRow is one cell of the standard library (G16) matrix: a candidate function of a kind, in one language.
 // The candidates of a language are the std functions of its tables templates/<lang>/stdlib/<kind>.json and the
-// keys "<kind>--<func>" of templates/<lang>/stdlib/na.json ({"<kind>--<func>": "n/a: <language reason>"}).
+// keys "<kind>--<func>" of templates/<lang>/stdlib/na.json ({"<kind>--<func>": "n/a: <language reason>"}) and of
+// todo.json ({"<kind>--<func>": "<why the harness cannot take it yet>"}; ignored once the function has truth).
 type StdRow struct {
 	ID      string `json:"id"`      // <lang>-std-<kind>--<func>
 	Kind    string `json:"kind"`    // strings | format | encoding | errors
@@ -48,6 +49,10 @@ func buildStdlib(root, lang string) (*StdLang, error) {
 	if err != nil {
 		return nil, err
 	}
+	todo, err := readFlat(filepath.Join(tdir, "todo.json"))
+	if err != nil {
+		return nil, err
+	}
 	out := &StdLang{Kinds: []StdKind{}, Rows: []StdRow{}}
 	for _, kind := range table.StdKinds {
 		cells := map[string]*StdRow{}
@@ -60,9 +65,11 @@ func buildStdlib(root, lang string) (*StdLang, error) {
 				cells[m.Std] = &StdRow{Func: m.Std}
 			}
 		}
-		for k := range na {
-			if f, ok := strings.CutPrefix(k, kind+"--"); ok {
-				cells[f] = &StdRow{Func: f}
+		for _, tab := range []map[string]string{na, todo} {
+			for k := range tab {
+				if f, ok := strings.CutPrefix(k, kind+"--"); ok {
+					cells[f] = &StdRow{Func: f}
+				}
 			}
 		}
 		carries, rows := map[string]map[string]bool{}, map[string]int{}
@@ -96,6 +103,8 @@ func buildStdlib(root, lang string) (*StdLang, error) {
 			r.ID, r.Kind, r.Fixture = lang+"-std-"+kind+"--"+f, kind, kind
 			if reason, ok := na[kind+"--"+f]; ok {
 				r.State, r.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
+			} else if reason, ok := todo[kind+"--"+f]; ok && rows[f] == 0 {
+				r.State, r.Reason = "todo", reason
 			} else if rows[f] > 0 {
 				var cs []string
 				for c := range carries[f] {
