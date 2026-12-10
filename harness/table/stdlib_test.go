@@ -20,8 +20,9 @@ func TestLoadStdlibHyphenRowsAndImplicitCalls(t *testing.T) {
 			t.Fatal(err)
 		}
 		ms, err := LoadStdlib(p, "collections")
-		if err != nil || len(ms) != 1 || len(ms[0].ImplicitCalls) != 1 {
-			t.Errorf("%s: got %v, %v", c.row, ms, err)
+		ic, ierr := StdImplicitCalls(p)
+		if err != nil || ierr != nil || len(ms) != 1 || len(ic[c.row]) != 1 {
+			t.Errorf("%s: got %v, %v, %v, %v", c.row, ms, err, ic, ierr)
 		}
 	}
 }

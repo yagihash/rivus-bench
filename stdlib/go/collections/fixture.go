@@ -309,7 +309,7 @@ func flow_slices_indexfunc_mod() {rt.P("fixture.go:308:6 flow_slices_indexfunc_m
 	s := sourceString()
 	xs := []string{"a", s}
 	got := ""
-	slices.IndexFunc(xs, func(e string) bool {rt.P("fixture.go:312:23 func-lit")
+	_ = slices.IndexFunc(xs, func(e string) bool {rt.P("fixture.go:312:27 func-lit")
 		got = e
 		return false
 	})
@@ -320,7 +320,7 @@ func ctrl_1_slices_indexfunc_mod() {rt.P("fixture.go:319:6 ctrl_1_slices_indexfu
 	s := "c10"
 	xs := []string{"a", s}
 	got := ""
-	slices.IndexFunc(xs, func(e string) bool {rt.P("fixture.go:323:23 func-lit")
+	_ = slices.IndexFunc(xs, func(e string) bool {rt.P("fixture.go:323:27 func-lit")
 		got = e
 		return false
 	})
@@ -383,7 +383,7 @@ func flow_slices_containsfunc_mod() {rt.P("fixture.go:382:6 flow_slices_contains
 	s := sourceString()
 	xs := []string{s}
 	got := ""
-	slices.ContainsFunc(xs, func(e string) bool {rt.P("fixture.go:386:26 func-lit")
+	_ = slices.ContainsFunc(xs, func(e string) bool {rt.P("fixture.go:386:30 func-lit")
 		got = e
 		return false
 	})
@@ -394,7 +394,7 @@ func ctrl_1_slices_containsfunc_mod() {rt.P("fixture.go:393:6 ctrl_1_slices_cont
 	s := "c10"
 	xs := []string{s}
 	got := ""
-	slices.ContainsFunc(xs, func(e string) bool {rt.P("fixture.go:397:26 func-lit")
+	_ = slices.ContainsFunc(xs, func(e string) bool {rt.P("fixture.go:397:30 func-lit")
 		got = e
 		return false
 	})

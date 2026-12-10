@@ -218,6 +218,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 	if errs := table.CheckStdlib(kind, ms); len(errs) > 0 {
 		return fail("%s", strings.Join(errs, "\n"))
 	}
+	implicit, err := table.StdImplicitCalls(filepath.Join(root, "templates", l.Name, "stdlib", kind+".json"))
+	if err != nil {
+		return nil, err
+	}
 	src, err := os.ReadFile(filepath.Join(root, "stdlib", l.Name, kind, l.File))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w (gen-stdlib writes it)", id, err)
@@ -296,7 +300,7 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 		// the calls the probes saw in the runs of the variant are not truth: an implicit call observed here that none of the entry's
 		// implicit_calls kinds claims fails (a listed kind that is not observed is allowed)
 		es, _ := edgesOf([]rt.Run{{Calls: cs}})
-		if _, err = l.Resolve(src, m.ImplicitCalls, es); err != nil {
+		if _, err = l.Resolve(src, implicit[m.Row], es); err != nil {
 			return fail("%s: %v", m.Row, err)
 		}
 	}
