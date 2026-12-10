@@ -331,3 +331,25 @@ func TestComboAsyncKinds(t *testing.T) {
 		t.Errorf("lost keys (an entry of the base id covers its combos): %+v %v", lost, err)
 	}
 }
+
+// G22: the dyn tree has kinds of its own, like the async one: its rows are not read as another tree's, a cell of a dyn context points to the
+// dyn tree, and an added row whose base fixture exists is a new variant.
+func TestComboDynKinds(t *testing.T) {
+	flow := strings.ReplaceAll(strings.ReplaceAll(asyncFlow, "go-f@go", "go-f@reflect-call"), `"ctx":"go"`, `"ctx":"reflect-call"`)
+	dyn := tree(t, map[string]string{"combos/go/dyn/truth/f.flow.jsonl": flow})
+	kinds := append([]string{"combo-dyn-flow", "combo-dyn-calls", "combo-async-flow"}, xmodKinds...)
+	cs, err := Diff(tree(t, nil), dyn, kinds)
+	if err != nil || len(cs) != 2 {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	if c := cs[0]; c.Class != Added || c.Kind != "combo-dyn-flow" || c.Ctx != "reflect-call" || c.Key != "go/dyn/f/x--go" || !c.isXmodRow() {
+		t.Errorf("got %+v", c)
+	}
+	if got := cs[0].paths(); len(got) != 1 || got[0] != "combos/go/dyn/truth/f.flow.jsonl" {
+		t.Errorf("paths %v", got)
+	}
+	c := Change{Kind: "coverage", Key: "go-f@reflect-index:ret", Lang: "go", Fixture: "f", Ctx: "reflect-index"}
+	if !c.isDynCell() || c.isAsyncCell() || c.paths()[0] != "combos/go/dyn/truth/f.*" || c.fallbackPaths()[0] != "combos/go/dyn/fixtures/f" {
+		t.Errorf("not a dyn cell: %v", c.paths())
+	}
+}
