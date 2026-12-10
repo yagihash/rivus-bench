@@ -1,7 +1,10 @@
 package table
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -29,7 +32,14 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 	if !slices.Contains(StdKinds, kind) {
 		return nil, fmt.Errorf("%s: kind %q is not one of %v", path, kind, StdKinds)
 	}
-	ms, err := LoadMeaning(path)
+	plain, _, err := splitImplicit(path)
+	if err != nil {
+		return nil, err
+	}
+	if plain != path {
+		defer os.RemoveAll(filepath.Dir(plain))
+	}
+	ms, err := LoadMeaning(plain)
 	if err != nil {
 		return nil, err
 	}
@@ -46,6 +56,60 @@ func LoadStdlib(path, kind string) ([]Meaning, error) {
 		}
 	}
 	return ms, nil
+}
+
+// StdImplicitCalls are the `implicit_calls` of the entries of a stdlib table, by row: the implicit-call kinds that the entry's call makes
+// (`std-callback` for a closure that std calls, `range-func` for a loop over an iterator). An implicit call that a run observes and no listed
+// kind claims fails the take; a listed kind that is not observed is allowed. The field is read here and not by Meaning, whose file the Rust
+// input hash covers (a new field there would move the hash of every Rust fixture).
+func StdImplicitCalls(path string) (map[string][]string, error) {
+	plain, kinds, err := splitImplicit(path)
+	if plain != path {
+		os.RemoveAll(filepath.Dir(plain))
+	}
+	return kinds, err
+}
+
+// splitImplicit reads a stdlib table and, when an entry has `implicit_calls`, writes the table without that field to a temporary directory
+// (the caller removes it) and returns its path, with the field by row. A table without the field is returned as it is.
+func splitImplicit(path string) (string, map[string][]string, error) {
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return path, nil, nil
+	} else if err != nil {
+		return "", nil, err
+	}
+	var raw []map[string]json.RawMessage
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return path, nil, nil // LoadMeaning reports the form
+	}
+	kinds, found := map[string][]string{}, false
+	for _, e := range raw {
+		v, ok := e["implicit_calls"]
+		if !ok {
+			continue
+		}
+		var row string
+		var ks []string
+		if json.Unmarshal(e["row"], &row) != nil || json.Unmarshal(v, &ks) != nil {
+			return "", nil, fmt.Errorf("%s: implicit_calls is a list of kinds, and row a string", path)
+		}
+		kinds[row], found = ks, true
+		delete(e, "implicit_calls")
+	}
+	if !found {
+		return path, nil, nil
+	}
+	out, err := json.Marshal(raw)
+	if err != nil {
+		return "", nil, err
+	}
+	dir, err := os.MkdirTemp("", "stdlib-table-")
+	if err != nil {
+		return "", nil, err
+	}
+	plain := filepath.Join(dir, filepath.Base(path))
+	return plain, kinds, os.WriteFile(plain, out, 0o644)
 }
 
 // CheckStdlib returns the problems of the entries of one kind taken together: it has at least one claim of each carry. A derived claim

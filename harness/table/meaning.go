@@ -174,9 +174,6 @@ type Meaning struct {
 	Std   string `json:"std,omitempty"`
 	Pkg   string `json:"pkg,omitempty"`
 	Kind  string `json:"kind,omitempty"`
-	// ImplicitCalls are the implicit-call kinds the entry's call makes (stdlib entries: `std-callback` for a closure that std calls). An implicit
-	// call that a run observes and no listed kind claims fails the take; a listed kind that is not observed is allowed.
-	ImplicitCalls []string `json:"implicit_calls,omitempty"`
 	Flows []Flow `json:"flows"`
 }
 
