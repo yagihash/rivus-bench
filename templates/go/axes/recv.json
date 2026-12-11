@@ -1,0 +1,23 @@
+{
+  "axis": "recv",
+  "variants": [
+    {
+      "name": "static",
+      "decls": ["type box{N} struct{ v {T} }", "", "func (b box{N}) get() {T} {", "\treturn b.v", "}"],
+      "flow": ["a := box{N}{v: {SRC}}", "b := box{N}{v: {K}}", "_, _ = a, b", "{SINK}(a.get())"],
+      "ctrl": ["a := box{N}{v: {SRC}}", "b := box{N}{v: {K}}", "_, _ = a, b", "{SINK}(b.get())"]
+    },
+    {
+      "name": "local",
+      "decls": ["type box{N} struct{ v {T} }", "", "func (b *box{N}) set(v {T}) {", "\tb.v = v", "}"],
+      "flow": ["var a, b box{N}", "a.set({SRC})", "b.set({K})", "{SINK}(a.v)"],
+      "ctrl": ["var a, b box{N}", "a.set({SRC})", "b.set({K})", "{SINK}(b.v)"]
+    },
+    {
+      "name": "call",
+      "decls": ["type box{N} struct{ v {T} }", "", "func (b box{N}) get() {T} {", "\treturn b.v", "}", "", "type getter{N} interface{ get() {T} }", "", "func read{N}(g getter{N}) {T} {", "\treturn g.get()", "}"],
+      "flow": ["a := box{N}{v: {SRC}}", "b := box{N}{v: {K}}", "_, _ = a, b", "{SINK}(read{N}(a))"],
+      "ctrl": ["a := box{N}{v: {SRC}}", "b := box{N}{v: {K}}", "_, _ = a, b", "{SINK}(read{N}(b))"]
+    }
+  ]
+}

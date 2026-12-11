@@ -1,0 +1,4 @@
+{"callee":"fixture.go:29:20 boxString.get","fixture":"recv--static","implicit":false,"site":"fixture.go:37:13"}
+{"callee":"fixture.go:29:20 boxString.get","fixture":"recv--static","implicit":false,"site":"fixture.go:44:13"}
+{"callee":"fixture.go:9:17 boxInt.get","fixture":"recv--static","implicit":false,"site":"fixture.go:17:7"}
+{"callee":"fixture.go:9:17 boxInt.get","fixture":"recv--static","implicit":false,"site":"fixture.go:24:7"}
