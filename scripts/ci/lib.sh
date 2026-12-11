@@ -232,7 +232,10 @@ async_mode() { tree_mode async "$@"; }
 # Function.apply, dyn Any), the same checks as async_mode on combos/<lang>/dyn.
 dyn_mode() { tree_mode dyn "$@"; }
 
-# `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn).
+# `nest_mode <lang> [<shard> <shards>]`: the `combos-nest-<lang>` job (G23: a context inside a context), the same checks on combos/<lang>/nest.
+nest_mode() { tree_mode nest "$@"; }
+
+# `tree_mode <tree> <lang> <shard> <shards>`: the checks of a tree that holds both directions (async, dyn, nest).
 tree_mode() {
   local tree=$1 lang=$2 shard=${3:-1} shards=${4:-1} pass
   if [ ! -d "combos/$lang/$tree" ]; then

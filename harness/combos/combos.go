@@ -104,8 +104,11 @@ func IsDyn(ctx string) bool {
 // DynContexts are the dyn contexts of a language (G22); the contexts of combos/<lang>/dyn/_meta.json.
 func DynContexts(lang string) []string { return dynOwn[lang] }
 
-// TreeContexts are the contexts of a language in the two-direction tree (TreeAsync or TreeDyn).
+// TreeContexts are the contexts of a language in the two-direction tree (TreeAsync, TreeDyn or TreeNest).
 func TreeContexts(tree, lang string) []string {
+	if tree == TreeNest {
+		return NestContexts(lang)
+	}
 	if tree == TreeDyn {
 		return dynOwn[lang]
 	}
@@ -424,4 +427,45 @@ func article(typ string) string {
 		return "an " + typ
 	}
 	return "a " + typ
+}
+
+// NestContexts are the nest contexts of a language: NestPairs, without the pairs of `ref` for Dart, which has no reference argument (those
+// cells are n/a, see Contexts).
+func NestContexts(lang string) []string {
+	var out []string
+	for _, p := range NestPairs() {
+		if lang == "dart" && strings.Contains(p, "ref") {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// NestFixtures reads templates/<lang>/combos/nest/fixtures.json: the fixtures of the nest tree, each with the syntax family it stands for.
+// A nest fixture is one E representative of reps.json (its control with it, and no I): nest does not widen the representatives.
+func NestFixtures(root, lang string) (map[string]string, error) {
+	data, err := os.ReadFile(filepath.Join(root, "templates", lang, "combos", TreeNest, "fixtures.json"))
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]string{}
+	if err := json.Unmarshal(data, &m); err != nil {
+		return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %w", lang, err)
+	}
+	reps, err := Read(root, lang)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]string{}
+	for id, fam := range m {
+		if reps[id].E == "" {
+			return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %s has no E representative in reps.json", lang, id)
+		}
+		if prev, ok := seen[fam]; ok {
+			return nil, fmt.Errorf("templates/%s/combos/nest/fixtures.json: %s and %s are both of the family %q", lang, prev, id, fam)
+		}
+		seen[fam] = id
+	}
+	return m, nil
 }

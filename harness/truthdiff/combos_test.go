@@ -437,3 +437,30 @@ func TestComboFlowHopCalleePositionIsMoved(t *testing.T) {
 		t.Fatalf("%+v", cs)
 	}
 }
+
+// G23: the nest tree has kinds of its own: its rows are not read as another tree's, a cell of a nest pair (with :ret too) points to the nest tree,
+// and an added row whose base fixture exists is a new variant.
+func TestComboNestKinds(t *testing.T) {
+	flow := strings.ReplaceAll(strings.ReplaceAll(asyncFlow, "go-f@go", "go-f@call+closure"), `"ctx":"go"`, `"ctx":"call+closure"`)
+	nest := tree(t, map[string]string{"combos/go/nest/truth/f.flow.jsonl": flow})
+	kinds := append([]string{"combo-nest-flow", "combo-nest-calls", "combo-dyn-flow", "combo-async-flow"}, xmodKinds...)
+	cs, err := Diff(tree(t, nil), nest, kinds)
+	if err != nil || len(cs) != 2 {
+		t.Fatalf("%+v %v", cs, err)
+	}
+	if c := cs[0]; c.Class != Added || c.Kind != "combo-nest-flow" || c.Ctx != "call+closure" || c.Key != "go/nest/f/x--go" || !c.isXmodRow() {
+		t.Errorf("got %+v", c)
+	}
+	if got := cs[0].paths(); len(got) != 1 || got[0] != "combos/go/nest/truth/f.flow.jsonl" {
+		t.Errorf("paths %v", got)
+	}
+	for _, id := range []string{"go-f@iface+field", "go-f@iface+field:ret"} {
+		c := Change{Kind: "coverage", Key: id, Lang: "go", Fixture: "f", Ctx: "iface+field"}
+		if !c.isNestCell() || c.isDynCell() || c.isRetCell() && !strings.HasSuffix(id, ":ret") || c.paths()[0] != "combos/go/nest/truth/f.*" || c.fallbackPaths()[0] != "combos/go/nest/fixtures/f" {
+			t.Errorf("%s is not a nest cell: %v", id, c.paths())
+		}
+	}
+	if (Change{Key: "go-f@call:ret"}).isNestCell() {
+		t.Error("a return cell of G14 is no nest cell")
+	}
+}

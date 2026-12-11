@@ -38,7 +38,7 @@ func LoadKeyChanges(path string) ([]KeyChange, error) {
 }
 
 func (e KeyChange) covers(c Change) bool {
-	combo := strings.HasPrefix(c.Kind, "combo-") && (c.Kind == "combo-"+e.Kind || c.Kind == "combo-ret-"+e.Kind || c.Kind == "combo-xmod-"+e.Kind || c.Kind == "combo-async-"+e.Kind || c.Kind == "combo-dyn-"+e.Kind) // an entry of a base fixture covers its combos
+	combo := strings.HasPrefix(c.Kind, "combo-") && (c.Kind == "combo-"+e.Kind || c.Kind == "combo-ret-"+e.Kind || c.Kind == "combo-xmod-"+e.Kind || c.Kind == "combo-async-"+e.Kind || c.Kind == "combo-dyn-"+e.Kind || c.Kind == "combo-nest-"+e.Kind) // an entry of a base fixture covers its combos
 	if e.Kind != c.Kind && !combo {
 		return false
 	}
