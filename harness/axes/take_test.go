@@ -1,0 +1,151 @@
+package axes
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/truth"
+)
+
+func TestEnds(t *testing.T) {
+	src := []byte("package main\n\nfunc flow_int() {\n\ta := source()\n\tsink(a)\n}\n\nfunc twice() {\n\tsink(source())\n\tsink(1)\n}\n")
+	from, to, err := ends(src, "flow_int")
+	if err != nil || from != "fixture.go:4:7" || to != "fixture.go:5:2" {
+		t.Errorf("flow_int: %q %q %v", from, to, err)
+	}
+	if _, _, err := ends(src, "twice"); err == nil || !strings.Contains(err.Error(), "2 sink calls") {
+		t.Errorf("two sinks: %v", err)
+	}
+	if _, _, err := ends(src, "nope"); err == nil {
+		t.Error("a function that is not there")
+	}
+}
+
+// obsOf makes the observation of a function that got the values (one per source value) in one run.
+func obsOf(fn string, per ...[]int) truth.FlowObs {
+	var o [][][]int
+	for _, v := range per {
+		o = append(o, [][]int{v})
+	}
+	return truth.FlowObs{fn: o}
+}
+
+func TestCheckRun(t *testing.T) {
+	changing := obsOf("f", []int{-1}, []int{6}, []int{-37}, []int{1000})
+	constant := obsOf("f", []int{20}, []int{20}, []int{20}, []int{20})
+	silent := obsOf("f", nil, nil, nil, nil)
+	for _, c := range []struct {
+		name string
+		flow bool
+		obs  truth.FlowObs
+		want string
+	}{
+		{"a flow that follows the source", true, changing, ""},
+		{"a control that does not", false, constant, ""},
+		{"a flow that does not change", true, constant, "is a flow but"},
+		{"a control that changes", false, changing, "is a control but the sink's value changes"},
+		{"a control that never reaches its sink", false, silent, "never called"},
+	} {
+		got := checkRun("f", c.flow, "int", c.obs, nil)
+		if c.want == "" && got != "" || c.want != "" && !strings.Contains(got, c.want) {
+			t.Errorf("%s: %q", c.name, got)
+		}
+	}
+	strs := truth.FlowStrObs{"f": {{{"src-1"}}, {{"src6"}}, {{"src-37"}}, {{"src1000"}}}}
+	if got := checkRun("f", true, "string", truth.FlowObs{"f": make([][][]int, 4)}, strs); got != "" {
+		t.Errorf("a string flow: %q", got)
+	}
+}
+
+// flowFile is the flow file of a fixture of the table of the tests, with the control of the string pair at the given positions.
+func flowFile(fixture string, ctrlStringSource, ctrlStringSink string) string {
+	row := func(typ string, flow bool, src, sink string) string {
+		fn := CtrlFunc(typ)
+		if flow {
+			fn = FlowFunc(typ)
+		}
+		b, _ := truth.Canon(Row{Fixture: fixture, Flow: flow, Func: fn, ID: RowID(typ, flow), Sink: sink, Source: src, Type: typ, Axis: "ctx", Variant: "local", Pair: PairID(fixture, typ)})
+		return string(b)
+	}
+	return row("int", true, "fixture.go:10:7", "fixture.go:12:2") + row("int", false, "fixture.go:16:7", "fixture.go:18:2") +
+		row("string", true, "fixture.go:22:7", "fixture.go:24:2") + row("string", false, ctrlStringSource, ctrlStringSink)
+}
+
+// The check of the committed truth names a control that has the (source, sink) of a flow row of its file, and passes without one.
+func TestCheckTruthPositionPair(t *testing.T) {
+	root := t.TempDir()
+	writeTable(t, root, "go", "ctx", ctxTable)
+	files, errs := Generate(root, "go")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if err := Write(root, "go", files); err != nil {
+		t.Fatal(err)
+	}
+	write := func(flow string) {
+		t.Helper()
+		if err := WriteTruth(root, "go", map[string][]byte{"ctx--local.flow.jsonl": []byte(flow), "ctx--local.calls.jsonl": nil}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(flowFile("ctx--local", "fixture.go:28:7", "fixture.go:30:2"))
+	if errs := CheckTruth(root, "go"); len(errs) != 0 {
+		t.Fatalf("a clean file: %v", errs)
+	}
+	write(flowFile("ctx--local", "fixture.go:22:7", "fixture.go:24:2"))
+	errs = CheckTruth(root, "go")
+	if len(errs) != 1 || !strings.Contains(errs[0], "string--ctrl") {
+		t.Fatalf("a control with the pair of a flow row: %v", errs)
+	}
+	write("")
+	if errs := CheckTruth(root, "go"); len(errs) == 0 {
+		t.Error("an empty flow file passes")
+	}
+}
+
+// Writing the truth twice settles in the same state, removes the files of a fixture that is gone, and makes no tree.
+func TestWriteTruth(t *testing.T) {
+	root := t.TempDir()
+	if err := WriteTruth(root, "go", map[string][]byte{"a.flow.jsonl": []byte("x")}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "axes")); err == nil {
+		t.Fatal("the tree was made")
+	}
+	if err := os.MkdirAll(Dir(root, "go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, files := range []map[string][]byte{{"a.flow.jsonl": []byte("x")}, {"a.flow.jsonl": []byte("x")}, {"b.calls.jsonl": nil}} {
+		if err := WriteTruth(root, "go", files); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ents, _ := os.ReadDir(TruthDir(root, "go"))
+	if len(ents) != 1 || ents[0].Name() != "b.calls.jsonl" {
+		t.Errorf("the files: %v", ents)
+	}
+}
+
+func TestMeta(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "truth", "go"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "truth", "go", "_meta.json"), []byte(`{"toolchain":"go1.27.5","contexts":["x"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	b, err := Meta(root, "go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	if m["toolchain"] != "go1.27.5" || m["contexts"] != nil || len(m["axes"].(map[string]any)) != len(Plan) {
+		t.Errorf("%s", b)
+	}
+}

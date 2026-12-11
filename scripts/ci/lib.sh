@@ -289,6 +289,33 @@ programs_mode() {
   "$HARNESS" check-grammar -lang "$lang" -set programs
 }
 
+# `axes_mode <lang>`: the `axes-<lang>` job (G24): the generated fixtures of axes/<lang> are compared with the commit, then the truth is taken
+# twice and each take is compared with the commit (so the two takes are equal to each other and to the commit), then the set is checked.
+# The log says the seconds of each part ("axes <lang> take N: S s"). Nothing to do while the language has no templates/<lang>/axes.
+axes_mode() {
+  local lang=$1 pass start
+  if [ ! -d "templates/$lang/axes" ]; then
+    echo "no templates/$lang/axes: nothing to check"
+    return 0
+  fi
+  if [ "$lang" = dart ]; then
+    group "dart pub get"
+    (cd grammar/dart && dart pub get)
+  fi
+  group "Check the axes files ($lang)"
+  "$HARNESS" gen-axes -lang "$lang"
+  check_clean "axes/$lang"
+  for pass in 1 2; do
+    group "Check the axes truth ($lang, take $pass of 2)"
+    start=$SECONDS
+    "$HARNESS" take-truth -lang "$lang" -set axes -twice=false
+    echo "axes $lang take $pass: $((SECONDS - start)) s"
+    check_clean "axes/$lang"
+  done
+  group "Check the axes grammar ($lang)"
+  "$HARNESS" check-grammar -lang "$lang" -set axes
+}
+
 # `stdlib_mode <lang> [<shard> <shards>]`: the `stdlib-<lang>` job (G16, G20): the generated stdlib/<lang> files are compared with the commit and the
 # set is checked, and (every language) the truth is taken again and compared with the commit. Nothing to do while the language has no templates/<lang>/stdlib.
 # The take is per kind: shard <shard> (1-based) of <shards> takes every <shards>th kind (the files and the grammar are checked whole by each shard),
