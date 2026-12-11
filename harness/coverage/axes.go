@@ -85,3 +85,24 @@ func axesSection(sum Summary) string {
 	}
 	return b.String()
 }
+
+// CheckAxesNoTodo is the axes part of check-grammar --no-todo: a todo cell, or an n/a without a real reason (the same rule as the
+// programs cells).
+func CheckAxesNoTodo(root, lang string) []string {
+	sum, err := BuildSummary(root)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	var errs []string
+	if al := sum.Axes[lang]; al != nil {
+		for _, r := range al.Rows {
+			switch reason := strings.TrimSpace(r.Reason); {
+			case r.State == "todo":
+				errs = append(errs, fmt.Sprintf("axes cell %s: state todo (%s)", r.ID, r.Reason))
+			case r.State == "n/a" && (reason == "" || strings.EqualFold(reason, "hard")):
+				errs = append(errs, fmt.Sprintf("axes cell %s: n/a without a real reason (%q)", r.ID, r.Reason))
+			}
+		}
+	}
+	return errs
+}

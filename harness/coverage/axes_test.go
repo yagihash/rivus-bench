@@ -56,3 +56,22 @@ func TestAxesAbsent(t *testing.T) {
 		t.Error("axes key without a tree")
 	}
 }
+
+// --no-todo fails a todo axes cell and an n/a cell without a real reason, as for the programs cells.
+func TestAxesNoTodo(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "axes/go/_meta.json", "{}")
+	writeFile(t, root, "templates/go/axes/ctx.json", `{"axis":"ctx","variants":[
+	  {"name":"local","flow":["{SRC}","{SINK}"],"ctrl":["{SRC}","{SINK}()"]},{"name":"call","n_a":"n/a: "}]}`)
+	writeFile(t, root, "axes/go/truth/ctx--local.flow.jsonl", "{}\n")
+	errs := strings.Join(CheckAxesNoTodo(root, "go"), "\n")
+	if !strings.Contains(errs, "go-axis-ctx--call: n/a without a real reason") || !strings.Contains(errs, "go-axis-field--local: state todo") {
+		t.Errorf("errors:\n%s", errs)
+	}
+	if strings.Contains(errs, "go-axis-ctx--local") {
+		t.Errorf("a template cell failed:\n%s", errs)
+	}
+	if errs := CheckAxesNoTodo(root, "dart"); len(errs) != 0 {
+		t.Errorf("dart has no axes tree: %v", errs)
+	}
+}
