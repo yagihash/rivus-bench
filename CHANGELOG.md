@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.36.0](https://github.com/yagihash/rivus-bench/compare/v0.35.0...v0.36.0) - 2026-12-11
+
+### Features
+- feat(axes): table schema and fixture generator by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/719
+- feat(axes): Go ctx axis take, pair check, axes-go job by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/720
+- feat(axes): axes coverage cells, truth-diff kinds, SPEC by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/721
+### Other changes
+- feat(axes): Go axes field, index and recv by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/723
+- feat(axes): Go axes alloc, overwrite, branch and closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/724
+- feat(axes): Dart axes wiring, axes-dart job, ctx and field by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/725
+- feat(axes): Dart axes index, recv and alloc by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/726
+- feat(axes): Dart axes overwrite, branch and closure by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/727
+- feat(axes): Rust wiring, the axes-rust job, and the ctx and field axes by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/728
+- feat(axes): the index, recv and alloc axes for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/729
+- feat(axes): the overwrite, branch and closure axes for Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/730
+
 ## [v0.35.0](https://github.com/yagihash/rivus-bench/compare/v0.34.0...v0.35.0) - 2026-12-11
 
 ### Features
