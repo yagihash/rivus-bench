@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:22:4 at_string","fixture":"index--call","implicit":false,"site":"fixture.rs:30:17"}
+{"callee":"fixture.rs:22:4 at_string","fixture":"index--call","implicit":false,"site":"fixture.rs:36:17"}
+{"callee":"fixture.rs:5:4 at_int","fixture":"index--call","implicit":false,"site":"fixture.rs:13:10"}
+{"callee":"fixture.rs:5:4 at_int","fixture":"index--call","implicit":false,"site":"fixture.rs:19:10"}
