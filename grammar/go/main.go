@@ -13,7 +13,7 @@
 //
 // Why go/ast, and what the table does with it. The lister imports go/ast (through go/importer with the
 // "source" compiler, and go/types) and lists every exported struct type in the package that has a Pos()
-// method (that is, implements ast.Node): 58 types on go1.27.4. This avoids parsing go/ast source and depends
+// method (that is, implements ast.Node): 58 types on go1.27.5. This avoids parsing go/ast source and depends
 // on nothing outside the stdlib. It follows the toolchain: a new node in go/ast appears in the list
 // automatically, and `go test ./grammar/go` fails when kinds.txt no longer matches. Not syntax a user
 // writes, and recorded as n/a with a reason by the table: Comment, CommentGroup, Directive, File, Package,

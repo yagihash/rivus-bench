@@ -41,7 +41,7 @@ truth/dart/_bodiless_ctors.json
 **`_meta.json`** records the toolchain and generator settings, so a diff caused by an upgrade is visible:
 
 ```json
-{"asserts":null,"flow_sources":[-1,6,-37,1000],"k_loop_bound":2,"lang":"go","lang_version":"go1.27","max_d":6,"schema":1,"toolchain":"go1.27.4"}
+{"asserts":null,"flow_sources":[-1,6,-37,1000],"k_loop_bound":2,"lang":"go","lang_version":"go1.27","max_d":6,"schema":1,"toolchain":"go1.27.5"}
 ```
 
 Every language has `asserts` (`null`, or `"enabled"` for Dart: the truth is taken with `assert` on), `flow_sources` (the source values of the flow check), `k_loop_bound` (a loop in a fixture runs at most this many times), `lang`, `lang_version` (the Go `go` line, the Dart SDK lower bound, the Rust edition), `max_d` (decisions per run), `schema` and `toolchain`. Rust also has `edition` and `overflow_checks` (the fixtures are built in debug with overflow checks on, so the cfg of some rows depends on it).
