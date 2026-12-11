@@ -1,0 +1,55 @@
+package axes
+
+import (
+	"strings"
+	"testing"
+)
+
+// boxTable is a Dart table of the shape the set uses: a helper with its own probe, and a control that reads the other field.
+const boxTable = `{"axis":"field","variants":[
+ {"name":"local","decls":["class Box{N} {","  {T} a = {K};","  {T} b = {K2};","}"],
+  "flow":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.a);"],
+  "ctrl":["final o = Box{N}();","o.a = {SRC};","{SINK}(o.b);"]},
+ {"name":"call","n_a":"r"},{"name":"nested","n_a":"r"}]}`
+
+func TestGenerateDart(t *testing.T) {
+	root := t.TempDir()
+	writeTable(t, root, "dart", "field", boxTable)
+	files, errs := Generate(root, "dart")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	fx := string(files["axes/dart/fixtures/field--local/fixture.dart"])
+	for _, want := range []string{
+		"void flow_int() {\n  p('fixture.dart:", "o.a = source();", "sinkString(o.b);", "String b = 'c30';", "'ctrl_string': ctrl_string};",
+	} {
+		if !strings.Contains(fx, want) {
+			t.Errorf("fixture.dart lacks %q:\n%s", want, fx)
+		}
+	}
+	if !strings.Contains(string(files["axes/dart/fixtures/field--local/main.dart"]), "runDriver(args, () {}, flows: flowVariants)") {
+		t.Error("no driver")
+	}
+	again, _ := Generate(root, "dart")
+	if string(again["axes/dart/fixtures/field--local/fixture.dart"]) != fx {
+		t.Error("a second generation differs")
+	}
+}
+
+func TestDartEnds(t *testing.T) {
+	src := []byte("void flow_int() {\n  p('fixture.dart:1:6 flow_int');\n  final a = source();\n  sink(a);\n}\n\nvoid twice() {\n  sink(1);\n  sinkString('');\n}\n\nvoid ctrl_string() {\n  final a = sourceString();\n  sinkString(a);\n}\n")
+	from, to, err := dartEnds(src, "flow_int")
+	if err != nil || from != "fixture.dart:3:13" || to != "fixture.dart:4:3" {
+		t.Errorf("flow_int: %q %q %v", from, to, err)
+	}
+	from, to, err = dartEnds(src, "ctrl_string")
+	if err != nil || from != "fixture.dart:13:13" || to != "fixture.dart:14:3" {
+		t.Errorf("ctrl_string: %q %q %v", from, to, err)
+	}
+	if _, _, err := dartEnds(src, "twice"); err == nil || !strings.Contains(err.Error(), "2 sink calls") {
+		t.Errorf("two sinks: %v", err)
+	}
+	if _, _, err := dartEnds(src, "nope"); err == nil {
+		t.Error("a function that is not there")
+	}
+}

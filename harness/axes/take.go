@@ -35,10 +35,24 @@ import (
 //
 // The files are axes/<lang>/truth/<id>.flow.jsonl and <id>.calls.jsonl; the toolchain is recorded in axes/<lang>/_meta.json.
 
+// toolchain is what the take needs of a language besides harness/truth's Lang: the build of a wrapped fixture of the set, and the
+// reading of the positions of the source and sink of a function.
+type toolchain struct {
+	lang  truth.Lang
+	build func(root, id, tmp string, wrapped []byte) (string, error)
+	ends  func(src []byte, fn string) (source, sink string, err error)
+}
+
+var toolchains = map[string]toolchain{
+	"go":   {truth.GoLang, goBuild, goEnds},
+	"dart": {truth.DartLang, dartBuild, dartEnds},
+}
+
 // Take takes the truth of the fixtures of axes/<lang>/fixtures that match one of the globs only (all when it is empty); the files of the
-// others are copied from the committed truth, so that the result is the whole directory. It is Go only so far.
+// others are copied from the committed truth, so that the result is the whole directory. It is Go and Dart so far.
 func Take(root, lang string, only []string) (map[string][]byte, error) {
-	if lang != "go" {
+	tc, ok := toolchains[lang]
+	if !ok {
 		return nil, fmt.Errorf("axes: the take of -lang %s is not written yet", lang)
 	}
 	tables, err := Load(TablesDir(root, lang))
@@ -68,7 +82,7 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			flow, calls, err := takeFixture(root, lang, f, tmp)
+			flow, calls, err := takeFixture(tc, root, lang, f, tmp)
 			mu.Lock()
 			defer mu.Unlock()
 			files[f.ID+".flow.jsonl"], files[f.ID+".calls.jsonl"], errs[i] = flow, calls, err
@@ -133,11 +147,11 @@ func RowID(typ string, flow bool) string {
 	return typ + "--ctrl"
 }
 
-func takeFixture(root, lang string, f Fixture, tmp string) (flow, calls []byte, err error) {
+func takeFixture(tc toolchain, root, lang string, f Fixture, tmp string) (flow, calls []byte, err error) {
 	fail := func(format string, a ...any) ([]byte, []byte, error) {
 		return nil, nil, fmt.Errorf("axes %s: %s", f.ID, fmt.Sprintf(format, a...))
 	}
-	l := truth.GoLang
+	l := tc.lang
 	src, err := os.ReadFile(filepath.Join(Dir(root, lang), "fixtures", f.ID, l.File))
 	if err != nil {
 		return nil, nil, err
@@ -146,7 +160,7 @@ func takeFixture(root, lang string, f Fixture, tmp string) (flow, calls []byte, 
 	if err != nil {
 		return fail("wrap: %v", err)
 	}
-	bin, err := build(root, f.ID, tmp, wrapped)
+	bin, err := tc.build(root, f.ID, tmp, wrapped)
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -165,7 +179,7 @@ func takeFixture(root, lang string, f Fixture, tmp string) (flow, calls []byte, 
 			if msg := checkRun(fn, isFlow, typ, obs, strs); msg != "" {
 				return fail("%s", msg)
 			}
-			from, to, err := ends(src, fn)
+			from, to, err := tc.ends(src, fn)
 			if err != nil {
 				return fail("%v", err)
 			}
@@ -191,7 +205,7 @@ func takeFixture(root, lang string, f Fixture, tmp string) (flow, calls []byte, 
 		lines = append(lines, string(b))
 	}
 	sort.Strings(lines)
-	calls, err = takeCalls(f.ID, src, back, log)
+	calls, err = takeCalls(l, f.ID, src, back, log)
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -236,8 +250,8 @@ func checkRun(fn string, flow bool, typ string, obs truth.FlowObs, strs truth.Fl
 	return ""
 }
 
-// ends returns the positions ("fixture.go:line:col" of the name) of the one source call and the one sink call of the function fn.
-func ends(src []byte, fn string) (source, sink string, err error) {
+// goEnds returns the positions ("fixture.go:line:col" of the name) of the one source call and the one sink call of the function fn.
+func goEnds(src []byte, fn string) (source, sink string, err error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, "fixture.go", src, parser.SkipObjectResolution)
 	if err != nil {
@@ -279,7 +293,7 @@ func ends(src []byte, fn string) (source, sink string, err error) {
 }
 
 // takeCalls resolves the calls the runs of the pair functions saw, over all of them: one line for each (site, callee).
-func takeCalls(id string, src []byte, back *wrap.Map, log map[string][]rt.Call) ([]byte, error) {
+func takeCalls(l truth.Lang, id string, src []byte, back *wrap.Map, log map[string][]rt.Call) ([]byte, error) {
 	var union []truth.Edge
 	seen := map[truth.Edge]bool{}
 	for _, fn := range sortedKeys(log) {
@@ -290,7 +304,7 @@ func takeCalls(id string, src []byte, back *wrap.Map, log map[string][]rt.Call) 
 			if c.File == "" && !c.Init { // the driver's call of the function
 				continue
 			}
-			if c.File != "fixture.go" || c.Via != "" || c.Stmt != 0 || c.Init || c.Ctor != "" {
+			if c.File != l.File || c.Via != "" || c.Stmt != 0 || c.Init || c.Ctor != "" {
 				return nil, fmt.Errorf("%s: the call of %s (file %q, via %q) is not an explicit call of the fixture", fn, c.Callee, c.File, c.Via)
 			}
 			e := truth.Edge{Line: c.Line, Col: c.Col, Callee: c.Callee}
@@ -300,7 +314,7 @@ func takeCalls(id string, src []byte, back *wrap.Map, log map[string][]rt.Call) 
 			}
 		}
 	}
-	res, err := truth.Resolve(src, nil, union)
+	res, err := l.Resolve(src, nil, union)
 	if err != nil {
 		return nil, err
 	}
@@ -309,7 +323,7 @@ func takeCalls(id string, src []byte, back *wrap.Map, log map[string][]rt.Call) 
 		if r.Implicit {
 			return nil, fmt.Errorf("the call of %s at line %d is implicit (%s): every call of an axes fixture is explicit", r.Callee, r.Line, r.Kind)
 		}
-		b, err := truth.Canon(map[string]any{"callee": r.Callee, "fixture": id, "implicit": false, "site": fmt.Sprintf("fixture.go:%d:%d", r.Line, r.Col)})
+		b, err := truth.Canon(map[string]any{"callee": r.Callee, "fixture": id, "implicit": false, "site": fmt.Sprintf("%s:%d:%d", l.File, r.Line, r.Col)})
 		if err != nil {
 			return nil, err
 		}
@@ -319,8 +333,8 @@ func takeCalls(id string, src []byte, back *wrap.Map, log map[string][]rt.Call) 
 	return []byte(strings.Join(lines, "")), nil
 }
 
-// build builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay), like the other sets do.
-func build(root, id, tmp string, wrapped []byte) (string, error) {
+// goBuild builds the fixture with its fixture.go replaced by the wrapped copy (go build -overlay), like the other sets do.
+func goBuild(root, id, tmp string, wrapped []byte) (string, error) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		return "", err

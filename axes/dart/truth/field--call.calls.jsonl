@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:10:6 storeInt","fixture":"field--call","implicit":false,"site":"fixture.dart:18:3"}
+{"callee":"fixture.dart:10:6 storeInt","fixture":"field--call","implicit":false,"site":"fixture.dart:25:3"}
+{"callee":"fixture.dart:34:6 storeString","fixture":"field--call","implicit":false,"site":"fixture.dart:42:3"}
+{"callee":"fixture.dart:34:6 storeString","fixture":"field--call","implicit":false,"site":"fixture.dart:49:3"}

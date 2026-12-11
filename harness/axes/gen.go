@@ -20,13 +20,15 @@ func TablesDir(root, lang string) string { return filepath.Join(root, "templates
 // typeSlots are the slots of one type of a language.
 type typeSlots struct{ T, N, Src, Sink, K, K2 string }
 
-// lang is what the generator knows of a language: its file, the types, and how a file is written. Go only so far; the Dart and Rust
-// generators of the set come with their own tasks.
+// lang is what the generator knows of a language: its file, the types, and how a file is written. Go and Dart so far; the Rust
+// generator of the set comes with its own task.
 type lang struct {
-	file   string
-	types  map[string]typeSlots
-	render func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
-	driver []byte                                             // the other file of a fixture: main.go
+	file       string
+	types      map[string]typeSlots
+	render     func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
+	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
+	driverFile string                                             // the other file of a fixture: main.go, main.dart
+	driver     []byte
 }
 
 // pairBody is the text of the functions of one type, with the slots filled.
@@ -38,13 +40,25 @@ type pairBody struct {
 }
 
 var langs = map[string]lang{"go": {
-	file: "fixture.go",
+	file:       "fixture.go",
+	probe:      gen.InsertProbes,
+	driverFile: "main.go",
 	types: map[string]typeSlots{
 		"int":    {"int", "Int", "source()", "sink", "20", "30"},
 		"string": {"string", "String", "sourceString()", "sinkString", `"c20"`, `"c30"`},
 	},
 	render: renderGo,
 	driver: []byte(goDriver),
+}, "dart": {
+	file:       "fixture.dart",
+	probe:      gen.FillProbes,
+	driverFile: "main.dart",
+	types: map[string]typeSlots{
+		"int":    {"int", "Int", "source()", "sink", "20", "30"},
+		"string": {"String", "String", "sourceString()", "sinkString", "'c20'", "'c30'"},
+	},
+	render: renderDart,
+	driver: []byte(dartDriver),
 }}
 
 func fill(lines []string, s typeSlots) []string {
@@ -139,12 +153,12 @@ func Generate(root, name string) (map[string][]byte, []string) {
 			errs = append(errs, f.ID+": "+err.Error())
 			continue
 		}
-		probed, perrs := gen.InsertProbes(src)
+		probed, perrs := l.probe(src)
 		for _, e := range perrs {
 			errs = append(errs, f.ID+": "+e)
 		}
 		dir := filepath.Join("axes", name, "fixtures", f.ID)
-		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, "main.go")] = probed, l.driver
+		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver
 	}
 	return files, errs
 }
