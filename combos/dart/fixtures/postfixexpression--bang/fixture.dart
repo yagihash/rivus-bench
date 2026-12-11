@@ -418,4 +418,80 @@ void ctrl_2__elem() {
   sinkString(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_assert__call': flow_null_assert__call, 'flow_null_assert__generic': flow_null_assert__generic, 'flow_null_assert__file': flow_null_assert__file, 'flow_null_assert__pkg': flow_null_assert__pkg, 'flow_null_assert__closure': flow_null_assert__closure, 'flow_null_assert__iface': flow_null_assert__iface, 'flow_null_assert__field': flow_null_assert__field, 'flow_null_assert__elem': flow_null_assert__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_null_assert_string__call': flow_null_assert_string__call, 'flow_null_assert_string__generic': flow_null_assert_string__generic, 'flow_null_assert_string__file': flow_null_assert_string__file, 'flow_null_assert_string__pkg': flow_null_assert_string__pkg, 'flow_null_assert_string__closure': flow_null_assert_string__closure, 'flow_null_assert_string__iface': flow_null_assert_string__iface, 'flow_null_assert_string__field': flow_null_assert_string__field, 'flow_null_assert_string__elem': flow_null_assert_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:422:8 CtxMixinE.run');
+    final u = 20;
+    final int? n = ctxSrc;
+    final x = n!;
+    sink(x);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_null_assert__mixin() {
+  p('fixture.dart:433:6 flow_null_assert__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:441:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final int? n = 10;
+    final x = n!;
+    sink(x);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:452:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:460:8 CtxMixinSE.run');
+    final u = "c20";
+    final String? n = ctxSrc;
+    final x = n!;
+    sinkString(x);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_null_assert_string__mixin() {
+  p('fixture.dart:471:6 flow_null_assert_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:479:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final String? n = "c10";
+    final x = n!;
+    sinkString(x);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:490:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_assert__call': flow_null_assert__call, 'flow_null_assert__generic': flow_null_assert__generic, 'flow_null_assert__file': flow_null_assert__file, 'flow_null_assert__pkg': flow_null_assert__pkg, 'flow_null_assert__closure': flow_null_assert__closure, 'flow_null_assert__iface': flow_null_assert__iface, 'flow_null_assert__field': flow_null_assert__field, 'flow_null_assert__elem': flow_null_assert__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_null_assert_string__call': flow_null_assert_string__call, 'flow_null_assert_string__generic': flow_null_assert_string__generic, 'flow_null_assert_string__file': flow_null_assert_string__file, 'flow_null_assert_string__pkg': flow_null_assert_string__pkg, 'flow_null_assert_string__closure': flow_null_assert_string__closure, 'flow_null_assert_string__iface': flow_null_assert_string__iface, 'flow_null_assert_string__field': flow_null_assert_string__field, 'flow_null_assert_string__elem': flow_null_assert_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_null_assert__mixin': flow_null_assert__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_null_assert_string__mixin': flow_null_assert_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

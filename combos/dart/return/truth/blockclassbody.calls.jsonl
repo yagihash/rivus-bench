@@ -25,7 +25,11 @@
 {"callee":"fixture.dart:339:8 CtxBoxC.run","combo":"dart-blockclassbody@field:ret","ctx":"field","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:354:8"}
 {"callee":"fixture.dart:361:7 Slotctrl_1__elem.take","combo":"dart-blockclassbody@elem:ret","ctx":"elem","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:373:15"}
 {"callee":"fixture.dart:367:11 ctxElemC","combo":"dart-blockclassbody@elem:ret","ctx":"elem","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:380:16"}
+{"callee":"fixture.dart:387:7 Slotflow_body_field_write_read__mixin.take","combo":"dart-blockclassbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:400:17"}
+{"callee":"fixture.dart:394:7 CtxMixinE.run","combo":"dart-blockclassbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:411:21"}
 {"callee":"fixture.dart:40:7 Slotflow_body_field_write_read__generic.take","combo":"dart-blockclassbody@generic:ret","ctx":"generic","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:60:15"}
+{"callee":"fixture.dart:417:7 Slotctrl_1__mixin.take","combo":"dart-blockclassbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:430:17"}
+{"callee":"fixture.dart:424:7 CtxMixinC.run","combo":"dart-blockclassbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:441:21"}
 {"callee":"fixture.dart:53:5 ctxGenE","combo":"dart-blockclassbody@generic:ret","ctx":"generic","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:49:16"}
 {"callee":"fixture.dart:66:7 Slotflow_body_field_write_read__file.take","combo":"dart-blockclassbody@file:ret","ctx":"file","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"carrier.part.dart:9:15"}
 {"callee":"fixture.dart:88:7 Slotflow_body_field_write_read__closure.take","combo":"dart-blockclassbody@closure:ret","ctx":"closure","dir":"ret","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:103:17"}

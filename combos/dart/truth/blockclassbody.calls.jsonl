@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:648:10 Slotctrl_2__field.take","combo":"dart-blockclassbody@field","ctx":"field","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:668:15"}
 {"callee":"fixture.dart:64:7 Slotflow_body_field_write_read__file.take","combo":"dart-blockclassbody@file","ctx":"file","fixture":"blockclassbody","implicit":false,"site":"carrier.part.dart:9:15"}
 {"callee":"fixture.dart:674:10 Slotctrl_2__elem.take","combo":"dart-blockclassbody@elem","ctx":"elem","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:689:15"}
+{"callee":"fixture.dart:695:7 Slotflow_body_field_write_read__mixin.take","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:708:17"}
+{"callee":"fixture.dart:702:8 CtxMixinE.run","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:719:8"}
+{"callee":"fixture.dart:724:7 Slotctrl_1__mixin.take","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:737:17"}
+{"callee":"fixture.dart:731:8 CtxMixinC.run","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:748:8"}
+{"callee":"fixture.dart:753:10 Slotflow_body_field_write_read_string__mixin.take","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:766:17"}
+{"callee":"fixture.dart:760:8 CtxMixinSE.run","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:777:8"}
+{"callee":"fixture.dart:782:10 Slotctrl_2__mixin.take","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:795:17"}
+{"callee":"fixture.dart:789:8 CtxMixinSC.run","combo":"dart-blockclassbody@mixin","ctx":"mixin","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:806:8"}
 {"callee":"fixture.dart:84:7 Slotflow_body_field_write_read__closure.take","combo":"dart-blockclassbody@closure","ctx":"closure","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:99:17"}
 {"callee":"fixture.dart:93:17 func-lit","combo":"dart-blockclassbody@closure","ctx":"closure","fixture":"blockclassbody","implicit":false,"site":"fixture.dart:102:8"}

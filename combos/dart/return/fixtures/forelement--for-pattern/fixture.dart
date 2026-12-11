@@ -246,4 +246,44 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_for_pattern_bind__call': flow_for_pattern_bind__call, 'flow_for_pattern_bind__generic': flow_for_pattern_bind__generic, 'flow_for_pattern_bind__file': flow_for_pattern_bind__file, 'flow_for_pattern_bind__pkg': flow_for_pattern_bind__pkg, 'flow_for_pattern_bind__closure': flow_for_pattern_bind__closure, 'flow_for_pattern_bind__iface': flow_for_pattern_bind__iface, 'flow_for_pattern_bind__field': flow_for_pattern_bind__field, 'flow_for_pattern_bind__elem': flow_for_pattern_bind__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:250:7 CtxMixinE.run');
+    final u = 20;
+    final a = ctxSrc;
+    final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+    return l[0];
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_for_pattern_bind__mixin() {
+  p('fixture.dart:261:6 flow_for_pattern_bind__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:270:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final l = [for (var (x, y) = (a, 0); y < 1; y++) x];
+    return l[0];
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:281:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_for_pattern_bind__call': flow_for_pattern_bind__call, 'flow_for_pattern_bind__generic': flow_for_pattern_bind__generic, 'flow_for_pattern_bind__file': flow_for_pattern_bind__file, 'flow_for_pattern_bind__pkg': flow_for_pattern_bind__pkg, 'flow_for_pattern_bind__closure': flow_for_pattern_bind__closure, 'flow_for_pattern_bind__iface': flow_for_pattern_bind__iface, 'flow_for_pattern_bind__field': flow_for_pattern_bind__field, 'flow_for_pattern_bind__elem': flow_for_pattern_bind__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_for_pattern_bind__mixin': flow_for_pattern_bind__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

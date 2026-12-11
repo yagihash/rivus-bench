@@ -802,4 +802,136 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_setter_arg_field__call': flow_setter_arg_field__call, 'flow_setter_arg_field__generic': flow_setter_arg_field__generic, 'flow_setter_arg_field__file': flow_setter_arg_field__file, 'flow_setter_arg_field__pkg': flow_setter_arg_field__pkg, 'flow_setter_arg_field__closure': flow_setter_arg_field__closure, 'flow_setter_arg_field__iface': flow_setter_arg_field__iface, 'flow_setter_arg_field__field': flow_setter_arg_field__field, 'flow_setter_arg_field__elem': flow_setter_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_setter_arg_field_string__call': flow_setter_arg_field_string__call, 'flow_setter_arg_field_string__generic': flow_setter_arg_field_string__generic, 'flow_setter_arg_field_string__file': flow_setter_arg_field_string__file, 'flow_setter_arg_field_string__pkg': flow_setter_arg_field_string__pkg, 'flow_setter_arg_field_string__closure': flow_setter_arg_field_string__closure, 'flow_setter_arg_field_string__iface': flow_setter_arg_field_string__iface, 'flow_setter_arg_field_string__field': flow_setter_arg_field_string__field, 'flow_setter_arg_field_string__elem': flow_setter_arg_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Stflow_setter_arg_field__mixin {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:807:7 Stflow_setter_arg_field__mixin.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:811:11 Stflow_setter_arg_field__mixin.s');
+    return _s;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:818:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Stflow_setter_arg_field__mixin();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_setter_arg_field__mixin() {
+  p('fixture.dart:831:6 flow_setter_arg_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Stctrl_1__mixin {
+  int _s = 0;
+  set s(int v) {
+    p('fixture.dart:840:7 Stctrl_1__mixin.s=');
+    _s = v;
+  }
+  int get s {
+    p('fixture.dart:844:11 Stctrl_1__mixin.s');
+    return _s;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:851:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Stctrl_1__mixin();
+    o.s = a;
+    final r = o.s;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:864:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Stflow_setter_arg_field_string__mixin {
+  String _s = "";
+  set s(String v) {
+    p('fixture.dart:873:7 Stflow_setter_arg_field_string__mixin.s=');
+    _s = v;
+  }
+  String get s {
+    p('fixture.dart:877:14 Stflow_setter_arg_field_string__mixin.s');
+    return _s;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:884:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Stflow_setter_arg_field_string__mixin();
+    o.s = a;
+    final r = o.s;
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_setter_arg_field_string__mixin() {
+  p('fixture.dart:897:6 flow_setter_arg_field_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Stctrl_2__mixin {
+  String _s = "";
+  set s(String v) {
+    p('fixture.dart:906:7 Stctrl_2__mixin.s=');
+    _s = v;
+  }
+  String get s {
+    p('fixture.dart:910:14 Stctrl_2__mixin.s');
+    return _s;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:917:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Stctrl_2__mixin();
+    o.s = a;
+    final r = o.s;
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:930:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_setter_arg_field__call': flow_setter_arg_field__call, 'flow_setter_arg_field__generic': flow_setter_arg_field__generic, 'flow_setter_arg_field__file': flow_setter_arg_field__file, 'flow_setter_arg_field__pkg': flow_setter_arg_field__pkg, 'flow_setter_arg_field__closure': flow_setter_arg_field__closure, 'flow_setter_arg_field__iface': flow_setter_arg_field__iface, 'flow_setter_arg_field__field': flow_setter_arg_field__field, 'flow_setter_arg_field__elem': flow_setter_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_setter_arg_field_string__call': flow_setter_arg_field_string__call, 'flow_setter_arg_field_string__generic': flow_setter_arg_field_string__generic, 'flow_setter_arg_field_string__file': flow_setter_arg_field_string__file, 'flow_setter_arg_field_string__pkg': flow_setter_arg_field_string__pkg, 'flow_setter_arg_field_string__closure': flow_setter_arg_field_string__closure, 'flow_setter_arg_field_string__iface': flow_setter_arg_field_string__iface, 'flow_setter_arg_field_string__field': flow_setter_arg_field_string__field, 'flow_setter_arg_field_string__elem': flow_setter_arg_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_setter_arg_field__mixin': flow_setter_arg_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_setter_arg_field_string__mixin': flow_setter_arg_field_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

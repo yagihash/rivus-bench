@@ -820,4 +820,149 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_invoke_arg__call': flow_invoke_arg__call, 'flow_invoke_arg__generic': flow_invoke_arg__generic, 'flow_invoke_arg__file': flow_invoke_arg__file, 'flow_invoke_arg__pkg': flow_invoke_arg__pkg, 'flow_invoke_arg__closure': flow_invoke_arg__closure, 'flow_invoke_arg__iface': flow_invoke_arg__iface, 'flow_invoke_arg__field': flow_invoke_arg__field, 'flow_invoke_arg__elem': flow_invoke_arg__elem, 'flow_callee_choice__call': flow_callee_choice__call, 'flow_callee_choice__generic': flow_callee_choice__generic, 'flow_callee_choice__file': flow_callee_choice__file, 'flow_callee_choice__pkg': flow_callee_choice__pkg, 'flow_callee_choice__closure': flow_callee_choice__closure, 'flow_callee_choice__iface': flow_callee_choice__iface, 'flow_callee_choice__field': flow_callee_choice__field, 'flow_callee_choice__elem': flow_callee_choice__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_invoke_arg_string__call': flow_invoke_arg_string__call, 'flow_invoke_arg_string__generic': flow_invoke_arg_string__generic, 'flow_invoke_arg_string__file': flow_invoke_arg_string__file, 'flow_invoke_arg_string__pkg': flow_invoke_arg_string__pkg, 'flow_invoke_arg_string__closure': flow_invoke_arg_string__closure, 'flow_invoke_arg_string__iface': flow_invoke_arg_string__iface, 'flow_invoke_arg_string__field': flow_invoke_arg_string__field, 'flow_invoke_arg_string__elem': flow_invoke_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:824:8 CtxMixinE.run');
+    final c = 20;
+    final u = 30;
+    final a = ctxSrc;
+    final f1 = (int x) {
+      p('fixture.dart:829:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:833:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_invoke_arg__mixin() {
+  p('fixture.dart:845:6 flow_invoke_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:853:8 CtxMixinI.run');
+    final c = ctxSrc;
+    final u = 30;
+    final a = 10;
+    final f1 = (int x) {
+      p('fixture.dart:858:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:862:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_callee_choice__mixin() {
+  p('fixture.dart:874:6 flow_callee_choice__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:882:8 CtxMixinC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = 10;
+    final f1 = (int x) {
+      p('fixture.dart:887:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:891:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:903:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:911:8 CtxMixinSE.run');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final f1 = (String x) {
+      p('fixture.dart:916:16 func-lit');
+      return x + "mark";
+    };
+    final f2 = (String x) {
+      p('fixture.dart:920:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_invoke_arg_string__mixin() {
+  p('fixture.dart:932:6 flow_invoke_arg_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:940:8 CtxMixinSC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final f1 = (String x) {
+      p('fixture.dart:945:16 func-lit');
+      return x + "mark";
+    };
+    final f2 = (String x) {
+      p('fixture.dart:949:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:961:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_invoke_arg__call': flow_invoke_arg__call, 'flow_invoke_arg__generic': flow_invoke_arg__generic, 'flow_invoke_arg__file': flow_invoke_arg__file, 'flow_invoke_arg__pkg': flow_invoke_arg__pkg, 'flow_invoke_arg__closure': flow_invoke_arg__closure, 'flow_invoke_arg__iface': flow_invoke_arg__iface, 'flow_invoke_arg__field': flow_invoke_arg__field, 'flow_invoke_arg__elem': flow_invoke_arg__elem, 'flow_callee_choice__call': flow_callee_choice__call, 'flow_callee_choice__generic': flow_callee_choice__generic, 'flow_callee_choice__file': flow_callee_choice__file, 'flow_callee_choice__pkg': flow_callee_choice__pkg, 'flow_callee_choice__closure': flow_callee_choice__closure, 'flow_callee_choice__iface': flow_callee_choice__iface, 'flow_callee_choice__field': flow_callee_choice__field, 'flow_callee_choice__elem': flow_callee_choice__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_invoke_arg_string__call': flow_invoke_arg_string__call, 'flow_invoke_arg_string__generic': flow_invoke_arg_string__generic, 'flow_invoke_arg_string__file': flow_invoke_arg_string__file, 'flow_invoke_arg_string__pkg': flow_invoke_arg_string__pkg, 'flow_invoke_arg_string__closure': flow_invoke_arg_string__closure, 'flow_invoke_arg_string__iface': flow_invoke_arg_string__iface, 'flow_invoke_arg_string__field': flow_invoke_arg_string__field, 'flow_invoke_arg_string__elem': flow_invoke_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_invoke_arg__mixin': flow_invoke_arg__mixin, 'flow_callee_choice__mixin': flow_callee_choice__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_invoke_arg_string__mixin': flow_invoke_arg_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

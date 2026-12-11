@@ -454,4 +454,79 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_expr_a__call': flow_expr_a__call, 'flow_expr_a__generic': flow_expr_a__generic, 'flow_expr_a__file': flow_expr_a__file, 'flow_expr_a__pkg': flow_expr_a__pkg, 'flow_expr_a__closure': flow_expr_a__closure, 'flow_expr_a__iface': flow_expr_a__iface, 'flow_expr_a__field': flow_expr_a__field, 'flow_expr_a__elem': flow_expr_a__elem, 'flow_expr_scrutinee__call': flow_expr_scrutinee__call, 'flow_expr_scrutinee__generic': flow_expr_scrutinee__generic, 'flow_expr_scrutinee__file': flow_expr_scrutinee__file, 'flow_expr_scrutinee__pkg': flow_expr_scrutinee__pkg, 'flow_expr_scrutinee__closure': flow_expr_scrutinee__closure, 'flow_expr_scrutinee__iface': flow_expr_scrutinee__iface, 'flow_expr_scrutinee__field': flow_expr_scrutinee__field, 'flow_expr_scrutinee__elem': flow_expr_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:458:7 CtxMixinE.run');
+    final w = 40;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = 50;
+    final x = switch (s) {
+      < 0 => ctxSrc,
+      >= 5 => 20,
+      _ => 30,
+    };
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_expr_a__mixin() {
+  p('fixture.dart:474:6 flow_expr_a__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:483:7 CtxMixinI.run');
+    final w = ctxSrc;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = 50;
+    final x = switch (s) {
+      < 0 => 10,
+      >= 5 => 20,
+      _ => 30,
+    };
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_expr_scrutinee__mixin() {
+  p('fixture.dart:499:6 flow_expr_scrutinee__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:508:7 CtxMixinC.run');
+    final w = 40;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = ctxSrc;
+    final x = switch (s) {
+      < 0 => 10,
+      >= 5 => 20,
+      _ => 30,
+    };
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:524:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_expr_a__call': flow_expr_a__call, 'flow_expr_a__generic': flow_expr_a__generic, 'flow_expr_a__file': flow_expr_a__file, 'flow_expr_a__pkg': flow_expr_a__pkg, 'flow_expr_a__closure': flow_expr_a__closure, 'flow_expr_a__iface': flow_expr_a__iface, 'flow_expr_a__field': flow_expr_a__field, 'flow_expr_a__elem': flow_expr_a__elem, 'flow_expr_scrutinee__call': flow_expr_scrutinee__call, 'flow_expr_scrutinee__generic': flow_expr_scrutinee__generic, 'flow_expr_scrutinee__file': flow_expr_scrutinee__file, 'flow_expr_scrutinee__pkg': flow_expr_scrutinee__pkg, 'flow_expr_scrutinee__closure': flow_expr_scrutinee__closure, 'flow_expr_scrutinee__iface': flow_expr_scrutinee__iface, 'flow_expr_scrutinee__field': flow_expr_scrutinee__field, 'flow_expr_scrutinee__elem': flow_expr_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_expr_a__mixin': flow_expr_a__mixin, 'flow_expr_scrutinee__mixin': flow_expr_scrutinee__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

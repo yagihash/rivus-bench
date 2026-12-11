@@ -424,4 +424,70 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_override_getter__call': flow_extension_override_getter__call, 'flow_extension_override_getter__generic': flow_extension_override_getter__generic, 'flow_extension_override_getter__file': flow_extension_override_getter__file, 'flow_extension_override_getter__pkg': flow_extension_override_getter__pkg, 'flow_extension_override_getter__closure': flow_extension_override_getter__closure, 'flow_extension_override_getter__iface': flow_extension_override_getter__iface, 'flow_extension_override_getter__field': flow_extension_override_getter__field, 'flow_extension_override_getter__elem': flow_extension_override_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Eoflow_extension_override_getter__mixin {
+  int v = 0;
+}
+
+extension EoExtflow_extension_override_getter__mixin on Eoflow_extension_override_getter__mixin {
+  int get peek {
+    p('fixture.dart:432:11 EoExtflow_extension_override_getter__mixin.peek');
+    return v;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:439:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final b = Eoflow_extension_override_getter__mixin();
+    b.v = a;
+    final r = EoExtflow_extension_override_getter__mixin(b).peek;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_extension_override_getter__mixin() {
+  p('fixture.dart:452:6 flow_extension_override_getter__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Eoctrl_1__mixin {
+  int v = 0;
+}
+
+extension EoExtctrl_1__mixin on Eoctrl_1__mixin {
+  int get peek {
+    p('fixture.dart:465:11 EoExtctrl_1__mixin.peek');
+    return v;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:472:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final b = Eoctrl_1__mixin();
+    b.v = a;
+    final r = EoExtctrl_1__mixin(b).peek;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:485:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_override_getter__call': flow_extension_override_getter__call, 'flow_extension_override_getter__generic': flow_extension_override_getter__generic, 'flow_extension_override_getter__file': flow_extension_override_getter__file, 'flow_extension_override_getter__pkg': flow_extension_override_getter__pkg, 'flow_extension_override_getter__closure': flow_extension_override_getter__closure, 'flow_extension_override_getter__iface': flow_extension_override_getter__iface, 'flow_extension_override_getter__field': flow_extension_override_getter__field, 'flow_extension_override_getter__elem': flow_extension_override_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_extension_override_getter__mixin': flow_extension_override_getter__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -26,6 +26,10 @@
 {"callee":"fixture.dart:368:8 CtxBoxC.run","combo":"dart-extensiondeclaration@field:ret","ctx":"field","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:382:8"}
 {"callee":"fixture.dart:392:7 BxExtctrl_1__elem.add","combo":"dart-extensiondeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:403:15"}
 {"callee":"fixture.dart:398:11 ctxElemC","combo":"dart-extensiondeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:410:16"}
+{"callee":"fixture.dart:420:7 BxExtflow_extension_method_arg__mixin.add","combo":"dart-extensiondeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:432:17"}
+{"callee":"fixture.dart:427:7 CtxMixinE.run","combo":"dart-extensiondeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:443:21"}
+{"callee":"fixture.dart:452:7 BxExtctrl_1__mixin.add","combo":"dart-extensiondeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:464:17"}
+{"callee":"fixture.dart:459:7 CtxMixinC.run","combo":"dart-extensiondeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:475:21"}
 {"callee":"fixture.dart:45:7 BxExtflow_extension_method_arg__generic.add","combo":"dart-extensiondeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:64:15"}
 {"callee":"fixture.dart:58:5 ctxGenE","combo":"dart-extensiondeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:54:16"}
 {"callee":"fixture.dart:73:7 BxExtflow_extension_method_arg__file.add","combo":"dart-extensiondeclaration@file:ret","ctx":"file","dir":"ret","fixture":"extensiondeclaration","implicit":false,"site":"carrier.part.dart:8:15"}

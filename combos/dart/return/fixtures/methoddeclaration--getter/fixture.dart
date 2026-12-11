@@ -382,4 +382,64 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_getter_field_result__call': flow_getter_field_result__call, 'flow_getter_field_result__generic': flow_getter_field_result__generic, 'flow_getter_field_result__file': flow_getter_field_result__file, 'flow_getter_field_result__pkg': flow_getter_field_result__pkg, 'flow_getter_field_result__closure': flow_getter_field_result__closure, 'flow_getter_field_result__iface': flow_getter_field_result__iface, 'flow_getter_field_result__field': flow_getter_field_result__field, 'flow_getter_field_result__elem': flow_getter_field_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Gtflow_getter_field_result__mixin {
+  int s = 0;
+  int get g {
+    p('fixture.dart:387:11 Gtflow_getter_field_result__mixin.g');
+    return s;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:394:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Gtflow_getter_field_result__mixin();
+    o.s = a;
+    final r = o.g;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_getter_field_result__mixin() {
+  p('fixture.dart:407:6 flow_getter_field_result__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Gtctrl_1__mixin {
+  int s = 0;
+  int get g {
+    p('fixture.dart:417:11 Gtctrl_1__mixin.g');
+    return s;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:424:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Gtctrl_1__mixin();
+    o.s = a;
+    final r = o.g;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:437:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_getter_field_result__call': flow_getter_field_result__call, 'flow_getter_field_result__generic': flow_getter_field_result__generic, 'flow_getter_field_result__file': flow_getter_field_result__file, 'flow_getter_field_result__pkg': flow_getter_field_result__pkg, 'flow_getter_field_result__closure': flow_getter_field_result__closure, 'flow_getter_field_result__iface': flow_getter_field_result__iface, 'flow_getter_field_result__field': flow_getter_field_result__field, 'flow_getter_field_result__elem': flow_getter_field_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_getter_field_result__mixin': flow_getter_field_result__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

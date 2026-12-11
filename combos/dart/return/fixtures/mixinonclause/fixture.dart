@@ -482,4 +482,78 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on_super_arg__call': flow_mixin_on_super_arg__call, 'flow_mixin_on_super_arg__generic': flow_mixin_on_super_arg__generic, 'flow_mixin_on_super_arg__file': flow_mixin_on_super_arg__file, 'flow_mixin_on_super_arg__pkg': flow_mixin_on_super_arg__pkg, 'flow_mixin_on_super_arg__closure': flow_mixin_on_super_arg__closure, 'flow_mixin_on_super_arg__iface': flow_mixin_on_super_arg__iface, 'flow_mixin_on_super_arg__field': flow_mixin_on_super_arg__field, 'flow_mixin_on_super_arg__elem': flow_mixin_on_super_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Bsflow_mixin_on_super_arg__mixin {
+  int pass(int v) {
+    p('fixture.dart:486:7 Bsflow_mixin_on_super_arg__mixin.pass');
+    return v;
+  }
+}
+
+mixin Moflow_mixin_on_super_arg__mixin on Bsflow_mixin_on_super_arg__mixin {
+  int pass(int v) {
+    p('fixture.dart:493:7 Moflow_mixin_on_super_arg__mixin.pass');
+    return super.pass(v);
+  }
+}
+
+class Hsflow_mixin_on_super_arg__mixin extends Bsflow_mixin_on_super_arg__mixin with Moflow_mixin_on_super_arg__mixin {}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:502:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final h = Hsflow_mixin_on_super_arg__mixin();
+    final r = h.pass(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_mixin_on_super_arg__mixin() {
+  p('fixture.dart:514:6 flow_mixin_on_super_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Bsctrl_1__mixin {
+  int pass(int v) {
+    p('fixture.dart:523:7 Bsctrl_1__mixin.pass');
+    return v;
+  }
+}
+
+mixin Moctrl_1__mixin on Bsctrl_1__mixin {
+  int pass(int v) {
+    p('fixture.dart:530:7 Moctrl_1__mixin.pass');
+    return super.pass(v);
+  }
+}
+
+class Hsctrl_1__mixin extends Bsctrl_1__mixin with Moctrl_1__mixin {}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:539:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final h = Hsctrl_1__mixin();
+    final r = h.pass(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:551:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on_super_arg__call': flow_mixin_on_super_arg__call, 'flow_mixin_on_super_arg__generic': flow_mixin_on_super_arg__generic, 'flow_mixin_on_super_arg__file': flow_mixin_on_super_arg__file, 'flow_mixin_on_super_arg__pkg': flow_mixin_on_super_arg__pkg, 'flow_mixin_on_super_arg__closure': flow_mixin_on_super_arg__closure, 'flow_mixin_on_super_arg__iface': flow_mixin_on_super_arg__iface, 'flow_mixin_on_super_arg__field': flow_mixin_on_super_arg__field, 'flow_mixin_on_super_arg__elem': flow_mixin_on_super_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_on_super_arg__mixin': flow_mixin_on_super_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

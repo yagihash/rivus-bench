@@ -436,4 +436,76 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_forparts_first__call': flow_forparts_first__call, 'flow_forparts_first__generic': flow_forparts_first__generic, 'flow_forparts_first__file': flow_forparts_first__file, 'flow_forparts_first__pkg': flow_forparts_first__pkg, 'flow_forparts_first__closure': flow_forparts_first__closure, 'flow_forparts_first__iface': flow_forparts_first__iface, 'flow_forparts_first__field': flow_forparts_first__field, 'flow_forparts_first__elem': flow_forparts_first__elem, 'flow_forparts_cond__call': flow_forparts_cond__call, 'flow_forparts_cond__generic': flow_forparts_cond__generic, 'flow_forparts_cond__file': flow_forparts_cond__file, 'flow_forparts_cond__pkg': flow_forparts_cond__pkg, 'flow_forparts_cond__closure': flow_forparts_cond__closure, 'flow_forparts_cond__iface': flow_forparts_cond__iface, 'flow_forparts_cond__field': flow_forparts_cond__field, 'flow_forparts_cond__elem': flow_forparts_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:440:7 CtxMixinE.run');
+    var x = 30;
+    final c = 40;
+    final u = 50;
+    for (var i = ctxSrc, j = 20; c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_forparts_first__mixin() {
+  p('fixture.dart:455:6 flow_forparts_first__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:464:7 CtxMixinI.run');
+    var x = 30;
+    final c = ctxSrc;
+    final u = 50;
+    for (var i = 10, j = 20; c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_forparts_cond__mixin() {
+  p('fixture.dart:479:6 flow_forparts_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:488:7 CtxMixinC.run');
+    var x = 30;
+    final c = 40;
+    final u = ctxSrc;
+    for (var i = 10, j = 20; c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:503:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_forparts_first__call': flow_forparts_first__call, 'flow_forparts_first__generic': flow_forparts_first__generic, 'flow_forparts_first__file': flow_forparts_first__file, 'flow_forparts_first__pkg': flow_forparts_first__pkg, 'flow_forparts_first__closure': flow_forparts_first__closure, 'flow_forparts_first__iface': flow_forparts_first__iface, 'flow_forparts_first__field': flow_forparts_first__field, 'flow_forparts_first__elem': flow_forparts_first__elem, 'flow_forparts_cond__call': flow_forparts_cond__call, 'flow_forparts_cond__generic': flow_forparts_cond__generic, 'flow_forparts_cond__file': flow_forparts_cond__file, 'flow_forparts_cond__pkg': flow_forparts_cond__pkg, 'flow_forparts_cond__closure': flow_forparts_cond__closure, 'flow_forparts_cond__iface': flow_forparts_cond__iface, 'flow_forparts_cond__field': flow_forparts_cond__field, 'flow_forparts_cond__elem': flow_forparts_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_forparts_first__mixin': flow_forparts_first__mixin, 'flow_forparts_cond__mixin': flow_forparts_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

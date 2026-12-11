@@ -246,4 +246,44 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cast__call': flow_cast__call, 'flow_cast__generic': flow_cast__generic, 'flow_cast__file': flow_cast__file, 'flow_cast__pkg': flow_cast__pkg, 'flow_cast__closure': flow_cast__closure, 'flow_cast__iface': flow_cast__iface, 'flow_cast__field': flow_cast__field, 'flow_cast__elem': flow_cast__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:250:7 CtxMixinE.run');
+    final u = 20;
+    final Object o = ctxSrc;
+    final x = o as int;
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_cast__mixin() {
+  p('fixture.dart:261:6 flow_cast__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:270:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final Object o = 10;
+    final x = o as int;
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:281:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cast__call': flow_cast__call, 'flow_cast__generic': flow_cast__generic, 'flow_cast__file': flow_cast__file, 'flow_cast__pkg': flow_cast__pkg, 'flow_cast__closure': flow_cast__closure, 'flow_cast__iface': flow_cast__iface, 'flow_cast__field': flow_cast__field, 'flow_cast__elem': flow_cast__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_cast__mixin': flow_cast__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

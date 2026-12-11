@@ -1382,4 +1382,220 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_setter_arg__call': flow_setter_arg__call, 'flow_setter_arg__generic': flow_setter_arg__generic, 'flow_setter_arg__file': flow_setter_arg__file, 'flow_setter_arg__pkg': flow_setter_arg__pkg, 'flow_setter_arg__closure': flow_setter_arg__closure, 'flow_setter_arg__iface': flow_setter_arg__iface, 'flow_setter_arg__field': flow_setter_arg__field, 'flow_setter_arg__elem': flow_setter_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_setter_arg_string__call': flow_setter_arg_string__call, 'flow_setter_arg_string__generic': flow_setter_arg_string__generic, 'flow_setter_arg_string__file': flow_setter_arg_string__file, 'flow_setter_arg_string__pkg': flow_setter_arg_string__pkg, 'flow_setter_arg_string__closure': flow_setter_arg_string__closure, 'flow_setter_arg_string__iface': flow_setter_arg_string__iface, 'flow_setter_arg_string__field': flow_setter_arg_string__field, 'flow_setter_arg_string__elem': flow_setter_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Fxflow_setter_arg__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxflow_setter_arg__mixin? next;
+  int get v {
+    p('fixture.dart:1390:11 Fxflow_setter_arg__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1394:7 Fxflow_setter_arg__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:1398:8 Fxflow_setter_arg__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:1402:7 Fxflow_setter_arg__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:1406:7 Fxflow_setter_arg__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:1410:7 Fxflow_setter_arg__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:1417:8 CtxMixinE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final b = 20;
+    final o = Fxflow_setter_arg__mixin();
+    o.v = a;
+    o.v += b;
+    final r = o.v;
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_setter_arg__mixin() {
+  p('fixture.dart:1432:6 flow_setter_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_1__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxctrl_1__mixin? next;
+  int get v {
+    p('fixture.dart:1444:11 Fxctrl_1__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1448:7 Fxctrl_1__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:1452:8 Fxctrl_1__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:1456:7 Fxctrl_1__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:1460:7 Fxctrl_1__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:1464:7 Fxctrl_1__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:1471:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final b = 20;
+    final o = Fxctrl_1__mixin();
+    o.v = a;
+    o.v += b;
+    final r = o.v;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:1486:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Fxflow_setter_arg_string__mixin {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxflow_setter_arg_string__mixin? next;
+  String get v {
+    p('fixture.dart:1498:14 Fxflow_setter_arg_string__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1502:7 Fxflow_setter_arg_string__mixin.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('fixture.dart:1506:8 Fxflow_setter_arg_string__mixin.put');
+    h = a;
+  }
+  String m(String a) {
+    p('fixture.dart:1510:10 Fxflow_setter_arg_string__mixin.m');
+    return a;
+  }
+  String addf(String a) {
+    p('fixture.dart:1514:10 Fxflow_setter_arg_string__mixin.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('fixture.dart:1518:10 Fxflow_setter_arg_string__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:1525:8 CtxMixinSE.run');
+    final u = "c30";
+    final a = ctxSrc;
+    final b = "c20";
+    final o = Fxflow_setter_arg_string__mixin();
+    o.v = a;
+    o.v += b;
+    final r = o.v;
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_setter_arg_string__mixin() {
+  p('fixture.dart:1540:6 flow_setter_arg_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_2__mixin {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxctrl_2__mixin? next;
+  String get v {
+    p('fixture.dart:1552:14 Fxctrl_2__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1556:7 Fxctrl_2__mixin.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('fixture.dart:1560:8 Fxctrl_2__mixin.put');
+    h = a;
+  }
+  String m(String a) {
+    p('fixture.dart:1564:10 Fxctrl_2__mixin.m');
+    return a;
+  }
+  String addf(String a) {
+    p('fixture.dart:1568:10 Fxctrl_2__mixin.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('fixture.dart:1572:10 Fxctrl_2__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:1579:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final b = "c20";
+    final o = Fxctrl_2__mixin();
+    o.v = a;
+    o.v += b;
+    final r = o.v;
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:1594:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_setter_arg__call': flow_setter_arg__call, 'flow_setter_arg__generic': flow_setter_arg__generic, 'flow_setter_arg__file': flow_setter_arg__file, 'flow_setter_arg__pkg': flow_setter_arg__pkg, 'flow_setter_arg__closure': flow_setter_arg__closure, 'flow_setter_arg__iface': flow_setter_arg__iface, 'flow_setter_arg__field': flow_setter_arg__field, 'flow_setter_arg__elem': flow_setter_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_setter_arg_string__call': flow_setter_arg_string__call, 'flow_setter_arg_string__generic': flow_setter_arg_string__generic, 'flow_setter_arg_string__file': flow_setter_arg_string__file, 'flow_setter_arg_string__pkg': flow_setter_arg_string__pkg, 'flow_setter_arg_string__closure': flow_setter_arg_string__closure, 'flow_setter_arg_string__iface': flow_setter_arg_string__iface, 'flow_setter_arg_string__field': flow_setter_arg_string__field, 'flow_setter_arg_string__elem': flow_setter_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_setter_arg__mixin': flow_setter_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_setter_arg_string__mixin': flow_setter_arg_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

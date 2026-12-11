@@ -568,4 +568,94 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_return_early__call': flow_return_early__call, 'flow_return_early__generic': flow_return_early__generic, 'flow_return_early__file': flow_return_early__file, 'flow_return_early__pkg': flow_return_early__pkg, 'flow_return_early__closure': flow_return_early__closure, 'flow_return_early__iface': flow_return_early__iface, 'flow_return_early__field': flow_return_early__field, 'flow_return_early__elem': flow_return_early__elem, 'flow_return_cond__call': flow_return_cond__call, 'flow_return_cond__generic': flow_return_cond__generic, 'flow_return_cond__file': flow_return_cond__file, 'flow_return_cond__pkg': flow_return_cond__pkg, 'flow_return_cond__closure': flow_return_cond__closure, 'flow_return_cond__iface': flow_return_cond__iface, 'flow_return_cond__field': flow_return_cond__field, 'flow_return_cond__elem': flow_return_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int fflow_return_early__mixin(int v, int w, int c) {
+  p('fixture.dart:571:5 fflow_return_early__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:580:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final b = 20;
+    final c = 30;
+    final u = 40;
+    final r = fflow_return_early__mixin(a, b, c);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_return_early__mixin() {
+  p('fixture.dart:593:6 flow_return_early__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int fflow_return_cond__mixin(int v, int w, int c) {
+  p('fixture.dart:601:5 fflow_return_cond__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:610:7 CtxMixinI.run');
+    final a = 10;
+    final b = 20;
+    final c = ctxSrc;
+    final u = 40;
+    final r = fflow_return_cond__mixin(a, b, c);
+    return r;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_return_cond__mixin() {
+  p('fixture.dart:623:6 flow_return_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int fctrl_1__mixin(int v, int w, int c) {
+  p('fixture.dart:631:5 fctrl_1__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:640:7 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    final c = 30;
+    final u = ctxSrc;
+    final r = fctrl_1__mixin(a, b, c);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:653:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_return_early__call': flow_return_early__call, 'flow_return_early__generic': flow_return_early__generic, 'flow_return_early__file': flow_return_early__file, 'flow_return_early__pkg': flow_return_early__pkg, 'flow_return_early__closure': flow_return_early__closure, 'flow_return_early__iface': flow_return_early__iface, 'flow_return_early__field': flow_return_early__field, 'flow_return_early__elem': flow_return_early__elem, 'flow_return_cond__call': flow_return_cond__call, 'flow_return_cond__generic': flow_return_cond__generic, 'flow_return_cond__file': flow_return_cond__file, 'flow_return_cond__pkg': flow_return_cond__pkg, 'flow_return_cond__closure': flow_return_cond__closure, 'flow_return_cond__iface': flow_return_cond__iface, 'flow_return_cond__field': flow_return_cond__field, 'flow_return_cond__elem': flow_return_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_return_early__mixin': flow_return_early__mixin, 'flow_return_cond__mixin': flow_return_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

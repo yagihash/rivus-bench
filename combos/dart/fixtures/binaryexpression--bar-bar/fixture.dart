@@ -610,4 +610,114 @@ void ctrl_2__elem() {
   sinkString(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_then__call': flow_then__call, 'flow_then__generic': flow_then__generic, 'flow_then__file': flow_then__file, 'flow_then__pkg': flow_then__pkg, 'flow_then__closure': flow_then__closure, 'flow_then__iface': flow_then__iface, 'flow_then__field': flow_then__field, 'flow_then__elem': flow_then__elem, 'flow_short_circuit__call': flow_short_circuit__call, 'flow_short_circuit__generic': flow_short_circuit__generic, 'flow_short_circuit__file': flow_short_circuit__file, 'flow_short_circuit__pkg': flow_short_circuit__pkg, 'flow_short_circuit__closure': flow_short_circuit__closure, 'flow_short_circuit__iface': flow_short_circuit__iface, 'flow_short_circuit__field': flow_short_circuit__field, 'flow_short_circuit__elem': flow_short_circuit__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_then_string__call': flow_then_string__call, 'flow_then_string__generic': flow_then_string__generic, 'flow_then_string__file': flow_then_string__file, 'flow_then_string__pkg': flow_then_string__pkg, 'flow_then_string__closure': flow_then_string__closure, 'flow_then_string__iface': flow_then_string__iface, 'flow_then_string__field': flow_then_string__field, 'flow_then_string__elem': flow_then_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:614:8 CtxMixinE.run');
+    var x = 10;
+    final c = 30;
+    final u = 40;
+    if (c < 0 || d()) {
+      x = ctxSrc;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_then__mixin() {
+  p('fixture.dart:628:6 flow_then__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:636:8 CtxMixinI.run');
+    var x = 10;
+    final c = ctxSrc;
+    final u = 40;
+    if (c < 0 || d()) {
+      x = 20;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_short_circuit__mixin() {
+  p('fixture.dart:650:6 flow_short_circuit__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:658:8 CtxMixinC.run');
+    var x = 10;
+    final c = 30;
+    final u = ctxSrc;
+    if (c < 0 || d()) {
+      x = 20;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:672:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:680:8 CtxMixinSE.run');
+    var x = "c10";
+    final c = 30;
+    final u = "c40";
+    if (c < 0 || d()) {
+      x = ctxSrc;
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_then_string__mixin() {
+  p('fixture.dart:694:6 flow_then_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:702:8 CtxMixinSC.run');
+    var x = "c10";
+    final c = 30;
+    final u = ctxSrc;
+    if (c < 0 || d()) {
+      x = "c20";
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:716:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_then__call': flow_then__call, 'flow_then__generic': flow_then__generic, 'flow_then__file': flow_then__file, 'flow_then__pkg': flow_then__pkg, 'flow_then__closure': flow_then__closure, 'flow_then__iface': flow_then__iface, 'flow_then__field': flow_then__field, 'flow_then__elem': flow_then__elem, 'flow_short_circuit__call': flow_short_circuit__call, 'flow_short_circuit__generic': flow_short_circuit__generic, 'flow_short_circuit__file': flow_short_circuit__file, 'flow_short_circuit__pkg': flow_short_circuit__pkg, 'flow_short_circuit__closure': flow_short_circuit__closure, 'flow_short_circuit__iface': flow_short_circuit__iface, 'flow_short_circuit__field': flow_short_circuit__field, 'flow_short_circuit__elem': flow_short_circuit__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_then_string__call': flow_then_string__call, 'flow_then_string__generic': flow_then_string__generic, 'flow_then_string__file': flow_then_string__file, 'flow_then_string__pkg': flow_then_string__pkg, 'flow_then_string__closure': flow_then_string__closure, 'flow_then_string__iface': flow_then_string__iface, 'flow_then_string__field': flow_then_string__field, 'flow_then_string__elem': flow_then_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_then__mixin': flow_then__mixin, 'flow_short_circuit__mixin': flow_short_circuit__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_then_string__mixin': flow_then_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

@@ -53,4 +53,12 @@
 {"callee":"fixture.dart:707:10 BxExtctrl_2__field.add","combo":"dart-extensiondeclaration@field","ctx":"field","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:726:15"}
 {"callee":"fixture.dart:71:7 BxExtflow_extension_method_arg__file.add","combo":"dart-extensiondeclaration@file","ctx":"file","fixture":"extensiondeclaration","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:735:10 BxExtctrl_2__elem.add","combo":"dart-extensiondeclaration@elem","ctx":"elem","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:749:15"}
+{"callee":"fixture.dart:758:7 BxExtflow_extension_method_arg__mixin.add","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:770:17"}
+{"callee":"fixture.dart:765:8 CtxMixinE.run","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:781:8"}
+{"callee":"fixture.dart:789:7 BxExtctrl_1__mixin.add","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:801:17"}
+{"callee":"fixture.dart:796:8 CtxMixinC.run","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:812:8"}
+{"callee":"fixture.dart:820:10 BxExtflow_extension_method_arg_string__mixin.add","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:832:17"}
+{"callee":"fixture.dart:827:8 CtxMixinSE.run","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:843:8"}
+{"callee":"fixture.dart:851:10 BxExtctrl_2__mixin.add","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:863:17"}
+{"callee":"fixture.dart:858:8 CtxMixinSC.run","combo":"dart-extensiondeclaration@mixin","ctx":"mixin","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:874:8"}
 {"callee":"fixture.dart:94:7 BxExtflow_extension_method_arg__closure.add","combo":"dart-extensiondeclaration@closure","ctx":"closure","fixture":"extensiondeclaration","implicit":false,"site":"fixture.dart:108:17"}

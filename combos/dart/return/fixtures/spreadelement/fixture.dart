@@ -258,4 +258,46 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_spread_all__call': flow_spread_all__call, 'flow_spread_all__generic': flow_spread_all__generic, 'flow_spread_all__file': flow_spread_all__file, 'flow_spread_all__pkg': flow_spread_all__pkg, 'flow_spread_all__closure': flow_spread_all__closure, 'flow_spread_all__iface': flow_spread_all__iface, 'flow_spread_all__field': flow_spread_all__field, 'flow_spread_all__elem': flow_spread_all__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:262:7 CtxMixinE.run');
+    final a = [ctxSrc];
+    final b = [20];
+    final u = 30;
+    final l = [...a, ...?b];
+    return l[0] + l[1];
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_spread_all__mixin() {
+  p('fixture.dart:274:6 flow_spread_all__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:283:7 CtxMixinC.run');
+    final a = [10];
+    final b = [20];
+    final u = ctxSrc;
+    final l = [...a, ...?b];
+    return l[0] + l[1];
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:295:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_spread_all__call': flow_spread_all__call, 'flow_spread_all__generic': flow_spread_all__generic, 'flow_spread_all__file': flow_spread_all__file, 'flow_spread_all__pkg': flow_spread_all__pkg, 'flow_spread_all__closure': flow_spread_all__closure, 'flow_spread_all__iface': flow_spread_all__iface, 'flow_spread_all__field': flow_spread_all__field, 'flow_spread_all__elem': flow_spread_all__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_spread_all__mixin': flow_spread_all__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

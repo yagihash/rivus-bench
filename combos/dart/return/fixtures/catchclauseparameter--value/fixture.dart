@@ -294,4 +294,52 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_catch_param_value__call': flow_catch_param_value__call, 'flow_catch_param_value__generic': flow_catch_param_value__generic, 'flow_catch_param_value__file': flow_catch_param_value__file, 'flow_catch_param_value__pkg': flow_catch_param_value__pkg, 'flow_catch_param_value__closure': flow_catch_param_value__closure, 'flow_catch_param_value__iface': flow_catch_param_value__iface, 'flow_catch_param_value__field': flow_catch_param_value__field, 'flow_catch_param_value__elem': flow_catch_param_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:298:7 CtxMixinE.run');
+    final u = 30;
+    var x = 20;
+    try {
+      throw ctxSrc;
+    } catch (e, s) {
+      x = (s.toString().isEmpty ? -5 : e) as int;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_catch_param_value__mixin() {
+  p('fixture.dart:313:6 flow_catch_param_value__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:322:7 CtxMixinC.run');
+    final u = 30;
+    var x = ctxSrc;
+    try {
+      throw 10;
+    } catch (e, s) {
+      x = (s.toString().isEmpty ? -5 : e) as int;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:337:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_catch_param_value__call': flow_catch_param_value__call, 'flow_catch_param_value__generic': flow_catch_param_value__generic, 'flow_catch_param_value__file': flow_catch_param_value__file, 'flow_catch_param_value__pkg': flow_catch_param_value__pkg, 'flow_catch_param_value__closure': flow_catch_param_value__closure, 'flow_catch_param_value__iface': flow_catch_param_value__iface, 'flow_catch_param_value__field': flow_catch_param_value__field, 'flow_catch_param_value__elem': flow_catch_param_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_catch_param_value__mixin': flow_catch_param_value__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

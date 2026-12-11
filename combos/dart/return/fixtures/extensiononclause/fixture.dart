@@ -440,4 +440,72 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg__call': flow_extension_on_sub_method_arg__call, 'flow_extension_on_sub_method_arg__generic': flow_extension_on_sub_method_arg__generic, 'flow_extension_on_sub_method_arg__file': flow_extension_on_sub_method_arg__file, 'flow_extension_on_sub_method_arg__pkg': flow_extension_on_sub_method_arg__pkg, 'flow_extension_on_sub_method_arg__closure': flow_extension_on_sub_method_arg__closure, 'flow_extension_on_sub_method_arg__iface': flow_extension_on_sub_method_arg__iface, 'flow_extension_on_sub_method_arg__field': flow_extension_on_sub_method_arg__field, 'flow_extension_on_sub_method_arg__elem': flow_extension_on_sub_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Bqflow_extension_on_sub_method_arg__mixin {
+  int v = 0;
+}
+
+class Sqflow_extension_on_sub_method_arg__mixin extends Bqflow_extension_on_sub_method_arg__mixin {}
+
+extension SqExtflow_extension_on_sub_method_arg__mixin on Sqflow_extension_on_sub_method_arg__mixin {
+  int addSub(int by) {
+    p('fixture.dart:450:7 SqExtflow_extension_on_sub_method_arg__mixin.addSub');
+    return v + by;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:457:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final s = Sqflow_extension_on_sub_method_arg__mixin();
+    final r = s.addSub(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_extension_on_sub_method_arg__mixin() {
+  p('fixture.dart:469:6 flow_extension_on_sub_method_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Bqctrl_1__mixin {
+  int v = 0;
+}
+
+class Sqctrl_1__mixin extends Bqctrl_1__mixin {}
+
+extension SqExtctrl_1__mixin on Sqctrl_1__mixin {
+  int addSub(int by) {
+    p('fixture.dart:484:7 SqExtctrl_1__mixin.addSub');
+    return v + by;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:491:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final s = Sqctrl_1__mixin();
+    final r = s.addSub(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:503:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_extension_on_sub_method_arg__call': flow_extension_on_sub_method_arg__call, 'flow_extension_on_sub_method_arg__generic': flow_extension_on_sub_method_arg__generic, 'flow_extension_on_sub_method_arg__file': flow_extension_on_sub_method_arg__file, 'flow_extension_on_sub_method_arg__pkg': flow_extension_on_sub_method_arg__pkg, 'flow_extension_on_sub_method_arg__closure': flow_extension_on_sub_method_arg__closure, 'flow_extension_on_sub_method_arg__iface': flow_extension_on_sub_method_arg__iface, 'flow_extension_on_sub_method_arg__field': flow_extension_on_sub_method_arg__field, 'flow_extension_on_sub_method_arg__elem': flow_extension_on_sub_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_extension_on_sub_method_arg__mixin': flow_extension_on_sub_method_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

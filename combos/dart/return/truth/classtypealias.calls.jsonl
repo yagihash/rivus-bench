@@ -42,6 +42,12 @@
 {"callee":"fixture.dart:433:7 Mxctrl_1__elem.pass","combo":"dart-classtypealias@elem:ret","ctx":"elem","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:445:15"}
 {"callee":"fixture.dart:440:11 ctxElemC","combo":"dart-classtypealias@elem:ret","ctx":"elem","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:452:16"}
 {"callee":"fixture.dart:44:7 Bsflow_alias_mixin_super_arg__generic.pass","combo":"dart-classtypealias@generic:ret","ctx":"generic","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:52:18"}
+{"callee":"fixture.dart:458:7 Bsflow_alias_mixin_super_arg__mixin.pass","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:466:18"}
+{"callee":"fixture.dart:464:7 Mxflow_alias_mixin_super_arg__mixin.pass","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:477:17"}
+{"callee":"fixture.dart:472:7 CtxMixinE.run","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:488:21"}
+{"callee":"fixture.dart:493:7 Bsctrl_1__mixin.pass","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:501:18"}
+{"callee":"fixture.dart:499:7 Mxctrl_1__mixin.pass","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:512:17"}
+{"callee":"fixture.dart:507:7 CtxMixinC.run","combo":"dart-classtypealias@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:523:21"}
 {"callee":"fixture.dart:50:7 Mxflow_alias_mixin_super_arg__generic.pass","combo":"dart-classtypealias@generic:ret","ctx":"generic","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:70:15"}
 {"callee":"fixture.dart:64:5 ctxGenE","combo":"dart-classtypealias@generic:ret","ctx":"generic","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:60:16"}
 {"callee":"fixture.dart:75:7 Bsflow_alias_mixin_super_arg__file.pass","combo":"dart-classtypealias@file:ret","ctx":"file","dir":"ret","fixture":"classtypealias","implicit":false,"site":"fixture.dart:83:18"}

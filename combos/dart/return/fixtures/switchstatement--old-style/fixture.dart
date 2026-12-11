@@ -580,4 +580,100 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_old_case12__call': flow_old_case12__call, 'flow_old_case12__generic': flow_old_case12__generic, 'flow_old_case12__file': flow_old_case12__file, 'flow_old_case12__pkg': flow_old_case12__pkg, 'flow_old_case12__closure': flow_old_case12__closure, 'flow_old_case12__iface': flow_old_case12__iface, 'flow_old_case12__field': flow_old_case12__field, 'flow_old_case12__elem': flow_old_case12__elem, 'flow_old_scrutinee__call': flow_old_scrutinee__call, 'flow_old_scrutinee__generic': flow_old_scrutinee__generic, 'flow_old_scrutinee__file': flow_old_scrutinee__file, 'flow_old_scrutinee__pkg': flow_old_scrutinee__pkg, 'flow_old_scrutinee__closure': flow_old_scrutinee__closure, 'flow_old_scrutinee__iface': flow_old_scrutinee__iface, 'flow_old_scrutinee__field': flow_old_scrutinee__field, 'flow_old_scrutinee__elem': flow_old_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:584:7 CtxMixinE.run');
+    var x = 0;
+    final s = 40 & 3;
+    final u = 50;
+    final k = d() ? s : (d() ? 1 : 3);
+    switch (k) {
+      case 1:
+      case 2:
+        x = ctxSrc;
+        break;
+      case 3:
+        x = 20;
+        break;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_old_case12__mixin() {
+  p('fixture.dart:607:6 flow_old_case12__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:616:7 CtxMixinI.run');
+    var x = 0;
+    final s = ctxSrc & 3;
+    final u = 50;
+    final k = d() ? s : (d() ? 1 : 3);
+    switch (k) {
+      case 1:
+      case 2:
+        x = 10;
+        break;
+      case 3:
+        x = 20;
+        break;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_old_scrutinee__mixin() {
+  p('fixture.dart:639:6 flow_old_scrutinee__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:648:7 CtxMixinC.run');
+    var x = 0;
+    final s = 40 & 3;
+    final u = ctxSrc;
+    final k = d() ? s : (d() ? 1 : 3);
+    switch (k) {
+      case 1:
+      case 2:
+        x = 10;
+        break;
+      case 3:
+        x = 20;
+        break;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:671:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_old_case12__call': flow_old_case12__call, 'flow_old_case12__generic': flow_old_case12__generic, 'flow_old_case12__file': flow_old_case12__file, 'flow_old_case12__pkg': flow_old_case12__pkg, 'flow_old_case12__closure': flow_old_case12__closure, 'flow_old_case12__iface': flow_old_case12__iface, 'flow_old_case12__field': flow_old_case12__field, 'flow_old_case12__elem': flow_old_case12__elem, 'flow_old_scrutinee__call': flow_old_scrutinee__call, 'flow_old_scrutinee__generic': flow_old_scrutinee__generic, 'flow_old_scrutinee__file': flow_old_scrutinee__file, 'flow_old_scrutinee__pkg': flow_old_scrutinee__pkg, 'flow_old_scrutinee__closure': flow_old_scrutinee__closure, 'flow_old_scrutinee__iface': flow_old_scrutinee__iface, 'flow_old_scrutinee__field': flow_old_scrutinee__field, 'flow_old_scrutinee__elem': flow_old_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_old_case12__mixin': flow_old_case12__mixin, 'flow_old_scrutinee__mixin': flow_old_scrutinee__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

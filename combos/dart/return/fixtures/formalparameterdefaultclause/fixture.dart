@@ -352,4 +352,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_default_kept_arg__call': flow_default_kept_arg__call, 'flow_default_kept_arg__generic': flow_default_kept_arg__generic, 'flow_default_kept_arg__file': flow_default_kept_arg__file, 'flow_default_kept_arg__pkg': flow_default_kept_arg__pkg, 'flow_default_kept_arg__closure': flow_default_kept_arg__closure, 'flow_default_kept_arg__iface': flow_default_kept_arg__iface, 'flow_default_kept_arg__field': flow_default_kept_arg__field, 'flow_default_kept_arg__elem': flow_default_kept_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int growflow_default_kept_arg__mixin(int x, [int y = -5]) {
+  p('fixture.dart:355:5 growflow_default_kept_arg__mixin');
+  return x + y;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:361:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final b = 20;
+    final u = 30;
+    final r1 = growflow_default_kept_arg__mixin(a);
+    final r2 = growflow_default_kept_arg__mixin(-5, b);
+    final r = r1 + r2;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_default_kept_arg__mixin() {
+  p('fixture.dart:375:6 flow_default_kept_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int growctrl_1__mixin(int x, [int y = -5]) {
+  p('fixture.dart:383:5 growctrl_1__mixin');
+  return x + y;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:389:7 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    final u = ctxSrc;
+    final r1 = growctrl_1__mixin(a);
+    final r2 = growctrl_1__mixin(-5, b);
+    final r = r1 + r2;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:403:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_default_kept_arg__call': flow_default_kept_arg__call, 'flow_default_kept_arg__generic': flow_default_kept_arg__generic, 'flow_default_kept_arg__file': flow_default_kept_arg__file, 'flow_default_kept_arg__pkg': flow_default_kept_arg__pkg, 'flow_default_kept_arg__closure': flow_default_kept_arg__closure, 'flow_default_kept_arg__iface': flow_default_kept_arg__iface, 'flow_default_kept_arg__field': flow_default_kept_arg__field, 'flow_default_kept_arg__elem': flow_default_kept_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_default_kept_arg__mixin': flow_default_kept_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

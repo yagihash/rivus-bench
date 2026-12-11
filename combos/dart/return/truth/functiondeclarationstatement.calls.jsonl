@@ -24,6 +24,10 @@
 {"callee":"fixture.dart:270:9 pick","combo":"dart-functiondeclarationstatement@field:ret","ctx":"field","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:274:15"}
 {"callee":"fixture.dart:288:11 ctxElemC","combo":"dart-functiondeclarationstatement@elem:ret","ctx":"elem","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:304:16"}
 {"callee":"fixture.dart:293:7 pick","combo":"dart-functiondeclarationstatement@elem:ret","ctx":"elem","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:297:13"}
+{"callee":"fixture.dart:310:7 CtxMixinE.run","combo":"dart-functiondeclarationstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:330:21"}
+{"callee":"fixture.dart:315:9 pick","combo":"dart-functiondeclarationstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:319:15"}
+{"callee":"fixture.dart:335:7 CtxMixinC.run","combo":"dart-functiondeclarationstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:355:21"}
+{"callee":"fixture.dart:340:9 pick","combo":"dart-functiondeclarationstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:344:15"}
 {"callee":"fixture.dart:40:5 ctxGenE","combo":"dart-functiondeclarationstatement@generic:ret","ctx":"generic","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:36:16"}
 {"callee":"fixture.dart:46:7 pick","combo":"dart-functiondeclarationstatement@generic:ret","ctx":"generic","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:50:13"}
 {"callee":"fixture.dart:71:17 func-lit","combo":"dart-functiondeclarationstatement@closure:ret","ctx":"closure","dir":"ret","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:83:21"}

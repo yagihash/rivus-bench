@@ -11,6 +11,8 @@
 {"callee":"fixture.dart:213:7 CtxImplC.run","combo":"dart-adjacentstrings@iface:ret","ctx":"iface","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:228:21"}
 {"callee":"fixture.dart:235:8 CtxBoxC.run","combo":"dart-adjacentstrings@field:ret","ctx":"field","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:250:8"}
 {"callee":"fixture.dart:255:11 ctxElemC","combo":"dart-adjacentstrings@elem:ret","ctx":"elem","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:268:16"}
+{"callee":"fixture.dart:274:7 CtxMixinI.run","combo":"dart-adjacentstrings@mixin:ret","ctx":"mixin","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:291:21"}
+{"callee":"fixture.dart:296:7 CtxMixinC.run","combo":"dart-adjacentstrings@mixin:ret","ctx":"mixin","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:313:21"}
 {"callee":"fixture.dart:37:5 ctxGenI","combo":"dart-adjacentstrings@generic:ret","ctx":"generic","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:33:16"}
 {"callee":"fixture.dart:65:17 func-lit","combo":"dart-adjacentstrings@closure:ret","ctx":"closure","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:74:21"}
 {"callee":"fixture.dart:83:7 CtxImplI.run","combo":"dart-adjacentstrings@iface:ret","ctx":"iface","dir":"ret","fixture":"adjacentstrings","implicit":false,"site":"fixture.dart:98:21"}

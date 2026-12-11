@@ -382,4 +382,64 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read__call': flow_body_field_write_read__call, 'flow_body_field_write_read__generic': flow_body_field_write_read__generic, 'flow_body_field_write_read__file': flow_body_field_write_read__file, 'flow_body_field_write_read__pkg': flow_body_field_write_read__pkg, 'flow_body_field_write_read__closure': flow_body_field_write_read__closure, 'flow_body_field_write_read__iface': flow_body_field_write_read__iface, 'flow_body_field_write_read__field': flow_body_field_write_read__field, 'flow_body_field_write_read__elem': flow_body_field_write_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Slotflow_body_field_write_read__mixin {
+  int s = 0;
+  int take() {
+    p('fixture.dart:387:7 Slotflow_body_field_write_read__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:394:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Slotflow_body_field_write_read__mixin();
+    o.s = a;
+    final r = o.take();
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_body_field_write_read__mixin() {
+  p('fixture.dart:407:6 flow_body_field_write_read__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Slotctrl_1__mixin {
+  int s = 0;
+  int take() {
+    p('fixture.dart:417:7 Slotctrl_1__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:424:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Slotctrl_1__mixin();
+    o.s = a;
+    final r = o.take();
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:437:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read__call': flow_body_field_write_read__call, 'flow_body_field_write_read__generic': flow_body_field_write_read__generic, 'flow_body_field_write_read__file': flow_body_field_write_read__file, 'flow_body_field_write_read__pkg': flow_body_field_write_read__pkg, 'flow_body_field_write_read__closure': flow_body_field_write_read__closure, 'flow_body_field_write_read__iface': flow_body_field_write_read__iface, 'flow_body_field_write_read__field': flow_body_field_write_read__field, 'flow_body_field_write_read__elem': flow_body_field_write_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_body_field_write_read__mixin': flow_body_field_write_read__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

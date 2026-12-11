@@ -358,4 +358,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_generative_arg_field__call': flow_generative_arg_field__call, 'flow_generative_arg_field__generic': flow_generative_arg_field__generic, 'flow_generative_arg_field__file': flow_generative_arg_field__file, 'flow_generative_arg_field__pkg': flow_generative_arg_field__pkg, 'flow_generative_arg_field__closure': flow_generative_arg_field__closure, 'flow_generative_arg_field__iface': flow_generative_arg_field__iface, 'flow_generative_arg_field__field': flow_generative_arg_field__field, 'flow_generative_arg_field__elem': flow_generative_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Ptflow_generative_arg_field__mixin {
+  final int w;
+
+  Ptflow_generative_arg_field__mixin(int v) : w = v {
+    p('fixture.dart:364:3 Ptflow_generative_arg_field__mixin');
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:370:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Ptflow_generative_arg_field__mixin(a).w;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_generative_arg_field__mixin() {
+  p('fixture.dart:381:6 flow_generative_arg_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Ptctrl_1__mixin {
+  final int w;
+
+  Ptctrl_1__mixin(int v) : w = v {
+    p('fixture.dart:392:3 Ptctrl_1__mixin');
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:398:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Ptctrl_1__mixin(a).w;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:409:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_generative_arg_field__call': flow_generative_arg_field__call, 'flow_generative_arg_field__generic': flow_generative_arg_field__generic, 'flow_generative_arg_field__file': flow_generative_arg_field__file, 'flow_generative_arg_field__pkg': flow_generative_arg_field__pkg, 'flow_generative_arg_field__closure': flow_generative_arg_field__closure, 'flow_generative_arg_field__iface': flow_generative_arg_field__iface, 'flow_generative_arg_field__field': flow_generative_arg_field__field, 'flow_generative_arg_field__elem': flow_generative_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_generative_arg_field__mixin': flow_generative_arg_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

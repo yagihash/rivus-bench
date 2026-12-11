@@ -27,6 +27,10 @@
 {"callee":"fixture.dart:394:8 CtxBoxC.run","combo":"dart-extensiononclause@field:ret","ctx":"field","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:408:8"}
 {"callee":"fixture.dart:420:7 SqExtctrl_1__elem.addSub","combo":"dart-extensiononclause@elem:ret","ctx":"elem","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:431:15"}
 {"callee":"fixture.dart:426:11 ctxElemC","combo":"dart-extensiononclause@elem:ret","ctx":"elem","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:438:16"}
+{"callee":"fixture.dart:450:7 SqExtflow_extension_on_sub_method_arg__mixin.addSub","combo":"dart-extensiononclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:462:17"}
+{"callee":"fixture.dart:457:7 CtxMixinE.run","combo":"dart-extensiononclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:473:21"}
+{"callee":"fixture.dart:484:7 SqExtctrl_1__mixin.addSub","combo":"dart-extensiononclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:496:17"}
+{"callee":"fixture.dart:491:7 CtxMixinC.run","combo":"dart-extensiononclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:507:21"}
 {"callee":"fixture.dart:49:7 SqExtflow_extension_on_sub_method_arg__generic.addSub","combo":"dart-extensiononclause@generic:ret","ctx":"generic","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:68:15"}
 {"callee":"fixture.dart:62:5 ctxGenE","combo":"dart-extensiononclause@generic:ret","ctx":"generic","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:58:16"}
 {"callee":"fixture.dart:79:7 SqExtflow_extension_on_sub_method_arg__file.addSub","combo":"dart-extensiononclause@file:ret","ctx":"file","dir":"ret","fixture":"extensiononclause","implicit":false,"site":"carrier.part.dart:8:15"}

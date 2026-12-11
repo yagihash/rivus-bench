@@ -342,4 +342,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_capture_read__call': flow_capture_read__call, 'flow_capture_read__generic': flow_capture_read__generic, 'flow_capture_read__file': flow_capture_read__file, 'flow_capture_read__pkg': flow_capture_read__pkg, 'flow_capture_read__closure': flow_capture_read__closure, 'flow_capture_read__iface': flow_capture_read__iface, 'flow_capture_read__field': flow_capture_read__field, 'flow_capture_read__elem': flow_capture_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:346:7 CtxMixinE.run');
+    final u = 40;
+    final a = ctxSrc;
+    final b = 20;
+    final w = 30;
+    var n = 0;
+    final f = (int x) {
+      p('fixture.dart:353:15 func-lit');
+      n = w;
+      return x + a;
+    };
+    final r = f(b);
+    return r + n;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_capture_read__mixin() {
+  p('fixture.dart:365:6 flow_capture_read__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:374:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final b = 20;
+    final w = 30;
+    var n = 0;
+    final f = (int x) {
+      p('fixture.dart:381:15 func-lit');
+      n = w;
+      return x + a;
+    };
+    final r = f(b);
+    return r + n;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:393:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_capture_read__call': flow_capture_read__call, 'flow_capture_read__generic': flow_capture_read__generic, 'flow_capture_read__file': flow_capture_read__file, 'flow_capture_read__pkg': flow_capture_read__pkg, 'flow_capture_read__closure': flow_capture_read__closure, 'flow_capture_read__iface': flow_capture_read__iface, 'flow_capture_read__field': flow_capture_read__field, 'flow_capture_read__elem': flow_capture_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_capture_read__mixin': flow_capture_read__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -275,7 +275,8 @@
         "iface",
         "field",
         "elem",
-        "ref"
+        "ref",
+        "mixin"
       ],
       "rows": [
         {
@@ -387,6 +388,18 @@
           "calls_rows": 0
         },
         {
+          "id": "go-basiclit@mixin",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "mixin",
+          "state": "n/a",
+          "reason": "the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit)",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
           "id": "go-ifstmt--if@call",
           "kind": "IfStmt",
           "variant": "if",
@@ -493,13 +506,25 @@
           "reps": 3,
           "flow_rows": 0,
           "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@mixin",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "mixin",
+          "state": "n/a",
+          "reason": "the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit)",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
         }
       ],
       "counts": {
         "template": 8,
-        "na": 2,
+        "na": 4,
         "todo": 8,
-        "cells": 18,
+        "cells": 20,
         "base_rows": 2,
         "reps": 5,
         "flow_rows": 3,
@@ -520,7 +545,8 @@
         "bound",
         "impl-arg",
         "impl-ret",
-        "bound-dyn"
+        "bound-dyn",
+        "mixin"
       ],
       "rows": [],
       "counts": {
@@ -546,7 +572,8 @@
         "iface",
         "field",
         "elem",
-        "ref"
+        "ref",
+        "mixin"
       ],
       "rows": [
         {
@@ -651,6 +678,18 @@
           "variant": "-",
           "fixture": "basiclit",
           "ctx": "ref",
+          "state": "n/a",
+          "reason": "the sink is in a nested item",
+          "reps": 2,
+          "flow_rows": 0,
+          "calls_rows": 0
+        },
+        {
+          "id": "go-basiclit@mixin:ret",
+          "kind": "BasicLit",
+          "variant": "-",
+          "fixture": "basiclit",
+          "ctx": "mixin",
           "state": "n/a",
           "reason": "the sink is in a nested item",
           "reps": 2,
@@ -764,13 +803,25 @@
           "reps": 3,
           "flow_rows": 0,
           "calls_rows": 0
+        },
+        {
+          "id": "go-ifstmt--if@mixin:ret",
+          "kind": "IfStmt",
+          "variant": "if",
+          "fixture": "ifstmt--if",
+          "ctx": "mixin",
+          "state": "n/a",
+          "reason": "the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit)",
+          "reps": 3,
+          "flow_rows": 0,
+          "calls_rows": 0
         }
       ],
       "counts": {
         "template": 8,
-        "na": 10,
+        "na": 12,
         "todo": 0,
-        "cells": 18,
+        "cells": 20,
         "base_rows": 2,
         "reps": 5,
         "flow_rows": 2,
@@ -778,7 +829,9 @@
       }
     },
     "rust": {
-      "contexts": [],
+      "contexts": [
+        "mixin"
+      ],
       "not_built": [
         "call",
         "generic",

@@ -53,4 +53,12 @@
 {"callee":"fixture.dart:71:3 Sbflow_super_call_arg_field__file","combo":"dart-superconstructorinvocation@file","ctx":"file","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:78:9"}
 {"callee":"fixture.dart:735:3 Sbctrl_2__field","combo":"dart-superconstructorinvocation@field","ctx":"field","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:742:9"}
 {"callee":"fixture.dart:764:3 Sbctrl_2__elem","combo":"dart-superconstructorinvocation@elem","ctx":"elem","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:771:9"}
+{"callee":"fixture.dart:788:3 Sbflow_super_call_arg_field__mixin","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:795:9"}
+{"callee":"fixture.dart:799:8 CtxMixinE.run","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:814:8"}
+{"callee":"fixture.dart:820:3 Sbctrl_1__mixin","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:827:9"}
+{"callee":"fixture.dart:831:8 CtxMixinC.run","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:846:8"}
+{"callee":"fixture.dart:852:3 Sbflow_super_call_arg_field_string__mixin","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:859:9"}
+{"callee":"fixture.dart:863:8 CtxMixinSE.run","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:878:8"}
+{"callee":"fixture.dart:884:3 Sbctrl_2__mixin","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:891:9"}
+{"callee":"fixture.dart:895:8 CtxMixinSC.run","combo":"dart-superconstructorinvocation@mixin","ctx":"mixin","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:910:8"}
 {"callee":"fixture.dart:96:3 Sbflow_super_call_arg_field__closure","combo":"dart-superconstructorinvocation@closure","ctx":"closure","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:103:9"}

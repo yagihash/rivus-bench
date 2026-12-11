@@ -25,7 +25,11 @@
 {"callee":"fixture.dart:329:8 CtxBoxC.run","combo":"dart-mixindeclaration@field:ret","ctx":"field","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:343:8"}
 {"callee":"fixture.dart:349:7 Passctrl_1__elem.pass","combo":"dart-mixindeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:361:15"}
 {"callee":"fixture.dart:356:11 ctxElemC","combo":"dart-mixindeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:368:16"}
+{"callee":"fixture.dart:374:7 Passflow_mixin_method_arg__mixin.pass","combo":"dart-mixindeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:387:17"}
+{"callee":"fixture.dart:382:7 CtxMixinE.run","combo":"dart-mixindeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:398:21"}
 {"callee":"fixture.dart:38:7 Passflow_mixin_method_arg__generic.pass","combo":"dart-mixindeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:58:15"}
+{"callee":"fixture.dart:403:7 Passctrl_1__mixin.pass","combo":"dart-mixindeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:416:17"}
+{"callee":"fixture.dart:411:7 CtxMixinC.run","combo":"dart-mixindeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:427:21"}
 {"callee":"fixture.dart:52:5 ctxGenE","combo":"dart-mixindeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:48:16"}
 {"callee":"fixture.dart:63:7 Passflow_mixin_method_arg__file.pass","combo":"dart-mixindeclaration@file:ret","ctx":"file","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:85:7 Passflow_mixin_method_arg__closure.pass","combo":"dart-mixindeclaration@closure:ret","ctx":"closure","dir":"ret","fixture":"mixindeclaration","implicit":false,"site":"fixture.dart:100:17"}

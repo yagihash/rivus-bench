@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:605:3 Rnctrl_2__field.make","combo":"dart-primaryconstructorname@field","ctx":"field","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:622:29"}
 {"callee":"fixture.dart:61:3 Rnflow_named_primary_field__file.make","combo":"dart-primaryconstructorname@file","ctx":"file","fixture":"primaryconstructorname","implicit":false,"site":"carrier.part.dart:7:46"}
 {"callee":"fixture.dart:629:3 Rnctrl_2__elem.make","combo":"dart-primaryconstructorname@elem","ctx":"elem","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:641:28"}
+{"callee":"fixture.dart:648:3 Rnflow_named_primary_field__mixin.make","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:658:49"}
+{"callee":"fixture.dart:654:8 CtxMixinE.run","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:669:8"}
+{"callee":"fixture.dart:675:3 Rnctrl_1__mixin.make","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:685:31"}
+{"callee":"fixture.dart:681:8 CtxMixinC.run","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:696:8"}
+{"callee":"fixture.dart:702:3 Rnflow_named_primary_field_string__mixin.make","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:712:56"}
+{"callee":"fixture.dart:708:8 CtxMixinSE.run","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:723:8"}
+{"callee":"fixture.dart:729:3 Rnctrl_2__mixin.make","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:739:31"}
+{"callee":"fixture.dart:735:8 CtxMixinSC.run","combo":"dart-primaryconstructorname@mixin","ctx":"mixin","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:750:8"}
 {"callee":"fixture.dart:81:3 Rnflow_named_primary_field__closure.make","combo":"dart-primaryconstructorname@closure","ctx":"closure","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:93:51"}
 {"callee":"fixture.dart:89:17 func-lit","combo":"dart-primaryconstructorname@closure","ctx":"closure","fixture":"primaryconstructorname","implicit":false,"site":"fixture.dart:96:8"}

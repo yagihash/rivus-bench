@@ -67,4 +67,14 @@
 {"callee":"fixture.dart:816:8 fctrl_2__field","combo":"dart-returnstatement@field","ctx":"field","fixture":"returnstatement","implicit":false,"site":"fixture.dart:838:13"}
 {"callee":"fixture.dart:82:5 fflow_return_early__closure","combo":"dart-returnstatement@closure","ctx":"closure","fixture":"returnstatement","implicit":false,"site":"fixture.dart:99:15"}
 {"callee":"fixture.dart:842:8 fctrl_2__elem","combo":"dart-returnstatement@elem","ctx":"elem","fixture":"returnstatement","implicit":false,"site":"fixture.dart:859:13"}
+{"callee":"fixture.dart:863:5 fflow_return_early__mixin","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:878:15"}
+{"callee":"fixture.dart:872:8 CtxMixinE.run","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:889:8"}
+{"callee":"fixture.dart:892:5 fflow_return_cond__mixin","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:907:15"}
+{"callee":"fixture.dart:901:8 CtxMixinI.run","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:918:8"}
+{"callee":"fixture.dart:921:5 fctrl_1__mixin","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:936:15"}
+{"callee":"fixture.dart:930:8 CtxMixinC.run","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:947:8"}
 {"callee":"fixture.dart:93:17 func-lit","combo":"dart-returnstatement@closure","ctx":"closure","fixture":"returnstatement","implicit":false,"site":"fixture.dart:102:8"}
+{"callee":"fixture.dart:950:8 fflow_return_early_string__mixin","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:965:15"}
+{"callee":"fixture.dart:959:8 CtxMixinSE.run","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:976:8"}
+{"callee":"fixture.dart:979:8 fctrl_2__mixin","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:994:15"}
+{"callee":"fixture.dart:988:8 CtxMixinSC.run","combo":"dart-returnstatement@mixin","ctx":"mixin","fixture":"returnstatement","implicit":false,"site":"fixture.dart:1005:8"}

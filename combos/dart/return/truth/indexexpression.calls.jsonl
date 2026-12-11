@@ -41,7 +41,13 @@
 {"callee":"fixture.dart:413:16 Ixctrl_1__elem.[]","combo":"dart-indexexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:429:14"}
 {"callee":"fixture.dart:417:17 Ixctrl_1__elem.[]=","combo":"dart-indexexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:428:4"}
 {"callee":"fixture.dart:423:11 ctxElemC","combo":"dart-indexexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"indexexpression","implicit":false,"site":"fixture.dart:436:16"}
+{"callee":"fixture.dart:443:16 Ixflow_store_load__mixin.[]","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:460:16"}
+{"callee":"fixture.dart:447:17 Ixflow_store_load__mixin.[]=","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:459:6"}
 {"callee":"fixture.dart:44:16 Ixflow_store_load__generic.[]","combo":"dart-indexexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:68:14"}
+{"callee":"fixture.dart:454:7 CtxMixinE.run","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":false,"site":"fixture.dart:471:21"}
+{"callee":"fixture.dart:477:16 Ixctrl_1__mixin.[]","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:494:16"}
+{"callee":"fixture.dart:481:17 Ixctrl_1__mixin.[]=","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:493:6"}
+{"callee":"fixture.dart:488:7 CtxMixinC.run","combo":"dart-indexexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"indexexpression","implicit":false,"site":"fixture.dart:505:21"}
 {"callee":"fixture.dart:48:17 Ixflow_store_load__generic.[]=","combo":"dart-indexexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:67:4"}
 {"callee":"fixture.dart:61:5 ctxGenE","combo":"dart-indexexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"indexexpression","implicit":false,"site":"fixture.dart:57:16"}
 {"callee":"fixture.dart:74:16 Ixflow_store_load__file.[]","combo":"dart-indexexpression@file:ret","ctx":"file","dir":"ret","fixture":"indexexpression","implicit":true,"kind":"operator","site":"carrier.part.dart:9:14"}

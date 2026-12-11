@@ -258,4 +258,46 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_assignvar_swap__call': flow_assignvar_swap__call, 'flow_assignvar_swap__generic': flow_assignvar_swap__generic, 'flow_assignvar_swap__file': flow_assignvar_swap__file, 'flow_assignvar_swap__pkg': flow_assignvar_swap__pkg, 'flow_assignvar_swap__closure': flow_assignvar_swap__closure, 'flow_assignvar_swap__iface': flow_assignvar_swap__iface, 'flow_assignvar_swap__field': flow_assignvar_swap__field, 'flow_assignvar_swap__elem': flow_assignvar_swap__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:262:7 CtxMixinE.run');
+    int a = 10;
+    int b = ctxSrc;
+    final u = 30;
+    [a, b] = [b, a];
+    return a;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_assignvar_swap__mixin() {
+  p('fixture.dart:274:6 flow_assignvar_swap__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:283:7 CtxMixinC.run');
+    int a = 10;
+    int b = 20;
+    final u = ctxSrc;
+    [a, b] = [b, a];
+    return a;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:295:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_assignvar_swap__call': flow_assignvar_swap__call, 'flow_assignvar_swap__generic': flow_assignvar_swap__generic, 'flow_assignvar_swap__file': flow_assignvar_swap__file, 'flow_assignvar_swap__pkg': flow_assignvar_swap__pkg, 'flow_assignvar_swap__closure': flow_assignvar_swap__closure, 'flow_assignvar_swap__iface': flow_assignvar_swap__iface, 'flow_assignvar_swap__field': flow_assignvar_swap__field, 'flow_assignvar_swap__elem': flow_assignvar_swap__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_assignvar_swap__mixin': flow_assignvar_swap__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

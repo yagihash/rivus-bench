@@ -386,4 +386,64 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_factory_arg_field__call': flow_factory_arg_field__call, 'flow_factory_arg_field__generic': flow_factory_arg_field__generic, 'flow_factory_arg_field__file': flow_factory_arg_field__file, 'flow_factory_arg_field__pkg': flow_factory_arg_field__pkg, 'flow_factory_arg_field__closure': flow_factory_arg_field__closure, 'flow_factory_arg_field__iface': flow_factory_arg_field__iface, 'flow_factory_arg_field__field': flow_factory_arg_field__field, 'flow_factory_arg_field__elem': flow_factory_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Shapeflow_factory_arg_field__mixin {
+  final int n;
+  Shapeflow_factory_arg_field__mixin._(this.n);
+
+  factory Shapeflow_factory_arg_field__mixin(int n) {
+    p('fixture.dart:393:11 Shapeflow_factory_arg_field__mixin');
+    return Shapeflow_factory_arg_field__mixin._(n);
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:400:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Shapeflow_factory_arg_field__mixin(a).n;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_factory_arg_field__mixin() {
+  p('fixture.dart:411:6 flow_factory_arg_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Shapectrl_1__mixin {
+  final int n;
+  Shapectrl_1__mixin._(this.n);
+
+  factory Shapectrl_1__mixin(int n) {
+    p('fixture.dart:423:11 Shapectrl_1__mixin');
+    return Shapectrl_1__mixin._(n);
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:430:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Shapectrl_1__mixin(a).n;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:441:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_factory_arg_field__call': flow_factory_arg_field__call, 'flow_factory_arg_field__generic': flow_factory_arg_field__generic, 'flow_factory_arg_field__file': flow_factory_arg_field__file, 'flow_factory_arg_field__pkg': flow_factory_arg_field__pkg, 'flow_factory_arg_field__closure': flow_factory_arg_field__closure, 'flow_factory_arg_field__iface': flow_factory_arg_field__iface, 'flow_factory_arg_field__field': flow_factory_arg_field__field, 'flow_factory_arg_field__elem': flow_factory_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_factory_arg_field__mixin': flow_factory_arg_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

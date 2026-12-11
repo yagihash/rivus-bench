@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:66:35 Cellflow_this_field_chain__file.put","combo":"dart-thisexpression@file","ctx":"file","fixture":"thisexpression","implicit":false,"site":"carrier.part.dart:8:16"}
 {"callee":"fixture.dart:674:21 Cellctrl_2__field.put","combo":"dart-thisexpression@field","ctx":"field","fixture":"thisexpression","implicit":false,"site":"fixture.dart:694:16"}
 {"callee":"fixture.dart:701:20 Cellctrl_2__elem.put","combo":"dart-thisexpression@elem","ctx":"elem","fixture":"thisexpression","implicit":false,"site":"fixture.dart:716:16"}
+{"callee":"fixture.dart:723:36 Cellflow_this_field_chain__mixin.put","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:736:18"}
+{"callee":"fixture.dart:731:8 CtxMixinE.run","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:748:8"}
+{"callee":"fixture.dart:753:21 Cellctrl_1__mixin.put","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:766:18"}
+{"callee":"fixture.dart:761:8 CtxMixinC.run","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:778:8"}
+{"callee":"fixture.dart:783:43 Cellflow_this_field_chain_string__mixin.put","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:796:18"}
+{"callee":"fixture.dart:791:8 CtxMixinSE.run","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:808:8"}
+{"callee":"fixture.dart:813:21 Cellctrl_2__mixin.put","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:826:18"}
+{"callee":"fixture.dart:821:8 CtxMixinSC.run","combo":"dart-thisexpression@mixin","ctx":"mixin","fixture":"thisexpression","implicit":false,"site":"fixture.dart:838:8"}
 {"callee":"fixture.dart:87:38 Cellflow_this_field_chain__closure.put","combo":"dart-thisexpression@closure","ctx":"closure","fixture":"thisexpression","implicit":false,"site":"fixture.dart:102:18"}
 {"callee":"fixture.dart:97:17 func-lit","combo":"dart-thisexpression@closure","ctx":"closure","fixture":"thisexpression","implicit":false,"site":"fixture.dart:106:8"}

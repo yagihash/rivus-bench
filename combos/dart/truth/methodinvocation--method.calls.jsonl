@@ -23,6 +23,14 @@
 {"callee":"fixture.dart:1287:10 Fxctrl_2__field.addf","combo":"dart-methodinvocation--method@field","ctx":"field","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1312:15"}
 {"callee":"fixture.dart:131:7 Fxflow_method_arg__file.addf","combo":"dart-methodinvocation--method@file","ctx":"file","fixture":"methodinvocation--method","implicit":false,"site":"carrier.part.dart:10:15"}
 {"callee":"fixture.dart:1337:10 Fxctrl_2__elem.addf","combo":"dart-methodinvocation--method@elem","ctx":"elem","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1357:15"}
+{"callee":"fixture.dart:1382:7 Fxflow_method_arg__mixin.addf","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1400:17"}
+{"callee":"fixture.dart:1393:8 CtxMixinE.run","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1411:8"}
+{"callee":"fixture.dart:1435:7 Fxctrl_1__mixin.addf","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1453:17"}
+{"callee":"fixture.dart:1446:8 CtxMixinC.run","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1464:8"}
+{"callee":"fixture.dart:1488:10 Fxflow_method_arg_string__mixin.addf","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1506:17"}
+{"callee":"fixture.dart:1499:8 CtxMixinSE.run","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1517:8"}
+{"callee":"fixture.dart:1541:10 Fxctrl_2__mixin.addf","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1559:17"}
+{"callee":"fixture.dart:1552:8 CtxMixinSC.run","combo":"dart-methodinvocation--method@mixin","ctx":"mixin","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:1570:8"}
 {"callee":"fixture.dart:174:7 Fxflow_method_arg__closure.addf","combo":"dart-methodinvocation--method@closure","ctx":"closure","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:194:17"}
 {"callee":"fixture.dart:187:17 func-lit","combo":"dart-methodinvocation--method@closure","ctx":"closure","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:197:8"}
 {"callee":"fixture.dart:221:7 Fxflow_method_arg__iface.addf","combo":"dart-methodinvocation--method@iface","ctx":"iface","fixture":"methodinvocation--method","implicit":false,"site":"fixture.dart:243:17"}

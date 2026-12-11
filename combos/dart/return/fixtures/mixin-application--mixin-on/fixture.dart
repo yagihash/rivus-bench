@@ -482,4 +482,78 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on__call': flow_mixin_on__call, 'flow_mixin_on__generic': flow_mixin_on__generic, 'flow_mixin_on__file': flow_mixin_on__file, 'flow_mixin_on__pkg': flow_mixin_on__pkg, 'flow_mixin_on__closure': flow_mixin_on__closure, 'flow_mixin_on__iface': flow_mixin_on__iface, 'flow_mixin_on__field': flow_mixin_on__field, 'flow_mixin_on__elem': flow_mixin_on__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Boflow_mixin_on__mixin {
+  int core(int v) {
+    p('fixture.dart:486:7 Boflow_mixin_on__mixin.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on__mixin on Boflow_mixin_on__mixin {
+  int reach(int v) {
+    p('fixture.dart:493:7 Rcflow_mixin_on__mixin.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on__mixin extends Boflow_mixin_on__mixin with Rcflow_mixin_on__mixin {}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:502:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final h = Hoflow_mixin_on__mixin();
+    final r = h.reach(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_mixin_on__mixin() {
+  p('fixture.dart:514:6 flow_mixin_on__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Boctrl_1__mixin {
+  int core(int v) {
+    p('fixture.dart:523:7 Boctrl_1__mixin.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_1__mixin on Boctrl_1__mixin {
+  int reach(int v) {
+    p('fixture.dart:530:7 Rcctrl_1__mixin.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_1__mixin extends Boctrl_1__mixin with Rcctrl_1__mixin {}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:539:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final h = Hoctrl_1__mixin();
+    final r = h.reach(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:551:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on__call': flow_mixin_on__call, 'flow_mixin_on__generic': flow_mixin_on__generic, 'flow_mixin_on__file': flow_mixin_on__file, 'flow_mixin_on__pkg': flow_mixin_on__pkg, 'flow_mixin_on__closure': flow_mixin_on__closure, 'flow_mixin_on__iface': flow_mixin_on__iface, 'flow_mixin_on__field': flow_mixin_on__field, 'flow_mixin_on__elem': flow_mixin_on__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_on__mixin': flow_mixin_on__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

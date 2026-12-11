@@ -544,4 +544,94 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_continue_inner__call': flow_continue_inner__call, 'flow_continue_inner__generic': flow_continue_inner__generic, 'flow_continue_inner__file': flow_continue_inner__file, 'flow_continue_inner__pkg': flow_continue_inner__pkg, 'flow_continue_inner__closure': flow_continue_inner__closure, 'flow_continue_inner__iface': flow_continue_inner__iface, 'flow_continue_inner__field': flow_continue_inner__field, 'flow_continue_inner__elem': flow_continue_inner__elem, 'flow_continue_outer_cond__call': flow_continue_outer_cond__call, 'flow_continue_outer_cond__generic': flow_continue_outer_cond__generic, 'flow_continue_outer_cond__file': flow_continue_outer_cond__file, 'flow_continue_outer_cond__pkg': flow_continue_outer_cond__pkg, 'flow_continue_outer_cond__closure': flow_continue_outer_cond__closure, 'flow_continue_outer_cond__iface': flow_continue_outer_cond__iface, 'flow_continue_outer_cond__field': flow_continue_outer_cond__field, 'flow_continue_outer_cond__elem': flow_continue_outer_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:548:7 CtxMixinE.run');
+    var x = 10;
+    final c = 40;
+    final u = 50;
+    outer:
+    for (var i = 0; i < 2; i++) {
+      for (var j = 0; j < 2; j++) {
+        if (c >= 0 && d()) {
+          continue outer;
+        }
+        x = ctxSrc;
+      }
+      x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_continue_inner__mixin() {
+  p('fixture.dart:569:6 flow_continue_inner__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:578:7 CtxMixinI.run');
+    var x = 10;
+    final c = ctxSrc;
+    final u = 50;
+    outer:
+    for (var i = 0; i < 2; i++) {
+      for (var j = 0; j < 2; j++) {
+        if (c >= 0 && d()) {
+          continue outer;
+        }
+        x = 20;
+      }
+      x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_continue_outer_cond__mixin() {
+  p('fixture.dart:599:6 flow_continue_outer_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:608:7 CtxMixinC.run');
+    var x = 10;
+    final c = 40;
+    final u = ctxSrc;
+    outer:
+    for (var i = 0; i < 2; i++) {
+      for (var j = 0; j < 2; j++) {
+        if (c >= 0 && d()) {
+          continue outer;
+        }
+        x = 20;
+      }
+      x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:629:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_continue_inner__call': flow_continue_inner__call, 'flow_continue_inner__generic': flow_continue_inner__generic, 'flow_continue_inner__file': flow_continue_inner__file, 'flow_continue_inner__pkg': flow_continue_inner__pkg, 'flow_continue_inner__closure': flow_continue_inner__closure, 'flow_continue_inner__iface': flow_continue_inner__iface, 'flow_continue_inner__field': flow_continue_inner__field, 'flow_continue_inner__elem': flow_continue_inner__elem, 'flow_continue_outer_cond__call': flow_continue_outer_cond__call, 'flow_continue_outer_cond__generic': flow_continue_outer_cond__generic, 'flow_continue_outer_cond__file': flow_continue_outer_cond__file, 'flow_continue_outer_cond__pkg': flow_continue_outer_cond__pkg, 'flow_continue_outer_cond__closure': flow_continue_outer_cond__closure, 'flow_continue_outer_cond__iface': flow_continue_outer_cond__iface, 'flow_continue_outer_cond__field': flow_continue_outer_cond__field, 'flow_continue_outer_cond__elem': flow_continue_outer_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_continue_inner__mixin': flow_continue_inner__mixin, 'flow_continue_outer_cond__mixin': flow_continue_outer_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

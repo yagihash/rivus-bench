@@ -544,4 +544,94 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_invoke_arg__call': flow_invoke_arg__call, 'flow_invoke_arg__generic': flow_invoke_arg__generic, 'flow_invoke_arg__file': flow_invoke_arg__file, 'flow_invoke_arg__pkg': flow_invoke_arg__pkg, 'flow_invoke_arg__closure': flow_invoke_arg__closure, 'flow_invoke_arg__iface': flow_invoke_arg__iface, 'flow_invoke_arg__field': flow_invoke_arg__field, 'flow_invoke_arg__elem': flow_invoke_arg__elem, 'flow_callee_choice__call': flow_callee_choice__call, 'flow_callee_choice__generic': flow_callee_choice__generic, 'flow_callee_choice__file': flow_callee_choice__file, 'flow_callee_choice__pkg': flow_callee_choice__pkg, 'flow_callee_choice__closure': flow_callee_choice__closure, 'flow_callee_choice__iface': flow_callee_choice__iface, 'flow_callee_choice__field': flow_callee_choice__field, 'flow_callee_choice__elem': flow_callee_choice__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:548:7 CtxMixinE.run');
+    final c = 20;
+    final u = 30;
+    final a = ctxSrc;
+    final f1 = (int x) {
+      p('fixture.dart:553:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:557:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_invoke_arg__mixin() {
+  p('fixture.dart:569:6 flow_invoke_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:578:7 CtxMixinI.run');
+    final c = ctxSrc;
+    final u = 30;
+    final a = 10;
+    final f1 = (int x) {
+      p('fixture.dart:583:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:587:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    return r;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_callee_choice__mixin() {
+  p('fixture.dart:599:6 flow_callee_choice__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:608:7 CtxMixinC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = 10;
+    final f1 = (int x) {
+      p('fixture.dart:613:16 func-lit');
+      return x + -5;
+    };
+    final f2 = (int x) {
+      p('fixture.dart:617:16 func-lit');
+      return x;
+    };
+    final g = c >= 0 && d() ? f1 : f2;
+    final r = (g)(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:629:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_invoke_arg__call': flow_invoke_arg__call, 'flow_invoke_arg__generic': flow_invoke_arg__generic, 'flow_invoke_arg__file': flow_invoke_arg__file, 'flow_invoke_arg__pkg': flow_invoke_arg__pkg, 'flow_invoke_arg__closure': flow_invoke_arg__closure, 'flow_invoke_arg__iface': flow_invoke_arg__iface, 'flow_invoke_arg__field': flow_invoke_arg__field, 'flow_invoke_arg__elem': flow_invoke_arg__elem, 'flow_callee_choice__call': flow_callee_choice__call, 'flow_callee_choice__generic': flow_callee_choice__generic, 'flow_callee_choice__file': flow_callee_choice__file, 'flow_callee_choice__pkg': flow_callee_choice__pkg, 'flow_callee_choice__closure': flow_callee_choice__closure, 'flow_callee_choice__iface': flow_callee_choice__iface, 'flow_callee_choice__field': flow_callee_choice__field, 'flow_callee_choice__elem': flow_callee_choice__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_invoke_arg__mixin': flow_invoke_arg__mixin, 'flow_callee_choice__mixin': flow_callee_choice__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

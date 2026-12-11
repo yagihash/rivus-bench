@@ -246,4 +246,44 @@ Future<void> ctrl_1__elem() async {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value__call': flow_await_future_value__call, 'flow_await_future_value__generic': flow_await_future_value__generic, 'flow_await_future_value__file': flow_await_future_value__file, 'flow_await_future_value__pkg': flow_await_future_value__pkg, 'flow_await_future_value__closure': flow_await_future_value__closure, 'flow_await_future_value__iface': flow_await_future_value__iface, 'flow_await_future_value__field': flow_await_future_value__field, 'flow_await_future_value__elem': flow_await_future_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  Future<int> run(int ctxSrc) async {
+    p('fixture.dart:250:15 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = await Future<int>.value(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+Future<void> flow_await_future_value__mixin() async {
+  p('fixture.dart:261:14 flow_await_future_value__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = await ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  Future<int> run(int ctxSrc) async {
+    p('fixture.dart:270:15 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = await Future<int>.value(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+Future<void> ctrl_1__mixin() async {
+  p('fixture.dart:281:14 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = await ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_await_future_value__call': flow_await_future_value__call, 'flow_await_future_value__generic': flow_await_future_value__generic, 'flow_await_future_value__file': flow_await_future_value__file, 'flow_await_future_value__pkg': flow_await_future_value__pkg, 'flow_await_future_value__closure': flow_await_future_value__closure, 'flow_await_future_value__iface': flow_await_future_value__iface, 'flow_await_future_value__field': flow_await_future_value__field, 'flow_await_future_value__elem': flow_await_future_value__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_await_future_value__mixin': flow_await_future_value__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

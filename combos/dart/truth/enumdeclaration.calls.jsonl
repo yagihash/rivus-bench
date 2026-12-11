@@ -7,6 +7,8 @@
 {"callee":"fixture.dart:15:6 ctxCallI","combo":"dart-enumdeclaration@call","ctx":"call","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:26:3"}
 {"callee":"fixture.dart:181:17 func-lit","combo":"dart-enumdeclaration@closure","ctx":"closure","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:188:8"}
 {"callee":"fixture.dart:198:8 CtxImplC.run","combo":"dart-enumdeclaration@iface","ctx":"iface","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:211:8"}
+{"callee":"fixture.dart:248:8 CtxMixinI.run","combo":"dart-enumdeclaration@mixin","ctx":"mixin","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:263:8"}
+{"callee":"fixture.dart:269:8 CtxMixinC.run","combo":"dart-enumdeclaration@mixin","ctx":"mixin","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:284:8"}
 {"callee":"fixture.dart:37:6 ctxGenI","combo":"dart-enumdeclaration@generic","ctx":"generic","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:34:3"}
 {"callee":"fixture.dart:65:17 func-lit","combo":"dart-enumdeclaration@closure","ctx":"closure","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:72:8"}
 {"callee":"fixture.dart:82:8 CtxImplI.run","combo":"dart-enumdeclaration@iface","ctx":"iface","fixture":"enumdeclaration","implicit":false,"site":"fixture.dart:95:8"}

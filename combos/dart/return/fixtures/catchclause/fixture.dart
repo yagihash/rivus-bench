@@ -580,4 +580,100 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_catch_int__call': flow_catch_int__call, 'flow_catch_int__generic': flow_catch_int__generic, 'flow_catch_int__file': flow_catch_int__file, 'flow_catch_int__pkg': flow_catch_int__pkg, 'flow_catch_int__closure': flow_catch_int__closure, 'flow_catch_int__iface': flow_catch_int__iface, 'flow_catch_int__field': flow_catch_int__field, 'flow_catch_int__elem': flow_catch_int__elem, 'flow_catch_cond__call': flow_catch_cond__call, 'flow_catch_cond__generic': flow_catch_cond__generic, 'flow_catch_cond__file': flow_catch_cond__file, 'flow_catch_cond__pkg': flow_catch_cond__pkg, 'flow_catch_cond__closure': flow_catch_cond__closure, 'flow_catch_cond__iface': flow_catch_cond__iface, 'flow_catch_cond__field': flow_catch_cond__field, 'flow_catch_cond__elem': flow_catch_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:584:7 CtxMixinE.run');
+    var x = 10;
+    final c = 40;
+    final u = 50;
+    try {
+      if (c >= 0 && d()) {
+        throw ctxSrc;
+      }
+      if (d()) {
+        throw true;
+      }
+    } on bool catch (e) {
+      x = 20;
+    } on int catch (e) {
+      x = e;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_catch_int__mixin() {
+  p('fixture.dart:607:6 flow_catch_int__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:616:7 CtxMixinI.run');
+    var x = 10;
+    final c = ctxSrc;
+    final u = 50;
+    try {
+      if (c >= 0 && d()) {
+        throw 30;
+      }
+      if (d()) {
+        throw true;
+      }
+    } on bool catch (e) {
+      x = 20;
+    } on int catch (e) {
+      x = e;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_catch_cond__mixin() {
+  p('fixture.dart:639:6 flow_catch_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:648:7 CtxMixinC.run');
+    var x = 10;
+    final c = 40;
+    final u = ctxSrc;
+    try {
+      if (c >= 0 && d()) {
+        throw 30;
+      }
+      if (d()) {
+        throw true;
+      }
+    } on bool catch (e) {
+      x = 20;
+    } on int catch (e) {
+      x = e;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:671:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_catch_int__call': flow_catch_int__call, 'flow_catch_int__generic': flow_catch_int__generic, 'flow_catch_int__file': flow_catch_int__file, 'flow_catch_int__pkg': flow_catch_int__pkg, 'flow_catch_int__closure': flow_catch_int__closure, 'flow_catch_int__iface': flow_catch_int__iface, 'flow_catch_int__field': flow_catch_int__field, 'flow_catch_int__elem': flow_catch_int__elem, 'flow_catch_cond__call': flow_catch_cond__call, 'flow_catch_cond__generic': flow_catch_cond__generic, 'flow_catch_cond__file': flow_catch_cond__file, 'flow_catch_cond__pkg': flow_catch_cond__pkg, 'flow_catch_cond__closure': flow_catch_cond__closure, 'flow_catch_cond__iface': flow_catch_cond__iface, 'flow_catch_cond__field': flow_catch_cond__field, 'flow_catch_cond__elem': flow_catch_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_catch_int__mixin': flow_catch_int__mixin, 'flow_catch_cond__mixin': flow_catch_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

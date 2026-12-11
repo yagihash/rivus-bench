@@ -328,4 +328,56 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_list_positional__call': flow_list_positional__call, 'flow_list_positional__generic': flow_list_positional__generic, 'flow_list_positional__file': flow_list_positional__file, 'flow_list_positional__pkg': flow_list_positional__pkg, 'flow_list_positional__closure': flow_list_positional__closure, 'flow_list_positional__iface': flow_list_positional__iface, 'flow_list_positional__field': flow_list_positional__field, 'flow_list_positional__elem': flow_list_positional__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int mixflow_list_positional__mixin(int x, {int q = -5}) {
+  p('fixture.dart:331:5 mixflow_list_positional__mixin');
+  return x + q;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:337:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final b = 20;
+    final u = 30;
+    final r = mixflow_list_positional__mixin(a, q: b);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_list_positional__mixin() {
+  p('fixture.dart:349:6 flow_list_positional__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int mixctrl_1__mixin(int x, {int q = -5}) {
+  p('fixture.dart:357:5 mixctrl_1__mixin');
+  return x + q;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:363:7 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    final u = ctxSrc;
+    final r = mixctrl_1__mixin(a, q: b);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:375:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_list_positional__call': flow_list_positional__call, 'flow_list_positional__generic': flow_list_positional__generic, 'flow_list_positional__file': flow_list_positional__file, 'flow_list_positional__pkg': flow_list_positional__pkg, 'flow_list_positional__closure': flow_list_positional__closure, 'flow_list_positional__iface': flow_list_positional__iface, 'flow_list_positional__field': flow_list_positional__field, 'flow_list_positional__elem': flow_list_positional__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_list_positional__mixin': flow_list_positional__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

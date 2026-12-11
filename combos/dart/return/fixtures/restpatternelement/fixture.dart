@@ -282,4 +282,50 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_rest_take__call': flow_rest_take__call, 'flow_rest_take__generic': flow_rest_take__generic, 'flow_rest_take__file': flow_rest_take__file, 'flow_rest_take__pkg': flow_rest_take__pkg, 'flow_rest_take__closure': flow_rest_take__closure, 'flow_rest_take__iface': flow_rest_take__iface, 'flow_rest_take__field': flow_rest_take__field, 'flow_rest_take__elem': flow_rest_take__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:286:7 CtxMixinE.run');
+    var ctxRes = 0;
+    final l = [10, ctxSrc];
+    final u = 30;
+    if (l case [_, ...var rest]) {
+      ctxRes = rest[0];
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_rest_take__mixin() {
+  p('fixture.dart:300:6 flow_rest_take__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:309:7 CtxMixinC.run');
+    var ctxRes = 0;
+    final l = [10, 20];
+    final u = ctxSrc;
+    if (l case [_, ...var rest]) {
+      ctxRes = rest[0];
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:323:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_rest_take__call': flow_rest_take__call, 'flow_rest_take__generic': flow_rest_take__generic, 'flow_rest_take__file': flow_rest_take__file, 'flow_rest_take__pkg': flow_rest_take__pkg, 'flow_rest_take__closure': flow_rest_take__closure, 'flow_rest_take__iface': flow_rest_take__iface, 'flow_rest_take__field': flow_rest_take__field, 'flow_rest_take__elem': flow_rest_take__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_rest_take__mixin': flow_rest_take__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

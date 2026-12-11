@@ -51,6 +51,14 @@
 {"callee":"fixture.dart:546:8 sum2ctrl_2__field","combo":"dart-argumentlist@field","ctx":"field","fixture":"argumentlist","implicit":false,"site":"fixture.dart:564:13"}
 {"callee":"fixture.dart:54:5 sum2flow_first__file","combo":"dart-argumentlist@file","ctx":"file","fixture":"argumentlist","implicit":false,"site":"carrier.part.dart:8:13"}
 {"callee":"fixture.dart:568:8 sum2ctrl_2__elem","combo":"dart-argumentlist@elem","ctx":"elem","fixture":"argumentlist","implicit":false,"site":"fixture.dart:581:13"}
+{"callee":"fixture.dart:585:5 sum2flow_first__mixin","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:596:15"}
+{"callee":"fixture.dart:591:8 CtxMixinE.run","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:607:8"}
+{"callee":"fixture.dart:610:5 sum2ctrl_1__mixin","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:621:15"}
+{"callee":"fixture.dart:616:8 CtxMixinC.run","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:632:8"}
+{"callee":"fixture.dart:635:8 sum2flow_first_string__mixin","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:646:15"}
+{"callee":"fixture.dart:641:8 CtxMixinSE.run","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:657:8"}
+{"callee":"fixture.dart:660:8 sum2ctrl_2__mixin","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:671:15"}
+{"callee":"fixture.dart:666:8 CtxMixinSC.run","combo":"dart-argumentlist@mixin","ctx":"mixin","fixture":"argumentlist","implicit":false,"site":"fixture.dart:682:8"}
 {"callee":"fixture.dart:71:5 sum2flow_first__closure","combo":"dart-argumentlist@closure","ctx":"closure","fixture":"argumentlist","implicit":false,"site":"fixture.dart:84:15"}
 {"callee":"fixture.dart:79:17 func-lit","combo":"dart-argumentlist@closure","ctx":"closure","fixture":"argumentlist","implicit":false,"site":"fixture.dart:87:8"}
 {"callee":"fixture.dart:90:5 sum2flow_first__iface","combo":"dart-argumentlist@iface","ctx":"iface","fixture":"argumentlist","implicit":false,"site":"fixture.dart:105:15"}

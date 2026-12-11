@@ -558,4 +558,100 @@ Future<void> ctrl_2__elem() async {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_async_return__call': flow_async_return__call, 'flow_async_return__generic': flow_async_return__generic, 'flow_async_return__file': flow_async_return__file, 'flow_async_return__pkg': flow_async_return__pkg, 'flow_async_return__closure': flow_async_return__closure, 'flow_async_return__iface': flow_async_return__iface, 'flow_async_return__field': flow_async_return__field, 'flow_async_return__elem': flow_async_return__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_async_return_string__call': flow_async_return_string__call, 'flow_async_return_string__generic': flow_async_return_string__generic, 'flow_async_return_string__file': flow_async_return_string__file, 'flow_async_return_string__pkg': flow_async_return_string__pkg, 'flow_async_return_string__closure': flow_async_return_string__closure, 'flow_async_return_string__iface': flow_async_return_string__iface, 'flow_async_return_string__field': flow_async_return_string__field, 'flow_async_return_string__elem': flow_async_return_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+Future<int> giveflow_async_return__mixin(int v) async {
+  p('fixture.dart:561:13 giveflow_async_return__mixin');
+  return v;
+}
+
+mixin CtxMixinE {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:567:16 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = await giveflow_async_return__mixin(a);
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+Future<void> flow_async_return__mixin() async {
+  p('fixture.dart:578:14 flow_async_return__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  await ctxH.run(ctxS);
+}
+
+Future<int> givectrl_1__mixin(int v) async {
+  p('fixture.dart:585:13 givectrl_1__mixin');
+  return v;
+}
+
+mixin CtxMixinC {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:591:16 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = await givectrl_1__mixin(a);
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+Future<void> ctrl_1__mixin() async {
+  p('fixture.dart:602:14 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  await ctxH.run(ctxS);
+}
+
+Future<String> giveflow_async_return_string__mixin(String v) async {
+  p('fixture.dart:609:16 giveflow_async_return_string__mixin');
+  return v;
+}
+
+mixin CtxMixinSE {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:615:16 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = await giveflow_async_return_string__mixin(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+Future<void> flow_async_return_string__mixin() async {
+  p('fixture.dart:626:14 flow_async_return_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  await ctxH.run(ctxS);
+}
+
+Future<String> givectrl_2__mixin(String v) async {
+  p('fixture.dart:633:16 givectrl_2__mixin');
+  return v;
+}
+
+mixin CtxMixinSC {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:639:16 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = await givectrl_2__mixin(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+Future<void> ctrl_2__mixin() async {
+  p('fixture.dart:650:14 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  await ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_async_return__call': flow_async_return__call, 'flow_async_return__generic': flow_async_return__generic, 'flow_async_return__file': flow_async_return__file, 'flow_async_return__pkg': flow_async_return__pkg, 'flow_async_return__closure': flow_async_return__closure, 'flow_async_return__iface': flow_async_return__iface, 'flow_async_return__field': flow_async_return__field, 'flow_async_return__elem': flow_async_return__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_async_return_string__call': flow_async_return_string__call, 'flow_async_return_string__generic': flow_async_return_string__generic, 'flow_async_return_string__file': flow_async_return_string__file, 'flow_async_return_string__pkg': flow_async_return_string__pkg, 'flow_async_return_string__closure': flow_async_return_string__closure, 'flow_async_return_string__iface': flow_async_return_string__iface, 'flow_async_return_string__field': flow_async_return_string__field, 'flow_async_return_string__elem': flow_async_return_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_async_return__mixin': flow_async_return__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_async_return_string__mixin': flow_async_return_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

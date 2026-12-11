@@ -325,6 +325,42 @@
      "site": "fixture.dart:703:16"
     }
    ]
+  },
+  {
+   "func": "flow_field_store__mixin",
+   "base": "field-store",
+   "ctx": "mixin",
+   "sink": "fixture.dart:757:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:756:21",
+     "callee": "fixture.dart:739:7 CtxMixinE.run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:756:21",
+     "callee": "fixture.dart:739:7 CtxMixinE.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__mixin",
+   "base": "ctrl-1",
+   "ctx": "mixin",
+   "sink": "fixture.dart:810:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:809:21",
+     "callee": "fixture.dart:792:7 CtxMixinC.run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.dart:809:21",
+     "callee": "fixture.dart:792:7 CtxMixinC.run"
+    }
+   ]
   }
  ]
 }

@@ -50,6 +50,14 @@
 {"callee":"fixture.dart:524:16 genvctrl_2__field","combo":"dart-forelement--await-for@field","ctx":"field","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:541:14"}
 {"callee":"fixture.dart:52:13 genvflow_await_for_elem__file","combo":"dart-forelement--await-for@file","ctx":"file","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"carrier.part.dart:7:14"}
 {"callee":"fixture.dart:545:16 genvctrl_2__elem","combo":"dart-forelement--await-for@elem","ctx":"elem","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:557:14"}
+{"callee":"fixture.dart:561:13 genvflow_await_for_elem__mixin","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:571:16"}
+{"callee":"fixture.dart:567:16 CtxMixinE.run","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":false,"site":"fixture.dart:582:14"}
+{"callee":"fixture.dart:585:13 genvctrl_1__mixin","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:595:16"}
+{"callee":"fixture.dart:591:16 CtxMixinC.run","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":false,"site":"fixture.dart:606:14"}
+{"callee":"fixture.dart:609:16 genvflow_await_for_elem_string__mixin","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:619:16"}
+{"callee":"fixture.dart:615:16 CtxMixinSE.run","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":false,"site":"fixture.dart:630:14"}
+{"callee":"fixture.dart:633:16 genvctrl_2__mixin","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:643:16"}
+{"callee":"fixture.dart:639:16 CtxMixinSC.run","combo":"dart-forelement--await-for@mixin","ctx":"mixin","fixture":"forelement--await-for","implicit":false,"site":"fixture.dart:654:14"}
 {"callee":"fixture.dart:69:13 genvflow_await_for_elem__closure","combo":"dart-forelement--await-for@closure","ctx":"closure","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:81:16"}
 {"callee":"fixture.dart:77:17 func-lit","combo":"dart-forelement--await-for@closure","ctx":"closure","fixture":"forelement--await-for","implicit":false,"site":"fixture.dart:84:14"}
 {"callee":"fixture.dart:87:13 genvflow_await_for_elem__iface","combo":"dart-forelement--await-for@iface","ctx":"iface","fixture":"forelement--await-for","implicit":true,"kind":"await-for","site":"fixture.dart:101:16"}

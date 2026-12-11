@@ -35,12 +35,15 @@ type Context struct{ Name, NA string }
 var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
 	"await", "then", "listen", "listen-async", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
 	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast", "any-method",
-	"bound", "impl-arg", "impl-ret", "bound-dyn"}
+	"bound", "impl-arg", "impl-ret", "bound-dyn", "mixin"}
 
 // staticOwn are the static dispatch contexts (G23), own to Rust: a trait bound (`fn f<T: Trait>(x: &T)`), `&impl Trait` as an argument,
 // `-> impl Trait` as a result, and `bound-dyn`, the control of the first: the same call with a `&dyn Trait`, which is a `dispatch` and not a
 // `static-dispatch`. Go and Dart have no such context, so they get no cell for them (not even n/a): Contexts leaves them out.
 var staticOwn = []string{"bound", "impl-arg", "impl-ret", "bound-dyn"}
+
+// mixinNA is the reason Go and Rust have no `mixin` context (G23): a cause of the language. Dart's `class C with M` is its own.
+const mixinNA = "n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit)"
 
 // IsStatic tells whether the context is one of the static dispatch contexts of Rust (G23).
 func IsStatic(ctx string) bool { return slices.Contains(staticOwn, ctx) }
@@ -150,6 +153,9 @@ func Contexts(lang string) []Context {
 		c := Context{Name: n}
 		if lang == "dart" && n == "ref" {
 			c.NA = "n/a: Dart has no pointer or reference argument: a callee cannot write into a caller's variable; an object field is the `field` context"
+		}
+		if n == "mixin" && lang != "dart" {
+			c.NA = mixinNA
 		}
 		if IsAsync(n) && !slices.Contains(asyncOwn[lang], n) {
 			c.NA = asyncNA[lang]

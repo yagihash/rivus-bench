@@ -770,4 +770,132 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_to_string__call': flow_to_string__call, 'flow_to_string__generic': flow_to_string__generic, 'flow_to_string__file': flow_to_string__file, 'flow_to_string__pkg': flow_to_string__pkg, 'flow_to_string__closure': flow_to_string__closure, 'flow_to_string__iface': flow_to_string__iface, 'flow_to_string__field': flow_to_string__field, 'flow_to_string__elem': flow_to_string__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_to_string_string__call': flow_to_string_string__call, 'flow_to_string_string__generic': flow_to_string_string__generic, 'flow_to_string_string__file': flow_to_string_string__file, 'flow_to_string_string__pkg': flow_to_string_string__pkg, 'flow_to_string_string__closure': flow_to_string_string__closure, 'flow_to_string_string__iface': flow_to_string_string__iface, 'flow_to_string_string__field': flow_to_string_string__field, 'flow_to_string_string__elem': flow_to_string_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Tagflow_to_string__mixin {
+  final int n;
+  Tagflow_to_string__mixin(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:777:10 Tagflow_to_string__mixin.toString');
+    return 'tag$n';
+  }
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:784:8 CtxMixinI.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Tagflow_to_string__mixin(a);
+    final s = 'v${o}';
+    final q = s.substring(4);
+    final r = (int.tryParse(q) ?? q) as int;
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_to_string__mixin() {
+  p('fixture.dart:798:6 flow_to_string__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+class Tagctrl_1__mixin {
+  final int n;
+  Tagctrl_1__mixin(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:809:10 Tagctrl_1__mixin.toString');
+    return 'tag$n';
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:816:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Tagctrl_1__mixin(a);
+    final s = 'v${o}';
+    final q = s.substring(4);
+    final r = (int.tryParse(q) ?? q) as int;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:830:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Tagflow_to_string_string__mixin {
+  final String n;
+  Tagflow_to_string_string__mixin(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:841:10 Tagflow_to_string_string__mixin.toString');
+    return 'tag$n';
+  }
+}
+
+mixin CtxMixinSI {
+  void run(String ctxSrc) {
+    p('fixture.dart:848:8 CtxMixinSI.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Tagflow_to_string_string__mixin(a);
+    final s = 'v${o}';
+    final q = s.substring(4);
+    final r = (int.tryParse(q) ?? q) as String;
+    sinkString(r);
+  }
+}
+
+class CtxHostSI with CtxMixinSI {}
+
+void flow_to_string_string__mixin() {
+  p('fixture.dart:862:6 flow_to_string_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSI();
+  ctxH.run(ctxS);
+}
+
+class Tagctrl_2__mixin {
+  final String n;
+  Tagctrl_2__mixin(this.n);
+  @override
+  String toString() {
+    p('fixture.dart:873:10 Tagctrl_2__mixin.toString');
+    return 'tag$n';
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:880:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Tagctrl_2__mixin(a);
+    final s = 'v${o}';
+    final q = s.substring(4);
+    final r = (int.tryParse(q) ?? q) as String;
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:894:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_to_string__call': flow_to_string__call, 'flow_to_string__generic': flow_to_string__generic, 'flow_to_string__file': flow_to_string__file, 'flow_to_string__pkg': flow_to_string__pkg, 'flow_to_string__closure': flow_to_string__closure, 'flow_to_string__iface': flow_to_string__iface, 'flow_to_string__field': flow_to_string__field, 'flow_to_string__elem': flow_to_string__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_to_string_string__call': flow_to_string_string__call, 'flow_to_string_string__generic': flow_to_string_string__generic, 'flow_to_string_string__file': flow_to_string_string__file, 'flow_to_string_string__pkg': flow_to_string_string__pkg, 'flow_to_string_string__closure': flow_to_string_string__closure, 'flow_to_string_string__iface': flow_to_string_string__iface, 'flow_to_string_string__field': flow_to_string_string__field, 'flow_to_string_string__elem': flow_to_string_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_to_string__mixin': flow_to_string__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_to_string_string__mixin': flow_to_string_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

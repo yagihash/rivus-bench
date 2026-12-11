@@ -23,6 +23,10 @@
 {"callee":"fixture.dart:241:8 CtxBoxC.run","combo":"dart-expressionfunctionbody@field:ret","ctx":"field","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:254:8"}
 {"callee":"fixture.dart:259:5 givectrl_1__elem","combo":"dart-expressionfunctionbody@elem:ret","ctx":"elem","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:265:13"}
 {"callee":"fixture.dart:261:11 ctxElemC","combo":"dart-expressionfunctionbody@elem:ret","ctx":"elem","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:272:16"}
+{"callee":"fixture.dart:277:5 giveflow_arrow_body_result__mixin","combo":"dart-expressionfunctionbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:284:15"}
+{"callee":"fixture.dart:280:7 CtxMixinE.run","combo":"dart-expressionfunctionbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:295:21"}
+{"callee":"fixture.dart:299:5 givectrl_1__mixin","combo":"dart-expressionfunctionbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:306:15"}
+{"callee":"fixture.dart:302:7 CtxMixinC.run","combo":"dart-expressionfunctionbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:317:21"}
 {"callee":"fixture.dart:30:5 giveflow_arrow_body_result__generic","combo":"dart-expressionfunctionbody@generic:ret","ctx":"generic","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:44:13"}
 {"callee":"fixture.dart:39:5 ctxGenE","combo":"dart-expressionfunctionbody@generic:ret","ctx":"generic","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"fixture.dart:35:16"}
 {"callee":"fixture.dart:48:5 giveflow_arrow_body_result__file","combo":"dart-expressionfunctionbody@file:ret","ctx":"file","dir":"ret","fixture":"expressionfunctionbody","implicit":false,"site":"carrier.part.dart:7:13"}

@@ -690,4 +690,120 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read__call': flow_body_field_write_read__call, 'flow_body_field_write_read__generic': flow_body_field_write_read__generic, 'flow_body_field_write_read__file': flow_body_field_write_read__file, 'flow_body_field_write_read__pkg': flow_body_field_write_read__pkg, 'flow_body_field_write_read__closure': flow_body_field_write_read__closure, 'flow_body_field_write_read__iface': flow_body_field_write_read__iface, 'flow_body_field_write_read__field': flow_body_field_write_read__field, 'flow_body_field_write_read__elem': flow_body_field_write_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_body_field_write_read_string__call': flow_body_field_write_read_string__call, 'flow_body_field_write_read_string__generic': flow_body_field_write_read_string__generic, 'flow_body_field_write_read_string__file': flow_body_field_write_read_string__file, 'flow_body_field_write_read_string__pkg': flow_body_field_write_read_string__pkg, 'flow_body_field_write_read_string__closure': flow_body_field_write_read_string__closure, 'flow_body_field_write_read_string__iface': flow_body_field_write_read_string__iface, 'flow_body_field_write_read_string__field': flow_body_field_write_read_string__field, 'flow_body_field_write_read_string__elem': flow_body_field_write_read_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Slotflow_body_field_write_read__mixin {
+  int s = 0;
+  int take() {
+    p('fixture.dart:695:7 Slotflow_body_field_write_read__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:702:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Slotflow_body_field_write_read__mixin();
+    o.s = a;
+    final r = o.take();
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_body_field_write_read__mixin() {
+  p('fixture.dart:715:6 flow_body_field_write_read__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Slotctrl_1__mixin {
+  int s = 0;
+  int take() {
+    p('fixture.dart:724:7 Slotctrl_1__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:731:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Slotctrl_1__mixin();
+    o.s = a;
+    final r = o.take();
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:744:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Slotflow_body_field_write_read_string__mixin {
+  String s = "";
+  String take() {
+    p('fixture.dart:753:10 Slotflow_body_field_write_read_string__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:760:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final o = Slotflow_body_field_write_read_string__mixin();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_body_field_write_read_string__mixin() {
+  p('fixture.dart:773:6 flow_body_field_write_read_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Slotctrl_2__mixin {
+  String s = "";
+  String take() {
+    p('fixture.dart:782:10 Slotctrl_2__mixin.take');
+    return s;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:789:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final o = Slotctrl_2__mixin();
+    o.s = a;
+    final r = o.take();
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:802:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_body_field_write_read__call': flow_body_field_write_read__call, 'flow_body_field_write_read__generic': flow_body_field_write_read__generic, 'flow_body_field_write_read__file': flow_body_field_write_read__file, 'flow_body_field_write_read__pkg': flow_body_field_write_read__pkg, 'flow_body_field_write_read__closure': flow_body_field_write_read__closure, 'flow_body_field_write_read__iface': flow_body_field_write_read__iface, 'flow_body_field_write_read__field': flow_body_field_write_read__field, 'flow_body_field_write_read__elem': flow_body_field_write_read__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_body_field_write_read_string__call': flow_body_field_write_read_string__call, 'flow_body_field_write_read_string__generic': flow_body_field_write_read_string__generic, 'flow_body_field_write_read_string__file': flow_body_field_write_read_string__file, 'flow_body_field_write_read_string__pkg': flow_body_field_write_read_string__pkg, 'flow_body_field_write_read_string__closure': flow_body_field_write_read_string__closure, 'flow_body_field_write_read_string__iface': flow_body_field_write_read_string__iface, 'flow_body_field_write_read_string__field': flow_body_field_write_read_string__field, 'flow_body_field_write_read_string__elem': flow_body_field_write_read_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_body_field_write_read__mixin': flow_body_field_write_read__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_body_field_write_read_string__mixin': flow_body_field_write_read_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

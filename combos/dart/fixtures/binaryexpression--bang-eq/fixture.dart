@@ -686,4 +686,120 @@ void ctrl_2__elem() {
   sink(r ? 1 : 0);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_left__call': flow_left__call, 'flow_left__generic': flow_left__generic, 'flow_left__file': flow_left__file, 'flow_left__pkg': flow_left__pkg, 'flow_left__closure': flow_left__closure, 'flow_left__iface': flow_left__iface, 'flow_left__field': flow_left__field, 'flow_left__elem': flow_left__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_left_string__call': flow_left_string__call, 'flow_left_string__generic': flow_left_string__generic, 'flow_left_string__file': flow_left_string__file, 'flow_left_string__pkg': flow_left_string__pkg, 'flow_left_string__closure': flow_left_string__closure, 'flow_left_string__iface': flow_left_string__iface, 'flow_left_string__field': flow_left_string__field, 'flow_left_string__elem': flow_left_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+int kflow_left__mixin(int v) {
+  p('fixture.dart:689:5 kflow_left__mixin');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as int;
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:697:8 CtxMixinI.run');
+    final u = 30;
+    final l0 = ctxSrc;
+    final r0 = 20;
+    final l = kflow_left__mixin(l0);
+    final rr = kflow_left__mixin(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_left__mixin() {
+  p('fixture.dart:711:6 flow_left__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+int kctrl_1__mixin(int v) {
+  p('fixture.dart:718:5 kctrl_1__mixin');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as int;
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:726:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final l0 = 10;
+    final r0 = 20;
+    final l = kctrl_1__mixin(l0);
+    final rr = kctrl_1__mixin(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:740:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+String kflow_left_string__mixin(String v) {
+  p('fixture.dart:747:8 kflow_left_string__mixin');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+mixin CtxMixinSI {
+  void run(String ctxSrc) {
+    p('fixture.dart:755:8 CtxMixinSI.run');
+    final u = "c30";
+    final l0 = ctxSrc;
+    final r0 = "c20";
+    final l = kflow_left_string__mixin(l0);
+    final rr = kflow_left_string__mixin(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+class CtxHostSI with CtxMixinSI {}
+
+void flow_left_string__mixin() {
+  p('fixture.dart:769:6 flow_left_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSI();
+  ctxH.run(ctxS);
+}
+
+String kctrl_2__mixin(String v) {
+  p('fixture.dart:776:8 kctrl_2__mixin');
+  final Object o = v;
+  final Object r = o is String ? o.substring(o.length - 1) : (o as int) & 1;
+  return r as String;
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:784:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final l0 = "c10";
+    final r0 = "c20";
+    final l = kctrl_2__mixin(l0);
+    final rr = kctrl_2__mixin(r0);
+    final r = l != rr;
+    sink(r ? 1 : 0);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:798:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_left__call': flow_left__call, 'flow_left__generic': flow_left__generic, 'flow_left__file': flow_left__file, 'flow_left__pkg': flow_left__pkg, 'flow_left__closure': flow_left__closure, 'flow_left__iface': flow_left__iface, 'flow_left__field': flow_left__field, 'flow_left__elem': flow_left__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_left_string__call': flow_left_string__call, 'flow_left_string__generic': flow_left_string__generic, 'flow_left_string__file': flow_left_string__file, 'flow_left_string__pkg': flow_left_string__pkg, 'flow_left_string__closure': flow_left_string__closure, 'flow_left_string__iface': flow_left_string__iface, 'flow_left_string__field': flow_left_string__field, 'flow_left_string__elem': flow_left_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_left__mixin': flow_left__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_left_string__mixin': flow_left_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

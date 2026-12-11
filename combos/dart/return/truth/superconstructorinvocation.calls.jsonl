@@ -27,6 +27,10 @@
 {"callee":"fixture.dart:384:8 CtxBoxC.run","combo":"dart-superconstructorinvocation@field:ret","ctx":"field","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:397:8"}
 {"callee":"fixture.dart:405:3 Sbctrl_1__elem","combo":"dart-superconstructorinvocation@elem:ret","ctx":"elem","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:412:9"}
 {"callee":"fixture.dart:415:11 ctxElemC","combo":"dart-superconstructorinvocation@elem:ret","ctx":"elem","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:426:16"}
+{"callee":"fixture.dart:434:3 Sbflow_super_call_arg_field__mixin","combo":"dart-superconstructorinvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:441:9"}
+{"callee":"fixture.dart:445:7 CtxMixinE.run","combo":"dart-superconstructorinvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:460:21"}
 {"callee":"fixture.dart:44:3 Sbflow_super_call_arg_field__generic","combo":"dart-superconstructorinvocation@generic:ret","ctx":"generic","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:51:9"}
+{"callee":"fixture.dart:467:3 Sbctrl_1__mixin","combo":"dart-superconstructorinvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:474:9"}
+{"callee":"fixture.dart:478:7 CtxMixinC.run","combo":"dart-superconstructorinvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:493:21"}
 {"callee":"fixture.dart:61:5 ctxGenE","combo":"dart-superconstructorinvocation@generic:ret","ctx":"generic","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:57:16"}
 {"callee":"fixture.dart:73:3 Sbflow_super_call_arg_field__file","combo":"dart-superconstructorinvocation@file:ret","ctx":"file","dir":"ret","fixture":"superconstructorinvocation","implicit":false,"site":"fixture.dart:80:9"}

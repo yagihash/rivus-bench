@@ -262,6 +262,7 @@ var retHopOrder = map[string][]string{
 	// G23, the static dispatch contexts of Rust: the call through the bound or `impl Trait` comes after the call of the function; bound-dyn is the control
 	"bound": {"arg-param", "static-dispatch", "return-result"}, "impl-arg": {"arg-param", "static-dispatch", "return-result"},
 	"impl-ret": {"arg-param", "static-dispatch", "return-result"}, "bound-dyn": {"arg-param", "dispatch", "return-result"},
+	"mixin": {"arg-param", "return-result"}, // G23, Dart: the method of the mixin is called on an instance of a class that applies it
 }
 
 // sortHops puts the hops in the order of names (a stable sort: two hops of one name keep their text order).

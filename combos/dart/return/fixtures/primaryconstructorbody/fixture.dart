@@ -358,4 +358,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_body_init_field__call': flow_body_init_field__call, 'flow_body_init_field__generic': flow_body_init_field__generic, 'flow_body_init_field__file': flow_body_init_field__file, 'flow_body_init_field__pkg': flow_body_init_field__pkg, 'flow_body_init_field__closure': flow_body_init_field__closure, 'flow_body_init_field__iface': flow_body_init_field__iface, 'flow_body_init_field__field': flow_body_init_field__field, 'flow_body_init_field__elem': flow_body_init_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Qbflow_body_init_field__mixin(final int x) {
+  final int y;
+
+  this : y = x {
+    p('fixture.dart:364:3 Qbflow_body_init_field__mixin');
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:370:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Qbflow_body_init_field__mixin(a).y;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_body_init_field__mixin() {
+  p('fixture.dart:381:6 flow_body_init_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Qbctrl_1__mixin(final int x) {
+  final int y;
+
+  this : y = x {
+    p('fixture.dart:392:3 Qbctrl_1__mixin');
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:398:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Qbctrl_1__mixin(a).y;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:409:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_body_init_field__call': flow_body_init_field__call, 'flow_body_init_field__generic': flow_body_init_field__generic, 'flow_body_init_field__file': flow_body_init_field__file, 'flow_body_init_field__pkg': flow_body_init_field__pkg, 'flow_body_init_field__closure': flow_body_init_field__closure, 'flow_body_init_field__iface': flow_body_init_field__iface, 'flow_body_init_field__field': flow_body_init_field__field, 'flow_body_init_field__elem': flow_body_init_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_body_init_field__mixin': flow_body_init_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

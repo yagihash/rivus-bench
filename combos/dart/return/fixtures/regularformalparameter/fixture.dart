@@ -316,4 +316,54 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_regular_arg_param__call': flow_regular_arg_param__call, 'flow_regular_arg_param__generic': flow_regular_arg_param__generic, 'flow_regular_arg_param__file': flow_regular_arg_param__file, 'flow_regular_arg_param__pkg': flow_regular_arg_param__pkg, 'flow_regular_arg_param__closure': flow_regular_arg_param__closure, 'flow_regular_arg_param__iface': flow_regular_arg_param__iface, 'flow_regular_arg_param__field': flow_regular_arg_param__field, 'flow_regular_arg_param__elem': flow_regular_arg_param__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int twiceflow_regular_arg_param__mixin(x) {
+  p('fixture.dart:319:5 twiceflow_regular_arg_param__mixin');
+  return x + x;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:325:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = twiceflow_regular_arg_param__mixin(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_regular_arg_param__mixin() {
+  p('fixture.dart:336:6 flow_regular_arg_param__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int twicectrl_1__mixin(x) {
+  p('fixture.dart:344:5 twicectrl_1__mixin');
+  return x + x;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:350:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = twicectrl_1__mixin(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:361:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_regular_arg_param__call': flow_regular_arg_param__call, 'flow_regular_arg_param__generic': flow_regular_arg_param__generic, 'flow_regular_arg_param__file': flow_regular_arg_param__file, 'flow_regular_arg_param__pkg': flow_regular_arg_param__pkg, 'flow_regular_arg_param__closure': flow_regular_arg_param__closure, 'flow_regular_arg_param__iface': flow_regular_arg_param__iface, 'flow_regular_arg_param__field': flow_regular_arg_param__field, 'flow_regular_arg_param__elem': flow_regular_arg_param__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_regular_arg_param__mixin': flow_regular_arg_param__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

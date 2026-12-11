@@ -25,6 +25,10 @@
 {"callee":"fixture.dart:319:8 CtxBoxC.run","combo":"dart-primaryconstructorbody@field:ret","ctx":"field","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:332:8"}
 {"callee":"fixture.dart:340:3 Qbctrl_1__elem","combo":"dart-primaryconstructorbody@elem:ret","ctx":"elem","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:349:13"}
 {"callee":"fixture.dart:345:11 ctxElemC","combo":"dart-primaryconstructorbody@elem:ret","ctx":"elem","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:356:16"}
+{"callee":"fixture.dart:364:3 Qbflow_body_init_field__mixin","combo":"dart-primaryconstructorbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:374:15"}
+{"callee":"fixture.dart:370:7 CtxMixinE.run","combo":"dart-primaryconstructorbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:385:21"}
+{"callee":"fixture.dart:392:3 Qbctrl_1__mixin","combo":"dart-primaryconstructorbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:402:15"}
+{"callee":"fixture.dart:398:7 CtxMixinC.run","combo":"dart-primaryconstructorbody@mixin:ret","ctx":"mixin","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:413:21"}
 {"callee":"fixture.dart:39:3 Qbflow_body_init_field__generic","combo":"dart-primaryconstructorbody@generic:ret","ctx":"generic","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:56:13"}
 {"callee":"fixture.dart:51:5 ctxGenE","combo":"dart-primaryconstructorbody@generic:ret","ctx":"generic","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:47:16"}
 {"callee":"fixture.dart:63:3 Qbflow_body_init_field__file","combo":"dart-primaryconstructorbody@file:ret","ctx":"file","dir":"ret","fixture":"primaryconstructorbody","implicit":false,"site":"carrier.part.dart:7:13"}

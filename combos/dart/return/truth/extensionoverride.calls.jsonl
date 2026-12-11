@@ -27,6 +27,10 @@
 {"callee":"fixture.dart:378:8 CtxBoxC.run","combo":"dart-extensionoverride@field:ret","ctx":"field","dir":"ret","fixture":"extensionoverride","implicit":false,"site":"fixture.dart:393:8"}
 {"callee":"fixture.dart:403:11 EoExtctrl_1__elem.peek","combo":"dart-extensionoverride@elem:ret","ctx":"elem","dir":"ret","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"fixture.dart:415:34"}
 {"callee":"fixture.dart:409:11 ctxElemC","combo":"dart-extensionoverride@elem:ret","ctx":"elem","dir":"ret","fixture":"extensionoverride","implicit":false,"site":"fixture.dart:422:16"}
+{"callee":"fixture.dart:432:11 EoExtflow_extension_override_getter__mixin.peek","combo":"dart-extensionoverride@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"fixture.dart:445:61"}
+{"callee":"fixture.dart:439:7 CtxMixinE.run","combo":"dart-extensionoverride@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensionoverride","implicit":false,"site":"fixture.dart:456:21"}
+{"callee":"fixture.dart:465:11 EoExtctrl_1__mixin.peek","combo":"dart-extensionoverride@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"fixture.dart:478:37"}
 {"callee":"fixture.dart:46:11 EoExtflow_extension_override_getter__generic.peek","combo":"dart-extensionoverride@generic:ret","ctx":"generic","dir":"ret","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"fixture.dart:66:61"}
+{"callee":"fixture.dart:472:7 CtxMixinC.run","combo":"dart-extensionoverride@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extensionoverride","implicit":false,"site":"fixture.dart:489:21"}
 {"callee":"fixture.dart:59:5 ctxGenE","combo":"dart-extensionoverride@generic:ret","ctx":"generic","dir":"ret","fixture":"extensionoverride","implicit":false,"site":"fixture.dart:55:16"}
 {"callee":"fixture.dart:75:11 EoExtflow_extension_override_getter__file.peek","combo":"dart-extensionoverride@file:ret","ctx":"file","dir":"ret","fixture":"extensionoverride","implicit":true,"kind":"getter","site":"carrier.part.dart:9:58"}

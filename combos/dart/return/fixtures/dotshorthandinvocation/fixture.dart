@@ -386,4 +386,64 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_static_call__call': flow_static_call__call, 'flow_static_call__generic': flow_static_call__generic, 'flow_static_call__file': flow_static_call__file, 'flow_static_call__pkg': flow_static_call__pkg, 'flow_static_call__closure': flow_static_call__closure, 'flow_static_call__iface': flow_static_call__iface, 'flow_static_call__field': flow_static_call__field, 'flow_static_call__elem': flow_static_call__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Dshflow_static_call__mixin {
+  final int n;
+  Dshflow_static_call__mixin(this.n);
+  static Dshflow_static_call__mixin make(int n) {
+    p('fixture.dart:392:37 Dshflow_static_call__mixin.make');
+    final r = Dshflow_static_call__mixin(n);
+    return r;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:400:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final Dshflow_static_call__mixin b = .make(a);
+    return b.n;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_static_call__mixin() {
+  p('fixture.dart:411:6 flow_static_call__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Dshctrl_1__mixin {
+  final int n;
+  Dshctrl_1__mixin(this.n);
+  static Dshctrl_1__mixin make(int n) {
+    p('fixture.dart:422:27 Dshctrl_1__mixin.make');
+    final r = Dshctrl_1__mixin(n);
+    return r;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:430:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final Dshctrl_1__mixin b = .make(a);
+    return b.n;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:441:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_static_call__call': flow_static_call__call, 'flow_static_call__generic': flow_static_call__generic, 'flow_static_call__file': flow_static_call__file, 'flow_static_call__pkg': flow_static_call__pkg, 'flow_static_call__closure': flow_static_call__closure, 'flow_static_call__iface': flow_static_call__iface, 'flow_static_call__field': flow_static_call__field, 'flow_static_call__elem': flow_static_call__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_static_call__mixin': flow_static_call__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

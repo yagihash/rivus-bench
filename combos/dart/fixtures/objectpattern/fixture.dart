@@ -442,4 +442,84 @@ void ctrl_2__elem() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter__call': flow_objpat_getter__call, 'flow_objpat_getter__generic': flow_objpat_getter__generic, 'flow_objpat_getter__file': flow_objpat_getter__file, 'flow_objpat_getter__pkg': flow_objpat_getter__pkg, 'flow_objpat_getter__closure': flow_objpat_getter__closure, 'flow_objpat_getter__iface': flow_objpat_getter__iface, 'flow_objpat_getter__field': flow_objpat_getter__field, 'flow_objpat_getter__elem': flow_objpat_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_objpat_getter_string__call': flow_objpat_getter_string__call, 'flow_objpat_getter_string__generic': flow_objpat_getter_string__generic, 'flow_objpat_getter_string__file': flow_objpat_getter_string__file, 'flow_objpat_getter_string__pkg': flow_objpat_getter_string__pkg, 'flow_objpat_getter_string__closure': flow_objpat_getter_string__closure, 'flow_objpat_getter_string__iface': flow_objpat_getter_string__iface, 'flow_objpat_getter_string__field': flow_objpat_getter_string__field, 'flow_objpat_getter_string__elem': flow_objpat_getter_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:446:8 CtxMixinI.run');
+    final l = [10, ctxSrc];
+    final u = 30;
+    if (l case List(last: var v)) {
+      sink(v);
+    }
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_objpat_getter__mixin() {
+  p('fixture.dart:458:6 flow_objpat_getter__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:466:8 CtxMixinC.run');
+    final l = [10, 20];
+    final u = ctxSrc;
+    if (l case List(last: var v)) {
+      sink(v);
+    }
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:478:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSI {
+  void run(String ctxSrc) {
+    p('fixture.dart:486:8 CtxMixinSI.run');
+    final l = ["c10", ctxSrc];
+    final u = "c30";
+    if (l case List(last: var v)) {
+      sinkString(v);
+    }
+  }
+}
+
+class CtxHostSI with CtxMixinSI {}
+
+void flow_objpat_getter_string__mixin() {
+  p('fixture.dart:498:6 flow_objpat_getter_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:506:8 CtxMixinSC.run');
+    final l = ["c10", "c20"];
+    final u = ctxSrc;
+    if (l case List(last: var v)) {
+      sinkString(v);
+    }
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:518:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_objpat_getter__call': flow_objpat_getter__call, 'flow_objpat_getter__generic': flow_objpat_getter__generic, 'flow_objpat_getter__file': flow_objpat_getter__file, 'flow_objpat_getter__pkg': flow_objpat_getter__pkg, 'flow_objpat_getter__closure': flow_objpat_getter__closure, 'flow_objpat_getter__iface': flow_objpat_getter__iface, 'flow_objpat_getter__field': flow_objpat_getter__field, 'flow_objpat_getter__elem': flow_objpat_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_objpat_getter_string__call': flow_objpat_getter_string__call, 'flow_objpat_getter_string__generic': flow_objpat_getter_string__generic, 'flow_objpat_getter_string__file': flow_objpat_getter_string__file, 'flow_objpat_getter_string__pkg': flow_objpat_getter_string__pkg, 'flow_objpat_getter_string__closure': flow_objpat_getter_string__closure, 'flow_objpat_getter_string__iface': flow_objpat_getter_string__iface, 'flow_objpat_getter_string__field': flow_objpat_getter_string__field, 'flow_objpat_getter_string__elem': flow_objpat_getter_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_objpat_getter__mixin': flow_objpat_getter__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_objpat_getter_string__mixin': flow_objpat_getter_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

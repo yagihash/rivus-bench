@@ -880,3 +880,11 @@ func TestRetHopsOfStaticDispatch(t *testing.T) {
 		}
 	}
 }
+
+// G23: the Dart mixin context calls the method of the mixin on an instance of a class that applies it, then takes the result.
+func TestRetHopsOfMixin(t *testing.T) {
+	got, ok := retHopsOf("mixin")
+	if w := "arg-param,return-result"; !ok || strings.Join(got, ",") != w {
+		t.Errorf("mixin: %v %v, want %s", got, ok, w)
+	}
+}

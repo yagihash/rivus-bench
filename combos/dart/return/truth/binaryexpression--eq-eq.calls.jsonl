@@ -38,8 +38,14 @@
 {"callee":"fixture.dart:357:5 kctrl_1__elem","combo":"dart-binaryexpression--eq-eq@elem:ret","ctx":"elem","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:369:13"}
 {"callee":"fixture.dart:357:5 kctrl_1__elem","combo":"dart-binaryexpression--eq-eq@elem:ret","ctx":"elem","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:370:14"}
 {"callee":"fixture.dart:364:11 ctxElemC","combo":"dart-binaryexpression--eq-eq@elem:ret","ctx":"elem","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:378:16"}
+{"callee":"fixture.dart:383:5 kflow_left__mixin","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:396:15"}
+{"callee":"fixture.dart:383:5 kflow_left__mixin","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:397:16"}
 {"callee":"fixture.dart:38:5 kflow_left__generic","combo":"dart-binaryexpression--eq-eq@generic:ret","ctx":"generic","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:58:13"}
 {"callee":"fixture.dart:38:5 kflow_left__generic","combo":"dart-binaryexpression--eq-eq@generic:ret","ctx":"generic","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:59:14"}
+{"callee":"fixture.dart:391:7 CtxMixinI.run","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:409:21"}
+{"callee":"fixture.dart:413:5 kctrl_1__mixin","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:426:15"}
+{"callee":"fixture.dart:413:5 kctrl_1__mixin","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:427:16"}
+{"callee":"fixture.dart:421:7 CtxMixinC.run","combo":"dart-binaryexpression--eq-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:439:21"}
 {"callee":"fixture.dart:52:5 ctxGenI","combo":"dart-binaryexpression--eq-eq@generic:ret","ctx":"generic","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"fixture.dart:48:16"}
 {"callee":"fixture.dart:64:5 kflow_left__file","combo":"dart-binaryexpression--eq-eq@file:ret","ctx":"file","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"carrier.part.dart:8:13"}
 {"callee":"fixture.dart:64:5 kflow_left__file","combo":"dart-binaryexpression--eq-eq@file:ret","ctx":"file","dir":"ret","fixture":"binaryexpression--eq-eq","implicit":false,"site":"carrier.part.dart:9:14"}

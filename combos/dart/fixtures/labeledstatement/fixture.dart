@@ -730,4 +730,134 @@ void ctrl_2__elem() {
   sinkString(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_labeled_after__call': flow_labeled_after__call, 'flow_labeled_after__generic': flow_labeled_after__generic, 'flow_labeled_after__file': flow_labeled_after__file, 'flow_labeled_after__pkg': flow_labeled_after__pkg, 'flow_labeled_after__closure': flow_labeled_after__closure, 'flow_labeled_after__iface': flow_labeled_after__iface, 'flow_labeled_after__field': flow_labeled_after__field, 'flow_labeled_after__elem': flow_labeled_after__elem, 'flow_labeled_cond__call': flow_labeled_cond__call, 'flow_labeled_cond__generic': flow_labeled_cond__generic, 'flow_labeled_cond__file': flow_labeled_cond__file, 'flow_labeled_cond__pkg': flow_labeled_cond__pkg, 'flow_labeled_cond__closure': flow_labeled_cond__closure, 'flow_labeled_cond__iface': flow_labeled_cond__iface, 'flow_labeled_cond__field': flow_labeled_cond__field, 'flow_labeled_cond__elem': flow_labeled_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_labeled_after_string__call': flow_labeled_after_string__call, 'flow_labeled_after_string__generic': flow_labeled_after_string__generic, 'flow_labeled_after_string__file': flow_labeled_after_string__file, 'flow_labeled_after_string__pkg': flow_labeled_after_string__pkg, 'flow_labeled_after_string__closure': flow_labeled_after_string__closure, 'flow_labeled_after_string__iface': flow_labeled_after_string__iface, 'flow_labeled_after_string__field': flow_labeled_after_string__field, 'flow_labeled_after_string__elem': flow_labeled_after_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:734:8 CtxMixinE.run');
+    var x = 10;
+    final c = 30;
+    final u = 40;
+    again:
+    {
+      if (c >= 0 && d()) {
+        break again;
+      }
+      x = ctxSrc;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_labeled_after__mixin() {
+  p('fixture.dart:752:6 flow_labeled_after__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:760:8 CtxMixinI.run');
+    var x = 10;
+    final c = ctxSrc;
+    final u = 40;
+    again:
+    {
+      if (c >= 0 && d()) {
+        break again;
+      }
+      x = 20;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_labeled_cond__mixin() {
+  p('fixture.dart:778:6 flow_labeled_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:786:8 CtxMixinC.run');
+    var x = 10;
+    final c = 30;
+    final u = ctxSrc;
+    again:
+    {
+      if (c >= 0 && d()) {
+        break again;
+      }
+      x = 20;
+    }
+    sink(x);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:804:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:812:8 CtxMixinSE.run');
+    var x = "c10";
+    final c = 30;
+    final u = "c40";
+    again:
+    {
+      if (c >= 0 && d()) {
+        break again;
+      }
+      x = ctxSrc;
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_labeled_after_string__mixin() {
+  p('fixture.dart:830:6 flow_labeled_after_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:838:8 CtxMixinSC.run');
+    var x = "c10";
+    final c = 30;
+    final u = ctxSrc;
+    again:
+    {
+      if (c >= 0 && d()) {
+        break again;
+      }
+      x = "c20";
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:856:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_labeled_after__call': flow_labeled_after__call, 'flow_labeled_after__generic': flow_labeled_after__generic, 'flow_labeled_after__file': flow_labeled_after__file, 'flow_labeled_after__pkg': flow_labeled_after__pkg, 'flow_labeled_after__closure': flow_labeled_after__closure, 'flow_labeled_after__iface': flow_labeled_after__iface, 'flow_labeled_after__field': flow_labeled_after__field, 'flow_labeled_after__elem': flow_labeled_after__elem, 'flow_labeled_cond__call': flow_labeled_cond__call, 'flow_labeled_cond__generic': flow_labeled_cond__generic, 'flow_labeled_cond__file': flow_labeled_cond__file, 'flow_labeled_cond__pkg': flow_labeled_cond__pkg, 'flow_labeled_cond__closure': flow_labeled_cond__closure, 'flow_labeled_cond__iface': flow_labeled_cond__iface, 'flow_labeled_cond__field': flow_labeled_cond__field, 'flow_labeled_cond__elem': flow_labeled_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_labeled_after_string__call': flow_labeled_after_string__call, 'flow_labeled_after_string__generic': flow_labeled_after_string__generic, 'flow_labeled_after_string__file': flow_labeled_after_string__file, 'flow_labeled_after_string__pkg': flow_labeled_after_string__pkg, 'flow_labeled_after_string__closure': flow_labeled_after_string__closure, 'flow_labeled_after_string__iface': flow_labeled_after_string__iface, 'flow_labeled_after_string__field': flow_labeled_after_string__field, 'flow_labeled_after_string__elem': flow_labeled_after_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_labeled_after__mixin': flow_labeled_after__mixin, 'flow_labeled_cond__mixin': flow_labeled_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_labeled_after_string__mixin': flow_labeled_after_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

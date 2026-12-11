@@ -642,4 +642,112 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_named_primary_field__call': flow_named_primary_field__call, 'flow_named_primary_field__generic': flow_named_primary_field__generic, 'flow_named_primary_field__file': flow_named_primary_field__file, 'flow_named_primary_field__pkg': flow_named_primary_field__pkg, 'flow_named_primary_field__closure': flow_named_primary_field__closure, 'flow_named_primary_field__iface': flow_named_primary_field__iface, 'flow_named_primary_field__field': flow_named_primary_field__field, 'flow_named_primary_field__elem': flow_named_primary_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_named_primary_field_string__call': flow_named_primary_field_string__call, 'flow_named_primary_field_string__generic': flow_named_primary_field_string__generic, 'flow_named_primary_field_string__file': flow_named_primary_field_string__file, 'flow_named_primary_field_string__pkg': flow_named_primary_field_string__pkg, 'flow_named_primary_field_string__closure': flow_named_primary_field_string__closure, 'flow_named_primary_field_string__iface': flow_named_primary_field_string__iface, 'flow_named_primary_field_string__field': flow_named_primary_field_string__field, 'flow_named_primary_field_string__elem': flow_named_primary_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Rnflow_named_primary_field__mixin.make(final int x) {
+  final int y;
+
+  this : y = x {
+    p('fixture.dart:648:3 Rnflow_named_primary_field__mixin.make');
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:654:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Rnflow_named_primary_field__mixin.make(a).x;
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_named_primary_field__mixin() {
+  p('fixture.dart:665:6 flow_named_primary_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Rnctrl_1__mixin.make(final int x) {
+  final int y;
+
+  this : y = x {
+    p('fixture.dart:675:3 Rnctrl_1__mixin.make');
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:681:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Rnctrl_1__mixin.make(a).x;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:692:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Rnflow_named_primary_field_string__mixin.make(final String x) {
+  final String y;
+
+  this : y = x {
+    p('fixture.dart:702:3 Rnflow_named_primary_field_string__mixin.make');
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:708:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = Rnflow_named_primary_field_string__mixin.make(a).x;
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_named_primary_field_string__mixin() {
+  p('fixture.dart:719:6 flow_named_primary_field_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Rnctrl_2__mixin.make(final String x) {
+  final String y;
+
+  this : y = x {
+    p('fixture.dart:729:3 Rnctrl_2__mixin.make');
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:735:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = Rnctrl_2__mixin.make(a).x;
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:746:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_named_primary_field__call': flow_named_primary_field__call, 'flow_named_primary_field__generic': flow_named_primary_field__generic, 'flow_named_primary_field__file': flow_named_primary_field__file, 'flow_named_primary_field__pkg': flow_named_primary_field__pkg, 'flow_named_primary_field__closure': flow_named_primary_field__closure, 'flow_named_primary_field__iface': flow_named_primary_field__iface, 'flow_named_primary_field__field': flow_named_primary_field__field, 'flow_named_primary_field__elem': flow_named_primary_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_named_primary_field_string__call': flow_named_primary_field_string__call, 'flow_named_primary_field_string__generic': flow_named_primary_field_string__generic, 'flow_named_primary_field_string__file': flow_named_primary_field_string__file, 'flow_named_primary_field_string__pkg': flow_named_primary_field_string__pkg, 'flow_named_primary_field_string__closure': flow_named_primary_field_string__closure, 'flow_named_primary_field_string__iface': flow_named_primary_field_string__iface, 'flow_named_primary_field_string__field': flow_named_primary_field_string__field, 'flow_named_primary_field_string__elem': flow_named_primary_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_named_primary_field__mixin': flow_named_primary_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_named_primary_field_string__mixin': flow_named_primary_field_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

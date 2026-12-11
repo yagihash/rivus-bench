@@ -24,7 +24,11 @@
 {"callee":"fixture.dart:290:8 CtxBoxC.run","combo":"dart-namedargument@field:ret","ctx":"field","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:304:8"}
 {"callee":"fixture.dart:309:5 area2ctrl_1__elem","combo":"dart-namedargument@elem:ret","ctx":"elem","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:319:13"}
 {"callee":"fixture.dart:314:11 ctxElemC","combo":"dart-namedargument@elem:ret","ctx":"elem","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:326:16"}
+{"callee":"fixture.dart:331:5 area2flow_named_h__mixin","combo":"dart-namedargument@mixin:ret","ctx":"mixin","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:342:15"}
+{"callee":"fixture.dart:337:7 CtxMixinE.run","combo":"dart-namedargument@mixin:ret","ctx":"mixin","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:353:21"}
 {"callee":"fixture.dart:34:5 area2flow_named_h__generic","combo":"dart-namedargument@generic:ret","ctx":"generic","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:52:13"}
+{"callee":"fixture.dart:357:5 area2ctrl_1__mixin","combo":"dart-namedargument@mixin:ret","ctx":"mixin","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:368:15"}
+{"callee":"fixture.dart:363:7 CtxMixinC.run","combo":"dart-namedargument@mixin:ret","ctx":"mixin","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:379:21"}
 {"callee":"fixture.dart:46:5 ctxGenE","combo":"dart-namedargument@generic:ret","ctx":"generic","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:42:16"}
 {"callee":"fixture.dart:56:5 area2flow_named_h__file","combo":"dart-namedargument@file:ret","ctx":"file","dir":"ret","fixture":"namedargument","implicit":false,"site":"carrier.part.dart:8:13"}
 {"callee":"fixture.dart:75:5 area2flow_named_h__closure","combo":"dart-namedargument@closure:ret","ctx":"closure","dir":"ret","fixture":"namedargument","implicit":false,"site":"fixture.dart:88:15"}

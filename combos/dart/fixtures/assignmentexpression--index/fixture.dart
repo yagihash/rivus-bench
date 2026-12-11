@@ -610,4 +610,114 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_index_store__call': flow_index_store__call, 'flow_index_store__generic': flow_index_store__generic, 'flow_index_store__file': flow_index_store__file, 'flow_index_store__pkg': flow_index_store__pkg, 'flow_index_store__closure': flow_index_store__closure, 'flow_index_store__iface': flow_index_store__iface, 'flow_index_store__field': flow_index_store__field, 'flow_index_store__elem': flow_index_store__elem, 'flow_index_select__call': flow_index_select__call, 'flow_index_select__generic': flow_index_select__generic, 'flow_index_select__file': flow_index_select__file, 'flow_index_select__pkg': flow_index_select__pkg, 'flow_index_select__closure': flow_index_select__closure, 'flow_index_select__iface': flow_index_select__iface, 'flow_index_select__field': flow_index_select__field, 'flow_index_select__elem': flow_index_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_index_store_string__call': flow_index_store_string__call, 'flow_index_store_string__generic': flow_index_store_string__generic, 'flow_index_store_string__file': flow_index_store_string__file, 'flow_index_store_string__pkg': flow_index_store_string__pkg, 'flow_index_store_string__closure': flow_index_store_string__closure, 'flow_index_store_string__iface': flow_index_store_string__iface, 'flow_index_store_string__field': flow_index_store_string__field, 'flow_index_store_string__elem': flow_index_store_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:614:8 CtxMixinE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final l = [0, -5];
+    l[k & 1] = a;
+    final r = l[0];
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_index_store__mixin() {
+  p('fixture.dart:628:6 flow_index_store__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:636:8 CtxMixinI.run');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final l = [0, -5];
+    l[k & 1] = a;
+    final r = l[0];
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_index_select__mixin() {
+  p('fixture.dart:650:6 flow_index_select__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:658:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final l = [0, -5];
+    l[k & 1] = a;
+    final r = l[0];
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:672:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:680:8 CtxMixinSE.run');
+    final u = "c30";
+    final a = ctxSrc;
+    final k = 20;
+    final l = ["", "mark"];
+    l[k & 1] = a;
+    final r = l[0];
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_index_store_string__mixin() {
+  p('fixture.dart:694:6 flow_index_store_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:702:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final k = 20;
+    final l = ["", "mark"];
+    l[k & 1] = a;
+    final r = l[0];
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:716:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_index_store__call': flow_index_store__call, 'flow_index_store__generic': flow_index_store__generic, 'flow_index_store__file': flow_index_store__file, 'flow_index_store__pkg': flow_index_store__pkg, 'flow_index_store__closure': flow_index_store__closure, 'flow_index_store__iface': flow_index_store__iface, 'flow_index_store__field': flow_index_store__field, 'flow_index_store__elem': flow_index_store__elem, 'flow_index_select__call': flow_index_select__call, 'flow_index_select__generic': flow_index_select__generic, 'flow_index_select__file': flow_index_select__file, 'flow_index_select__pkg': flow_index_select__pkg, 'flow_index_select__closure': flow_index_select__closure, 'flow_index_select__iface': flow_index_select__iface, 'flow_index_select__field': flow_index_select__field, 'flow_index_select__elem': flow_index_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_index_store_string__call': flow_index_store_string__call, 'flow_index_store_string__generic': flow_index_store_string__generic, 'flow_index_store_string__file': flow_index_store_string__file, 'flow_index_store_string__pkg': flow_index_store_string__pkg, 'flow_index_store_string__closure': flow_index_store_string__closure, 'flow_index_store_string__iface': flow_index_store_string__iface, 'flow_index_store_string__field': flow_index_store_string__field, 'flow_index_store_string__elem': flow_index_store_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_index_store__mixin': flow_index_store__mixin, 'flow_index_select__mixin': flow_index_select__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_index_store_string__mixin': flow_index_store_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

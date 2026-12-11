@@ -26,7 +26,11 @@
 {"callee":"fixture.dart:352:8 CtxBoxC.run","combo":"dart-extendsclause@field:ret","ctx":"field","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:367:8"}
 {"callee":"fixture.dart:374:7 Upctrl_1__elem.take","combo":"dart-extendsclause@elem:ret","ctx":"elem","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:387:15"}
 {"callee":"fixture.dart:381:11 ctxElemC","combo":"dart-extendsclause@elem:ret","ctx":"elem","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:394:16"}
+{"callee":"fixture.dart:401:7 Upflow_extends_inherited_field__mixin.take","combo":"dart-extendsclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:415:17"}
+{"callee":"fixture.dart:409:7 CtxMixinE.run","combo":"dart-extendsclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:426:21"}
 {"callee":"fixture.dart:41:7 Upflow_extends_inherited_field__generic.take","combo":"dart-extendsclause@generic:ret","ctx":"generic","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:62:15"}
+{"callee":"fixture.dart:432:7 Upctrl_1__mixin.take","combo":"dart-extendsclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:446:17"}
+{"callee":"fixture.dart:440:7 CtxMixinC.run","combo":"dart-extendsclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:457:21"}
 {"callee":"fixture.dart:55:5 ctxGenE","combo":"dart-extendsclause@generic:ret","ctx":"generic","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:51:16"}
 {"callee":"fixture.dart:68:7 Upflow_extends_inherited_field__file.take","combo":"dart-extendsclause@file:ret","ctx":"file","dir":"ret","fixture":"extendsclause","implicit":false,"site":"carrier.part.dart:9:15"}
 {"callee":"fixture.dart:91:7 Upflow_extends_inherited_field__closure.take","combo":"dart-extendsclause@closure:ret","ctx":"closure","dir":"ret","fixture":"extendsclause","implicit":false,"site":"fixture.dart:107:17"}

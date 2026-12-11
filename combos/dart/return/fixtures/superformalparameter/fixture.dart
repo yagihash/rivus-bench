@@ -414,4 +414,68 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field__call': flow_superformal_arg_field__call, 'flow_superformal_arg_field__generic': flow_superformal_arg_field__generic, 'flow_superformal_arg_field__file': flow_superformal_arg_field__file, 'flow_superformal_arg_field__pkg': flow_superformal_arg_field__pkg, 'flow_superformal_arg_field__closure': flow_superformal_arg_field__closure, 'flow_superformal_arg_field__iface': flow_superformal_arg_field__iface, 'flow_superformal_arg_field__field': flow_superformal_arg_field__field, 'flow_superformal_arg_field__elem': flow_superformal_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Spflow_superformal_arg_field__mixin {
+  final int a;
+
+  Spflow_superformal_arg_field__mixin(this.a) {
+    p('fixture.dart:420:3 Spflow_superformal_arg_field__mixin');
+  }
+}
+
+class Sqflow_superformal_arg_field__mixin extends Spflow_superformal_arg_field__mixin {
+  Sqflow_superformal_arg_field__mixin(super.a);
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:430:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Sqflow_superformal_arg_field__mixin(a).a;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_superformal_arg_field__mixin() {
+  p('fixture.dart:441:6 flow_superformal_arg_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Spctrl_1__mixin {
+  final int a;
+
+  Spctrl_1__mixin(this.a) {
+    p('fixture.dart:452:3 Spctrl_1__mixin');
+  }
+}
+
+class Sqctrl_1__mixin extends Spctrl_1__mixin {
+  Sqctrl_1__mixin(super.a);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:462:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Sqctrl_1__mixin(a).a;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:473:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_superformal_arg_field__call': flow_superformal_arg_field__call, 'flow_superformal_arg_field__generic': flow_superformal_arg_field__generic, 'flow_superformal_arg_field__file': flow_superformal_arg_field__file, 'flow_superformal_arg_field__pkg': flow_superformal_arg_field__pkg, 'flow_superformal_arg_field__closure': flow_superformal_arg_field__closure, 'flow_superformal_arg_field__iface': flow_superformal_arg_field__iface, 'flow_superformal_arg_field__field': flow_superformal_arg_field__field, 'flow_superformal_arg_field__elem': flow_superformal_arg_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_superformal_arg_field__mixin': flow_superformal_arg_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

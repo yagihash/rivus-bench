@@ -472,4 +472,82 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_caseclause_then__call': flow_caseclause_then__call, 'flow_caseclause_then__generic': flow_caseclause_then__generic, 'flow_caseclause_then__file': flow_caseclause_then__file, 'flow_caseclause_then__pkg': flow_caseclause_then__pkg, 'flow_caseclause_then__closure': flow_caseclause_then__closure, 'flow_caseclause_then__iface': flow_caseclause_then__iface, 'flow_caseclause_then__field': flow_caseclause_then__field, 'flow_caseclause_then__elem': flow_caseclause_then__elem, 'flow_caseclause_scrutinee__call': flow_caseclause_scrutinee__call, 'flow_caseclause_scrutinee__generic': flow_caseclause_scrutinee__generic, 'flow_caseclause_scrutinee__file': flow_caseclause_scrutinee__file, 'flow_caseclause_scrutinee__pkg': flow_caseclause_scrutinee__pkg, 'flow_caseclause_scrutinee__closure': flow_caseclause_scrutinee__closure, 'flow_caseclause_scrutinee__iface': flow_caseclause_scrutinee__iface, 'flow_caseclause_scrutinee__field': flow_caseclause_scrutinee__field, 'flow_caseclause_scrutinee__elem': flow_caseclause_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:476:7 CtxMixinE.run');
+    int x;
+    final s = 30;
+    final u = 40;
+    final v = d() ? s : 0;
+    if (v case > 0) {
+      x = ctxSrc;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_caseclause_then__mixin() {
+  p('fixture.dart:493:6 flow_caseclause_then__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:502:7 CtxMixinI.run');
+    int x;
+    final s = ctxSrc;
+    final u = 40;
+    final v = d() ? s : 0;
+    if (v case > 0) {
+      x = 10;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_caseclause_scrutinee__mixin() {
+  p('fixture.dart:519:6 flow_caseclause_scrutinee__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:528:7 CtxMixinC.run');
+    int x;
+    final s = 30;
+    final u = ctxSrc;
+    final v = d() ? s : 0;
+    if (v case > 0) {
+      x = 10;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:545:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_caseclause_then__call': flow_caseclause_then__call, 'flow_caseclause_then__generic': flow_caseclause_then__generic, 'flow_caseclause_then__file': flow_caseclause_then__file, 'flow_caseclause_then__pkg': flow_caseclause_then__pkg, 'flow_caseclause_then__closure': flow_caseclause_then__closure, 'flow_caseclause_then__iface': flow_caseclause_then__iface, 'flow_caseclause_then__field': flow_caseclause_then__field, 'flow_caseclause_then__elem': flow_caseclause_then__elem, 'flow_caseclause_scrutinee__call': flow_caseclause_scrutinee__call, 'flow_caseclause_scrutinee__generic': flow_caseclause_scrutinee__generic, 'flow_caseclause_scrutinee__file': flow_caseclause_scrutinee__file, 'flow_caseclause_scrutinee__pkg': flow_caseclause_scrutinee__pkg, 'flow_caseclause_scrutinee__closure': flow_caseclause_scrutinee__closure, 'flow_caseclause_scrutinee__iface': flow_caseclause_scrutinee__iface, 'flow_caseclause_scrutinee__field': flow_caseclause_scrutinee__field, 'flow_caseclause_scrutinee__elem': flow_caseclause_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_caseclause_then__mixin': flow_caseclause_then__mixin, 'flow_caseclause_scrutinee__mixin': flow_caseclause_scrutinee__mixin, 'ctrl_1__mixin': ctrl_1__mixin};
