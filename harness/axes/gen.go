@@ -58,11 +58,11 @@ func fill(lines []string, s typeSlots) []string {
 
 func renderGo(id string, bodies []pairBody) ([]byte, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "package main\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
+	fmt.Fprintf(&b, "package main\n\nimport rt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
 	var names []string
 	for _, p := range bodies {
-		for _, d := range p.decls {
-			b.WriteString("\n" + d + "\n")
+		if len(p.decls) > 0 {
+			b.WriteString("\n" + strings.Join(p.decls, "\n") + "\n")
 		}
 		for _, f := range []struct {
 			name  string
