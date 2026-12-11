@@ -1,0 +1,3 @@
+{"callee":"fixture.dart:12:7 Second.pass","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:24:15"}
+{"callee":"fixture.dart:18:7 Host","derived":"static","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:23:13"}
+{"callee":"fixture.dart:4:7 First.pass","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:14:18"}

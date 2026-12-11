@@ -1,0 +1,52 @@
+import 'package:rivus_bench_rt/rt.dart';
+{{if eq .Variant "mixin-on"}}
+class Base {
+  int core(int v) {
+    {{probe "Base.core" "core"}}
+    return v;
+  }
+}
+
+// The members of the on type are reachable through this in the mixin.
+mixin Reach on Base {
+  int reach(int v) {
+    {{probe "Reach.reach" "reach"}}
+    return core(v);
+  }
+}
+
+class Host extends Base with Reach {}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  final h = Host();
+  final r = h.reach(2);
+  t(2);
+}
+{{- else if eq .Variant "mixin-twice"}}
+mixin First {
+  int pass(int v) {
+    {{probe "First.pass" "pass"}}
+    return v;
+  }
+}
+
+// The last mixin of a with clause runs first and reaches the one before it through super.
+mixin Second on First {
+  int pass(int v) {
+    {{probe "Second.pass" "pass"}}
+    return super.pass(v);
+  }
+}
+
+class Host with First, Second {}
+
+void fixture() {
+  {{probe "fixture"}}
+  t(1);
+  final h = Host();
+  final r = h.pass(2);
+  t(2);
+}
+{{- end}}

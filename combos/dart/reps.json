@@ -144,6 +144,8 @@
   "methodinvocation--implicit-call": {"E":"implicit-call-arg-result","C":"ctrl-1"},
   "methodinvocation--method": {"E":"method-arg","C":"ctrl-1"},
   "methodinvocation--null-aware": {"E":"null-aware-arg","I":"null-aware-cond","C":"ctrl-1"},
+  "mixin-application--mixin-on": {"E":"mixin-on","C":"ctrl-1"},
+  "mixin-application--mixin-twice": {"E":"mixin-twice","C":"ctrl-1"},
   "mixindeclaration": {"E":"mixin-method-arg","C":"ctrl-1"},
   "mixinonclause": {"E":"mixin-on-super-arg","C":"ctrl-1"},
   "namedargument": {"E":"named-h","C":"ctrl-1"},

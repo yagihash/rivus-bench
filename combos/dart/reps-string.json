@@ -118,6 +118,8 @@
   "methodinvocation--implicit-call": {"E":"implicit-call-arg-result-string","C":"ctrl-2"},
   "methodinvocation--method": {"E":"method-arg-string","C":"ctrl-2"},
   "methodinvocation--null-aware": {"E":"null-aware-arg-string","C":"ctrl-2"},
+  "mixin-application--mixin-on": {"E":"mixin-on-string","C":"ctrl-2"},
+  "mixin-application--mixin-twice": {"E":"mixin-twice-string","C":"ctrl-2"},
   "mixindeclaration": {"E":"mixin-method-arg-string","C":"ctrl-2"},
   "mixinonclause": {"E":"mixin-on-super-arg-string","C":"ctrl-2"},
   "namedargument": {"E":"named-h-string","C":"ctrl-2"},

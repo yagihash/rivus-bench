@@ -1,0 +1,4 @@
+[
+  {"kind": "mixin-application", "variant": "mixin-on", "split": "hand", "source": "trap", "state": "template", "reason": "syntax: a mixin with an on clause, applied by with, reaches the members of its on type through this", "template": "mixinapplication.tmpl", "implicit_calls": [], "fresh_process": false},
+  {"kind": "mixin-application", "variant": "mixin-twice", "split": "hand", "source": "trap", "state": "template", "reason": "two mixins in one with clause: the later one reaches the earlier one through super", "template": "mixinapplication.tmpl", "implicit_calls": [], "fresh_process": false}
+]

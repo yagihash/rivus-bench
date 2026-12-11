@@ -1,0 +1,37 @@
+part of 'fixture.dart';
+
+void ctxFileE(int ctxSrc) {
+  p('carrier.part.dart:3:6 ctxFileE');
+  final a = ctxSrc;
+  final u = 20;
+  final h = Htflow_mixin_twice__file();
+  final r = h.pass(a);
+  sink(r);
+}
+
+void ctxFileC(int ctxSrc) {
+  p('carrier.part.dart:12:6 ctxFileC');
+  final a = 10;
+  final u = ctxSrc;
+  final h = Htctrl_1__file();
+  final r = h.pass(a);
+  sink(r);
+}
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Htflow_mixin_twice_string__file();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Htctrl_2__file();
+  final r = h.pass(a);
+  sinkString(r);
+}

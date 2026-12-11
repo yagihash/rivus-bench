@@ -14,7 +14,7 @@ import (
 const repoRoot = "../.."
 
 func TestCounts(t *testing.T) {
-	want := map[string][2]int{"go": {191, 166}, "dart": {276, 214}, "rust": {270, 241}}
+	want := map[string][2]int{"go": {191, 166}, "dart": {278, 216}, "rust": {270, 241}}
 	for lang, w := range want {
 		reps, err := Reps(lang, repoRoot)
 		if err != nil {
