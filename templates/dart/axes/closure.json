@@ -1,0 +1,16 @@
+{
+  "axis": "closure",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["final f = () {", "  @@PROBE func-lit|()@@", "  return {SRC};", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return {K};", "};", "{SINK}(f());"],
+      "ctrl": ["final f = () {", "  @@PROBE func-lit|()@@", "  return {SRC};", "};", "final g = () {", "  @@PROBE func-lit|()@@", "  return {K};", "};", "{SINK}(g());"]
+    },
+    {
+      "name": "call",
+      "decls": ["{T} Function() make{N}({T} v) {", "  @@PROBE make{N}|make{N}@@", "  return () {", "    @@PROBE func-lit|()@@", "    return v;", "  };", "}"],
+      "flow": ["final f = make{N}({SRC});", "final g = make{N}({K});", "{SINK}(f());"],
+      "ctrl": ["final f = make{N}({SRC});", "final g = make{N}({K});", "{SINK}(g());"]
+    }
+  ]
+}

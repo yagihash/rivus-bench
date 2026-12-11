@@ -1,0 +1,20 @@
+{
+  "axis": "overwrite",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["var x = {SRC};", "final y = x;", "x = {K};", "{SINK}(y);"],
+      "ctrl": ["var x = {SRC};", "final y = x;", "x = {K};", "{SINK}(x);"]
+    },
+    {
+      "name": "call",
+      "decls": ["class Box{N} {", "  {T} v = {K2};", "}", "", "void clear{N}(Box{N} o) {", "  @@PROBE clear{N}|clear{N}@@", "  o.v = {K};", "}"],
+      "flow": ["final o = Box{N}();", "o.v = {SRC};", "final y = o.v;", "clear{N}(o);", "{SINK}(y);"],
+      "ctrl": ["final o = Box{N}();", "o.v = {SRC};", "final y = o.v;", "clear{N}(o);", "{SINK}(o.v);"]
+    },
+    {
+      "name": "ref",
+      "n_a": "n/a: Dart has no reference argument: an argument is the value of the expression (for an object, its reference), so a callee cannot overwrite the caller's variable"
+    }
+  ]
+}

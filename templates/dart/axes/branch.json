@@ -1,0 +1,21 @@
+{
+  "axis": "branch",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["var x = {K};", "if (true) {", "  x = {SRC};", "}", "{SINK}(x);"],
+      "ctrl": ["var x = {K};", "if (false) {", "  x = {SRC};", "}", "{SINK}(x);"]
+    },
+    {
+      "name": "call",
+      "decls": ["{T} choose{N}(bool c, {T} a, {T} b) {", "  @@PROBE choose{N}|choose{N}@@", "  if (c) {", "    return a;", "  }", "  return b;", "}"],
+      "flow": ["final s = {SRC};", "final r = choose{N}(true, s, {K});", "{SINK}(r);"],
+      "ctrl": ["final s = {SRC};", "final r = choose{N}(false, s, {K});", "{SINK}(r);"]
+    },
+    {
+      "name": "switch",
+      "flow": ["var x = {K};", "switch (1) {", "  case 1:", "    x = {SRC};", "}", "{SINK}(x);"],
+      "ctrl": ["var x = {K};", "switch (2) {", "  case 1:", "    x = {SRC};", "}", "{SINK}(x);"]
+    }
+  ]
+}
