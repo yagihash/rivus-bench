@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.37.0](https://github.com/yagihash/rivus-bench/compare/v0.36.0...v0.37.0) - 2026-12-11
+
+### Other changes
+- fix(ci): release-version.sh counts fields-only truth-diff as a truth change by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/732
+- fix(programs): control reasons that give the wrong axis (reqhandler, eventbus, router) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/733
+- fix(truthdiff): axis and shared_pair are fields-class changes, not verdicts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/731
+- fix(axes): Dart axes calls truth records constructor calls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/735
+- fix(harness): check axes cells under --no-todo, restore hiddenunicode cases by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/736
+- fix(programs): make the explicit-flow check of reaches exact by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/737
+
 ## [v0.36.0](https://github.com/yagihash/rivus-bench/compare/v0.35.0...v0.36.0) - 2026-12-11
 
 ### Features
