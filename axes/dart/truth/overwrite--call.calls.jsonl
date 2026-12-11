@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:36:6 clearString","fixture":"overwrite--call","implicit":false,"site":"fixture.dart:46:3"}
+{"callee":"fixture.dart:36:6 clearString","fixture":"overwrite--call","implicit":false,"site":"fixture.dart:55:3"}
+{"callee":"fixture.dart:9:6 clearInt","fixture":"overwrite--call","implicit":false,"site":"fixture.dart:19:3"}
+{"callee":"fixture.dart:9:6 clearInt","fixture":"overwrite--call","implicit":false,"site":"fixture.dart:28:3"}

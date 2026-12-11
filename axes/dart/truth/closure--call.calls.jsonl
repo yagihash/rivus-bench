@@ -1,0 +1,12 @@
+{"callee":"fixture.dart:27:19 makeString","fixture":"closure--call","implicit":false,"site":"fixture.dart:37:13"}
+{"callee":"fixture.dart:27:19 makeString","fixture":"closure--call","implicit":false,"site":"fixture.dart:38:13"}
+{"callee":"fixture.dart:27:19 makeString","fixture":"closure--call","implicit":false,"site":"fixture.dart:44:13"}
+{"callee":"fixture.dart:27:19 makeString","fixture":"closure--call","implicit":false,"site":"fixture.dart:45:13"}
+{"callee":"fixture.dart:29:10 func-lit","fixture":"closure--call","implicit":false,"site":"fixture.dart:39:15"}
+{"callee":"fixture.dart:29:10 func-lit","fixture":"closure--call","implicit":false,"site":"fixture.dart:46:15"}
+{"callee":"fixture.dart:5:16 makeInt","fixture":"closure--call","implicit":false,"site":"fixture.dart:15:13"}
+{"callee":"fixture.dart:5:16 makeInt","fixture":"closure--call","implicit":false,"site":"fixture.dart:16:13"}
+{"callee":"fixture.dart:5:16 makeInt","fixture":"closure--call","implicit":false,"site":"fixture.dart:22:13"}
+{"callee":"fixture.dart:5:16 makeInt","fixture":"closure--call","implicit":false,"site":"fixture.dart:23:13"}
+{"callee":"fixture.dart:7:10 func-lit","fixture":"closure--call","implicit":false,"site":"fixture.dart:17:9"}
+{"callee":"fixture.dart:7:10 func-lit","fixture":"closure--call","implicit":false,"site":"fixture.dart:24:9"}
