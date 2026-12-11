@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:34:4 value_of_string","fixture":"ctx--call","implicit":false,"site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:34:4 value_of_string","fixture":"ctx--call","implicit":false,"site":"fixture.rs:51:13"}
+{"callee":"fixture.rs:9:4 value_of_int","fixture":"ctx--call","implicit":false,"site":"fixture.rs:18:13"}
+{"callee":"fixture.rs:9:4 value_of_int","fixture":"ctx--call","implicit":false,"site":"fixture.rs:26:13"}

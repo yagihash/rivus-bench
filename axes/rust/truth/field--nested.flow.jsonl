@@ -1,0 +1,4 @@
+{"axis":"field","fixture":"field--nested","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"field--nested--int","sink":"fixture.rs:25:5","source":"fixture.rs:24:17","type":"int","variant":"nested"}
+{"axis":"field","fixture":"field--nested","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"field--nested--string","sink":"fixture.rs:48:5","source":"fixture.rs:47:17","type":"string","variant":"nested"}
+{"axis":"field","fixture":"field--nested","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"field--nested--int","sink":"fixture.rs:18:5","source":"fixture.rs:17:17","type":"int","variant":"nested"}
+{"axis":"field","fixture":"field--nested","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"field--nested--string","sink":"fixture.rs:41:5","source":"fixture.rs:40:17","type":"string","variant":"nested"}

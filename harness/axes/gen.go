@@ -18,7 +18,7 @@ func Dir(root, lang string) string { return filepath.Join(root, "axes", lang) }
 func TablesDir(root, lang string) string { return filepath.Join(root, "templates", lang, "axes") }
 
 // typeSlots are the slots of one type of a language.
-type typeSlots struct{ T, N, Src, Sink, K, K2 string }
+type typeSlots struct{ T, N, L, Src, Sink, K, K2 string }
 
 // lang is what the generator knows of a language: its file, the types, and how a file is written. Go and Dart so far; the Rust
 // generator of the set comes with its own task.
@@ -29,6 +29,7 @@ type lang struct {
 	probe      func(src []byte) ([]byte, []string)                // puts the entry probes of the language in it
 	driverFile string                                             // the other file of a fixture: main.go, main.dart
 	driver     []byte
+	extras     func(id string) map[string][]byte // more files of a fixture, by name (Rust: its Cargo.toml)
 }
 
 // pairBody is the text of the functions of one type, with the slots filled.
@@ -44,8 +45,8 @@ var langs = map[string]lang{"go": {
 	probe:      gen.InsertProbes,
 	driverFile: "main.go",
 	types: map[string]typeSlots{
-		"int":    {"int", "Int", "source()", "sink", "20", "30"},
-		"string": {"string", "String", "sourceString()", "sinkString", `"c20"`, `"c30"`},
+		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
+		"string": {"string", "String", "string", "sourceString()", "sinkString", `"c20"`, `"c30"`},
 	},
 	render: renderGo,
 	driver: []byte(goDriver),
@@ -54,15 +55,26 @@ var langs = map[string]lang{"go": {
 	probe:      gen.FillProbes,
 	driverFile: "main.dart",
 	types: map[string]typeSlots{
-		"int":    {"int", "Int", "source()", "sink", "20", "30"},
-		"string": {"String", "String", "sourceString()", "sinkString", "'c20'", "'c30'"},
+		"int":    {"int", "Int", "int", "source()", "sink", "20", "30"},
+		"string": {"String", "String", "string", "sourceString()", "sinkString", "'c20'", "'c30'"},
 	},
 	render: renderDart,
 	driver: []byte(dartDriver),
+}, "rust": {
+	file:       "fixture.rs",
+	probe:      gen.FillProbesRust,
+	driverFile: "main.rs",
+	types: map[string]typeSlots{
+		"int":    {"i64", "Int", "int", "source()", "sink", "20", "30"},
+		"string": {"String", "String", "string", "source_string()", "sink_string", `"c20".to_string()`, `"c30".to_string()`},
+	},
+	render: renderRust,
+	driver: []byte(rustDriver),
+	extras: func(id string) map[string][]byte { return map[string][]byte{"Cargo.toml": rustCargoToml(id)} },
 }}
 
 func fill(lines []string, s typeSlots) []string {
-	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
+	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{L}", s.L, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		out[i] = r.Replace(l)
@@ -159,6 +171,11 @@ func Generate(root, name string) (map[string][]byte, []string) {
 		}
 		dir := filepath.Join("axes", name, "fixtures", f.ID)
 		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, l.driverFile)] = probed, l.driver
+		if l.extras != nil {
+			for name, b := range l.extras(f.ID) {
+				files[filepath.Join(dir, name)] = b
+			}
+		}
 	}
 	return files, errs
 }

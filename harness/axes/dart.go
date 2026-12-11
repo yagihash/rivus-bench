@@ -11,7 +11,7 @@ import (
 )
 
 // The Dart side of the axes set: the fixture file the generator writes (renderDart, dartDriver), and the two parts of the take that read
-// the Dart source (dartEnds) and build it (dartBuild).
+// the Dart source (dartEnds) and build it (dartBuild). lineEnds, which reads the positions, is shared with the Rust side.
 
 func renderDart(id string, bodies []pairBody) ([]byte, error) {
 	var b strings.Builder
@@ -56,13 +56,19 @@ var (
 	dartSinkRE   = regexp.MustCompile(`\b(?:sink|sinkString)\(`)
 )
 
-// dartEnds is ends for fixture.dart: the generator writes a function as `void <fn>() {` and its closing `}` at the start of a line, so the
-// body is the lines between them, and a position is the line and the 1-based byte column of the name (the bodies are ASCII).
+// dartEnds is ends for fixture.dart: the generator writes a function as `void <fn>() {` and its closing `}` at the start of a line.
 func dartEnds(src []byte, fn string) (source, sink string, err error) {
+	return lineEnds(src, "fixture.dart", "void "+fn+"() {", fn, dartSourceRE, dartSinkRE)
+}
+
+// lineEnds finds in the function that starts at the line header, and ends at the next line that is `}`, the one call of the source and
+// the one call of the sink (the two regular expressions), and gives the position of each as file:line:col, the column being the 1-based
+// byte column of the name (the bodies are ASCII).
+func lineEnds(src []byte, file, header, fn string, srcRE, sinkRE *regexp.Regexp) (source, sink string, err error) {
 	lines := strings.Split(string(src), "\n")
 	start, end := -1, -1
 	for i, l := range lines {
-		if l == "void "+fn+"() {" {
+		if l == header {
 			start = i
 		}
 		if start >= 0 && i > start && l == "}" {
@@ -77,11 +83,11 @@ func dartEnds(src []byte, fn string) (source, sink string, err error) {
 	for i := start + 1; i < end; i++ {
 		at := func(re *regexp.Regexp) (out []string) {
 			for _, m := range re.FindAllStringIndex(lines[i], -1) {
-				out = append(out, fmt.Sprintf("fixture.dart:%d:%d", i+1, m[0]+1))
+				out = append(out, fmt.Sprintf("%s:%d:%d", file, i+1, m[0]+1))
 			}
 			return out
 		}
-		srcs, sinks = append(srcs, at(dartSourceRE)...), append(sinks, at(dartSinkRE)...)
+		srcs, sinks = append(srcs, at(srcRE)...), append(sinks, at(sinkRE)...)
 	}
 	if len(srcs) != 1 || len(sinks) != 1 {
 		return "", "", fmt.Errorf("%s has %d source calls and %d sink calls, not one each", fn, len(srcs), len(sinks))

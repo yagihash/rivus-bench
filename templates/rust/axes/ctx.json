@@ -1,0 +1,17 @@
+{
+  "axis": "ctx",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["struct Request{N} {", "    v: {T},", "}"],
+      "flow": ["let a = Request{N} { v: {SRC} };", "let b = Request{N} { v: {K} };", "{SINK}(a.v);"],
+      "ctrl": ["let a = Request{N} { v: {SRC} };", "let b = Request{N} { v: {K} };", "{SINK}(b.v);"]
+    },
+    {
+      "name": "call",
+      "decls": ["struct Request{N} {", "    v: {T},", "}", "", "fn value_of_{L}(r: Request{N}) -> {T} {", "    @@PROBE value_of_{L}|value_of_{L}@@", "    r.v", "}"],
+      "flow": ["let a = Request{N} { v: {SRC} };", "let b = Request{N} { v: {K} };", "let r = value_of_{L}(a);", "{SINK}(r);"],
+      "ctrl": ["let a = Request{N} { v: {SRC} };", "let b = Request{N} { v: {K} };", "let r = value_of_{L}(b);", "{SINK}(r);"]
+    }
+  ]
+}
