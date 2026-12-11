@@ -5,7 +5,7 @@
 #[path = "../../../harness/rt/rust/src/rt.rs"]
 #[allow(dead_code)]
 mod rt;
-#[allow(dead_code, unused_imports, unused_variables)]
+#[allow(dead_code, unused_imports, unused_variables, unused_assignments, unused_mut)]
 mod fixture;
 
 fn main() {
