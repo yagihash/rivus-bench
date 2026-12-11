@@ -1,0 +1,21 @@
+{
+  "axis": "index",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["let xs = [{SRC}, {K}];", "{SINK}(xs[0].clone());"],
+      "ctrl": ["let xs = [{SRC}, {K}];", "{SINK}(xs[1].clone());"]
+    },
+    {
+      "name": "call",
+      "decls": ["fn at_{L}(xs: &[{T}], i: usize) -> {T} {", "    @@PROBE at_{L}|at_{L}@@", "    xs[i].clone()", "}"],
+      "flow": ["let xs = [{SRC}, {K}];", "{SINK}(at_{L}(&xs, 0));"],
+      "ctrl": ["let xs = [{SRC}, {K}];", "{SINK}(at_{L}(&xs, 1));"]
+    },
+    {
+      "name": "map",
+      "flow": ["let m = std::collections::HashMap::from([(\"a\", {SRC}), (\"b\", {K})]);", "{SINK}(m[\"a\"].clone());"],
+      "ctrl": ["let m = std::collections::HashMap::from([(\"a\", {SRC}), (\"b\", {K})]);", "{SINK}(m[\"b\"].clone());"]
+    }
+  ]
+}

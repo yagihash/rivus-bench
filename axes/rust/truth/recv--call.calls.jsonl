@@ -1,0 +1,6 @@
+{"callee":"fixture.rs:14:8 get","fixture":"recv--call","implicit":false,"site":"fixture.rs:22:7"}
+{"callee":"fixture.rs:20:4 read_int","fixture":"recv--call","implicit":false,"site":"fixture.rs:29:10"}
+{"callee":"fixture.rs:20:4 read_int","fixture":"recv--call","implicit":false,"site":"fixture.rs:36:10"}
+{"callee":"fixture.rs:48:8 get","fixture":"recv--call","implicit":false,"site":"fixture.rs:56:7"}
+{"callee":"fixture.rs:54:4 read_string","fixture":"recv--call","implicit":false,"site":"fixture.rs:63:17"}
+{"callee":"fixture.rs:54:4 read_string","fixture":"recv--call","implicit":false,"site":"fixture.rs:70:17"}

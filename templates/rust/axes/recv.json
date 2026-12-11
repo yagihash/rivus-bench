@@ -1,0 +1,23 @@
+{
+  "axis": "recv",
+  "variants": [
+    {
+      "name": "static",
+      "decls": ["struct Holder{N} {", "    v: {T},", "}", "", "impl Holder{N} {", "    fn get(&self) -> {T} {", "        @@PROBE get|get@@", "        self.v.clone()", "    }", "}"],
+      "flow": ["let a = Holder{N} { v: {SRC} };", "let b = Holder{N} { v: {K} };", "{SINK}(a.get());"],
+      "ctrl": ["let a = Holder{N} { v: {SRC} };", "let b = Holder{N} { v: {K} };", "{SINK}(b.get());"]
+    },
+    {
+      "name": "local",
+      "decls": ["struct Holder{N} {", "    v: {T},", "}", "", "impl Holder{N} {", "    fn set(&mut self, v: {T}) {", "        @@PROBE set|set@@", "        self.v = v;", "    }", "}"],
+      "flow": ["let mut a = Holder{N} { v: {K2} };", "let mut b = Holder{N} { v: {K2} };", "a.set({SRC});", "b.set({K});", "{SINK}(a.v);"],
+      "ctrl": ["let mut a = Holder{N} { v: {K2} };", "let mut b = Holder{N} { v: {K2} };", "a.set({SRC});", "b.set({K});", "{SINK}(b.v);"]
+    },
+    {
+      "name": "call",
+      "decls": ["struct Holder{N} {", "    v: {T},", "}", "", "trait Get{N} {", "    fn get(&self) -> {T};", "}", "", "impl Get{N} for Holder{N} {", "    fn get(&self) -> {T} {", "        @@PROBE get|get@@", "        self.v.clone()", "    }", "}", "", "fn read_{L}(g: &dyn Get{N}) -> {T} {", "    @@PROBE read_{L}|read_{L}@@", "    g.get()", "}"],
+      "flow": ["let a = Holder{N} { v: {SRC} };", "let b = Holder{N} { v: {K} };", "{SINK}(read_{L}(&a));"],
+      "ctrl": ["let a = Holder{N} { v: {SRC} };", "let b = Holder{N} { v: {K} };", "{SINK}(read_{L}(&b));"]
+    }
+  ]
+}

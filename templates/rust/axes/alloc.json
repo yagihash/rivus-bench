@@ -1,0 +1,17 @@
+{
+  "axis": "alloc",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["struct Slot{N} {", "    v: {T},", "}"],
+      "flow": ["let mut a = Box::new(Slot{N} { v: {K2} });", "let mut b = Box::new(Slot{N} { v: {K2} });", "a.v = {SRC};", "b.v = {K};", "{SINK}(a.v);"],
+      "ctrl": ["let mut a = Box::new(Slot{N} { v: {K2} });", "let mut b = Box::new(Slot{N} { v: {K2} });", "a.v = {SRC};", "b.v = {K};", "{SINK}(b.v);"]
+    },
+    {
+      "name": "call",
+      "decls": ["struct Slot{N} {", "    v: {T},", "}", "", "fn new_slot_{L}(v: {T}) -> Box<Slot{N}> {", "    @@PROBE new_slot_{L}|new_slot_{L}@@", "    Box::new(Slot{N} { v })", "}"],
+      "flow": ["let a = new_slot_{L}({SRC});", "let b = new_slot_{L}({K});", "{SINK}(a.v);"],
+      "ctrl": ["let a = new_slot_{L}({SRC});", "let b = new_slot_{L}({K});", "{SINK}(b.v);"]
+    }
+  ]
+}
