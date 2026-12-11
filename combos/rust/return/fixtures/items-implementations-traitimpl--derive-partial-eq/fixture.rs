@@ -681,3 +681,453 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_left_bound() {
+    let _a = p("fixture.rs:685:8 flow_left_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:692:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:704:8 CtxBoundImplE::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:709:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:719:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = 30;
+        let kv = ku.clone();
+        let ka: i64 = ctx_src;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn flow_left_impl_arg() {
+    let _a = p("fixture.rs:741:8 flow_left_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:748:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:760:8 CtxImplArgImplE::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:765:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:775:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = 30;
+        let kv = ku.clone();
+        let ka: i64 = ctx_src;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn flow_left_impl_ret() {
+    let _a = p("fixture.rs:797:8 flow_left_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:805:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:817:8 CtxMakeImplE::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:822:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:832:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = 30;
+        let kv = ku.clone();
+        let ka: i64 = ctx_src;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn flow_left_bound_dyn() {
+    let _a = p("fixture.rs:854:8 flow_left_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:861:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:873:8 CtxDynImplE::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:878:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:888:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = 30;
+        let kv = ku.clone();
+        let ka: i64 = ctx_src;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:910:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:917:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:929:8 CtxBoundImplC::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:934:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:944:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = ctx_src;
+        let kv = ku.clone();
+        let ka: i64 = 10;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:966:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:973:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:985:8 CtxImplArgImplC::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:990:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:1000:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = ctx_src;
+        let kv = ku.clone();
+        let ka: i64 = 10;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1022:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1030:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1042:8 CtxMakeImplC::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:1047:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:1057:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = ctx_src;
+        let kv = ku.clone();
+        let ka: i64 = 10;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1079:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1086:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1098:8 CtxDynImplC::run");
+        trait FlKey { fn fl_key(self) -> Self; }
+        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for String {
+            fn fl_key(self) -> String {
+                let _a = p("fixture.rs:1103:16 FlKey::fl_key");
+                let n = self.len() - 1;
+                self[n..].to_string()
+            }
+        }
+        
+        struct FlIgn<T>(T);
+        
+        impl<T> PartialEq for FlIgn<T> {
+            fn eq(&self, _o: &FlIgn<T>) -> bool {
+                let _a = p("fixture.rs:1113:16 eq");
+                true
+            }
+        }
+        
+        #[derive(PartialEq)]
+        struct FlP<T> { v: T, k: FlIgn<T> }
+        let ku: i64 = ctx_src;
+        let kv = ku.clone();
+        let ka: i64 = 10;
+        let kb: i64 = 20;
+        let ak = ka.fl_key();
+        let bk = kb.fl_key();
+        let a = FlP { v: ak, k: FlIgn(ku) };
+        let b = FlP { v: bk, k: FlIgn(kv) };
+        let eq = a == b;
+        let r = eq as i64;
+        r
+    }
+}

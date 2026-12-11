@@ -485,3 +485,341 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_mutex_store_bound() {
+    let _a = p("fixture.rs:489:8 flow_mutex_store_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:496:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:508:8 CtxBoundImplE::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = ctx_src;
+        let y: i64 = 20;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:517:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn flow_mutex_store_impl_arg() {
+    let _a = p("fixture.rs:531:8 flow_mutex_store_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:538:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:550:8 CtxImplArgImplE::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = ctx_src;
+        let y: i64 = 20;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:559:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn flow_mutex_store_impl_ret() {
+    let _a = p("fixture.rs:573:8 flow_mutex_store_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:581:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:593:8 CtxMakeImplE::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = ctx_src;
+        let y: i64 = 20;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:602:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn flow_mutex_store_bound_dyn() {
+    let _a = p("fixture.rs:616:8 flow_mutex_store_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:623:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:635:8 CtxDynImplE::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = ctx_src;
+        let y: i64 = 20;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:644:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:658:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:665:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:677:8 CtxBoundImplC::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = 10;
+        let y: i64 = ctx_src;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:686:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:700:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:707:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:719:8 CtxImplArgImplC::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = 10;
+        let y: i64 = ctx_src;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:728:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:742:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:750:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:762:8 CtxMakeImplC::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = 10;
+        let y: i64 = ctx_src;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:771:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:785:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:792:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:804:8 CtxDynImplC::run");
+        use std::sync::{Arc, Mutex};
+        let x: i64 = 10;
+        let y: i64 = ctx_src;
+        let dz = i64::default();
+        let m = Mutex::new(dz);
+        let shared = Arc::new(m);
+        let theirs = Arc::clone(&shared);
+        let h = std::thread::spawn(move || {
+            let _a = p("fixture.rs:813:36 closure");
+            let lk = theirs.lock();
+            let mut g = lk.unwrap();
+            *g = x;
+        });
+        let _r = h.join();
+        let lk2 = shared.lock();
+        let g2 = lk2.unwrap();
+        let v = g2.clone();
+        v
+    }
+}

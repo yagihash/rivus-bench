@@ -359,3 +359,269 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_bound_ext(x: i64) -> i64 { x }
+
+pub fn flow_arg_bound() {
+    let _a = p("fixture.rs:366:8 flow_arg_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:373:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:385:8 CtxBoundImplE::run");
+        let a: i64 = ctx_src;
+        let u: i64 = 20;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = flow_arg_bound_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_impl_arg_ext(x: i64) -> i64 { x }
+
+pub fn flow_arg_impl_arg() {
+    let _a = p("fixture.rs:399:8 flow_arg_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:406:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:418:8 CtxImplArgImplE::run");
+        let a: i64 = ctx_src;
+        let u: i64 = 20;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = flow_arg_impl_arg_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_impl_ret_ext(x: i64) -> i64 { x }
+
+pub fn flow_arg_impl_ret() {
+    let _a = p("fixture.rs:432:8 flow_arg_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:440:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:452:8 CtxMakeImplE::run");
+        let a: i64 = ctx_src;
+        let u: i64 = 20;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = flow_arg_impl_ret_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn flow_arg_bound_dyn_ext(x: i64) -> i64 { x }
+
+pub fn flow_arg_bound_dyn() {
+    let _a = p("fixture.rs:466:8 flow_arg_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:473:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:485:8 CtxDynImplE::run");
+        let a: i64 = ctx_src;
+        let u: i64 = 20;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = flow_arg_bound_dyn_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_bound_ext(x: i64) -> i64 { x }
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:499:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:506:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:518:8 CtxBoundImplC::run");
+        let a: i64 = 10;
+        let u: i64 = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = ctrl_1_bound_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_impl_arg_ext(x: i64) -> i64 { x }
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:532:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:539:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:551:8 CtxImplArgImplC::run");
+        let a: i64 = 10;
+        let u: i64 = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = ctrl_1_impl_arg_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_impl_ret_ext(x: i64) -> i64 { x }
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:565:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:573:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:585:8 CtxMakeImplC::run");
+        let a: i64 = 10;
+        let u: i64 = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = ctrl_1_impl_ret_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}
+
+#[allow(improper_ctypes_definitions)]
+extern "C" fn ctrl_1_bound_dyn_ext(x: i64) -> i64 { x }
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:599:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:606:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:618:8 CtxDynImplC::run");
+        let a: i64 = 10;
+        let u: i64 = ctx_src;
+        #[allow(improper_ctypes_definitions)]
+        let f: unsafe extern "C" fn(i64) -> i64 = ctrl_1_bound_dyn_ext;
+        let r = unsafe { f(a) };
+        r
+    }
+}

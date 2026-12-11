@@ -719,3 +719,567 @@ pub fn ctrl_2_ref() {
     let y = FlD { v: "c20".to_string() };
     let arr = [x, y];
 }
+
+pub fn flow_elem_first_bound() {
+    let _a = p("fixture.rs:723:8 flow_elem_first_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:729:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:741:8 CtxBoundImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:745:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_impl_arg() {
+    let _a = p("fixture.rs:758:8 flow_elem_first_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:764:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:776:8 CtxImplArgImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:780:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_impl_ret() {
+    let _a = p("fixture.rs:793:8 flow_elem_first_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:800:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:812:8 CtxMakeImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:816:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_bound_dyn() {
+    let _a = p("fixture.rs:829:8 flow_elem_first_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:835:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:847:8 CtxDynImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:851:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:864:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:870:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:882:8 CtxBoundImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:886:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:899:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:905:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:917:8 CtxImplArgImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:921:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:934:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:941:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:953:8 CtxMakeImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:957:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:970:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:976:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:988:8 CtxDynImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:992:16 drop");
+                let v = self.v.clone();
+                sink(v);
+            }
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_string_bound() {
+    let _a = p("fixture.rs:1005:8 flow_elem_first_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_si(&CtxBoundImplSI, ctx_s);
+}
+
+fn ctx_bound_si<CtxT: CtxBoundSI>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1011:4 ctx_bound_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSI;
+
+impl CtxBoundSI for CtxBoundImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1023:8 CtxBoundImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1027:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_string_impl_arg() {
+    let _a = p("fixture.rs:1040:8 flow_elem_first_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_si(&CtxImplArgImplSI, ctx_s);
+}
+
+fn ctx_implarg_si(ctx_r: &impl CtxImplArgSI, ctx_p: String) {
+    let _a = p("fixture.rs:1046:4 ctx_implarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSI;
+
+impl CtxImplArgSI for CtxImplArgImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1058:8 CtxImplArgImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1062:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_string_impl_ret() {
+    let _a = p("fixture.rs:1075:8 flow_elem_first_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_si();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_si() -> impl CtxMakeSI {
+    let _a = p("fixture.rs:1082:4 ctx_make_si");
+    CtxMakeImplSI
+}
+
+trait CtxMakeSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSI;
+
+impl CtxMakeSI for CtxMakeImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1094:8 CtxMakeImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1098:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn flow_elem_first_string_bound_dyn() {
+    let _a = p("fixture.rs:1111:8 flow_elem_first_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_si(&CtxDynImplSI, ctx_s);
+}
+
+fn ctx_dynarg_si(ctx_r: &dyn CtxDynSI, ctx_p: String) {
+    let _a = p("fixture.rs:1117:4 ctx_dynarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSI;
+
+impl CtxDynSI for CtxDynImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1129:8 CtxDynImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1133:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1146:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1152:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1164:8 CtxBoundImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1168:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1181:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1187:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1199:8 CtxImplArgImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1203:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1216:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1223:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1235:8 CtxMakeImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1239:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1252:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1258:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1270:8 CtxDynImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1274:16 drop");
+                let v = self.v.clone();
+                sink_string(v);
+            }
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let arr = [x, y];
+    }
+}

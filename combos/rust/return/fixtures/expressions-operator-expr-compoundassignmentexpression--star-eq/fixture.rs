@@ -485,3 +485,341 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_left_bound() {
+    let _a = p("fixture.rs:489:8 flow_left_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:496:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:508:8 CtxBoundImplE::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:513:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = ctx_src;
+        let y: i64 = 20;
+        let _k = 30;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn flow_left_impl_arg() {
+    let _a = p("fixture.rs:531:8 flow_left_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:538:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:550:8 CtxImplArgImplE::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:555:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = ctx_src;
+        let y: i64 = 20;
+        let _k = 30;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn flow_left_impl_ret() {
+    let _a = p("fixture.rs:573:8 flow_left_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:581:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:593:8 CtxMakeImplE::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:598:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = ctx_src;
+        let y: i64 = 20;
+        let _k = 30;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn flow_left_bound_dyn() {
+    let _a = p("fixture.rs:616:8 flow_left_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:623:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:635:8 CtxDynImplE::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:640:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = ctx_src;
+        let y: i64 = 20;
+        let _k = 30;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:658:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:665:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:677:8 CtxBoundImplC::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:682:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = 10;
+        let y: i64 = 20;
+        let _k = ctx_src;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:700:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:707:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:719:8 CtxImplArgImplC::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:724:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = 10;
+        let y: i64 = 20;
+        let _k = ctx_src;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:742:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:750:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:762:8 CtxMakeImplC::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:767:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = 10;
+        let y: i64 = 20;
+        let _k = ctx_src;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:785:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:792:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:804:8 CtxDynImplC::run");
+        struct OvA(i64);
+        
+        impl std::ops::MulAssign for OvA {
+            fn mul_assign(&mut self, o: OvA) {
+                let _a = p("fixture.rs:809:16 mul_assign");
+                self.0 *= o.0;
+            }
+        }
+        let mut x: i64 = 10;
+        let y: i64 = 20;
+        let _k = ctx_src;
+        x *= y;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let mut w = OvA(d);
+        let v = OvA(e);
+        w *= v;
+        x ^ w.0
+    }
+}

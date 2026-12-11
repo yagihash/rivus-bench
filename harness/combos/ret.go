@@ -259,6 +259,9 @@ var retHopOrder = map[string][]string{
 	// G18 Rust: the closure that std runs (two for scope), then the call in it and its result; the sender's value goes over the channel
 	"thread": {"capture", "arg-param", "return-result"}, "scope": {"capture", "capture", "arg-param", "return-result"},
 	"mpsc": {"capture", "arg-param", "chan-send", "chan-recv"},
+	// G23, the static dispatch contexts of Rust: the call through the bound or `impl Trait` comes after the call of the function; bound-dyn is the control
+	"bound": {"arg-param", "static-dispatch", "return-result"}, "impl-arg": {"arg-param", "static-dispatch", "return-result"},
+	"impl-ret": {"arg-param", "static-dispatch", "return-result"}, "bound-dyn": {"arg-param", "dispatch", "return-result"},
 }
 
 // sortHops puts the hops in the order of names (a stable sort: two hops of one name keep their text order).

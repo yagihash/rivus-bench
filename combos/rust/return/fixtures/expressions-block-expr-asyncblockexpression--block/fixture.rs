@@ -485,3 +485,341 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+fn flow_block_capture_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:489:4 flow_block_capture_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn flow_block_capture_bound() {
+    let _a = p("fixture.rs:500:8 flow_block_capture_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:507:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:519:8 CtxBoundImplE::run");
+        let mut x: i64 = ctx_src;
+        let w: i64 = 20;
+        let fut = async { x.clone() };
+        let r = flow_block_capture_bound_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn flow_block_capture_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:531:4 flow_block_capture_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn flow_block_capture_impl_arg() {
+    let _a = p("fixture.rs:542:8 flow_block_capture_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:549:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:561:8 CtxImplArgImplE::run");
+        let mut x: i64 = ctx_src;
+        let w: i64 = 20;
+        let fut = async { x.clone() };
+        let r = flow_block_capture_impl_arg_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn flow_block_capture_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:573:4 flow_block_capture_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn flow_block_capture_impl_ret() {
+    let _a = p("fixture.rs:584:8 flow_block_capture_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:592:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:604:8 CtxMakeImplE::run");
+        let mut x: i64 = ctx_src;
+        let w: i64 = 20;
+        let fut = async { x.clone() };
+        let r = flow_block_capture_impl_ret_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn flow_block_capture_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:616:4 flow_block_capture_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn flow_block_capture_bound_dyn() {
+    let _a = p("fixture.rs:627:8 flow_block_capture_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:634:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:646:8 CtxDynImplE::run");
+        let mut x: i64 = ctx_src;
+        let w: i64 = 20;
+        let fut = async { x.clone() };
+        let r = flow_block_capture_bound_dyn_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn ctrl_1_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:658:4 ctrl_1_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:669:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:676:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:688:8 CtxBoundImplC::run");
+        let mut x: i64 = 10;
+        let w: i64 = ctx_src;
+        let fut = async { x.clone() };
+        let r = ctrl_1_bound_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn ctrl_1_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:700:4 ctrl_1_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:711:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:718:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:730:8 CtxImplArgImplC::run");
+        let mut x: i64 = 10;
+        let w: i64 = ctx_src;
+        let fut = async { x.clone() };
+        let r = ctrl_1_impl_arg_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn ctrl_1_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:742:4 ctrl_1_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:753:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:761:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:773:8 CtxMakeImplC::run");
+        let mut x: i64 = 10;
+        let w: i64 = ctx_src;
+        let fut = async { x.clone() };
+        let r = ctrl_1_impl_ret_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}
+
+fn ctrl_1_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:785:4 ctrl_1_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:796:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:803:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:815:8 CtxDynImplC::run");
+        let mut x: i64 = 10;
+        let w: i64 = ctx_src;
+        let fut = async { x.clone() };
+        let r = ctrl_1_bound_dyn_block_on(fut);
+        x = w;
+        let kept = x;
+        r
+    }
+}

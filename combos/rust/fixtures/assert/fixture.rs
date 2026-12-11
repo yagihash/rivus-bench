@@ -1195,3 +1195,839 @@ pub fn ctrl_2_ref() {
     let z = P { v: ctx_src };
     assert!(d(), "{} failed", x);
 }
+
+pub fn flow_display_bound() {
+    let _a = p("fixture.rs:1199:8 flow_display_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1205:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1217:8 CtxBoundImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1220:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1228:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1237:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: 20 };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_impl_arg() {
+    let _a = p("fixture.rs:1251:8 flow_display_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1257:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1269:8 CtxImplArgImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1272:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1280:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1289:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: 20 };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_impl_ret() {
+    let _a = p("fixture.rs:1303:8 flow_display_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1310:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1322:8 CtxMakeImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1325:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1333:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1342:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: 20 };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_bound_dyn() {
+    let _a = p("fixture.rs:1356:8 flow_display_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1362:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1374:8 CtxDynImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1377:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1385:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1394:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: 20 };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1408:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1414:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1426:8 CtxBoundImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1429:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1437:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1446:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: 10 };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1460:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1466:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1478:8 CtxImplArgImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1481:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1489:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1498:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: 10 };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1512:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1519:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1531:8 CtxMakeImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1534:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1542:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1551:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: 10 };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1565:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1571:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1583:8 CtxDynImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1586:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1594:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1603:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: 10 };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_string_bound() {
+    let _a = p("fixture.rs:1617:8 flow_display_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1623:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1635:8 CtxBoundImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1638:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1646:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1655:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: "c20".to_string() };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_string_impl_arg() {
+    let _a = p("fixture.rs:1669:8 flow_display_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1675:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1687:8 CtxImplArgImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1690:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1698:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1707:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: "c20".to_string() };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_string_impl_ret() {
+    let _a = p("fixture.rs:1721:8 flow_display_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1728:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1740:8 CtxMakeImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1743:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1751:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1760:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: "c20".to_string() };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn flow_display_string_bound_dyn() {
+    let _a = p("fixture.rs:1774:8 flow_display_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:1780:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1792:8 CtxDynImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1795:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1803:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1812:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: ctx_src };
+        let z = P { v: "c20".to_string() };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1826:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1832:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1844:8 CtxBoundImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1847:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1855:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1864:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: "c10".to_string() };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1878:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1884:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1896:8 CtxImplArgImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1899:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1907:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1916:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: "c10".to_string() };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1930:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1937:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1949:8 CtxMakeImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1952:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1960:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1969:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: "c10".to_string() };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1983:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1989:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2001:8 CtxDynImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2004:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+        }
+        impl fmt::Display for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2012:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2021:16 fmt");
+                let s = self.v.to_string();
+                let c = self.v.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        let x = P { v: "c10".to_string() };
+        let z = P { v: ctx_src };
+        assert!(d(), "{} failed", x);
+    }
+}

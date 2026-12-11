@@ -1,0 +1,26 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_r = ctx_make_{k}();
+    let ctx_v = ctx_r.<<hop:arg-param=c>><<hop:static-dispatch>><<hop:return-result=c>>run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_{k}() -> impl CtxMake{K} {
+    @@PROBE ctx_make_{k}|ctx_make_{k}@@
+    CtxMakeImpl{K}
+}
+
+trait CtxMake{K} {
+    fn run(&self, {PARAM}: {TYPE}) -> {TYPE};
+}
+
+struct CtxMakeImpl{K};
+
+impl CtxMake{K} for CtxMakeImpl{K} {
+    fn <<def:c=CtxMakeImpl{K}::run>>run(&self, {PARAM}: {TYPE}) -> {TYPE} {
+        @@PROBE CtxMakeImpl{K}::run|run@@
+        {BODY}
+        {RET}
+    }
+}

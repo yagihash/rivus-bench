@@ -68,7 +68,7 @@ The same cells in the return direction: the callee returns the value and the cal
 
 Contexts not built yet (no return template; they are not in the matrix below):
 
-- Rust: call, generic, file, pkg, closure, iface, field, elem, ref
+- Rust: call, generic, file, pkg, closure, iface, field, elem, ref, bound, impl-arg, impl-ret, bound-dyn
 
 ### Go
 

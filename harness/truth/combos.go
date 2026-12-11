@@ -67,6 +67,9 @@ var retHops = map[string][]string{
 	"reflect-call": {"arg-param", "return-result"}, "reflect-method": {"arg-param", "return-result"}, "reflect-index": {"arg-param", "return-result"},
 	"dynamic-call": {"arg-param", "return-result"}, "dynamic-fn": {"arg-param", "return-result"}, "fn-apply": {"arg-param", "return-result"},
 	"any-downcast": {"arg-param", "return-result"}, "any-method": {"arg-param", "return-result"},
+	// G23, the static dispatch contexts of Rust: the call through the bound or `impl Trait` comes after the call of the function; bound-dyn is the control
+	"bound": {"arg-param", "static-dispatch", "return-result"}, "impl-arg": {"arg-param", "static-dispatch", "return-result"},
+	"impl-ret": {"arg-param", "static-dispatch", "return-result"}, "bound-dyn": {"arg-param", "dispatch", "return-result"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.

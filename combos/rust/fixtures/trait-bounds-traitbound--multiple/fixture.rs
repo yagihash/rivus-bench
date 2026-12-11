@@ -1391,3 +1391,951 @@ pub fn ctrl_2_ref() {
     let r = fl_both(&dog);
     sink_string(r);
 }
+
+pub fn flow_first_bound_bound() {
+    let _a = p("fixture.rs:1395:8 flow_first_bound_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1401:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1413:8 CtxBoundImplE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1418:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1428:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1434:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1439:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = 30;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn flow_first_bound_impl_arg() {
+    let _a = p("fixture.rs:1454:8 flow_first_bound_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1460:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1472:8 CtxImplArgImplE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1477:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1487:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1493:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1498:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = 30;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn flow_first_bound_impl_ret() {
+    let _a = p("fixture.rs:1513:8 flow_first_bound_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1520:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1532:8 CtxMakeImplE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1537:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1547:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1553:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1558:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = 30;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn flow_first_bound_bound_dyn() {
+    let _a = p("fixture.rs:1573:8 flow_first_bound_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1579:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1591:8 CtxDynImplE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1596:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1606:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1612:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1617:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = 30;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1632:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1638:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1650:8 CtxBoundImplC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1655:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1665:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1671:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1676:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = ctx_src;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1691:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1697:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1709:8 CtxImplArgImplC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1714:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1724:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1730:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1735:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = ctx_src;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1750:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1757:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1769:8 CtxMakeImplC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1774:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1784:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1790:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1795:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = ctx_src;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1810:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1816:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1828:8 CtxDynImplC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1833:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1843:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1849:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1854:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let dog = FlDog { v: a, w: b };
+        let u: i64 = ctx_src;
+        let r = fl_both(&dog);
+        sink(r);
+    }
+}
+
+pub fn flow_first_bound_string_bound() {
+    let _a = p("fixture.rs:1869:8 flow_first_bound_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1875:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1887:8 CtxBoundImplSE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1892:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1902:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1908:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1913:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = "c30".to_string();
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn flow_first_bound_string_impl_arg() {
+    let _a = p("fixture.rs:1928:8 flow_first_bound_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1934:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1946:8 CtxImplArgImplSE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:1951:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:1961:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:1967:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:1972:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = "c30".to_string();
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn flow_first_bound_string_impl_ret() {
+    let _a = p("fixture.rs:1987:8 flow_first_bound_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1994:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2006:8 CtxMakeImplSE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2011:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2021:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2027:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2032:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = "c30".to_string();
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn flow_first_bound_string_bound_dyn() {
+    let _a = p("fixture.rs:2047:8 flow_first_bound_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:2053:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2065:8 CtxDynImplSE::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2070:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2080:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2086:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2091:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = "c30".to_string();
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2106:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2112:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2124:8 CtxBoundImplSC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2129:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2139:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2145:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2150:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = ctx_src;
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2165:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2171:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2183:8 CtxImplArgImplSC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2188:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2198:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2204:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2209:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = ctx_src;
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2224:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2231:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2243:8 CtxMakeImplSC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2248:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2258:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2264:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2269:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = ctx_src;
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2284:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2290:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2302:8 CtxDynImplSC::run");
+        trait FlMix { fn fl_mix(self, o: Self) -> Self; }
+        impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+        impl FlMix for String {
+            fn fl_mix(self, o: String) -> String {
+                let _a = p("fixture.rs:2307:16 FlMix::fl_mix");
+                format!("{}{}", self, o)
+            }
+        }
+        
+        trait FlN<T> { fn fl_n(&self) -> T; }
+        trait FlLoud<T> { fn fl_l(&self) -> T; }
+        struct FlDog<T> { v: T, w: T }
+        impl<T: Clone> FlN<T> for FlDog<T> {
+            fn fl_n(&self) -> T {
+                let _a = p("fixture.rs:2317:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone> FlLoud<T> for FlDog<T> {
+            fn fl_l(&self) -> T {
+                let _a = p("fixture.rs:2323:16 FlDog::fl_l");
+                self.w.clone()
+            }
+        }
+        fn fl_both<T: FlMix, X: FlN<T> + FlLoud<T>>(x: &X) -> T {
+            let _a = p("fixture.rs:2328:12 fl_both");
+            let a = x.fl_n();
+            let b = x.fl_l();
+            a.fl_mix(b)
+        }
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let dog = FlDog { v: a, w: b };
+        let u: String = ctx_src;
+        let r = fl_both(&dog);
+        sink_string(r);
+    }
+}

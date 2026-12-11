@@ -1,0 +1,23 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    <<hop:arg-param=f>>ctx_bound_{k}(&CtxBoundImpl{K}, ctx_s);
+}
+
+fn <<def:f=ctx_bound_{k}>>ctx_bound_{k}<CtxT: CtxBound{K}>(ctx_r: &CtxT, ctx_p: {TYPE}) {
+    @@PROBE ctx_bound_{k}|ctx_bound_{k}@@
+    ctx_r.<<hop:static-dispatch>>run(ctx_p);
+}
+
+trait CtxBound{K} {
+    fn run(&self, {PARAM}: {TYPE});
+}
+
+struct CtxBoundImpl{K};
+
+impl CtxBound{K} for CtxBoundImpl{K} {
+    fn <<def:c=CtxBoundImpl{K}::run>>run(&self, {PARAM}: {TYPE}) {
+        @@PROBE CtxBoundImpl{K}::run|run@@
+        {BODY}
+    }
+}

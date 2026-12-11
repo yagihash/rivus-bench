@@ -1,0 +1,23 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    <<hop:arg-param=f>>ctx_dynarg_{k}(&CtxDynImpl{K}, ctx_s);
+}
+
+fn <<def:f=ctx_dynarg_{k}>>ctx_dynarg_{k}(ctx_r: &dyn CtxDyn{K}, ctx_p: {TYPE}) {
+    @@PROBE ctx_dynarg_{k}|ctx_dynarg_{k}@@
+    ctx_r.<<hop:dispatch=c>>run(ctx_p);
+}
+
+trait CtxDyn{K} {
+    fn run(&self, {PARAM}: {TYPE});
+}
+
+struct CtxDynImpl{K};
+
+impl CtxDyn{K} for CtxDynImpl{K} {
+    fn <<def:c=CtxDynImpl{K}::run>>run(&self, {PARAM}: {TYPE}) {
+        @@PROBE CtxDynImpl{K}::run|run@@
+        {BODY}
+    }
+}

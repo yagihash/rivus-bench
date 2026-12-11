@@ -821,3 +821,533 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_call_bound() {
+    let _a = p("fixture.rs:825:8 flow_call_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:832:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:844:8 CtxBoundImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:848:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:854:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:867:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:874:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:879:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: ctx_src };
+        let u: i64 = 20;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn flow_call_impl_arg() {
+    let _a = p("fixture.rs:891:8 flow_call_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:898:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:910:8 CtxImplArgImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:914:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:920:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:933:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:940:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:945:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: ctx_src };
+        let u: i64 = 20;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn flow_call_impl_ret() {
+    let _a = p("fixture.rs:957:8 flow_call_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:965:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:977:8 CtxMakeImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:981:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:987:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1000:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1007:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1012:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: ctx_src };
+        let u: i64 = 20;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn flow_call_bound_dyn() {
+    let _a = p("fixture.rs:1024:8 flow_call_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1031:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1043:8 CtxDynImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1047:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1053:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1066:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1073:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1078:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: ctx_src };
+        let u: i64 = 20;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1090:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1097:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1109:8 CtxBoundImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1113:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1119:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1132:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1139:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1144:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: 10 };
+        let u: i64 = ctx_src;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1156:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1163:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1175:8 CtxImplArgImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1179:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1185:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1198:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1205:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1210:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: 10 };
+        let u: i64 = ctx_src;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1222:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1230:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1242:8 CtxMakeImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1246:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1252:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1265:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1272:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1277:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: 10 };
+        let u: i64 = ctx_src;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1289:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1296:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1308:8 CtxDynImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1312:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1318:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1331:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1338:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        fn fl_mix<'a, T: FlN, const N: usize>(x: &'a T) -> T::Out {
+            let _a = p("fixture.rs:1343:12 fl_mix");
+            let _n = N;
+            x.fl_n()
+        }
+        let dog = FlDog { v: 10 };
+        let u: i64 = ctx_src;
+        let r = fl_mix::<FlDog<i64>, 2>(&dog);
+        r
+    }
+}

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -319,8 +320,13 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 		calleeP []pos
 	}
 	var pend []pending
-	for _, rv := range reps {
+	// The static dispatch contexts (G23) come in a second pass, after the variants of every other context, so that the lines of the older
+	// variants do not move: the pass over the representatives is run twice, and each pass takes its own contexts.
+	for pass, rv := range append(slices.Clone(reps), reps...) {
 		for _, c := range ctxs {
+			if IsStatic(c) != (pass >= len(reps)) {
+				continue
+			}
 			fn := table.FuncName(rv.base)
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name

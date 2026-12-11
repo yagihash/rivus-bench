@@ -515,3 +515,357 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_asm_label_bound() {
+    let _a = p("fixture.rs:519:8 flow_asm_label_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_i(&CtxBoundImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:526:4 ctx_bound_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:538:8 CtxBoundImplI::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn flow_asm_label_impl_arg() {
+    let _a = p("fixture.rs:563:8 flow_asm_label_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:570:4 ctx_implarg_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:582:8 CtxImplArgImplI::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn flow_asm_label_impl_ret() {
+    let _a = p("fixture.rs:607:8 flow_asm_label_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:615:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:627:8 CtxMakeImplI::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn flow_asm_label_bound_dyn() {
+    let _a = p("fixture.rs:652:8 flow_asm_label_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_i(&CtxDynImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:659:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:671:8 CtxDynImplI::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:696:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:703:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:715:8 CtxBoundImplC::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:740:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:747:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:759:8 CtxImplArgImplC::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:784:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:792:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:804:8 CtxMakeImplC::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:829:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:836:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:848:8 CtxDynImplC::run");
+        #[allow(unused_assignments)] let mut ctx_res: i64 = 0;
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            ctx_res = hit;
+        }
+        ctx_res
+    }
+}

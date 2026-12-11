@@ -943,3 +943,695 @@ pub fn ctrl_2_ref() {
         FlE::Two(x, y)
     };
 }
+
+pub fn flow_payload_first_bound() {
+    let _a = p("fixture.rs:947:8 flow_payload_first_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:953:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:965:8 CtxBoundImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:969:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_impl_arg() {
+    let _a = p("fixture.rs:990:8 flow_payload_first_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:996:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1008:8 CtxImplArgImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1012:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_impl_ret() {
+    let _a = p("fixture.rs:1033:8 flow_payload_first_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:1040:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1052:8 CtxMakeImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1056:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_bound_dyn() {
+    let _a = p("fixture.rs:1077:8 flow_payload_first_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:1083:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1095:8 CtxDynImplI::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1099:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = 30;
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1120:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1126:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1138:8 CtxBoundImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1142:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1163:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1169:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1181:8 CtxImplArgImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1185:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1206:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1213:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1225:8 CtxMakeImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1229:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1250:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1256:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1268:8 CtxDynImplC::run");
+        struct FlD { v: i64 }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1272:16 drop");
+                sink(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: i64 = ctx_src;
+        let x = FlD { v: 10 };
+        let y = FlD { v: 20 };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_string_bound() {
+    let _a = p("fixture.rs:1293:8 flow_payload_first_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_si(&CtxBoundImplSI, ctx_s);
+}
+
+fn ctx_bound_si<CtxT: CtxBoundSI>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1299:4 ctx_bound_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSI;
+
+impl CtxBoundSI for CtxBoundImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1311:8 CtxBoundImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1315:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_string_impl_arg() {
+    let _a = p("fixture.rs:1336:8 flow_payload_first_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_si(&CtxImplArgImplSI, ctx_s);
+}
+
+fn ctx_implarg_si(ctx_r: &impl CtxImplArgSI, ctx_p: String) {
+    let _a = p("fixture.rs:1342:4 ctx_implarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSI;
+
+impl CtxImplArgSI for CtxImplArgImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1354:8 CtxImplArgImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1358:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_string_impl_ret() {
+    let _a = p("fixture.rs:1379:8 flow_payload_first_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_si();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_si() -> impl CtxMakeSI {
+    let _a = p("fixture.rs:1386:4 ctx_make_si");
+    CtxMakeImplSI
+}
+
+trait CtxMakeSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSI;
+
+impl CtxMakeSI for CtxMakeImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1398:8 CtxMakeImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1402:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn flow_payload_first_string_bound_dyn() {
+    let _a = p("fixture.rs:1423:8 flow_payload_first_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_si(&CtxDynImplSI, ctx_s);
+}
+
+fn ctx_dynarg_si(ctx_r: &dyn CtxDynSI, ctx_p: String) {
+    let _a = p("fixture.rs:1429:4 ctx_dynarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSI;
+
+impl CtxDynSI for CtxDynImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1441:8 CtxDynImplSI::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1445:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = "c30".to_string();
+        let x = FlD { v: ctx_src };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1466:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1472:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1484:8 CtxBoundImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1488:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1509:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1515:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1527:8 CtxImplArgImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1531:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1552:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1559:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1571:8 CtxMakeImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1575:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1596:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1602:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1614:8 CtxDynImplSC::run");
+        struct FlD { v: String }
+        impl Drop for FlD {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1618:16 drop");
+                sink_string(self.v.clone());
+            }
+        }
+        enum FlE {
+            One(FlD),
+            Two(FlD, FlD),
+        }
+        let u: String = ctx_src;
+        let x = FlD { v: "c10".to_string() };
+        let y = FlD { v: "c20".to_string() };
+        let e = if crate::rt::d() {
+            std::mem::forget(y);
+            FlE::One(x)
+        } else {
+            FlE::Two(x, y)
+        };
+    }
+}

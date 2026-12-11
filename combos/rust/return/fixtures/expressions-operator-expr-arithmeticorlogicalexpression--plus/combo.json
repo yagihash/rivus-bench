@@ -367,6 +367,184 @@
      "site": "fixture.rs:933:17"
     }
    ]
+  },
+  {
+   "func": "flow_left_bound",
+   "base": "left",
+   "ctx": "bound",
+   "sink": "fixture.rs:941:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:940:17",
+     "callee": "fixture.rs:944:4 ctx_bound_e"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:946:11"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:940:17",
+     "callee": "fixture.rs:944:4 ctx_bound_e"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_impl_arg",
+   "base": "left",
+   "ctx": "impl-arg",
+   "sink": "fixture.rs:1015:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1014:17",
+     "callee": "fixture.rs:1018:4 ctx_implarg_e"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:1020:11"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1014:17",
+     "callee": "fixture.rs:1018:4 ctx_implarg_e"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_impl_ret",
+   "base": "left",
+   "ctx": "impl-ret",
+   "sink": "fixture.rs:1090:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1089:23",
+     "callee": "fixture.rs:1105:8 CtxMakeImplE::run"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:1089:23"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1089:23",
+     "callee": "fixture.rs:1105:8 CtxMakeImplE::run"
+    }
+   ]
+  },
+  {
+   "func": "flow_left_bound_dyn",
+   "base": "left",
+   "ctx": "bound-dyn",
+   "sink": "fixture.rs:1164:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1163:17",
+     "callee": "fixture.rs:1167:4 ctx_dynarg_e"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.rs:1169:11",
+     "callee": "fixture.rs:1179:8 CtxDynImplE::run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1163:17",
+     "callee": "fixture.rs:1167:4 ctx_dynarg_e"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_bound",
+   "base": "ctrl-1",
+   "ctx": "bound",
+   "sink": "fixture.rs:1238:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1237:17",
+     "callee": "fixture.rs:1241:4 ctx_bound_c"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:1243:11"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1237:17",
+     "callee": "fixture.rs:1241:4 ctx_bound_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_impl_arg",
+   "base": "ctrl-1",
+   "ctx": "impl-arg",
+   "sink": "fixture.rs:1312:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1311:17",
+     "callee": "fixture.rs:1315:4 ctx_implarg_c"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:1317:11"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1311:17",
+     "callee": "fixture.rs:1315:4 ctx_implarg_c"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_impl_ret",
+   "base": "ctrl-1",
+   "ctx": "impl-ret",
+   "sink": "fixture.rs:1387:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1386:23",
+     "callee": "fixture.rs:1402:8 CtxMakeImplC::run"
+    },
+    {
+     "edge": "static-dispatch",
+     "site": "fixture.rs:1386:23"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1386:23",
+     "callee": "fixture.rs:1402:8 CtxMakeImplC::run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_bound_dyn",
+   "base": "ctrl-1",
+   "ctx": "bound-dyn",
+   "sink": "fixture.rs:1461:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:1460:17",
+     "callee": "fixture.rs:1464:4 ctx_dynarg_c"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.rs:1466:11",
+     "callee": "fixture.rs:1476:8 CtxDynImplC::run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:1460:17",
+     "callee": "fixture.rs:1464:4 ctx_dynarg_c"
+    }
+   ]
   }
  ]
 }

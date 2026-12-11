@@ -38,7 +38,8 @@ var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z
 
 var hopNames = map[string]bool{"arg-param": true, "generic-bind": true, "capture": true, "closure-call": true, "dispatch": true,
 	"field-store": true, "field-load": true, "elem-store": true, "elem-load": true, "ref-store": true, "ref-load": true, "return-result": true,
-	"then-callback": true, "stream-add": true, "stream-event": true, "chan-send": true, "chan-recv": true} // the last five: G18 (SPEC §8)
+	"then-callback": true, "stream-add": true, "stream-event": true, "chan-send": true, "chan-recv": true, // the five before the last: G18 (SPEC §8)
+	"static-dispatch": true} // G23: the call through a trait bound or `impl Trait`, which the compiler resolves (Rust)
 
 // LoadTemplate reads templates/<lang>/combos/<ctx>.tmpl.
 func LoadTemplate(root, lang, ctx string) (*Template, error) {
