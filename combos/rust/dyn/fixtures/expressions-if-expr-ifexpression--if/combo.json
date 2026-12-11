@@ -1,0 +1,69 @@
+{
+ "variants": [
+  {
+   "func": "flow_if_then_any_downcast",
+   "base": "if-then",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:25:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:31:5",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_if_cond_any_downcast",
+   "base": "if-cond",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:47:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:53:5",
+     "callee": "fixture.rs:39:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:69:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:75:5",
+     "callee": "fixture.rs:61:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_if_then_string_any_downcast",
+   "base": "if-then-string",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:91:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:97:5",
+     "callee": "fixture.rs:83:35 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2_any_downcast",
+   "base": "ctrl-2",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:113:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:119:5",
+     "callee": "fixture.rs:105:35 closure"
+    }
+   ]
+  }
+ ]
+}

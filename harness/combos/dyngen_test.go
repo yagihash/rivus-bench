@@ -31,7 +31,7 @@ func TestDynContexts(t *testing.T) {
 	}
 }
 
-// G22: the dyn generator has no Rust yet, and running it twice leaves the same tree.
+// G22: running the dyn generator twice leaves the same tree.
 func TestGenerateTreeDyn(t *testing.T) {
 	root, _ := xmodRoot(t, "go")
 	var first []byte
@@ -48,9 +48,6 @@ func TestGenerateTreeDyn(t *testing.T) {
 		} else if string(first) != string(b) {
 			t.Error("a second generation changed the fixture")
 		}
-	}
-	if err := GenerateTree(root, "rust", TreeDyn); err == nil {
-		t.Error("there is no dyn generator for rust yet, but GenerateTree did not fail")
 	}
 }
 
@@ -120,6 +117,41 @@ func TestGenerateDynDart(t *testing.T) {
 		for _, want := range wants {
 			if !strings.Contains(string(src), want) {
 				t.Errorf("%s/fixture.dart has no %s", dir, want)
+			}
+		}
+	}
+}
+
+// G22: the Rust dyn set has a crate and a --ret one per fixture whose pkg cell is not n/a; the closure is called through a downcast reference
+// on a line of its own with the arg-param hop, and the function names carry no hyphen of the context.
+func TestGenerateDynRust(t *testing.T) {
+	root, _ := xmodRoot(t, "rust")
+	var first []byte
+	for i := 0; i < 2; i++ {
+		if err := GenerateTree(root, "rust", TreeDyn); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(filepath.Join(root, "combos", "rust", "dyn", "fixtures", "vec", "fixture.rs"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = b
+		} else if string(first) != string(b) {
+			t.Error("a second generation changed the fixture")
+		}
+	}
+	for dir, wants := range map[string][]string{
+		"vec":      {"pub fn flow_vec_clone_any_downcast()", ".downcast_ref::<CtxFne>()", "ctx_f(ctx_s);"},
+		"vec--ret": {"let ctx_r = ctx_f(ctx_s);", "sink(ctx_r);"},
+	} {
+		src, err := os.ReadFile(filepath.Join(root, "combos", "rust", "dyn", "fixtures", dir, "fixture.rs"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range wants {
+			if !strings.Contains(string(src), want) {
+				t.Errorf("%s/fixture.rs has no %s", dir, want)
 			}
 		}
 	}

@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:104:35 closure","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":false,"site":"fixture.rs:125:5"}
+{"callee":"fixture.rs:110:16 clone","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:117:17","stmt":"fixture.rs:117:17","via":"std","via_entry":"std::vec"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":false,"site":"fixture.rs:38:5"}
+{"callee":"fixture.rs:23:16 clone","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:30:17","stmt":"fixture.rs:30:17","via":"std","via_entry":"std::vec"}
+{"callee":"fixture.rs:46:34 closure","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":false,"site":"fixture.rs:67:5"}
+{"callee":"fixture.rs:52:16 clone","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:59:17","stmt":"fixture.rs:59:17","via":"std","via_entry":"std::vec"}
+{"callee":"fixture.rs:75:35 closure","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":false,"site":"fixture.rs:96:5"}
+{"callee":"fixture.rs:81:16 clone","combo":"rust-vec@any-downcast","ctx":"any-downcast","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:88:17","stmt":"fixture.rs:88:17","via":"std","via_entry":"std::vec"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-vec@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"vec","implicit":false,"site":"fixture.rs:38:17"}
+{"callee":"fixture.rs:23:16 clone","combo":"rust-vec@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:30:17","stmt":"fixture.rs:30:17","via":"std","via_entry":"std::vec"}
+{"callee":"fixture.rs:47:34 closure","combo":"rust-vec@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"vec","implicit":false,"site":"fixture.rs:68:17"}
+{"callee":"fixture.rs:53:16 clone","combo":"rust-vec@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"vec","implicit":true,"kind":"clone","site":"fixture.rs:60:17","stmt":"fixture.rs:60:17","via":"std","via_entry":"std::vec"}

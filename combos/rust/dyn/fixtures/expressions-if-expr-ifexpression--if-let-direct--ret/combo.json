@@ -1,0 +1,58 @@
+{
+ "variants": [
+  {
+   "func": "flow_let_payload_any_downcast",
+   "base": "let-payload",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:36:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:35:17",
+     "callee": "fixture.rs:17:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:35:17",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_let_tag_any_downcast",
+   "base": "let-tag",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:63:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:62:17",
+     "callee": "fixture.rs:44:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:62:17",
+     "callee": "fixture.rs:44:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:90:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:89:17",
+     "callee": "fixture.rs:71:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:89:17",
+     "callee": "fixture.rs:71:34 closure"
+    }
+   ]
+  }
+ ]
+}

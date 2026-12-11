@@ -63,9 +63,10 @@ var retHops = map[string][]string{
 	// Rust: the closure that std runs (two for scope) and the call in it, whose result `join` hands back; a value sent over a channel
 	"thread": {"capture", "arg-param", "return-result"}, "scope": {"capture", "capture", "arg-param", "return-result"},
 	"mpsc": {"capture", "arg-param", "chan-send", "chan-recv"},
-	// G22, the dyn contexts: the dynamic call is the arg-param hop, and its result the return-result one (any-downcast of Rust comes with its template)
+	// G22, the dyn contexts: the dynamic call is the arg-param hop, and its result the return-result one
 	"reflect-call": {"arg-param", "return-result"}, "reflect-method": {"arg-param", "return-result"}, "reflect-index": {"arg-param", "return-result"},
 	"dynamic-call": {"arg-param", "return-result"}, "dynamic-fn": {"arg-param", "return-result"}, "fn-apply": {"arg-param", "return-result"},
+	"any-downcast": {"arg-param", "return-result"},
 }
 
 // RetDir is the field dir of every row of the return direction; a row without dir is the argument direction.

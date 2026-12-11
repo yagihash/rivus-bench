@@ -1,0 +1,30 @@
+{
+ "variants": [
+  {
+   "func": "flow_overlap_any_downcast",
+   "base": "overlap",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:27:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:33:5",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:51:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:57:5",
+     "callee": "fixture.rs:41:34 closure"
+    }
+   ]
+  }
+ ]
+}

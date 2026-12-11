@@ -11,6 +11,10 @@ if [ "${1:-}" = async ]; then # the `combos-async-rust` job (G18: the body runs 
   COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of two shards (about 4 minutes each)
   exit 0
 fi
+if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` job (G22: the callee is reached through `dyn Any`)
+  COMBOS_BATCH=30 dyn_mode rust "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0

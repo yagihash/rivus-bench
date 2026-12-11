@@ -1,0 +1,58 @@
+{
+ "variants": [
+  {
+   "func": "flow_value_first_any_downcast",
+   "base": "value-first",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:42:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:41:17",
+     "callee": "fixture.rs:17:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:41:17",
+     "callee": "fixture.rs:17:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "flow_value_exit_any_downcast",
+   "base": "value-exit",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:75:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:74:17",
+     "callee": "fixture.rs:50:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:74:17",
+     "callee": "fixture.rs:50:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:108:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:107:17",
+     "callee": "fixture.rs:83:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:107:17",
+     "callee": "fixture.rs:83:34 closure"
+    }
+   ]
+  }
+ ]
+}

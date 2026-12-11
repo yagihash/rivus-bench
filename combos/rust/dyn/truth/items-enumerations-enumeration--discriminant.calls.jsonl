@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:17:34 closure","combo":"rust-items-enumerations-enumeration--discriminant@any-downcast","ctx":"any-downcast","fixture":"items-enumerations-enumeration--discriminant","implicit":false,"site":"fixture.rs:38:5"}
+{"callee":"fixture.rs:46:34 closure","combo":"rust-items-enumerations-enumeration--discriminant@any-downcast","ctx":"any-downcast","fixture":"items-enumerations-enumeration--discriminant","implicit":false,"site":"fixture.rs:67:5"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-items-enumerations-enumeration--discriminant@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"items-enumerations-enumeration--discriminant","implicit":false,"site":"fixture.rs:38:17"}
+{"callee":"fixture.rs:47:34 closure","combo":"rust-items-enumerations-enumeration--discriminant@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"items-enumerations-enumeration--discriminant","implicit":false,"site":"fixture.rs:68:17"}

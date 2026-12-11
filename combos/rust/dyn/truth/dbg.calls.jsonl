@@ -1,0 +1,16 @@
+{"callee":"fixture.rs:100:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:113:17"}
+{"callee":"fixture.rs:100:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:123:9"}
+{"callee":"fixture.rs:109:16 fmt","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":true,"kind":"fmt","site":"fixture.rs:122:17","stmt":"fixture.rs:122:17","via":"std","via_entry":"std::dbg"}
+{"callee":"fixture.rs:137:35 closure","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:169:5"}
+{"callee":"fixture.rs:140:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:153:17"}
+{"callee":"fixture.rs:140:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:163:9"}
+{"callee":"fixture.rs:149:16 fmt","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":true,"kind":"fmt","site":"fixture.rs:162:17","stmt":"fixture.rs:162:17","via":"std","via_entry":"std::dbg"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:49:5"}
+{"callee":"fixture.rs:20:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:33:17"}
+{"callee":"fixture.rs:20:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:43:9"}
+{"callee":"fixture.rs:29:16 fmt","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":true,"kind":"fmt","site":"fixture.rs:42:17","stmt":"fixture.rs:42:17","via":"std","via_entry":"std::dbg"}
+{"callee":"fixture.rs:57:34 closure","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:89:5"}
+{"callee":"fixture.rs:60:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:73:17"}
+{"callee":"fixture.rs:60:12 rec","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:83:9"}
+{"callee":"fixture.rs:69:16 fmt","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":true,"kind":"fmt","site":"fixture.rs:82:17","stmt":"fixture.rs:82:17","via":"std","via_entry":"std::dbg"}
+{"callee":"fixture.rs:97:35 closure","combo":"rust-dbg@any-downcast","ctx":"any-downcast","fixture":"dbg","implicit":false,"site":"fixture.rs:129:5"}

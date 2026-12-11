@@ -1,0 +1,15 @@
+type CtxFn{k} = Box<dyn Fn({TYPE})>;
+
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_b: CtxFn{k} = Box::new(<<def:c=closure>>|{PARAM}: {TYPE}| {
+        @@PROBE closure||{PARAM}@@
+        {BODY}
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFn{k}>();
+    let ctx_f: &Box<dyn Fn({TYPE})> =
+        ctx_d.unwrap();
+    <<hop:arg-param=c>>ctx_f(ctx_s);
+}

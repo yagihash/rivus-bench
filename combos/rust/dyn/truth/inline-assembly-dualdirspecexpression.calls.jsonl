@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:19:34 closure","combo":"rust-inline-assembly-dualdirspecexpression@any-downcast","ctx":"any-downcast","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:40:5"}
+{"callee":"fixture.rs:48:34 closure","combo":"rust-inline-assembly-dualdirspecexpression@any-downcast","ctx":"any-downcast","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:69:5"}
+{"callee":"fixture.rs:19:34 closure","combo":"rust-inline-assembly-dualdirspecexpression@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:42:17"}
+{"callee":"fixture.rs:51:34 closure","combo":"rust-inline-assembly-dualdirspecexpression@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"inline-assembly-dualdirspecexpression","implicit":false,"site":"fixture.rs:74:17"}

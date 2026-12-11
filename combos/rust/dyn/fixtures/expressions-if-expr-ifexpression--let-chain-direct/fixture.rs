@@ -1,0 +1,72 @@
+use crate::rt::{p, t};
+
+pub fn fixture() {
+    let _a = p("fixture.rs:3:8 fixture");
+    t(1);
+}
+
+// --- value-flow variants (templates/<lang>/meaning.json) ---
+
+use crate::rt::{d, sink, source};
+
+type CtxFne = Box<dyn Fn(i64)>;
+
+pub fn flow_chain_first_any_downcast() {
+    let _a = p("fixture.rs:14:8 flow_chain_first_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFne = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:17:34 closure");
+        let o1: Option<i64> = if d() {
+            Some(ctx_src)
+        } else {
+            None
+        };
+        let o2: Option<i64> = if d() {
+            Some(20)
+        } else {
+            None
+        };
+        let mut x: i64 = 30;
+        let _u: i64 = 40;
+        if let Some(a) = o1 && let Some(b) = o2 {
+            x = a + &b;
+        }
+        sink(x);
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFne>();
+    let ctx_f: &Box<dyn Fn(i64)> =
+        ctx_d.unwrap();
+    ctx_f(ctx_s);
+}
+
+type CtxFnc = Box<dyn Fn(i64)>;
+
+pub fn ctrl_1_any_downcast() {
+    let _a = p("fixture.rs:45:8 ctrl_1_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:48:34 closure");
+        let o1: Option<i64> = if d() {
+            Some(10)
+        } else {
+            None
+        };
+        let o2: Option<i64> = if d() {
+            Some(20)
+        } else {
+            None
+        };
+        let mut x: i64 = 30;
+        let _u: i64 = ctx_src;
+        if let Some(a) = o1 && let Some(b) = o2 {
+            x = a + &b;
+        }
+        sink(x);
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFnc>();
+    let ctx_f: &Box<dyn Fn(i64)> =
+        ctx_d.unwrap();
+    ctx_f(ctx_s);
+}

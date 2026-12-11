@@ -1,0 +1,12 @@
+{"callee":"fixture.rs:101:35 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":false,"site":"fixture.rs:121:5"}
+{"callee":"fixture.rs:108:36 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:108:17","stmt":"fixture.rs:108:17","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":false,"site":"fixture.rs:37:5"}
+{"callee":"fixture.rs:24:36 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:24:17","stmt":"fixture.rs:24:17","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:45:34 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":false,"site":"fixture.rs:65:5"}
+{"callee":"fixture.rs:52:36 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:52:17","stmt":"fixture.rs:52:17","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:73:35 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":false,"site":"fixture.rs:93:5"}
+{"callee":"fixture.rs:80:36 closure","combo":"rust-mpsc@any-downcast","ctx":"any-downcast","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:80:17","stmt":"fixture.rs:80:17","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-mpsc@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"mpsc","implicit":false,"site":"fixture.rs:37:17"}
+{"callee":"fixture.rs:24:36 closure","combo":"rust-mpsc@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:24:17","stmt":"fixture.rs:24:17","via":"std","via_entry":"std::thread::spawn"}
+{"callee":"fixture.rs:46:34 closure","combo":"rust-mpsc@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"mpsc","implicit":false,"site":"fixture.rs:66:17"}
+{"callee":"fixture.rs:53:36 closure","combo":"rust-mpsc@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"mpsc","implicit":true,"kind":"thread-spawn","site":"fixture.rs:53:17","stmt":"fixture.rs:53:17","via":"std","via_entry":"std::thread::spawn"}

@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:17:34 closure","combo":"rust-expressions-operator-expr-typecastexpression@any-downcast","ctx":"any-downcast","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"fixture.rs:28:5"}
+{"callee":"fixture.rs:36:34 closure","combo":"rust-expressions-operator-expr-typecastexpression@any-downcast","ctx":"any-downcast","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"fixture.rs:47:5"}
+{"callee":"fixture.rs:17:34 closure","combo":"rust-expressions-operator-expr-typecastexpression@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"fixture.rs:28:17"}
+{"callee":"fixture.rs:37:34 closure","combo":"rust-expressions-operator-expr-typecastexpression@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"expressions-operator-expr-typecastexpression","implicit":false,"site":"fixture.rs:48:17"}
