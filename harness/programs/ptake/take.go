@@ -15,9 +15,11 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
+	"github.com/yagihash/rivus-bench/harness/pairs"
 	"github.com/yagihash/rivus-bench/harness/programs"
 	rt "github.com/yagihash/rivus-bench/harness/rt/go"
 	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
@@ -238,13 +240,28 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 		return nil, fmt.Errorf("program %s: %w", p.Name, err)
 	}
 	u.calls = calls
-	var rows []string
+	var maps []map[string]any
+	var prs []pairs.Row
 	for _, e := range p.Reach.Reach {
 		row, err := p.row(l, e, hops[e.Scenario])
 		if err != nil {
 			return nil, fmt.Errorf("program %s: %w", p.Name, err)
 		}
-		rows = append(rows, row)
+		maps = append(maps, row)
+		prs = append(prs, pairs.Row{ID: fmt.Sprint(len(prs)), Pair: pairs.Pair{Source: row["source"].(string), Sink: row["sink"].(string)}, Flow: e.Reached})
+	}
+	// shared_pair is derived: a control with the positions of a flow row of the program (docs/SPEC.md §8).
+	for _, i := range pairs.Shared(prs) {
+		n, _ := strconv.Atoi(i)
+		maps[n]["shared_pair"] = true
+	}
+	var rows []string
+	for _, m := range maps {
+		r, err := line(m)
+		if err != nil {
+			return nil, fmt.Errorf("program %s: %w", p.Name, err)
+		}
+		rows = append(rows, r)
 	}
 	sort.Strings(rows)
 	u.flow = []byte(strings.Join(rows, ""))
@@ -257,15 +274,15 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (string, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (map[string]any, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	si, kt, err := p.callAt("sink", e.To)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	fn := FuncName
 	if l.Func != nil {
@@ -279,7 +296,10 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (stri
 	if !e.Reached {
 		row["reason"] = e.Reason
 		row["implicit"] = false
-		return line(row)
+		if axis, ok := pairs.Axis(e.Reason); ok {
+			row["axis"] = axis
+		}
+		return row, nil
 	}
 	hops := []hop{}
 	for _, v := range e.Via {
@@ -287,14 +307,14 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (stri
 		m := p.Marker["layer "+la]
 		h := hop{Edge: p.Reach.Layers[la], Site: fmt.Sprintf("%s:%d:%d", m.File, m.Line, m.Col)}
 		if h.Edge == "" {
-			return "", fmt.Errorf("%s: the layer %q has no edge in reach.json layers", id, la)
+			return nil, fmt.Errorf("%s: the layer %q has no edge in reach.json layers", id, la)
 		}
 		if hopsWithCall[h.Edge] {
 			if len(calls[h.Site]) == 0 {
-				return "", fmt.Errorf("%s: the %s hop at %s is not a call the runs of %s saw", id, h.Edge, h.Site, e.Scenario)
+				return nil, fmt.Errorf("%s: the %s hop at %s is not a call the runs of %s saw", id, h.Edge, h.Site, e.Scenario)
 			}
 			if h.Callee, err = p.pickCallee(calls[h.Site], want); err != nil {
-				return "", fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
+				return nil, fmt.Errorf("%s: the %s hop at %s (layer %q): %w (runs of %s)", id, h.Edge, h.Site, la, err, e.Scenario)
 			}
 		}
 		hops = append(hops, h)
@@ -302,7 +322,7 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (stri
 	ctxs := append([]string{}, e.Ctxs...)
 	sort.Strings(ctxs)
 	row["hops"], row["ctxs"] = hops, ctxs
-	return line(row)
+	return row, nil
 }
 
 // pickCallee is the callee of a hop among the callees that the runs saw at its site. A site with one callee needs no label; with several,
