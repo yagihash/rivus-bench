@@ -59,23 +59,21 @@ pub fn flow_drop_at_scope_end_any_downcast() {
     ctx_f(ctx_s);
 }
 
-type CtxFnc = Box<dyn Fn(i64)>;
+struct CtxObjI;
 
-pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:64:8 ctrl_1_any_downcast");
-    let ctx_s = source();
-    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:67:34 closure");
+impl CtxObjI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:65:8 CtxObjI::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:71:16 acc");
+                let _a = p("fixture.rs:69:16 acc");
                 self * 100000 + v
             }
         }
         impl Acc for String {
             fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:77:16 acc");
+                let _a = p("fixture.rs:75:16 acc");
                 format!("{}{}", self, v)
             }
         }
@@ -86,7 +84,61 @@ pub fn ctrl_1_any_downcast() {
         
         impl<T: Acc> Drop for Gd<'_, T> {
             fn drop(&mut self) {
-                let _a = p("fixture.rs:88:16 drop");
+                let _a = p("fixture.rs:86:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b = Gd { v: 20, log: &log };
+        {
+            let _x = Gd { v: ctx_src, log: &log };
+        }
+        let r = log.take();
+        sink(r);
+        let _ = &b;
+    }
+}
+
+pub fn flow_drop_at_scope_end_any_method() {
+    let _a = p("fixture.rs:105:8 flow_drop_at_scope_end_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjI);
+    let ctx_d = ctx_a.downcast::<CtxObjI>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
+type CtxFnc = Box<dyn Fn(i64)>;
+
+pub fn ctrl_1_any_downcast() {
+    let _a = p("fixture.rs:116:8 ctrl_1_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:119:34 closure");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:123:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:129:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:140:16 drop");
                 let o = self.log.take();
                 let n = o.acc(&self.v);
                 self.log.set(n);
@@ -109,63 +161,11 @@ pub fn ctrl_1_any_downcast() {
     ctx_f(ctx_s);
 }
 
-type CtxFnsi = Box<dyn Fn(String)>;
+struct CtxObjC;
 
-pub fn flow_drop_at_scope_end_string_any_downcast() {
-    let _a = p("fixture.rs:114:8 flow_drop_at_scope_end_string_any_downcast");
-    let ctx_s = source_string();
-    let ctx_b: CtxFnsi = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:117:35 closure");
-        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
-        impl Acc for i64 {
-            fn acc(&self, v: &i64) -> i64 {
-                let _a = p("fixture.rs:121:16 acc");
-                self * 100000 + v
-            }
-        }
-        impl Acc for String {
-            fn acc(&self, v: &String) -> String {
-                let _a = p("fixture.rs:127:16 acc");
-                format!("{}{}", self, v)
-            }
-        }
-        struct Gd<'a, T: Acc> {
-            v: T,
-            log: &'a std::cell::Cell<T>,
-        }
-        
-        impl<T: Acc> Drop for Gd<'_, T> {
-            fn drop(&mut self) {
-                let _a = p("fixture.rs:138:16 drop");
-                let o = self.log.take();
-                let n = o.acc(&self.v);
-                self.log.set(n);
-            }
-        }
-        let z: String = String::new();
-        let log = std::cell::Cell::new(z);
-        let b = Gd { v: "c20".to_string(), log: &log };
-        {
-            let _x = Gd { v: ctx_src, log: &log };
-        }
-        let r = log.take();
-        sink_string(r);
-        let _ = &b;
-    });
-    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
-    let ctx_d = ctx_a.downcast_ref::<CtxFnsi>();
-    let ctx_f: &Box<dyn Fn(String)> =
-        ctx_d.unwrap();
-    ctx_f(ctx_s);
-}
-
-type CtxFnsc = Box<dyn Fn(String)>;
-
-pub fn ctrl_2_any_downcast() {
-    let _a = p("fixture.rs:164:8 ctrl_2_any_downcast");
-    let ctx_s = source_string();
-    let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:167:35 closure");
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:167:8 CtxObjC::run");
         trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
         impl Acc for i64 {
             fn acc(&self, v: &i64) -> i64 {
@@ -192,6 +192,162 @@ pub fn ctrl_2_any_downcast() {
                 self.log.set(n);
             }
         }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b = Gd { v: ctx_src, log: &log };
+        {
+            let _x = Gd { v: 10, log: &log };
+        }
+        let r = log.take();
+        sink(r);
+        let _ = &b;
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:207:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
+type CtxFnsi = Box<dyn Fn(String)>;
+
+pub fn flow_drop_at_scope_end_string_any_downcast() {
+    let _a = p("fixture.rs:218:8 flow_drop_at_scope_end_string_any_downcast");
+    let ctx_s = source_string();
+    let ctx_b: CtxFnsi = Box::new(|ctx_src: String| {
+        let _a = p("fixture.rs:221:35 closure");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:225:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:231:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:242:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b = Gd { v: "c20".to_string(), log: &log };
+        {
+            let _x = Gd { v: ctx_src, log: &log };
+        }
+        let r = log.take();
+        sink_string(r);
+        let _ = &b;
+    });
+    let ctx_a: Box<dyn std::any::Any> = Box::new(ctx_b);
+    let ctx_d = ctx_a.downcast_ref::<CtxFnsi>();
+    let ctx_f: &Box<dyn Fn(String)> =
+        ctx_d.unwrap();
+    ctx_f(ctx_s);
+}
+
+struct CtxObjSI;
+
+impl CtxObjSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:269:8 CtxObjSI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:273:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:279:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:290:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b = Gd { v: "c20".to_string(), log: &log };
+        {
+            let _x = Gd { v: ctx_src, log: &log };
+        }
+        let r = log.take();
+        sink_string(r);
+        let _ = &b;
+    }
+}
+
+pub fn flow_drop_at_scope_end_string_any_method() {
+    let _a = p("fixture.rs:309:8 flow_drop_at_scope_end_string_any_method");
+    let ctx_s = source_string();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSI);
+    let ctx_d = ctx_a.downcast::<CtxObjSI>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
+type CtxFnsc = Box<dyn Fn(String)>;
+
+pub fn ctrl_2_any_downcast() {
+    let _a = p("fixture.rs:320:8 ctrl_2_any_downcast");
+    let ctx_s = source_string();
+    let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
+        let _a = p("fixture.rs:323:35 closure");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:327:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:333:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:344:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
         let z: String = String::new();
         let log = std::cell::Cell::new(z);
         let b = Gd { v: ctx_src, log: &log };
@@ -207,4 +363,56 @@ pub fn ctrl_2_any_downcast() {
     let ctx_f: &Box<dyn Fn(String)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjSC;
+
+impl CtxObjSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:371:8 CtxObjSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:375:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:381:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:392:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b = Gd { v: ctx_src, log: &log };
+        {
+            let _x = Gd { v: "c10".to_string(), log: &log };
+        }
+        let r = log.take();
+        sink_string(r);
+        let _ = &b;
+    }
+}
+
+pub fn ctrl_2_any_method() {
+    let _a = p("fixture.rs:411:8 ctrl_2_any_method");
+    let ctx_s = source_string();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSC);
+    let ctx_d = ctx_a.downcast::<CtxObjSC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

@@ -14,15 +14,41 @@
    ]
   },
   {
-   "func": "ctrl_1_any_downcast",
-   "base": "ctrl-1",
-   "ctx": "any-downcast",
-   "sink": "fixture.rs:41:9",
+   "func": "flow_operand_any_method",
+   "base": "operand",
+   "ctx": "any-method",
+   "sink": "fixture.rs:39:9",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:47:5",
-     "callee": "fixture.rs:36:34 closure"
+     "site": "fixture.rs:49:11",
+     "callee": "fixture.rs:34:8 CtxObjE::run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:62:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:68:5",
+     "callee": "fixture.rs:57:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_method",
+   "base": "ctrl-1",
+   "ctx": "any-method",
+   "sink": "fixture.rs:79:9",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:89:11",
+     "callee": "fixture.rs:74:8 CtxObjC::run"
     }
    ]
   }

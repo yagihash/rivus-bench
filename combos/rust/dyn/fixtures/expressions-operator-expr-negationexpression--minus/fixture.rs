@@ -40,19 +40,52 @@ pub fn flow_operand_any_downcast() {
     ctx_f(ctx_s);
 }
 
-type CtxFnc = Box<dyn Fn(i64)>;
+struct CtxObjE;
 
-pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:45:8 ctrl_1_any_downcast");
-    let ctx_s = source();
-    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:48:34 closure");
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:46:8 CtxObjE::run");
         struct OvN(i64);
         
         impl std::ops::Neg for OvN {
             type Output = OvN;
             fn neg(self) -> OvN {
-                let _a = p("fixture.rs:54:16 neg");
+                let _a = p("fixture.rs:52:16 neg");
+                OvN(-self.0)
+            }
+        }
+        let a: i64 = ctx_src;
+        let _k = 20;
+        let r = -a;
+        let c: i64 = 30;
+        let w = OvN(c);
+        let q = -w;
+        sink(r ^ q.0);
+    }
+}
+
+pub fn flow_operand_any_method() {
+    let _a = p("fixture.rs:67:8 flow_operand_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
+type CtxFnc = Box<dyn Fn(i64)>;
+
+pub fn ctrl_1_any_downcast() {
+    let _a = p("fixture.rs:78:8 ctrl_1_any_downcast");
+    let ctx_s = source();
+    let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
+        let _a = p("fixture.rs:81:34 closure");
+        struct OvN(i64);
+        
+        impl std::ops::Neg for OvN {
+            type Output = OvN;
+            fn neg(self) -> OvN {
+                let _a = p("fixture.rs:87:16 neg");
                 OvN(-self.0)
             }
         }
@@ -69,4 +102,37 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:110:8 CtxObjC::run");
+        struct OvN(i64);
+        
+        impl std::ops::Neg for OvN {
+            type Output = OvN;
+            fn neg(self) -> OvN {
+                let _a = p("fixture.rs:116:16 neg");
+                OvN(-self.0)
+            }
+        }
+        let a: i64 = 10;
+        let _k = ctx_src;
+        let r = -a;
+        let c: i64 = 30;
+        let w = OvN(c);
+        let q = -w;
+        sink(r ^ q.0);
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:131:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

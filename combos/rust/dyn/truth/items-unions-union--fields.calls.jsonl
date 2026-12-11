@@ -1,4 +1,8 @@
 {"callee":"fixture.rs:17:34 closure","combo":"rust-items-unions-union--fields@any-downcast","ctx":"any-downcast","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:33:5"}
-{"callee":"fixture.rs:41:34 closure","combo":"rust-items-unions-union--fields@any-downcast","ctx":"any-downcast","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:57:5"}
+{"callee":"fixture.rs:39:8 CtxObjE::run","combo":"rust-items-unions-union--fields@any-method","ctx":"any-method","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:59:11"}
+{"callee":"fixture.rs:67:34 closure","combo":"rust-items-unions-union--fields@any-downcast","ctx":"any-downcast","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:83:5"}
+{"callee":"fixture.rs:89:8 CtxObjC::run","combo":"rust-items-unions-union--fields@any-method","ctx":"any-method","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:109:11"}
 {"callee":"fixture.rs:17:34 closure","combo":"rust-items-unions-union--fields@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:33:17"}
-{"callee":"fixture.rs:42:34 closure","combo":"rust-items-unions-union--fields@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:58:17"}
+{"callee":"fixture.rs:40:8 CtxObjE::run","combo":"rust-items-unions-union--fields@any-method:ret","ctx":"any-method","dir":"ret","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:60:23"}
+{"callee":"fixture.rs:69:34 closure","combo":"rust-items-unions-union--fields@any-downcast:ret","ctx":"any-downcast","dir":"ret","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:85:17"}
+{"callee":"fixture.rs:92:8 CtxObjC::run","combo":"rust-items-unions-union--fields@any-method:ret","ctx":"any-method","dir":"ret","fixture":"items-unions-union--fields","implicit":false,"site":"fixture.rs:112:23"}

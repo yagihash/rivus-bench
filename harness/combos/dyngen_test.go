@@ -10,7 +10,7 @@ import (
 // G22: the dyn contexts are the contexts of a language that no other language has; the others are n/a with a reason of the language, and
 // no context is both async and dyn.
 func TestDynContexts(t *testing.T) {
-	want := map[string]int{"go": 3, "dart": 3, "rust": 1}
+	want := map[string]int{"go": 3, "dart": 3, "rust": 2}
 	for lang, n := range want {
 		if got := DynContexts(lang); len(got) != n {
 			t.Errorf("%s: %d dyn contexts, want %d", lang, len(got), n)
@@ -142,7 +142,7 @@ func TestGenerateDynRust(t *testing.T) {
 		}
 	}
 	for dir, wants := range map[string][]string{
-		"vec":      {"pub fn flow_vec_clone_any_downcast()", ".downcast_ref::<CtxFne>()", "ctx_f(ctx_s);"},
+		"vec":      {"pub fn flow_vec_clone_any_downcast()", ".downcast_ref::<CtxFne>()", "ctx_f(ctx_s);", "pub fn flow_vec_clone_any_method()", ".downcast::<CtxObjE>()", "ctx_o.run(ctx_s);"},
 		"vec--ret": {"let ctx_r = ctx_f(ctx_s);", "sink(ctx_r);"},
 	} {
 		src, err := os.ReadFile(filepath.Join(root, "combos", "rust", "dyn", "fixtures", dir, "fixture.rs"))

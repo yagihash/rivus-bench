@@ -32,13 +32,38 @@ pub fn flow_stmt_store_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:38:8 CtxObjE::run");
+        macro_rules! store {
+            ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+        }
+        let x: i64 = ctx_src;
+        let y: i64 = 20;
+        let out;
+        store!(out, x, y);
+        sink(out);
+    }
+}
+
+pub fn flow_stmt_store_any_method() {
+    let _a = p("fixture.rs:51:8 flow_stmt_store_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:37:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:62:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:40:34 closure");
+        let _a = p("fixture.rs:65:34 closure");
         macro_rules! store {
             ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
         }
@@ -55,13 +80,38 @@ pub fn ctrl_1_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:86:8 CtxObjC::run");
+        macro_rules! store {
+            ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+        }
+        let x: i64 = 10;
+        let y: i64 = ctx_src;
+        let out;
+        store!(out, x, y);
+        sink(out);
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:99:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnse = Box<dyn Fn(String)>;
 
 pub fn flow_stmt_store_string_any_downcast() {
-    let _a = p("fixture.rs:60:8 flow_stmt_store_string_any_downcast");
+    let _a = p("fixture.rs:110:8 flow_stmt_store_string_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnse = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:63:35 closure");
+        let _a = p("fixture.rs:113:35 closure");
         macro_rules! store {
             ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
         }
@@ -78,13 +128,38 @@ pub fn flow_stmt_store_string_any_downcast() {
     ctx_f(ctx_s);
 }
 
+struct CtxObjSE;
+
+impl CtxObjSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:134:8 CtxObjSE::run");
+        macro_rules! store {
+            ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+        }
+        let x: String = ctx_src;
+        let y: String = "c20".to_string();
+        let out;
+        store!(out, x, y);
+        sink_string(out);
+    }
+}
+
+pub fn flow_stmt_store_string_any_method() {
+    let _a = p("fixture.rs:147:8 flow_stmt_store_string_any_method");
+    let ctx_s = source_string();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSE);
+    let ctx_d = ctx_a.downcast::<CtxObjSE>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
+}
+
 type CtxFnsc = Box<dyn Fn(String)>;
 
 pub fn ctrl_2_any_downcast() {
-    let _a = p("fixture.rs:83:8 ctrl_2_any_downcast");
+    let _a = p("fixture.rs:158:8 ctrl_2_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:86:35 closure");
+        let _a = p("fixture.rs:161:35 closure");
         macro_rules! store {
             ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
         }
@@ -99,4 +174,29 @@ pub fn ctrl_2_any_downcast() {
     let ctx_f: &Box<dyn Fn(String)> =
         ctx_d.unwrap();
     ctx_f(ctx_s);
+}
+
+struct CtxObjSC;
+
+impl CtxObjSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:182:8 CtxObjSC::run");
+        macro_rules! store {
+            ($t:ident, $v:expr, $skip:expr) => { $t = $v; let _ = $skip; };
+        }
+        let x: String = "c10".to_string();
+        let y: String = ctx_src;
+        let out;
+        store!(out, x, y);
+        sink_string(out);
+    }
+}
+
+pub fn ctrl_2_any_method() {
+    let _a = p("fixture.rs:195:8 ctrl_2_any_method");
+    let ctx_s = source_string();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSC);
+    let ctx_d = ctx_a.downcast::<CtxObjSC>();
+    let ctx_o = ctx_d.unwrap();
+    ctx_o.run(ctx_s);
 }

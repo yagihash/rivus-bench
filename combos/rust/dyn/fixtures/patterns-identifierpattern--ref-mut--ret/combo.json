@@ -19,20 +19,56 @@
    ]
   },
   {
-   "func": "ctrl_1_any_downcast",
-   "base": "ctrl-1",
-   "ctx": "any-downcast",
-   "sink": "fixture.rs:75:5",
+   "func": "flow_mut_write_any_method",
+   "base": "mut-write",
+   "ctx": "any-method",
+   "sink": "fixture.rs:77:5",
    "hops": [
     {
      "edge": "arg-param",
-     "site": "fixture.rs:74:17",
-     "callee": "fixture.rs:50:34 closure"
+     "site": "fixture.rs:76:23",
+     "callee": "fixture.rs:48:8 CtxObjE::run"
     },
     {
      "edge": "return-result",
-     "site": "fixture.rs:74:17",
-     "callee": "fixture.rs:50:34 closure"
+     "site": "fixture.rs:76:23",
+     "callee": "fixture.rs:48:8 CtxObjE::run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_downcast",
+   "base": "ctrl-1",
+   "ctx": "any-downcast",
+   "sink": "fixture.rs:110:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:109:17",
+     "callee": "fixture.rs:85:34 closure"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:109:17",
+     "callee": "fixture.rs:85:34 closure"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1_any_method",
+   "base": "ctrl-1",
+   "ctx": "any-method",
+   "sink": "fixture.rs:145:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.rs:144:23",
+     "callee": "fixture.rs:116:8 CtxObjC::run"
+    },
+    {
+     "edge": "return-result",
+     "site": "fixture.rs:144:23",
+     "callee": "fixture.rs:116:8 CtxObjC::run"
     }
    ]
   }

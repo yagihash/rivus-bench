@@ -35,13 +35,41 @@ pub fn flow_field_any_downcast() {
     sink(ctx_r);
 }
 
+struct CtxObjE;
+
+impl CtxObjE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:41:8 CtxObjE::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_open(self: Box<Self>) -> T { self.v }
+        }
+        let a: i64 = ctx_src;
+        let c = Box::new(FlCell { v: a });
+        let u: i64 = 20;
+        let r = c.fl_open();
+        r
+    }
+}
+
+pub fn flow_field_any_method() {
+    let _a = p("fixture.rs:56:8 flow_field_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
+    let ctx_d = ctx_a.downcast::<CtxObjE>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
+    sink(ctx_r);
+}
+
 type CtxFnc = Box<dyn Fn(i64) -> i64>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:40:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:68:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:43:34 closure");
+        let _a = p("fixture.rs:71:34 closure");
         struct FlCell<T> { v: T }
         
         impl<T> FlCell<T> {
@@ -58,5 +86,33 @@ pub fn ctrl_1_any_downcast() {
     let ctx_f: &Box<dyn Fn(i64) -> i64> =
         ctx_d.unwrap();
     let ctx_r = ctx_f(ctx_s);
+    sink(ctx_r);
+}
+
+struct CtxObjC;
+
+impl CtxObjC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:95:8 CtxObjC::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_open(self: Box<Self>) -> T { self.v }
+        }
+        let a: i64 = 10;
+        let c = Box::new(FlCell { v: a });
+        let u: i64 = ctx_src;
+        let r = c.fl_open();
+        r
+    }
+}
+
+pub fn ctrl_1_any_method() {
+    let _a = p("fixture.rs:110:8 ctrl_1_any_method");
+    let ctx_s = source();
+    let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
+    let ctx_d = ctx_a.downcast::<CtxObjC>();
+    let ctx_o = ctx_d.unwrap();
+    let ctx_r = ctx_o.run(ctx_s);
     sink(ctx_r);
 }
