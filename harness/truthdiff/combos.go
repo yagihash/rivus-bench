@@ -199,7 +199,7 @@ func init() {
 		Name:           "prog-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "prog-flow", "programs/", 4, "") },
 		PositionFields: comboFlowPos,
-		VerdictFields:  []string{"flow", "implicit", "type", "reason"},
+		VerdictFields:  []string{"flow", "implicit", "type", "reason", "axis", "shared_pair"},
 		Optional:       true,
 	})
 	Register(Kind{
