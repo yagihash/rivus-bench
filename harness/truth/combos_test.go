@@ -818,3 +818,55 @@ func TestDartApplyCallees(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// G23: the rows of the nest tree have a ctx <outer>+<inner>, and the list here is the one of harness/combos.
+func TestCheckComboNestFiles(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "combos", "go", "nest", "truth")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	row := func(ctx, combo, extra string) string {
+		return `{"combo":"` + combo + `","ctx":"` + ctx + `",` + extra + `"fixture":"f","flow":true,"func":"a","hops":[],"id":"x--` + ctx + `","implicit":false,"sink":"fixture.go:5:1","source":"fixture.go:3:1","type":"int"}` + "\n"
+	}
+	check := func(lines ...string) []string {
+		if err := os.WriteFile(filepath.Join(dir, "f.flow.jsonl"), []byte(strings.Join(lines, "")), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return CheckComboNestFiles(root, "go")
+	}
+	if errs := check(row("call+closure", "go-f@call+closure", ""), row("iface+field", "go-f@iface+field:ret", `"dir":"ret",`)); len(errs) != 0 {
+		t.Errorf("both directions: %v", errs)
+	}
+	for _, ctx := range []string{"call", "call+call", "async+call", "go+closure"} {
+		if errs := check(row(ctx, "go-f@"+ctx, "")); len(errs) != 1 || !strings.Contains(errs[0], "not one of its contexts") {
+			t.Errorf("%s in the nest tree: %v", ctx, errs)
+		}
+	}
+	pairs := combos.NestPairs()
+	for _, c := range pairs {
+		if !nestCtxs[c] {
+			t.Errorf("%s is not in nestCtxs", c)
+		}
+	}
+	if len(pairs) != 23 || len(nestCtxs) != len(pairs) {
+		t.Errorf("%d nest pairs in harness/combos, %d here", len(pairs), len(nestCtxs))
+	}
+}
+
+// G23: the return hops of a nest context are the inner context's, then the outer's.
+func TestRetHopsOfNest(t *testing.T) {
+	got, ok := retHopsOf("iface+closure")
+	if want := "capture,closure-call,return-result,arg-param,dispatch,return-result"; !ok || strings.Join(got, ",") != want {
+		t.Errorf("iface+closure: %v %v, want %s", got, ok, want)
+	}
+	if _, ok := retHopsOf("call+go2"); ok {
+		t.Error("an unknown inner context has hops")
+	}
+	if got, ok := retHopsOf("call"); !ok || strings.Join(got, ",") != "arg-param,return-result" {
+		t.Errorf("call: %v %v", got, ok)
+	}
+	if a, _ := retHopsOf("call+closure"); len(retHops["call"]) != 2 || len(a) != 5 {
+		t.Errorf("retHops was changed by a lookup: %v", a)
+	}
+}

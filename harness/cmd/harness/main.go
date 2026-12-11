@@ -95,8 +95,8 @@ func run(args []string, stdout, stderr *os.File) int {
 		return runCheckStdlib(*lang, *root, stdout, stderr)
 	}
 	if *set != "" {
-		if (*set != "combos" && *set != "combos-ret" && *set != "combos-xmod" && *set != "combos-async" && *set != "combos-dyn") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
-			fmt.Fprintln(stderr, args[0]+": -set combos, -set combos-ret, -set combos-xmod, -set combos-async and -set combos-dyn are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
+		if (*set != "combos" && *set != "combos-ret" && *set != "combos-xmod" && *set != "combos-async" && *set != "combos-dyn" && *set != "combos-nest") || (args[0] != "take-truth" && args[0] != "check-grammar") || *lang == "" || *noTodo || *timings != "" || *skip || *archOnly || *verify {
+			fmt.Fprintln(stderr, args[0]+": -set combos, -set combos-ret, -set combos-xmod, -set combos-async, -set combos-dyn and -set combos-nest are for take-truth (with -lang, -root, -only, -twice) and check-grammar (with -lang, -root)")
 			return 2
 		}
 		return runCombos(args[0], *lang, *root, *only, *twice, *set, stdout, stderr)
