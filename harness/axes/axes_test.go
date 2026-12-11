@@ -115,7 +115,7 @@ func TestNoTableNoFixtures(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "axes")); err == nil {
 		t.Error("axes/ was made")
 	}
-	if _, errs := Generate(root, "dart"); len(errs) != 1 {
+	if _, errs := Generate(root, "perl"); len(errs) != 1 {
 		t.Errorf("a language with no generator: %v", errs)
 	}
 }

@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:10:5 valueOfInt","fixture":"ctx--call","implicit":false,"site":"fixture.dart:19:13"}
+{"callee":"fixture.dart:10:5 valueOfInt","fixture":"ctx--call","implicit":false,"site":"fixture.dart:27:13"}
+{"callee":"fixture.dart:36:8 valueOfString","fixture":"ctx--call","implicit":false,"site":"fixture.dart:45:13"}
+{"callee":"fixture.dart:36:8 valueOfString","fixture":"ctx--call","implicit":false,"site":"fixture.dart:53:13"}

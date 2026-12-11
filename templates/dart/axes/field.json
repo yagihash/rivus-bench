@@ -1,0 +1,23 @@
+{
+  "axis": "field",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["class Box{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}"],
+      "flow": ["final o = Box{N}();", "o.a = {SRC};", "{SINK}(o.a);"],
+      "ctrl": ["final o = Box{N}();", "o.a = {SRC};", "{SINK}(o.b);"]
+    },
+    {
+      "name": "call",
+      "decls": ["class Box{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "void store{N}(Box{N} o, {T} v) {", "  @@PROBE store{N}|store{N}@@", "  o.a = v;", "}"],
+      "flow": ["final o = Box{N}();", "store{N}(o, {SRC});", "{SINK}(o.a);"],
+      "ctrl": ["final o = Box{N}();", "store{N}(o, {SRC});", "{SINK}(o.b);"]
+    },
+    {
+      "name": "nested",
+      "decls": ["class Inner{N} {", "  {T} a = {K};", "  {T} b = {K2};", "}", "", "class Outer{N} {", "  final inner = Inner{N}();", "}"],
+      "flow": ["final o = Outer{N}();", "o.inner.a = {SRC};", "{SINK}(o.inner.a);"],
+      "ctrl": ["final o = Outer{N}();", "o.inner.a = {SRC};", "{SINK}(o.inner.b);"]
+    }
+  ]
+}

@@ -12,14 +12,14 @@ import (
 
 func TestEnds(t *testing.T) {
 	src := []byte("package main\n\nfunc flow_int() {\n\ta := source()\n\tsink(a)\n}\n\nfunc twice() {\n\tsink(source())\n\tsink(1)\n}\n")
-	from, to, err := ends(src, "flow_int")
+	from, to, err := goEnds(src, "flow_int")
 	if err != nil || from != "fixture.go:4:7" || to != "fixture.go:5:2" {
 		t.Errorf("flow_int: %q %q %v", from, to, err)
 	}
-	if _, _, err := ends(src, "twice"); err == nil || !strings.Contains(err.Error(), "2 sink calls") {
+	if _, _, err := goEnds(src, "twice"); err == nil || !strings.Contains(err.Error(), "2 sink calls") {
 		t.Errorf("two sinks: %v", err)
 	}
-	if _, _, err := ends(src, "nope"); err == nil {
+	if _, _, err := goEnds(src, "nope"); err == nil {
 		t.Error("a function that is not there")
 	}
 }

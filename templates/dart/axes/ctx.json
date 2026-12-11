@@ -1,0 +1,17 @@
+{
+  "axis": "ctx",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["class Request{N} {", "  final {T} v;", "  Request{N}(this.v);", "}"],
+      "flow": ["final a = Request{N}({SRC});", "final b = Request{N}({K});", "{SINK}(a.v);"],
+      "ctrl": ["final a = Request{N}({SRC});", "final b = Request{N}({K});", "{SINK}(b.v);"]
+    },
+    {
+      "name": "call",
+      "decls": ["class Request{N} {", "  final {T} v;", "  Request{N}(this.v);", "}", "", "{T} valueOf{N}(Request{N} r) {", "  @@PROBE valueOf{N}|valueOf{N}@@", "  return r.v;", "}"],
+      "flow": ["final a = Request{N}({SRC});", "final b = Request{N}({K});", "final r = valueOf{N}(a);", "{SINK}(r);"],
+      "ctrl": ["final a = Request{N}({SRC});", "final b = Request{N}({K});", "final r = valueOf{N}(b);", "{SINK}(r);"]
+    }
+  ]
+}
