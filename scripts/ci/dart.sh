@@ -15,6 +15,10 @@ if [ "${1:-}" = dyn ]; then # the `combos-dyn-dart` job (G22: the callee is reac
   COMBOS_BATCH=20 dyn_mode dart "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
   exit 0
 fi
+if [ "${1:-}" = nest ]; then # the `combos-nest-dart` job (G23: a context inside a context)
+  COMBOS_BATCH=20 nest_mode dart
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=20 xmod_mode dart
   exit 0

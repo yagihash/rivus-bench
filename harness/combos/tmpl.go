@@ -232,10 +232,22 @@ const NestParam = "ctxArg"
 // helpers and locals do not meet the outer one's: ctxCallE becomes ctxCallEIn.
 const nestTag = "In"
 
-var freshRE = regexp.MustCompile(`\bctx\w*(?:\{K\})?`)
+const (
+	nestParamSnake = "ctx_arg"
+	nestTagSnake   = "_in"
+)
 
-func fresh(s string) string {
-	return freshRE.ReplaceAllStringFunc(s, func(m string) string { return m + nestTag })
+var freshRE = regexp.MustCompile(`\b[Cc]tx\w*(?:\{[Kk]\})?`)
+
+// A snake-case language (Rust, whose compiler denies a name that is not) gets nestTagSnake after a name that starts with ctx, and
+// nestParamSnake as the parameter.
+func fresh(s string, snake bool) string {
+	return freshRE.ReplaceAllStringFunc(s, func(m string) string {
+		if snake && strings.HasPrefix(m, "ctx") {
+			return m + nestTagSnake
+		}
+		return m + nestTag
+	})
 }
 
 var sinkLineRE = regexp.MustCompile(`^\s*sink\((.+?)\);?\s*$`)
@@ -297,6 +309,15 @@ func indentOf(s string) string { return s[:len(s)-len(strings.TrimLeft(s, " \t")
 // retHopOrder. With ret the sink call that ends inner's {FUNC} is not kept: the value it gets is outer's {RET}, so that the one sink of
 // the placed text is outer's, in the caller.
 func Nest(outer, inner *Template, ret bool) (*Template, error) {
+	return nestIn(false, outer, inner, ret)
+}
+
+// nestIn is Nest in the naming of the language: snake is true for Rust.
+func nestIn(snake bool, outer, inner *Template, ret bool) (*Template, error) {
+	param := NestParam
+	if snake {
+		param = nestParamSnake
+	}
 	name := outer.Ctx + "+" + inner.Ctx
 	offO, offI := 0, len(outer.Hops)
 	if ret {
@@ -311,7 +332,9 @@ func Nest(outer, inner *Template, ret bool) (*Template, error) {
 	if end <= fi {
 		return nil, fmt.Errorf("%s: the {FUNC} function of the inner template does not end in a line %q", name, indentOf(il[fi].s)+"}")
 	}
-	body := il[fi+1 : end]
+	body := slices.DeleteFunc(slices.Clone(il[fi+1:end]), func(l tline) bool { // the probe of the inner {FUNC}: its function is not there any more, outer's is the one probed
+		return strings.HasPrefix(strings.TrimSpace(l.s), "@@PROBE {FUNC}|")
+	})
 	rest := append(append([]tline{}, il[:fi]...), il[end+1:]...)
 	ret2 := ""
 	if ret {
@@ -321,7 +344,7 @@ func Nest(outer, inner *Template, ret bool) (*Template, error) {
 				if last >= 0 {
 					return nil, fmt.Errorf("%s: two sink calls in the inner template", name)
 				}
-				last, ret2 = i, fresh(m[1])
+				last, ret2 = i, fresh(m[1], snake)
 			}
 		}
 		if last < 0 {
@@ -330,11 +353,11 @@ func Nest(outer, inner *Template, ret bool) (*Template, error) {
 		body = slices.Delete(slices.Clone(body), last, last+1)
 	}
 	inFresh := func(l tline) tline {
-		l = mapLine(l, func(s string) string { return strings.ReplaceAll(fresh(s), "{SOURCE}()", NestParam) })
+		l = mapLine(l, func(s string) string { return strings.ReplaceAll(fresh(s, snake), "{SOURCE}()", param) })
 		for i := range l.ms {
 			m := &l.ms[i]
 			if m.def {
-				m.Name, m.Callee = m.Name+"i", fresh(m.Callee)
+				m.Name, m.Callee = m.Name+"i", fresh(m.Callee, snake)
 			} else if m.Callee != "" {
 				m.Callee += "i"
 			}
@@ -366,7 +389,13 @@ func Nest(outer, inner *Template, ret bool) (*Template, error) {
 	}
 	for i, l := range ol {
 		if i != bi {
-			lines = append(lines, mapLine(l, func(s string) string { return strings.NewReplacer("{PARAM}", NestParam, "{RET}", ret2).Replace(s) }))
+			lines = append(lines, mapLine(l, func(s string) string {
+				s = strings.ReplaceAll(s, "{PARAM}", param)
+				if ret { // without ret, {RET} is not a value: Dart's templates have the return type there
+					s = strings.ReplaceAll(s, "{RET}", ret2)
+				}
+				return s
+			}))
 			continue
 		}
 		for _, b := range body {

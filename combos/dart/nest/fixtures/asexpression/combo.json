@@ -1,0 +1,1908 @@
+{
+ "variants": [
+  {
+   "func": "flow_cast__call_generic",
+   "base": "cast",
+   "ctx": "call+generic",
+   "sink": "fixture.dart:16:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:28:3",
+     "callee": "fixture.dart:19:6 ctxCallECallGeneric"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:22:3",
+     "callee": "fixture.dart:10:6 ctxGenECallGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:12:22"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__call_iface",
+   "base": "cast",
+   "ctx": "call+iface",
+   "sink": "fixture.dart:41:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:55:3",
+     "callee": "fixture.dart:45:6 ctxCallECallIface"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:49:10",
+     "callee": "fixture.dart:36:8 CtxImplECallIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:49:10",
+     "callee": "fixture.dart:36:8 CtxImplECallIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__call_closure",
+   "base": "cast",
+   "ctx": "call+closure",
+   "sink": "fixture.dart:66:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:74:3",
+     "callee": "fixture.dart:58:6 ctxCallECallClosure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:61:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:68:10",
+     "callee": "fixture.dart:61:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__generic_call",
+   "base": "cast",
+   "ctx": "generic+call",
+   "sink": "fixture.dart:82:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:88:3",
+     "callee": "fixture.dart:91:6 ctxGenEGenericCall"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:93:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:95:3",
+     "callee": "fixture.dart:77:6 ctxCallEGenericCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__generic_iface",
+   "base": "cast",
+   "ctx": "generic+iface",
+   "sink": "fixture.dart:108:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:115:3",
+     "callee": "fixture.dart:118:6 ctxGenEGenericIface"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:120:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:123:10",
+     "callee": "fixture.dart:103:8 CtxImplEGenericIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:123:10",
+     "callee": "fixture.dart:103:8 CtxImplEGenericIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__generic_closure",
+   "base": "cast",
+   "ctx": "generic+closure",
+   "sink": "fixture.dart:141:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:129:3",
+     "callee": "fixture.dart:132:6 ctxGenEGenericClosure"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:134:22"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:136:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:143:10",
+     "callee": "fixture.dart:136:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__iface_call",
+   "base": "cast",
+   "ctx": "iface+call",
+   "sink": "fixture.dart:151:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:170:8",
+     "callee": "fixture.dart:159:8 CtxImplEIfaceCall.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:170:8",
+     "callee": "fixture.dart:159:8 CtxImplEIfaceCall.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:162:5",
+     "callee": "fixture.dart:146:6 ctxCallEIfaceCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__iface_generic",
+   "base": "cast",
+   "ctx": "iface+generic",
+   "sink": "fixture.dart:179:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:198:8",
+     "callee": "fixture.dart:187:8 CtxImplEIfaceGeneric.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:198:8",
+     "callee": "fixture.dart:187:8 CtxImplEIfaceGeneric.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:190:5",
+     "callee": "fixture.dart:173:6 ctxGenEIfaceGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:175:22"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__iface_closure",
+   "base": "cast",
+   "ctx": "iface+closure",
+   "sink": "fixture.dart:214:7",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:224:8",
+     "callee": "fixture.dart:206:8 CtxImplEIfaceClosure.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:224:8",
+     "callee": "fixture.dart:206:8 CtxImplEIfaceClosure.run"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:209:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:216:12",
+     "callee": "fixture.dart:209:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__closure_call",
+   "base": "cast",
+   "ctx": "closure+call",
+   "sink": "fixture.dart:232:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:238:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:243:8",
+     "callee": "fixture.dart:238:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:241:5",
+     "callee": "fixture.dart:227:6 ctxCallEClosureCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__closure_generic",
+   "base": "cast",
+   "ctx": "closure+generic",
+   "sink": "fixture.dart:252:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:258:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:263:8",
+     "callee": "fixture.dart:258:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:261:5",
+     "callee": "fixture.dart:246:6 ctxGenEClosureGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:248:22"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__closure_iface",
+   "base": "cast",
+   "ctx": "closure+iface",
+   "sink": "fixture.dart:276:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:283:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:289:8",
+     "callee": "fixture.dart:283:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:287:12",
+     "callee": "fixture.dart:271:8 CtxImplEClosureIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:287:12",
+     "callee": "fixture.dart:271:8 CtxImplEClosureIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__field_closure",
+   "base": "cast",
+   "ctx": "field+closure",
+   "sink": "fixture.dart:308:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:300:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:301:18"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:303:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:310:10",
+     "callee": "fixture.dart:303:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__closure_field",
+   "base": "cast",
+   "ctx": "closure+field",
+   "sink": "fixture.dart:329:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:320:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:331:8",
+     "callee": "fixture.dart:320:17 func-lit"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:324:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:325:20"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__field_iface",
+   "base": "cast",
+   "ctx": "field+iface",
+   "sink": "fixture.dart:344:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:356:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:357:18"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:360:10",
+     "callee": "fixture.dart:339:8 CtxImplEFieldIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:360:10",
+     "callee": "fixture.dart:339:8 CtxImplEFieldIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__iface_field",
+   "base": "cast",
+   "ctx": "iface+field",
+   "sink": "fixture.dart:381:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:389:8",
+     "callee": "fixture.dart:372:8 CtxImplEIfaceField.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:389:8",
+     "callee": "fixture.dart:372:8 CtxImplEIfaceField.run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:376:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:377:20"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__closure_closure",
+   "base": "cast",
+   "ctx": "closure+closure",
+   "sink": "fixture.dart:403:7",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:395:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:407:8",
+     "callee": "fixture.dart:395:17 func-lit"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:398:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:405:12",
+     "callee": "fixture.dart:398:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__iface_iface",
+   "base": "cast",
+   "ctx": "iface+iface",
+   "sink": "fixture.dart:420:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:441:8",
+     "callee": "fixture.dart:429:8 CtxImplEIfaceIface.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:441:8",
+     "callee": "fixture.dart:429:8 CtxImplEIfaceIface.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:433:12",
+     "callee": "fixture.dart:415:8 CtxImplEIfaceIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:433:12",
+     "callee": "fixture.dart:415:8 CtxImplEIfaceIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast__generic_generic",
+   "base": "cast",
+   "ctx": "generic+generic",
+   "sink": "fixture.dart:450:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:456:3",
+     "callee": "fixture.dart:459:6 ctxGenEGenericGeneric"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:461:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:463:3",
+     "callee": "fixture.dart:444:6 ctxGenEGenericGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:446:22"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__call_generic",
+   "base": "ctrl-1",
+   "ctx": "call+generic",
+   "sink": "fixture.dart:472:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:484:3",
+     "callee": "fixture.dart:475:6 ctxCallCCallGeneric"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:478:3",
+     "callee": "fixture.dart:466:6 ctxGenCCallGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:468:22"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__call_iface",
+   "base": "ctrl-1",
+   "ctx": "call+iface",
+   "sink": "fixture.dart:497:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:511:3",
+     "callee": "fixture.dart:501:6 ctxCallCCallIface"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:505:10",
+     "callee": "fixture.dart:492:8 CtxImplCCallIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:505:10",
+     "callee": "fixture.dart:492:8 CtxImplCCallIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__call_closure",
+   "base": "ctrl-1",
+   "ctx": "call+closure",
+   "sink": "fixture.dart:522:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:530:3",
+     "callee": "fixture.dart:514:6 ctxCallCCallClosure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:517:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:524:10",
+     "callee": "fixture.dart:517:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__generic_call",
+   "base": "ctrl-1",
+   "ctx": "generic+call",
+   "sink": "fixture.dart:538:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:544:3",
+     "callee": "fixture.dart:547:6 ctxGenCGenericCall"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:549:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:551:3",
+     "callee": "fixture.dart:533:6 ctxCallCGenericCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__generic_iface",
+   "base": "ctrl-1",
+   "ctx": "generic+iface",
+   "sink": "fixture.dart:564:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:571:3",
+     "callee": "fixture.dart:574:6 ctxGenCGenericIface"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:576:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:579:10",
+     "callee": "fixture.dart:559:8 CtxImplCGenericIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:579:10",
+     "callee": "fixture.dart:559:8 CtxImplCGenericIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__generic_closure",
+   "base": "ctrl-1",
+   "ctx": "generic+closure",
+   "sink": "fixture.dart:597:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:585:3",
+     "callee": "fixture.dart:588:6 ctxGenCGenericClosure"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:590:22"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:592:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:599:10",
+     "callee": "fixture.dart:592:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface_call",
+   "base": "ctrl-1",
+   "ctx": "iface+call",
+   "sink": "fixture.dart:607:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:626:8",
+     "callee": "fixture.dart:615:8 CtxImplCIfaceCall.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:626:8",
+     "callee": "fixture.dart:615:8 CtxImplCIfaceCall.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:618:5",
+     "callee": "fixture.dart:602:6 ctxCallCIfaceCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface_generic",
+   "base": "ctrl-1",
+   "ctx": "iface+generic",
+   "sink": "fixture.dart:635:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:654:8",
+     "callee": "fixture.dart:643:8 CtxImplCIfaceGeneric.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:654:8",
+     "callee": "fixture.dart:643:8 CtxImplCIfaceGeneric.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:646:5",
+     "callee": "fixture.dart:629:6 ctxGenCIfaceGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:631:22"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface_closure",
+   "base": "ctrl-1",
+   "ctx": "iface+closure",
+   "sink": "fixture.dart:670:7",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:680:8",
+     "callee": "fixture.dart:662:8 CtxImplCIfaceClosure.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:680:8",
+     "callee": "fixture.dart:662:8 CtxImplCIfaceClosure.run"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:665:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:672:12",
+     "callee": "fixture.dart:665:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure_call",
+   "base": "ctrl-1",
+   "ctx": "closure+call",
+   "sink": "fixture.dart:688:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:694:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:699:8",
+     "callee": "fixture.dart:694:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:697:5",
+     "callee": "fixture.dart:683:6 ctxCallCClosureCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure_generic",
+   "base": "ctrl-1",
+   "ctx": "closure+generic",
+   "sink": "fixture.dart:708:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:714:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:719:8",
+     "callee": "fixture.dart:714:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:717:5",
+     "callee": "fixture.dart:702:6 ctxGenCClosureGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:704:22"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure_iface",
+   "base": "ctrl-1",
+   "ctx": "closure+iface",
+   "sink": "fixture.dart:732:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:739:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:745:8",
+     "callee": "fixture.dart:739:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:743:12",
+     "callee": "fixture.dart:727:8 CtxImplCClosureIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:743:12",
+     "callee": "fixture.dart:727:8 CtxImplCClosureIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__field_closure",
+   "base": "ctrl-1",
+   "ctx": "field+closure",
+   "sink": "fixture.dart:764:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:756:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:757:18"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:759:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:766:10",
+     "callee": "fixture.dart:759:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure_field",
+   "base": "ctrl-1",
+   "ctx": "closure+field",
+   "sink": "fixture.dart:785:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:776:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:787:8",
+     "callee": "fixture.dart:776:17 func-lit"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:780:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:781:20"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__field_iface",
+   "base": "ctrl-1",
+   "ctx": "field+iface",
+   "sink": "fixture.dart:800:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:812:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:813:18"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:816:10",
+     "callee": "fixture.dart:795:8 CtxImplCFieldIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:816:10",
+     "callee": "fixture.dart:795:8 CtxImplCFieldIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface_field",
+   "base": "ctrl-1",
+   "ctx": "iface+field",
+   "sink": "fixture.dart:837:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:845:8",
+     "callee": "fixture.dart:828:8 CtxImplCIfaceField.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:845:8",
+     "callee": "fixture.dart:828:8 CtxImplCIfaceField.run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:832:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:833:20"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__closure_closure",
+   "base": "ctrl-1",
+   "ctx": "closure+closure",
+   "sink": "fixture.dart:859:7",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:851:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:863:8",
+     "callee": "fixture.dart:851:17 func-lit"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:854:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:861:12",
+     "callee": "fixture.dart:854:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__iface_iface",
+   "base": "ctrl-1",
+   "ctx": "iface+iface",
+   "sink": "fixture.dart:876:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:897:8",
+     "callee": "fixture.dart:885:8 CtxImplCIfaceIface.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:897:8",
+     "callee": "fixture.dart:885:8 CtxImplCIfaceIface.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:889:12",
+     "callee": "fixture.dart:871:8 CtxImplCIfaceIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:889:12",
+     "callee": "fixture.dart:871:8 CtxImplCIfaceIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__generic_generic",
+   "base": "ctrl-1",
+   "ctx": "generic+generic",
+   "sink": "fixture.dart:906:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:912:3",
+     "callee": "fixture.dart:915:6 ctxGenCGenericGeneric"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:917:22"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:919:3",
+     "callee": "fixture.dart:900:6 ctxGenCGenericGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:902:22"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__call_generic",
+   "base": "cast-string",
+   "ctx": "call+generic",
+   "sink": "fixture.dart:928:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:940:3",
+     "callee": "fixture.dart:931:6 ctxCallSECallGeneric"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:934:3",
+     "callee": "fixture.dart:922:6 ctxGenSECallGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:924:25"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__call_iface",
+   "base": "cast-string",
+   "ctx": "call+iface",
+   "sink": "fixture.dart:953:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:967:3",
+     "callee": "fixture.dart:957:6 ctxCallSECallIface"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:961:10",
+     "callee": "fixture.dart:948:8 CtxImplSECallIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:961:10",
+     "callee": "fixture.dart:948:8 CtxImplSECallIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__call_closure",
+   "base": "cast-string",
+   "ctx": "call+closure",
+   "sink": "fixture.dart:978:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:986:3",
+     "callee": "fixture.dart:970:6 ctxCallSECallClosure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:973:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:980:10",
+     "callee": "fixture.dart:973:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__generic_call",
+   "base": "cast-string",
+   "ctx": "generic+call",
+   "sink": "fixture.dart:994:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1000:3",
+     "callee": "fixture.dart:1003:6 ctxGenSEGenericCall"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1005:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1007:3",
+     "callee": "fixture.dart:989:6 ctxCallSEGenericCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__generic_iface",
+   "base": "cast-string",
+   "ctx": "generic+iface",
+   "sink": "fixture.dart:1020:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1027:3",
+     "callee": "fixture.dart:1030:6 ctxGenSEGenericIface"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1032:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1035:10",
+     "callee": "fixture.dart:1015:8 CtxImplSEGenericIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1035:10",
+     "callee": "fixture.dart:1015:8 CtxImplSEGenericIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__generic_closure",
+   "base": "cast-string",
+   "ctx": "generic+closure",
+   "sink": "fixture.dart:1053:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1041:3",
+     "callee": "fixture.dart:1044:6 ctxGenSEGenericClosure"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1046:25"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1048:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1055:10",
+     "callee": "fixture.dart:1048:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__iface_call",
+   "base": "cast-string",
+   "ctx": "iface+call",
+   "sink": "fixture.dart:1063:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1082:8",
+     "callee": "fixture.dart:1071:8 CtxImplSEIfaceCall.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1082:8",
+     "callee": "fixture.dart:1071:8 CtxImplSEIfaceCall.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1074:5",
+     "callee": "fixture.dart:1058:6 ctxCallSEIfaceCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__iface_generic",
+   "base": "cast-string",
+   "ctx": "iface+generic",
+   "sink": "fixture.dart:1091:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1110:8",
+     "callee": "fixture.dart:1099:8 CtxImplSEIfaceGeneric.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1110:8",
+     "callee": "fixture.dart:1099:8 CtxImplSEIfaceGeneric.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1102:5",
+     "callee": "fixture.dart:1085:6 ctxGenSEIfaceGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1087:25"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__iface_closure",
+   "base": "cast-string",
+   "ctx": "iface+closure",
+   "sink": "fixture.dart:1126:7",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1136:8",
+     "callee": "fixture.dart:1118:8 CtxImplSEIfaceClosure.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1136:8",
+     "callee": "fixture.dart:1118:8 CtxImplSEIfaceClosure.run"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1121:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1128:12",
+     "callee": "fixture.dart:1121:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__closure_call",
+   "base": "cast-string",
+   "ctx": "closure+call",
+   "sink": "fixture.dart:1144:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1150:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1155:8",
+     "callee": "fixture.dart:1150:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1153:5",
+     "callee": "fixture.dart:1139:6 ctxCallSEClosureCallIn"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__closure_generic",
+   "base": "cast-string",
+   "ctx": "closure+generic",
+   "sink": "fixture.dart:1164:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1170:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1175:8",
+     "callee": "fixture.dart:1170:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1173:5",
+     "callee": "fixture.dart:1158:6 ctxGenSEClosureGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1160:25"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__closure_iface",
+   "base": "cast-string",
+   "ctx": "closure+iface",
+   "sink": "fixture.dart:1188:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1195:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1201:8",
+     "callee": "fixture.dart:1195:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1199:12",
+     "callee": "fixture.dart:1183:8 CtxImplSEClosureIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1199:12",
+     "callee": "fixture.dart:1183:8 CtxImplSEClosureIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__field_closure",
+   "base": "cast-string",
+   "ctx": "field+closure",
+   "sink": "fixture.dart:1220:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1212:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1213:18"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1215:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1222:10",
+     "callee": "fixture.dart:1215:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__closure_field",
+   "base": "cast-string",
+   "ctx": "closure+field",
+   "sink": "fixture.dart:1241:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1232:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1243:8",
+     "callee": "fixture.dart:1232:17 func-lit"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1236:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1237:20"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__field_iface",
+   "base": "cast-string",
+   "ctx": "field+iface",
+   "sink": "fixture.dart:1256:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1268:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1269:18"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1272:10",
+     "callee": "fixture.dart:1251:8 CtxImplSEFieldIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1272:10",
+     "callee": "fixture.dart:1251:8 CtxImplSEFieldIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__iface_field",
+   "base": "cast-string",
+   "ctx": "iface+field",
+   "sink": "fixture.dart:1293:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1301:8",
+     "callee": "fixture.dart:1284:8 CtxImplSEIfaceField.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1301:8",
+     "callee": "fixture.dart:1284:8 CtxImplSEIfaceField.run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1288:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1289:20"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__closure_closure",
+   "base": "cast-string",
+   "ctx": "closure+closure",
+   "sink": "fixture.dart:1315:7",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1307:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1319:8",
+     "callee": "fixture.dart:1307:17 func-lit"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1310:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1317:12",
+     "callee": "fixture.dart:1310:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__iface_iface",
+   "base": "cast-string",
+   "ctx": "iface+iface",
+   "sink": "fixture.dart:1332:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1353:8",
+     "callee": "fixture.dart:1341:8 CtxImplSEIfaceIface.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1353:8",
+     "callee": "fixture.dart:1341:8 CtxImplSEIfaceIface.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1345:12",
+     "callee": "fixture.dart:1327:8 CtxImplSEIfaceIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1345:12",
+     "callee": "fixture.dart:1327:8 CtxImplSEIfaceIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_cast_string__generic_generic",
+   "base": "cast-string",
+   "ctx": "generic+generic",
+   "sink": "fixture.dart:1362:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1368:3",
+     "callee": "fixture.dart:1371:6 ctxGenSEGenericGeneric"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1373:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1375:3",
+     "callee": "fixture.dart:1356:6 ctxGenSEGenericGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1358:25"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__call_generic",
+   "base": "ctrl-2",
+   "ctx": "call+generic",
+   "sink": "fixture.dart:1384:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1396:3",
+     "callee": "fixture.dart:1387:6 ctxCallSCCallGeneric"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1390:3",
+     "callee": "fixture.dart:1378:6 ctxGenSCCallGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1380:25"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__call_iface",
+   "base": "ctrl-2",
+   "ctx": "call+iface",
+   "sink": "fixture.dart:1409:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1423:3",
+     "callee": "fixture.dart:1413:6 ctxCallSCCallIface"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1417:10",
+     "callee": "fixture.dart:1404:8 CtxImplSCCallIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1417:10",
+     "callee": "fixture.dart:1404:8 CtxImplSCCallIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__call_closure",
+   "base": "ctrl-2",
+   "ctx": "call+closure",
+   "sink": "fixture.dart:1434:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1442:3",
+     "callee": "fixture.dart:1426:6 ctxCallSCCallClosure"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1429:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1436:10",
+     "callee": "fixture.dart:1429:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__generic_call",
+   "base": "ctrl-2",
+   "ctx": "generic+call",
+   "sink": "fixture.dart:1450:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1456:3",
+     "callee": "fixture.dart:1459:6 ctxGenSCGenericCall"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1461:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1463:3",
+     "callee": "fixture.dart:1445:6 ctxCallSCGenericCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__generic_iface",
+   "base": "ctrl-2",
+   "ctx": "generic+iface",
+   "sink": "fixture.dart:1476:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1483:3",
+     "callee": "fixture.dart:1486:6 ctxGenSCGenericIface"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1488:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1491:10",
+     "callee": "fixture.dart:1471:8 CtxImplSCGenericIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1491:10",
+     "callee": "fixture.dart:1471:8 CtxImplSCGenericIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__generic_closure",
+   "base": "ctrl-2",
+   "ctx": "generic+closure",
+   "sink": "fixture.dart:1509:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1497:3",
+     "callee": "fixture.dart:1500:6 ctxGenSCGenericClosure"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1502:25"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1504:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1511:10",
+     "callee": "fixture.dart:1504:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__iface_call",
+   "base": "ctrl-2",
+   "ctx": "iface+call",
+   "sink": "fixture.dart:1519:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1538:8",
+     "callee": "fixture.dart:1527:8 CtxImplSCIfaceCall.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1538:8",
+     "callee": "fixture.dart:1527:8 CtxImplSCIfaceCall.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1530:5",
+     "callee": "fixture.dart:1514:6 ctxCallSCIfaceCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__iface_generic",
+   "base": "ctrl-2",
+   "ctx": "iface+generic",
+   "sink": "fixture.dart:1547:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1566:8",
+     "callee": "fixture.dart:1555:8 CtxImplSCIfaceGeneric.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1566:8",
+     "callee": "fixture.dart:1555:8 CtxImplSCIfaceGeneric.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1558:5",
+     "callee": "fixture.dart:1541:6 ctxGenSCIfaceGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1543:25"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__iface_closure",
+   "base": "ctrl-2",
+   "ctx": "iface+closure",
+   "sink": "fixture.dart:1582:7",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1592:8",
+     "callee": "fixture.dart:1574:8 CtxImplSCIfaceClosure.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1592:8",
+     "callee": "fixture.dart:1574:8 CtxImplSCIfaceClosure.run"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1577:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1584:12",
+     "callee": "fixture.dart:1577:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__closure_call",
+   "base": "ctrl-2",
+   "ctx": "closure+call",
+   "sink": "fixture.dart:1600:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1606:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1611:8",
+     "callee": "fixture.dart:1606:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1609:5",
+     "callee": "fixture.dart:1595:6 ctxCallSCClosureCallIn"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__closure_generic",
+   "base": "ctrl-2",
+   "ctx": "closure+generic",
+   "sink": "fixture.dart:1620:3",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1626:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1631:8",
+     "callee": "fixture.dart:1626:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1629:5",
+     "callee": "fixture.dart:1614:6 ctxGenSCClosureGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1616:25"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__closure_iface",
+   "base": "ctrl-2",
+   "ctx": "closure+iface",
+   "sink": "fixture.dart:1644:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1651:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1657:8",
+     "callee": "fixture.dart:1651:17 func-lit"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1655:12",
+     "callee": "fixture.dart:1639:8 CtxImplSCClosureIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1655:12",
+     "callee": "fixture.dart:1639:8 CtxImplSCClosureIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__field_closure",
+   "base": "ctrl-2",
+   "ctx": "field+closure",
+   "sink": "fixture.dart:1676:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1668:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1669:18"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1671:19"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1678:10",
+     "callee": "fixture.dart:1671:19 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__closure_field",
+   "base": "ctrl-2",
+   "ctx": "closure+field",
+   "sink": "fixture.dart:1697:5",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1688:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1699:8",
+     "callee": "fixture.dart:1688:17 func-lit"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1692:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1693:20"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__field_iface",
+   "base": "ctrl-2",
+   "ctx": "field+iface",
+   "sink": "fixture.dart:1712:5",
+   "hops": [
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1724:3"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1725:18"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1728:10",
+     "callee": "fixture.dart:1707:8 CtxImplSCFieldIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1728:10",
+     "callee": "fixture.dart:1707:8 CtxImplSCFieldIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__iface_field",
+   "base": "ctrl-2",
+   "ctx": "iface+field",
+   "sink": "fixture.dart:1749:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1757:8",
+     "callee": "fixture.dart:1740:8 CtxImplSCIfaceField.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1757:8",
+     "callee": "fixture.dart:1740:8 CtxImplSCIfaceField.run"
+    },
+    {
+     "edge": "field-store",
+     "site": "fixture.dart:1744:5"
+    },
+    {
+     "edge": "field-load",
+     "site": "fixture.dart:1745:20"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__closure_closure",
+   "base": "ctrl-2",
+   "ctx": "closure+closure",
+   "sink": "fixture.dart:1771:7",
+   "hops": [
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1763:17"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1775:8",
+     "callee": "fixture.dart:1763:17 func-lit"
+    },
+    {
+     "edge": "capture",
+     "site": "fixture.dart:1766:21"
+    },
+    {
+     "edge": "closure-call",
+     "site": "fixture.dart:1773:12",
+     "callee": "fixture.dart:1766:21 func-lit"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__iface_iface",
+   "base": "ctrl-2",
+   "ctx": "iface+iface",
+   "sink": "fixture.dart:1788:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1809:8",
+     "callee": "fixture.dart:1797:8 CtxImplSCIfaceIface.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1809:8",
+     "callee": "fixture.dart:1797:8 CtxImplSCIfaceIface.run"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1801:12",
+     "callee": "fixture.dart:1783:8 CtxImplSCIfaceIfaceIn.run"
+    },
+    {
+     "edge": "dispatch",
+     "site": "fixture.dart:1801:12",
+     "callee": "fixture.dart:1783:8 CtxImplSCIfaceIfaceIn.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__generic_generic",
+   "base": "ctrl-2",
+   "ctx": "generic+generic",
+   "sink": "fixture.dart:1818:3",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1824:3",
+     "callee": "fixture.dart:1827:6 ctxGenSCGenericGeneric"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1829:25"
+    },
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:1831:3",
+     "callee": "fixture.dart:1812:6 ctxGenSCGenericGenericIn"
+    },
+    {
+     "edge": "generic-bind",
+     "site": "fixture.dart:1814:25"
+    }
+   ]
+  }
+ ]
+}

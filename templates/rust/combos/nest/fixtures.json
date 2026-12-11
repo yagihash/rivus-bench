@@ -1,0 +1,12 @@
+{
+  "expressions-array-expr-arrayexpression--list": "collection literal",
+  "expressions-array-expr-indexexpression--index": "index",
+  "expressions-field-expr-fieldexpression--field": "selector",
+  "expressions-if-expr-ifexpression--if": "conditional",
+  "expressions-loop-expr-iteratorloopexpression--for": "range loop",
+  "expressions-match-expr-matchexpression--basic": "match",
+  "expressions-method-call-expr-methodcallexpression--inherent": "call",
+  "expressions-operator-expr-arithmeticorlogicalexpression--plus": "binary operator",
+  "expressions-operator-expr-assignmentexpression--value": "assignment",
+  "expressions-operator-expr-typecastexpression": "cast"
+}

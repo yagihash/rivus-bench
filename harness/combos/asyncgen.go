@@ -166,12 +166,12 @@ func GenerateAsync(root, lang string) error { return GenerateTree(root, lang, Tr
 
 // GenerateTree is gen-combos -dir async or dyn (both directions, for the three languages).
 func GenerateTree(root, lang, tree string) error {
-	if tree == TreeNest && lang != "go" {
-		return nil // G23: the nest tree is Go's so far
-	}
 	if lang == "rust" {
 		for _, ret := range []bool{false, true} {
 			d, err := treeRustDir(root, tree, ret)
+			if tree == TreeNest { // G23: its templates are the base ones, composed
+				d, err = nestRustDir(root, ret)
+			}
 			if err != nil {
 				return err
 			}
@@ -201,6 +201,9 @@ func GenerateTree(root, lang, tree string) error {
 	}
 	for _, ret := range []bool{false, true} {
 		d, err := treeDartDir(root, tree, ret)
+		if tree == TreeNest { // G23: its templates are the base ones, composed
+			d, err = nestDartDir(root, ret)
+		}
 		if err != nil {
 			return err
 		}
