@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 )
 
@@ -30,6 +31,7 @@ type Marker struct {
 	Name      string // the edge; the label of a definition
 	Callee    string // a hop: the label of the definition it calls; a definition: the callee's display name
 	Line, Col int    // 1-based, in Text
+	Rank      int    // a hop of a nested template (Nest): its place in the order of the hops, from 1; 0 on every other one, which keeps the text order
 }
 
 var markerRE = regexp.MustCompile(`<<(?:hop:([a-z-]+)(?:=([a-z0-9]+))?|def:([a-z0-9]+)=([^>]+))>>`)
@@ -182,7 +184,7 @@ func (t *Template) Place(vars map[string]string, body []string, decl string) (*P
 			if h.Line != line {
 				continue
 			}
-			m := Marker{Name: h.Name, Callee: h.Callee, Line: line + shift, Col: len(rep.Replace(l[:h.Col-1])) + 1}
+			m := Marker{Name: h.Name, Callee: h.Callee, Rank: h.Rank, Line: line + shift, Col: len(rep.Replace(l[:h.Col-1])) + 1}
 			if isDef(t, h) {
 				m.Callee = rep.Replace(h.Callee)
 				p.CalleeAt[h.Name] = m
@@ -209,6 +211,7 @@ func (t *Template) Place(vars map[string]string, body []string, decl string) (*P
 		}
 		p.Lines = append(p.Lines, rep.Replace(l))
 	}
+	sort.SliceStable(p.Hops, func(i, j int) bool { return p.Hops[i].Rank < p.Hops[j].Rank })
 	return p, nil
 }
 
@@ -219,4 +222,174 @@ func isDef(t *Template, m Marker) bool {
 		}
 	}
 	return false
+}
+
+// NestParam is the name of the outer context's parameter in a nested template: the inner context reads its source from it.
+const NestParam = "ctxArg"
+
+// nestTag ends every name of the inner context that a template makes (everything that starts with ctx), so that the inner context's types,
+// helpers and locals do not meet the outer one's: ctxCallE becomes ctxCallEIn.
+const nestTag = "In"
+
+var freshRE = regexp.MustCompile(`\bctx\w*(?:\{K\})?`)
+
+func fresh(s string) string {
+	return freshRE.ReplaceAllStringFunc(s, func(m string) string { return m + nestTag })
+}
+
+var sinkLineRE = regexp.MustCompile(`^\s*sink\((.+?)\);?\s*$`)
+
+// tline is a line of a template with the markers on it (the columns are 1-based in s); def tells a definition from a hop.
+type tline struct {
+	s  string
+	ms []tmark
+}
+
+type tmark struct {
+	Marker
+	def bool
+}
+
+// explode cuts a template into lines. The hops of a nested template get their Rank from the order of the template's own hops (off + the
+// place in it), which is the text order, or with ret the order of retHopOrder (the order of its return direction).
+func explode(t *Template, off int, ret bool) []tline {
+	ls := strings.Split(t.Text, "\n")
+	out := make([]tline, len(ls))
+	for i, l := range ls {
+		out[i].s = l
+	}
+	order := make([]int, len(t.Hops))
+	for i := range order {
+		order[i] = i
+	}
+	if ret {
+		rank := func(i int) int { return slices.Index(retHopOrder[t.Ctx], t.Hops[i].Name) }
+		sort.SliceStable(order, func(a, b int) bool { return rank(order[a]) < rank(order[b]) })
+	}
+	for pos, i := range order {
+		h := t.Hops[i]
+		h.Rank = off + pos + 1
+		out[h.Line-1].ms = append(out[h.Line-1].ms, tmark{Marker: h})
+	}
+	for _, d := range t.Defs {
+		out[d.Line-1].ms = append(out[d.Line-1].ms, tmark{Marker: d, def: true})
+	}
+	return out
+}
+
+// mapLine rewrites the text of a line with f and moves its markers with it: f must give a prefix of a line the text it gives for the whole.
+func mapLine(l tline, f func(string) string) tline {
+	out := tline{s: f(l.s)}
+	for _, m := range l.ms {
+		m.Col = len(f(l.s[:m.Col-1])) + 1
+		out.ms = append(out.ms, m)
+	}
+	return out
+}
+
+func indentOf(s string) string { return s[:len(s)-len(strings.TrimLeft(s, " \t"))] }
+
+// Nest composes a nested context (G23): the template of inner goes into the {BODY} of outer's. The body of inner's {FUNC} function, which
+// is inner's call of its own shape, becomes the body of outer's; the rest of inner (its types and helper functions, with the real {BODY}) is
+// put before outer. Inner reads its source from outer's parameter (NestParam), and its names get nestTag, so that no name is twice. The result
+// has one {BODY} and one {FUNC} (outer's), and the hops of outer, then of inner; with ret, of inner and then outer's, each in the order of
+// retHopOrder. With ret the sink call that ends inner's {FUNC} is not kept: the value it gets is outer's {RET}, so that the one sink of
+// the placed text is outer's, in the caller.
+func Nest(outer, inner *Template, ret bool) (*Template, error) {
+	name := outer.Ctx + "+" + inner.Ctx
+	offO, offI := 0, len(outer.Hops)
+	if ret {
+		offO, offI = len(inner.Hops), 0
+	}
+	ol, il := explode(outer, offO, ret), explode(inner, offI, ret)
+	fi := slices.IndexFunc(il, func(l tline) bool { return strings.Contains(l.s, "{FUNC}") })
+	if fi < 0 {
+		return nil, fmt.Errorf("%s: the inner template has no {FUNC}", name)
+	}
+	end := slices.IndexFunc(il[fi+1:], func(l tline) bool { return l.s == indentOf(il[fi].s)+"}" }) + fi + 1
+	if end <= fi {
+		return nil, fmt.Errorf("%s: the {FUNC} function of the inner template does not end in a line %q", name, indentOf(il[fi].s)+"}")
+	}
+	body := il[fi+1 : end]
+	rest := append(append([]tline{}, il[:fi]...), il[end+1:]...)
+	ret2 := ""
+	if ret {
+		last := -1
+		for i, l := range body {
+			if m := sinkLineRE.FindStringSubmatch(l.s); m != nil {
+				if last >= 0 {
+					return nil, fmt.Errorf("%s: two sink calls in the inner template", name)
+				}
+				last, ret2 = i, fresh(m[1])
+			}
+		}
+		if last < 0 {
+			return nil, fmt.Errorf("%s: no sink call in the inner template", name)
+		}
+		body = slices.Delete(slices.Clone(body), last, last+1)
+	}
+	inFresh := func(l tline) tline {
+		l = mapLine(l, func(s string) string { return strings.ReplaceAll(fresh(s), "{SOURCE}()", NestParam) })
+		for i := range l.ms {
+			m := &l.ms[i]
+			if m.def {
+				m.Name, m.Callee = m.Name+"i", fresh(m.Callee)
+			} else if m.Callee != "" {
+				m.Callee += "i"
+			}
+		}
+		return l
+	}
+	bi := slices.IndexFunc(ol, func(l tline) bool { return strings.TrimSpace(l.s) == "{BODY}" })
+	if bi < 0 {
+		return nil, fmt.Errorf("%s: the outer template has no {BODY} line", name)
+	}
+	pad := indentOf(ol[bi].s)
+	first := slices.IndexFunc(body, func(l tline) bool { return strings.TrimSpace(l.s) != "" })
+	if first < 0 {
+		return nil, fmt.Errorf("%s: the {FUNC} function of the inner template is empty", name)
+	}
+	strip := indentOf(body[first].s)
+	var lines []tline
+	for _, l := range rest {
+		lines = append(lines, inFresh(l))
+	}
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1].s) == "" {
+		lines = lines[:len(lines)-1]
+	}
+	for len(lines) > 0 && strings.TrimSpace(lines[0].s) == "" {
+		lines = lines[1:]
+	}
+	if len(lines) > 0 {
+		lines = append(lines, tline{})
+	}
+	for i, l := range ol {
+		if i != bi {
+			lines = append(lines, mapLine(l, func(s string) string { return strings.NewReplacer("{PARAM}", NestParam, "{RET}", ret2).Replace(s) }))
+			continue
+		}
+		for _, b := range body {
+			b = inFresh(b)
+			b = mapLine(b, func(s string) string { return pad + strings.TrimPrefix(s, strip) })
+			lines = append(lines, b)
+		}
+	}
+	t := &Template{Ctx: name}
+	var text []string
+	for i, l := range lines {
+		text = append(text, l.s)
+		for _, m := range l.ms {
+			m.Line = i + 1
+			if m.def {
+				t.Defs = append(t.Defs, m.Marker)
+			} else {
+				t.Hops = append(t.Hops, m.Marker)
+			}
+		}
+	}
+	t.Text = strings.Join(text, "\n")
+	if n := strings.Count(t.Text, "{BODY}"); n != 1 {
+		return nil, fmt.Errorf("%s: %d {BODY} in the composed template", name, n)
+	}
+	return t, nil
 }
