@@ -1,0 +1,22 @@
+{
+  "axis": "overwrite",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["x, y := {SRC}, {K}", "y = {K2}", "{SINK}(x)", "_ = y"],
+      "ctrl": ["x, y := {SRC}, {K}", "x = {K2}", "{SINK}(x)", "_ = y"]
+    },
+    {
+      "name": "call",
+      "decls": ["func replace{N}(old, v {T}) {T} {", "\treturn v", "}"],
+      "flow": ["x, y := {SRC}, {K}", "y = replace{N}(y, {K2})", "{SINK}(x)", "_ = y"],
+      "ctrl": ["x, y := {SRC}, {K}", "x = replace{N}(x, {K2})", "{SINK}(x)", "_ = y"]
+    },
+    {
+      "name": "ref",
+      "decls": ["func set{N}(p *{T}, v {T}) {", "\t*p = v", "}"],
+      "flow": ["x, y := {SRC}, {K}", "set{N}(&y, {K2})", "{SINK}(x)", "_ = y"],
+      "ctrl": ["x, y := {SRC}, {K}", "set{N}(&x, {K2})", "{SINK}(x)", "_ = y"]
+    }
+  ]
+}

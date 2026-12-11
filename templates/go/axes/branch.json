@@ -1,0 +1,21 @@
+{
+  "axis": "branch",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["var x {T}", "if true {", "\tx = {SRC}", "} else {", "\tx = {K}", "}", "{SINK}(x)"],
+      "ctrl": ["var x {T}", "if false {", "\tx = {SRC}", "} else {", "\tx = {K}", "}", "{SINK}(x)"]
+    },
+    {
+      "name": "call",
+      "decls": ["func pick{N}(c bool, a, b {T}) {T} {", "\tif c {", "\t\treturn a", "\t}", "\treturn b", "}"],
+      "flow": ["x := pick{N}(true, {SRC}, {K})", "{SINK}(x)"],
+      "ctrl": ["x := pick{N}(false, {SRC}, {K})", "{SINK}(x)"]
+    },
+    {
+      "name": "switch",
+      "flow": ["var x {T}", "switch 1 {", "case 1:", "\tx = {SRC}", "default:", "\tx = {K}", "}", "{SINK}(x)"],
+      "ctrl": ["var x {T}", "switch 2 {", "case 1:", "\tx = {SRC}", "default:", "\tx = {K}", "}", "{SINK}(x)"]
+    }
+  ]
+}

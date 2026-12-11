@@ -1,0 +1,4 @@
+{"callee":"fixture.go:24:6 pickString","fixture":"branch--call","implicit":false,"site":"fixture.go:32:7"}
+{"callee":"fixture.go:24:6 pickString","fixture":"branch--call","implicit":false,"site":"fixture.go:37:7"}
+{"callee":"fixture.go:7:6 pickInt","fixture":"branch--call","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture.go:7:6 pickInt","fixture":"branch--call","implicit":false,"site":"fixture.go:20:7"}
