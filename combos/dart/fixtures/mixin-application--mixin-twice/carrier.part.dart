@@ -17,3 +17,21 @@ void ctxFileC(int ctxSrc) {
   final r = h.pass(a);
   sink(r);
 }
+
+void ctxFileSE(String ctxSrc) {
+  p('carrier.part.dart:21:6 ctxFileSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Htflow_mixin_twice_string__file();
+  final r = h.pass(a);
+  sinkString(r);
+}
+
+void ctxFileSC(String ctxSrc) {
+  p('carrier.part.dart:30:6 ctxFileSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Htctrl_2__file();
+  final r = h.pass(a);
+  sinkString(r);
+}

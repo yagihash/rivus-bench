@@ -450,4 +450,444 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on__call': flow_mixin_on__call, 'flow_mixin_on__generic': flow_mixin_on__generic, 'flow_mixin_on__file': flow_mixin_on__file, 'flow_mixin_on__pkg': flow_mixin_on__pkg, 'flow_mixin_on__closure': flow_mixin_on__closure, 'flow_mixin_on__iface': flow_mixin_on__iface, 'flow_mixin_on__field': flow_mixin_on__field, 'flow_mixin_on__elem': flow_mixin_on__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Boflow_mixin_on_string__call {
+  String core(String v) {
+    p('fixture.dart:454:10 Boflow_mixin_on_string__call.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__call on Boflow_mixin_on_string__call {
+  String reach(String v) {
+    p('fixture.dart:461:10 Rcflow_mixin_on_string__call.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__call extends Boflow_mixin_on_string__call with Rcflow_mixin_on_string__call {}
+
+void ctxCallSE(String ctxSrc) {
+  p('fixture.dart:469:6 ctxCallSE');
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Hoflow_mixin_on_string__call();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+void flow_mixin_on_string__call() {
+  p('fixture.dart:478:6 flow_mixin_on_string__call');
+  final ctxS = sourceString();
+  ctxCallSE(ctxS);
+}
+
+class Boflow_mixin_on_string__generic {
+  String core(String v) {
+    p('fixture.dart:485:10 Boflow_mixin_on_string__generic.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__generic on Boflow_mixin_on_string__generic {
+  String reach(String v) {
+    p('fixture.dart:492:10 Rcflow_mixin_on_string__generic.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__generic extends Boflow_mixin_on_string__generic with Rcflow_mixin_on_string__generic {}
+
+void flow_mixin_on_string__generic() {
+  p('fixture.dart:500:6 flow_mixin_on_string__generic');
+  final ctxS = sourceString();
+  ctxGenSE(ctxS);
+}
+
+void ctxGenSE<T extends String>(T ctxP) {
+  p('fixture.dart:506:6 ctxGenSE');
+  final String ctxSrc = ctxP;
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Hoflow_mixin_on_string__generic();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+class Boflow_mixin_on_string__file {
+  String core(String v) {
+    p('fixture.dart:517:10 Boflow_mixin_on_string__file.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__file on Boflow_mixin_on_string__file {
+  String reach(String v) {
+    p('fixture.dart:524:10 Rcflow_mixin_on_string__file.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__file extends Boflow_mixin_on_string__file with Rcflow_mixin_on_string__file {}
+
+void flow_mixin_on_string__file() {
+  p('fixture.dart:532:6 flow_mixin_on_string__file');
+  final ctxS = sourceString();
+  ctxFileSE(ctxS);
+}
+
+void flow_mixin_on_string__pkg() {
+  p('fixture.dart:538:6 flow_mixin_on_string__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSE(ctxS);
+}
+
+class Boflow_mixin_on_string__closure {
+  String core(String v) {
+    p('fixture.dart:545:10 Boflow_mixin_on_string__closure.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__closure on Boflow_mixin_on_string__closure {
+  String reach(String v) {
+    p('fixture.dart:552:10 Rcflow_mixin_on_string__closure.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__closure extends Boflow_mixin_on_string__closure with Rcflow_mixin_on_string__closure {}
+
+void flow_mixin_on_string__closure() {
+  p('fixture.dart:560:6 flow_mixin_on_string__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:563:17 func-lit');
+    final a = ctxSrc;
+    final u = "c20";
+    final h = Hoflow_mixin_on_string__closure();
+    final r = h.reach(a);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Boflow_mixin_on_string__iface {
+  String core(String v) {
+    p('fixture.dart:575:10 Boflow_mixin_on_string__iface.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__iface on Boflow_mixin_on_string__iface {
+  String reach(String v) {
+    p('fixture.dart:582:10 Rcflow_mixin_on_string__iface.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__iface extends Boflow_mixin_on_string__iface with Rcflow_mixin_on_string__iface {}
+
+abstract class CtxRunnerSE {
+  void run(String src);
+}
+
+class CtxImplSE implements CtxRunnerSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:595:8 CtxImplSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final h = Hoflow_mixin_on_string__iface();
+    final r = h.reach(a);
+    sinkString(r);
+  }
+}
+
+void flow_mixin_on_string__iface() {
+  p('fixture.dart:605:6 flow_mixin_on_string__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSE ctxR = CtxImplSE();
+  ctxR.run(ctxS);
+}
+
+class Boflow_mixin_on_string__field {
+  String core(String v) {
+    p('fixture.dart:613:10 Boflow_mixin_on_string__field.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__field on Boflow_mixin_on_string__field {
+  String reach(String v) {
+    p('fixture.dart:620:10 Rcflow_mixin_on_string__field.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__field extends Boflow_mixin_on_string__field with Rcflow_mixin_on_string__field {}
+
+class CtxBoxSE {
+  String f = "";
+}
+
+void flow_mixin_on_string__field() {
+  p('fixture.dart:632:6 flow_mixin_on_string__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSE();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Hoflow_mixin_on_string__field();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+class Boflow_mixin_on_string__elem {
+  String core(String v) {
+    p('fixture.dart:646:10 Boflow_mixin_on_string__elem.core');
+    return v;
+  }
+}
+
+mixin Rcflow_mixin_on_string__elem on Boflow_mixin_on_string__elem {
+  String reach(String v) {
+    p('fixture.dart:653:10 Rcflow_mixin_on_string__elem.reach');
+    return core(v);
+  }
+}
+
+class Hoflow_mixin_on_string__elem extends Boflow_mixin_on_string__elem with Rcflow_mixin_on_string__elem {}
+
+void flow_mixin_on_string__elem() {
+  p('fixture.dart:661:6 flow_mixin_on_string__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = ctxSrc;
+  final u = "c20";
+  final h = Hoflow_mixin_on_string__elem();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+class Boctrl_2__call {
+  String core(String v) {
+    p('fixture.dart:674:10 Boctrl_2__call.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__call on Boctrl_2__call {
+  String reach(String v) {
+    p('fixture.dart:681:10 Rcctrl_2__call.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__call extends Boctrl_2__call with Rcctrl_2__call {}
+
+void ctxCallSC(String ctxSrc) {
+  p('fixture.dart:689:6 ctxCallSC');
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Hoctrl_2__call();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+void ctrl_2__call() {
+  p('fixture.dart:698:6 ctrl_2__call');
+  final ctxS = sourceString();
+  ctxCallSC(ctxS);
+}
+
+class Boctrl_2__generic {
+  String core(String v) {
+    p('fixture.dart:705:10 Boctrl_2__generic.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__generic on Boctrl_2__generic {
+  String reach(String v) {
+    p('fixture.dart:712:10 Rcctrl_2__generic.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__generic extends Boctrl_2__generic with Rcctrl_2__generic {}
+
+void ctrl_2__generic() {
+  p('fixture.dart:720:6 ctrl_2__generic');
+  final ctxS = sourceString();
+  ctxGenSC(ctxS);
+}
+
+void ctxGenSC<T extends String>(T ctxP) {
+  p('fixture.dart:726:6 ctxGenSC');
+  final String ctxSrc = ctxP;
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Hoctrl_2__generic();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+class Boctrl_2__file {
+  String core(String v) {
+    p('fixture.dart:737:10 Boctrl_2__file.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__file on Boctrl_2__file {
+  String reach(String v) {
+    p('fixture.dart:744:10 Rcctrl_2__file.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__file extends Boctrl_2__file with Rcctrl_2__file {}
+
+void ctrl_2__file() {
+  p('fixture.dart:752:6 ctrl_2__file');
+  final ctxS = sourceString();
+  ctxFileSC(ctxS);
+}
+
+void ctrl_2__pkg() {
+  p('fixture.dart:758:6 ctrl_2__pkg');
+  final ctxS = sourceString();
+  carrier.ctxPkgSC(ctxS);
+}
+
+class Boctrl_2__closure {
+  String core(String v) {
+    p('fixture.dart:765:10 Boctrl_2__closure.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__closure on Boctrl_2__closure {
+  String reach(String v) {
+    p('fixture.dart:772:10 Rcctrl_2__closure.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__closure extends Boctrl_2__closure with Rcctrl_2__closure {}
+
+void ctrl_2__closure() {
+  p('fixture.dart:780:6 ctrl_2__closure');
+  final ctxSrc = sourceString();
+  final ctxCl = () {
+    p('fixture.dart:783:17 func-lit');
+    final a = "c10";
+    final u = ctxSrc;
+    final h = Hoctrl_2__closure();
+    final r = h.reach(a);
+    sinkString(r);
+  };
+  ctxCl();
+}
+
+class Boctrl_2__iface {
+  String core(String v) {
+    p('fixture.dart:795:10 Boctrl_2__iface.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__iface on Boctrl_2__iface {
+  String reach(String v) {
+    p('fixture.dart:802:10 Rcctrl_2__iface.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__iface extends Boctrl_2__iface with Rcctrl_2__iface {}
+
+abstract class CtxRunnerSC {
+  void run(String src);
+}
+
+class CtxImplSC implements CtxRunnerSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:815:8 CtxImplSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final h = Hoctrl_2__iface();
+    final r = h.reach(a);
+    sinkString(r);
+  }
+}
+
+void ctrl_2__iface() {
+  p('fixture.dart:825:6 ctrl_2__iface');
+  final ctxS = sourceString();
+  final CtxRunnerSC ctxR = CtxImplSC();
+  ctxR.run(ctxS);
+}
+
+class Boctrl_2__field {
+  String core(String v) {
+    p('fixture.dart:833:10 Boctrl_2__field.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__field on Boctrl_2__field {
+  String reach(String v) {
+    p('fixture.dart:840:10 Rcctrl_2__field.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__field extends Boctrl_2__field with Rcctrl_2__field {}
+
+class CtxBoxSC {
+  String f = "";
+}
+
+void ctrl_2__field() {
+  p('fixture.dart:852:6 ctrl_2__field');
+  final ctxS = sourceString();
+  final ctxB = CtxBoxSC();
+  ctxB.f = ctxS;
+  final ctxSrc = ctxB.f;
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Hoctrl_2__field();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+class Boctrl_2__elem {
+  String core(String v) {
+    p('fixture.dart:866:10 Boctrl_2__elem.core');
+    return v;
+  }
+}
+
+mixin Rcctrl_2__elem on Boctrl_2__elem {
+  String reach(String v) {
+    p('fixture.dart:873:10 Rcctrl_2__elem.reach');
+    return core(v);
+  }
+}
+
+class Hoctrl_2__elem extends Boctrl_2__elem with Rcctrl_2__elem {}
+
+void ctrl_2__elem() {
+  p('fixture.dart:881:6 ctrl_2__elem');
+  final ctxS = sourceString();
+  final ctxE = <String>[ctxS];
+  final ctxSrc = ctxE[0];
+  final a = "c10";
+  final u = ctxSrc;
+  final h = Hoctrl_2__elem();
+  final r = h.reach(a);
+  sinkString(r);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_on__call': flow_mixin_on__call, 'flow_mixin_on__generic': flow_mixin_on__generic, 'flow_mixin_on__file': flow_mixin_on__file, 'flow_mixin_on__pkg': flow_mixin_on__pkg, 'flow_mixin_on__closure': flow_mixin_on__closure, 'flow_mixin_on__iface': flow_mixin_on__iface, 'flow_mixin_on__field': flow_mixin_on__field, 'flow_mixin_on__elem': flow_mixin_on__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_on_string__call': flow_mixin_on_string__call, 'flow_mixin_on_string__generic': flow_mixin_on_string__generic, 'flow_mixin_on_string__file': flow_mixin_on_string__file, 'flow_mixin_on_string__pkg': flow_mixin_on_string__pkg, 'flow_mixin_on_string__closure': flow_mixin_on_string__closure, 'flow_mixin_on_string__iface': flow_mixin_on_string__iface, 'flow_mixin_on_string__field': flow_mixin_on_string__field, 'flow_mixin_on_string__elem': flow_mixin_on_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
