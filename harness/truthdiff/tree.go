@@ -18,6 +18,16 @@
 // the cell is not decided by this rule: it is a grown cell (above), else unknown, because no single
 // reason is true of it. This rule comes before the grown-cell rule, which is for a cell whose rows
 // did not change.
+//
+// Pairing of moved combo rows: a calls row is paired by its exact key, then by rank within its shape
+// (the fixture, the callee's name, the implicit flag and the via fields), and for the rows of
+// combos/ the shape also carries the row's context and direction, which are what the row is, not
+// where it is. A context added to a fixture therefore changes only the shapes of its own rows: the
+// old contexts' rows keep their shapes and counts, and are moved, never removed plus added. A row
+// whose context is gone is still removed; a shape (with its context) whose count changed stays
+// ambiguous. A combo flow row is paired by its id, and the positions in it count as moved, not as
+// fields: source, sink, each hop's call site (hop_sites) and the position in each hop's callee id
+// (hop_callees); a hop's edge and the callee's name are compared as fields.
 package truthdiff
 
 import (

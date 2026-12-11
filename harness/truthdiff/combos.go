@@ -13,14 +13,14 @@ func init() {
 	Register(Kind{
 		Name:           "combo-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-flow", "combos/", 4, "") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
 	Register(Kind{
 		Name:           "combo-ret-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-ret-flow", "combos/", 5, "ret") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
@@ -28,7 +28,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-xmod-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-xmod-flow", "combos/", 5, "xmod") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
@@ -43,7 +43,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-async-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-async-flow", "combos/", 5, "async") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
@@ -58,7 +58,7 @@ func init() {
 	Register(Kind{
 		Name:           "combo-dyn-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-dyn-flow", "combos/", 5, "dyn") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
 		Optional:       true,
 	})
@@ -85,15 +85,23 @@ func init() {
 	})
 }
 
+// comboFlowPos are the position fields of a combo flow row: where the source,
+// the sink, each hop's call site and each hop's callee are. A change of only
+// these is "moved" (see splitHops).
+var comboFlowPos = []string{"source", "sink", "hop_sites", "hop_callees"}
+
 // splitHops moves the positions of the hops of a combo flow row out of the
-// field "hops" into "hop_sites", so that a change of only them is "moved" and a
-// change of an edge or a callee is not.
+// field "hops": the call site into "hop_sites", and the position of the callee
+// id ("file:line:col name") into "hop_callees", leaving the callee's name. A
+// change of only these is "moved"; a change of an edge or of a callee's name is
+// not. This is what makes a context inserted into a fixture, which shifts every
+// line below it, show as positions only.
 func splitHops(m map[string]any) {
 	hops, ok := m["hops"].([]any)
 	if !ok {
 		return
 	}
-	var edges, sites []any
+	var edges, sites, callees []any
 	for _, h := range hops {
 		e, ok := h.(map[string]any)
 		if !ok {
@@ -102,15 +110,26 @@ func splitHops(m map[string]any) {
 		}
 		c := map[string]any{}
 		for k, v := range e {
-			if k == "site" {
+			switch s, _ := v.(string); {
+			case k == "site":
 				sites = append(sites, v)
-			} else {
+			case k == "callee":
+				if p, name, err := ParseCallee(s); err == nil {
+					callees = append(callees, p.String())
+					c[k] = name
+				} else {
+					c[k] = v
+				}
+			default:
 				c[k] = v
 			}
 		}
 		edges = append(edges, c)
 	}
 	m["hops"], m["hop_sites"] = edges, sites
+	if len(callees) > 0 {
+		m["hop_callees"] = callees
+	}
 }
 
 // comboCoverage reports whether a coverage row id is a combo cell: <lang>-<fixture>@<ctx>
@@ -164,7 +183,7 @@ func init() {
 	Register(Kind{
 		Name:           "prog-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "prog-flow", "programs/", 4, "") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "reason"},
 		Optional:       true,
 	})

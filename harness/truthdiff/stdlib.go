@@ -11,7 +11,7 @@ func init() {
 	Register(Kind{
 		Name:           "std-flow",
 		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "std-flow", "stdlib/", 4, "") },
-		PositionFields: []string{"source", "sink", "hop_sites"},
+		PositionFields: comboFlowPos,
 		VerdictFields:  []string{"flow", "implicit", "type", "sink_type", "carry"},
 		Optional:       true,
 	})

@@ -43,6 +43,8 @@ func ParsePos(s string) (Pos, error) {
 	return Pos{s[:j], line, col}, nil
 }
 
+func (p Pos) String() string { return fmt.Sprintf("%s:%d:%d", p.File, p.Line, p.Col) }
+
 func (p Pos) less(q Pos) bool {
 	if p.Line != q.Line {
 		return p.Line < q.Line
@@ -121,6 +123,17 @@ func readCallsAt(t Tree, kind, prefix string, depth int, dir string) ([]Row, err
 				m["kind"], m["via"], m["via_entry"], m["via_syntax"], hasStmt)
 			if sc, _ := m["scenario"].(string); sc != "" && kind == "prog-calls" {
 				shape += "/" + sc
+			}
+			// A combo row's context and direction are part of its identity, not of
+			// its position: rows of another context inserted into a fixture must not
+			// change the count of this context's shape (a func-lit callee has the
+			// same name in every context).
+			if strings.HasPrefix(kind, "combo-") {
+				ctx, _ := m["ctx"].(string)
+				shape += "/ctx=" + ctx
+				if m["dir"] == "ret" {
+					shape += "/ret"
+				}
 			}
 			fields := map[string]any{"site": site, "callee": callee}
 			if hasStmt {

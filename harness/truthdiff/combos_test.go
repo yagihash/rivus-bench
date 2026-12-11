@@ -353,3 +353,87 @@ func TestComboDynKinds(t *testing.T) {
 		t.Errorf("not a dyn cell: %v", c.paths())
 	}
 }
+
+// comboCallsTree is a combo-async tree of one fixture whose rows are given as JSON lines.
+func comboCallsTree(t *testing.T, rows ...string) Tree {
+	return tree(t, map[string]string{"combos/dart/async/truth/f.calls.jsonl": strings.Join(rows, "\n") + "\n"})
+}
+
+func comboCall(ctx, site, callee string) string {
+	return fmt.Sprintf(`{"callee":%q,"ctx":%q,"fixture":"f","implicit":true,"kind":"std-callback","site":%q,"via":"std","via_entry":"StreamController.add"}`, callee, ctx, site)
+}
+
+func asyncCallsDiff(t *testing.T, o, n Tree) []Change {
+	t.Helper()
+	cs, err := Diff(o, n, []string{"combo-async-calls"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cs
+}
+
+// A context inserted before the old rows' functions shifts every position, and its own func-lit
+// callee has the name of the old context's: the old rows are moved, never removed.
+func TestComboCallsInsertedContextIsMoved(t *testing.T) {
+	old := comboCallsTree(t, comboCall("listen", "f.dart:10:1", "f.dart:5:1 func-lit"), comboCall("listen", "f.dart:20:1", "f.dart:15:1 func-lit"))
+	nw := comboCallsTree(t,
+		comboCall("listen-async", "f.dart:10:1", "f.dart:5:1 func-lit"),
+		comboCall("listen", "f.dart:40:1", "f.dart:35:1 func-lit"), comboCall("listen", "f.dart:50:1", "f.dart:45:1 func-lit"))
+	cs := asyncCallsDiff(t, old, nw)
+	if count(cs, Removed) != 0 || count(cs, Added) != 1 || count(cs, Moved) != 2 {
+		t.Fatalf("%+v", cs)
+	}
+	for _, c := range cs {
+		if c.Ambiguous {
+			t.Fatalf("ambiguous: %+v", c)
+		}
+	}
+}
+
+// A row of a context that is gone is still removed.
+func TestComboCallsRealRemoval(t *testing.T) {
+	old := comboCallsTree(t, comboCall("listen", "f.dart:10:1", "f.dart:5:1 func-lit"), comboCall("await", "f.dart:20:1", "f.dart:15:1 func-lit"))
+	nw := comboCallsTree(t, comboCall("listen", "f.dart:12:1", "f.dart:7:1 func-lit"))
+	cs := asyncCallsDiff(t, old, nw)
+	if count(cs, Removed) != 1 || count(cs, Moved) != 1 || count(cs, Added) != 0 {
+		t.Fatalf("%+v", cs)
+	}
+}
+
+// Two rows of a context became three: the pairing of that context is still a guess.
+func TestComboCallsTrueAmbiguity(t *testing.T) {
+	old := comboCallsTree(t, comboCall("listen", "f.dart:10:1", "f.dart:5:1 func-lit"), comboCall("listen", "f.dart:20:1", "f.dart:15:1 func-lit"))
+	nw := comboCallsTree(t, comboCall("listen", "f.dart:11:1", "f.dart:6:1 func-lit"), comboCall("listen", "f.dart:21:1", "f.dart:16:1 func-lit"), comboCall("listen", "f.dart:31:1", "f.dart:26:1 func-lit"))
+	cs := asyncCallsDiff(t, old, nw)
+	if count(cs, Removed) != 2 || count(cs, Added) != 3 {
+		t.Fatalf("%+v", cs)
+	}
+	for _, c := range cs {
+		if !c.Ambiguous {
+			t.Fatalf("not ambiguous: %+v", c)
+		}
+	}
+}
+
+// The positions in a hop's callee id are positions: shifted lines are moved, a changed name is not.
+func TestComboFlowHopCalleePositionIsMoved(t *testing.T) {
+	row := func(callee string) string {
+		return fmt.Sprintf(`{"combo":"c","ctx":"listen","fixture":"f","flow":true,"id":"a--listen","hops":[{"callee":%q,"edge":"arg-param","site":"f.dart:9:9"}],"sink":"f.dart:1:1","source":"f.dart:2:2"}`, callee) + "\n"
+	}
+	mk := func(callee string) Tree {
+		return tree(t, map[string]string{"combos/dart/async/truth/f.flow.jsonl": row(callee)})
+	}
+	diff := func(n Tree) []Change {
+		cs, err := Diff(mk("f.dart:4:1 g"), n, []string{"combo-async-flow"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cs
+	}
+	if cs := diff(mk("f.dart:44:1 g")); len(cs) != 1 || cs[0].Class != Moved {
+		t.Fatalf("%+v", cs)
+	}
+	if cs := diff(mk("f.dart:4:1 h")); len(cs) != 1 || cs[0].Class != Fields {
+		t.Fatalf("%+v", cs)
+	}
+}
