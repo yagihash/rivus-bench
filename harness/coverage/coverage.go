@@ -352,7 +352,7 @@ func Render(root string) ([]byte, error) {
 		}
 		out += "\n" + s
 	}
-	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + programsSection(sum) + stdlibSection(sum)), nil
+	return []byte(out + combosSection(sum) + combosRetSection(sum) + combosXmodSection(sum) + combosAsyncSection(sum) + combosDynSection(sum) + combosNestSection(sum) + programsSection(sum) + axesSection(sum) + stdlibSection(sum)), nil
 }
 
 // Counts is the number of rows per state.
@@ -438,6 +438,7 @@ type Summary struct {
 	CombosNest  map[string]*ComboLang `json:"combos_nest,omitempty"`  // only the languages that have a combos/<lang>/nest tree (G23)
 	CombosDyn   map[string]*ComboLang `json:"combos_dyn,omitempty"`   // only the languages that have a combos/<lang>/dyn tree (G22)
 	Programs    map[string]*ProgLang  `json:"programs,omitempty"`     // only the languages that have a programs/<lang> tree
+	Axes        map[string]*AxisLang  `json:"axes,omitempty"`         // only the languages that have an axes/<lang> tree (G24)
 	Stdlib      map[string]*StdLang   `json:"stdlib,omitempty"`       // only the languages that have a stdlib/<lang> tree (G16)
 }
 
@@ -542,6 +543,14 @@ func BuildSummary(root string) (Summary, error) {
 				sum.Programs = map[string]*ProgLang{}
 			}
 			sum.Programs[l.Lang] = pl
+		}
+		if al, err := buildAxes(root, l.Lang); err != nil {
+			return sum, err
+		} else if al != nil {
+			if sum.Axes == nil {
+				sum.Axes = map[string]*AxisLang{}
+			}
+			sum.Axes[l.Lang] = al
 		}
 		if sl, err := buildStdlib(root, l.Lang); err != nil {
 			return sum, err

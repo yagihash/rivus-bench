@@ -62,7 +62,10 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 			// A G15 programs cell ("<lang>-prog-<name>") has no kind: it is a row of the coverage kind too.
 			prog, _ := x["program"].(string)
 			isProg := prog != "" && strings.HasPrefix(id, rowLang(id)+"-prog-")
-			if id != "" && hasState && (hasKind || isProg) {
+			// A G24 axes cell ("<lang>-axis-<axis>--<variant>") has no kind either.
+			axis, _ := x["axis"].(string)
+			isAxis := axis != "" && strings.HasPrefix(id, rowLang(id)+"-axis-")
+			if id != "" && hasState && (hasKind || isProg || isAxis) {
 				if seen[id] {
 					return fmt.Errorf("duplicate coverage id %s", id)
 				}
@@ -77,6 +80,15 @@ func rowsOfJSON(data []byte) ([]Row, error) {
 				fx, _ := x["fixture"].(string)
 				if isProg {
 					fx = "prog-" + prog
+				}
+				if isAxis { // only these fields are compared; the cell is of the fixture <axis>--<variant>, as its rows are
+					g := map[string]any{}
+					for _, n := range axisCellFields {
+						if v, ok := f[n]; ok {
+							g[n] = v
+						}
+					}
+					f, fx = g, strings.TrimPrefix(id, rowLang(id)+"-axis-")
 				}
 				ctx, _, isCombo := comboCoverage(id)
 				if isCombo { // a G13 cell: only these fields are compared
