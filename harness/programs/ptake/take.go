@@ -138,10 +138,13 @@ func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
 }
 
 // reaches says whether the sink's traces change with the source's value, and, if so, whether the value itself reaches it: in some
-// decision sequence that every value answers, the traces of the sink tell all the values apart. Else only the branch decides (implicit).
+// decision sequence that every value answers, at least three values (all of them, if there are fewer) give traces of the same length
+// that differ from each other. A count that the value sets (a loop that runs as often as the value says, a sink called that many times)
+// tells the values apart by its length alone and says nothing of the value arriving: that is only a branch deciding (implicit). A value
+// that arrives can still change the length for some values (a cap that it passes), so the length is compared among the values only.
 func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 	var traces [][][]string
-	bySeq := map[string][]string{}
+	bySeq := map[string][][]string{}
 	for _, runs := range perVal {
 		var ts [][]string
 		for _, r := range runs {
@@ -153,16 +156,26 @@ func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 			}
 			ts = append(ts, t)
 			k := rt.FormatSeq(r.Seq)
-			bySeq[k] = append(bySeq[k], strings.Join(t, "\x00"))
+			bySeq[k] = append(bySeq[k], t)
 		}
 		traces = append(traces, ts)
 	}
+	need := min(3, len(perVal))
 	for _, ts := range bySeq {
-		set := map[string]bool{}
-		for _, t := range ts {
-			set[t] = true
+		if len(ts) != len(perVal) {
+			continue
 		}
-		explicit = explicit || (len(ts) == len(perVal) && len(set) == len(ts))
+		byLen := map[int][]string{}
+		for _, t := range ts {
+			byLen[len(t)] = append(byLen[len(t)], strings.Join(t, "\x00"))
+		}
+		for _, vs := range byLen {
+			set := map[string]bool{}
+			for _, v := range vs {
+				set[v] = true
+			}
+			explicit = explicit || (len(vs) >= need && len(set) == len(vs))
+		}
 	}
 	return truth.ChangesString(traces), explicit
 }
