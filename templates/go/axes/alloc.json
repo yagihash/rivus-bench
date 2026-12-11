@@ -1,0 +1,17 @@
+{
+  "axis": "alloc",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["type cell{N} struct{ v {T} }"],
+      "flow": ["a := new(cell{N})", "b := new(cell{N})", "a.v = {SRC}", "b.v = {K}", "{SINK}(a.v)"],
+      "ctrl": ["a := new(cell{N})", "b := new(cell{N})", "a.v = {SRC}", "b.v = {K}", "{SINK}(b.v)"]
+    },
+    {
+      "name": "call",
+      "decls": ["type cell{N} struct{ v {T} }", "", "func newCell{N}(v {T}) *cell{N} {", "\treturn &cell{N}{v: v}", "}"],
+      "flow": ["a := newCell{N}({SRC})", "b := newCell{N}({K})", "_, _ = a, b", "{SINK}(a.v)"],
+      "ctrl": ["a := newCell{N}({SRC})", "b := newCell{N}({K})", "_, _ = a, b", "{SINK}(b.v)"]
+    }
+  ]
+}

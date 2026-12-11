@@ -1,0 +1,16 @@
+{
+  "axis": "closure",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["f := func() {T} {", "\treturn {SRC}", "}", "g := func() {T} {", "\treturn {K}", "}", "_, _ = f, g", "{SINK}(f())"],
+      "ctrl": ["f := func() {T} {", "\treturn {SRC}", "}", "g := func() {T} {", "\treturn {K}", "}", "_, _ = f, g", "{SINK}(g())"]
+    },
+    {
+      "name": "call",
+      "decls": ["func capture{N}(v {T}) func() {T} {", "\treturn func() {T} {", "\t\treturn v", "\t}", "}"],
+      "flow": ["f := capture{N}({SRC})", "g := capture{N}({K})", "_, _ = f, g", "{SINK}(f())"],
+      "ctrl": ["f := capture{N}({SRC})", "g := capture{N}({K})", "_, _ = f, g", "{SINK}(g())"]
+    }
+  ]
+}

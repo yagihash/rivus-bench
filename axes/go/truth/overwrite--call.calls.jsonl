@@ -1,0 +1,4 @@
+{"callee":"fixture.go:25:6 replaceString","fixture":"overwrite--call","implicit":false,"site":"fixture.go:31:6"}
+{"callee":"fixture.go:25:6 replaceString","fixture":"overwrite--call","implicit":false,"site":"fixture.go:38:6"}
+{"callee":"fixture.go:7:6 replaceInt","fixture":"overwrite--call","implicit":false,"site":"fixture.go:13:6"}
+{"callee":"fixture.go:7:6 replaceInt","fixture":"overwrite--call","implicit":false,"site":"fixture.go:20:6"}

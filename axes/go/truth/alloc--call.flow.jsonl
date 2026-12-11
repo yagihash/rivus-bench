@@ -1,0 +1,4 @@
+{"axis":"alloc","fixture":"alloc--call","flow":false,"func":"ctrl_int","id":"int--ctrl","implicit":false,"pair":"alloc--call--int","sink":"fixture.go:24:2","source":"fixture.go:21:18","type":"int","variant":"call"}
+{"axis":"alloc","fixture":"alloc--call","flow":false,"func":"ctrl_string","id":"string--ctrl","implicit":false,"pair":"alloc--call--string","sink":"fixture.go:44:2","source":"fixture.go:41:21","type":"string","variant":"call"}
+{"axis":"alloc","fixture":"alloc--call","flow":true,"func":"flow_int","id":"int--flow","implicit":false,"pair":"alloc--call--int","sink":"fixture.go:17:2","source":"fixture.go:14:18","type":"int","variant":"call"}
+{"axis":"alloc","fixture":"alloc--call","flow":true,"func":"flow_string","id":"string--flow","implicit":false,"pair":"alloc--call--string","sink":"fixture.go:37:2","source":"fixture.go:34:21","type":"string","variant":"call"}

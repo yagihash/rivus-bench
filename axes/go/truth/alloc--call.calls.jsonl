@@ -1,0 +1,8 @@
+{"callee":"fixture.go:29:6 newCellString","fixture":"alloc--call","implicit":false,"site":"fixture.go:34:7"}
+{"callee":"fixture.go:29:6 newCellString","fixture":"alloc--call","implicit":false,"site":"fixture.go:35:7"}
+{"callee":"fixture.go:29:6 newCellString","fixture":"alloc--call","implicit":false,"site":"fixture.go:41:7"}
+{"callee":"fixture.go:29:6 newCellString","fixture":"alloc--call","implicit":false,"site":"fixture.go:42:7"}
+{"callee":"fixture.go:9:6 newCellInt","fixture":"alloc--call","implicit":false,"site":"fixture.go:14:7"}
+{"callee":"fixture.go:9:6 newCellInt","fixture":"alloc--call","implicit":false,"site":"fixture.go:15:7"}
+{"callee":"fixture.go:9:6 newCellInt","fixture":"alloc--call","implicit":false,"site":"fixture.go:21:7"}
+{"callee":"fixture.go:9:6 newCellInt","fixture":"alloc--call","implicit":false,"site":"fixture.go:22:7"}
