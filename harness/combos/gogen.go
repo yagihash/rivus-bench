@@ -83,6 +83,7 @@ type goDir struct {
 	cells      map[string]string                                  // G18: the n/a and todo cells of the async tree, `<fixture>@<ctx>` or `<ctx>`
 	suffix     string                                             // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	work       *goDir                                             // xmod only: the go.work form of the E representatives (xworkDir); nil for it
+	pick       map[string]string                                  // G23: only these fixtures, each with its E representative and its control (no I)
 }
 
 // genUnit is one fixture directory of a generator run: its name, its direction, its representatives and its contexts.
@@ -187,6 +188,17 @@ func generateGoFixtures(root, lang string, d goDir) error {
 	if d.intOnly {
 		for id := range reps {
 			delete(reps[id], table.TypeString)
+		}
+	}
+	if d.pick != nil {
+		for id := range reps {
+			if _, ok := d.pick[id]; !ok {
+				delete(reps, id)
+				continue
+			}
+			for typ, r := range reps[id] {
+				reps[id][typ] = Rep{E: r.E, C: r.C}
+			}
 		}
 	}
 	retNA, err := d.na(root, lang)
@@ -472,7 +484,7 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name
 			}
-			fn += "__" + strings.ReplaceAll(c, "-", "_") // a context name may have a hyphen (G22)
+			fn += "__" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
 			var body []string
 			sinkIdx := -1
 			for _, l := range m.Body {
@@ -492,6 +504,9 @@ func fixtureFiles(lang, id string, m table.Meaning, repsOf map[string]Rep, ctxs 
 				return nil, fmt.Errorf("%s: the body assigns to the parameter", fn)
 			}
 			vars := map[string]string{"TYPE": rv.src, "SOURCE": sourceFn(rv.src), "PARAM": ParamName, "K": rv.k, "FUNC": fn}
+			if d.pick != nil { // G23: the helpers of a pair are its own, as the contexts' are: ctxCallE of call+closure, ctxCallE of call+iface
+				vars["K"] += nestK(c)
+			}
 			decl := ""
 			if d.rewrite {
 				rw, err := RewriteBody(lang, body)
@@ -801,4 +816,13 @@ func pkgImportsAt(prefix string, files []string) (string, error) {
 		b.WriteString("\t" + filepath.Base(d) + " " + strconv.Quote(prefix+d) + "\n")
 	}
 	return b.String(), nil
+}
+
+// nestK is the part of the helpers' names that tells the nest contexts apart: call+closure is CallClosure.
+func nestK(pair string) string {
+	var b strings.Builder
+	for _, c := range strings.Split(pair, "+") {
+		b.WriteString(strings.ToUpper(c[:1]) + c[1:])
+	}
+	return b.String()
 }

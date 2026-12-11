@@ -1,0 +1,12 @@
+{
+  "assignstmt--define": "assignment",
+  "binaryexpr--plus": "binary operator",
+  "callexpr--interface-method": "call",
+  "compositelit--struct": "composite literal",
+  "deferstmt--basic": "defer",
+  "ifstmt--if": "conditional",
+  "indexexpr--slice": "index",
+  "rangestmt--slice": "range loop",
+  "selectorexpr--method-value": "selector",
+  "typeassertexpr--interface": "type assertion"
+}

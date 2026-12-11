@@ -126,3 +126,25 @@ func f__x() {
 		t.Errorf("closure+field hops %s", got)
 	}
 }
+
+func TestNestContexts(t *testing.T) {
+	if n := len(NestPairs()); n != 23 {
+		t.Errorf("%d pairs, want 23", n)
+	}
+	seen := map[string]bool{}
+	for _, p := range NestPairs() {
+		if seen[p] {
+			t.Errorf("pair %s twice", p)
+		}
+		seen[p] = true
+	}
+	for lang, want := range map[string]int{"go": 23, "rust": 23, "dart": 19} {
+		if got := len(NestContexts(lang)); got != want {
+			t.Errorf("%s: %d nest contexts, want %d", lang, got, want)
+		}
+	}
+	fx, err := NestFixtures(repoRoot, "go")
+	if err != nil || len(fx) != 10 {
+		t.Errorf("go nest fixtures: %d %v", len(fx), err)
+	}
+}

@@ -602,3 +602,52 @@ func TestCombosDynMatrix(t *testing.T) {
 		}
 	}
 }
+
+// G23: the nest matrix has the cells of the ordered pairs, in both directions, for the fixtures of nest/fixtures.json only (with their E
+// representative and control), from combos/<lang>/nest; a language without the tree has no matrix, and the other matrices have no pair.
+func TestCombosNestMatrix(t *testing.T) {
+	tmp := t.TempDir()
+	if err := copyTree("testdata", tmp); err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := BuildSummary(tmp); err != nil || sum.CombosNest != nil || strings.Contains(combosNestSection(sum), "###") {
+		t.Fatalf("no nest tree: %v %+v", err, sum.CombosNest)
+	}
+	w := func(rel, s string) {
+		p := filepath.Join(tmp, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w("templates/go/combos/na.json", `{"ifstmt--if@pkg":"n/a: the fixture has no second package"}`)
+	w("templates/go/combos/ret/na.json", `{"ifstmt--if":"n/a: no return there"}`)
+	w("templates/go/combos/nest/fixtures.json", `{"basiclit":"literal"}`)
+	w("combos/go/nest/truth/basiclit.flow.jsonl", `{"id":"x--call+closure","ctx":"call+closure"}`+"\n"+`{"id":"x--call+closure--ret","ctx":"call+closure","dir":"ret"}`+"\n")
+	sum, err := BuildSummary(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := sum.CombosNest["go"]
+	if len(n.Contexts) != 23 || n.Counts.BaseRows != 1 || n.Counts.Cells != 46 {
+		t.Errorf("%d contexts, counts %+v: want 23 pairs, one fixture, 46 cells", len(n.Contexts), n.Counts)
+	}
+	got := map[string]ComboRow{}
+	for _, r := range n.Rows {
+		got[r.ID] = r
+	}
+	if r := got["go-basiclit@call+closure"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("argument cell = %+v", r)
+	}
+	if r := got["go-basiclit@call+closure:ret"]; r.State != "template" || r.FlowRows != 1 {
+		t.Errorf("return cell = %+v", r)
+	}
+	if r := got["go-basiclit@closure+call"]; r.State != "todo" {
+		t.Errorf("a pair with no rows = %+v", r)
+	}
+	if sum.CombosNest["dart"] != nil || len(combos.NestContexts("dart")) != 19 {
+		t.Error("a language without the tree has a matrix, or Dart has the pairs of ref")
+	}
+}

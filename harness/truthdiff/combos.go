@@ -69,6 +69,21 @@ func init() {
 		PositionFields: []string{"site", "callee", "stmt"},
 		Optional:       true,
 	})
+	// G23: the nest tree (combos/<lang>/nest/truth/), the same shape as the async one.
+	Register(Kind{
+		Name:           "combo-nest-flow",
+		Read:           func(t Tree) ([]Row, error) { return readFlowAt(t, "combo-nest-flow", "combos/", 5, "nest") },
+		PositionFields: comboFlowPos,
+		VerdictFields:  []string{"flow", "implicit", "type", "sink_type"},
+		Optional:       true,
+	})
+	Register(Kind{
+		Name:           "combo-nest-calls",
+		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-nest-calls", "combos/", 5, "nest") },
+		Pair:           pairCalls,
+		PositionFields: []string{"site", "callee", "stmt"},
+		Optional:       true,
+	})
 	Register(Kind{
 		Name:           "combo-ret-calls",
 		Read:           func(t Tree) ([]Row, error) { return readCallsAt(t, "combo-ret-calls", "combos/", 5, "ret") },
