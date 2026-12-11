@@ -1,0 +1,23 @@
+{
+  "axis": "field",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["type pair{N} struct{ a, b {T} }"],
+      "flow": ["var p pair{N}", "p.a = {SRC}", "p.b = {K}", "{SINK}(p.a)"],
+      "ctrl": ["var p pair{N}", "p.a = {SRC}", "p.b = {K}", "{SINK}(p.b)"]
+    },
+    {
+      "name": "call",
+      "decls": ["type pair{N} struct{ a, b {T} }", "", "func first{N}(p pair{N}) {T} {", "\treturn p.a", "}", "", "func second{N}(p pair{N}) {T} {", "\treturn p.b", "}"],
+      "flow": ["p := pair{N}{a: {SRC}, b: {K}}", "{SINK}(first{N}(p))"],
+      "ctrl": ["p := pair{N}{a: {SRC}, b: {K}}", "{SINK}(second{N}(p))"]
+    },
+    {
+      "name": "nested",
+      "decls": ["type inner{N} struct{ v {T} }", "", "type outer{N} struct{ x, y inner{N} }"],
+      "flow": ["var o outer{N}", "o.x.v = {SRC}", "o.y.v = {K}", "{SINK}(o.x.v)"],
+      "ctrl": ["var o outer{N}", "o.x.v = {SRC}", "o.y.v = {K}", "{SINK}(o.y.v)"]
+    }
+  ]
+}

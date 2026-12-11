@@ -1,0 +1,4 @@
+{"callee":"fixture.go:13:6 secondInt","fixture":"field--call","implicit":false,"site":"fixture.go:24:7"}
+{"callee":"fixture.go:29:6 firstString","fixture":"field--call","implicit":false,"site":"fixture.go:39:13"}
+{"callee":"fixture.go:33:6 secondString","fixture":"field--call","implicit":false,"site":"fixture.go:44:13"}
+{"callee":"fixture.go:9:6 firstInt","fixture":"field--call","implicit":false,"site":"fixture.go:19:7"}

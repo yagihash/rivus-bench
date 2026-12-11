@@ -1,0 +1,21 @@
+{
+  "axis": "index",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["xs := []{T}{{SRC}, {K}}", "{SINK}(xs[0])"],
+      "ctrl": ["xs := []{T}{{SRC}, {K}}", "{SINK}(xs[1])"]
+    },
+    {
+      "name": "call",
+      "decls": ["func at{N}(xs []{T}, i int) {T} {", "\treturn xs[i]", "}"],
+      "flow": ["xs := []{T}{{SRC}, {K}}", "{SINK}(at{N}(xs, 0))"],
+      "ctrl": ["xs := []{T}{{SRC}, {K}}", "{SINK}(at{N}(xs, 1))"]
+    },
+    {
+      "name": "map",
+      "flow": ["m := map[string]{T}{\"a\": {SRC}, \"b\": {K}}", "{SINK}(m[\"a\"])"],
+      "ctrl": ["m := map[string]{T}{\"a\": {SRC}, \"b\": {K}}", "{SINK}(m[\"b\"])"]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"callee":"fixture.go:15:6 readInt","fixture":"recv--call","implicit":false,"site":"fixture.go:23:7"}
+{"callee":"fixture.go:15:6 readInt","fixture":"recv--call","implicit":false,"site":"fixture.go:30:7"}
+{"callee":"fixture.go:35:20 boxString.get","fixture":"recv--call","implicit":false,"site":"fixture.go:42:9"}
+{"callee":"fixture.go:41:6 readString","fixture":"recv--call","implicit":false,"site":"fixture.go:49:13"}
+{"callee":"fixture.go:41:6 readString","fixture":"recv--call","implicit":false,"site":"fixture.go:56:13"}
+{"callee":"fixture.go:9:17 boxInt.get","fixture":"recv--call","implicit":false,"site":"fixture.go:16:9"}
