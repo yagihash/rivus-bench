@@ -479,14 +479,14 @@
       "from": "s-amt",
       "to": "k-dead",
       "reached": false,
-      "reason": "other-field"
+      "reason": "dead-branch"
     },
     {
       "scenario": "bus-run",
       "from": "s-note",
       "to": "k-audit",
       "reached": false,
-      "reason": "other-field"
+      "reason": "dead-branch"
     },
     {
       "scenario": "bus-run",
@@ -514,21 +514,21 @@
       "from": "s-user",
       "to": "k-audit",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "other-request"
     },
     {
       "scenario": "bus-cap",
       "from": "s-user",
       "to": "k-metric",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "other-request"
     },
     {
       "scenario": "bus-cap",
       "from": "s-topic",
       "to": "k-dead",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "other-request"
     },
     {
       "scenario": "bus-cap",
@@ -556,14 +556,14 @@
       "from": "s-amt",
       "to": "k-audit",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "other-request"
     },
     {
       "scenario": "bus-note",
       "from": "s-topic",
       "to": "k-dead",
       "reached": false,
-      "reason": "dead-branch"
+      "reason": "other-request"
     },
     {
       "scenario": "bus-note",
