@@ -150,7 +150,7 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 | `asm-call` | a function an `asm!` block calls through `sym f` | the start of `asm!(` | same | none |
 | `extern-symbol` | a `#[no_mangle]` definition called through an `extern "C"` declaration | the start of the call | same | none |
 
-Inline-assembly rows (x86_64) have their truth taken on CI (linux x86_64) only.
+Inline-assembly rows (x86_64) have their truth taken on CI (linux x86_64) only: a machine that is not x86_64 leaves their committed truth as it is. The truth is committed from the patch that a failed CI run prints (`gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`); the next run takes the rows twice and compares them with the commit. The steps are in the comment of `harness/truth/rust.go`.
 
 ## 4. Flow: how a row's value flow is described
 
