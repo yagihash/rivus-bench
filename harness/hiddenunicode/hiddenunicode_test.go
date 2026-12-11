@@ -74,6 +74,9 @@ func TestScan(t *testing.T) {
 		{"a\ufe0f", 1},
 		{"a\ue000", 1},
 		{"a\u0000", 1},
+		{"a\u00a0b", 1},          // Zs: no-break space
+		{"a\u200bb\nc\u2028", 2}, // Cf: zero width space; Zl: line separator
+		{"a\u0378", 1},           // Cn: unassigned
 	} {
 		if got := scan([]byte(c.in)); len(got) != c.want {
 			t.Errorf("%q: got %v, want %d problems", c.in, got, c.want)

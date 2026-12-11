@@ -307,6 +307,7 @@ func run(args []string, stdout, stderr *os.File) int {
 		errs = append(errs, coverage.CheckNoTodo(rows, ms)...)
 		errs = append(errs, coverage.CheckCombosNoTodo(*root, *lang)...)
 		errs = append(errs, coverage.CheckProgramsNoTodo(*root, *lang)...)
+		errs = append(errs, coverage.CheckAxesNoTodo(*root, *lang)...)
 	}
 	if *lang == "rust" {
 		errs = append(errs, table.ValidateLexical(rows)...)
