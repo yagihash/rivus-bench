@@ -1,1 +1,1 @@
-{"asserts":null,"contexts":["xmod","xwork"],"flow_sources":[-1,6,-37,1000],"join":"replace","k_loop_bound":2,"lang":"go","lang_version":"go1.27","max_d":6,"modules":2,"schema":1,"toolchain":"go1.27.4"}
+{"asserts":null,"contexts":["xmod","xwork"],"flow_sources":[-1,6,-37,1000],"join":"replace","k_loop_bound":2,"lang":"go","lang_version":"go1.27","max_d":6,"modules":2,"schema":1,"toolchain":"go1.27.5"}
