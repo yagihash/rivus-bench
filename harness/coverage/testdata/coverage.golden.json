@@ -516,7 +516,11 @@
         "iface",
         "field",
         "elem",
-        "ref"
+        "ref",
+        "bound",
+        "impl-arg",
+        "impl-ret",
+        "bound-dyn"
       ],
       "rows": [],
       "counts": {
@@ -784,7 +788,11 @@
         "iface",
         "field",
         "elem",
-        "ref"
+        "ref",
+        "bound",
+        "impl-arg",
+        "impl-ret",
+        "bound-dyn"
       ],
       "rows": [],
       "counts": {

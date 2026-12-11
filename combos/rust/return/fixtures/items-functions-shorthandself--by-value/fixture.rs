@@ -359,3 +359,269 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_field_bound() {
+    let _a = p("fixture.rs:363:8 flow_field_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:370:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:382:8 CtxBoundImplE::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: ctx_src };
+        let u: i64 = 20;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn flow_field_impl_arg() {
+    let _a = p("fixture.rs:396:8 flow_field_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:403:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:415:8 CtxImplArgImplE::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: ctx_src };
+        let u: i64 = 20;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn flow_field_impl_ret() {
+    let _a = p("fixture.rs:429:8 flow_field_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:437:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:449:8 CtxMakeImplE::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: ctx_src };
+        let u: i64 = 20;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn flow_field_bound_dyn() {
+    let _a = p("fixture.rs:463:8 flow_field_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:470:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:482:8 CtxDynImplE::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: ctx_src };
+        let u: i64 = 20;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:496:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:503:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:515:8 CtxBoundImplC::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: 10 };
+        let u: i64 = ctx_src;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:529:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:536:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:548:8 CtxImplArgImplC::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: 10 };
+        let u: i64 = ctx_src;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:562:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:570:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:582:8 CtxMakeImplC::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: 10 };
+        let u: i64 = ctx_src;
+        let r = c.fl_take();
+        r
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:596:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:603:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:615:8 CtxDynImplC::run");
+        struct FlCell<T> { v: T }
+        
+        impl<T> FlCell<T> {
+            fn fl_take(self) -> T { self.v }
+        }
+        let c = FlCell { v: 10 };
+        let u: i64 = ctx_src;
+        let r = c.fl_take();
+        r
+    }
+}

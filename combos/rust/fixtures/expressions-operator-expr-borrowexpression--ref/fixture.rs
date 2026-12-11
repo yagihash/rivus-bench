@@ -495,3 +495,439 @@ pub fn ctrl_2_ref() {
     let r = &x;
     sink_string(r.clone());
 }
+
+pub fn flow_read_bound() {
+    let _a = p("fixture.rs:499:8 flow_read_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:505:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:517:8 CtxBoundImplE::run");
+        let x: i64 = ctx_src;
+        let _k = 20;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn flow_read_impl_arg() {
+    let _a = p("fixture.rs:526:8 flow_read_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:532:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:544:8 CtxImplArgImplE::run");
+        let x: i64 = ctx_src;
+        let _k = 20;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn flow_read_impl_ret() {
+    let _a = p("fixture.rs:553:8 flow_read_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:560:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:572:8 CtxMakeImplE::run");
+        let x: i64 = ctx_src;
+        let _k = 20;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn flow_read_bound_dyn() {
+    let _a = p("fixture.rs:581:8 flow_read_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:587:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:599:8 CtxDynImplE::run");
+        let x: i64 = ctx_src;
+        let _k = 20;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:608:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:614:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:626:8 CtxBoundImplC::run");
+        let x: i64 = 10;
+        let _k = ctx_src;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:635:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:641:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:653:8 CtxImplArgImplC::run");
+        let x: i64 = 10;
+        let _k = ctx_src;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:662:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:669:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:681:8 CtxMakeImplC::run");
+        let x: i64 = 10;
+        let _k = ctx_src;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:690:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:696:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:708:8 CtxDynImplC::run");
+        let x: i64 = 10;
+        let _k = ctx_src;
+        let r = &x;
+        sink(r.clone());
+    }
+}
+
+pub fn flow_read_string_bound() {
+    let _a = p("fixture.rs:717:8 flow_read_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:723:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:735:8 CtxBoundImplSE::run");
+        let x: String = ctx_src;
+        let _k = "c20".to_string();
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn flow_read_string_impl_arg() {
+    let _a = p("fixture.rs:744:8 flow_read_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:750:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:762:8 CtxImplArgImplSE::run");
+        let x: String = ctx_src;
+        let _k = "c20".to_string();
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn flow_read_string_impl_ret() {
+    let _a = p("fixture.rs:771:8 flow_read_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:778:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:790:8 CtxMakeImplSE::run");
+        let x: String = ctx_src;
+        let _k = "c20".to_string();
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn flow_read_string_bound_dyn() {
+    let _a = p("fixture.rs:799:8 flow_read_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:805:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:817:8 CtxDynImplSE::run");
+        let x: String = ctx_src;
+        let _k = "c20".to_string();
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:826:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:832:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:844:8 CtxBoundImplSC::run");
+        let x: String = "c10".to_string();
+        let _k = ctx_src;
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:853:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:859:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:871:8 CtxImplArgImplSC::run");
+        let x: String = "c10".to_string();
+        let _k = ctx_src;
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:880:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:887:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:899:8 CtxMakeImplSC::run");
+        let x: String = "c10".to_string();
+        let _k = ctx_src;
+        let r = &x;
+        sink_string(r.clone());
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:908:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:914:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:926:8 CtxDynImplSC::run");
+        let x: String = "c10".to_string();
+        let _k = ctx_src;
+        let r = &x;
+        sink_string(r.clone());
+    }
+}

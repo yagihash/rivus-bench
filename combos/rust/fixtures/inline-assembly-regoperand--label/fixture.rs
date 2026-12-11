@@ -451,3 +451,333 @@ pub fn ctrl_1_ref() {
         sink(hit);
     }
 }
+
+pub fn flow_asm_label_bound() {
+    let _a = p("fixture.rs:455:8 flow_asm_label_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:461:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:473:8 CtxBoundImplI::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn flow_asm_label_impl_arg() {
+    let _a = p("fixture.rs:496:8 flow_asm_label_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:502:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:514:8 CtxImplArgImplI::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn flow_asm_label_impl_ret() {
+    let _a = p("fixture.rs:537:8 flow_asm_label_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:544:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:556:8 CtxMakeImplI::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn flow_asm_label_bound_dyn() {
+    let _a = p("fixture.rs:579:8 flow_asm_label_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:585:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:597:8 CtxDynImplI::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (ctx_src as u64) & 1;
+            let w: u64 = 20 as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:620:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:626:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:638:8 CtxBoundImplC::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:661:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:667:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:679:8 CtxImplArgImplC::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:702:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:709:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:721:8 CtxMakeImplC::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:744:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:750:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:762:8 CtxDynImplC::run");
+        #[cfg(target_arch = "x86_64")]
+        {
+            let c: u64 = (10 as u64) & 1;
+            let w: u64 = ctx_src as u64;
+            let mut hit: i64 = 0;
+            unsafe {
+                asm!(
+                    "test {c}, {c}",
+                    "jnz {l}",
+                    c = in(reg) c,
+                    l = label {
+                        hit = 1;
+                    },
+                    options(nomem, nostack),
+                );
+            }
+            sink(hit);
+        }
+    }
+}

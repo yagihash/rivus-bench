@@ -831,3 +831,631 @@ pub fn ctrl_2_ref() {
     let n = <String as FlOut>::fl_out(s);
     sink_string(n);
 }
+
+pub fn flow_debug_text_bound() {
+    let _a = p("fixture.rs:835:8 flow_debug_text_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:841:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:853:8 CtxBoundImplE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:860:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: i64 = 20;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn flow_debug_text_impl_arg() {
+    let _a = p("fixture.rs:874:8 flow_debug_text_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:880:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:892:8 CtxImplArgImplE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:899:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: i64 = 20;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn flow_debug_text_impl_ret() {
+    let _a = p("fixture.rs:913:8 flow_debug_text_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:920:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:932:8 CtxMakeImplE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:939:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: i64 = 20;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn flow_debug_text_bound_dyn() {
+    let _a = p("fixture.rs:953:8 flow_debug_text_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:959:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:971:8 CtxDynImplE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:978:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: i64 = 20;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:992:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:998:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1010:8 CtxBoundImplC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1017:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: 10 };
+        let u: i64 = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1031:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1037:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1049:8 CtxImplArgImplC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1056:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: 10 };
+        let u: i64 = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1070:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1077:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1089:8 CtxMakeImplC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1096:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: 10 };
+        let u: i64 = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1110:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1116:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1128:8 CtxDynImplC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1135:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: 10 };
+        let u: i64 = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <i64 as FlOut>::fl_out(s);
+        sink(n);
+    }
+}
+
+pub fn flow_debug_text_string_bound() {
+    let _a = p("fixture.rs:1149:8 flow_debug_text_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1155:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1167:8 CtxBoundImplSE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1174:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: String = "c20".to_string();
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn flow_debug_text_string_impl_arg() {
+    let _a = p("fixture.rs:1188:8 flow_debug_text_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1194:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1206:8 CtxImplArgImplSE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1213:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: String = "c20".to_string();
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn flow_debug_text_string_impl_ret() {
+    let _a = p("fixture.rs:1227:8 flow_debug_text_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1234:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1246:8 CtxMakeImplSE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1253:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: String = "c20".to_string();
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn flow_debug_text_string_bound_dyn() {
+    let _a = p("fixture.rs:1267:8 flow_debug_text_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:1273:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1285:8 CtxDynImplSE::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1292:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: ctx_src };
+        let u: String = "c20".to_string();
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1306:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1312:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1324:8 CtxBoundImplSC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1331:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: "c10".to_string() };
+        let u: String = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1345:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1351:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1363:8 CtxImplArgImplSC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1370:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: "c10".to_string() };
+        let u: String = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1384:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1391:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1403:8 CtxMakeImplSC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1410:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: "c10".to_string() };
+        let u: String = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1424:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1430:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1442:8 CtxDynImplSC::run");
+        #[derive(Debug)]
+        struct FlP<T> { v: T }
+        
+        trait FlOut { fn fl_out(s: String) -> Self; }
+        impl FlOut for i64 {
+            fn fl_out(s: String) -> i64 {
+                let _a = p("fixture.rs:1449:16 FlOut::fl_out");
+                s.len() as i64
+            }
+        }
+        impl FlOut for String { fn fl_out(s: String) -> String { s } }
+        let a = FlP { v: "c10".to_string() };
+        let u: String = ctx_src;
+        let s = format!("{:?}", a);
+        let n = <String as FlOut>::fl_out(s);
+        sink_string(n);
+    }
+}

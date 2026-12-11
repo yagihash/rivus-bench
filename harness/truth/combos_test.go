@@ -870,3 +870,13 @@ func TestRetHopsOfNest(t *testing.T) {
 		t.Errorf("retHops was changed by a lookup: %v", a)
 	}
 }
+
+// G23: the static dispatch contexts of Rust have the call, the dispatch the compiler resolves (or, for the control, the dynamic one), then the result.
+func TestRetHopsOfStaticDispatch(t *testing.T) {
+	for ctx, want := range map[string]string{"bound": "static-dispatch", "impl-arg": "static-dispatch", "impl-ret": "static-dispatch", "bound-dyn": "dispatch"} {
+		got, ok := retHopsOf(ctx)
+		if w := "arg-param," + want + ",return-result"; !ok || strings.Join(got, ",") != w {
+			t.Errorf("%s: %v %v, want %s", ctx, got, ok, w)
+		}
+	}
+}

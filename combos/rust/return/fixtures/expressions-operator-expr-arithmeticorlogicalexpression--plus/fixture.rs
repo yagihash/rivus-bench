@@ -933,3 +933,597 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_left_bound() {
+    let _a = p("fixture.rs:937:8 flow_left_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:944:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:956:8 CtxBoundImplE::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:964:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:969:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:976:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:981:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:991:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let _k = 30;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn flow_left_impl_arg() {
+    let _a = p("fixture.rs:1011:8 flow_left_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1018:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1030:8 CtxImplArgImplE::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1038:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1043:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1050:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1055:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1065:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let _k = 30;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn flow_left_impl_ret() {
+    let _a = p("fixture.rs:1085:8 flow_left_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1093:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1105:8 CtxMakeImplE::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1113:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1118:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1125:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1130:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1140:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let _k = 30;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn flow_left_bound_dyn() {
+    let _a = p("fixture.rs:1160:8 flow_left_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1167:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1179:8 CtxDynImplE::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1187:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1192:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1199:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1204:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1214:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let _k = 30;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1234:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1241:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1253:8 CtxBoundImplC::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1261:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1266:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1273:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1278:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1288:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let _k = ctx_src;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1308:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1315:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1327:8 CtxImplArgImplC::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1335:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1340:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1347:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1352:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1362:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let _k = ctx_src;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1382:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1390:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1402:8 CtxMakeImplC::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1410:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1415:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1422:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1427:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1437:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let _k = ctx_src;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1457:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1464:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1476:8 CtxDynImplC::run");
+        trait OvJ: Sized {
+            fn plus(self, o: &Self) -> Self;
+            fn join(self, o: Self) -> Self;
+        }
+        
+        impl OvJ for i64 {
+            fn plus(self, o: &i64) -> i64 {
+                let _a = p("fixture.rs:1484:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: i64) -> i64 {
+                let _a = p("fixture.rs:1489:16 join");
+                self ^ o
+            }
+        }
+        
+        impl OvJ for String {
+            fn plus(self, o: &String) -> String {
+                let _a = p("fixture.rs:1496:16 plus");
+                self + o
+            }
+        
+            fn join(self, o: String) -> String {
+                let _a = p("fixture.rs:1501:16 join");
+                self + &o
+            }
+        }
+        
+        struct OvW<T>(T);
+        
+        impl<T: OvJ> std::ops::Add for OvW<T> {
+            type Output = OvW<T>;
+            fn add(self, o: OvW<T>) -> OvW<T> {
+                let _a = p("fixture.rs:1511:16 add");
+                let v = self.0.plus(&o.0);
+                OvW(v)
+            }
+        }
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let _k = ctx_src;
+        let r = a + &b;
+        let d: i64 = 40;
+        let e: i64 = 50;
+        let x = OvW(d);
+        let y = OvW(e);
+        let q = x + y;
+        let o = r.join(q.0);
+        o
+    }
+}

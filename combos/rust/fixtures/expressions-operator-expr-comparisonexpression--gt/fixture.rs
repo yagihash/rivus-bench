@@ -1727,3 +1727,1143 @@ pub fn ctrl_2_ref() {
     let s = (x > y) as i64;
     sink(r * 2 + s);
 }
+
+pub fn flow_left_bound() {
+    let _a = p("fixture.rs:1731:8 flow_left_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1737:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1749:8 CtxBoundImplE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:1756:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:1763:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:1773:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:1780:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = ctx_src;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = 20;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_impl_arg() {
+    let _a = p("fixture.rs:1802:8 flow_left_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1808:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1820:8 CtxImplArgImplE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:1827:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:1834:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:1844:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:1851:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = ctx_src;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = 20;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_impl_ret() {
+    let _a = p("fixture.rs:1873:8 flow_left_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1880:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1892:8 CtxMakeImplE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:1899:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:1906:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:1916:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:1923:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = ctx_src;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = 20;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_bound_dyn() {
+    let _a = p("fixture.rs:1945:8 flow_left_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1951:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1963:8 CtxDynImplE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:1970:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:1977:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:1987:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:1994:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = ctx_src;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = 20;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:2016:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:2022:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2034:8 CtxBoundImplC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2041:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2048:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2058:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2065:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = 10;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:2087:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:2093:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2105:8 CtxImplArgImplC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2112:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2119:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2129:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2136:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = 10;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:2158:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:2165:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2177:8 CtxMakeImplC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2184:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2191:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2201:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2208:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = 10;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:2230:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:2236:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2248:8 CtxDynImplC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2255:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2262:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2272:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2279:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: i64 = 10;
+        let b0: i64 = 30;
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: i64 = 50;
+        let g0: i64 = 70;
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_string_bound() {
+    let _a = p("fixture.rs:2301:8 flow_left_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2307:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2319:8 CtxBoundImplSE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2326:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2333:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2343:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2350:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = ctx_src;
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = "c20".to_string();
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_string_impl_arg() {
+    let _a = p("fixture.rs:2372:8 flow_left_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:2378:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2390:8 CtxImplArgImplSE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2397:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2404:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2414:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2421:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = ctx_src;
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = "c20".to_string();
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_string_impl_ret() {
+    let _a = p("fixture.rs:2443:8 flow_left_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:2450:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2462:8 CtxMakeImplSE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2469:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2476:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2486:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2493:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = ctx_src;
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = "c20".to_string();
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn flow_left_string_bound_dyn() {
+    let _a = p("fixture.rs:2515:8 flow_left_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:2521:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2533:8 CtxDynImplSE::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2540:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2547:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2557:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2564:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = ctx_src;
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = "c20".to_string();
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2586:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2592:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2604:8 CtxBoundImplSC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2611:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2618:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2628:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2635:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = "c10".to_string();
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2657:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2663:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2675:8 CtxImplArgImplSC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2682:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2689:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2699:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2706:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = "c10".to_string();
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2728:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2735:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2747:8 CtxMakeImplSC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2754:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2761:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2771:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2778:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = "c10".to_string();
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2800:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2806:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2818:8 CtxDynImplSC::run");
+        trait OvK: Sized {
+            fn key(self) -> Self;
+        }
+        
+        impl OvK for i64 {
+            fn key(self) -> i64 {
+                let _a = p("fixture.rs:2825:16 key");
+                self & 3
+            }
+        }
+        
+        impl OvK for String {
+            fn key(self) -> String {
+                let _a = p("fixture.rs:2832:16 key");
+                let n = self.len() - 2;
+                self[n..].to_string()
+            }
+        }
+        
+        struct OvC<T>(T);
+        
+        impl<T: PartialEq> PartialEq for OvC<T> {
+            fn eq(&self, o: &OvC<T>) -> bool {
+                let _a = p("fixture.rs:2842:16 eq");
+                self.0 == o.0
+            }
+        }
+        
+        impl<T: PartialOrd> PartialOrd for OvC<T> {
+            fn partial_cmp(&self, o: &OvC<T>) -> Option<std::cmp::Ordering> {
+                let _a = p("fixture.rs:2849:16 partial_cmp");
+                self.0.partial_cmp(&o.0)
+            }
+        }
+        let a0: String = "c10".to_string();
+        let b0: String = "c30".to_string();
+        let a = a0.key();
+        let b = b0.key();
+        let _k = ctx_src;
+        let r = (a > b) as i64;
+        let e0: String = "c50".to_string();
+        let g0: String = "c70".to_string();
+        let e1 = e0.key();
+        let g1 = g0.key();
+        let x = OvC(e1);
+        let y = OvC(g1);
+        let s = (x > y) as i64;
+        sink(r * 2 + s);
+    }
+}

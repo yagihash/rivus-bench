@@ -807,3 +807,525 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_field_bound() {
+    let _a = p("fixture.rs:811:8 flow_field_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:818:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:830:8 CtxBoundImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:834:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:840:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:853:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:860:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: ctx_src }, p: std::marker::PhantomData };
+        let u: i64 = 20;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn flow_field_impl_arg() {
+    let _a = p("fixture.rs:876:8 flow_field_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:883:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:895:8 CtxImplArgImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:899:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:905:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:918:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:925:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: ctx_src }, p: std::marker::PhantomData };
+        let u: i64 = 20;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn flow_field_impl_ret() {
+    let _a = p("fixture.rs:941:8 flow_field_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:949:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:961:8 CtxMakeImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:965:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:971:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:984:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:991:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: ctx_src }, p: std::marker::PhantomData };
+        let u: i64 = 20;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn flow_field_bound_dyn() {
+    let _a = p("fixture.rs:1007:8 flow_field_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1014:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1026:8 CtxDynImplE::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1030:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1036:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1049:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1056:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: ctx_src }, p: std::marker::PhantomData };
+        let u: i64 = 20;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1072:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1079:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1091:8 CtxBoundImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1095:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1101:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1114:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1121:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: 10 }, p: std::marker::PhantomData };
+        let u: i64 = ctx_src;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1137:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1144:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1156:8 CtxImplArgImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1160:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1166:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1179:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1186:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: 10 }, p: std::marker::PhantomData };
+        let u: i64 = ctx_src;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1202:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1210:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1222:8 CtxMakeImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1226:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1232:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1245:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1252:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: 10 }, p: std::marker::PhantomData };
+        let u: i64 = ctx_src;
+        let r = h.t.fl_n();
+        r
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1268:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1275:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1287:8 CtxDynImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1291:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1297:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        trait FlN {
+            type Out;
+            fn fl_n(&self) -> Self::Out;
+        }
+        struct FlDog<V> { v: V }
+        struct FlCat<V> { v: V }
+        impl<V: Acc + Clone> FlN for FlDog<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1310:16 FlDog::fl_n");
+                self.v.clone()
+            }
+        }
+        impl<V: Acc + Clone> FlN for FlCat<V> {
+            type Out = V;
+            fn fl_n(&self) -> V {
+                let _a = p("fixture.rs:1317:16 FlCat::fl_n");
+                self.v.acc(&self.v)
+            }
+        }
+        struct FlHolder<V, T = FlDog<V>> {
+            t: T,
+            p: std::marker::PhantomData<V>,
+        }
+        let h: FlHolder<i64> = FlHolder { t: FlDog { v: 10 }, p: std::marker::PhantomData };
+        let u: i64 = ctx_src;
+        let r = h.t.fl_n();
+        r
+    }
+}

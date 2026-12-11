@@ -887,3 +887,663 @@ pub fn ctrl_2_ref() {
     let r: String = c.a.v;
     sink_string(r);
 }
+
+pub fn flow_derive_clone_field_bound() {
+    let _a = p("fixture.rs:891:8 flow_derive_clone_field_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:897:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:909:8 CtxBoundImplI::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:915:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: 20 } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn flow_derive_clone_field_impl_arg() {
+    let _a = p("fixture.rs:932:8 flow_derive_clone_field_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:938:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:950:8 CtxImplArgImplI::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:956:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: 20 } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn flow_derive_clone_field_impl_ret() {
+    let _a = p("fixture.rs:973:8 flow_derive_clone_field_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:980:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:992:8 CtxMakeImplI::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:998:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: 20 } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn flow_derive_clone_field_bound_dyn() {
+    let _a = p("fixture.rs:1015:8 flow_derive_clone_field_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:1021:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1033:8 CtxDynImplI::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1039:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: 20 } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1056:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1062:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1074:8 CtxBoundImplC::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1080:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: 10 }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1097:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1103:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1115:8 CtxImplArgImplC::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1121:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: 10 }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1138:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1145:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1157:8 CtxMakeImplC::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1163:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: 10 }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1180:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1186:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1198:8 CtxDynImplC::run");
+        struct Part {
+            v: i64,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1204:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: 10 }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: i64 = c.a.v;
+        sink(r);
+    }
+}
+
+pub fn flow_derive_clone_field_string_bound() {
+    let _a = p("fixture.rs:1221:8 flow_derive_clone_field_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_si(&CtxBoundImplSI, ctx_s);
+}
+
+fn ctx_bound_si<CtxT: CtxBoundSI>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1227:4 ctx_bound_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSI;
+
+impl CtxBoundSI for CtxBoundImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1239:8 CtxBoundImplSI::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1245:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: "c20".to_string() } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn flow_derive_clone_field_string_impl_arg() {
+    let _a = p("fixture.rs:1262:8 flow_derive_clone_field_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_si(&CtxImplArgImplSI, ctx_s);
+}
+
+fn ctx_implarg_si(ctx_r: &impl CtxImplArgSI, ctx_p: String) {
+    let _a = p("fixture.rs:1268:4 ctx_implarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSI;
+
+impl CtxImplArgSI for CtxImplArgImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1280:8 CtxImplArgImplSI::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1286:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: "c20".to_string() } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn flow_derive_clone_field_string_impl_ret() {
+    let _a = p("fixture.rs:1303:8 flow_derive_clone_field_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_si();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_si() -> impl CtxMakeSI {
+    let _a = p("fixture.rs:1310:4 ctx_make_si");
+    CtxMakeImplSI
+}
+
+trait CtxMakeSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSI;
+
+impl CtxMakeSI for CtxMakeImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1322:8 CtxMakeImplSI::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1328:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: "c20".to_string() } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn flow_derive_clone_field_string_bound_dyn() {
+    let _a = p("fixture.rs:1345:8 flow_derive_clone_field_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_si(&CtxDynImplSI, ctx_s);
+}
+
+fn ctx_dynarg_si(ctx_r: &dyn CtxDynSI, ctx_p: String) {
+    let _a = p("fixture.rs:1351:4 ctx_dynarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSI;
+
+impl CtxDynSI for CtxDynImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1363:8 CtxDynImplSI::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1369:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: ctx_src }, b: Part { v: "c20".to_string() } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1386:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1392:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1404:8 CtxBoundImplSC::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1410:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: "c10".to_string() }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1427:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1433:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1445:8 CtxImplArgImplSC::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1451:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: "c10".to_string() }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1468:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1475:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1487:8 CtxMakeImplSC::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1493:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: "c10".to_string() }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1510:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1516:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1528:8 CtxDynImplSC::run");
+        struct Part {
+            v: String,
+        }
+        impl Clone for Part {
+            fn clone(&self) -> Part {
+                let _a = p("fixture.rs:1534:16 clone");
+                Part { v: self.v.clone() }
+            }
+        }
+        #[derive(Clone)]
+        struct Whole {
+            a: Part,
+            b: Part,
+        }
+        let w = Whole { a: Part { v: "c10".to_string() }, b: Part { v: ctx_src } };
+        let c = w.clone();
+        let r: String = c.a.v;
+        sink_string(r);
+    }
+}

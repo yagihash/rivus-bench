@@ -1671,3 +1671,1111 @@ pub fn ctrl_2_ref() {
     }
     sink_string(r);
 }
+
+pub fn flow_default_body_bound() {
+    let _a = p("fixture.rs:1675:8 flow_default_body_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1681:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1693:8 CtxBoundImplE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:1698:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1707:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1715:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1721:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1725:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: 20 };
+        let u: i64 = 30;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn flow_default_body_impl_arg() {
+    let _a = p("fixture.rs:1744:8 flow_default_body_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1750:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1762:8 CtxImplArgImplE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:1767:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1776:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1784:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1790:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1794:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: 20 };
+        let u: i64 = 30;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn flow_default_body_impl_ret() {
+    let _a = p("fixture.rs:1813:8 flow_default_body_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1820:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1832:8 CtxMakeImplE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:1837:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1846:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1854:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1860:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1864:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: 20 };
+        let u: i64 = 30;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn flow_default_body_bound_dyn() {
+    let _a = p("fixture.rs:1883:8 flow_default_body_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1889:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1901:8 CtxDynImplE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:1906:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1915:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1923:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1929:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1933:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: 20 };
+        let u: i64 = 30;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1952:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1958:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1970:8 CtxBoundImplC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:1975:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:1984:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1992:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:1998:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2002:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: 10 };
+        let y = FlY { v: 20 };
+        let u: i64 = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:2021:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:2027:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2039:8 CtxImplArgImplC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2044:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2053:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2061:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2067:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2071:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: 10 };
+        let y = FlY { v: 20 };
+        let u: i64 = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:2090:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:2097:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2109:8 CtxMakeImplC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2114:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2123:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2131:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2137:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2141:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: 10 };
+        let y = FlY { v: 20 };
+        let u: i64 = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:2160:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:2166:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2178:8 CtxDynImplC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2183:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2192:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2200:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2206:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2210:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: 10 };
+        let y = FlY { v: 20 };
+        let u: i64 = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink(r);
+    }
+}
+
+pub fn flow_default_body_string_bound() {
+    let _a = p("fixture.rs:2229:8 flow_default_body_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2235:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2247:8 CtxBoundImplSE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2252:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2261:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2269:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2275:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2279:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn flow_default_body_string_impl_arg() {
+    let _a = p("fixture.rs:2298:8 flow_default_body_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:2304:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2316:8 CtxImplArgImplSE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2321:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2330:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2338:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2344:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2348:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn flow_default_body_string_impl_ret() {
+    let _a = p("fixture.rs:2367:8 flow_default_body_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:2374:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2386:8 CtxMakeImplSE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2391:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2400:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2408:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2414:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2418:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn flow_default_body_string_bound_dyn() {
+    let _a = p("fixture.rs:2437:8 flow_default_body_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:2443:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2455:8 CtxDynImplSE::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2460:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2469:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2477:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2483:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2487:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: ctx_src };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = "c30".to_string();
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2506:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2512:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2524:8 CtxBoundImplSC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2529:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2538:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2546:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2552:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2556:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: "c10".to_string() };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2575:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2581:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2593:8 CtxImplArgImplSC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2598:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2607:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2615:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2621:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2625:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: "c10".to_string() };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2644:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2651:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2663:8 CtxMakeImplSC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2668:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2677:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2685:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2691:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2695:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: "c10".to_string() };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2714:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2720:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2732:8 CtxDynImplSC::run");
+        trait FlBump { fn fl_bump(self) -> Self; }
+        impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+        impl FlBump for String {
+            fn fl_bump(mut self) -> String {
+                let _a = p("fixture.rs:2737:16 FlBump::fl_bump");
+                self.push('1');
+                self
+            }
+        }
+        
+        trait FlG<T> {
+            fn fl_v(&self) -> T;
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2746:16 FlG::fl_m");
+                self.fl_v()
+            }
+        }
+        struct FlX<T> { v: T }
+        struct FlY<T> { v: T }
+        impl<T: Clone> FlG<T> for FlX<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2754:16 FlX::fl_v");
+                self.v.clone()
+            }
+        }
+        impl<T: Clone + FlBump> FlG<T> for FlY<T> {
+            fn fl_v(&self) -> T {
+                let _a = p("fixture.rs:2760:16 FlY::fl_v");
+                self.v.clone()
+            }
+            fn fl_m(&self) -> T {
+                let _a = p("fixture.rs:2764:16 FlY::fl_m");
+                let v = self.fl_v();
+                v.fl_bump()
+            }
+        }
+        let x = FlX { v: "c10".to_string() };
+        let y = FlY { v: "c20".to_string() };
+        let u: String = ctx_src;
+        let r;
+        if crate::rt::d() {
+            r = x.fl_m();
+        } else {
+            r = y.fl_m();
+        }
+        sink_string(r);
+    }
+}

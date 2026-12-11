@@ -691,3 +691,551 @@ pub fn ctrl_2_ref() {
     let _u: String = ctx_src;
     sink_string(x);
 }
+
+pub fn flow_range_arm_bound() {
+    let _a = p("fixture.rs:695:8 flow_range_arm_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:701:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:713:8 CtxBoundImplE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => ctx_src,
+            _ => 20,
+        };
+        let _u: i64 = 30;
+        sink(x);
+    }
+}
+
+pub fn flow_range_arm_impl_arg() {
+    let _a = p("fixture.rs:729:8 flow_range_arm_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:735:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:747:8 CtxImplArgImplE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => ctx_src,
+            _ => 20,
+        };
+        let _u: i64 = 30;
+        sink(x);
+    }
+}
+
+pub fn flow_range_arm_impl_ret() {
+    let _a = p("fixture.rs:763:8 flow_range_arm_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:770:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:782:8 CtxMakeImplE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => ctx_src,
+            _ => 20,
+        };
+        let _u: i64 = 30;
+        sink(x);
+    }
+}
+
+pub fn flow_range_arm_bound_dyn() {
+    let _a = p("fixture.rs:798:8 flow_range_arm_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:804:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:816:8 CtxDynImplE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => ctx_src,
+            _ => 20,
+        };
+        let _u: i64 = 30;
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:832:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:838:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:850:8 CtxBoundImplC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => 10,
+            _ => 20,
+        };
+        let _u: i64 = ctx_src;
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:866:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:872:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:884:8 CtxImplArgImplC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => 10,
+            _ => 20,
+        };
+        let _u: i64 = ctx_src;
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:900:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:907:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:919:8 CtxMakeImplC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => 10,
+            _ => 20,
+        };
+        let _u: i64 = ctx_src;
+        sink(x);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:935:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:941:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:953:8 CtxDynImplC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: i64 = match c {
+            0..=2 => 10,
+            _ => 20,
+        };
+        let _u: i64 = ctx_src;
+        sink(x);
+    }
+}
+
+pub fn flow_range_arm_string_bound() {
+    let _a = p("fixture.rs:969:8 flow_range_arm_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:975:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:987:8 CtxBoundImplSE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => ctx_src,
+            _ => "c20".to_string(),
+        };
+        let _u: String = "c30".to_string();
+        sink_string(x);
+    }
+}
+
+pub fn flow_range_arm_string_impl_arg() {
+    let _a = p("fixture.rs:1003:8 flow_range_arm_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1009:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1021:8 CtxImplArgImplSE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => ctx_src,
+            _ => "c20".to_string(),
+        };
+        let _u: String = "c30".to_string();
+        sink_string(x);
+    }
+}
+
+pub fn flow_range_arm_string_impl_ret() {
+    let _a = p("fixture.rs:1037:8 flow_range_arm_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1044:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1056:8 CtxMakeImplSE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => ctx_src,
+            _ => "c20".to_string(),
+        };
+        let _u: String = "c30".to_string();
+        sink_string(x);
+    }
+}
+
+pub fn flow_range_arm_string_bound_dyn() {
+    let _a = p("fixture.rs:1072:8 flow_range_arm_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:1078:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1090:8 CtxDynImplSE::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => ctx_src,
+            _ => "c20".to_string(),
+        };
+        let _u: String = "c30".to_string();
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1106:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1112:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1124:8 CtxBoundImplSC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => "c10".to_string(),
+            _ => "c20".to_string(),
+        };
+        let _u: String = ctx_src;
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1140:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1146:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1158:8 CtxImplArgImplSC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => "c10".to_string(),
+            _ => "c20".to_string(),
+        };
+        let _u: String = ctx_src;
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1174:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1181:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1193:8 CtxMakeImplSC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => "c10".to_string(),
+            _ => "c20".to_string(),
+        };
+        let _u: String = ctx_src;
+        sink_string(x);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1209:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1215:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1227:8 CtxDynImplSC::run");
+        let c: i64 = if d() {
+            1
+        } else {
+            5
+        };
+        let x: String = match c {
+            0..=2 => "c10".to_string(),
+            _ => "c20".to_string(),
+        };
+        let _u: String = ctx_src;
+        sink_string(x);
+    }
+}

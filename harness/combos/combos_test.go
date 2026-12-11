@@ -67,7 +67,11 @@ func TestContexts(t *testing.T) {
 				n++
 			}
 		}
-		if len(Contexts(lang)) != 30 || n != na { // the nine of G13, xmod and xwork (G17), the eleven of G18 and G22-T4, the eight of G22
+		want := 30
+		if lang == "rust" {
+			want += len(staticOwn) // G23: the static dispatch contexts are Rust's own, the others get no cell for them
+		}
+		if len(Contexts(lang)) != want || n != na { // the nine of G13, xmod and xwork (G17), the eleven of G18 and G22-T4, the eight of G22
 			t.Errorf("%s: %d contexts, %d n/a", lang, len(Contexts(lang)), n)
 		}
 	}

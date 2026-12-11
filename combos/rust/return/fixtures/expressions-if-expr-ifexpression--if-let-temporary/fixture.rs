@@ -695,3 +695,461 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_before_else_bound() {
+    let _a = p("fixture.rs:699:8 flow_before_else_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_i(&CtxBoundImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:706:4 ctx_bound_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:718:8 CtxBoundImplI::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:726:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:735:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = 20;
+        let a: i64 = ctx_src;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn flow_before_else_impl_arg() {
+    let _a = p("fixture.rs:756:8 flow_before_else_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:763:4 ctx_implarg_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:775:8 CtxImplArgImplI::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:783:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:792:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = 20;
+        let a: i64 = ctx_src;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn flow_before_else_impl_ret() {
+    let _a = p("fixture.rs:813:8 flow_before_else_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:821:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:833:8 CtxMakeImplI::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:841:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:850:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = 20;
+        let a: i64 = ctx_src;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn flow_before_else_bound_dyn() {
+    let _a = p("fixture.rs:871:8 flow_before_else_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_i(&CtxDynImplI, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:878:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:890:8 CtxDynImplI::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:898:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:907:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = 20;
+        let a: i64 = ctx_src;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:928:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:935:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:947:8 CtxBoundImplC::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:955:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:964:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = ctx_src;
+        let a: i64 = 10;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:985:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:992:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1004:8 CtxImplArgImplC::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1012:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:1021:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = ctx_src;
+        let a: i64 = 10;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1042:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1050:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1062:8 CtxMakeImplC::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1070:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:1079:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = ctx_src;
+        let a: i64 = 10;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1100:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:1107:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:1119:8 CtxDynImplC::run");
+        struct Gd<'a, T: Clone> {
+            v: T,
+            log: &'a std::cell::RefCell<Vec<T>>,
+        }
+        
+        impl<T: Clone> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1127:16 drop");
+                let v = self.v.clone();
+                let mut g = self.log.borrow_mut();
+                g.push(v);
+            }
+        }
+        
+        impl<T: Clone> Gd<'_, T> {
+            fn fl_get(&self, ok: bool) -> Option<T> {
+                let _a = p("fixture.rs:1136:16 fl_get");
+                let v = self.v.clone();
+                if ok { Some(v) } else { None }
+            }
+        }
+        let init: Vec<i64> = Vec::new();
+        let log = std::cell::RefCell::new(init);
+        let b: i64 = ctx_src;
+        let a: i64 = 10;
+        let _k = Gd { v: b, log: &log };
+        let r: i64 = if let Some(_v) = (Gd { v: a, log: &log }).fl_get(false) {
+            -5
+        } else {
+            let l = log.borrow();
+            l[0].clone()
+        };
+        r
+    }
+}

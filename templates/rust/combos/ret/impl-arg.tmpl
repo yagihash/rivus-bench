@@ -1,0 +1,25 @@
+pub fn {FUNC}() {
+    @@PROBE {FUNC}|{FUNC}@@
+    let ctx_s = {SOURCE}();
+    let ctx_r = <<hop:arg-param=f>><<hop:return-result=f>>ctx_implarg_{k}(&CtxImplArgImpl{K}, ctx_s);
+    sink(ctx_r);
+}
+
+fn <<def:f=ctx_implarg_{k}>>ctx_implarg_{k}(ctx_r: &impl CtxImplArg{K}, ctx_p: {TYPE}) -> {TYPE} {
+    @@PROBE ctx_implarg_{k}|ctx_implarg_{k}@@
+    ctx_r.<<hop:static-dispatch>>run(ctx_p)
+}
+
+trait CtxImplArg{K} {
+    fn run(&self, {PARAM}: {TYPE}) -> {TYPE};
+}
+
+struct CtxImplArgImpl{K};
+
+impl CtxImplArg{K} for CtxImplArgImpl{K} {
+    fn <<def:c=CtxImplArgImpl{K}::run>>run(&self, {PARAM}: {TYPE}) -> {TYPE} {
+        @@PROBE CtxImplArgImpl{K}::run|run@@
+        {BODY}
+        {RET}
+    }
+}

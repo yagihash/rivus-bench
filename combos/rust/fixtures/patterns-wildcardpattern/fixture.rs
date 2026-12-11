@@ -1447,3 +1447,983 @@ pub fn ctrl_2_ref() {
     sink_string(r);
     let _ = &s;
 }
+
+pub fn flow_let_wildcard_bound() {
+    let _a = p("fixture.rs:1451:8 flow_let_wildcard_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1457:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1469:8 CtxBoundImplI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1473:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1479:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1490:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = 20;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_impl_arg() {
+    let _a = p("fixture.rs:1512:8 flow_let_wildcard_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:1518:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1530:8 CtxImplArgImplI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1534:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1540:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1551:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = 20;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_impl_ret() {
+    let _a = p("fixture.rs:1573:8 flow_let_wildcard_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:1580:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1592:8 CtxMakeImplI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1596:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1602:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1613:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = 20;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_bound_dyn() {
+    let _a = p("fixture.rs:1635:8 flow_let_wildcard_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:1641:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1653:8 CtxDynImplI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1657:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1663:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1674:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = 20;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1696:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1702:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1714:8 CtxBoundImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1718:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1724:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1735:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: 10, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1757:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1763:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1775:8 CtxImplArgImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1779:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1785:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1796:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: 10, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1818:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1825:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1837:8 CtxMakeImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1841:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1847:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1858:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: 10, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1880:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1886:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1898:8 CtxDynImplC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1902:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1908:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1919:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: i64 = 0;
+        let log = std::cell::Cell::new(z);
+        let b: i64 = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: 10, log: &log };
+        let r = log.take();
+        sink(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_string_bound() {
+    let _a = p("fixture.rs:1941:8 flow_let_wildcard_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_si(&CtxBoundImplSI, ctx_s);
+}
+
+fn ctx_bound_si<CtxT: CtxBoundSI>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1947:4 ctx_bound_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSI;
+
+impl CtxBoundSI for CtxBoundImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1959:8 CtxBoundImplSI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:1963:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:1969:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:1980:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = "c20".to_string();
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_string_impl_arg() {
+    let _a = p("fixture.rs:2002:8 flow_let_wildcard_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_si(&CtxImplArgImplSI, ctx_s);
+}
+
+fn ctx_implarg_si(ctx_r: &impl CtxImplArgSI, ctx_p: String) {
+    let _a = p("fixture.rs:2008:4 ctx_implarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSI;
+
+impl CtxImplArgSI for CtxImplArgImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2020:8 CtxImplArgImplSI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2024:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2030:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2041:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = "c20".to_string();
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_string_impl_ret() {
+    let _a = p("fixture.rs:2063:8 flow_let_wildcard_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_si();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_si() -> impl CtxMakeSI {
+    let _a = p("fixture.rs:2070:4 ctx_make_si");
+    CtxMakeImplSI
+}
+
+trait CtxMakeSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSI;
+
+impl CtxMakeSI for CtxMakeImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2082:8 CtxMakeImplSI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2086:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2092:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2103:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = "c20".to_string();
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn flow_let_wildcard_string_bound_dyn() {
+    let _a = p("fixture.rs:2125:8 flow_let_wildcard_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_si(&CtxDynImplSI, ctx_s);
+}
+
+fn ctx_dynarg_si(ctx_r: &dyn CtxDynSI, ctx_p: String) {
+    let _a = p("fixture.rs:2131:4 ctx_dynarg_si");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSI {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSI;
+
+impl CtxDynSI for CtxDynImplSI {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2143:8 CtxDynImplSI::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2147:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2153:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2164:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = "c20".to_string();
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: ctx_src, log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2186:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2192:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2204:8 CtxBoundImplSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2208:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2214:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2225:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: "c10".to_string(), log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2247:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2253:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2265:8 CtxImplArgImplSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2269:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2275:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2286:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: "c10".to_string(), log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2308:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2315:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2327:8 CtxMakeImplSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2331:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2337:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2348:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: "c10".to_string(), log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2370:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2376:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2388:8 CtxDynImplSC::run");
+        trait Acc: Default { fn acc(&self, v: &Self) -> Self; }
+        impl Acc for i64 {
+            fn acc(&self, v: &i64) -> i64 {
+                let _a = p("fixture.rs:2392:16 acc");
+                self * 100000 + v
+            }
+        }
+        impl Acc for String {
+            fn acc(&self, v: &String) -> String {
+                let _a = p("fixture.rs:2398:16 acc");
+                format!("{}{}", self, v)
+            }
+        }
+        struct Gd<'a, T: Acc> {
+            v: T,
+            log: &'a std::cell::Cell<T>,
+        }
+        
+        impl<T: Acc> Drop for Gd<'_, T> {
+            fn drop(&mut self) {
+                let _a = p("fixture.rs:2409:16 drop");
+                let o = self.log.take();
+                let n = o.acc(&self.v);
+                self.log.set(n);
+            }
+        }
+        let z: String = String::new();
+        let log = std::cell::Cell::new(z);
+        let b: String = ctx_src;
+        let s = Some(Gd { v: b, log: &log });
+        match s {
+            Some(_) => {}
+            None => {}
+        }
+        let _ = Gd { v: "c10".to_string(), log: &log };
+        let r = log.take();
+        sink_string(r);
+        let _ = &s;
+    }
+}

@@ -1391,3 +1391,951 @@ pub fn ctrl_2_ref() {
     let z = P { v: ctx_src, d: dw };
     assert_eq!(x, y);
 }
+
+pub fn flow_eq_left_bound() {
+    let _a = p("fixture.rs:1395:8 flow_eq_left_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1401:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1413:8 CtxBoundImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1416:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1425:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1434:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = ctx_src;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: 40, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_impl_arg() {
+    let _a = p("fixture.rs:1454:8 flow_eq_left_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1460:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1472:8 CtxImplArgImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1475:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1484:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1493:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = ctx_src;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: 40, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_impl_ret() {
+    let _a = p("fixture.rs:1513:8 flow_eq_left_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1520:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1532:8 CtxMakeImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1535:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1544:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1553:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = ctx_src;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: 40, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_bound_dyn() {
+    let _a = p("fixture.rs:1573:8 flow_eq_left_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1579:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1591:8 CtxDynImplE::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1594:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1603:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1612:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = ctx_src;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: 40, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1632:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1638:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1650:8 CtxBoundImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1653:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1662:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1671:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = 10;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1691:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1697:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1709:8 CtxImplArgImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1712:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1721:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1730:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = 10;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1750:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1757:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1769:8 CtxMakeImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1772:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1781:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1790:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = 10;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1810:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1816:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1828:8 CtxDynImplC::run");
+        use std::fmt;
+        fn rec(v: i64) {
+            let _a = p("fixture.rs:1831:12 rec");
+            sink(v);
+        }
+        struct P {
+            v: i64,
+            d: i64,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1840:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1849:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = i64::default();
+        let dw = i64::default();
+        let a: i64 = 10;
+        let c: i64 = 30;
+        let x = P { v: a, d: c };
+        let y = P { v: 20, d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_string_bound() {
+    let _a = p("fixture.rs:1869:8 flow_eq_left_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1875:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1887:8 CtxBoundImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1890:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1899:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1908:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = ctx_src;
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: "c40".to_string(), d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_string_impl_arg() {
+    let _a = p("fixture.rs:1928:8 flow_eq_left_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1934:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1946:8 CtxImplArgImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:1949:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:1958:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:1967:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = ctx_src;
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: "c40".to_string(), d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_string_impl_ret() {
+    let _a = p("fixture.rs:1987:8 flow_eq_left_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1994:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2006:8 CtxMakeImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2009:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2018:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2027:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = ctx_src;
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: "c40".to_string(), d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn flow_eq_left_string_bound_dyn() {
+    let _a = p("fixture.rs:2047:8 flow_eq_left_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:2053:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2065:8 CtxDynImplSE::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2068:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2077:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2086:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = ctx_src;
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: "c40".to_string(), d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2106:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2112:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2124:8 CtxBoundImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2127:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2136:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2145:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = "c10".to_string();
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2165:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2171:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2183:8 CtxImplArgImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2186:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2195:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2204:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = "c10".to_string();
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2224:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2231:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2243:8 CtxMakeImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2246:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2255:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2264:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = "c10".to_string();
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2284:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2290:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2302:8 CtxDynImplSC::run");
+        use std::fmt;
+        fn rec(v: String) {
+            let _a = p("fixture.rs:2305:12 rec");
+            sink_string(v);
+        }
+        struct P {
+            v: String,
+            d: String,
+        }
+        impl fmt::Debug for P {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                let _a = p("fixture.rs:2314:16 fmt");
+                let s = self.d.to_string();
+                let c = self.d.clone();
+                rec(c);
+                f.write_str(&s)
+            }
+        }
+        impl PartialEq for P {
+            fn eq(&self, o: &P) -> bool {
+                let _a = p("fixture.rs:2323:16 eq");
+                let c = self.v.clone();
+                rec(c);
+                let c2 = o.v.clone();
+                rec(c2);
+                self.v == o.v
+            }
+        }
+        let dz = String::default();
+        let dw = String::default();
+        let a: String = "c10".to_string();
+        let c: String = "c30".to_string();
+        let x = P { v: a, d: c };
+        let y = P { v: "c20".to_string(), d: dz };
+        let z = P { v: ctx_src, d: dw };
+        assert_eq!(x, y);
+    }
+}

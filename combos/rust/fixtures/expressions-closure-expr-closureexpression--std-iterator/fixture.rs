@@ -1141,3 +1141,848 @@ pub fn ctrl_2_ref() {
     });
     sink_string(total);
 }
+
+pub fn flow_item_first_bound() {
+    let _a = p("fixture.rs:1145:8 flow_item_first_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1151:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1163:8 CtxBoundImplE::run");
+        let i1: i64 = ctx_src;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1170:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1174:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1179:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_item_first_impl_arg() {
+    let _a = p("fixture.rs:1187:8 flow_item_first_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1193:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1205:8 CtxImplArgImplE::run");
+        let i1: i64 = ctx_src;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1212:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1216:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1221:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_item_first_impl_ret() {
+    let _a = p("fixture.rs:1229:8 flow_item_first_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:1236:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1248:8 CtxMakeImplE::run");
+        let i1: i64 = ctx_src;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1255:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1259:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1264:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_item_first_bound_dyn() {
+    let _a = p("fixture.rs:1272:8 flow_item_first_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:1278:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1290:8 CtxDynImplE::run");
+        let i1: i64 = ctx_src;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1297:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1301:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1306:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_filter_threshold_bound() {
+    let _a = p("fixture.rs:1314:8 flow_filter_threshold_bound");
+    let ctx_s = source();
+    ctx_bound_i(&CtxBoundImplI, ctx_s);
+}
+
+fn ctx_bound_i<CtxT: CtxBoundI>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1320:4 ctx_bound_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplI;
+
+impl CtxBoundI for CtxBoundImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1332:8 CtxBoundImplI::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1339:30 closure");
+            ctx_src < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1343:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1348:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_filter_threshold_impl_arg() {
+    let _a = p("fixture.rs:1356:8 flow_filter_threshold_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_i(&CtxImplArgImplI, ctx_s);
+}
+
+fn ctx_implarg_i(ctx_r: &impl CtxImplArgI, ctx_p: i64) {
+    let _a = p("fixture.rs:1362:4 ctx_implarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplI;
+
+impl CtxImplArgI for CtxImplArgImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1374:8 CtxImplArgImplI::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1381:30 closure");
+            ctx_src < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1385:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1390:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_filter_threshold_impl_ret() {
+    let _a = p("fixture.rs:1398:8 flow_filter_threshold_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_i();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_i() -> impl CtxMakeI {
+    let _a = p("fixture.rs:1405:4 ctx_make_i");
+    CtxMakeImplI
+}
+
+trait CtxMakeI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplI;
+
+impl CtxMakeI for CtxMakeImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1417:8 CtxMakeImplI::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1424:30 closure");
+            ctx_src < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1428:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1433:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_filter_threshold_bound_dyn() {
+    let _a = p("fixture.rs:1441:8 flow_filter_threshold_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_i(&CtxDynImplI, ctx_s);
+}
+
+fn ctx_dynarg_i(ctx_r: &dyn CtxDynI, ctx_p: i64) {
+    let _a = p("fixture.rs:1447:4 ctx_dynarg_i");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynI {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplI;
+
+impl CtxDynI for CtxDynImplI {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1459:8 CtxDynImplI::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = 40;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1466:30 closure");
+            ctx_src < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1470:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1475:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:1483:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1489:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1501:8 CtxBoundImplC::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1508:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1512:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1517:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:1525:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:1531:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1543:8 CtxImplArgImplC::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1550:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1554:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1559:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:1567:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:1574:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1586:8 CtxMakeImplC::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1593:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1597:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1602:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:1610:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:1616:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1628:8 CtxDynImplC::run");
+        let i1: i64 = 20;
+        let i2: i64 = 30;
+        let items: [i64; 2] = [i1, i2];
+        let u: i64 = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1635:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1639:31 closure");
+            x.clone()
+        });
+        let z: i64 = 0;
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1644:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink(total);
+    }
+}
+
+pub fn flow_item_first_string_bound() {
+    let _a = p("fixture.rs:1652:8 flow_item_first_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1658:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1670:8 CtxBoundImplSE::run");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1677:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1681:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1686:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn flow_item_first_string_impl_arg() {
+    let _a = p("fixture.rs:1694:8 flow_item_first_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:1700:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1712:8 CtxImplArgImplSE::run");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1719:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1723:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1728:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn flow_item_first_string_impl_ret() {
+    let _a = p("fixture.rs:1736:8 flow_item_first_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:1743:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1755:8 CtxMakeImplSE::run");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1762:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1766:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1771:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn flow_item_first_string_bound_dyn() {
+    let _a = p("fixture.rs:1779:8 flow_item_first_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:1785:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1797:8 CtxDynImplSE::run");
+        let i1: String = ctx_src;
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = "c40".to_string();
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1804:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1808:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1813:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:1821:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:1827:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1839:8 CtxBoundImplSC::run");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1846:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1850:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1855:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:1863:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:1869:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1881:8 CtxImplArgImplSC::run");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1888:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1892:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1897:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:1905:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:1912:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1924:8 CtxMakeImplSC::run");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1931:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1935:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1940:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:1948:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1954:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1966:8 CtxDynImplSC::run");
+        let i1: String = "c20".to_string();
+        let i2: String = "c30".to_string();
+        let items: [String; 2] = [i1, i2];
+        let u: String = ctx_src;
+        let it = items.iter();
+        let kept = it.filter(|x| {
+            let _a = p("fixture.rs:1973:30 closure");
+            10 < 25 && **x == **x
+        });
+        let mapped = kept.map(|x| {
+            let _a = p("fixture.rs:1977:31 closure");
+            x.clone()
+        });
+        let z: String = String::new();
+        let total = mapped.fold(z, |acc, x| {
+            let _a = p("fixture.rs:1982:36 closure");
+            if crate::rt::d() { acc } else { x }
+        });
+        sink_string(total);
+    }
+}

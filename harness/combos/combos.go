@@ -34,7 +34,16 @@ type Context struct{ Name, NA string }
 // fixtures are the tree combos/<lang>/xmod, not combos/<lang>/fixtures: see IsXmod.
 var contextNames = []string{"call", "generic", "file", "pkg", "closure", "iface", "field", "elem", "ref", "xmod", "xwork",
 	"await", "then", "listen", "listen-async", "awaitfor", "go", "chan", "wg", "thread", "mpsc", "scope",
-	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast", "any-method"}
+	"reflect-call", "reflect-method", "reflect-index", "dynamic-call", "dynamic-fn", "fn-apply", "any-downcast", "any-method",
+	"bound", "impl-arg", "impl-ret", "bound-dyn"}
+
+// staticOwn are the static dispatch contexts (G23), own to Rust: a trait bound (`fn f<T: Trait>(x: &T)`), `&impl Trait` as an argument,
+// `-> impl Trait` as a result, and `bound-dyn`, the control of the first: the same call with a `&dyn Trait`, which is a `dispatch` and not a
+// `static-dispatch`. Go and Dart have no such context, so they get no cell for them (not even n/a): Contexts leaves them out.
+var staticOwn = []string{"bound", "impl-arg", "impl-ret", "bound-dyn"}
+
+// IsStatic tells whether the context is one of the static dispatch contexts of Rust (G23).
+func IsStatic(ctx string) bool { return slices.Contains(staticOwn, ctx) }
 
 // The async contexts (G18): the body of the construct runs inside an async or concurrent callee, with one writer and one reader that
 // blocks on the writer's completion. Each language has its own (asyncOwn); the others are n/a with a reason of the language. Their
@@ -135,6 +144,9 @@ func IsXmod(ctx string) bool { return ctx == "xmod" || ctx == "xwork" }
 func Contexts(lang string) []Context {
 	var cs []Context
 	for _, n := range contextNames {
+		if IsStatic(n) && lang != "rust" {
+			continue
+		}
 		c := Context{Name: n}
 		if lang == "dart" && n == "ref" {
 			c.NA = "n/a: Dart has no pointer or reference argument: a callee cannot write into a caller's variable; an object field is the `field` context"

@@ -1811,3 +1811,1191 @@ pub fn ctrl_2_ref() {
     let r = ctrl_2_ref_block_on(fut);
     sink_string(r);
 }
+
+async fn flow_await_output_bound_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:1815:10 flow_await_output_bound_leaf");
+    n
+}
+
+// Pending once (flow_await_output_bound_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_bound_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:1821:10 flow_await_output_bound_held");
+    let _y = flow_await_output_bound_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:1827:4 flow_await_output_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_bound_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_bound_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:1845:8 flow_await_output_bound_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_bound() {
+    let _a = p("fixture.rs:1855:8 flow_await_output_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:1861:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1873:8 CtxBoundImplE::run");
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let u: i64 = 30;
+        let unused = flow_await_output_bound_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_bound_leaf(a).await;
+            let two = flow_await_output_bound_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_bound_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn flow_await_output_impl_arg_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:1889:10 flow_await_output_impl_arg_leaf");
+    n
+}
+
+// Pending once (flow_await_output_impl_arg_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_impl_arg_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:1895:10 flow_await_output_impl_arg_held");
+    let _y = flow_await_output_impl_arg_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:1901:4 flow_await_output_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_impl_arg_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_impl_arg_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:1919:8 flow_await_output_impl_arg_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_impl_arg() {
+    let _a = p("fixture.rs:1929:8 flow_await_output_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:1935:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:1947:8 CtxImplArgImplE::run");
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let u: i64 = 30;
+        let unused = flow_await_output_impl_arg_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_impl_arg_leaf(a).await;
+            let two = flow_await_output_impl_arg_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_impl_arg_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn flow_await_output_impl_ret_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:1963:10 flow_await_output_impl_ret_leaf");
+    n
+}
+
+// Pending once (flow_await_output_impl_ret_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_impl_ret_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:1969:10 flow_await_output_impl_ret_held");
+    let _y = flow_await_output_impl_ret_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:1975:4 flow_await_output_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_impl_ret_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_impl_ret_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:1993:8 flow_await_output_impl_ret_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_impl_ret() {
+    let _a = p("fixture.rs:2003:8 flow_await_output_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:2010:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2022:8 CtxMakeImplE::run");
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let u: i64 = 30;
+        let unused = flow_await_output_impl_ret_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_impl_ret_leaf(a).await;
+            let two = flow_await_output_impl_ret_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_impl_ret_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn flow_await_output_bound_dyn_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:2038:10 flow_await_output_bound_dyn_leaf");
+    n
+}
+
+// Pending once (flow_await_output_bound_dyn_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_bound_dyn_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:2044:10 flow_await_output_bound_dyn_held");
+    let _y = flow_await_output_bound_dyn_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2050:4 flow_await_output_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_bound_dyn_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_bound_dyn_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2068:8 flow_await_output_bound_dyn_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_bound_dyn() {
+    let _a = p("fixture.rs:2078:8 flow_await_output_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:2084:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2096:8 CtxDynImplE::run");
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let u: i64 = 30;
+        let unused = flow_await_output_bound_dyn_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_bound_dyn_leaf(a).await;
+            let two = flow_await_output_bound_dyn_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_bound_dyn_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn ctrl_1_bound_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:2112:10 ctrl_1_bound_leaf");
+    n
+}
+
+// Pending once (ctrl_1_bound_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_1_bound_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:2118:10 ctrl_1_bound_held");
+    let _y = ctrl_1_bound_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_1_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2124:4 ctrl_1_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_1_bound_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_1_bound_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2142:8 ctrl_1_bound_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:2152:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:2158:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2170:8 CtxBoundImplC::run");
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let u: i64 = ctx_src;
+        let unused = ctrl_1_bound_leaf(u);
+        let fut = async move {
+            let one = ctrl_1_bound_leaf(a).await;
+            let two = ctrl_1_bound_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_1_bound_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn ctrl_1_impl_arg_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:2186:10 ctrl_1_impl_arg_leaf");
+    n
+}
+
+// Pending once (ctrl_1_impl_arg_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_1_impl_arg_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:2192:10 ctrl_1_impl_arg_held");
+    let _y = ctrl_1_impl_arg_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_1_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2198:4 ctrl_1_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_1_impl_arg_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_1_impl_arg_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2216:8 ctrl_1_impl_arg_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:2226:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:2232:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2244:8 CtxImplArgImplC::run");
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let u: i64 = ctx_src;
+        let unused = ctrl_1_impl_arg_leaf(u);
+        let fut = async move {
+            let one = ctrl_1_impl_arg_leaf(a).await;
+            let two = ctrl_1_impl_arg_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_1_impl_arg_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn ctrl_1_impl_ret_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:2260:10 ctrl_1_impl_ret_leaf");
+    n
+}
+
+// Pending once (ctrl_1_impl_ret_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_1_impl_ret_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:2266:10 ctrl_1_impl_ret_held");
+    let _y = ctrl_1_impl_ret_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_1_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2272:4 ctrl_1_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_1_impl_ret_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_1_impl_ret_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2290:8 ctrl_1_impl_ret_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:2300:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:2307:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2319:8 CtxMakeImplC::run");
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let u: i64 = ctx_src;
+        let unused = ctrl_1_impl_ret_leaf(u);
+        let fut = async move {
+            let one = ctrl_1_impl_ret_leaf(a).await;
+            let two = ctrl_1_impl_ret_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_1_impl_ret_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn ctrl_1_bound_dyn_leaf(n: i64) -> i64 {
+    let _a = p("fixture.rs:2335:10 ctrl_1_bound_dyn_leaf");
+    n
+}
+
+// Pending once (ctrl_1_bound_dyn_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_1_bound_dyn_held(n: i64) -> i64 {
+    let _a = p("fixture.rs:2341:10 ctrl_1_bound_dyn_held");
+    let _y = ctrl_1_bound_dyn_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_1_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2347:4 ctrl_1_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_1_bound_dyn_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_1_bound_dyn_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2365:8 ctrl_1_bound_dyn_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:2375:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:2381:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:2393:8 CtxDynImplC::run");
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let u: i64 = ctx_src;
+        let unused = ctrl_1_bound_dyn_leaf(u);
+        let fut = async move {
+            let one = ctrl_1_bound_dyn_leaf(a).await;
+            let two = ctrl_1_bound_dyn_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_1_bound_dyn_block_on(fut);
+        sink(r);
+    }
+}
+
+async fn flow_await_output_string_bound_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2409:10 flow_await_output_string_bound_leaf");
+    n
+}
+
+// Pending once (flow_await_output_string_bound_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_string_bound_held(n: String) -> String {
+    let _a = p("fixture.rs:2415:10 flow_await_output_string_bound_held");
+    let _y = flow_await_output_string_bound_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_string_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2421:4 flow_await_output_string_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_string_bound_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_string_bound_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2439:8 flow_await_output_string_bound_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_string_bound() {
+    let _a = p("fixture.rs:2449:8 flow_await_output_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2455:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2467:8 CtxBoundImplSE::run");
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let unused = flow_await_output_string_bound_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_string_bound_leaf(a).await;
+            let two = flow_await_output_string_bound_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_string_bound_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn flow_await_output_string_impl_arg_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2483:10 flow_await_output_string_impl_arg_leaf");
+    n
+}
+
+// Pending once (flow_await_output_string_impl_arg_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_string_impl_arg_held(n: String) -> String {
+    let _a = p("fixture.rs:2489:10 flow_await_output_string_impl_arg_held");
+    let _y = flow_await_output_string_impl_arg_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_string_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2495:4 flow_await_output_string_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_string_impl_arg_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_string_impl_arg_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2513:8 flow_await_output_string_impl_arg_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_string_impl_arg() {
+    let _a = p("fixture.rs:2523:8 flow_await_output_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:2529:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2541:8 CtxImplArgImplSE::run");
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let unused = flow_await_output_string_impl_arg_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_string_impl_arg_leaf(a).await;
+            let two = flow_await_output_string_impl_arg_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_string_impl_arg_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn flow_await_output_string_impl_ret_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2557:10 flow_await_output_string_impl_ret_leaf");
+    n
+}
+
+// Pending once (flow_await_output_string_impl_ret_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_string_impl_ret_held(n: String) -> String {
+    let _a = p("fixture.rs:2563:10 flow_await_output_string_impl_ret_held");
+    let _y = flow_await_output_string_impl_ret_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_string_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2569:4 flow_await_output_string_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_string_impl_ret_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_string_impl_ret_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2587:8 flow_await_output_string_impl_ret_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_string_impl_ret() {
+    let _a = p("fixture.rs:2597:8 flow_await_output_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:2604:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2616:8 CtxMakeImplSE::run");
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let unused = flow_await_output_string_impl_ret_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_string_impl_ret_leaf(a).await;
+            let two = flow_await_output_string_impl_ret_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_string_impl_ret_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn flow_await_output_string_bound_dyn_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2632:10 flow_await_output_string_bound_dyn_leaf");
+    n
+}
+
+// Pending once (flow_await_output_string_bound_dyn_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn flow_await_output_string_bound_dyn_held(n: String) -> String {
+    let _a = p("fixture.rs:2638:10 flow_await_output_string_bound_dyn_held");
+    let _y = flow_await_output_string_bound_dyn_Yield { ready: false }.await;
+    n
+}
+
+fn flow_await_output_string_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2644:4 flow_await_output_string_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct flow_await_output_string_bound_dyn_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for flow_await_output_string_bound_dyn_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2662:8 flow_await_output_string_bound_dyn_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn flow_await_output_string_bound_dyn() {
+    let _a = p("fixture.rs:2672:8 flow_await_output_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:2678:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2690:8 CtxDynImplSE::run");
+        let a: String = ctx_src;
+        let b: String = "c20".to_string();
+        let u: String = "c30".to_string();
+        let unused = flow_await_output_string_bound_dyn_leaf(u);
+        let fut = async move {
+            let one = flow_await_output_string_bound_dyn_leaf(a).await;
+            let two = flow_await_output_string_bound_dyn_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = flow_await_output_string_bound_dyn_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn ctrl_2_bound_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2706:10 ctrl_2_bound_leaf");
+    n
+}
+
+// Pending once (ctrl_2_bound_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_2_bound_held(n: String) -> String {
+    let _a = p("fixture.rs:2712:10 ctrl_2_bound_held");
+    let _y = ctrl_2_bound_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_2_bound_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2718:4 ctrl_2_bound_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_2_bound_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_2_bound_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2736:8 ctrl_2_bound_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:2746:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:2752:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2764:8 CtxBoundImplSC::run");
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let u: String = ctx_src;
+        let unused = ctrl_2_bound_leaf(u);
+        let fut = async move {
+            let one = ctrl_2_bound_leaf(a).await;
+            let two = ctrl_2_bound_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_2_bound_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn ctrl_2_impl_arg_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2780:10 ctrl_2_impl_arg_leaf");
+    n
+}
+
+// Pending once (ctrl_2_impl_arg_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_2_impl_arg_held(n: String) -> String {
+    let _a = p("fixture.rs:2786:10 ctrl_2_impl_arg_held");
+    let _y = ctrl_2_impl_arg_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_2_impl_arg_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2792:4 ctrl_2_impl_arg_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_2_impl_arg_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_2_impl_arg_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2810:8 ctrl_2_impl_arg_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:2820:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:2826:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2838:8 CtxImplArgImplSC::run");
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let u: String = ctx_src;
+        let unused = ctrl_2_impl_arg_leaf(u);
+        let fut = async move {
+            let one = ctrl_2_impl_arg_leaf(a).await;
+            let two = ctrl_2_impl_arg_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_2_impl_arg_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn ctrl_2_impl_ret_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2854:10 ctrl_2_impl_ret_leaf");
+    n
+}
+
+// Pending once (ctrl_2_impl_ret_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_2_impl_ret_held(n: String) -> String {
+    let _a = p("fixture.rs:2860:10 ctrl_2_impl_ret_held");
+    let _y = ctrl_2_impl_ret_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_2_impl_ret_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2866:4 ctrl_2_impl_ret_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_2_impl_ret_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_2_impl_ret_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2884:8 ctrl_2_impl_ret_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:2894:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:2901:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2913:8 CtxMakeImplSC::run");
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let u: String = ctx_src;
+        let unused = ctrl_2_impl_ret_leaf(u);
+        let fut = async move {
+            let one = ctrl_2_impl_ret_leaf(a).await;
+            let two = ctrl_2_impl_ret_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_2_impl_ret_block_on(fut);
+        sink_string(r);
+    }
+}
+
+async fn ctrl_2_bound_dyn_leaf(n: String) -> String {
+    let _a = p("fixture.rs:2929:10 ctrl_2_bound_dyn_leaf");
+    n
+}
+
+// Pending once (ctrl_2_bound_dyn_Yield, from the template), so the value b is held in the future's state across the await point.
+async fn ctrl_2_bound_dyn_held(n: String) -> String {
+    let _a = p("fixture.rs:2935:10 ctrl_2_bound_dyn_held");
+    let _y = ctrl_2_bound_dyn_Yield { ready: false }.await;
+    n
+}
+
+fn ctrl_2_bound_dyn_block_on<F: std::future::Future>(fut: F) -> F::Output {
+    let _a = p("fixture.rs:2941:4 ctrl_2_bound_dyn_block_on");
+    let mut pinned = Box::pin(fut);
+    let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+    loop {
+        if let std::task::Poll::Ready(v) = std::future::Future::poll(pinned.as_mut(), &mut cx) {
+            return v;
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+struct ctrl_2_bound_dyn_Yield {
+    ready: bool,
+}
+
+impl std::future::Future for ctrl_2_bound_dyn_Yield {
+    type Output = i32;
+    fn poll(mut self: std::pin::Pin<&mut Self>, _cx: &mut std::task::Context<'_>) -> std::task::Poll<i32> {
+        let _a = p("fixture.rs:2959:8 ctrl_2_bound_dyn_Yield_poll");
+        if self.ready {
+            return std::task::Poll::Ready(7);
+        }
+        self.ready = true;
+        std::task::Poll::Pending
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:2969:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:2975:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:2987:8 CtxDynImplSC::run");
+        let a: String = "c10".to_string();
+        let b: String = "c20".to_string();
+        let u: String = ctx_src;
+        let unused = ctrl_2_bound_dyn_leaf(u);
+        let fut = async move {
+            let one = ctrl_2_bound_dyn_leaf(a).await;
+            let two = ctrl_2_bound_dyn_held(b).await;
+            if crate::rt::d() { one } else { two }
+        };
+        let r = ctrl_2_bound_dyn_block_on(fut);
+        sink_string(r);
+    }
+}

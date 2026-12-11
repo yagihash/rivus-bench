@@ -551,3 +551,471 @@ pub fn ctrl_2_ref() {
     unsafe { *p = "c20".to_string(); }
     sink_string(if crate::rt::d() { seen } else { x });
 }
+
+pub fn flow_read_bound() {
+    let _a = p("fixture.rs:555:8 flow_read_bound");
+    let ctx_s = source();
+    ctx_bound_e(&CtxBoundImplE, ctx_s);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:561:4 ctx_bound_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:573:8 CtxBoundImplE::run");
+        let mut x: i64 = ctx_src;
+        let _k = 30;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_impl_arg() {
+    let _a = p("fixture.rs:584:8 flow_read_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) {
+    let _a = p("fixture.rs:590:4 ctx_implarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:602:8 CtxImplArgImplE::run");
+        let mut x: i64 = ctx_src;
+        let _k = 30;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_impl_ret() {
+    let _a = p("fixture.rs:613:8 flow_read_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:620:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:632:8 CtxMakeImplE::run");
+        let mut x: i64 = ctx_src;
+        let _k = 30;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_bound_dyn() {
+    let _a = p("fixture.rs:643:8 flow_read_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_e(&CtxDynImplE, ctx_s);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) {
+    let _a = p("fixture.rs:649:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:661:8 CtxDynImplE::run");
+        let mut x: i64 = ctx_src;
+        let _k = 30;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:672:8 ctrl_1_bound");
+    let ctx_s = source();
+    ctx_bound_c(&CtxBoundImplC, ctx_s);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) {
+    let _a = p("fixture.rs:678:4 ctx_bound_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:690:8 CtxBoundImplC::run");
+        let mut x: i64 = 10;
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:701:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) {
+    let _a = p("fixture.rs:707:4 ctx_implarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:719:8 CtxImplArgImplC::run");
+        let mut x: i64 = 10;
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:730:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:737:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:749:8 CtxMakeImplC::run");
+        let mut x: i64 = 10;
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:760:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    ctx_dynarg_c(&CtxDynImplC, ctx_s);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) {
+    let _a = p("fixture.rs:766:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64);
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) {
+        let _a = p("fixture.rs:778:8 CtxDynImplC::run");
+        let mut x: i64 = 10;
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = 20; }
+        sink(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_string_bound() {
+    let _a = p("fixture.rs:789:8 flow_read_string_bound");
+    let ctx_s = source_string();
+    ctx_bound_se(&CtxBoundImplSE, ctx_s);
+}
+
+fn ctx_bound_se<CtxT: CtxBoundSE>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:795:4 ctx_bound_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSE;
+
+impl CtxBoundSE for CtxBoundImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:807:8 CtxBoundImplSE::run");
+        let mut x: String = ctx_src;
+        let _k = "c30".to_string();
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_string_impl_arg() {
+    let _a = p("fixture.rs:818:8 flow_read_string_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_se(&CtxImplArgImplSE, ctx_s);
+}
+
+fn ctx_implarg_se(ctx_r: &impl CtxImplArgSE, ctx_p: String) {
+    let _a = p("fixture.rs:824:4 ctx_implarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSE;
+
+impl CtxImplArgSE for CtxImplArgImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:836:8 CtxImplArgImplSE::run");
+        let mut x: String = ctx_src;
+        let _k = "c30".to_string();
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_string_impl_ret() {
+    let _a = p("fixture.rs:847:8 flow_read_string_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_se();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_se() -> impl CtxMakeSE {
+    let _a = p("fixture.rs:854:4 ctx_make_se");
+    CtxMakeImplSE
+}
+
+trait CtxMakeSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSE;
+
+impl CtxMakeSE for CtxMakeImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:866:8 CtxMakeImplSE::run");
+        let mut x: String = ctx_src;
+        let _k = "c30".to_string();
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn flow_read_string_bound_dyn() {
+    let _a = p("fixture.rs:877:8 flow_read_string_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_se(&CtxDynImplSE, ctx_s);
+}
+
+fn ctx_dynarg_se(ctx_r: &dyn CtxDynSE, ctx_p: String) {
+    let _a = p("fixture.rs:883:4 ctx_dynarg_se");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSE {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSE;
+
+impl CtxDynSE for CtxDynImplSE {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:895:8 CtxDynImplSE::run");
+        let mut x: String = ctx_src;
+        let _k = "c30".to_string();
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_2_bound() {
+    let _a = p("fixture.rs:906:8 ctrl_2_bound");
+    let ctx_s = source_string();
+    ctx_bound_sc(&CtxBoundImplSC, ctx_s);
+}
+
+fn ctx_bound_sc<CtxT: CtxBoundSC>(ctx_r: &CtxT, ctx_p: String) {
+    let _a = p("fixture.rs:912:4 ctx_bound_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxBoundSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxBoundImplSC;
+
+impl CtxBoundSC for CtxBoundImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:924:8 CtxBoundImplSC::run");
+        let mut x: String = "c10".to_string();
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_2_impl_arg() {
+    let _a = p("fixture.rs:935:8 ctrl_2_impl_arg");
+    let ctx_s = source_string();
+    ctx_implarg_sc(&CtxImplArgImplSC, ctx_s);
+}
+
+fn ctx_implarg_sc(ctx_r: &impl CtxImplArgSC, ctx_p: String) {
+    let _a = p("fixture.rs:941:4 ctx_implarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxImplArgSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxImplArgImplSC;
+
+impl CtxImplArgSC for CtxImplArgImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:953:8 CtxImplArgImplSC::run");
+        let mut x: String = "c10".to_string();
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_2_impl_ret() {
+    let _a = p("fixture.rs:964:8 ctrl_2_impl_ret");
+    let ctx_s = source_string();
+    let ctx_r = ctx_make_sc();
+    ctx_r.run(ctx_s);
+}
+
+fn ctx_make_sc() -> impl CtxMakeSC {
+    let _a = p("fixture.rs:971:4 ctx_make_sc");
+    CtxMakeImplSC
+}
+
+trait CtxMakeSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxMakeImplSC;
+
+impl CtxMakeSC for CtxMakeImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:983:8 CtxMakeImplSC::run");
+        let mut x: String = "c10".to_string();
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}
+
+pub fn ctrl_2_bound_dyn() {
+    let _a = p("fixture.rs:994:8 ctrl_2_bound_dyn");
+    let ctx_s = source_string();
+    ctx_dynarg_sc(&CtxDynImplSC, ctx_s);
+}
+
+fn ctx_dynarg_sc(ctx_r: &dyn CtxDynSC, ctx_p: String) {
+    let _a = p("fixture.rs:1000:4 ctx_dynarg_sc");
+    ctx_r.run(ctx_p);
+}
+
+trait CtxDynSC {
+    fn run(&self, ctx_src: String);
+}
+
+struct CtxDynImplSC;
+
+impl CtxDynSC for CtxDynImplSC {
+    fn run(&self, ctx_src: String) {
+        let _a = p("fixture.rs:1012:8 CtxDynImplSC::run");
+        let mut x: String = "c10".to_string();
+        let _k = ctx_src;
+        let p = &raw mut x;
+        let seen = unsafe { (*p).clone() };
+        unsafe { *p = "c20".to_string(); }
+        sink_string(if crate::rt::d() { seen } else { x });
+    }
+}

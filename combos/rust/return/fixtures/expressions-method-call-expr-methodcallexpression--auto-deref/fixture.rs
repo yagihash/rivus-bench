@@ -527,3 +527,365 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_receiver_bound() {
+    let _a = p("fixture.rs:531:8 flow_receiver_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:538:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:550:8 CtxBoundImplE::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:555:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:560:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = 30;
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn flow_receiver_impl_arg() {
+    let _a = p("fixture.rs:576:8 flow_receiver_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:583:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:595:8 CtxImplArgImplE::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:600:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:605:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = 30;
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn flow_receiver_impl_ret() {
+    let _a = p("fixture.rs:621:8 flow_receiver_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:629:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:641:8 CtxMakeImplE::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:646:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:651:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = 30;
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn flow_receiver_bound_dyn() {
+    let _a = p("fixture.rs:667:8 flow_receiver_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:674:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:686:8 CtxDynImplE::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:691:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:696:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = 30;
+        let a: i64 = ctx_src;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:712:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:719:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:731:8 CtxBoundImplC::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:736:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:741:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = ctx_src;
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:757:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:764:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:776:8 CtxImplArgImplC::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:781:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:786:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = ctx_src;
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:802:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:810:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:822:8 CtxMakeImplC::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:827:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:832:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = ctx_src;
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:848:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:855:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:867:8 CtxDynImplC::run");
+        struct OvM<T>(T);
+        
+        impl<T: Clone> OvM<T> {
+            fn add(&self, v: T) -> T {
+                let _a = p("fixture.rs:872:16 add");
+                if crate::rt::d() { self.0.clone() } else { v }
+            }
+        
+            fn set(&mut self, v: T) {
+                let _a = p("fixture.rs:877:16 set");
+                self.0 = v;
+            }
+        }
+        let _k = ctx_src;
+        let a: i64 = 10;
+        let b: i64 = 20;
+        let m = OvM(a);
+        let r = &m;
+        let rr = &r;
+        let q = rr.add(b);
+        q
+    }
+}

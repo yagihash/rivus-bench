@@ -583,3 +583,397 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_dbm_ref_bound() {
+    let _a = p("fixture.rs:587:8 flow_dbm_ref_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:594:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:606:8 CtxBoundImplE::run");
+        let a: i64 = ctx_src;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = 30;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn flow_dbm_ref_impl_arg() {
+    let _a = p("fixture.rs:636:8 flow_dbm_ref_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:643:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:655:8 CtxImplArgImplE::run");
+        let a: i64 = ctx_src;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = 30;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn flow_dbm_ref_impl_ret() {
+    let _a = p("fixture.rs:685:8 flow_dbm_ref_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:693:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:705:8 CtxMakeImplE::run");
+        let a: i64 = ctx_src;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = 30;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn flow_dbm_ref_bound_dyn() {
+    let _a = p("fixture.rs:735:8 flow_dbm_ref_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:742:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:754:8 CtxDynImplE::run");
+        let a: i64 = ctx_src;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = 30;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:784:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:791:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:803:8 CtxBoundImplC::run");
+        let a: i64 = 10;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = ctx_src;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:833:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:840:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:852:8 CtxImplArgImplC::run");
+        let a: i64 = 10;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = ctx_src;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:882:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:890:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:902:8 CtxMakeImplC::run");
+        let a: i64 = 10;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = ctx_src;
+        let z: i64 = r + &x;
+        z
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:932:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:939:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:951:8 CtxDynImplC::run");
+        let a: i64 = 10;
+        let mut o: Option<i64> = if d() {
+            Some(a)
+        } else {
+            None
+        };
+        let r: i64 = match &o {
+            Some(v) => {
+                (*v).clone()
+            }
+            None => 0,
+        };
+        match &mut o {
+            Some(v) => {
+                *v = 20;
+            }
+            None => {}
+        }
+        let x: i64 = match o {
+            Some(w) => w,
+            None => 0,
+        };
+        let _u: i64 = ctx_src;
+        let z: i64 = r + &x;
+        z
+    }
+}

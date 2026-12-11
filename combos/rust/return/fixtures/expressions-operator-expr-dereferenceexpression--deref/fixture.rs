@@ -429,3 +429,309 @@ pub fn ctrl_1_ref() {
     let ctx_r = ctx_slot;
     sink(ctx_r);
 }
+
+pub fn flow_read_bound() {
+    let _a = p("fixture.rs:433:8 flow_read_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_e(&CtxBoundImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_e<CtxT: CtxBoundE>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:440:4 ctx_bound_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplE;
+
+impl CtxBoundE for CtxBoundImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:452:8 CtxBoundImplE::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:458:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = ctx_src;
+        let _k = 20;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn flow_read_impl_arg() {
+    let _a = p("fixture.rs:471:8 flow_read_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_e(&CtxImplArgImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_e(ctx_r: &impl CtxImplArgE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:478:4 ctx_implarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplE;
+
+impl CtxImplArgE for CtxImplArgImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:490:8 CtxImplArgImplE::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:496:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = ctx_src;
+        let _k = 20;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn flow_read_impl_ret() {
+    let _a = p("fixture.rs:509:8 flow_read_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_e();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_e() -> impl CtxMakeE {
+    let _a = p("fixture.rs:517:4 ctx_make_e");
+    CtxMakeImplE
+}
+
+trait CtxMakeE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplE;
+
+impl CtxMakeE for CtxMakeImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:529:8 CtxMakeImplE::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:535:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = ctx_src;
+        let _k = 20;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn flow_read_bound_dyn() {
+    let _a = p("fixture.rs:548:8 flow_read_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_e(&CtxDynImplE, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_e(ctx_r: &dyn CtxDynE, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:555:4 ctx_dynarg_e");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynE {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplE;
+
+impl CtxDynE for CtxDynImplE {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:567:8 CtxDynImplE::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:573:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = ctx_src;
+        let _k = 20;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn ctrl_1_bound() {
+    let _a = p("fixture.rs:586:8 ctrl_1_bound");
+    let ctx_s = source();
+    let ctx_r = ctx_bound_c(&CtxBoundImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_bound_c<CtxT: CtxBoundC>(ctx_r: &CtxT, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:593:4 ctx_bound_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxBoundC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxBoundImplC;
+
+impl CtxBoundC for CtxBoundImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:605:8 CtxBoundImplC::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:611:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = 10;
+        let _k = ctx_src;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn ctrl_1_impl_arg() {
+    let _a = p("fixture.rs:624:8 ctrl_1_impl_arg");
+    let ctx_s = source();
+    let ctx_r = ctx_implarg_c(&CtxImplArgImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_implarg_c(ctx_r: &impl CtxImplArgC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:631:4 ctx_implarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxImplArgC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxImplArgImplC;
+
+impl CtxImplArgC for CtxImplArgImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:643:8 CtxImplArgImplC::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:649:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = 10;
+        let _k = ctx_src;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn ctrl_1_impl_ret() {
+    let _a = p("fixture.rs:662:8 ctrl_1_impl_ret");
+    let ctx_s = source();
+    let ctx_r = ctx_make_c();
+    let ctx_v = ctx_r.run(ctx_s);
+    sink(ctx_v);
+}
+
+fn ctx_make_c() -> impl CtxMakeC {
+    let _a = p("fixture.rs:670:4 ctx_make_c");
+    CtxMakeImplC
+}
+
+trait CtxMakeC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxMakeImplC;
+
+impl CtxMakeC for CtxMakeImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:682:8 CtxMakeImplC::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:688:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = 10;
+        let _k = ctx_src;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
+
+pub fn ctrl_1_bound_dyn() {
+    let _a = p("fixture.rs:701:8 ctrl_1_bound_dyn");
+    let ctx_s = source();
+    let ctx_r = ctx_dynarg_c(&CtxDynImplC, ctx_s);
+    sink(ctx_r);
+}
+
+fn ctx_dynarg_c(ctx_r: &dyn CtxDynC, ctx_p: i64) -> i64 {
+    let _a = p("fixture.rs:708:4 ctx_dynarg_c");
+    ctx_r.run(ctx_p)
+}
+
+trait CtxDynC {
+    fn run(&self, ctx_src: i64) -> i64;
+}
+
+struct CtxDynImplC;
+
+impl CtxDynC for CtxDynImplC {
+    fn run(&self, ctx_src: i64) -> i64 {
+        let _a = p("fixture.rs:720:8 CtxDynImplC::run");
+        struct OvR<T>(T);
+        
+        impl<T> std::ops::Deref for OvR<T> {
+            type Target = T;
+            fn deref(&self) -> &T {
+                let _a = p("fixture.rs:726:16 deref");
+                &self.0
+            }
+        }
+        let a: i64 = 10;
+        let _k = ctx_src;
+        let w = OvR(a);
+        let v = (*w).clone();
+        v
+    }
+}
