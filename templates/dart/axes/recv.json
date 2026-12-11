@@ -1,0 +1,23 @@
+{
+  "axis": "recv",
+  "variants": [
+    {
+      "name": "static",
+      "decls": ["class Util{N} {", "  static {T} pass({T} v) {", "    @@PROBE Util{N}.pass|pass@@", "    return v;", "  }", "}"],
+      "flow": ["final s = {SRC};", "final r = Util{N}.pass(s);", "{SINK}(r);"],
+      "ctrl": ["final s = {SRC};", "final r = Util{N}.pass({K});", "{SINK}(r);"]
+    },
+    {
+      "name": "local",
+      "decls": ["class Cell{N} {", "  final {T} v;", "  Cell{N}(this.v);", "", "  {T} get() {", "    @@PROBE Cell{N}.get|get@@", "    return v;", "  }", "}"],
+      "flow": ["final a = Cell{N}({SRC});", "final b = Cell{N}({K});", "final r = a.get();", "{SINK}(r);"],
+      "ctrl": ["final a = Cell{N}({SRC});", "final b = Cell{N}({K});", "final r = b.get();", "{SINK}(r);"]
+    },
+    {
+      "name": "call",
+      "decls": ["class Cell{N} {", "  final {T} v;", "  Cell{N}(this.v);", "", "  {T} get() {", "    @@PROBE Cell{N}.get|get@@", "    return v;", "  }", "}", "", "{T} read{N}(Cell{N} c) {", "  @@PROBE read{N}|read{N}@@", "  return c.get();", "}"],
+      "flow": ["final a = Cell{N}({SRC});", "final b = Cell{N}({K});", "final r = read{N}(a);", "{SINK}(r);"],
+      "ctrl": ["final a = Cell{N}({SRC});", "final b = Cell{N}({K});", "final r = read{N}(b);", "{SINK}(r);"]
+    }
+  ]
+}
