@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.33.0](https://github.com/yagihash/rivus-bench/compare/v0.32.0...v0.33.0) - 2026-12-11
+
+### Features
+- feat(combos): G23-T1 nest tree and Go nest contexts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/710
+- feat(combos): G23-T3 Dart mixin context by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/712
+### Other changes
+- docs(coverage): dyn section names the Dart and Rust contexts too by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/705
+- feat(syntax): Dart mixin-application rows (mixin-on, mixin-twice) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/707
+- feat(combos): G23-T1 nest set in harness/truth and -set combos-nest by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/708
+- feat(combos): G23-T1 composer of nested context templates by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/709
+- feat(combos): G23-T2 Rust static dispatch contexts (bound, impl-arg, impl-ret) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/711
+
 ## [v0.32.0](https://github.com/yagihash/rivus-bench/compare/v0.31.0...v0.32.0) - 2026-12-11
 
 ### Other changes
