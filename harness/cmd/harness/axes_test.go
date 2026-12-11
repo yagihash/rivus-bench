@@ -37,3 +37,23 @@ func TestGenAxes(t *testing.T) {
 		t.Errorf("fixture.go: %v\n%s", err, b)
 	}
 }
+
+// take-truth -set axes does nothing while there is no axes/<lang>, check-grammar -set axes passes on no tree, and a flag that the set does
+// not take is refused.
+func TestAxesSetNoTree(t *testing.T) {
+	root := t.TempDir()
+	for _, cmd := range []string{"take-truth", "check-grammar"} {
+		if code, msg := runArgs(t, cmd, "-lang", "go", "-set", "axes", "-root", root); code != 0 {
+			t.Fatalf("%s: code %d: %s", cmd, code, msg)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "axes")); err == nil {
+		t.Error("axes/ was made")
+	}
+	if code, msg := runArgs(t, "take-truth", "-lang", "go", "-set", "axes", "-root", root, "-verify-inputs"); code != 2 || !strings.Contains(msg, "-set axes") {
+		t.Errorf("a flag the set does not take: code %d: %s", code, msg)
+	}
+	if code, _ := runArgs(t, "take-truth", "-lang", "perl", "-set", "axes", "-root", root); code != 2 {
+		t.Errorf("an unknown language: code %d", code)
+	}
+}

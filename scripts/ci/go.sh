@@ -22,6 +22,10 @@ if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=40 xmod_mode go
   exit 0
 fi
+if [ "${1:-}" = axes ]; then # the `axes-go` job (G24: the pairs of a flow and its control, by axis)
+  axes_mode go
+  exit 0
+fi
 if [ "${1:-}" = programs ]; then # the `programs-go` job (G15, G19: the programs and their truth)
   programs_mode go
   exit 0
