@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.34.0](https://github.com/yagihash/rivus-bench/compare/v0.33.0...v0.34.0) - 2026-12-11
+
+### Other changes
+- feat(combos): G23-T5 nest contexts for Dart and Rust by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/713
+- docs: how x86_64-only Rust rows (asm!) are taken on CI by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/715
+
 ## [v0.33.0](https://github.com/yagihash/rivus-bench/compare/v0.32.0...v0.33.0) - 2026-12-11
 
 ### Features
