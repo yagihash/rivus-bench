@@ -1,0 +1,4 @@
+{"fixture":"mixin-application--mixin-twice","func":"fixture.dart:20:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2]}],"scope":"run"}
+{"fixture":"mixin-application--mixin-twice","func":"fixture.dart:12:7 Second.pass","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}
+{"fixture":"mixin-application--mixin-twice","func":"fixture.dart:20:6 fixture","runs":[{"d":[[]],"end":"return","marks":[1,2]}],"scope":"func"}
+{"fixture":"mixin-application--mixin-twice","func":"fixture.dart:4:7 First.pass","runs":[{"d":[[]],"end":"return","marks":[]}],"scope":"func"}

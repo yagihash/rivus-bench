@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:12:7 Reach.reach","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:24:15"}
+{"callee":"fixture.dart:18:7 Host","derived":"static","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:23:13"}
+{"callee":"fixture.dart:3:7 Base","derived":"static","fixture":"mixin-application--mixin-on","implicit":true,"kind":"super-ctor","site":"fixture.dart:18:7","stmt":"fixture.dart:18:7"}
+{"callee":"fixture.dart:4:7 Base.core","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:14:12"}

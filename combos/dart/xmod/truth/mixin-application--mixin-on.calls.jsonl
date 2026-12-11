@@ -1,0 +1,12 @@
+{"callee":"lib/lib/carrier.dart:11:7 Rcflow_mixin_on__xmod.reach","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:24:15"}
+{"callee":"lib/lib/carrier.dart:19:6 ctxXmodE","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"app/fixture.dart:14:11"}
+{"callee":"lib/lib/carrier.dart:29:7 Boctrl_1__xmod.core","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:38:12"}
+{"callee":"lib/lib/carrier.dart:36:7 Rcctrl_1__xmod.reach","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:49:15"}
+{"callee":"lib/lib/carrier.dart:44:6 ctxXmodC","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"app/fixture.dart:20:11"}
+{"callee":"lib/lib/carrier.dart:4:7 Boflow_mixin_on__xmod.core","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:13:12"}
+{"callee":"lib/lib/carrier.dart:54:10 Boflow_mixin_on_string__xmod.core","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:63:12"}
+{"callee":"lib/lib/carrier.dart:61:10 Rcflow_mixin_on_string__xmod.reach","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:74:15"}
+{"callee":"lib/lib/carrier.dart:69:6 ctxXmodSE","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"app/fixture.dart:26:11"}
+{"callee":"lib/lib/carrier.dart:79:10 Boctrl_2__xmod.core","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:88:12"}
+{"callee":"lib/lib/carrier.dart:86:10 Rcctrl_2__xmod.reach","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"lib/lib/carrier.dart:99:15"}
+{"callee":"lib/lib/carrier.dart:94:6 ctxXmodSC","combo":"dart-mixin-application--mixin-on@xmod","ctx":"xmod","fixture":"mixin-application--mixin-on","implicit":false,"site":"app/fixture.dart:32:11"}

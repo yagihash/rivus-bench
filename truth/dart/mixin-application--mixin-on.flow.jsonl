@@ -1,0 +1,4 @@
+{"fixture":"mixin-application--mixin-on","flow":false,"func":"ctrl_1","id":"ctrl-1","implicit":false,"sink":"fixture.dart:102:3","source":"fixture.dart:99:13","type":"int"}
+{"fixture":"mixin-application--mixin-on","flow":false,"func":"ctrl_2","id":"ctrl-2","implicit":false,"sink":"fixture.dart:127:3","source":"fixture.dart:124:13","type":"string"}
+{"fixture":"mixin-application--mixin-on","flow":true,"func":"flow_mixin_on","id":"mixin-on","implicit":false,"sink":"fixture.dart:52:3","source":"fixture.dart:48:13","type":"int"}
+{"fixture":"mixin-application--mixin-on","flow":true,"func":"flow_mixin_on_string","id":"mixin-on-string","implicit":false,"sink":"fixture.dart:77:3","source":"fixture.dart:73:13","type":"string"}
