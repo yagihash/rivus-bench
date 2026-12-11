@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.35.0](https://github.com/yagihash/rivus-bench/compare/v0.34.0...v0.35.0) - 2026-12-11
+
+### Features
+- feat(programs): axis and shared_pair on program controls by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/718
+### Other changes
+- chore(deps): Go toolchain go1.27.5 (security), with the Go truth checked by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/716
+
 ## [v0.34.0](https://github.com/yagihash/rivus-bench/compare/v0.33.0...v0.34.0) - 2026-12-11
 
 ### Other changes
