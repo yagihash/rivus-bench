@@ -1,0 +1,121 @@
+package axes
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// ctxTable is a table of the shape the set uses: the control reads the other request, which is the one changed line.
+const ctxTable = `{"axis":"ctx","variants":[
+ {"name":"local","decls":["type req{N} struct{ v {T} }"],
+  "flow":["a := req{N}{v: {SRC}}","b := req{N}{v: {K}}","_, _ = a, b","{SINK}(a.v)"],
+  "ctrl":["a := req{N}{v: {SRC}}","b := req{N}{v: {K}}","_, _ = a, b","{SINK}(b.v)"]},
+ {"name":"call","n_a":"the language has no such thing"}]}`
+
+func writeTable(t *testing.T, root, lang, axis, text string) {
+	t.Helper()
+	dir := TablesDir(root, lang)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, axis+".json"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestValidate(t *testing.T) {
+	ok := Variant{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {K}", "{SINK}(x)"}}
+	cases := []struct {
+		name string
+		t    Table
+		want string
+	}{
+		{"fine", Table{"branch", []Variant{{Name: "local", Flow: []string{"x := {SRC}", "{SINK}(x)"}, Ctrl: []string{"x := {SRC}", "{SINK}({K})"}}, {Name: "call", NA: "r"}, {Name: "switch", NA: "r"}}}, ""},
+		{"unknown axis", Table{"nope", nil}, "nope: no such axis"},
+		{"missing variant", Table{"ctx", []Variant{ok}}, "the variants are [local]"},
+		{"two sources", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC} {SRC}", "{SINK}(x)"}, Ctrl: []string{"{SRC} {K}", "{SINK}(x)"}}, {Name: "call", NA: "r"}}}, "flow has 2 of {SRC}"},
+		{"two lines changed", Table{"ctx", []Variant{{Name: "local", Flow: []string{"a := {SRC}", "{SINK}(a)", "b"}, Ctrl: []string{"a := {K}", "{SINK}({K})", "b"}}, {Name: "call", NA: "r"}}}, "differs from flow in 2 lines"},
+		{"unknown slot", Table{"ctx", []Variant{{Name: "local", Flow: []string{"{SRC}{X}", "{SINK}"}, Ctrl: []string{"{SRC}{X}", "{SINK}()"}}, {Name: "call", NA: "r"}}}, "the slot {X}"},
+		{"n/a with a body", Table{"ctx", []Variant{{Name: "local", NA: "r", Flow: []string{"x"}}, {Name: "call", NA: "r"}}}, "n_a has no decls"},
+	}
+	for _, c := range cases {
+		got := strings.Join(Validate(map[string]Table{c.t.Axis: c.t}), "\n")
+		if c.want == "" && got != "" || c.want != "" && !strings.Contains(got, c.want) {
+			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
+		}
+	}
+}
+
+func TestGenerateGo(t *testing.T) {
+	root := t.TempDir()
+	writeTable(t, root, "go", "ctx", ctxTable)
+	files, errs := Generate(root, "go")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	fx := string(files["axes/go/fixtures/ctx--local/fixture.go"])
+	for _, want := range []string{
+		"func flow_int()", "func ctrl_int()", "func flow_string()", "func ctrl_string()",
+		"a := reqInt{v: source()}", "sinkString(b.v)", `b := reqString{v: "c20"}`, `"ctrl_string": ctrl_string,`, `rt.P("fixture.go:`,
+	} {
+		if !strings.Contains(fx, want) {
+			t.Errorf("fixture.go lacks %q:\n%s", want, fx)
+		}
+	}
+	if _, ok := files["axes/go/fixtures/ctx--call/fixture.go"]; ok {
+		t.Error("an n_a variant has a fixture")
+	}
+	if !strings.Contains(string(files["axes/go/fixtures/ctx--local/main.go"]), "rt.RunFlows(flowVariants, ss)") {
+		t.Error("no driver")
+	}
+}
+
+// Writing twice settles in the same state, and a fixture that no table makes any more is removed.
+func TestWriteIsIdempotentAndRemovesStale(t *testing.T) {
+	root := t.TempDir()
+	writeTable(t, root, "go", "ctx", ctxTable)
+	files, errs := Generate(root, "go")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	stale := filepath.Join(root, "axes", "go", "fixtures", "old--one")
+	if err := os.MkdirAll(stale, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := Write(root, "go", files); err != nil {
+			t.Fatal(err)
+		}
+		if errs := CheckTree(root, "go"); len(errs) > 0 {
+			t.Fatalf("pass %d: %v", i, errs)
+		}
+	}
+	if _, err := os.Stat(stale); err == nil {
+		t.Error("the stale fixture stays")
+	}
+	if err := os.WriteFile(filepath.Join(root, "axes/go/fixtures/ctx--local/fixture.go"), []byte("package main\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if errs := CheckTree(root, "go"); len(errs) != 1 || !strings.Contains(errs[0], "is not what") {
+		t.Errorf("a hand edit is not seen: %v", errs)
+	}
+}
+
+func TestNoTableNoFixtures(t *testing.T) {
+	root := t.TempDir()
+	files, errs := Generate(root, "go")
+	if len(files) != 0 || len(errs) != 0 {
+		t.Fatal(files, errs)
+	}
+	if err := Write(root, "go", files); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "axes")); err == nil {
+		t.Error("axes/ was made")
+	}
+	if _, errs := Generate(root, "dart"); len(errs) != 1 {
+		t.Errorf("a language with no generator: %v", errs)
+	}
+}
