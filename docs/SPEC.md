@@ -242,7 +242,7 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 | bodiless list | one constructor of `_bodiless_ctors.json` | `fixture`, `kind`, `name`, `type` | no | `line`, `col` |
 | `_meta.json` | one per language | `lang` | no | every key |
 | perf | one `(source, sink)` of a scale program; one `meta.json` per program | `lang`, `shape`, `size` (the directory `n3`, `n12`, `n12-p3`), `id` (`<lane>-<source id>-<sink id>`) | no | as flow; `counts`, `toolchain`, ... |
-| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls, combo-async-flow, combo-async-calls, combo-dyn-flow, combo-dyn-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`; the async contexts, with `--ret` for the return direction, in `combos/<lang>/async/`); calls: shape and rank (for `combos/<lang>/xmod/` and `combos/<lang>/async/` the `ctx` too: rows of several contexts can be at one site) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
+| combo-flow, combo-calls, combo-ret-flow, combo-ret-calls, combo-xmod-flow, combo-xmod-calls, combo-async-flow, combo-async-calls, combo-dyn-flow, combo-dyn-calls | rows of `combos/` (§8) | flow: `lang`, `fixture`, `id` (`<flow id>--<ctx>`, `<flow id>--<ctx>--ret`; `--xmod` and `--xwork` in `combos/<lang>/xmod/`; the async contexts, with `--ret` for the return direction, in `combos/<lang>/async/`); calls: shape and rank, where the shape carries the `ctx` and the direction of a combo row (a context added to a fixture does not change the count of the other contexts' shapes, so their rows are `moved`, not `removed`) | no | as flow and calls, plus `ctx`, `dir`, `hops` |
 | prog-flow, prog-calls | rows of `programs/` (§8) | flow: `lang`, `fixture`, `id`; calls: shape and rank (the scenario is part of it) | no | as flow and calls, plus `reason`, `hops`, `ctxs` |
 | coverage | one row of the coverage table | `id` = `<lang>-<kind>--<variant>`; a combo cell `<lang>-<fixture>@<ctx>` (`:ret` for the return direction; `@xmod` and `@xwork` for the other-module contexts; `@<ctx>` and `@<ctx>:ret` for the async and dyn contexts of §8); a program `<lang>-prog-<name>` | no | `state`, `reason`, `flow`, `string`, ... |
 
@@ -276,7 +276,7 @@ harness truth-diff -digest -new <ref> [-format json|md]
 |---|---|
 | `added` | the key is in new and not in old |
 | `removed` | the key is in old and not in new, after pairing |
-| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, the position in a callee or function id, `line`, `col`). Calls and cfg rows are paired by shape and rank when old and new have the same number of rows of the shape; otherwise every unpaired old row is `removed` and every unpaired new row `added`, all marked `ambiguous` |
+| `moved` | the same row with only its positions different (`source`, `sink`, `site`, `stmt`, a hop's call site and the position in its callee id, the position in a callee or function id, `line`, `col`). Calls and cfg rows are paired by shape and rank when old and new have the same number of rows of the shape; otherwise every unpaired old row is `removed` and every unpaired new row `added`, all marked `ambiguous` |
 | `verdict` | a flow row's `flow`, `implicit`, `type` or `sink_type`; a cfg line's `runs`; a coverage row's `state`, `flow` or `string` |
 | `fields` | any other compared field differs |
 
