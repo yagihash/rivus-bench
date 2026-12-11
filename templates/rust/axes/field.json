@@ -1,0 +1,23 @@
+{
+  "axis": "field",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["struct Box{N} {", "    a: {T},", "    b: {T},", "}"],
+      "flow": ["let mut o = Box{N} { a: {K}, b: {K2} };", "o.a = {SRC};", "{SINK}(o.a);"],
+      "ctrl": ["let mut o = Box{N} { a: {K}, b: {K2} };", "o.a = {SRC};", "{SINK}(o.b);"]
+    },
+    {
+      "name": "call",
+      "decls": ["struct Box{N} {", "    a: {T},", "    b: {T},", "}", "", "fn store_{L}(o: &mut Box{N}, v: {T}) {", "    @@PROBE store_{L}|store_{L}@@", "    o.a = v;", "}"],
+      "flow": ["let mut o = Box{N} { a: {K}, b: {K2} };", "store_{L}(&mut o, {SRC});", "{SINK}(o.a);"],
+      "ctrl": ["let mut o = Box{N} { a: {K}, b: {K2} };", "store_{L}(&mut o, {SRC});", "{SINK}(o.b);"]
+    },
+    {
+      "name": "nested",
+      "decls": ["struct Inner{N} {", "    a: {T},", "    b: {T},", "}", "", "struct Outer{N} {", "    inner: Inner{N},", "}"],
+      "flow": ["let mut o = Outer{N} { inner: Inner{N} { a: {K}, b: {K2} } };", "o.inner.a = {SRC};", "{SINK}(o.inner.a);"],
+      "ctrl": ["let mut o = Outer{N} { inner: Inner{N} { a: {K}, b: {K2} } };", "o.inner.a = {SRC};", "{SINK}(o.inner.b);"]
+    }
+  ]
+}

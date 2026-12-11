@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:10:4 store_int","fixture":"field--call","implicit":false,"site":"fixture.rs:18:5"}
+{"callee":"fixture.rs:10:4 store_int","fixture":"field--call","implicit":false,"site":"fixture.rs:25:5"}
+{"callee":"fixture.rs:34:4 store_string","fixture":"field--call","implicit":false,"site":"fixture.rs:42:5"}
+{"callee":"fixture.rs:34:4 store_string","fixture":"field--call","implicit":false,"site":"fixture.rs:49:5"}

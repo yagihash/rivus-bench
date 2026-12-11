@@ -27,6 +27,10 @@ if [ "${1:-}" = programs ]; then # the `programs-rust` job (G15, G19: the progra
   programs_mode rust
   exit 0
 fi
+if [ "${1:-}" = axes ]; then # the `axes-rust` job (G24: the pairs of a flow and its control, by axis)
+  axes_mode rust
+  exit 0
+fi
 if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functions; shard N of M takes every Mth kind)
   stdlib_mode rust "${2:-1}" "${3:-1}"
   exit 0

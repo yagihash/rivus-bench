@@ -46,6 +46,7 @@ type toolchain struct {
 var toolchains = map[string]toolchain{
 	"go":   {truth.GoLang, goBuild, goEnds},
 	"dart": {truth.DartLang, dartBuild, dartEnds},
+	"rust": {truth.RustLang, rustBuild, rustEnds},
 }
 
 // Take takes the truth of the fixtures of axes/<lang>/fixtures that match one of the globs only (all when it is empty); the files of the

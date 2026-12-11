@@ -49,7 +49,7 @@ type Table struct {
 // lines; any other has Flow and Ctrl.
 //
 // The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
-// function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {SRC} and {SINK} the source and the sink
+// function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {L} its lower-case name (int, string), {SRC} and {SINK} the source and the sink
 // of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK}, and Ctrl differs from Flow in
 // exactly one line.
 type Variant struct {
@@ -104,7 +104,7 @@ var (
 )
 
 // slots are the slots of a body; a line with another one is wrong.
-var slots = map[string]bool{"{T}": true, "{N}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
+var slots = map[string]bool{"{T}": true, "{N}": true, "{L}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
 
 // Validate checks the tables against Plan: a known axis, the variants of the plan in its order, and the shape of each pair. All problems
 // are returned, in the order of Plan.
