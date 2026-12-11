@@ -253,23 +253,12 @@ import (
 // for another machine it copies the committed cfg, calls and flow files of the fixture into the result
 // unchanged, so that neither the take nor -twice changes or deletes them, and a row whose truth is not
 // committed yet has none. The truth is taken in CI (linux x86_64, scripts/ci/rust.sh), as a developer's Mac
-// cannot run x86_64 asm!. Getting it into the repository (#711 did this for the combos trees):
-//
-//  1. Which rows: those with `arch` (the inline-assembly.* rows of the template tree) and the combos rows whose
-//     fixtures contain `asm!(` (combos/rust). On a Mac, generate makes their fixtures, and the take cannot run
-//     them, so a new row has no truth files yet. Push the fixtures without truth.
-//  2. CI's "Check the Rust truth" step takes the truth like for every row, and when truth/rust (or
-//     combos/rust) differs from the commit it fails and prints the patch that makes it match (gzip and base64
-//     between -----BEGIN PATCH----- and -----END PATCH-----, check_clean of scripts/ci/lib.sh). The patch is
-//     the rows' truth as CI took it; nothing is copied by hand.
-//  3. Read it from the log: `gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`. The script
-//     cuts the log prefix, decodes the block and runs `git apply --index`; look at `git status` that only the
-//     expected arch rows' cfg, calls and flow files were added or changed.
-//  4. Commit the result (its own commit, for example `feat(...): take the x86_64 inline-assembly rows on CI`)
-//     and push. The next run takes the rows twice (the determinism check) and compares with the commit: no
-//     diff means the committed truth is what CI takes, twice. That run is the check.
-//
-// No workflow file or secret is involved, and nothing writes to a branch from CI.
+// cannot run x86_64 asm!. Getting it into the repository: CI's "Check the Rust truth" step takes the truth
+// like for every row, and when truth/rust differs from the commit it fails and prints the patch that makes
+// it match (gzip and base64 between -----BEGIN PATCH----- and -----END PATCH-----, check_clean of
+// scripts/ci/lib.sh); the developer runs `gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`
+// and commits the result, and the next run finds no diff. No workflow file or secret is involved, and
+// nothing writes to a branch from CI.
 //
 // _meta.json has "lang":"rust", "lang_version":"2024" and "edition":"2024" (the same value: the edition is the
 // language version), "toolchain" as `rustc --version` gives it without the `rustc` word, "overflow_checks":true

@@ -150,7 +150,12 @@ Only edges whose **callee is a function defined in the fixture** are rows. A cal
 | `asm-call` | a function an `asm!` block calls through `sym f` | the start of `asm!(` | same | none |
 | `extern-symbol` | a `#[no_mangle]` definition called through an `extern "C"` declaration | the start of the call | same | none |
 
-Inline-assembly rows (x86_64) have their truth taken on CI (linux x86_64) only: a machine that is not x86_64 leaves their committed truth as it is. The truth is committed from the patch that a failed CI run prints (`gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`); the next run takes the rows twice and compares them with the commit. The steps are in the comment of `harness/truth/rust.go`.
+Inline-assembly rows (x86_64) have their truth taken on CI (linux x86_64) only: a machine that is not x86_64 (a Mac) cannot run `asm!`, and its take leaves their committed truth as it is. To add or change such rows:
+
+1. Which rows: the rows with `arch` (the `inline-assembly.*` rows of the template tree) and the combos rows whose fixtures contain `asm!(`. Generate their fixtures locally and push them without truth.
+2. CI's "Check the Rust truth" step (and the combos jobs) takes them, and fails because the tree differs from the commit. The log then holds the patch that makes it match, between `-----BEGIN PATCH-----` and `-----END PATCH-----` (gzip, base64).
+3. Read it from the log: `gh run view <run> --log-failed | scripts/ci/apply-patch-from-log.sh`. It applies the patch to the working tree; check with `git status` that only the expected rows' files changed.
+4. Commit the result and push. The next CI run takes the rows twice (the determinism check) and compares them with the commit: no diff means the committed truth is what CI takes. That run is the check. Nothing is copied by hand, and no workflow or secret is involved.
 
 ## 4. Flow: how a row's value flow is described
 
