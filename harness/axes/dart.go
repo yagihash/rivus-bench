@@ -1,10 +1,14 @@
 package axes
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/yagihash/rivus-bench/harness/truth"
@@ -118,4 +122,41 @@ func dartBuild(root, id, tmp string, wrapped []byte) (string, error) {
 		return "", err
 	}
 	return truth.DartLang.Build(stage, id, tmp, wrapped)
+}
+
+// dartDerivedCalls derives the calls to the constructors without a body of the axes fixtures (`Request1(...)`, `Box2()`, ...) from the
+// source, as the base Dart set does (truth.DartDerivedCalls, docs/SPEC.md §2.2): a probe cannot stand in such a constructor, so a run never
+// sees the call. It runs the same analyzer script, grammar/dart/bin/bodiless_ctors.dart --calls, on axes/dart/fixtures, and returns the
+// canonical lines of each fixture, marked "derived":"static", by fixture. Every function of an axes fixture runs, so each derived call is
+// a call that ran.
+func dartDerivedCalls(root string) (map[string][]string, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command("dart", "run", "bin/bodiless_ctors.dart", "--calls", filepath.Join(abs, "axes", "dart", "fixtures"))
+	cmd.Dir = filepath.Join(abs, "grammar", "dart")
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("derive the calls to the constructors without a body (run `dart pub get` in grammar/dart first): %w\n%s", err, stderr.String())
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(stdout.Bytes(), &rows); err != nil {
+		return nil, fmt.Errorf("derived calls: %w", err)
+	}
+	by := map[string][]string{}
+	for _, r := range rows {
+		id, _ := r["fixture"].(string)
+		r["derived"] = truth.DerivedStatic
+		b, err := truth.Canon(r)
+		if err != nil {
+			return nil, err
+		}
+		by[id] = append(by[id], string(b))
+	}
+	for _, l := range by {
+		sort.Strings(l)
+	}
+	return by, nil
 }

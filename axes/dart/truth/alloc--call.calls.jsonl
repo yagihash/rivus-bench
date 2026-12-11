@@ -1,7 +1,9 @@
+{"callee":"fixture.dart:30:7 BoxString","derived":"static","fixture":"alloc--call","implicit":false,"site":"fixture.dart:36:13"}
 {"callee":"fixture.dart:34:11 makeString","fixture":"alloc--call","implicit":false,"site":"fixture.dart:43:13"}
 {"callee":"fixture.dart:34:11 makeString","fixture":"alloc--call","implicit":false,"site":"fixture.dart:44:13"}
 {"callee":"fixture.dart:34:11 makeString","fixture":"alloc--call","implicit":false,"site":"fixture.dart:50:13"}
 {"callee":"fixture.dart:34:11 makeString","fixture":"alloc--call","implicit":false,"site":"fixture.dart:51:13"}
+{"callee":"fixture.dart:5:7 BoxInt","derived":"static","fixture":"alloc--call","implicit":false,"site":"fixture.dart:11:13"}
 {"callee":"fixture.dart:9:8 makeInt","fixture":"alloc--call","implicit":false,"site":"fixture.dart:18:13"}
 {"callee":"fixture.dart:9:8 makeInt","fixture":"alloc--call","implicit":false,"site":"fixture.dart:19:13"}
 {"callee":"fixture.dart:9:8 makeInt","fixture":"alloc--call","implicit":false,"site":"fixture.dart:25:13"}

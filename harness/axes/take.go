@@ -99,6 +99,15 @@ func Take(root, lang string, only []string) (map[string][]byte, error) {
 	if len(msgs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(msgs, "\n"))
 	}
+	if lang == "dart" {
+		derived, err := dartDerivedCalls(root)
+		if err != nil {
+			return nil, err
+		}
+		if err := truth.MergeDerivedCalls(files, derived); err != nil {
+			return nil, err
+		}
+	}
 	return files, nil
 }
 
