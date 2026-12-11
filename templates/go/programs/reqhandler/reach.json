@@ -27,7 +27,7 @@
     {"scenario": "req-ok", "from": "r-id", "to": "k-qty", "reached": false, "reason": "other-field"},
     {"scenario": "req-ok", "from": "r-name", "to": "k-qty", "reached": false, "reason": "other-field"},
     {"scenario": "req-ok", "from": "r-qty", "to": "k-name", "reached": false, "reason": "other-field"},
-    {"scenario": "req-upd", "from": "r-line", "to": "k-push", "reached": false, "reason": "overwritten"},
+    {"scenario": "req-upd", "from": "r-line", "to": "k-push", "reached": false, "reason": "other-field"},
     {"scenario": "req-upd", "from": "r-key", "to": "k-name", "reached": false, "reason": "other-field"},
     {"scenario": "req-bad", "from": "r-id", "to": "k-audit", "reached": false, "reason": "other-request"},
     {"scenario": "req-bad", "from": "r-hdr", "to": "k-audit", "reached": false, "reason": "other-request"},

@@ -335,6 +335,13 @@
    "reason": "dead-branch"
   },
   {
+   "scenario": "rt-ok",
+   "from": "s-hdr",
+   "to": "k-err",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
    "scenario": "rt-deny",
    "from": "s-body",
    "to": "k-resp",

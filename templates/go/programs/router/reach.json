@@ -21,6 +21,7 @@
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-log", "reached": false, "reason": "sanitised"},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-resp", "reached": false, "reason": "other-field"},
     {"scenario": "rt-ok", "from": "s-tok", "to": "k-err", "reached": false, "reason": "dead-branch"},
+    {"scenario": "rt-ok", "from": "s-hdr", "to": "k-err", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-ok", "from": "s-n", "to": "k-resp", "reached": false, "reason": "other-request"},
     {"scenario": "rt-deny", "from": "s-body", "to": "k-resp", "reached": false, "reason": "dead-branch"},
     {"scenario": "rt-deny", "from": "s-body", "to": "k-met", "reached": false, "reason": "dead-branch"},
