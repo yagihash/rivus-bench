@@ -11,6 +11,8 @@
 {"callee":"fixture.dart:204:7 CtxImplC.run","combo":"dart-assignmentexpression--minus-eq@iface:ret","ctx":"iface","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:218:21"}
 {"callee":"fixture.dart:225:8 CtxBoxC.run","combo":"dart-assignmentexpression--minus-eq@field:ret","ctx":"field","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:239:8"}
 {"callee":"fixture.dart:244:11 ctxElemC","combo":"dart-assignmentexpression--minus-eq@elem:ret","ctx":"elem","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:256:16"}
+{"callee":"fixture.dart:262:7 CtxMixinE.run","combo":"dart-assignmentexpression--minus-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:278:21"}
+{"callee":"fixture.dart:283:7 CtxMixinC.run","combo":"dart-assignmentexpression--minus-eq@mixin:ret","ctx":"mixin","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:299:21"}
 {"callee":"fixture.dart:36:5 ctxGenE","combo":"dart-assignmentexpression--minus-eq@generic:ret","ctx":"generic","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:32:16"}
 {"callee":"fixture.dart:63:17 func-lit","combo":"dart-assignmentexpression--minus-eq@closure:ret","ctx":"closure","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:71:21"}
 {"callee":"fixture.dart:80:7 CtxImplE.run","combo":"dart-assignmentexpression--minus-eq@iface:ret","ctx":"iface","dir":"ret","fixture":"assignmentexpression--minus-eq","implicit":false,"site":"fixture.dart:94:21"}

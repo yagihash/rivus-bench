@@ -24,7 +24,11 @@
 {"callee":"fixture.dart:280:16 CtxBoxC.run","combo":"dart-blockfunctionbody--async@field:ret","ctx":"field","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:293:14"}
 {"callee":"fixture.dart:298:13 givectrl_1__elem","combo":"dart-blockfunctionbody--async@elem:ret","ctx":"elem","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:307:19"}
 {"callee":"fixture.dart:303:19 ctxElemC","combo":"dart-blockfunctionbody--async@elem:ret","ctx":"elem","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:314:22"}
+{"callee":"fixture.dart:319:13 giveflow_async_return__mixin","combo":"dart-blockfunctionbody--async@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:329:21"}
+{"callee":"fixture.dart:325:15 CtxMixinE.run","combo":"dart-blockfunctionbody--async@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:340:27"}
 {"callee":"fixture.dart:33:13 giveflow_async_return__generic","combo":"dart-blockfunctionbody--async@generic:ret","ctx":"generic","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:50:19"}
+{"callee":"fixture.dart:344:13 givectrl_1__mixin","combo":"dart-blockfunctionbody--async@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:354:21"}
+{"callee":"fixture.dart:350:15 CtxMixinC.run","combo":"dart-blockfunctionbody--async@mixin:ret","ctx":"mixin","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:365:27"}
 {"callee":"fixture.dart:45:13 ctxGenE","combo":"dart-blockfunctionbody--async@generic:ret","ctx":"generic","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:41:22"}
 {"callee":"fixture.dart:54:13 giveflow_async_return__file","combo":"dart-blockfunctionbody--async@file:ret","ctx":"file","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"carrier.part.dart:7:19"}
 {"callee":"fixture.dart:73:13 giveflow_async_return__closure","combo":"dart-blockfunctionbody--async@closure:ret","ctx":"closure","dir":"ret","fixture":"blockfunctionbody--async","implicit":false,"site":"fixture.dart:85:21"}

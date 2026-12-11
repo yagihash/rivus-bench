@@ -1226,4 +1226,200 @@ void ctrl_2__elem() {
   sinkString(x + y + z);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field__call': flow_prefixed_field__call, 'flow_prefixed_field__generic': flow_prefixed_field__generic, 'flow_prefixed_field__file': flow_prefixed_field__file, 'flow_prefixed_field__pkg': flow_prefixed_field__pkg, 'flow_prefixed_field__closure': flow_prefixed_field__closure, 'flow_prefixed_field__iface': flow_prefixed_field__iface, 'flow_prefixed_field__field': flow_prefixed_field__field, 'flow_prefixed_field__elem': flow_prefixed_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_prefixed_field_string__call': flow_prefixed_field_string__call, 'flow_prefixed_field_string__generic': flow_prefixed_field_string__generic, 'flow_prefixed_field_string__file': flow_prefixed_field_string__file, 'flow_prefixed_field_string__pkg': flow_prefixed_field_string__pkg, 'flow_prefixed_field_string__closure': flow_prefixed_field_string__closure, 'flow_prefixed_field_string__iface': flow_prefixed_field_string__iface, 'flow_prefixed_field_string__field': flow_prefixed_field_string__field, 'flow_prefixed_field_string__elem': flow_prefixed_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Fxflow_prefixed_field__mixin {
+  int f = 0;
+  int _v = 0;
+  static int _s = 0;
+  int get v {
+    p('fixture.dart:1233:11 Fxflow_prefixed_field__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1237:7 Fxflow_prefixed_field__mixin.v');
+    _v = x;
+  }
+  static int get s {
+    p('fixture.dart:1241:18 Fxflow_prefixed_field__mixin.s');
+    return _s;
+  }
+  static set s(int x) {
+    p('fixture.dart:1245:14 Fxflow_prefixed_field__mixin.s');
+    _s = x;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:1252:8 CtxMixinE.run');
+    final u = 40;
+    final a = ctxSrc;
+    final b = 20;
+    final c = 30;
+    final o = Fxflow_prefixed_field__mixin();
+    o.f = a;
+    o.v = b;
+    Fxflow_prefixed_field__mixin.s = c;
+    final x = o.f;
+    final y = o.v;
+    final z = Fxflow_prefixed_field__mixin.s;
+    sink(x + y + z);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_prefixed_field__mixin() {
+  p('fixture.dart:1271:6 flow_prefixed_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_1__mixin {
+  int f = 0;
+  int _v = 0;
+  static int _s = 0;
+  int get v {
+    p('fixture.dart:1282:11 Fxctrl_1__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1286:7 Fxctrl_1__mixin.v');
+    _v = x;
+  }
+  static int get s {
+    p('fixture.dart:1290:18 Fxctrl_1__mixin.s');
+    return _s;
+  }
+  static set s(int x) {
+    p('fixture.dart:1294:14 Fxctrl_1__mixin.s');
+    _s = x;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:1301:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final b = 20;
+    final c = 30;
+    final o = Fxctrl_1__mixin();
+    o.f = a;
+    o.v = b;
+    Fxctrl_1__mixin.s = c;
+    final x = o.f;
+    final y = o.v;
+    final z = Fxctrl_1__mixin.s;
+    sink(x + y + z);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:1320:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Fxflow_prefixed_field_string__mixin {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:1331:14 Fxflow_prefixed_field_string__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1335:7 Fxflow_prefixed_field_string__mixin.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:1339:21 Fxflow_prefixed_field_string__mixin.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:1343:14 Fxflow_prefixed_field_string__mixin.s');
+    _s = x;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:1350:8 CtxMixinSE.run');
+    final u = "c40";
+    final a = ctxSrc;
+    final b = "c20";
+    final c = "c30";
+    final o = Fxflow_prefixed_field_string__mixin();
+    o.f = a;
+    o.v = b;
+    Fxflow_prefixed_field_string__mixin.s = c;
+    final x = o.f;
+    final y = o.v;
+    final z = Fxflow_prefixed_field_string__mixin.s;
+    sinkString(x + y + z);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_prefixed_field_string__mixin() {
+  p('fixture.dart:1369:6 flow_prefixed_field_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_2__mixin {
+  String f = "";
+  String _v = "";
+  static String _s = "";
+  String get v {
+    p('fixture.dart:1380:14 Fxctrl_2__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1384:7 Fxctrl_2__mixin.v');
+    _v = x;
+  }
+  static String get s {
+    p('fixture.dart:1388:21 Fxctrl_2__mixin.s');
+    return _s;
+  }
+  static set s(String x) {
+    p('fixture.dart:1392:14 Fxctrl_2__mixin.s');
+    _s = x;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:1399:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final b = "c20";
+    final c = "c30";
+    final o = Fxctrl_2__mixin();
+    o.f = a;
+    o.v = b;
+    Fxctrl_2__mixin.s = c;
+    final x = o.f;
+    final y = o.v;
+    final z = Fxctrl_2__mixin.s;
+    sinkString(x + y + z);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:1418:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_prefixed_field__call': flow_prefixed_field__call, 'flow_prefixed_field__generic': flow_prefixed_field__generic, 'flow_prefixed_field__file': flow_prefixed_field__file, 'flow_prefixed_field__pkg': flow_prefixed_field__pkg, 'flow_prefixed_field__closure': flow_prefixed_field__closure, 'flow_prefixed_field__iface': flow_prefixed_field__iface, 'flow_prefixed_field__field': flow_prefixed_field__field, 'flow_prefixed_field__elem': flow_prefixed_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_prefixed_field_string__call': flow_prefixed_field_string__call, 'flow_prefixed_field_string__generic': flow_prefixed_field_string__generic, 'flow_prefixed_field_string__file': flow_prefixed_field_string__file, 'flow_prefixed_field_string__pkg': flow_prefixed_field_string__pkg, 'flow_prefixed_field_string__closure': flow_prefixed_field_string__closure, 'flow_prefixed_field_string__iface': flow_prefixed_field_string__iface, 'flow_prefixed_field_string__field': flow_prefixed_field_string__field, 'flow_prefixed_field_string__elem': flow_prefixed_field_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_prefixed_field__mixin': flow_prefixed_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_prefixed_field_string__mixin': flow_prefixed_field_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

@@ -24,7 +24,11 @@
 {"callee":"fixture.dart:280:8 CtxBoxC.run","combo":"dart-regularformalparameter@field:ret","ctx":"field","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:293:8"}
 {"callee":"fixture.dart:298:5 twicectrl_1__elem","combo":"dart-regularformalparameter@elem:ret","ctx":"elem","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:307:13"}
 {"callee":"fixture.dart:303:11 ctxElemC","combo":"dart-regularformalparameter@elem:ret","ctx":"elem","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:314:16"}
+{"callee":"fixture.dart:319:5 twiceflow_regular_arg_param__mixin","combo":"dart-regularformalparameter@mixin:ret","ctx":"mixin","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:329:15"}
+{"callee":"fixture.dart:325:7 CtxMixinE.run","combo":"dart-regularformalparameter@mixin:ret","ctx":"mixin","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:340:21"}
 {"callee":"fixture.dart:33:5 twiceflow_regular_arg_param__generic","combo":"dart-regularformalparameter@generic:ret","ctx":"generic","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:50:13"}
+{"callee":"fixture.dart:344:5 twicectrl_1__mixin","combo":"dart-regularformalparameter@mixin:ret","ctx":"mixin","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:354:15"}
+{"callee":"fixture.dart:350:7 CtxMixinC.run","combo":"dart-regularformalparameter@mixin:ret","ctx":"mixin","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:365:21"}
 {"callee":"fixture.dart:45:5 ctxGenE","combo":"dart-regularformalparameter@generic:ret","ctx":"generic","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:41:16"}
 {"callee":"fixture.dart:54:5 twiceflow_regular_arg_param__file","combo":"dart-regularformalparameter@file:ret","ctx":"file","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"carrier.part.dart:7:13"}
 {"callee":"fixture.dart:73:5 twiceflow_regular_arg_param__closure","combo":"dart-regularformalparameter@closure:ret","ctx":"closure","dir":"ret","fixture":"regularformalparameter","implicit":false,"site":"fixture.dart:85:15"}

@@ -234,4 +234,42 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_paren__call': flow_paren__call, 'flow_paren__generic': flow_paren__generic, 'flow_paren__file': flow_paren__file, 'flow_paren__pkg': flow_paren__pkg, 'flow_paren__closure': flow_paren__closure, 'flow_paren__iface': flow_paren__iface, 'flow_paren__field': flow_paren__field, 'flow_paren__elem': flow_paren__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:238:7 CtxMixinE.run');
+    final u = 20;
+    final x = (ctxSrc);
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_paren__mixin() {
+  p('fixture.dart:248:6 flow_paren__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:257:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final x = (10);
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:267:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_paren__call': flow_paren__call, 'flow_paren__generic': flow_paren__generic, 'flow_paren__file': flow_paren__file, 'flow_paren__pkg': flow_paren__pkg, 'flow_paren__closure': flow_paren__closure, 'flow_paren__iface': flow_paren__iface, 'flow_paren__field': flow_paren__field, 'flow_paren__elem': flow_paren__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_paren__mixin': flow_paren__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

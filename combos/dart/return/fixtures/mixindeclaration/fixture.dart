@@ -370,4 +370,62 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg__call': flow_mixin_method_arg__call, 'flow_mixin_method_arg__generic': flow_mixin_method_arg__generic, 'flow_mixin_method_arg__file': flow_mixin_method_arg__file, 'flow_mixin_method_arg__pkg': flow_mixin_method_arg__pkg, 'flow_mixin_method_arg__closure': flow_mixin_method_arg__closure, 'flow_mixin_method_arg__iface': flow_mixin_method_arg__iface, 'flow_mixin_method_arg__field': flow_mixin_method_arg__field, 'flow_mixin_method_arg__elem': flow_mixin_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin Passflow_mixin_method_arg__mixin {
+  int pass(int x) {
+    p('fixture.dart:374:7 Passflow_mixin_method_arg__mixin.pass');
+    return x;
+  }
+}
+class Hostflow_mixin_method_arg__mixin with Passflow_mixin_method_arg__mixin {}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:382:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final h = Hostflow_mixin_method_arg__mixin();
+    final r = h.pass(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_mixin_method_arg__mixin() {
+  p('fixture.dart:394:6 flow_mixin_method_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin Passctrl_1__mixin {
+  int pass(int x) {
+    p('fixture.dart:403:7 Passctrl_1__mixin.pass');
+    return x;
+  }
+}
+class Hostctrl_1__mixin with Passctrl_1__mixin {}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:411:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final h = Hostctrl_1__mixin();
+    final r = h.pass(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:423:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg__call': flow_mixin_method_arg__call, 'flow_mixin_method_arg__generic': flow_mixin_method_arg__generic, 'flow_mixin_method_arg__file': flow_mixin_method_arg__file, 'flow_mixin_method_arg__pkg': flow_mixin_method_arg__pkg, 'flow_mixin_method_arg__closure': flow_mixin_method_arg__closure, 'flow_mixin_method_arg__iface': flow_mixin_method_arg__iface, 'flow_mixin_method_arg__field': flow_mixin_method_arg__field, 'flow_mixin_method_arg__elem': flow_mixin_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_method_arg__mixin': flow_mixin_method_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

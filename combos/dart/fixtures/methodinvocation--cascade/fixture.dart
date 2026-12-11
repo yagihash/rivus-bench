@@ -1310,4 +1310,208 @@ void ctrl_2__elem() {
   sinkString(o.h);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cascade_arg__call': flow_cascade_arg__call, 'flow_cascade_arg__generic': flow_cascade_arg__generic, 'flow_cascade_arg__file': flow_cascade_arg__file, 'flow_cascade_arg__pkg': flow_cascade_arg__pkg, 'flow_cascade_arg__closure': flow_cascade_arg__closure, 'flow_cascade_arg__iface': flow_cascade_arg__iface, 'flow_cascade_arg__field': flow_cascade_arg__field, 'flow_cascade_arg__elem': flow_cascade_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_cascade_arg_string__call': flow_cascade_arg_string__call, 'flow_cascade_arg_string__generic': flow_cascade_arg_string__generic, 'flow_cascade_arg_string__file': flow_cascade_arg_string__file, 'flow_cascade_arg_string__pkg': flow_cascade_arg_string__pkg, 'flow_cascade_arg_string__closure': flow_cascade_arg_string__closure, 'flow_cascade_arg_string__iface': flow_cascade_arg_string__iface, 'flow_cascade_arg_string__field': flow_cascade_arg_string__field, 'flow_cascade_arg_string__elem': flow_cascade_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Fxflow_cascade_arg__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxflow_cascade_arg__mixin? next;
+  int get v {
+    p('fixture.dart:1318:11 Fxflow_cascade_arg__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1322:7 Fxflow_cascade_arg__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:1326:8 Fxflow_cascade_arg__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:1330:7 Fxflow_cascade_arg__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:1334:7 Fxflow_cascade_arg__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:1338:7 Fxflow_cascade_arg__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:1345:8 CtxMixinE.run');
+    final u = 20;
+    final a = ctxSrc;
+    final o = Fxflow_cascade_arg__mixin();
+    o..put(a);
+    sink(o.h);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_cascade_arg__mixin() {
+  p('fixture.dart:1357:6 flow_cascade_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_1__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxctrl_1__mixin? next;
+  int get v {
+    p('fixture.dart:1369:11 Fxctrl_1__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:1373:7 Fxctrl_1__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:1377:8 Fxctrl_1__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:1381:7 Fxctrl_1__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:1385:7 Fxctrl_1__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:1389:7 Fxctrl_1__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:1396:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final o = Fxctrl_1__mixin();
+    o..put(a);
+    sink(o.h);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:1408:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Fxflow_cascade_arg_string__mixin {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxflow_cascade_arg_string__mixin? next;
+  String get v {
+    p('fixture.dart:1420:14 Fxflow_cascade_arg_string__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1424:7 Fxflow_cascade_arg_string__mixin.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('fixture.dart:1428:8 Fxflow_cascade_arg_string__mixin.put');
+    h = a;
+  }
+  String m(String a) {
+    p('fixture.dart:1432:10 Fxflow_cascade_arg_string__mixin.m');
+    return a;
+  }
+  String addf(String a) {
+    p('fixture.dart:1436:10 Fxflow_cascade_arg_string__mixin.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('fixture.dart:1440:10 Fxflow_cascade_arg_string__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:1447:8 CtxMixinSE.run');
+    final u = "c20";
+    final a = ctxSrc;
+    final o = Fxflow_cascade_arg_string__mixin();
+    o..put(a);
+    sinkString(o.h);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_cascade_arg_string__mixin() {
+  p('fixture.dart:1459:6 flow_cascade_arg_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_2__mixin {
+  String f = "";
+  String h = "";
+  String _v = "";
+  Fxctrl_2__mixin? next;
+  String get v {
+    p('fixture.dart:1471:14 Fxctrl_2__mixin.v');
+    return _v;
+  }
+  set v(String x) {
+    p('fixture.dart:1475:7 Fxctrl_2__mixin.v');
+    _v = x;
+  }
+  void put(String a) {
+    p('fixture.dart:1479:8 Fxctrl_2__mixin.put');
+    h = a;
+  }
+  String m(String a) {
+    p('fixture.dart:1483:10 Fxctrl_2__mixin.m');
+    return a;
+  }
+  String addf(String a) {
+    p('fixture.dart:1487:10 Fxctrl_2__mixin.addf');
+    return f + a;
+  }
+  String call(String a) {
+    p('fixture.dart:1491:10 Fxctrl_2__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:1498:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final o = Fxctrl_2__mixin();
+    o..put(a);
+    sinkString(o.h);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:1510:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cascade_arg__call': flow_cascade_arg__call, 'flow_cascade_arg__generic': flow_cascade_arg__generic, 'flow_cascade_arg__file': flow_cascade_arg__file, 'flow_cascade_arg__pkg': flow_cascade_arg__pkg, 'flow_cascade_arg__closure': flow_cascade_arg__closure, 'flow_cascade_arg__iface': flow_cascade_arg__iface, 'flow_cascade_arg__field': flow_cascade_arg__field, 'flow_cascade_arg__elem': flow_cascade_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_cascade_arg_string__call': flow_cascade_arg_string__call, 'flow_cascade_arg_string__generic': flow_cascade_arg_string__generic, 'flow_cascade_arg_string__file': flow_cascade_arg_string__file, 'flow_cascade_arg_string__pkg': flow_cascade_arg_string__pkg, 'flow_cascade_arg_string__closure': flow_cascade_arg_string__closure, 'flow_cascade_arg_string__iface': flow_cascade_arg_string__iface, 'flow_cascade_arg_string__field': flow_cascade_arg_string__field, 'flow_cascade_arg_string__elem': flow_cascade_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_cascade_arg__mixin': flow_cascade_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_cascade_arg_string__mixin': flow_cascade_arg_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

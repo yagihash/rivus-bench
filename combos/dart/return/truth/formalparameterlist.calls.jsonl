@@ -24,7 +24,11 @@
 {"callee":"fixture.dart:290:8 CtxBoxC.run","combo":"dart-formalparameterlist@field:ret","ctx":"field","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:304:8"}
 {"callee":"fixture.dart:309:5 mixctrl_1__elem","combo":"dart-formalparameterlist@elem:ret","ctx":"elem","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:319:13"}
 {"callee":"fixture.dart:314:11 ctxElemC","combo":"dart-formalparameterlist@elem:ret","ctx":"elem","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:326:16"}
+{"callee":"fixture.dart:331:5 mixflow_list_positional__mixin","combo":"dart-formalparameterlist@mixin:ret","ctx":"mixin","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:342:15"}
+{"callee":"fixture.dart:337:7 CtxMixinE.run","combo":"dart-formalparameterlist@mixin:ret","ctx":"mixin","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:353:21"}
 {"callee":"fixture.dart:34:5 mixflow_list_positional__generic","combo":"dart-formalparameterlist@generic:ret","ctx":"generic","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:52:13"}
+{"callee":"fixture.dart:357:5 mixctrl_1__mixin","combo":"dart-formalparameterlist@mixin:ret","ctx":"mixin","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:368:15"}
+{"callee":"fixture.dart:363:7 CtxMixinC.run","combo":"dart-formalparameterlist@mixin:ret","ctx":"mixin","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:379:21"}
 {"callee":"fixture.dart:46:5 ctxGenE","combo":"dart-formalparameterlist@generic:ret","ctx":"generic","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:42:16"}
 {"callee":"fixture.dart:56:5 mixflow_list_positional__file","combo":"dart-formalparameterlist@file:ret","ctx":"file","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"carrier.part.dart:8:13"}
 {"callee":"fixture.dart:75:5 mixflow_list_positional__closure","combo":"dart-formalparameterlist@closure:ret","ctx":"closure","dir":"ret","fixture":"formalparameterlist","implicit":false,"site":"fixture.dart:88:15"}

@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:648:14 Gtctrl_2__field.g","combo":"dart-methoddeclaration--getter@field","ctx":"field","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:668:15"}
 {"callee":"fixture.dart:64:11 Gtflow_getter_field_result__file.g","combo":"dart-methoddeclaration--getter@file","ctx":"file","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"carrier.part.dart:9:15"}
 {"callee":"fixture.dart:674:14 Gtctrl_2__elem.g","combo":"dart-methoddeclaration--getter@elem","ctx":"elem","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:689:15"}
+{"callee":"fixture.dart:695:11 Gtflow_getter_field_result__mixin.g","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:708:17"}
+{"callee":"fixture.dart:702:8 CtxMixinE.run","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:719:8"}
+{"callee":"fixture.dart:724:11 Gtctrl_1__mixin.g","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:737:17"}
+{"callee":"fixture.dart:731:8 CtxMixinC.run","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:748:8"}
+{"callee":"fixture.dart:753:14 Gtflow_getter_field_result_string__mixin.g","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:766:17"}
+{"callee":"fixture.dart:760:8 CtxMixinSE.run","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:777:8"}
+{"callee":"fixture.dart:782:14 Gtctrl_2__mixin.g","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:795:17"}
+{"callee":"fixture.dart:789:8 CtxMixinSC.run","combo":"dart-methoddeclaration--getter@mixin","ctx":"mixin","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:806:8"}
 {"callee":"fixture.dart:84:11 Gtflow_getter_field_result__closure.g","combo":"dart-methoddeclaration--getter@closure","ctx":"closure","fixture":"methoddeclaration--getter","implicit":true,"kind":"getter","site":"fixture.dart:99:17"}
 {"callee":"fixture.dart:93:17 func-lit","combo":"dart-methoddeclaration--getter@closure","ctx":"closure","fixture":"methoddeclaration--getter","implicit":false,"site":"fixture.dart:102:8"}

@@ -50,6 +50,14 @@
 {"callee":"fixture.dart:488:12 pick","combo":"dart-functiondeclarationstatement@iface","ctx":"iface","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:492:15"}
 {"callee":"fixture.dart:517:10 pick","combo":"dart-functiondeclarationstatement@field","ctx":"field","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:521:13"}
 {"callee":"fixture.dart:533:10 pick","combo":"dart-functiondeclarationstatement@elem","ctx":"elem","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:537:13"}
+{"callee":"fixture.dart:542:8 CtxMixinE.run","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:562:8"}
+{"callee":"fixture.dart:547:9 pick","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:551:15"}
+{"callee":"fixture.dart:566:8 CtxMixinC.run","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:586:8"}
+{"callee":"fixture.dart:571:9 pick","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:575:15"}
+{"callee":"fixture.dart:590:8 CtxMixinSE.run","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:610:8"}
+{"callee":"fixture.dart:595:12 pick","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:599:15"}
+{"callee":"fixture.dart:614:8 CtxMixinSC.run","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:634:8"}
+{"callee":"fixture.dart:619:12 pick","combo":"dart-functiondeclarationstatement@mixin","ctx":"mixin","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:623:15"}
 {"callee":"fixture.dart:67:17 func-lit","combo":"dart-functiondeclarationstatement@closure","ctx":"closure","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:79:8"}
 {"callee":"fixture.dart:72:9 pick","combo":"dart-functiondeclarationstatement@closure","ctx":"closure","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:76:15"}
 {"callee":"fixture.dart:87:8 CtxImplE.run","combo":"dart-functiondeclarationstatement@iface","ctx":"iface","fixture":"functiondeclarationstatement","implicit":false,"site":"fixture.dart:105:8"}

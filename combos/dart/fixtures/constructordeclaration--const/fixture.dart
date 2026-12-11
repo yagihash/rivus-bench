@@ -726,4 +726,124 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_const_arg_getter__call': flow_const_arg_getter__call, 'flow_const_arg_getter__generic': flow_const_arg_getter__generic, 'flow_const_arg_getter__file': flow_const_arg_getter__file, 'flow_const_arg_getter__pkg': flow_const_arg_getter__pkg, 'flow_const_arg_getter__closure': flow_const_arg_getter__closure, 'flow_const_arg_getter__iface': flow_const_arg_getter__iface, 'flow_const_arg_getter__field': flow_const_arg_getter__field, 'flow_const_arg_getter__elem': flow_const_arg_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_const_arg_getter_string__call': flow_const_arg_getter_string__call, 'flow_const_arg_getter_string__generic': flow_const_arg_getter_string__generic, 'flow_const_arg_getter_string__file': flow_const_arg_getter_string__file, 'flow_const_arg_getter_string__pkg': flow_const_arg_getter_string__pkg, 'flow_const_arg_getter_string__closure': flow_const_arg_getter_string__closure, 'flow_const_arg_getter_string__iface': flow_const_arg_getter_string__iface, 'flow_const_arg_getter_string__field': flow_const_arg_getter_string__field, 'flow_const_arg_getter_string__elem': flow_const_arg_getter_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Kflow_const_arg_getter__mixin {
+  final int a;
+  final int b;
+  const Kflow_const_arg_getter__mixin(this.a) : b = 0;
+
+  int get sum {
+    p('fixture.dart:734:11 Kflow_const_arg_getter__mixin.sum');
+    return a + b;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:741:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Kflow_const_arg_getter__mixin(a).sum;
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_const_arg_getter__mixin() {
+  p('fixture.dart:752:6 flow_const_arg_getter__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Kctrl_1__mixin {
+  final int a;
+  final int b;
+  const Kctrl_1__mixin(this.a) : b = 0;
+
+  int get sum {
+    p('fixture.dart:764:11 Kctrl_1__mixin.sum');
+    return a + b;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:771:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Kctrl_1__mixin(a).sum;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:782:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Kflow_const_arg_getter_string__mixin {
+  final String a;
+  final String b;
+  const Kflow_const_arg_getter_string__mixin(this.a) : b = "";
+
+  String get sum {
+    p('fixture.dart:794:14 Kflow_const_arg_getter_string__mixin.sum');
+    return a + b;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:801:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final r = Kflow_const_arg_getter_string__mixin(a).sum;
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_const_arg_getter_string__mixin() {
+  p('fixture.dart:812:6 flow_const_arg_getter_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Kctrl_2__mixin {
+  final String a;
+  final String b;
+  const Kctrl_2__mixin(this.a) : b = "";
+
+  String get sum {
+    p('fixture.dart:824:14 Kctrl_2__mixin.sum');
+    return a + b;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:831:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final r = Kctrl_2__mixin(a).sum;
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:842:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_const_arg_getter__call': flow_const_arg_getter__call, 'flow_const_arg_getter__generic': flow_const_arg_getter__generic, 'flow_const_arg_getter__file': flow_const_arg_getter__file, 'flow_const_arg_getter__pkg': flow_const_arg_getter__pkg, 'flow_const_arg_getter__closure': flow_const_arg_getter__closure, 'flow_const_arg_getter__iface': flow_const_arg_getter__iface, 'flow_const_arg_getter__field': flow_const_arg_getter__field, 'flow_const_arg_getter__elem': flow_const_arg_getter__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_const_arg_getter_string__call': flow_const_arg_getter_string__call, 'flow_const_arg_getter_string__generic': flow_const_arg_getter_string__generic, 'flow_const_arg_getter_string__file': flow_const_arg_getter_string__file, 'flow_const_arg_getter_string__pkg': flow_const_arg_getter_string__pkg, 'flow_const_arg_getter_string__closure': flow_const_arg_getter_string__closure, 'flow_const_arg_getter_string__iface': flow_const_arg_getter_string__iface, 'flow_const_arg_getter_string__field': flow_const_arg_getter_string__field, 'flow_const_arg_getter_string__elem': flow_const_arg_getter_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_const_arg_getter__mixin': flow_const_arg_getter__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_const_arg_getter_string__mixin': flow_const_arg_getter_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

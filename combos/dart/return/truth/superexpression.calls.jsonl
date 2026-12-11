@@ -42,6 +42,12 @@
 {"callee":"fixture.dart:434:7 Downctrl_1__elem.pass","combo":"dart-superexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:445:15"}
 {"callee":"fixture.dart:440:11 ctxElemC","combo":"dart-superexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:452:16"}
 {"callee":"fixture.dart:44:7 Upflow_super_method_arg__generic.pass","combo":"dart-superexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:53:18"}
+{"callee":"fixture.dart:458:7 Upflow_super_method_arg__mixin.pass","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:467:18"}
+{"callee":"fixture.dart:465:7 Downflow_super_method_arg__mixin.pass","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:477:17"}
+{"callee":"fixture.dart:472:7 CtxMixinE.run","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:488:21"}
+{"callee":"fixture.dart:493:7 Upctrl_1__mixin.pass","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:502:18"}
+{"callee":"fixture.dart:500:7 Downctrl_1__mixin.pass","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:512:17"}
+{"callee":"fixture.dart:507:7 CtxMixinC.run","combo":"dart-superexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:523:21"}
 {"callee":"fixture.dart:51:7 Downflow_super_method_arg__generic.pass","combo":"dart-superexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:70:15"}
 {"callee":"fixture.dart:64:5 ctxGenE","combo":"dart-superexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:60:16"}
 {"callee":"fixture.dart:75:7 Upflow_super_method_arg__file.pass","combo":"dart-superexpression@file:ret","ctx":"file","dir":"ret","fixture":"superexpression","implicit":false,"site":"fixture.dart:84:18"}

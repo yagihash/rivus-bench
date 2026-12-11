@@ -330,4 +330,58 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_default_case__call': flow_default_case__call, 'flow_default_case__generic': flow_default_case__generic, 'flow_default_case__file': flow_default_case__file, 'flow_default_case__pkg': flow_default_case__pkg, 'flow_default_case__closure': flow_default_case__closure, 'flow_default_case__iface': flow_default_case__iface, 'flow_default_case__field': flow_default_case__field, 'flow_default_case__elem': flow_default_case__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:334:7 CtxMixinE.run');
+    var x = 0;
+    final u = 30;
+    final k = d() ? 1 : 2;
+    switch (k) {
+      case 1:
+        x = ctxSrc;
+        break;
+      default:
+        x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_default_case__mixin() {
+  p('fixture.dart:352:6 flow_default_case__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:361:7 CtxMixinC.run');
+    var x = 0;
+    final u = ctxSrc;
+    final k = d() ? 1 : 2;
+    switch (k) {
+      case 1:
+        x = 10;
+        break;
+      default:
+        x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:379:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_default_case__call': flow_default_case__call, 'flow_default_case__generic': flow_default_case__generic, 'flow_default_case__file': flow_default_case__file, 'flow_default_case__pkg': flow_default_case__pkg, 'flow_default_case__closure': flow_default_case__closure, 'flow_default_case__iface': flow_default_case__iface, 'flow_default_case__field': flow_default_case__field, 'flow_default_case__elem': flow_default_case__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_default_case__mixin': flow_default_case__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

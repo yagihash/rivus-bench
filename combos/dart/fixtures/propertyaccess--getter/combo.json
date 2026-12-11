@@ -491,6 +491,58 @@
      "site": "fixture.dart:824:18"
     }
    ]
+  },
+  {
+   "func": "flow_getter_field__mixin",
+   "base": "getter-field",
+   "ctx": "mixin",
+   "sink": "fixture.dart:854:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:864:8",
+     "callee": "fixture.dart:847:8 CtxMixinE.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__mixin",
+   "base": "ctrl-1",
+   "ctx": "mixin",
+   "sink": "fixture.dart:888:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:898:8",
+     "callee": "fixture.dart:881:8 CtxMixinC.run"
+    }
+   ]
+  },
+  {
+   "func": "flow_getter_field_string__mixin",
+   "base": "getter-field-string",
+   "ctx": "mixin",
+   "sink": "fixture.dart:922:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:932:8",
+     "callee": "fixture.dart:915:8 CtxMixinSE.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_2__mixin",
+   "base": "ctrl-2",
+   "ctx": "mixin",
+   "sink": "fixture.dart:956:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:966:8",
+     "callee": "fixture.dart:949:8 CtxMixinSC.run"
+    }
+   ]
   }
  ]
 }

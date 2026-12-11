@@ -328,4 +328,56 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_first__call': flow_first__call, 'flow_first__generic': flow_first__generic, 'flow_first__file': flow_first__file, 'flow_first__pkg': flow_first__pkg, 'flow_first__closure': flow_first__closure, 'flow_first__iface': flow_first__iface, 'flow_first__field': flow_first__field, 'flow_first__elem': flow_first__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int sum2flow_first__mixin(int a, int b) {
+  p('fixture.dart:331:5 sum2flow_first__mixin');
+  return a + b;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:337:7 CtxMixinE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final b = 20;
+    final r = sum2flow_first__mixin(a, b);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_first__mixin() {
+  p('fixture.dart:349:6 flow_first__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int sum2ctrl_1__mixin(int a, int b) {
+  p('fixture.dart:357:5 sum2ctrl_1__mixin');
+  return a + b;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:363:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final b = 20;
+    final r = sum2ctrl_1__mixin(a, b);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:375:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_first__call': flow_first__call, 'flow_first__generic': flow_first__generic, 'flow_first__file': flow_first__file, 'flow_first__pkg': flow_first__pkg, 'flow_first__closure': flow_first__closure, 'flow_first__iface': flow_first__iface, 'flow_first__field': flow_first__field, 'flow_first__elem': flow_first__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_first__mixin': flow_first__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

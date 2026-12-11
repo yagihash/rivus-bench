@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:658:11 Shapectrl_2__field","combo":"dart-constructordeclaration--factory@field","ctx":"field","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:676:13"}
 {"callee":"fixture.dart:66:11 Shapeflow_factory_arg_field__file","combo":"dart-constructordeclaration--factory@file","ctx":"file","fixture":"constructordeclaration--factory","implicit":false,"site":"carrier.part.dart:7:13"}
 {"callee":"fixture.dart:684:11 Shapectrl_2__elem","combo":"dart-constructordeclaration--factory@elem","ctx":"elem","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:697:13"}
+{"callee":"fixture.dart:705:11 Shapeflow_factory_arg_field__mixin","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:716:15"}
+{"callee":"fixture.dart:712:8 CtxMixinE.run","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:727:8"}
+{"callee":"fixture.dart:734:11 Shapectrl_1__mixin","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:745:15"}
+{"callee":"fixture.dart:741:8 CtxMixinC.run","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:756:8"}
+{"callee":"fixture.dart:763:11 Shapeflow_factory_arg_field_string__mixin","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:774:15"}
+{"callee":"fixture.dart:770:8 CtxMixinSE.run","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:785:8"}
+{"callee":"fixture.dart:792:11 Shapectrl_2__mixin","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:803:15"}
+{"callee":"fixture.dart:799:8 CtxMixinSC.run","combo":"dart-constructordeclaration--factory@mixin","ctx":"mixin","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:814:8"}
 {"callee":"fixture.dart:88:11 Shapeflow_factory_arg_field__closure","combo":"dart-constructordeclaration--factory@closure","ctx":"closure","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:101:15"}
 {"callee":"fixture.dart:97:17 func-lit","combo":"dart-constructordeclaration--factory@closure","ctx":"closure","fixture":"constructordeclaration--factory","implicit":false,"site":"fixture.dart:104:8"}

@@ -514,4 +514,96 @@ void ctrl_2__elem() {
   }
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_guarded_bind__call': flow_guarded_bind__call, 'flow_guarded_bind__generic': flow_guarded_bind__generic, 'flow_guarded_bind__file': flow_guarded_bind__file, 'flow_guarded_bind__pkg': flow_guarded_bind__pkg, 'flow_guarded_bind__closure': flow_guarded_bind__closure, 'flow_guarded_bind__iface': flow_guarded_bind__iface, 'flow_guarded_bind__field': flow_guarded_bind__field, 'flow_guarded_bind__elem': flow_guarded_bind__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_guarded_bind_string__call': flow_guarded_bind_string__call, 'flow_guarded_bind_string__generic': flow_guarded_bind_string__generic, 'flow_guarded_bind_string__file': flow_guarded_bind_string__file, 'flow_guarded_bind_string__pkg': flow_guarded_bind_string__pkg, 'flow_guarded_bind_string__closure': flow_guarded_bind_string__closure, 'flow_guarded_bind_string__iface': flow_guarded_bind_string__iface, 'flow_guarded_bind_string__field': flow_guarded_bind_string__field, 'flow_guarded_bind_string__elem': flow_guarded_bind_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:518:8 CtxMixinE.run');
+    final int o = ctxSrc;
+    final u = 20;
+    switch (o) {
+      case var x when d():
+        sink(x);
+      default:
+        break;
+    }
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_guarded_bind__mixin() {
+  p('fixture.dart:533:6 flow_guarded_bind__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:541:8 CtxMixinC.run');
+    final int o = 10;
+    final u = ctxSrc;
+    switch (o) {
+      case var x when d():
+        sink(x);
+      default:
+        break;
+    }
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:556:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:564:8 CtxMixinSE.run');
+    final String o = ctxSrc;
+    final u = "c20";
+    switch (o) {
+      case var x when d():
+        sinkString(x);
+      default:
+        break;
+    }
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_guarded_bind_string__mixin() {
+  p('fixture.dart:579:6 flow_guarded_bind_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:587:8 CtxMixinSC.run');
+    final String o = "c10";
+    final u = ctxSrc;
+    switch (o) {
+      case var x when d():
+        sinkString(x);
+      default:
+        break;
+    }
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:602:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_guarded_bind__call': flow_guarded_bind__call, 'flow_guarded_bind__generic': flow_guarded_bind__generic, 'flow_guarded_bind__file': flow_guarded_bind__file, 'flow_guarded_bind__pkg': flow_guarded_bind__pkg, 'flow_guarded_bind__closure': flow_guarded_bind__closure, 'flow_guarded_bind__iface': flow_guarded_bind__iface, 'flow_guarded_bind__field': flow_guarded_bind__field, 'flow_guarded_bind__elem': flow_guarded_bind__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_guarded_bind_string__call': flow_guarded_bind_string__call, 'flow_guarded_bind_string__generic': flow_guarded_bind_string__generic, 'flow_guarded_bind_string__file': flow_guarded_bind_string__file, 'flow_guarded_bind_string__pkg': flow_guarded_bind_string__pkg, 'flow_guarded_bind_string__closure': flow_guarded_bind_string__closure, 'flow_guarded_bind_string__iface': flow_guarded_bind_string__iface, 'flow_guarded_bind_string__field': flow_guarded_bind_string__field, 'flow_guarded_bind_string__elem': flow_guarded_bind_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_guarded_bind__mixin': flow_guarded_bind__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_guarded_bind_string__mixin': flow_guarded_bind_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

@@ -85,4 +85,16 @@
 {"callee":"fixture.dart:76:17 Ixflow_store_load__file.[]=","combo":"dart-indexexpression@file","ctx":"file","fixture":"indexexpression","implicit":true,"kind":"operator","site":"carrier.part.dart:8:4"}
 {"callee":"fixture.dart:782:19 Ixctrl_2__elem.[]","combo":"dart-indexexpression@elem","ctx":"elem","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:801:14"}
 {"callee":"fixture.dart:786:17 Ixctrl_2__elem.[]=","combo":"dart-indexexpression@elem","ctx":"elem","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:800:4"}
+{"callee":"fixture.dart:807:16 Ixflow_store_load__mixin.[]","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:824:16"}
+{"callee":"fixture.dart:811:17 Ixflow_store_load__mixin.[]=","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:823:6"}
+{"callee":"fixture.dart:818:8 CtxMixinE.run","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":false,"site":"fixture.dart:835:8"}
+{"callee":"fixture.dart:840:16 Ixctrl_1__mixin.[]","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:857:16"}
+{"callee":"fixture.dart:844:17 Ixctrl_1__mixin.[]=","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:856:6"}
+{"callee":"fixture.dart:851:8 CtxMixinC.run","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":false,"site":"fixture.dart:868:8"}
+{"callee":"fixture.dart:873:19 Ixflow_store_load_string__mixin.[]","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:890:16"}
+{"callee":"fixture.dart:877:17 Ixflow_store_load_string__mixin.[]=","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:889:6"}
+{"callee":"fixture.dart:884:8 CtxMixinSE.run","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":false,"site":"fixture.dart:901:8"}
+{"callee":"fixture.dart:906:19 Ixctrl_2__mixin.[]","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:923:16"}
+{"callee":"fixture.dart:910:17 Ixctrl_2__mixin.[]=","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:922:6"}
+{"callee":"fixture.dart:917:8 CtxMixinSC.run","combo":"dart-indexexpression@mixin","ctx":"mixin","fixture":"indexexpression","implicit":false,"site":"fixture.dart:934:8"}
 {"callee":"fixture.dart:96:16 Ixflow_store_load__closure.[]","combo":"dart-indexexpression@closure","ctx":"closure","fixture":"indexexpression","implicit":true,"kind":"operator","site":"fixture.dart:115:16"}

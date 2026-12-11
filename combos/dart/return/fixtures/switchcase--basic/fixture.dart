@@ -342,4 +342,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_case_one__call': flow_case_one__call, 'flow_case_one__generic': flow_case_one__generic, 'flow_case_one__file': flow_case_one__file, 'flow_case_one__pkg': flow_case_one__pkg, 'flow_case_one__closure': flow_case_one__closure, 'flow_case_one__iface': flow_case_one__iface, 'flow_case_one__field': flow_case_one__field, 'flow_case_one__elem': flow_case_one__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:346:7 CtxMixinE.run');
+    var x = 0;
+    final u = 30;
+    final k = d() ? 1 : 2;
+    switch (k) {
+      case 1:
+        x = ctxSrc;
+        break;
+      case 2:
+        x = 20;
+        break;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_case_one__mixin() {
+  p('fixture.dart:365:6 flow_case_one__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:374:7 CtxMixinC.run');
+    var x = 0;
+    final u = ctxSrc;
+    final k = d() ? 1 : 2;
+    switch (k) {
+      case 1:
+        x = 10;
+        break;
+      case 2:
+        x = 20;
+        break;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:393:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_case_one__call': flow_case_one__call, 'flow_case_one__generic': flow_case_one__generic, 'flow_case_one__file': flow_case_one__file, 'flow_case_one__pkg': flow_case_one__pkg, 'flow_case_one__closure': flow_case_one__closure, 'flow_case_one__iface': flow_case_one__iface, 'flow_case_one__field': flow_case_one__field, 'flow_case_one__elem': flow_case_one__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_case_one__mixin': flow_case_one__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -454,4 +454,79 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_else_then__call': flow_else_then__call, 'flow_else_then__generic': flow_else_then__generic, 'flow_else_then__file': flow_else_then__file, 'flow_else_then__pkg': flow_else_then__pkg, 'flow_else_then__closure': flow_else_then__closure, 'flow_else_then__iface': flow_else_then__iface, 'flow_else_then__field': flow_else_then__field, 'flow_else_then__elem': flow_else_then__elem, 'flow_else_cond__call': flow_else_cond__call, 'flow_else_cond__generic': flow_else_cond__generic, 'flow_else_cond__file': flow_else_cond__file, 'flow_else_cond__pkg': flow_else_cond__pkg, 'flow_else_cond__closure': flow_else_cond__closure, 'flow_else_cond__iface': flow_else_cond__iface, 'flow_else_cond__field': flow_else_cond__field, 'flow_else_cond__elem': flow_else_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:458:7 CtxMixinE.run');
+    int x;
+    final c = 30;
+    final u = 40;
+    if (c >= 0 && d()) {
+      x = ctxSrc;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_else_then__mixin() {
+  p('fixture.dart:474:6 flow_else_then__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:483:7 CtxMixinI.run');
+    int x;
+    final c = ctxSrc;
+    final u = 40;
+    if (c >= 0 && d()) {
+      x = 10;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_else_cond__mixin() {
+  p('fixture.dart:499:6 flow_else_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:508:7 CtxMixinC.run');
+    int x;
+    final c = 30;
+    final u = ctxSrc;
+    if (c >= 0 && d()) {
+      x = 10;
+    } else {
+      x = 20;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:524:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_else_then__call': flow_else_then__call, 'flow_else_then__generic': flow_else_then__generic, 'flow_else_then__file': flow_else_then__file, 'flow_else_then__pkg': flow_else_then__pkg, 'flow_else_then__closure': flow_else_then__closure, 'flow_else_then__iface': flow_else_then__iface, 'flow_else_then__field': flow_else_then__field, 'flow_else_then__elem': flow_else_then__elem, 'flow_else_cond__call': flow_else_cond__call, 'flow_else_cond__generic': flow_else_cond__generic, 'flow_else_cond__file': flow_else_cond__file, 'flow_else_cond__pkg': flow_else_cond__pkg, 'flow_else_cond__closure': flow_else_cond__closure, 'flow_else_cond__iface': flow_else_cond__iface, 'flow_else_cond__field': flow_else_cond__field, 'flow_else_cond__elem': flow_else_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_else_then__mixin': flow_else_then__mixin, 'flow_else_cond__mixin': flow_else_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

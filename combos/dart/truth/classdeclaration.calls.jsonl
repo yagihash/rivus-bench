@@ -51,6 +51,14 @@
 {"callee":"fixture.dart:599:10 Heldctrl_2__field.give","combo":"dart-classdeclaration@field","ctx":"field","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:618:15"}
 {"callee":"fixture.dart:59:7 Heldflow_class_method_arg__file.give","combo":"dart-classdeclaration@file","ctx":"file","fixture":"classdeclaration","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:623:10 Heldctrl_2__elem.give","combo":"dart-classdeclaration@elem","ctx":"elem","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:637:15"}
+{"callee":"fixture.dart:642:7 Heldflow_class_method_arg__mixin.give","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:654:17"}
+{"callee":"fixture.dart:649:8 CtxMixinE.run","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:665:8"}
+{"callee":"fixture.dart:669:7 Heldctrl_1__mixin.give","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:681:17"}
+{"callee":"fixture.dart:676:8 CtxMixinC.run","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:692:8"}
+{"callee":"fixture.dart:696:10 Heldflow_class_method_arg_string__mixin.give","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:708:17"}
+{"callee":"fixture.dart:703:8 CtxMixinSE.run","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:719:8"}
+{"callee":"fixture.dart:723:10 Heldctrl_2__mixin.give","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:735:17"}
+{"callee":"fixture.dart:730:8 CtxMixinSC.run","combo":"dart-classdeclaration@mixin","ctx":"mixin","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:746:8"}
 {"callee":"fixture.dart:78:7 Heldflow_class_method_arg__closure.give","combo":"dart-classdeclaration@closure","ctx":"closure","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:92:17"}
 {"callee":"fixture.dart:87:17 func-lit","combo":"dart-classdeclaration@closure","ctx":"closure","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:95:8"}
 {"callee":"fixture.dart:99:7 Heldflow_class_method_arg__iface.give","combo":"dart-classdeclaration@iface","ctx":"iface","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:115:17"}

@@ -282,4 +282,50 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_listpat_second__call': flow_listpat_second__call, 'flow_listpat_second__generic': flow_listpat_second__generic, 'flow_listpat_second__file': flow_listpat_second__file, 'flow_listpat_second__pkg': flow_listpat_second__pkg, 'flow_listpat_second__closure': flow_listpat_second__closure, 'flow_listpat_second__iface': flow_listpat_second__iface, 'flow_listpat_second__field': flow_listpat_second__field, 'flow_listpat_second__elem': flow_listpat_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:286:7 CtxMixinE.run');
+    var ctxRes = 0;
+    final l = [10, ctxSrc];
+    final u = 30;
+    if (l case [_, var x]) {
+      ctxRes = x;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_listpat_second__mixin() {
+  p('fixture.dart:300:6 flow_listpat_second__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:309:7 CtxMixinC.run');
+    var ctxRes = 0;
+    final l = [10, 20];
+    final u = ctxSrc;
+    if (l case [_, var x]) {
+      ctxRes = x;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:323:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_listpat_second__call': flow_listpat_second__call, 'flow_listpat_second__generic': flow_listpat_second__generic, 'flow_listpat_second__file': flow_listpat_second__file, 'flow_listpat_second__pkg': flow_listpat_second__pkg, 'flow_listpat_second__closure': flow_listpat_second__closure, 'flow_listpat_second__iface': flow_listpat_second__iface, 'flow_listpat_second__field': flow_listpat_second__field, 'flow_listpat_second__elem': flow_listpat_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_listpat_second__mixin': flow_listpat_second__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

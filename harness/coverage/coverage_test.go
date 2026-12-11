@@ -226,7 +226,7 @@ func TestCombosCells(t *testing.T) {
 	if r := got["go-basiclit@pkg"]; r.State != "n/a" || r.Reason != "the fixture has no second package" {
 		t.Errorf("n/a cell = %+v", r)
 	}
-	if c := cl.Counts; c.BaseRows != 2 || c.Cells != 18 || c.Template != 8 || c.NA != 2 || c.Todo != 8 || c.Reps != 5 || c.FlowRows != 3 || c.CallsRows != 1 {
+	if c := cl.Counts; c.BaseRows != 2 || c.Cells != 20 || c.Template != 8 || c.NA != 4 || c.Todo != 8 || c.Reps != 5 || c.FlowRows != 3 || c.CallsRows != 1 {
 		t.Errorf("counts = %+v", c)
 	}
 	if page, err := HTML(sum); err != nil || !strings.Contains(string(page), `id="go-ifstmt--if@call"`) {
@@ -259,7 +259,7 @@ func TestCombosRetCells(t *testing.T) {
 	if r := got["go-basiclit@call:ret"]; r.State != "n/a" || r.Reason != "the sink is in a nested item" {
 		t.Errorf("form X cell = %+v", r)
 	}
-	if c := cl.Counts; c.Template != 8 || c.Todo != 0 || c.NA != 10 || c.Cells != 18 {
+	if c := cl.Counts; c.Template != 8 || c.Todo != 0 || c.NA != 12 || c.Cells != 20 {
 		t.Errorf("counts = %+v", c)
 	}
 	// with no return template, no context is in the return matrix: all are listed as not built, none is todo
@@ -272,7 +272,7 @@ func TestCombosRetCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	empty, err := buildComboRet(tmp, "go", map[string][2]string{"basiclit": {"BasicLit", "-"}, "ifstmt--if": {"IfStmt", "if"}})
-	if err != nil || empty.Counts.Todo != 0 || empty.Counts.Cells != 0 || len(empty.Rows) != 0 || len(empty.NotBuilt) != 9 {
+	if err != nil || empty.Counts.Todo != 0 || empty.Counts.Cells != 2 || empty.Counts.NA != 2 || len(empty.Rows) != 2 || len(empty.NotBuilt) != 9 {
 		t.Errorf("no return tree: %v %+v %v", err, empty.Counts, empty.NotBuilt)
 	}
 	for _, r := range sum.Combos["go"].Rows {
@@ -319,7 +319,7 @@ func TestCombosRetNotBuilt(t *testing.T) {
 		t.Fatal(err)
 	}
 	cl := sum.CombosRet["go"]
-	if len(cl.NotBuilt) != 1 || cl.NotBuilt[0] != "iface" || len(cl.Contexts) != 8 || cl.Counts.Cells != 16 || cl.Counts.Todo != 0 {
+	if len(cl.NotBuilt) != 1 || cl.NotBuilt[0] != "iface" || len(cl.Contexts) != 9 || cl.Counts.Cells != 18 || cl.Counts.Todo != 0 {
 		t.Errorf("not built = %v, contexts %v, counts %+v", cl.NotBuilt, cl.Contexts, cl.Counts)
 	}
 	for _, r := range cl.Rows {

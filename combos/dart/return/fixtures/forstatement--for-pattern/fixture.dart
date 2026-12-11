@@ -472,4 +472,82 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_forpat_first__call': flow_forpat_first__call, 'flow_forpat_first__generic': flow_forpat_first__generic, 'flow_forpat_first__file': flow_forpat_first__file, 'flow_forpat_first__pkg': flow_forpat_first__pkg, 'flow_forpat_first__closure': flow_forpat_first__closure, 'flow_forpat_first__iface': flow_forpat_first__iface, 'flow_forpat_first__field': flow_forpat_first__field, 'flow_forpat_first__elem': flow_forpat_first__elem, 'flow_forpat_cond__call': flow_forpat_cond__call, 'flow_forpat_cond__generic': flow_forpat_cond__generic, 'flow_forpat_cond__file': flow_forpat_cond__file, 'flow_forpat_cond__pkg': flow_forpat_cond__pkg, 'flow_forpat_cond__closure': flow_forpat_cond__closure, 'flow_forpat_cond__iface': flow_forpat_cond__iface, 'flow_forpat_cond__field': flow_forpat_cond__field, 'flow_forpat_cond__elem': flow_forpat_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:476:7 CtxMixinE.run');
+    var x = 30;
+    final a = ctxSrc;
+    final b = 20;
+    final c = 40;
+    final u = 50;
+    for (var (i, j) = (a, b); c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_forpat_first__mixin() {
+  p('fixture.dart:493:6 flow_forpat_first__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:502:7 CtxMixinI.run');
+    var x = 30;
+    final a = 10;
+    final b = 20;
+    final c = ctxSrc;
+    final u = 50;
+    for (var (i, j) = (a, b); c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_forpat_cond__mixin() {
+  p('fixture.dart:519:6 flow_forpat_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:528:7 CtxMixinC.run');
+    var x = 30;
+    final a = 10;
+    final b = 20;
+    final c = 40;
+    final u = ctxSrc;
+    for (var (i, j) = (a, b); c >= 0 && d(); ) {
+      x = d() ? i : j;
+      break;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:545:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_forpat_first__call': flow_forpat_first__call, 'flow_forpat_first__generic': flow_forpat_first__generic, 'flow_forpat_first__file': flow_forpat_first__file, 'flow_forpat_first__pkg': flow_forpat_first__pkg, 'flow_forpat_first__closure': flow_forpat_first__closure, 'flow_forpat_first__iface': flow_forpat_first__iface, 'flow_forpat_first__field': flow_forpat_first__field, 'flow_forpat_first__elem': flow_forpat_first__elem, 'flow_forpat_cond__call': flow_forpat_cond__call, 'flow_forpat_cond__generic': flow_forpat_cond__generic, 'flow_forpat_cond__file': flow_forpat_cond__file, 'flow_forpat_cond__pkg': flow_forpat_cond__pkg, 'flow_forpat_cond__closure': flow_forpat_cond__closure, 'flow_forpat_cond__iface': flow_forpat_cond__iface, 'flow_forpat_cond__field': flow_forpat_cond__field, 'flow_forpat_cond__elem': flow_forpat_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_forpat_first__mixin': flow_forpat_first__mixin, 'flow_forpat_cond__mixin': flow_forpat_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -42,6 +42,12 @@
 {"callee":"fixture.dart:460:7 Moctrl_1__elem.pass","combo":"dart-mixinonclause@elem:ret","ctx":"elem","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:473:15"}
 {"callee":"fixture.dart:468:11 ctxElemC","combo":"dart-mixinonclause@elem:ret","ctx":"elem","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:480:16"}
 {"callee":"fixture.dart:46:7 Bsflow_mixin_on_super_arg__generic.pass","combo":"dart-mixinonclause@generic:ret","ctx":"generic","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:55:18"}
+{"callee":"fixture.dart:486:7 Bsflow_mixin_on_super_arg__mixin.pass","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:495:18"}
+{"callee":"fixture.dart:493:7 Moflow_mixin_on_super_arg__mixin.pass","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:507:17"}
+{"callee":"fixture.dart:502:7 CtxMixinE.run","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:518:21"}
+{"callee":"fixture.dart:523:7 Bsctrl_1__mixin.pass","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:532:18"}
+{"callee":"fixture.dart:530:7 Moctrl_1__mixin.pass","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:544:17"}
+{"callee":"fixture.dart:539:7 CtxMixinC.run","combo":"dart-mixinonclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:555:21"}
 {"callee":"fixture.dart:53:7 Moflow_mixin_on_super_arg__generic.pass","combo":"dart-mixinonclause@generic:ret","ctx":"generic","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:74:15"}
 {"callee":"fixture.dart:68:5 ctxGenE","combo":"dart-mixinonclause@generic:ret","ctx":"generic","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:64:16"}
 {"callee":"fixture.dart:79:7 Bsflow_mixin_on_super_arg__file.pass","combo":"dart-mixinonclause@file:ret","ctx":"file","dir":"ret","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:88:18"}

@@ -14,6 +14,9 @@
 {"callee":"carrier/carrier.dart:79:10 Fictrl_2__pkg.pass","combo":"dart-mixin-application--mixin-twice@pkg","ctx":"pkg","fixture":"mixin-application--mixin-twice","implicit":false,"site":"carrier/carrier.dart:88:18"}
 {"callee":"carrier/carrier.dart:86:10 Sectrl_2__pkg.pass","combo":"dart-mixin-application--mixin-twice@pkg","ctx":"pkg","fixture":"mixin-application--mixin-twice","implicit":false,"site":"carrier/carrier.dart:99:15"}
 {"callee":"carrier/carrier.dart:94:6 ctxPkgSC","combo":"dart-mixin-application--mixin-twice@pkg","ctx":"pkg","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:761:11"}
+{"callee":"fixture.dart:1002:10 Fictrl_2__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:1011:18"}
+{"callee":"fixture.dart:1009:10 Sectrl_2__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:1023:17"}
+{"callee":"fixture.dart:1018:8 CtxMixinSC.run","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:1034:8"}
 {"callee":"fixture.dart:105:7 Fiflow_mixin_twice__closure.pass","combo":"dart-mixin-application--mixin-twice@closure","ctx":"closure","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:114:18"}
 {"callee":"fixture.dart:112:7 Seflow_mixin_twice__closure.pass","combo":"dart-mixin-application--mixin-twice@closure","ctx":"closure","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:128:17"}
 {"callee":"fixture.dart:123:17 func-lit","combo":"dart-mixin-application--mixin-twice@closure","ctx":"closure","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:131:8"}
@@ -86,3 +89,12 @@
 {"callee":"fixture.dart:84:7 Seflow_mixin_twice__file.pass","combo":"dart-mixin-application--mixin-twice@file","ctx":"file","fixture":"mixin-application--mixin-twice","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:866:10 Fictrl_2__elem.pass","combo":"dart-mixin-application--mixin-twice@elem","ctx":"elem","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:875:18"}
 {"callee":"fixture.dart:873:10 Sectrl_2__elem.pass","combo":"dart-mixin-application--mixin-twice@elem","ctx":"elem","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:889:15"}
+{"callee":"fixture.dart:894:7 Fiflow_mixin_twice__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:903:18"}
+{"callee":"fixture.dart:901:7 Seflow_mixin_twice__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:915:17"}
+{"callee":"fixture.dart:910:8 CtxMixinE.run","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:926:8"}
+{"callee":"fixture.dart:930:7 Fictrl_1__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:939:18"}
+{"callee":"fixture.dart:937:7 Sectrl_1__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:951:17"}
+{"callee":"fixture.dart:946:8 CtxMixinC.run","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:962:8"}
+{"callee":"fixture.dart:966:10 Fiflow_mixin_twice_string__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:975:18"}
+{"callee":"fixture.dart:973:10 Seflow_mixin_twice_string__mixin.pass","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:987:17"}
+{"callee":"fixture.dart:982:8 CtxMixinSE.run","combo":"dart-mixin-application--mixin-twice@mixin","ctx":"mixin","fixture":"mixin-application--mixin-twice","implicit":false,"site":"fixture.dart:998:8"}

@@ -342,4 +342,58 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_static_field__call': flow_static_field__call, 'flow_static_field__generic': flow_static_field__generic, 'flow_static_field__file': flow_static_field__file, 'flow_static_field__pkg': flow_static_field__pkg, 'flow_static_field__closure': flow_static_field__closure, 'flow_static_field__iface': flow_static_field__iface, 'flow_static_field__field': flow_static_field__field, 'flow_static_field__elem': flow_static_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Dshflow_static_field__mixin {
+  final int n;
+  Dshflow_static_field__mixin(this.n);
+  static Dshflow_static_field__mixin last = Dshflow_static_field__mixin(0);
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:352:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    Dshflow_static_field__mixin.last = Dshflow_static_field__mixin(a);
+    final Dshflow_static_field__mixin b = .last;
+    return b.n;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_static_field__mixin() {
+  p('fixture.dart:364:6 flow_static_field__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Dshctrl_1__mixin {
+  final int n;
+  Dshctrl_1__mixin(this.n);
+  static Dshctrl_1__mixin last = Dshctrl_1__mixin(0);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:379:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    Dshctrl_1__mixin.last = Dshctrl_1__mixin(a);
+    final Dshctrl_1__mixin b = .last;
+    return b.n;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:391:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_static_field__call': flow_static_field__call, 'flow_static_field__generic': flow_static_field__generic, 'flow_static_field__file': flow_static_field__file, 'flow_static_field__pkg': flow_static_field__pkg, 'flow_static_field__closure': flow_static_field__closure, 'flow_static_field__iface': flow_static_field__iface, 'flow_static_field__field': flow_static_field__field, 'flow_static_field__elem': flow_static_field__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_static_field__mixin': flow_static_field__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

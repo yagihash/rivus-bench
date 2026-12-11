@@ -54,3 +54,11 @@
 {"callee":"fixture.dart:761:10 SqExtctrl_2__field.addSub","combo":"dart-extensiononclause@field","ctx":"field","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:780:15"}
 {"callee":"fixture.dart:77:7 SqExtflow_extension_on_sub_method_arg__file.addSub","combo":"dart-extensiononclause@file","ctx":"file","fixture":"extensiononclause","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:791:10 SqExtctrl_2__elem.addSub","combo":"dart-extensiononclause@elem","ctx":"elem","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:805:15"}
+{"callee":"fixture.dart:816:7 SqExtflow_extension_on_sub_method_arg__mixin.addSub","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:828:17"}
+{"callee":"fixture.dart:823:8 CtxMixinE.run","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:839:8"}
+{"callee":"fixture.dart:849:7 SqExtctrl_1__mixin.addSub","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:861:17"}
+{"callee":"fixture.dart:856:8 CtxMixinC.run","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:872:8"}
+{"callee":"fixture.dart:882:10 SqExtflow_extension_on_sub_method_arg_string__mixin.addSub","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:894:17"}
+{"callee":"fixture.dart:889:8 CtxMixinSE.run","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:905:8"}
+{"callee":"fixture.dart:915:10 SqExtctrl_2__mixin.addSub","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:927:17"}
+{"callee":"fixture.dart:922:8 CtxMixinSC.run","combo":"dart-extensiononclause@mixin","ctx":"mixin","fixture":"extensiononclause","implicit":false,"site":"fixture.dart:938:8"}

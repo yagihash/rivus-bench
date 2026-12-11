@@ -526,4 +526,91 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_switch_a__call': flow_switch_a__call, 'flow_switch_a__generic': flow_switch_a__generic, 'flow_switch_a__file': flow_switch_a__file, 'flow_switch_a__pkg': flow_switch_a__pkg, 'flow_switch_a__closure': flow_switch_a__closure, 'flow_switch_a__iface': flow_switch_a__iface, 'flow_switch_a__field': flow_switch_a__field, 'flow_switch_a__elem': flow_switch_a__elem, 'flow_switch_scrutinee__call': flow_switch_scrutinee__call, 'flow_switch_scrutinee__generic': flow_switch_scrutinee__generic, 'flow_switch_scrutinee__file': flow_switch_scrutinee__file, 'flow_switch_scrutinee__pkg': flow_switch_scrutinee__pkg, 'flow_switch_scrutinee__closure': flow_switch_scrutinee__closure, 'flow_switch_scrutinee__iface': flow_switch_scrutinee__iface, 'flow_switch_scrutinee__field': flow_switch_scrutinee__field, 'flow_switch_scrutinee__elem': flow_switch_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:530:7 CtxMixinE.run');
+    int x;
+    final w = 40;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = 50;
+    switch (s) {
+      case < 0:
+        x = ctxSrc;
+      case >= 5:
+        x = 20;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_switch_a__mixin() {
+  p('fixture.dart:550:6 flow_switch_a__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:559:7 CtxMixinI.run');
+    int x;
+    final w = ctxSrc;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = 50;
+    switch (s) {
+      case < 0:
+        x = 10;
+      case >= 5:
+        x = 20;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_switch_scrutinee__mixin() {
+  p('fixture.dart:579:6 flow_switch_scrutinee__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:588:7 CtxMixinC.run');
+    int x;
+    final w = 40;
+    final s = d() ? w : (d() ? -w : 0);
+    final u = ctxSrc;
+    switch (s) {
+      case < 0:
+        x = 10;
+      case >= 5:
+        x = 20;
+      default:
+        x = 30;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:608:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_switch_a__call': flow_switch_a__call, 'flow_switch_a__generic': flow_switch_a__generic, 'flow_switch_a__file': flow_switch_a__file, 'flow_switch_a__pkg': flow_switch_a__pkg, 'flow_switch_a__closure': flow_switch_a__closure, 'flow_switch_a__iface': flow_switch_a__iface, 'flow_switch_a__field': flow_switch_a__field, 'flow_switch_a__elem': flow_switch_a__elem, 'flow_switch_scrutinee__call': flow_switch_scrutinee__call, 'flow_switch_scrutinee__generic': flow_switch_scrutinee__generic, 'flow_switch_scrutinee__file': flow_switch_scrutinee__file, 'flow_switch_scrutinee__pkg': flow_switch_scrutinee__pkg, 'flow_switch_scrutinee__closure': flow_switch_scrutinee__closure, 'flow_switch_scrutinee__iface': flow_switch_scrutinee__iface, 'flow_switch_scrutinee__field': flow_switch_scrutinee__field, 'flow_switch_scrutinee__elem': flow_switch_scrutinee__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_switch_a__mixin': flow_switch_a__mixin, 'flow_switch_scrutinee__mixin': flow_switch_scrutinee__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -43,6 +43,12 @@
 {"callee":"fixture.dart:53:5 ctxGenE","combo":"dart-returnstatement@generic:ret","ctx":"generic","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:49:16"}
 {"callee":"fixture.dart:545:5 fctrl_1__elem","combo":"dart-returnstatement@elem:ret","ctx":"elem","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:559:13"}
 {"callee":"fixture.dart:553:11 ctxElemC","combo":"dart-returnstatement@elem:ret","ctx":"elem","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:566:16"}
+{"callee":"fixture.dart:571:5 fflow_return_early__mixin","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:586:15"}
+{"callee":"fixture.dart:580:7 CtxMixinE.run","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:597:21"}
+{"callee":"fixture.dart:601:5 fflow_return_cond__mixin","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:616:15"}
+{"callee":"fixture.dart:610:7 CtxMixinI.run","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:627:21"}
+{"callee":"fixture.dart:631:5 fctrl_1__mixin","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:646:15"}
+{"callee":"fixture.dart:640:7 CtxMixinC.run","combo":"dart-returnstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:657:21"}
 {"callee":"fixture.dart:64:5 fflow_return_early__file","combo":"dart-returnstatement@file:ret","ctx":"file","dir":"ret","fixture":"returnstatement","implicit":false,"site":"carrier.part.dart:9:13"}
 {"callee":"fixture.dart:86:5 fflow_return_early__closure","combo":"dart-returnstatement@closure:ret","ctx":"closure","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:103:15"}
 {"callee":"fixture.dart:97:17 func-lit","combo":"dart-returnstatement@closure:ret","ctx":"closure","dir":"ret","fixture":"returnstatement","implicit":false,"site":"fixture.dart:106:21"}

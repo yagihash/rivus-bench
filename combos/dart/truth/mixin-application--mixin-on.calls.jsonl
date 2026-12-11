@@ -14,6 +14,9 @@
 {"callee":"carrier/carrier.dart:79:10 Boctrl_2__pkg.core","combo":"dart-mixin-application--mixin-on@pkg","ctx":"pkg","fixture":"mixin-application--mixin-on","implicit":false,"site":"carrier/carrier.dart:88:12"}
 {"callee":"carrier/carrier.dart:86:10 Rcctrl_2__pkg.reach","combo":"dart-mixin-application--mixin-on@pkg","ctx":"pkg","fixture":"mixin-application--mixin-on","implicit":false,"site":"carrier/carrier.dart:99:15"}
 {"callee":"carrier/carrier.dart:94:6 ctxPkgSC","combo":"dart-mixin-application--mixin-on@pkg","ctx":"pkg","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:761:11"}
+{"callee":"fixture.dart:1002:10 Boctrl_2__mixin.core","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:1011:12"}
+{"callee":"fixture.dart:1009:10 Rcctrl_2__mixin.reach","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:1023:17"}
+{"callee":"fixture.dart:1018:8 CtxMixinSC.run","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:1034:8"}
 {"callee":"fixture.dart:105:7 Boflow_mixin_on__closure.core","combo":"dart-mixin-application--mixin-on@closure","ctx":"closure","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:114:12"}
 {"callee":"fixture.dart:112:7 Rcflow_mixin_on__closure.reach","combo":"dart-mixin-application--mixin-on@closure","ctx":"closure","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:128:17"}
 {"callee":"fixture.dart:123:17 func-lit","combo":"dart-mixin-application--mixin-on@closure","ctx":"closure","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:131:8"}
@@ -86,3 +89,12 @@
 {"callee":"fixture.dart:84:7 Rcflow_mixin_on__file.reach","combo":"dart-mixin-application--mixin-on@file","ctx":"file","fixture":"mixin-application--mixin-on","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:866:10 Boctrl_2__elem.core","combo":"dart-mixin-application--mixin-on@elem","ctx":"elem","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:875:12"}
 {"callee":"fixture.dart:873:10 Rcctrl_2__elem.reach","combo":"dart-mixin-application--mixin-on@elem","ctx":"elem","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:889:15"}
+{"callee":"fixture.dart:894:7 Boflow_mixin_on__mixin.core","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:903:12"}
+{"callee":"fixture.dart:901:7 Rcflow_mixin_on__mixin.reach","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:915:17"}
+{"callee":"fixture.dart:910:8 CtxMixinE.run","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:926:8"}
+{"callee":"fixture.dart:930:7 Boctrl_1__mixin.core","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:939:12"}
+{"callee":"fixture.dart:937:7 Rcctrl_1__mixin.reach","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:951:17"}
+{"callee":"fixture.dart:946:8 CtxMixinC.run","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:962:8"}
+{"callee":"fixture.dart:966:10 Boflow_mixin_on_string__mixin.core","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:975:12"}
+{"callee":"fixture.dart:973:10 Rcflow_mixin_on_string__mixin.reach","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:987:17"}
+{"callee":"fixture.dart:982:8 CtxMixinSE.run","combo":"dart-mixin-application--mixin-on@mixin","ctx":"mixin","fixture":"mixin-application--mixin-on","implicit":false,"site":"fixture.dart:998:8"}

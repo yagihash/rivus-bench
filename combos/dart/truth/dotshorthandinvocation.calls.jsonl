@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:657:27 Dshctrl_2__field.make","combo":"dart-dotshorthandinvocation@field","ctx":"field","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:676:30"}
 {"callee":"fixture.dart:65:36 Dshflow_static_call__file.make","combo":"dart-dotshorthandinvocation@file","ctx":"file","fixture":"dotshorthandinvocation","implicit":false,"site":"carrier.part.dart:7:39"}
 {"callee":"fixture.dart:683:26 Dshctrl_2__elem.make","combo":"dart-dotshorthandinvocation@elem","ctx":"elem","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:697:29"}
+{"callee":"fixture.dart:704:37 Dshflow_static_call__mixin.make","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:716:42"}
+{"callee":"fixture.dart:712:8 CtxMixinE.run","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:727:8"}
+{"callee":"fixture.dart:733:27 Dshctrl_1__mixin.make","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:745:32"}
+{"callee":"fixture.dart:741:8 CtxMixinC.run","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:756:8"}
+{"callee":"fixture.dart:762:44 Dshflow_static_call_string__mixin.make","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:774:49"}
+{"callee":"fixture.dart:770:8 CtxMixinSE.run","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:785:8"}
+{"callee":"fixture.dart:791:27 Dshctrl_2__mixin.make","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:803:32"}
+{"callee":"fixture.dart:799:8 CtxMixinSC.run","combo":"dart-dotshorthandinvocation@mixin","ctx":"mixin","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:814:8"}
 {"callee":"fixture.dart:87:39 Dshflow_static_call__closure.make","combo":"dart-dotshorthandinvocation@closure","ctx":"closure","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:101:44"}
 {"callee":"fixture.dart:97:17 func-lit","combo":"dart-dotshorthandinvocation@closure","ctx":"closure","fixture":"dotshorthandinvocation","implicit":false,"site":"fixture.dart:104:8"}

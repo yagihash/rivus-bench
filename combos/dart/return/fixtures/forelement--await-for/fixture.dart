@@ -316,4 +316,54 @@ Future<void> ctrl_1__elem() async {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_await_for_elem__call': flow_await_for_elem__call, 'flow_await_for_elem__generic': flow_await_for_elem__generic, 'flow_await_for_elem__file': flow_await_for_elem__file, 'flow_await_for_elem__pkg': flow_await_for_elem__pkg, 'flow_await_for_elem__closure': flow_await_for_elem__closure, 'flow_await_for_elem__iface': flow_await_for_elem__iface, 'flow_await_for_elem__field': flow_await_for_elem__field, 'flow_await_for_elem__elem': flow_await_for_elem__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+Stream<int> genvflow_await_for_elem__mixin(int v) async* {
+  p('fixture.dart:319:13 genvflow_await_for_elem__mixin');
+  yield v;
+}
+
+mixin CtxMixinE {
+  Future<int> run(int ctxSrc) async {
+    p('fixture.dart:325:15 CtxMixinE.run');
+    final u = 20;
+    final a = ctxSrc;
+    final l = [await for (final x in genvflow_await_for_elem__mixin(a)) x];
+    return l[0];
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+Future<void> flow_await_for_elem__mixin() async {
+  p('fixture.dart:336:14 flow_await_for_elem__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = await ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+Stream<int> genvctrl_1__mixin(int v) async* {
+  p('fixture.dart:344:13 genvctrl_1__mixin');
+  yield v;
+}
+
+mixin CtxMixinC {
+  Future<int> run(int ctxSrc) async {
+    p('fixture.dart:350:15 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final l = [await for (final x in genvctrl_1__mixin(a)) x];
+    return l[0];
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+Future<void> ctrl_1__mixin() async {
+  p('fixture.dart:361:14 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = await ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_await_for_elem__call': flow_await_for_elem__call, 'flow_await_for_elem__generic': flow_await_for_elem__generic, 'flow_await_for_elem__file': flow_await_for_elem__file, 'flow_await_for_elem__pkg': flow_await_for_elem__pkg, 'flow_await_for_elem__closure': flow_await_for_elem__closure, 'flow_await_for_elem__iface': flow_await_for_elem__iface, 'flow_await_for_elem__field': flow_await_for_elem__field, 'flow_await_for_elem__elem': flow_await_for_elem__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_await_for_elem__mixin': flow_await_for_elem__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

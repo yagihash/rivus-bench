@@ -66,7 +66,16 @@
 {"callee":"fixture.dart:521:11 ctxElemC","combo":"dart-functionexpressioninvocation@elem:ret","ctx":"elem","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:542:16"}
 {"callee":"fixture.dart:526:14 func-lit","combo":"dart-functionexpressioninvocation@elem:ret","ctx":"elem","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:535:16"}
 {"callee":"fixture.dart:530:14 func-lit","combo":"dart-functionexpressioninvocation@elem:ret","ctx":"elem","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:535:16"}
+{"callee":"fixture.dart:548:7 CtxMixinE.run","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:573:21"}
+{"callee":"fixture.dart:553:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:562:18"}
+{"callee":"fixture.dart:557:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:562:18"}
 {"callee":"fixture.dart:55:14 func-lit","combo":"dart-functionexpressioninvocation@generic:ret","ctx":"generic","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:60:16"}
+{"callee":"fixture.dart:578:7 CtxMixinI.run","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:603:21"}
+{"callee":"fixture.dart:583:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:592:18"}
+{"callee":"fixture.dart:587:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:592:18"}
+{"callee":"fixture.dart:608:7 CtxMixinC.run","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:633:21"}
+{"callee":"fixture.dart:613:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:622:18"}
+{"callee":"fixture.dart:617:16 func-lit","combo":"dart-functionexpressioninvocation@mixin:ret","ctx":"mixin","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:622:18"}
 {"callee":"fixture.dart:81:17 func-lit","combo":"dart-functionexpressioninvocation@closure:ret","ctx":"closure","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:98:21"}
 {"callee":"fixture.dart:86:16 func-lit","combo":"dart-functionexpressioninvocation@closure:ret","ctx":"closure","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:95:18"}
 {"callee":"fixture.dart:90:16 func-lit","combo":"dart-functionexpressioninvocation@closure:ret","ctx":"closure","dir":"ret","fixture":"functionexpressioninvocation","implicit":false,"site":"fixture.dart:95:18"}

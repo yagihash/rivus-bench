@@ -550,4 +550,104 @@ void ctrl_2__elem() {
   sinkString(m[k & 1] ?? "mark");
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_entry_value__call': flow_entry_value__call, 'flow_entry_value__generic': flow_entry_value__generic, 'flow_entry_value__file': flow_entry_value__file, 'flow_entry_value__pkg': flow_entry_value__pkg, 'flow_entry_value__closure': flow_entry_value__closure, 'flow_entry_value__iface': flow_entry_value__iface, 'flow_entry_value__field': flow_entry_value__field, 'flow_entry_value__elem': flow_entry_value__elem, 'flow_entry_lookup__call': flow_entry_lookup__call, 'flow_entry_lookup__generic': flow_entry_lookup__generic, 'flow_entry_lookup__file': flow_entry_lookup__file, 'flow_entry_lookup__pkg': flow_entry_lookup__pkg, 'flow_entry_lookup__closure': flow_entry_lookup__closure, 'flow_entry_lookup__iface': flow_entry_lookup__iface, 'flow_entry_lookup__field': flow_entry_lookup__field, 'flow_entry_lookup__elem': flow_entry_lookup__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_entry_value_string__call': flow_entry_value_string__call, 'flow_entry_value_string__generic': flow_entry_value_string__generic, 'flow_entry_value_string__file': flow_entry_value_string__file, 'flow_entry_value_string__pkg': flow_entry_value_string__pkg, 'flow_entry_value_string__closure': flow_entry_value_string__closure, 'flow_entry_value_string__iface': flow_entry_value_string__iface, 'flow_entry_value_string__field': flow_entry_value_string__field, 'flow_entry_value_string__elem': flow_entry_value_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:554:8 CtxMixinE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final m = {0: a, 1: 0};
+    sink(m[k & 1] ?? -5);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_entry_value__mixin() {
+  p('fixture.dart:566:6 flow_entry_value__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:574:8 CtxMixinI.run');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final m = {0: a, 1: 0};
+    sink(m[k & 1] ?? -5);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_entry_lookup__mixin() {
+  p('fixture.dart:586:6 flow_entry_lookup__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:594:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final m = {0: a, 1: 0};
+    sink(m[k & 1] ?? -5);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:606:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:614:8 CtxMixinSE.run');
+    final u = "c30";
+    final a = ctxSrc;
+    final k = 20;
+    final m = {0: a, 1: ""};
+    sinkString(m[k & 1] ?? "mark");
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_entry_value_string__mixin() {
+  p('fixture.dart:626:6 flow_entry_value_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:634:8 CtxMixinSC.run');
+    final u = ctxSrc;
+    final a = "c10";
+    final k = 20;
+    final m = {0: a, 1: ""};
+    sinkString(m[k & 1] ?? "mark");
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:646:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_entry_value__call': flow_entry_value__call, 'flow_entry_value__generic': flow_entry_value__generic, 'flow_entry_value__file': flow_entry_value__file, 'flow_entry_value__pkg': flow_entry_value__pkg, 'flow_entry_value__closure': flow_entry_value__closure, 'flow_entry_value__iface': flow_entry_value__iface, 'flow_entry_value__field': flow_entry_value__field, 'flow_entry_value__elem': flow_entry_value__elem, 'flow_entry_lookup__call': flow_entry_lookup__call, 'flow_entry_lookup__generic': flow_entry_lookup__generic, 'flow_entry_lookup__file': flow_entry_lookup__file, 'flow_entry_lookup__pkg': flow_entry_lookup__pkg, 'flow_entry_lookup__closure': flow_entry_lookup__closure, 'flow_entry_lookup__iface': flow_entry_lookup__iface, 'flow_entry_lookup__field': flow_entry_lookup__field, 'flow_entry_lookup__elem': flow_entry_lookup__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_entry_value_string__call': flow_entry_value_string__call, 'flow_entry_value_string__generic': flow_entry_value_string__generic, 'flow_entry_value_string__file': flow_entry_value_string__file, 'flow_entry_value_string__pkg': flow_entry_value_string__pkg, 'flow_entry_value_string__closure': flow_entry_value_string__closure, 'flow_entry_value_string__iface': flow_entry_value_string__iface, 'flow_entry_value_string__field': flow_entry_value_string__field, 'flow_entry_value_string__elem': flow_entry_value_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_entry_value__mixin': flow_entry_value__mixin, 'flow_entry_lookup__mixin': flow_entry_lookup__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_entry_value_string__mixin': flow_entry_value_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

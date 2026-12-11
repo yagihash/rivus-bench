@@ -234,4 +234,42 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_vardecl_declarator__call': flow_vardecl_declarator__call, 'flow_vardecl_declarator__generic': flow_vardecl_declarator__generic, 'flow_vardecl_declarator__file': flow_vardecl_declarator__file, 'flow_vardecl_declarator__pkg': flow_vardecl_declarator__pkg, 'flow_vardecl_declarator__closure': flow_vardecl_declarator__closure, 'flow_vardecl_declarator__iface': flow_vardecl_declarator__iface, 'flow_vardecl_declarator__field': flow_vardecl_declarator__field, 'flow_vardecl_declarator__elem': flow_vardecl_declarator__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:238:7 CtxMixinE.run');
+    final u = 20;
+    var x = ctxSrc, y = x;
+    return y;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_vardecl_declarator__mixin() {
+  p('fixture.dart:248:6 flow_vardecl_declarator__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:257:7 CtxMixinC.run');
+    final u = ctxSrc;
+    var x = 10, y = x;
+    return y;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:267:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_vardecl_declarator__call': flow_vardecl_declarator__call, 'flow_vardecl_declarator__generic': flow_vardecl_declarator__generic, 'flow_vardecl_declarator__file': flow_vardecl_declarator__file, 'flow_vardecl_declarator__pkg': flow_vardecl_declarator__pkg, 'flow_vardecl_declarator__closure': flow_vardecl_declarator__closure, 'flow_vardecl_declarator__iface': flow_vardecl_declarator__iface, 'flow_vardecl_declarator__field': flow_vardecl_declarator__field, 'flow_vardecl_declarator__elem': flow_vardecl_declarator__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_vardecl_declarator__mixin': flow_vardecl_declarator__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

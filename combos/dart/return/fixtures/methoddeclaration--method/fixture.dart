@@ -356,4 +356,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_method_arg_result__call': flow_method_arg_result__call, 'flow_method_arg_result__generic': flow_method_arg_result__generic, 'flow_method_arg_result__file': flow_method_arg_result__file, 'flow_method_arg_result__pkg': flow_method_arg_result__pkg, 'flow_method_arg_result__closure': flow_method_arg_result__closure, 'flow_method_arg_result__iface': flow_method_arg_result__iface, 'flow_method_arg_result__field': flow_method_arg_result__field, 'flow_method_arg_result__elem': flow_method_arg_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Mtflow_method_arg_result__mixin {
+  int pass(int v) {
+    p('fixture.dart:360:7 Mtflow_method_arg_result__mixin.pass');
+    return v;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:367:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final o = Mtflow_method_arg_result__mixin();
+    final r = o.pass(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_method_arg_result__mixin() {
+  p('fixture.dart:379:6 flow_method_arg_result__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Mtctrl_1__mixin {
+  int pass(int v) {
+    p('fixture.dart:388:7 Mtctrl_1__mixin.pass');
+    return v;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:395:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final o = Mtctrl_1__mixin();
+    final r = o.pass(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:407:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_method_arg_result__call': flow_method_arg_result__call, 'flow_method_arg_result__generic': flow_method_arg_result__generic, 'flow_method_arg_result__file': flow_method_arg_result__file, 'flow_method_arg_result__pkg': flow_method_arg_result__pkg, 'flow_method_arg_result__closure': flow_method_arg_result__closure, 'flow_method_arg_result__iface': flow_method_arg_result__iface, 'flow_method_arg_result__field': flow_method_arg_result__field, 'flow_method_arg_result__elem': flow_method_arg_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_method_arg_result__mixin': flow_method_arg_result__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

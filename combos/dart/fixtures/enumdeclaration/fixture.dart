@@ -242,4 +242,46 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__call': flow_enum_values_select__call, 'flow_enum_values_select__generic': flow_enum_values_select__generic, 'flow_enum_values_select__file': flow_enum_values_select__file, 'flow_enum_values_select__pkg': flow_enum_values_select__pkg, 'flow_enum_values_select__closure': flow_enum_values_select__closure, 'flow_enum_values_select__iface': flow_enum_values_select__iface, 'flow_enum_values_select__field': flow_enum_values_select__field, 'flow_enum_values_select__elem': flow_enum_values_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+enum Shadeflow_enum_values_select__mixin { lo, hi }
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:248:8 CtxMixinI.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = Shadeflow_enum_values_select__mixin.values[a & 1].index;
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_enum_values_select__mixin() {
+  p('fixture.dart:259:6 flow_enum_values_select__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+enum Shadectrl_1__mixin { lo, hi }
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:269:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = Shadectrl_1__mixin.values[a & 1].index;
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:280:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_enum_values_select__call': flow_enum_values_select__call, 'flow_enum_values_select__generic': flow_enum_values_select__generic, 'flow_enum_values_select__file': flow_enum_values_select__file, 'flow_enum_values_select__pkg': flow_enum_values_select__pkg, 'flow_enum_values_select__closure': flow_enum_values_select__closure, 'flow_enum_values_select__iface': flow_enum_values_select__iface, 'flow_enum_values_select__field': flow_enum_values_select__field, 'flow_enum_values_select__elem': flow_enum_values_select__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_enum_values_select__mixin': flow_enum_values_select__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -54,3 +54,11 @@
 {"callee":"fixture.dart:788:10 Lvctrl_2__field.bump","combo":"dart-enumconstantarguments@field","ctx":"field","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:807:15"}
 {"callee":"fixture.dart:80:7 Lvflow_enum_method_arg__file.bump","combo":"dart-enumconstantarguments@file","ctx":"file","fixture":"enumconstantarguments","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:819:10 Lvctrl_2__elem.bump","combo":"dart-enumconstantarguments@elem","ctx":"elem","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:833:15"}
+{"callee":"fixture.dart:845:7 Lvflow_enum_method_arg__mixin.bump","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:857:17"}
+{"callee":"fixture.dart:852:8 CtxMixinE.run","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:868:8"}
+{"callee":"fixture.dart:879:7 Lvctrl_1__mixin.bump","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:891:17"}
+{"callee":"fixture.dart:886:8 CtxMixinC.run","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:902:8"}
+{"callee":"fixture.dart:913:10 Lvflow_enum_method_arg_string__mixin.bump","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:925:17"}
+{"callee":"fixture.dart:920:8 CtxMixinSE.run","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:936:8"}
+{"callee":"fixture.dart:947:10 Lvctrl_2__mixin.bump","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:959:17"}
+{"callee":"fixture.dart:954:8 CtxMixinSC.run","combo":"dart-enumconstantarguments@mixin","ctx":"mixin","fixture":"enumconstantarguments","implicit":false,"site":"fixture.dart:970:8"}

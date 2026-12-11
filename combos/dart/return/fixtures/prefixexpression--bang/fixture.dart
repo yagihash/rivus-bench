@@ -246,4 +246,44 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_not__call': flow_not__call, 'flow_not__generic': flow_not__generic, 'flow_not__file': flow_not__file, 'flow_not__pkg': flow_not__pkg, 'flow_not__closure': flow_not__closure, 'flow_not__iface': flow_not__iface, 'flow_not__field': flow_not__field, 'flow_not__elem': flow_not__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:250:7 CtxMixinI.run');
+    final u = 30;
+    final r = !(ctxSrc >= 0);
+    final s = !20.isEven;
+    return (r ? 1 : 0) + (s ? 2 : 0);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_not__mixin() {
+  p('fixture.dart:261:6 flow_not__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:270:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final r = !(10 >= 0);
+    final s = !20.isEven;
+    return (r ? 1 : 0) + (s ? 2 : 0);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:281:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_not__call': flow_not__call, 'flow_not__generic': flow_not__generic, 'flow_not__file': flow_not__file, 'flow_not__pkg': flow_not__pkg, 'flow_not__closure': flow_not__closure, 'flow_not__iface': flow_not__iface, 'flow_not__field': flow_not__field, 'flow_not__elem': flow_not__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_not__mixin': flow_not__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

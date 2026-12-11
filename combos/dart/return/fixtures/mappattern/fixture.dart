@@ -282,4 +282,50 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mappat_key__call': flow_mappat_key__call, 'flow_mappat_key__generic': flow_mappat_key__generic, 'flow_mappat_key__file': flow_mappat_key__file, 'flow_mappat_key__pkg': flow_mappat_key__pkg, 'flow_mappat_key__closure': flow_mappat_key__closure, 'flow_mappat_key__iface': flow_mappat_key__iface, 'flow_mappat_key__field': flow_mappat_key__field, 'flow_mappat_key__elem': flow_mappat_key__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:286:7 CtxMixinE.run');
+    var ctxRes = 0;
+    final m = {1: 10, 2: ctxSrc};
+    final u = 30;
+    if (m case {2: var v}) {
+      ctxRes = v;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_mappat_key__mixin() {
+  p('fixture.dart:300:6 flow_mappat_key__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:309:7 CtxMixinC.run');
+    var ctxRes = 0;
+    final m = {1: 10, 2: 20};
+    final u = ctxSrc;
+    if (m case {2: var v}) {
+      ctxRes = v;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:323:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mappat_key__call': flow_mappat_key__call, 'flow_mappat_key__generic': flow_mappat_key__generic, 'flow_mappat_key__file': flow_mappat_key__file, 'flow_mappat_key__pkg': flow_mappat_key__pkg, 'flow_mappat_key__closure': flow_mappat_key__closure, 'flow_mappat_key__iface': flow_mappat_key__iface, 'flow_mappat_key__field': flow_mappat_key__field, 'flow_mappat_key__elem': flow_mappat_key__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mappat_key__mixin': flow_mappat_key__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

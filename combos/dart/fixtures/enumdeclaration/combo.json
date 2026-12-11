@@ -245,6 +245,32 @@
      "site": "fixture.dart:238:18"
     }
    ]
+  },
+  {
+   "func": "flow_enum_values_select__mixin",
+   "base": "enum-values-select",
+   "ctx": "mixin",
+   "sink": "fixture.dart:253:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:263:8",
+     "callee": "fixture.dart:248:8 CtxMixinI.run"
+    }
+   ]
+  },
+  {
+   "func": "ctrl_1__mixin",
+   "base": "ctrl-1",
+   "ctx": "mixin",
+   "sink": "fixture.dart:274:5",
+   "hops": [
+    {
+     "edge": "arg-param",
+     "site": "fixture.dart:284:8",
+     "callee": "fixture.dart:269:8 CtxMixinC.run"
+    }
+   ]
   }
  ]
 }

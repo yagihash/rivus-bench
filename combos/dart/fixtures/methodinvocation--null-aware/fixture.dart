@@ -855,4 +855,149 @@ void ctrl_2__elem() {
   sinkString(r ?? "");
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_arg__call': flow_null_aware_arg__call, 'flow_null_aware_arg__generic': flow_null_aware_arg__generic, 'flow_null_aware_arg__file': flow_null_aware_arg__file, 'flow_null_aware_arg__pkg': flow_null_aware_arg__pkg, 'flow_null_aware_arg__closure': flow_null_aware_arg__closure, 'flow_null_aware_arg__iface': flow_null_aware_arg__iface, 'flow_null_aware_arg__field': flow_null_aware_arg__field, 'flow_null_aware_arg__elem': flow_null_aware_arg__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__file': flow_null_aware_cond__file, 'flow_null_aware_cond__pkg': flow_null_aware_cond__pkg, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_null_aware_arg_string__call': flow_null_aware_arg_string__call, 'flow_null_aware_arg_string__generic': flow_null_aware_arg_string__generic, 'flow_null_aware_arg_string__file': flow_null_aware_arg_string__file, 'flow_null_aware_arg_string__pkg': flow_null_aware_arg_string__pkg, 'flow_null_aware_arg_string__closure': flow_null_aware_arg_string__closure, 'flow_null_aware_arg_string__iface': flow_null_aware_arg_string__iface, 'flow_null_aware_arg_string__field': flow_null_aware_arg_string__field, 'flow_null_aware_arg_string__elem': flow_null_aware_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+class Fxflow_null_aware_arg__mixin {
+  int m(int a) {
+    p('fixture.dart:859:7 Fxflow_null_aware_arg__mixin.m');
+    return a;
+  }
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:866:8 CtxMixinE.run');
+    final c = 20;
+    final u = 30;
+    final a = ctxSrc;
+    final base = Fxflow_null_aware_arg__mixin();
+    final Fxflow_null_aware_arg__mixin? o = c >= 0 && d() ? base : null;
+    final r = o?.m(a);
+    sink(r ?? 0);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_null_aware_arg__mixin() {
+  p('fixture.dart:880:6 flow_null_aware_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+class Fxflow_null_aware_cond__mixin {
+  int m(int a) {
+    p('fixture.dart:888:7 Fxflow_null_aware_cond__mixin.m');
+    return a;
+  }
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:895:8 CtxMixinI.run');
+    final c = ctxSrc;
+    final u = 30;
+    final a = 10;
+    final base = Fxflow_null_aware_cond__mixin();
+    final Fxflow_null_aware_cond__mixin? o = c >= 0 && d() ? base : null;
+    final r = o?.m(a);
+    sink(r ?? 0);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_null_aware_cond__mixin() {
+  p('fixture.dart:909:6 flow_null_aware_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_1__mixin {
+  int m(int a) {
+    p('fixture.dart:917:7 Fxctrl_1__mixin.m');
+    return a;
+  }
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:924:8 CtxMixinC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = 10;
+    final base = Fxctrl_1__mixin();
+    final Fxctrl_1__mixin? o = c >= 0 && d() ? base : null;
+    final r = o?.m(a);
+    sink(r ?? 0);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:938:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+class Fxflow_null_aware_arg_string__mixin {
+  String m(String a) {
+    p('fixture.dart:946:10 Fxflow_null_aware_arg_string__mixin.m');
+    return a;
+  }
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:953:8 CtxMixinSE.run');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final base = Fxflow_null_aware_arg_string__mixin();
+    final Fxflow_null_aware_arg_string__mixin? o = c >= 0 && d() ? base : null;
+    final r = o?.m(a);
+    sinkString(r ?? "");
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_null_aware_arg_string__mixin() {
+  p('fixture.dart:967:6 flow_null_aware_arg_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+class Fxctrl_2__mixin {
+  String m(String a) {
+    p('fixture.dart:975:10 Fxctrl_2__mixin.m');
+    return a;
+  }
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:982:8 CtxMixinSC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final base = Fxctrl_2__mixin();
+    final Fxctrl_2__mixin? o = c >= 0 && d() ? base : null;
+    final r = o?.m(a);
+    sinkString(r ?? "");
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:996:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_null_aware_arg__call': flow_null_aware_arg__call, 'flow_null_aware_arg__generic': flow_null_aware_arg__generic, 'flow_null_aware_arg__file': flow_null_aware_arg__file, 'flow_null_aware_arg__pkg': flow_null_aware_arg__pkg, 'flow_null_aware_arg__closure': flow_null_aware_arg__closure, 'flow_null_aware_arg__iface': flow_null_aware_arg__iface, 'flow_null_aware_arg__field': flow_null_aware_arg__field, 'flow_null_aware_arg__elem': flow_null_aware_arg__elem, 'flow_null_aware_cond__call': flow_null_aware_cond__call, 'flow_null_aware_cond__generic': flow_null_aware_cond__generic, 'flow_null_aware_cond__file': flow_null_aware_cond__file, 'flow_null_aware_cond__pkg': flow_null_aware_cond__pkg, 'flow_null_aware_cond__closure': flow_null_aware_cond__closure, 'flow_null_aware_cond__iface': flow_null_aware_cond__iface, 'flow_null_aware_cond__field': flow_null_aware_cond__field, 'flow_null_aware_cond__elem': flow_null_aware_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_null_aware_arg_string__call': flow_null_aware_arg_string__call, 'flow_null_aware_arg_string__generic': flow_null_aware_arg_string__generic, 'flow_null_aware_arg_string__file': flow_null_aware_arg_string__file, 'flow_null_aware_arg_string__pkg': flow_null_aware_arg_string__pkg, 'flow_null_aware_arg_string__closure': flow_null_aware_arg_string__closure, 'flow_null_aware_arg_string__iface': flow_null_aware_arg_string__iface, 'flow_null_aware_arg_string__field': flow_null_aware_arg_string__field, 'flow_null_aware_arg_string__elem': flow_null_aware_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_null_aware_arg__mixin': flow_null_aware_arg__mixin, 'flow_null_aware_cond__mixin': flow_null_aware_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_null_aware_arg_string__mixin': flow_null_aware_arg_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

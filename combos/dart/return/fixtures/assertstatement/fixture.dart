@@ -454,4 +454,79 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_assert_message__call': flow_assert_message__call, 'flow_assert_message__generic': flow_assert_message__generic, 'flow_assert_message__file': flow_assert_message__file, 'flow_assert_message__pkg': flow_assert_message__pkg, 'flow_assert_message__closure': flow_assert_message__closure, 'flow_assert_message__iface': flow_assert_message__iface, 'flow_assert_message__field': flow_assert_message__field, 'flow_assert_message__elem': flow_assert_message__elem, 'flow_assert_cond__call': flow_assert_cond__call, 'flow_assert_cond__generic': flow_assert_cond__generic, 'flow_assert_cond__file': flow_assert_cond__file, 'flow_assert_cond__pkg': flow_assert_cond__pkg, 'flow_assert_cond__closure': flow_assert_cond__closure, 'flow_assert_cond__iface': flow_assert_cond__iface, 'flow_assert_cond__field': flow_assert_cond__field, 'flow_assert_cond__elem': flow_assert_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:458:7 CtxMixinE.run');
+    var x = 10;
+    final c = 30;
+    final u = 40;
+    try {
+      assert(c >= 0 && d(), ctxSrc);
+    } on AssertionError catch (e) {
+      x = e.message as int;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_assert_message__mixin() {
+  p('fixture.dart:474:6 flow_assert_message__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:483:7 CtxMixinI.run');
+    var x = 10;
+    final c = ctxSrc;
+    final u = 40;
+    try {
+      assert(c >= 0 && d(), 20);
+    } on AssertionError catch (e) {
+      x = e.message as int;
+    }
+    return x;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_assert_cond__mixin() {
+  p('fixture.dart:499:6 flow_assert_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:508:7 CtxMixinC.run');
+    var x = 10;
+    final c = 30;
+    final u = ctxSrc;
+    try {
+      assert(c >= 0 && d(), 20);
+    } on AssertionError catch (e) {
+      x = e.message as int;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:524:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_assert_message__call': flow_assert_message__call, 'flow_assert_message__generic': flow_assert_message__generic, 'flow_assert_message__file': flow_assert_message__file, 'flow_assert_message__pkg': flow_assert_message__pkg, 'flow_assert_message__closure': flow_assert_message__closure, 'flow_assert_message__iface': flow_assert_message__iface, 'flow_assert_message__field': flow_assert_message__field, 'flow_assert_message__elem': flow_assert_message__elem, 'flow_assert_cond__call': flow_assert_cond__call, 'flow_assert_cond__generic': flow_assert_cond__generic, 'flow_assert_cond__file': flow_assert_cond__file, 'flow_assert_cond__pkg': flow_assert_cond__pkg, 'flow_assert_cond__closure': flow_assert_cond__closure, 'flow_assert_cond__iface': flow_assert_cond__iface, 'flow_assert_cond__field': flow_assert_cond__field, 'flow_assert_cond__elem': flow_assert_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_assert_message__mixin': flow_assert_message__mixin, 'flow_assert_cond__mixin': flow_assert_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

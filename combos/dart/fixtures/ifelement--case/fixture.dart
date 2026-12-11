@@ -580,4 +580,109 @@ void ctrl_2__elem() {
   sinkString(l.last);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_case_bind__call': flow_case_bind__call, 'flow_case_bind__generic': flow_case_bind__generic, 'flow_case_bind__file': flow_case_bind__file, 'flow_case_bind__pkg': flow_case_bind__pkg, 'flow_case_bind__closure': flow_case_bind__closure, 'flow_case_bind__iface': flow_case_bind__iface, 'flow_case_bind__field': flow_case_bind__field, 'flow_case_bind__elem': flow_case_bind__elem, 'flow_case_test__call': flow_case_test__call, 'flow_case_test__generic': flow_case_test__generic, 'flow_case_test__file': flow_case_test__file, 'flow_case_test__pkg': flow_case_test__pkg, 'flow_case_test__closure': flow_case_test__closure, 'flow_case_test__iface': flow_case_test__iface, 'flow_case_test__field': flow_case_test__field, 'flow_case_test__elem': flow_case_test__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_case_bind_string__call': flow_case_bind_string__call, 'flow_case_bind_string__generic': flow_case_bind_string__generic, 'flow_case_bind_string__file': flow_case_bind_string__file, 'flow_case_bind_string__pkg': flow_case_bind_string__pkg, 'flow_case_bind_string__closure': flow_case_bind_string__closure, 'flow_case_bind_string__iface': flow_case_bind_string__iface, 'flow_case_bind_string__field': flow_case_bind_string__field, 'flow_case_bind_string__elem': flow_case_bind_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:584:8 CtxMixinE.run');
+    final c = 20;
+    final u = 30;
+    final a = ctxSrc;
+    final Object o = c >= 0 && d() ? a : 1.5;
+    final l = [0, if (o case int v when v != 0) v];
+    sink(l.last);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_case_bind__mixin() {
+  p('fixture.dart:597:6 flow_case_bind__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:605:8 CtxMixinI.run');
+    final c = ctxSrc;
+    final u = 30;
+    final a = 10;
+    final Object o = c >= 0 && d() ? a : 1.5;
+    final l = [0, if (o case int v when v != 0) v];
+    sink(l.last);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_case_test__mixin() {
+  p('fixture.dart:618:6 flow_case_test__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:626:8 CtxMixinC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = 10;
+    final Object o = c >= 0 && d() ? a : 1.5;
+    final l = [0, if (o case int v when v != 0) v];
+    sink(l.last);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:639:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:647:8 CtxMixinSE.run');
+    final c = 20;
+    final u = "c30";
+    final a = ctxSrc;
+    final Object o = c >= 0 && d() ? a : 1.5;
+    final l = ["", if (o case String v when v != "") v];
+    sinkString(l.last);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_case_bind_string__mixin() {
+  p('fixture.dart:660:6 flow_case_bind_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:668:8 CtxMixinSC.run');
+    final c = 20;
+    final u = ctxSrc;
+    final a = "c10";
+    final Object o = c >= 0 && d() ? a : 1.5;
+    final l = ["", if (o case String v when v != "") v];
+    sinkString(l.last);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:681:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_case_bind__call': flow_case_bind__call, 'flow_case_bind__generic': flow_case_bind__generic, 'flow_case_bind__file': flow_case_bind__file, 'flow_case_bind__pkg': flow_case_bind__pkg, 'flow_case_bind__closure': flow_case_bind__closure, 'flow_case_bind__iface': flow_case_bind__iface, 'flow_case_bind__field': flow_case_bind__field, 'flow_case_bind__elem': flow_case_bind__elem, 'flow_case_test__call': flow_case_test__call, 'flow_case_test__generic': flow_case_test__generic, 'flow_case_test__file': flow_case_test__file, 'flow_case_test__pkg': flow_case_test__pkg, 'flow_case_test__closure': flow_case_test__closure, 'flow_case_test__iface': flow_case_test__iface, 'flow_case_test__field': flow_case_test__field, 'flow_case_test__elem': flow_case_test__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_case_bind_string__call': flow_case_bind_string__call, 'flow_case_bind_string__generic': flow_case_bind_string__generic, 'flow_case_bind_string__file': flow_case_bind_string__file, 'flow_case_bind_string__pkg': flow_case_bind_string__pkg, 'flow_case_bind_string__closure': flow_case_bind_string__closure, 'flow_case_bind_string__iface': flow_case_bind_string__iface, 'flow_case_bind_string__field': flow_case_bind_string__field, 'flow_case_bind_string__elem': flow_case_bind_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_case_bind__mixin': flow_case_bind__mixin, 'flow_case_test__mixin': flow_case_test__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_case_bind_string__mixin': flow_case_bind_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

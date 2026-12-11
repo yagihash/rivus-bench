@@ -258,4 +258,46 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patdecl_second__call': flow_patdecl_second__call, 'flow_patdecl_second__generic': flow_patdecl_second__generic, 'flow_patdecl_second__file': flow_patdecl_second__file, 'flow_patdecl_second__pkg': flow_patdecl_second__pkg, 'flow_patdecl_second__closure': flow_patdecl_second__closure, 'flow_patdecl_second__iface': flow_patdecl_second__iface, 'flow_patdecl_second__field': flow_patdecl_second__field, 'flow_patdecl_second__elem': flow_patdecl_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:262:7 CtxMixinE.run');
+    final a = 10;
+    final b = ctxSrc;
+    var (c, e) = (a, b);
+    final u = 30;
+    return e;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_patdecl_second__mixin() {
+  p('fixture.dart:274:6 flow_patdecl_second__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:283:7 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    var (c, e) = (a, b);
+    final u = ctxSrc;
+    return e;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:295:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patdecl_second__call': flow_patdecl_second__call, 'flow_patdecl_second__generic': flow_patdecl_second__generic, 'flow_patdecl_second__file': flow_patdecl_second__file, 'flow_patdecl_second__pkg': flow_patdecl_second__pkg, 'flow_patdecl_second__closure': flow_patdecl_second__closure, 'flow_patdecl_second__iface': flow_patdecl_second__iface, 'flow_patdecl_second__field': flow_patdecl_second__field, 'flow_patdecl_second__elem': flow_patdecl_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_patdecl_second__mixin': flow_patdecl_second__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

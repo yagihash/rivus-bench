@@ -14,6 +14,9 @@
 {"callee":"carrier/carrier.dart:79:10 Bsctrl_2__pkg.pass","combo":"dart-mixinonclause@pkg","ctx":"pkg","fixture":"mixinonclause","implicit":false,"site":"carrier/carrier.dart:88:18"}
 {"callee":"carrier/carrier.dart:86:10 Moctrl_2__pkg.pass","combo":"dart-mixinonclause@pkg","ctx":"pkg","fixture":"mixinonclause","implicit":false,"site":"carrier/carrier.dart:99:15"}
 {"callee":"carrier/carrier.dart:94:6 ctxPkgSC","combo":"dart-mixinonclause@pkg","ctx":"pkg","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:761:11"}
+{"callee":"fixture.dart:1002:10 Bsctrl_2__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:1011:18"}
+{"callee":"fixture.dart:1009:10 Moctrl_2__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:1023:17"}
+{"callee":"fixture.dart:1018:8 CtxMixinSC.run","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:1034:8"}
 {"callee":"fixture.dart:105:7 Bsflow_mixin_on_super_arg__closure.pass","combo":"dart-mixinonclause@closure","ctx":"closure","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:114:18"}
 {"callee":"fixture.dart:112:7 Moflow_mixin_on_super_arg__closure.pass","combo":"dart-mixinonclause@closure","ctx":"closure","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:128:17"}
 {"callee":"fixture.dart:123:17 func-lit","combo":"dart-mixinonclause@closure","ctx":"closure","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:131:8"}
@@ -86,3 +89,12 @@
 {"callee":"fixture.dart:84:7 Moflow_mixin_on_super_arg__file.pass","combo":"dart-mixinonclause@file","ctx":"file","fixture":"mixinonclause","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:866:10 Bsctrl_2__elem.pass","combo":"dart-mixinonclause@elem","ctx":"elem","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:875:18"}
 {"callee":"fixture.dart:873:10 Moctrl_2__elem.pass","combo":"dart-mixinonclause@elem","ctx":"elem","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:889:15"}
+{"callee":"fixture.dart:894:7 Bsflow_mixin_on_super_arg__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:903:18"}
+{"callee":"fixture.dart:901:7 Moflow_mixin_on_super_arg__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:915:17"}
+{"callee":"fixture.dart:910:8 CtxMixinE.run","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:926:8"}
+{"callee":"fixture.dart:930:7 Bsctrl_1__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:939:18"}
+{"callee":"fixture.dart:937:7 Moctrl_1__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:951:17"}
+{"callee":"fixture.dart:946:8 CtxMixinC.run","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:962:8"}
+{"callee":"fixture.dart:966:10 Bsflow_mixin_on_super_arg_string__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:975:18"}
+{"callee":"fixture.dart:973:10 Moflow_mixin_on_super_arg_string__mixin.pass","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:987:17"}
+{"callee":"fixture.dart:982:8 CtxMixinSE.run","combo":"dart-mixinonclause@mixin","ctx":"mixin","fixture":"mixinonclause","implicit":false,"site":"fixture.dart:998:8"}

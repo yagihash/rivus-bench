@@ -382,4 +382,67 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_map_value__call': flow_map_value__call, 'flow_map_value__generic': flow_map_value__generic, 'flow_map_value__file': flow_map_value__file, 'flow_map_value__pkg': flow_map_value__pkg, 'flow_map_value__closure': flow_map_value__closure, 'flow_map_value__iface': flow_map_value__iface, 'flow_map_value__field': flow_map_value__field, 'flow_map_value__elem': flow_map_value__elem, 'flow_map_key__call': flow_map_key__call, 'flow_map_key__generic': flow_map_key__generic, 'flow_map_key__file': flow_map_key__file, 'flow_map_key__pkg': flow_map_key__pkg, 'flow_map_key__closure': flow_map_key__closure, 'flow_map_key__iface': flow_map_key__iface, 'flow_map_key__field': flow_map_key__field, 'flow_map_key__elem': flow_map_key__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:386:7 CtxMixinE.run');
+    final u = 30;
+    final a = ctxSrc;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_map_value__mixin() {
+  p('fixture.dart:398:6 flow_map_value__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:407:7 CtxMixinI.run');
+    final u = 30;
+    final a = 10;
+    final k = ctxSrc;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_map_key__mixin() {
+  p('fixture.dart:419:6 flow_map_key__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:428:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final k = 20;
+    final m = {k & 1: a, 2: 0};
+    return m[0] ?? -5;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:440:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_map_value__call': flow_map_value__call, 'flow_map_value__generic': flow_map_value__generic, 'flow_map_value__file': flow_map_value__file, 'flow_map_value__pkg': flow_map_value__pkg, 'flow_map_value__closure': flow_map_value__closure, 'flow_map_value__iface': flow_map_value__iface, 'flow_map_value__field': flow_map_value__field, 'flow_map_value__elem': flow_map_value__elem, 'flow_map_key__call': flow_map_key__call, 'flow_map_key__generic': flow_map_key__generic, 'flow_map_key__file': flow_map_key__file, 'flow_map_key__pkg': flow_map_key__pkg, 'flow_map_key__closure': flow_map_key__closure, 'flow_map_key__iface': flow_map_key__iface, 'flow_map_key__field': flow_map_key__field, 'flow_map_key__elem': flow_map_key__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_map_value__mixin': flow_map_value__mixin, 'flow_map_key__mixin': flow_map_key__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

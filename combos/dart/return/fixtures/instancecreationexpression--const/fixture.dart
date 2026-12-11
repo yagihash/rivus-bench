@@ -316,4 +316,54 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_const_arg__call': flow_const_arg__call, 'flow_const_arg__generic': flow_const_arg__generic, 'flow_const_arg__file': flow_const_arg__file, 'flow_const_arg__pkg': flow_const_arg__pkg, 'flow_const_arg__closure': flow_const_arg__closure, 'flow_const_arg__iface': flow_const_arg__iface, 'flow_const_arg__field': flow_const_arg__field, 'flow_const_arg__elem': flow_const_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Csflow_const_arg__mixin {
+  final int n;
+  const Csflow_const_arg__mixin(this.n);
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:325:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = const Csflow_const_arg__mixin(-5).n + a;
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_const_arg__mixin() {
+  p('fixture.dart:336:6 flow_const_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Csctrl_1__mixin {
+  final int n;
+  const Csctrl_1__mixin(this.n);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:350:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = const Csctrl_1__mixin(-5).n + a;
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:361:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_const_arg__call': flow_const_arg__call, 'flow_const_arg__generic': flow_const_arg__generic, 'flow_const_arg__file': flow_const_arg__file, 'flow_const_arg__pkg': flow_const_arg__pkg, 'flow_const_arg__closure': flow_const_arg__closure, 'flow_const_arg__iface': flow_const_arg__iface, 'flow_const_arg__field': flow_const_arg__field, 'flow_const_arg__elem': flow_const_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_const_arg__mixin': flow_const_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

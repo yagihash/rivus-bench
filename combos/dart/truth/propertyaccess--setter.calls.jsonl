@@ -85,4 +85,16 @@
 {"callee":"fixture.dart:76:7 Bxflow_set_get__file.v","combo":"dart-propertyaccess--setter@file","ctx":"file","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"carrier.part.dart:8:5"}
 {"callee":"fixture.dart:782:14 Bxctrl_2__elem.v","combo":"dart-propertyaccess--setter@elem","ctx":"elem","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:801:15"}
 {"callee":"fixture.dart:786:7 Bxctrl_2__elem.v","combo":"dart-propertyaccess--setter@elem","ctx":"elem","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:800:5"}
+{"callee":"fixture.dart:807:11 Bxflow_set_get__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:824:17"}
+{"callee":"fixture.dart:811:7 Bxflow_set_get__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:823:7"}
+{"callee":"fixture.dart:818:8 CtxMixinE.run","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:835:8"}
+{"callee":"fixture.dart:840:11 Bxctrl_1__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:857:17"}
+{"callee":"fixture.dart:844:7 Bxctrl_1__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:856:7"}
+{"callee":"fixture.dart:851:8 CtxMixinC.run","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:868:8"}
+{"callee":"fixture.dart:873:14 Bxflow_set_get_string__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:890:17"}
+{"callee":"fixture.dart:877:7 Bxflow_set_get_string__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:889:7"}
+{"callee":"fixture.dart:884:8 CtxMixinSE.run","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:901:8"}
+{"callee":"fixture.dart:906:14 Bxctrl_2__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:923:17"}
+{"callee":"fixture.dart:910:7 Bxctrl_2__mixin.v","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":true,"kind":"setter","site":"fixture.dart:922:7"}
+{"callee":"fixture.dart:917:8 CtxMixinSC.run","combo":"dart-propertyaccess--setter@mixin","ctx":"mixin","fixture":"propertyaccess--setter","implicit":false,"site":"fixture.dart:934:8"}
 {"callee":"fixture.dart:96:11 Bxflow_set_get__closure.v","combo":"dart-propertyaccess--setter@closure","ctx":"closure","fixture":"propertyaccess--setter","implicit":true,"kind":"getter","site":"fixture.dart:115:17"}

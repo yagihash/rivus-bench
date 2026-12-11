@@ -282,4 +282,50 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_cast_pass__call': flow_cast_pass__call, 'flow_cast_pass__generic': flow_cast_pass__generic, 'flow_cast_pass__file': flow_cast_pass__file, 'flow_cast_pass__pkg': flow_cast_pass__pkg, 'flow_cast_pass__closure': flow_cast_pass__closure, 'flow_cast_pass__iface': flow_cast_pass__iface, 'flow_cast_pass__field': flow_cast_pass__field, 'flow_cast_pass__elem': flow_cast_pass__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:286:7 CtxMixinE.run');
+    var ctxRes = 0;
+    final Object o = ctxSrc;
+    final u = 20;
+    if (o case var x as int) {
+      ctxRes = x;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_cast_pass__mixin() {
+  p('fixture.dart:300:6 flow_cast_pass__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:309:7 CtxMixinC.run');
+    var ctxRes = 0;
+    final Object o = 10;
+    final u = ctxSrc;
+    if (o case var x as int) {
+      ctxRes = x;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:323:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_cast_pass__call': flow_cast_pass__call, 'flow_cast_pass__generic': flow_cast_pass__generic, 'flow_cast_pass__file': flow_cast_pass__file, 'flow_cast_pass__pkg': flow_cast_pass__pkg, 'flow_cast_pass__closure': flow_cast_pass__closure, 'flow_cast_pass__iface': flow_cast_pass__iface, 'flow_cast_pass__field': flow_cast_pass__field, 'flow_cast_pass__elem': flow_cast_pass__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_cast_pass__mixin': flow_cast_pass__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

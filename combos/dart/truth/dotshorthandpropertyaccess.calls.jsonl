@@ -21,4 +21,8 @@
 {"callee":"fixture.dart:496:6 ctxGenSC","combo":"dart-dotshorthandpropertyaccess@generic","ctx":"generic","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:493:3"}
 {"callee":"fixture.dart:533:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure","ctx":"closure","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:541:8"}
 {"callee":"fixture.dart:555:8 CtxImplSC.run","combo":"dart-dotshorthandpropertyaccess@iface","ctx":"iface","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:569:8"}
+{"callee":"fixture.dart:620:8 CtxMixinE.run","combo":"dart-dotshorthandpropertyaccess@mixin","ctx":"mixin","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:636:8"}
+{"callee":"fixture.dart:646:8 CtxMixinC.run","combo":"dart-dotshorthandpropertyaccess@mixin","ctx":"mixin","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:662:8"}
+{"callee":"fixture.dart:672:8 CtxMixinSE.run","combo":"dart-dotshorthandpropertyaccess@mixin","ctx":"mixin","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:688:8"}
+{"callee":"fixture.dart:698:8 CtxMixinSC.run","combo":"dart-dotshorthandpropertyaccess@mixin","ctx":"mixin","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:714:8"}
 {"callee":"fixture.dart:83:17 func-lit","combo":"dart-dotshorthandpropertyaccess@closure","ctx":"closure","fixture":"dotshorthandpropertyaccess","implicit":false,"site":"fixture.dart:91:8"}

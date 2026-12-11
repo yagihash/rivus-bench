@@ -342,4 +342,60 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_rethrown_param__call': flow_rethrown_param__call, 'flow_rethrown_param__generic': flow_rethrown_param__generic, 'flow_rethrown_param__file': flow_rethrown_param__file, 'flow_rethrown_param__pkg': flow_rethrown_param__pkg, 'flow_rethrown_param__closure': flow_rethrown_param__closure, 'flow_rethrown_param__iface': flow_rethrown_param__iface, 'flow_rethrown_param__field': flow_rethrown_param__field, 'flow_rethrown_param__elem': flow_rethrown_param__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:346:7 CtxMixinE.run');
+    final u = 30;
+    var x = 20;
+    try {
+      try {
+        throw ctxSrc;
+      } catch (e) {
+        rethrow;
+      }
+    } on int catch (e) {
+      x = e;
+    }
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_rethrown_param__mixin() {
+  p('fixture.dart:365:6 flow_rethrown_param__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:374:7 CtxMixinC.run');
+    final u = 30;
+    var x = ctxSrc;
+    try {
+      try {
+        throw 10;
+      } catch (e) {
+        rethrow;
+      }
+    } on int catch (e) {
+      x = e;
+    }
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:393:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_rethrown_param__call': flow_rethrown_param__call, 'flow_rethrown_param__generic': flow_rethrown_param__generic, 'flow_rethrown_param__file': flow_rethrown_param__file, 'flow_rethrown_param__pkg': flow_rethrown_param__pkg, 'flow_rethrown_param__closure': flow_rethrown_param__closure, 'flow_rethrown_param__iface': flow_rethrown_param__iface, 'flow_rethrown_param__field': flow_rethrown_param__field, 'flow_rethrown_param__elem': flow_rethrown_param__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_rethrown_param__mixin': flow_rethrown_param__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

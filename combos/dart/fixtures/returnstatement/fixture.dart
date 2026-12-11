@@ -860,4 +860,149 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_return_early__call': flow_return_early__call, 'flow_return_early__generic': flow_return_early__generic, 'flow_return_early__file': flow_return_early__file, 'flow_return_early__pkg': flow_return_early__pkg, 'flow_return_early__closure': flow_return_early__closure, 'flow_return_early__iface': flow_return_early__iface, 'flow_return_early__field': flow_return_early__field, 'flow_return_early__elem': flow_return_early__elem, 'flow_return_cond__call': flow_return_cond__call, 'flow_return_cond__generic': flow_return_cond__generic, 'flow_return_cond__file': flow_return_cond__file, 'flow_return_cond__pkg': flow_return_cond__pkg, 'flow_return_cond__closure': flow_return_cond__closure, 'flow_return_cond__iface': flow_return_cond__iface, 'flow_return_cond__field': flow_return_cond__field, 'flow_return_cond__elem': flow_return_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_return_early_string__call': flow_return_early_string__call, 'flow_return_early_string__generic': flow_return_early_string__generic, 'flow_return_early_string__file': flow_return_early_string__file, 'flow_return_early_string__pkg': flow_return_early_string__pkg, 'flow_return_early_string__closure': flow_return_early_string__closure, 'flow_return_early_string__iface': flow_return_early_string__iface, 'flow_return_early_string__field': flow_return_early_string__field, 'flow_return_early_string__elem': flow_return_early_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+int fflow_return_early__mixin(int v, int w, int c) {
+  p('fixture.dart:863:5 fflow_return_early__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:872:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final b = 20;
+    final c = 30;
+    final u = 40;
+    final r = fflow_return_early__mixin(a, b, c);
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_return_early__mixin() {
+  p('fixture.dart:885:6 flow_return_early__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+int fflow_return_cond__mixin(int v, int w, int c) {
+  p('fixture.dart:892:5 fflow_return_cond__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:901:8 CtxMixinI.run');
+    final a = 10;
+    final b = 20;
+    final c = ctxSrc;
+    final u = 40;
+    final r = fflow_return_cond__mixin(a, b, c);
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_return_cond__mixin() {
+  p('fixture.dart:914:6 flow_return_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+int fctrl_1__mixin(int v, int w, int c) {
+  p('fixture.dart:921:5 fctrl_1__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:930:8 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    final c = 30;
+    final u = ctxSrc;
+    final r = fctrl_1__mixin(a, b, c);
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:943:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+String fflow_return_early_string__mixin(String v, String w, int c) {
+  p('fixture.dart:950:8 fflow_return_early_string__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:959:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final b = "c20";
+    final c = 30;
+    final u = "c40";
+    final r = fflow_return_early_string__mixin(a, b, c);
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_return_early_string__mixin() {
+  p('fixture.dart:972:6 flow_return_early_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+String fctrl_2__mixin(String v, String w, int c) {
+  p('fixture.dart:979:8 fctrl_2__mixin');
+  if (c >= 0 && d()) {
+    return v;
+  }
+  return w;
+}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:988:8 CtxMixinSC.run');
+    final a = "c10";
+    final b = "c20";
+    final c = 30;
+    final u = ctxSrc;
+    final r = fctrl_2__mixin(a, b, c);
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:1001:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_return_early__call': flow_return_early__call, 'flow_return_early__generic': flow_return_early__generic, 'flow_return_early__file': flow_return_early__file, 'flow_return_early__pkg': flow_return_early__pkg, 'flow_return_early__closure': flow_return_early__closure, 'flow_return_early__iface': flow_return_early__iface, 'flow_return_early__field': flow_return_early__field, 'flow_return_early__elem': flow_return_early__elem, 'flow_return_cond__call': flow_return_cond__call, 'flow_return_cond__generic': flow_return_cond__generic, 'flow_return_cond__file': flow_return_cond__file, 'flow_return_cond__pkg': flow_return_cond__pkg, 'flow_return_cond__closure': flow_return_cond__closure, 'flow_return_cond__iface': flow_return_cond__iface, 'flow_return_cond__field': flow_return_cond__field, 'flow_return_cond__elem': flow_return_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_return_early_string__call': flow_return_early_string__call, 'flow_return_early_string__generic': flow_return_early_string__generic, 'flow_return_early_string__file': flow_return_early_string__file, 'flow_return_early_string__pkg': flow_return_early_string__pkg, 'flow_return_early_string__closure': flow_return_early_string__closure, 'flow_return_early_string__iface': flow_return_early_string__iface, 'flow_return_early_string__field': flow_return_early_string__field, 'flow_return_early_string__elem': flow_return_early_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_return_early__mixin': flow_return_early__mixin, 'flow_return_cond__mixin': flow_return_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_return_early_string__mixin': flow_return_early_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

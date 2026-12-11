@@ -226,4 +226,44 @@ void ctrl_1__elem() {
   sink(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_type_test__call': flow_type_test__call, 'flow_type_test__generic': flow_type_test__generic, 'flow_type_test__file': flow_type_test__file, 'flow_type_test__pkg': flow_type_test__pkg, 'flow_type_test__closure': flow_type_test__closure, 'flow_type_test__iface': flow_type_test__iface, 'flow_type_test__field': flow_type_test__field, 'flow_type_test__elem': flow_type_test__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinI {
+  void run(int ctxSrc) {
+    p('fixture.dart:230:8 CtxMixinI.run');
+    final u = 30;
+    final Object o1 = ctxSrc >= 0 ? 7 : 'n';
+    final Object o2 = [7, 'n'][20 & 1];
+    final r = (o1 is int ? 1 : 0) + (o2 is int ? 2 : 0);
+    sink(r);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_type_test__mixin() {
+  p('fixture.dart:242:6 flow_type_test__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  ctxH.run(ctxS);
+}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:250:8 CtxMixinC.run');
+    final u = ctxSrc;
+    final Object o1 = 10 >= 0 ? 7 : 'n';
+    final Object o2 = [7, 'n'][20 & 1];
+    final r = (o1 is int ? 1 : 0) + (o2 is int ? 2 : 0);
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:262:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_type_test__call': flow_type_test__call, 'flow_type_test__generic': flow_type_test__generic, 'flow_type_test__file': flow_type_test__file, 'flow_type_test__pkg': flow_type_test__pkg, 'flow_type_test__closure': flow_type_test__closure, 'flow_type_test__iface': flow_type_test__iface, 'flow_type_test__field': flow_type_test__field, 'flow_type_test__elem': flow_type_test__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_type_test__mixin': flow_type_test__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

@@ -1,0 +1,17 @@
+mixin CtxMixin{K} {
+  {RTYPE} <<def:c=CtxMixin{K}.run>>run({TYPE} {PARAM}){ASYNC} {
+    @@PROBE CtxMixin{K}.run|run@@
+    {BODY}
+    return {RET};
+  }
+}
+
+class CtxHost{K} with CtxMixin{K} {}
+
+{FTYPE} {FUNC}(){ASYNC} {
+  @@PROBE {FUNC}|{FUNC}@@
+  final ctxS = {SOURCE}();
+  final ctxH = CtxHost{K}();
+  final ctxV = {AWAIT}ctxH.<<hop:arg-param=c>><<hop:return-result=c>>run(ctxS);
+  sink(ctxV);
+}

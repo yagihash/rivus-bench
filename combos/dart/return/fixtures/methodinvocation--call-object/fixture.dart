@@ -692,4 +692,108 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_call_arg_result__call': flow_call_arg_result__call, 'flow_call_arg_result__generic': flow_call_arg_result__generic, 'flow_call_arg_result__file': flow_call_arg_result__file, 'flow_call_arg_result__pkg': flow_call_arg_result__pkg, 'flow_call_arg_result__closure': flow_call_arg_result__closure, 'flow_call_arg_result__iface': flow_call_arg_result__iface, 'flow_call_arg_result__field': flow_call_arg_result__field, 'flow_call_arg_result__elem': flow_call_arg_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Fxflow_call_arg_result__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxflow_call_arg_result__mixin? next;
+  int get v {
+    p('fixture.dart:700:11 Fxflow_call_arg_result__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:704:7 Fxflow_call_arg_result__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:708:8 Fxflow_call_arg_result__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:712:7 Fxflow_call_arg_result__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:716:7 Fxflow_call_arg_result__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:720:7 Fxflow_call_arg_result__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:727:7 CtxMixinE.run');
+    final u = 20;
+    final a = ctxSrc;
+    final o = Fxflow_call_arg_result__mixin();
+    final r = o.call(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_call_arg_result__mixin() {
+  p('fixture.dart:739:6 flow_call_arg_result__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Fxctrl_1__mixin {
+  int f = 0;
+  int h = 0;
+  int _v = 0;
+  Fxctrl_1__mixin? next;
+  int get v {
+    p('fixture.dart:752:11 Fxctrl_1__mixin.v');
+    return _v;
+  }
+  set v(int x) {
+    p('fixture.dart:756:7 Fxctrl_1__mixin.v');
+    _v = x;
+  }
+  void put(int a) {
+    p('fixture.dart:760:8 Fxctrl_1__mixin.put');
+    h = a;
+  }
+  int m(int a) {
+    p('fixture.dart:764:7 Fxctrl_1__mixin.m');
+    return a;
+  }
+  int addf(int a) {
+    p('fixture.dart:768:7 Fxctrl_1__mixin.addf');
+    return f + a;
+  }
+  int call(int a) {
+    p('fixture.dart:772:7 Fxctrl_1__mixin.call');
+    return a;
+  }
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:779:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final o = Fxctrl_1__mixin();
+    final r = o.call(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:791:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_call_arg_result__call': flow_call_arg_result__call, 'flow_call_arg_result__generic': flow_call_arg_result__generic, 'flow_call_arg_result__file': flow_call_arg_result__file, 'flow_call_arg_result__pkg': flow_call_arg_result__pkg, 'flow_call_arg_result__closure': flow_call_arg_result__closure, 'flow_call_arg_result__iface': flow_call_arg_result__iface, 'flow_call_arg_result__field': flow_call_arg_result__field, 'flow_call_arg_result__elem': flow_call_arg_result__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_call_arg_result__mixin': flow_call_arg_result__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

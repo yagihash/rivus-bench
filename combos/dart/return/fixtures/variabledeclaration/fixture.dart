@@ -222,4 +222,40 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_declarator_initializer__call': flow_declarator_initializer__call, 'flow_declarator_initializer__generic': flow_declarator_initializer__generic, 'flow_declarator_initializer__file': flow_declarator_initializer__file, 'flow_declarator_initializer__pkg': flow_declarator_initializer__pkg, 'flow_declarator_initializer__closure': flow_declarator_initializer__closure, 'flow_declarator_initializer__iface': flow_declarator_initializer__iface, 'flow_declarator_initializer__field': flow_declarator_initializer__field, 'flow_declarator_initializer__elem': flow_declarator_initializer__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:226:7 CtxMixinE.run');
+    var x = ctxSrc, y = 20;
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_declarator_initializer__mixin() {
+  p('fixture.dart:235:6 flow_declarator_initializer__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:244:7 CtxMixinC.run');
+    var x = 10, y = ctxSrc;
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:253:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_declarator_initializer__call': flow_declarator_initializer__call, 'flow_declarator_initializer__generic': flow_declarator_initializer__generic, 'flow_declarator_initializer__file': flow_declarator_initializer__file, 'flow_declarator_initializer__pkg': flow_declarator_initializer__pkg, 'flow_declarator_initializer__closure': flow_declarator_initializer__closure, 'flow_declarator_initializer__iface': flow_declarator_initializer__iface, 'flow_declarator_initializer__field': flow_declarator_initializer__field, 'flow_declarator_initializer__elem': flow_declarator_initializer__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_declarator_initializer__mixin': flow_declarator_initializer__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

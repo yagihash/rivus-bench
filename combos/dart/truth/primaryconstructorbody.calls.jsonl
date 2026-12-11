@@ -52,5 +52,13 @@
 {"callee":"fixture.dart:605:3 Qbctrl_2__field","combo":"dart-primaryconstructorbody@field","ctx":"field","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:622:13"}
 {"callee":"fixture.dart:61:3 Qbflow_body_init_field__file","combo":"dart-primaryconstructorbody@file","ctx":"file","fixture":"primaryconstructorbody","implicit":false,"site":"carrier.part.dart:7:13"}
 {"callee":"fixture.dart:629:3 Qbctrl_2__elem","combo":"dart-primaryconstructorbody@elem","ctx":"elem","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:641:13"}
+{"callee":"fixture.dart:648:3 Qbflow_body_init_field__mixin","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:658:15"}
+{"callee":"fixture.dart:654:8 CtxMixinE.run","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:669:8"}
+{"callee":"fixture.dart:675:3 Qbctrl_1__mixin","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:685:15"}
+{"callee":"fixture.dart:681:8 CtxMixinC.run","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:696:8"}
+{"callee":"fixture.dart:702:3 Qbflow_body_init_field_string__mixin","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:712:15"}
+{"callee":"fixture.dart:708:8 CtxMixinSE.run","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:723:8"}
+{"callee":"fixture.dart:729:3 Qbctrl_2__mixin","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:739:15"}
+{"callee":"fixture.dart:735:8 CtxMixinSC.run","combo":"dart-primaryconstructorbody@mixin","ctx":"mixin","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:750:8"}
 {"callee":"fixture.dart:81:3 Qbflow_body_init_field__closure","combo":"dart-primaryconstructorbody@closure","ctx":"closure","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:93:15"}
 {"callee":"fixture.dart:89:17 func-lit","combo":"dart-primaryconstructorbody@closure","ctx":"closure","fixture":"primaryconstructorbody","implicit":false,"site":"fixture.dart:96:8"}

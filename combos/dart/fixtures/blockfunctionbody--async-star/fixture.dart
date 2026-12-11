@@ -630,4 +630,112 @@ Future<void> ctrl_2__elem() async {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield__call': flow_async_star_yield__call, 'flow_async_star_yield__generic': flow_async_star_yield__generic, 'flow_async_star_yield__file': flow_async_star_yield__file, 'flow_async_star_yield__pkg': flow_async_star_yield__pkg, 'flow_async_star_yield__closure': flow_async_star_yield__closure, 'flow_async_star_yield__iface': flow_async_star_yield__iface, 'flow_async_star_yield__field': flow_async_star_yield__field, 'flow_async_star_yield__elem': flow_async_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_async_star_yield_string__call': flow_async_star_yield_string__call, 'flow_async_star_yield_string__generic': flow_async_star_yield_string__generic, 'flow_async_star_yield_string__file': flow_async_star_yield_string__file, 'flow_async_star_yield_string__pkg': flow_async_star_yield_string__pkg, 'flow_async_star_yield_string__closure': flow_async_star_yield_string__closure, 'flow_async_star_yield_string__iface': flow_async_star_yield_string__iface, 'flow_async_star_yield_string__field': flow_async_star_yield_string__field, 'flow_async_star_yield_string__elem': flow_async_star_yield_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+Stream<int> giveflow_async_star_yield__mixin(int v) async* {
+  p('fixture.dart:633:13 giveflow_async_star_yield__mixin');
+  yield v;
+}
+
+mixin CtxMixinE {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:639:16 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    var r = 0;
+    await for (final x in giveflow_async_star_yield__mixin(a)) {
+      r = x;
+    }
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+Future<void> flow_async_star_yield__mixin() async {
+  p('fixture.dart:653:14 flow_async_star_yield__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  await ctxH.run(ctxS);
+}
+
+Stream<int> givectrl_1__mixin(int v) async* {
+  p('fixture.dart:660:13 givectrl_1__mixin');
+  yield v;
+}
+
+mixin CtxMixinC {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:666:16 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    var r = 0;
+    await for (final x in givectrl_1__mixin(a)) {
+      r = x;
+    }
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+Future<void> ctrl_1__mixin() async {
+  p('fixture.dart:680:14 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  await ctxH.run(ctxS);
+}
+
+Stream<String> giveflow_async_star_yield_string__mixin(String v) async* {
+  p('fixture.dart:687:16 giveflow_async_star_yield_string__mixin');
+  yield v;
+}
+
+mixin CtxMixinSE {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:693:16 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    var r = "";
+    await for (final x in giveflow_async_star_yield_string__mixin(a)) {
+      r = x;
+    }
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+Future<void> flow_async_star_yield_string__mixin() async {
+  p('fixture.dart:707:14 flow_async_star_yield_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  await ctxH.run(ctxS);
+}
+
+Stream<String> givectrl_2__mixin(String v) async* {
+  p('fixture.dart:714:16 givectrl_2__mixin');
+  yield v;
+}
+
+mixin CtxMixinSC {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:720:16 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    var r = "";
+    await for (final x in givectrl_2__mixin(a)) {
+      r = x;
+    }
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+Future<void> ctrl_2__mixin() async {
+  p('fixture.dart:734:14 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  await ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_async_star_yield__call': flow_async_star_yield__call, 'flow_async_star_yield__generic': flow_async_star_yield__generic, 'flow_async_star_yield__file': flow_async_star_yield__file, 'flow_async_star_yield__pkg': flow_async_star_yield__pkg, 'flow_async_star_yield__closure': flow_async_star_yield__closure, 'flow_async_star_yield__iface': flow_async_star_yield__iface, 'flow_async_star_yield__field': flow_async_star_yield__field, 'flow_async_star_yield__elem': flow_async_star_yield__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_async_star_yield_string__call': flow_async_star_yield_string__call, 'flow_async_star_yield_string__generic': flow_async_star_yield_string__generic, 'flow_async_star_yield_string__file': flow_async_star_yield_string__file, 'flow_async_star_yield_string__pkg': flow_async_star_yield_string__pkg, 'flow_async_star_yield_string__closure': flow_async_star_yield_string__closure, 'flow_async_star_yield_string__iface': flow_async_star_yield_string__iface, 'flow_async_star_yield_string__field': flow_async_star_yield_string__field, 'flow_async_star_yield_string__elem': flow_async_star_yield_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_async_star_yield__mixin': flow_async_star_yield__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_async_star_yield_string__mixin': flow_async_star_yield_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

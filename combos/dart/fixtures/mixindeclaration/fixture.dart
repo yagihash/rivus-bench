@@ -666,4 +666,116 @@ void ctrl_2__elem() {
   sinkString(r);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg__call': flow_mixin_method_arg__call, 'flow_mixin_method_arg__generic': flow_mixin_method_arg__generic, 'flow_mixin_method_arg__file': flow_mixin_method_arg__file, 'flow_mixin_method_arg__pkg': flow_mixin_method_arg__pkg, 'flow_mixin_method_arg__closure': flow_mixin_method_arg__closure, 'flow_mixin_method_arg__iface': flow_mixin_method_arg__iface, 'flow_mixin_method_arg__field': flow_mixin_method_arg__field, 'flow_mixin_method_arg__elem': flow_mixin_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_method_arg_string__call': flow_mixin_method_arg_string__call, 'flow_mixin_method_arg_string__generic': flow_mixin_method_arg_string__generic, 'flow_mixin_method_arg_string__file': flow_mixin_method_arg_string__file, 'flow_mixin_method_arg_string__pkg': flow_mixin_method_arg_string__pkg, 'flow_mixin_method_arg_string__closure': flow_mixin_method_arg_string__closure, 'flow_mixin_method_arg_string__iface': flow_mixin_method_arg_string__iface, 'flow_mixin_method_arg_string__field': flow_mixin_method_arg_string__field, 'flow_mixin_method_arg_string__elem': flow_mixin_method_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+mixin Passflow_mixin_method_arg__mixin {
+  int pass(int x) {
+    p('fixture.dart:670:7 Passflow_mixin_method_arg__mixin.pass');
+    return x;
+  }
+}
+class Hostflow_mixin_method_arg__mixin with Passflow_mixin_method_arg__mixin {}
+
+mixin CtxMixinE {
+  void run(int ctxSrc) {
+    p('fixture.dart:678:8 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final h = Hostflow_mixin_method_arg__mixin();
+    final r = h.pass(a);
+    sink(r);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_mixin_method_arg__mixin() {
+  p('fixture.dart:690:6 flow_mixin_method_arg__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  ctxH.run(ctxS);
+}
+
+mixin Passctrl_1__mixin {
+  int pass(int x) {
+    p('fixture.dart:698:7 Passctrl_1__mixin.pass');
+    return x;
+  }
+}
+class Hostctrl_1__mixin with Passctrl_1__mixin {}
+
+mixin CtxMixinC {
+  void run(int ctxSrc) {
+    p('fixture.dart:706:8 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final h = Hostctrl_1__mixin();
+    final r = h.pass(a);
+    sink(r);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:718:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  ctxH.run(ctxS);
+}
+
+mixin Passflow_mixin_method_arg_string__mixin {
+  String pass(String x) {
+    p('fixture.dart:726:10 Passflow_mixin_method_arg_string__mixin.pass');
+    return x;
+  }
+}
+class Hostflow_mixin_method_arg_string__mixin with Passflow_mixin_method_arg_string__mixin {}
+
+mixin CtxMixinSE {
+  void run(String ctxSrc) {
+    p('fixture.dart:734:8 CtxMixinSE.run');
+    final a = ctxSrc;
+    final u = "c20";
+    final h = Hostflow_mixin_method_arg_string__mixin();
+    final r = h.pass(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+void flow_mixin_method_arg_string__mixin() {
+  p('fixture.dart:746:6 flow_mixin_method_arg_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  ctxH.run(ctxS);
+}
+
+mixin Passctrl_2__mixin {
+  String pass(String x) {
+    p('fixture.dart:754:10 Passctrl_2__mixin.pass');
+    return x;
+  }
+}
+class Hostctrl_2__mixin with Passctrl_2__mixin {}
+
+mixin CtxMixinSC {
+  void run(String ctxSrc) {
+    p('fixture.dart:762:8 CtxMixinSC.run');
+    final a = "c10";
+    final u = ctxSrc;
+    final h = Hostctrl_2__mixin();
+    final r = h.pass(a);
+    sinkString(r);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+void ctrl_2__mixin() {
+  p('fixture.dart:774:6 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_mixin_method_arg__call': flow_mixin_method_arg__call, 'flow_mixin_method_arg__generic': flow_mixin_method_arg__generic, 'flow_mixin_method_arg__file': flow_mixin_method_arg__file, 'flow_mixin_method_arg__pkg': flow_mixin_method_arg__pkg, 'flow_mixin_method_arg__closure': flow_mixin_method_arg__closure, 'flow_mixin_method_arg__iface': flow_mixin_method_arg__iface, 'flow_mixin_method_arg__field': flow_mixin_method_arg__field, 'flow_mixin_method_arg__elem': flow_mixin_method_arg__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_mixin_method_arg_string__call': flow_mixin_method_arg_string__call, 'flow_mixin_method_arg_string__generic': flow_mixin_method_arg_string__generic, 'flow_mixin_method_arg_string__file': flow_mixin_method_arg_string__file, 'flow_mixin_method_arg_string__pkg': flow_mixin_method_arg_string__pkg, 'flow_mixin_method_arg_string__closure': flow_mixin_method_arg_string__closure, 'flow_mixin_method_arg_string__iface': flow_mixin_method_arg_string__iface, 'flow_mixin_method_arg_string__field': flow_mixin_method_arg_string__field, 'flow_mixin_method_arg_string__elem': flow_mixin_method_arg_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_mixin_method_arg__mixin': flow_mixin_method_arg__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_mixin_method_arg_string__mixin': flow_mixin_method_arg_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};

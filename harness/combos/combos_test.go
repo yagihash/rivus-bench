@@ -60,14 +60,14 @@ func TestAsyncContexts(t *testing.T) {
 }
 
 func TestContexts(t *testing.T) {
-	for lang, na := range map[string]int{"go": 13, "dart": 12, "rust": 14} { // G18: the 7 async contexts of the other two languages, Dart's ref too; G22: the dyn contexts of the others
+	for lang, na := range map[string]int{"go": 14, "dart": 12, "rust": 15} { // G23: mixin is n/a in Go and Rust; G18: the 7 async contexts of the other two languages, Dart's ref too; G22: the dyn contexts of the others
 		n := 0
 		for _, c := range Contexts(lang) {
 			if c.NA != "" {
 				n++
 			}
 		}
-		want := 30
+		want := 31 // G23: `mixin` too
 		if lang == "rust" {
 			want += len(staticOwn) // G23: the static dispatch contexts are Rust's own, the others get no cell for them
 		}

@@ -20,5 +20,8 @@
 {"callee":"fixture.dart:40:5 ctxGenE","combo":"dart-assertstatement@generic:ret","ctx":"generic","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:36:16"}
 {"callee":"fixture.dart:413:8 CtxBoxC.run","combo":"dart-assertstatement@field:ret","ctx":"field","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:431:8"}
 {"callee":"fixture.dart:436:11 ctxElemC","combo":"dart-assertstatement@elem:ret","ctx":"elem","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:452:16"}
+{"callee":"fixture.dart:458:7 CtxMixinE.run","combo":"dart-assertstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:478:21"}
+{"callee":"fixture.dart:483:7 CtxMixinI.run","combo":"dart-assertstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:503:21"}
+{"callee":"fixture.dart:508:7 CtxMixinC.run","combo":"dart-assertstatement@mixin:ret","ctx":"mixin","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:528:21"}
 {"callee":"fixture.dart:71:17 func-lit","combo":"dart-assertstatement@closure:ret","ctx":"closure","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:83:21"}
 {"callee":"fixture.dart:92:7 CtxImplE.run","combo":"dart-assertstatement@iface:ret","ctx":"iface","dir":"ret","fixture":"assertstatement","implicit":false,"site":"fixture.dart:110:21"}

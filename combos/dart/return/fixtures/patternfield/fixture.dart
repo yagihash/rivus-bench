@@ -390,4 +390,66 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__file': flow_patfield_second__file, 'flow_patfield_second__pkg': flow_patfield_second__pkg, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+class Pairflow_patfield_second__mixin {
+  final int first;
+  final int second;
+  const Pairflow_patfield_second__mixin(this.first, this.second);
+}
+
+mixin CtxMixinI {
+  int run(int ctxSrc) {
+    p('fixture.dart:400:7 CtxMixinI.run');
+    var ctxRes = 0;
+    final a = 10;
+    final b = ctxSrc;
+    final pr = Pairflow_patfield_second__mixin(a, b);
+    final u = 30;
+    if (pr case Pairflow_patfield_second__mixin(second: var v)) {
+      ctxRes = v;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+void flow_patfield_second__mixin() {
+  p('fixture.dart:416:6 flow_patfield_second__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+class Pairctrl_1__mixin {
+  final int first;
+  final int second;
+  const Pairctrl_1__mixin(this.first, this.second);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:431:7 CtxMixinC.run');
+    var ctxRes = 0;
+    final a = 10;
+    final b = 20;
+    final pr = Pairctrl_1__mixin(a, b);
+    final u = ctxSrc;
+    if (pr case Pairctrl_1__mixin(second: var v)) {
+      ctxRes = v;
+    }
+    return ctxRes;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:447:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_patfield_second__call': flow_patfield_second__call, 'flow_patfield_second__generic': flow_patfield_second__generic, 'flow_patfield_second__file': flow_patfield_second__file, 'flow_patfield_second__pkg': flow_patfield_second__pkg, 'flow_patfield_second__closure': flow_patfield_second__closure, 'flow_patfield_second__iface': flow_patfield_second__iface, 'flow_patfield_second__field': flow_patfield_second__field, 'flow_patfield_second__elem': flow_patfield_second__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_patfield_second__mixin': flow_patfield_second__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

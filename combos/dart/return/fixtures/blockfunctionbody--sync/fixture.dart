@@ -316,4 +316,54 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_sync_return__call': flow_sync_return__call, 'flow_sync_return__generic': flow_sync_return__generic, 'flow_sync_return__file': flow_sync_return__file, 'flow_sync_return__pkg': flow_sync_return__pkg, 'flow_sync_return__closure': flow_sync_return__closure, 'flow_sync_return__iface': flow_sync_return__iface, 'flow_sync_return__field': flow_sync_return__field, 'flow_sync_return__elem': flow_sync_return__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+int giveflow_sync_return__mixin(int v) {
+  p('fixture.dart:319:5 giveflow_sync_return__mixin');
+  return v;
+}
+
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:325:7 CtxMixinE.run');
+    final a = ctxSrc;
+    final u = 20;
+    final r = giveflow_sync_return__mixin(a);
+    return r;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_sync_return__mixin() {
+  p('fixture.dart:336:6 flow_sync_return__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+int givectrl_1__mixin(int v) {
+  p('fixture.dart:344:5 givectrl_1__mixin');
+  return v;
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:350:7 CtxMixinC.run');
+    final a = 10;
+    final u = ctxSrc;
+    final r = givectrl_1__mixin(a);
+    return r;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:361:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_sync_return__call': flow_sync_return__call, 'flow_sync_return__generic': flow_sync_return__generic, 'flow_sync_return__file': flow_sync_return__file, 'flow_sync_return__pkg': flow_sync_return__pkg, 'flow_sync_return__closure': flow_sync_return__closure, 'flow_sync_return__iface': flow_sync_return__iface, 'flow_sync_return__field': flow_sync_return__field, 'flow_sync_return__elem': flow_sync_return__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_sync_return__mixin': flow_sync_return__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

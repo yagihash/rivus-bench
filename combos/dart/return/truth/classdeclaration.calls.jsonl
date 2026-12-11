@@ -25,7 +25,11 @@
 {"callee":"fixture.dart:316:8 CtxBoxC.run","combo":"dart-classdeclaration@field:ret","ctx":"field","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:330:8"}
 {"callee":"fixture.dart:336:7 Heldctrl_1__elem.give","combo":"dart-classdeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:347:15"}
 {"callee":"fixture.dart:342:11 ctxElemC","combo":"dart-classdeclaration@elem:ret","ctx":"elem","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:354:16"}
+{"callee":"fixture.dart:360:7 Heldflow_class_method_arg__mixin.give","combo":"dart-classdeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:372:17"}
+{"callee":"fixture.dart:367:7 CtxMixinE.run","combo":"dart-classdeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:383:21"}
 {"callee":"fixture.dart:37:7 Heldflow_class_method_arg__generic.give","combo":"dart-classdeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:56:15"}
+{"callee":"fixture.dart:388:7 Heldctrl_1__mixin.give","combo":"dart-classdeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:400:17"}
+{"callee":"fixture.dart:395:7 CtxMixinC.run","combo":"dart-classdeclaration@mixin:ret","ctx":"mixin","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:411:21"}
 {"callee":"fixture.dart:50:5 ctxGenE","combo":"dart-classdeclaration@generic:ret","ctx":"generic","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:46:16"}
 {"callee":"fixture.dart:61:7 Heldflow_class_method_arg__file.give","combo":"dart-classdeclaration@file:ret","ctx":"file","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:82:7 Heldflow_class_method_arg__closure.give","combo":"dart-classdeclaration@closure:ret","ctx":"closure","dir":"ret","fixture":"classdeclaration","implicit":false,"site":"fixture.dart:96:17"}

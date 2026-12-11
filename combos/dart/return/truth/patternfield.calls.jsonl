@@ -12,5 +12,7 @@
 {"callee":"fixture.dart:312:7 CtxImplC.run","combo":"dart-patternfield@iface:ret","ctx":"iface","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:330:21"}
 {"callee":"fixture.dart:343:8 CtxBoxC.run","combo":"dart-patternfield@field:ret","ctx":"field","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:361:8"}
 {"callee":"fixture.dart:372:11 ctxElemC","combo":"dart-patternfield@elem:ret","ctx":"elem","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:388:16"}
+{"callee":"fixture.dart:400:7 CtxMixinI.run","combo":"dart-patternfield@mixin:ret","ctx":"mixin","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:420:21"}
+{"callee":"fixture.dart:431:7 CtxMixinC.run","combo":"dart-patternfield@mixin:ret","ctx":"mixin","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:451:21"}
 {"callee":"fixture.dart:52:5 ctxGenI","combo":"dart-patternfield@generic:ret","ctx":"generic","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:48:16"}
 {"callee":"fixture.dart:95:17 func-lit","combo":"dart-patternfield@closure:ret","ctx":"closure","dir":"ret","fixture":"patternfield","implicit":false,"site":"fixture.dart:107:21"}

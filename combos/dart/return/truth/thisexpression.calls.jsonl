@@ -26,7 +26,11 @@
 {"callee":"fixture.dart:352:8 CtxBoxC.run","combo":"dart-thisexpression@field:ret","ctx":"field","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:367:8"}
 {"callee":"fixture.dart:374:20 Cellctrl_1__elem.put","combo":"dart-thisexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:386:16"}
 {"callee":"fixture.dart:381:11 ctxElemC","combo":"dart-thisexpression@elem:ret","ctx":"elem","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:394:16"}
+{"callee":"fixture.dart:401:36 Cellflow_this_field_chain__mixin.put","combo":"dart-thisexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:414:18"}
+{"callee":"fixture.dart:409:7 CtxMixinE.run","combo":"dart-thisexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:426:21"}
 {"callee":"fixture.dart:41:38 Cellflow_this_field_chain__generic.put","combo":"dart-thisexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:61:16"}
+{"callee":"fixture.dart:432:21 Cellctrl_1__mixin.put","combo":"dart-thisexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:445:18"}
+{"callee":"fixture.dart:440:7 CtxMixinC.run","combo":"dart-thisexpression@mixin:ret","ctx":"mixin","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:457:21"}
 {"callee":"fixture.dart:55:5 ctxGenE","combo":"dart-thisexpression@generic:ret","ctx":"generic","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:51:16"}
 {"callee":"fixture.dart:68:35 Cellflow_this_field_chain__file.put","combo":"dart-thisexpression@file:ret","ctx":"file","dir":"ret","fixture":"thisexpression","implicit":false,"site":"carrier.part.dart:8:16"}
 {"callee":"fixture.dart:91:38 Cellflow_this_field_chain__closure.put","combo":"dart-thisexpression@closure:ret","ctx":"closure","dir":"ret","fixture":"thisexpression","implicit":false,"site":"fixture.dart:106:18"}

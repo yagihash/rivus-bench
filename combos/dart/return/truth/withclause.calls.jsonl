@@ -25,7 +25,11 @@
 {"callee":"fixture.dart:342:8 CtxBoxC.run","combo":"dart-withclause@field:ret","ctx":"field","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:356:8"}
 {"callee":"fixture.dart:362:7 Wmctrl_1__elem.pass","combo":"dart-withclause@elem:ret","ctx":"elem","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:375:15"}
 {"callee":"fixture.dart:370:11 ctxElemC","combo":"dart-withclause@elem:ret","ctx":"elem","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:382:16"}
+{"callee":"fixture.dart:388:7 Wmflow_mixin_super_arg__mixin.pass","combo":"dart-withclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:402:17"}
+{"callee":"fixture.dart:397:7 CtxMixinE.run","combo":"dart-withclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:413:21"}
 {"callee":"fixture.dart:39:7 Wmflow_mixin_super_arg__generic.pass","combo":"dart-withclause@generic:ret","ctx":"generic","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:60:15"}
+{"callee":"fixture.dart:418:7 Wmctrl_1__mixin.pass","combo":"dart-withclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:432:17"}
+{"callee":"fixture.dart:427:7 CtxMixinC.run","combo":"dart-withclause@mixin:ret","ctx":"mixin","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:443:21"}
 {"callee":"fixture.dart:54:5 ctxGenE","combo":"dart-withclause@generic:ret","ctx":"generic","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:50:16"}
 {"callee":"fixture.dart:65:7 Wmflow_mixin_super_arg__file.pass","combo":"dart-withclause@file:ret","ctx":"file","dir":"ret","fixture":"withclause","implicit":false,"site":"carrier.part.dart:8:15"}
 {"callee":"fixture.dart:88:7 Wmflow_mixin_super_arg__closure.pass","combo":"dart-withclause@closure:ret","ctx":"closure","dir":"ret","fixture":"withclause","implicit":false,"site":"fixture.dart:104:17"}

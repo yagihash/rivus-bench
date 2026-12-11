@@ -20,5 +20,9 @@
 {"callee":"fixture.dart:434:6 ctxGenSC","combo":"dart-throwexpression--expression@generic","ctx":"generic","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:431:3"}
 {"callee":"fixture.dart:463:17 func-lit","combo":"dart-throwexpression--expression@closure","ctx":"closure","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:475:8"}
 {"callee":"fixture.dart:483:8 CtxImplSC.run","combo":"dart-throwexpression--expression@iface","ctx":"iface","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:501:8"}
+{"callee":"fixture.dart:542:8 CtxMixinE.run","combo":"dart-throwexpression--expression@mixin","ctx":"mixin","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:562:8"}
+{"callee":"fixture.dart:566:8 CtxMixinC.run","combo":"dart-throwexpression--expression@mixin","ctx":"mixin","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:586:8"}
+{"callee":"fixture.dart:590:8 CtxMixinSE.run","combo":"dart-throwexpression--expression@mixin","ctx":"mixin","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:610:8"}
+{"callee":"fixture.dart:614:8 CtxMixinSC.run","combo":"dart-throwexpression--expression@mixin","ctx":"mixin","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:634:8"}
 {"callee":"fixture.dart:67:17 func-lit","combo":"dart-throwexpression--expression@closure","ctx":"closure","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:79:8"}
 {"callee":"fixture.dart:87:8 CtxImplE.run","combo":"dart-throwexpression--expression@iface","ctx":"iface","fixture":"throwexpression--expression","implicit":false,"site":"fixture.dart:105:8"}

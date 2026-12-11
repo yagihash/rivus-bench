@@ -270,4 +270,48 @@ void ctrl_1__elem() {
   sink(ctxR);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_eq_right__call': flow_eq_right__call, 'flow_eq_right__generic': flow_eq_right__generic, 'flow_eq_right__file': flow_eq_right__file, 'flow_eq_right__pkg': flow_eq_right__pkg, 'flow_eq_right__closure': flow_eq_right__closure, 'flow_eq_right__iface': flow_eq_right__iface, 'flow_eq_right__field': flow_eq_right__field, 'flow_eq_right__elem': flow_eq_right__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem};
+mixin CtxMixinE {
+  int run(int ctxSrc) {
+    p('fixture.dart:274:7 CtxMixinE.run');
+    final u = 30;
+    final a = 10;
+    final b = ctxSrc;
+    var x = a;
+    x = b;
+    return x;
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+void flow_eq_right__mixin() {
+  p('fixture.dart:287:6 flow_eq_right__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+mixin CtxMixinC {
+  int run(int ctxSrc) {
+    p('fixture.dart:296:7 CtxMixinC.run');
+    final u = ctxSrc;
+    final a = 10;
+    final b = 20;
+    var x = a;
+    x = b;
+    return x;
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+void ctrl_1__mixin() {
+  p('fixture.dart:309:6 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  final ctxV = ctxH.run(ctxS);
+  sink(ctxV);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_eq_right__call': flow_eq_right__call, 'flow_eq_right__generic': flow_eq_right__generic, 'flow_eq_right__file': flow_eq_right__file, 'flow_eq_right__pkg': flow_eq_right__pkg, 'flow_eq_right__closure': flow_eq_right__closure, 'flow_eq_right__iface': flow_eq_right__iface, 'flow_eq_right__field': flow_eq_right__field, 'flow_eq_right__elem': flow_eq_right__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_eq_right__mixin': flow_eq_right__mixin, 'ctrl_1__mixin': ctrl_1__mixin};

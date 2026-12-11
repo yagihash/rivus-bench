@@ -970,4 +970,169 @@ Future<void> ctrl_2__elem() async {
   sinkString(x);
 }
 
-final Map<String, dynamic Function()> flowVariants = {'flow_awaitfor_first__call': flow_awaitfor_first__call, 'flow_awaitfor_first__generic': flow_awaitfor_first__generic, 'flow_awaitfor_first__file': flow_awaitfor_first__file, 'flow_awaitfor_first__pkg': flow_awaitfor_first__pkg, 'flow_awaitfor_first__closure': flow_awaitfor_first__closure, 'flow_awaitfor_first__iface': flow_awaitfor_first__iface, 'flow_awaitfor_first__field': flow_awaitfor_first__field, 'flow_awaitfor_first__elem': flow_awaitfor_first__elem, 'flow_awaitfor_cond__call': flow_awaitfor_cond__call, 'flow_awaitfor_cond__generic': flow_awaitfor_cond__generic, 'flow_awaitfor_cond__file': flow_awaitfor_cond__file, 'flow_awaitfor_cond__pkg': flow_awaitfor_cond__pkg, 'flow_awaitfor_cond__closure': flow_awaitfor_cond__closure, 'flow_awaitfor_cond__iface': flow_awaitfor_cond__iface, 'flow_awaitfor_cond__field': flow_awaitfor_cond__field, 'flow_awaitfor_cond__elem': flow_awaitfor_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_awaitfor_first_string__call': flow_awaitfor_first_string__call, 'flow_awaitfor_first_string__generic': flow_awaitfor_first_string__generic, 'flow_awaitfor_first_string__file': flow_awaitfor_first_string__file, 'flow_awaitfor_first_string__pkg': flow_awaitfor_first_string__pkg, 'flow_awaitfor_first_string__closure': flow_awaitfor_first_string__closure, 'flow_awaitfor_first_string__iface': flow_awaitfor_first_string__iface, 'flow_awaitfor_first_string__field': flow_awaitfor_first_string__field, 'flow_awaitfor_first_string__elem': flow_awaitfor_first_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem};
+Stream<int> genflow_awaitfor_first__mixin(int a, int b) async* {
+  p('fixture.dart:973:13 genflow_awaitfor_first__mixin');
+  yield a;
+  yield b;
+}
+
+mixin CtxMixinE {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:980:16 CtxMixinE.run');
+    final a = ctxSrc;
+    final b = 20;
+    final c = 30;
+    final u = 40;
+    var x = 0;
+    await for (final e in genflow_awaitfor_first__mixin(a, b)) {
+      x = e;
+      if (c >= 0 && d()) {
+        break;
+      }
+    }
+    sink(x);
+  }
+}
+
+class CtxHostE with CtxMixinE {}
+
+Future<void> flow_awaitfor_first__mixin() async {
+  p('fixture.dart:999:14 flow_awaitfor_first__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostE();
+  await ctxH.run(ctxS);
+}
+
+Stream<int> genflow_awaitfor_cond__mixin(int a, int b) async* {
+  p('fixture.dart:1006:13 genflow_awaitfor_cond__mixin');
+  yield a;
+  yield b;
+}
+
+mixin CtxMixinI {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:1013:16 CtxMixinI.run');
+    final a = 10;
+    final b = 20;
+    final c = ctxSrc;
+    final u = 40;
+    var x = 0;
+    await for (final e in genflow_awaitfor_cond__mixin(a, b)) {
+      x = e;
+      if (c >= 0 && d()) {
+        break;
+      }
+    }
+    sink(x);
+  }
+}
+
+class CtxHostI with CtxMixinI {}
+
+Future<void> flow_awaitfor_cond__mixin() async {
+  p('fixture.dart:1032:14 flow_awaitfor_cond__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostI();
+  await ctxH.run(ctxS);
+}
+
+Stream<int> genctrl_1__mixin(int a, int b) async* {
+  p('fixture.dart:1039:13 genctrl_1__mixin');
+  yield a;
+  yield b;
+}
+
+mixin CtxMixinC {
+  Future<void> run(int ctxSrc) async {
+    p('fixture.dart:1046:16 CtxMixinC.run');
+    final a = 10;
+    final b = 20;
+    final c = 30;
+    final u = ctxSrc;
+    var x = 0;
+    await for (final e in genctrl_1__mixin(a, b)) {
+      x = e;
+      if (c >= 0 && d()) {
+        break;
+      }
+    }
+    sink(x);
+  }
+}
+
+class CtxHostC with CtxMixinC {}
+
+Future<void> ctrl_1__mixin() async {
+  p('fixture.dart:1065:14 ctrl_1__mixin');
+  final ctxS = source();
+  final ctxH = CtxHostC();
+  await ctxH.run(ctxS);
+}
+
+Stream<String> genflow_awaitfor_first_string__mixin(String a, String b) async* {
+  p('fixture.dart:1072:16 genflow_awaitfor_first_string__mixin');
+  yield a;
+  yield b;
+}
+
+mixin CtxMixinSE {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:1079:16 CtxMixinSE.run');
+    final a = ctxSrc;
+    final b = "c20";
+    final c = 30;
+    final u = "c40";
+    var x = "";
+    await for (final e in genflow_awaitfor_first_string__mixin(a, b)) {
+      x = e;
+      if (c >= 0 && d()) {
+        break;
+      }
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSE with CtxMixinSE {}
+
+Future<void> flow_awaitfor_first_string__mixin() async {
+  p('fixture.dart:1098:14 flow_awaitfor_first_string__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSE();
+  await ctxH.run(ctxS);
+}
+
+Stream<String> genctrl_2__mixin(String a, String b) async* {
+  p('fixture.dart:1105:16 genctrl_2__mixin');
+  yield a;
+  yield b;
+}
+
+mixin CtxMixinSC {
+  Future<void> run(String ctxSrc) async {
+    p('fixture.dart:1112:16 CtxMixinSC.run');
+    final a = "c10";
+    final b = "c20";
+    final c = 30;
+    final u = ctxSrc;
+    var x = "";
+    await for (final e in genctrl_2__mixin(a, b)) {
+      x = e;
+      if (c >= 0 && d()) {
+        break;
+      }
+    }
+    sinkString(x);
+  }
+}
+
+class CtxHostSC with CtxMixinSC {}
+
+Future<void> ctrl_2__mixin() async {
+  p('fixture.dart:1131:14 ctrl_2__mixin');
+  final ctxS = sourceString();
+  final ctxH = CtxHostSC();
+  await ctxH.run(ctxS);
+}
+
+final Map<String, dynamic Function()> flowVariants = {'flow_awaitfor_first__call': flow_awaitfor_first__call, 'flow_awaitfor_first__generic': flow_awaitfor_first__generic, 'flow_awaitfor_first__file': flow_awaitfor_first__file, 'flow_awaitfor_first__pkg': flow_awaitfor_first__pkg, 'flow_awaitfor_first__closure': flow_awaitfor_first__closure, 'flow_awaitfor_first__iface': flow_awaitfor_first__iface, 'flow_awaitfor_first__field': flow_awaitfor_first__field, 'flow_awaitfor_first__elem': flow_awaitfor_first__elem, 'flow_awaitfor_cond__call': flow_awaitfor_cond__call, 'flow_awaitfor_cond__generic': flow_awaitfor_cond__generic, 'flow_awaitfor_cond__file': flow_awaitfor_cond__file, 'flow_awaitfor_cond__pkg': flow_awaitfor_cond__pkg, 'flow_awaitfor_cond__closure': flow_awaitfor_cond__closure, 'flow_awaitfor_cond__iface': flow_awaitfor_cond__iface, 'flow_awaitfor_cond__field': flow_awaitfor_cond__field, 'flow_awaitfor_cond__elem': flow_awaitfor_cond__elem, 'ctrl_1__call': ctrl_1__call, 'ctrl_1__generic': ctrl_1__generic, 'ctrl_1__file': ctrl_1__file, 'ctrl_1__pkg': ctrl_1__pkg, 'ctrl_1__closure': ctrl_1__closure, 'ctrl_1__iface': ctrl_1__iface, 'ctrl_1__field': ctrl_1__field, 'ctrl_1__elem': ctrl_1__elem, 'flow_awaitfor_first_string__call': flow_awaitfor_first_string__call, 'flow_awaitfor_first_string__generic': flow_awaitfor_first_string__generic, 'flow_awaitfor_first_string__file': flow_awaitfor_first_string__file, 'flow_awaitfor_first_string__pkg': flow_awaitfor_first_string__pkg, 'flow_awaitfor_first_string__closure': flow_awaitfor_first_string__closure, 'flow_awaitfor_first_string__iface': flow_awaitfor_first_string__iface, 'flow_awaitfor_first_string__field': flow_awaitfor_first_string__field, 'flow_awaitfor_first_string__elem': flow_awaitfor_first_string__elem, 'ctrl_2__call': ctrl_2__call, 'ctrl_2__generic': ctrl_2__generic, 'ctrl_2__file': ctrl_2__file, 'ctrl_2__pkg': ctrl_2__pkg, 'ctrl_2__closure': ctrl_2__closure, 'ctrl_2__iface': ctrl_2__iface, 'ctrl_2__field': ctrl_2__field, 'ctrl_2__elem': ctrl_2__elem, 'flow_awaitfor_first__mixin': flow_awaitfor_first__mixin, 'flow_awaitfor_cond__mixin': flow_awaitfor_cond__mixin, 'ctrl_1__mixin': ctrl_1__mixin, 'flow_awaitfor_first_string__mixin': flow_awaitfor_first_string__mixin, 'ctrl_2__mixin': ctrl_2__mixin};
