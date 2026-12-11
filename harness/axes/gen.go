@@ -1,0 +1,259 @@
+package axes
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+)
+
+// Dir is the tree of a language below the root: axes/<lang>/{fixtures,truth,_meta.json}.
+func Dir(root, lang string) string { return filepath.Join(root, "axes", lang) }
+
+// TablesDir is where the tables of a language are.
+func TablesDir(root, lang string) string { return filepath.Join(root, "templates", lang, "axes") }
+
+// typeSlots are the slots of one type of a language.
+type typeSlots struct{ T, N, Src, Sink, K, K2 string }
+
+// lang is what the generator knows of a language: its file, the types, and how a file is written. Go only so far; the Dart and Rust
+// generators of the set come with their own tasks.
+type lang struct {
+	file   string
+	types  map[string]typeSlots
+	render func(id string, bodies []pairBody) ([]byte, error) // the fixture file, before the probes
+	driver []byte                                             // the other file of a fixture: main.go
+}
+
+// pairBody is the text of the functions of one type, with the slots filled.
+type pairBody struct {
+	typ            string
+	decls          []string
+	flow, ctrl     []string
+	flowFn, ctrlFn string
+}
+
+var langs = map[string]lang{"go": {
+	file: "fixture.go",
+	types: map[string]typeSlots{
+		"int":    {"int", "Int", "source()", "sink", "20", "30"},
+		"string": {"string", "String", "sourceString()", "sinkString", `"c20"`, `"c30"`},
+	},
+	render: renderGo,
+	driver: []byte(goDriver),
+}}
+
+func fill(lines []string, s typeSlots) []string {
+	r := strings.NewReplacer("{T}", s.T, "{N}", s.N, "{SRC}", s.Src, "{SINK}", s.Sink, "{K}", s.K, "{K2}", s.K2)
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = r.Replace(l)
+	}
+	return out
+}
+
+func renderGo(id string, bodies []pairBody) ([]byte, error) {
+	var b strings.Builder
+	fmt.Fprintf(&b, "package main\n\nimport rt \"github.com/yagihash/rivus-bench/harness/rt/go\"\n\n// %s: for each type a flow function and its control, which differs from it in one line.\n", id)
+	var names []string
+	for _, p := range bodies {
+		if len(p.decls) > 0 {
+			b.WriteString("\n" + strings.Join(p.decls, "\n") + "\n")
+		}
+		for _, f := range []struct {
+			name  string
+			lines []string
+		}{{p.flowFn, p.flow}, {p.ctrlFn, p.ctrl}} {
+			fmt.Fprintf(&b, "\nfunc %s() {\n", f.name)
+			for _, l := range f.lines {
+				b.WriteString("\t" + l + "\n")
+			}
+			b.WriteString("}\n")
+			names = append(names, f.name)
+		}
+	}
+	b.WriteString("\nvar flowVariants = map[string]func(){\n")
+	for _, n := range names {
+		fmt.Fprintf(&b, "\t%q: %s,\n", n, n)
+	}
+	b.WriteString("}\n")
+	return []byte(b.String()), nil
+}
+
+// FlowFunc and CtrlFunc are the names of the functions of the pair of a type.
+func FlowFunc(typ string) string { return "flow_" + typ }
+
+// CtrlFunc is the name of the control of the pair of a type.
+func CtrlFunc(typ string) string { return "ctrl_" + typ }
+
+// Fixture is one fixture of the set: the table it is rendered from and its variant.
+type Fixture struct {
+	ID      string
+	Axis    string
+	Variant Variant
+}
+
+// Fixtures lists the fixtures of the tables (the variants with a body), in the order of Plan.
+func Fixtures(tables map[string]Table) []Fixture {
+	var out []Fixture
+	for _, p := range Plan {
+		for _, v := range tables[p.Axis].Variants {
+			if v.NA == "" {
+				out = append(out, Fixture{ID(p.Axis, v.Name), p.Axis, v})
+			}
+		}
+	}
+	return out
+}
+
+// Generate renders the fixtures of lang from templates/<lang>/axes: the files by path relative to the root. With no table it renders
+// nothing.
+func Generate(root, name string) (map[string][]byte, []string) {
+	l, ok := langs[name]
+	if !ok {
+		return nil, []string{fmt.Sprintf("axes: no generator for -lang %s yet", name)}
+	}
+	tables, err := Load(TablesDir(root, name))
+	if err != nil {
+		return nil, []string{err.Error()}
+	}
+	if errs := Validate(tables); len(errs) > 0 {
+		return nil, errs
+	}
+	files := map[string][]byte{}
+	var errs []string
+	for _, f := range Fixtures(tables) {
+		var bodies []pairBody
+		for _, typ := range Types {
+			s := l.types[typ]
+			p := pairBody{typ: typ, flow: fill(f.Variant.Flow, s), ctrl: fill(f.Variant.Ctrl, s), flowFn: FlowFunc(typ), ctrlFn: CtrlFunc(typ)}
+			p.decls = fill(f.Variant.Decls, s)
+			bodies = append(bodies, p)
+		}
+		src, err := l.render(f.ID, bodies)
+		if err != nil {
+			errs = append(errs, f.ID+": "+err.Error())
+			continue
+		}
+		probed, perrs := gen.InsertProbes(src)
+		for _, e := range perrs {
+			errs = append(errs, f.ID+": "+e)
+		}
+		dir := filepath.Join("axes", name, "fixtures", f.ID)
+		files[filepath.Join(dir, l.file)], files[filepath.Join(dir, "main.go")] = probed, l.driver
+	}
+	return files, errs
+}
+
+// Write writes the generated files and removes the fixture directories that no table makes any more. With no files and no tree it
+// writes nothing.
+func Write(root, lang string, files map[string][]byte) error {
+	fx := filepath.Join(Dir(root, lang), "fixtures")
+	if _, err := os.Stat(fx); os.IsNotExist(err) && len(files) == 0 {
+		return nil
+	}
+	want := map[string]bool{}
+	for p := range files {
+		want[filepath.Base(filepath.Dir(p))] = true
+	}
+	ents, _ := os.ReadDir(fx)
+	for _, e := range ents {
+		if e.IsDir() && !want[e.Name()] {
+			if err := os.RemoveAll(filepath.Join(fx, e.Name())); err != nil {
+				return err
+			}
+		}
+	}
+	for _, p := range sortedKeys(files) {
+		to := filepath.Join(root, p)
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return err
+		}
+		if old, err := os.ReadFile(to); err == nil && bytes.Equal(old, files[p]) {
+			continue // idempotent: an unchanged file is not touched
+		}
+		if err := os.WriteFile(to, files[p], 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// CheckTree checks the tables, and that the committed fixtures are what a generation makes now.
+func CheckTree(root, lang string) []string {
+	files, errs := Generate(root, lang)
+	if len(errs) > 0 {
+		return errs
+	}
+	fx := filepath.Join(Dir(root, lang), "fixtures")
+	ents, _ := os.ReadDir(fx)
+	have := map[string]bool{}
+	for _, e := range ents {
+		if e.IsDir() {
+			have[e.Name()] = true
+		}
+	}
+	for _, p := range sortedKeys(files) {
+		if b, err := os.ReadFile(filepath.Join(root, p)); err != nil || !bytes.Equal(b, files[p]) {
+			errs = append(errs, p+": is not what `harness gen-axes` writes")
+		}
+		delete(have, filepath.Base(filepath.Dir(p)))
+	}
+	for d := range have {
+		errs = append(errs, filepath.Join("axes", lang, "fixtures", d)+": no table makes this fixture")
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+const goDriver = `// Code generated by harness gen-axes; DO NOT EDIT.
+//
+// The driver of one axes fixture. With -flows 6,-1 it runs each function of flowVariants once for each source value and writes
+// {"flows":{"<function>":[[[<values the sink got in one run>...]...] per source value]},"strings":{...}} to stdout, like the driver of a
+// fixture does (docs/SPEC.md §4); on an error nothing is written and the message goes to stderr, exit status 1.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+
+	rt "github.com/yagihash/rivus-bench/harness/rt/go"
+)
+
+// source and sink are the ends of the value-flow functions, and sourceString and sinkString those of the string ones.
+func source() int          { return rt.Source() }
+func sink(v int)           { rt.Sink(v) }
+func sourceString() string { return rt.SourceString() }
+func sinkString(v string)  { rt.SinkString(v) }
+
+func main() {
+	flows := flag.String("flows", "", "run the flow functions with these source values, such as -1,6,-37")
+	flag.Parse()
+	ss, err := rt.ParseSources(*flows)
+	var o map[string][][][]int
+	if err == nil {
+		o, err = rt.RunFlows(flowVariants, ss)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	b, _ := json.Marshal(map[string]any{"flows": o, "strings": rt.StringFlows()})
+	fmt.Println(string(b))
+}
+`

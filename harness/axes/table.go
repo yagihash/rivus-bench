@@ -1,0 +1,182 @@
+// Package axes is the axes set (G24): for each axis of the value flow (the request context, a field, an index, the receiver, the
+// allocation site, an overwrite, a branch, a closure) a few variants, each a fixture with a pair of functions for each type. The flow
+// function carries the source to the sink; its control is the same function with exactly one thing changed, so that the sink no longer
+// depends on the source. The pair is the unit: a tool that cannot tell a pair apart (its control reports the flow's source and sink) fails
+// it.
+//
+// The set is written in one table per axis, templates/<lang>/axes/<axis>.json (Table): the lines of the flow function and of its control, in
+// the language's own syntax, with slots for what the types change. This package renders the fixtures from the tables (Generate), and
+// takes their truth (Take, take.go): the flow check by running, the calls by running, and the position-pair rule (package pairs). The
+// truth is in axes/<lang>/truth, the fixtures in axes/<lang>/fixtures/<axis>--<variant>.
+package axes
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Plan is the axes and their variants, in the order of the set. A table must have an entry for each variant of its axis (or say why the
+// language has none).
+var Plan = []struct {
+	Axis     string
+	Variants []string
+}{
+	{"ctx", []string{"local", "call"}},
+	{"field", []string{"local", "call", "nested"}},
+	{"index", []string{"local", "call", "map"}},
+	{"recv", []string{"static", "local", "call"}},
+	{"alloc", []string{"local", "call"}},
+	{"overwrite", []string{"local", "call", "ref"}},
+	{"branch", []string{"local", "call", "switch"}},
+	{"closure", []string{"local", "call"}},
+}
+
+// Types are the types of the pairs of every fixture, in the order of the rows.
+var Types = []string{"int", "string"}
+
+// Table is templates/<lang>/axes/<axis>.json.
+type Table struct {
+	Axis     string    `json:"axis"`
+	Variants []Variant `json:"variants"`
+}
+
+// Variant is one fixture of an axis. A variant that the language cannot express has NA (the reason, in the language's terms) and no
+// lines; any other has Flow and Ctrl.
+//
+// The lines are the body of the functions flow_<type> and ctrl_<type>; Decls are the declarations the body uses (a type, a helper
+// function), once for each type. Slots: {T} the type, {N} its capitalised name (Int, String), {SRC} and {SINK} the source and the sink
+// of the type, {K} and {K2} two constants of the type. Each body has exactly one {SRC} and one {SINK}, and Ctrl differs from Flow in
+// exactly one line.
+type Variant struct {
+	Name  string   `json:"name"`
+	NA    string   `json:"n_a,omitempty"`
+	Decls []string `json:"decls,omitempty"`
+	Flow  []string `json:"flow,omitempty"`
+	Ctrl  []string `json:"ctrl,omitempty"`
+}
+
+// ID is the id of the fixture of variant v of axis a.
+func ID(axis, variant string) string { return axis + "--" + variant }
+
+// PairID is the id of the pair of type typ of the fixture id.
+func PairID(id, typ string) string { return id + "--" + typ }
+
+// Load reads the tables of dir (templates/<lang>/axes), by axis. A missing directory has no tables.
+func Load(dir string) (map[string]Table, error) {
+	ents, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]Table{}
+	for _, e := range ents {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			return nil, err
+		}
+		var t Table
+		d := json.NewDecoder(strings.NewReader(string(b)))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&t); err != nil {
+			return nil, fmt.Errorf("%s: %w", e.Name(), err)
+		}
+		if t.Axis+".json" != e.Name() {
+			return nil, fmt.Errorf("%s: the axis is %q, and the file is named for it", e.Name(), t.Axis)
+		}
+		out[t.Axis] = t
+	}
+	return out, nil
+}
+
+var (
+	nameRE = regexp.MustCompile(`^[a-z]+$`)
+	slotRE = regexp.MustCompile(`\{[A-Z0-9]+\}`)
+)
+
+// slots are the slots of a body; a line with another one is wrong.
+var slots = map[string]bool{"{T}": true, "{N}": true, "{SRC}": true, "{SINK}": true, "{K}": true, "{K2}": true}
+
+// Validate checks the tables against Plan: a known axis, the variants of the plan in its order, and the shape of each pair. All problems
+// are returned, in the order of Plan.
+func Validate(tables map[string]Table) []string {
+	var errs []string
+	known := map[string]bool{}
+	for _, p := range Plan {
+		known[p.Axis] = true
+		t, ok := tables[p.Axis]
+		if !ok {
+			continue // an axis not written yet has no table: the coverage says todo
+		}
+		var names []string
+		for _, v := range t.Variants {
+			names = append(names, v.Name)
+		}
+		if strings.Join(names, ",") != strings.Join(p.Variants, ",") {
+			errs = append(errs, fmt.Sprintf("%s: the variants are %v, the plan's are %v", p.Axis, names, p.Variants))
+		}
+		for _, v := range t.Variants {
+			errs = append(errs, validateVariant(p.Axis, v)...)
+		}
+	}
+	for a := range tables {
+		if !known[a] {
+			errs = append(errs, fmt.Sprintf("%s: no such axis", a))
+		}
+	}
+	sort.Strings(errs)
+	return errs
+}
+
+func validateVariant(axis string, v Variant) []string {
+	id := ID(axis, v.Name)
+	var errs []string
+	bad := func(format string, a ...any) { errs = append(errs, id+": "+fmt.Sprintf(format, a...)) }
+	if !nameRE.MatchString(v.Name) {
+		bad("the variant name is not lower-case letters")
+	}
+	if v.NA != "" {
+		if len(v.Flow)+len(v.Ctrl)+len(v.Decls) > 0 {
+			bad("n_a has no decls, flow or ctrl")
+		}
+		return errs
+	}
+	for _, l := range append(append(append([]string{}, v.Decls...), v.Flow...), v.Ctrl...) {
+		for _, s := range slotRE.FindAllString(l, -1) {
+			if !slots[s] {
+				bad("the slot %s in %q is unknown", s, l)
+			}
+		}
+	}
+	for name, body := range map[string][]string{"flow": v.Flow, "ctrl": v.Ctrl} {
+		text := strings.Join(body, "\n")
+		for _, s := range []string{"{SRC}", "{SINK}"} {
+			if n := strings.Count(text, s); n != 1 {
+				bad("%s has %d of %s, not 1", name, n, s)
+			}
+		}
+	}
+	if len(v.Flow) != len(v.Ctrl) {
+		bad("ctrl has %d lines, flow has %d: the control changes one line", len(v.Ctrl), len(v.Flow))
+		return errs
+	}
+	diff := 0
+	for i := range v.Flow {
+		if v.Flow[i] != v.Ctrl[i] {
+			diff++
+		}
+	}
+	if diff != 1 {
+		bad("ctrl differs from flow in %d lines, not 1", diff)
+	}
+	return errs
+}

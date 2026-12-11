@@ -1,0 +1,39 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// gen-axes writes nothing while there is no table, refuses a language it does not know, and writes the fixtures of a table, again the same.
+func TestGenAxes(t *testing.T) {
+	root := t.TempDir()
+	if code, msg := runArgs(t, "gen-axes", "-lang", "go", "-root", root); code != 0 {
+		t.Fatalf("no table: code %d: %s", code, msg)
+	}
+	if _, err := os.Stat(filepath.Join(root, "axes")); err == nil {
+		t.Error("axes/ was made with no table")
+	}
+	if code, _ := runArgs(t, "gen-axes", "-lang", "perl", "-root", root); code != 2 {
+		t.Errorf("an unknown language: code %d", code)
+	}
+	dir := filepath.Join(root, "templates", "go", "axes")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	table := `{"axis":"ctx","variants":[{"name":"local","flow":["x := {SRC}","{SINK}(x)"],"ctrl":["x := {SRC}","{SINK}({K})"]},{"name":"call","n_a":"r"}]}`
+	if err := os.WriteFile(filepath.Join(dir, "ctx.json"), []byte(table), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if code, msg := runArgs(t, "gen-axes", "-lang", "go", "-root", root); code != 0 {
+			t.Fatalf("pass %d: code %d: %s", i, code, msg)
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(root, "axes", "go", "fixtures", "ctx--local", "fixture.go"))
+	if err != nil || !strings.Contains(string(b), "func ctrl_string()") {
+		t.Errorf("fixture.go: %v\n%s", err, b)
+	}
+}
