@@ -57,6 +57,27 @@ func TestProgFlowMovedAndVerdict(t *testing.T) {
 	}
 }
 
+// axis and shared_pair are derived fields, not verdicts: a change of only one is `fields`.
+// With a toolchain change of the language, rule 1 still gives toolchain-update (it covers verdict and fields alike).
+func TestProgAxisSharedPairAreFields(t *testing.T) {
+	base := strings.Replace(progRow, `"prog"`, `"axis":"ctx","shared_pair":true,"prog"`, 1)
+	for _, ch := range [][2]string{{`"axis":"ctx"`, `"axis":"field"`}, {`"shared_pair":true,`, ``}} {
+		cs, err := Diff(progTree(t, base, ""), progTree(t, strings.Replace(base, ch[0], ch[1], 1), ""), progKinds)
+		if err != nil || len(cs) != 1 {
+			t.Fatalf("%v %+v", err, cs)
+		}
+		if cs[0].Class != Fields {
+			t.Errorf("%s: %+v", ch[0], cs[0])
+		}
+		if got := structure(cs[0], nil, nil); got != "" {
+			t.Errorf("%s: structure %q", ch[0], got)
+		}
+		if got := structure(cs[0], nil, map[string]bool{"go": true}); got != ToolchainUpdate {
+			t.Errorf("%s with toolchain change: %q", ch[0], got)
+		}
+	}
+}
+
 func TestProgKeysFollowRules(t *testing.T) {
 	check := func(allow []KeyChange) []Change {
 		cs, err := Diff(progTree(t, progRow, progCall), progTree(t, "", ""), progKinds)
