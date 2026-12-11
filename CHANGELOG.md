@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.32.0](https://github.com/yagihash/rivus-bench/compare/v0.31.0...v0.32.0) - 2026-12-11
+
+### Other changes
+- feat(combos): Rust any-downcast context, closure form (G22-T5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/700
+- feat(combos): Rust any-method context, struct and method form (G22-T5) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/701
+- fix(truthdiff): pair moved combo calls rows by a stable key, not shape and rank by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/704
+
 ## [v0.31.0](https://github.com/yagihash/rivus-bench/compare/v0.30.0...v0.31.0) - 2026-12-10
 
 ### Features
