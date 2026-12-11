@@ -67,7 +67,29 @@ var dynNA = map[string]string{
 const (
 	TreeAsync = "async"
 	TreeDyn   = "dyn"
+	TreeNest  = "nest"
 )
+
+// NestPairs are the contexts of the nest tree (G23): the ordered pairs <outer>+<inner> of sync contexts. Group A: every ordered pair of
+// distinct contexts among call, generic, iface and closure (12). Group B: field and ref stacked with closure and iface, in both orders (8).
+// Group C: closure, iface and generic with themselves (3). xmod, async and dyn contexts are not nested.
+func NestPairs() []string {
+	var ps []string
+	a := []string{"call", "generic", "iface", "closure"}
+	for _, o := range a {
+		for _, i := range a {
+			if o != i {
+				ps = append(ps, o+"+"+i)
+			}
+		}
+	}
+	for _, f := range []string{"field", "ref"} {
+		for _, c := range []string{"closure", "iface"} {
+			ps = append(ps, f+"+"+c, c+"+"+f)
+		}
+	}
+	return append(ps, "closure+closure", "iface+iface", "generic+generic")
+}
 
 // IsDyn tells whether the context is one of the G22 contexts, which have a tree of their own (combos/<lang>/dyn).
 func IsDyn(ctx string) bool {

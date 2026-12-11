@@ -113,20 +113,22 @@ func ComboRetDir(root, lang string) string {
 	return filepath.Join(root, "combos", lang, "return", "truth")
 }
 
-// The trees under combos/<lang>/ besides the base one: the sets "return" (G14), "xmod" (G17), "async" (G18) and "dyn" (G22).
+// The trees under combos/<lang>/ besides the base one: the sets "return" (G14), "xmod" (G17), "async" (G18), "dyn" (G22) and "nest" (G23).
 const (
 	setReturn = "return"
 	setXmod   = "xmod"
 	setAsync  = "async"
 	setDyn    = "dyn"
+	setNest   = "nest"
 )
 
-// twoDir tells whether the set holds both directions in one tree (<id> and <id>--ret): the async and the dyn ones.
-func twoDir(set string) bool { return set == setAsync || set == setDyn }
+// twoDir tells whether the set holds both directions in one tree (<id> and <id>--ret): the async, the dyn and the nest ones.
+func twoDir(set string) bool { return set == setAsync || set == setDyn || set == setNest }
 
 // treeCtxs are the contexts of the trees that hold both directions, by set; the rows of a tree have one of its contexts.
 var treeCtxs = map[string]map[string]bool{
 	setAsync: asyncCtxs,
+	setNest:  nestCtxs,
 	setDyn: {"reflect-call": true, "reflect-method": true, "reflect-index": true, "dynamic-call": true, "dynamic-fn": true, "fn-apply": true,
 		"any-downcast": true, "any-method": true},
 }
@@ -134,6 +136,17 @@ var treeCtxs = map[string]map[string]bool{
 // asyncCtxs are the contexts of the async tree (G18); harness/combos is not imported here, a test keeps the list equal to its own.
 var asyncCtxs = map[string]bool{"await": true, "then": true, "listen": true, "listen-async": true, "awaitfor": true, "go": true, "chan": true, "wg": true,
 	"thread": true, "mpsc": true, "scope": true}
+
+// nestCtxs are the contexts of the nest tree (G23): the ordered pairs <outer>+<inner> of sync contexts, 12 of distinct contexts among
+// call, generic, iface and closure, 8 of field and ref stacked with closure and iface in both orders, and 3 of one context twice.
+// harness/combos is not imported here; a test keeps the list equal to its own (NestPairs).
+var nestCtxs = map[string]bool{
+	"call+generic": true, "call+iface": true, "call+closure": true, "generic+call": true, "generic+iface": true, "generic+closure": true,
+	"iface+call": true, "iface+generic": true, "iface+closure": true, "closure+call": true, "closure+generic": true, "closure+iface": true,
+	"field+closure": true, "closure+field": true, "field+iface": true, "iface+field": true,
+	"ref+closure": true, "closure+ref": true, "ref+iface": true, "iface+ref": true,
+	"closure+closure": true, "iface+iface": true, "generic+generic": true,
+}
 
 // comboBase is the root of a set: combos/<lang> (set ""), combos/<lang>/return or combos/<lang>/xmod.
 func comboBase(lang, set string) string { return filepath.Join("combos", lang, set) }
@@ -205,6 +218,9 @@ func ComboAsyncLang(l Lang) (Lang, error) { return comboTreeLang(l, setAsync) }
 // ComboDynLang is ComboLang for the fixtures of combos/<lang>/dyn/fixtures (G22), built like the async ones.
 func ComboDynLang(l Lang) (Lang, error) { return comboTreeLang(l, setDyn) }
 
+// ComboNestLang is ComboLang for the fixtures of combos/<lang>/nest/fixtures (G23), built like the async ones.
+func ComboNestLang(l Lang) (Lang, error) { return comboTreeLang(l, setNest) }
+
 func comboTreeLang(l Lang, tree string) (Lang, error) {
 	l, err := ComboLang(l)
 	if err != nil {
@@ -249,6 +265,11 @@ func TakeCombosDyn(root string, l Lang, opt TakeOptions) (map[string][]byte, err
 	return takeCombosTree(root, l, opt, setDyn)
 }
 
+// TakeCombosNest is TakeCombos for the fixtures of combos/<lang>/nest/fixtures (G23), in both directions like the async set.
+func TakeCombosNest(root string, l Lang, opt TakeOptions) (map[string][]byte, error) {
+	return takeCombosTree(root, l, opt, setNest)
+}
+
 func takeCombosTree(root string, l Lang, opt TakeOptions, set string) (map[string][]byte, error) {
 	if ents, err := os.ReadDir(filepath.Join(root, comboBase(l.Name, set), "fixtures")); err != nil && !os.IsNotExist(err) {
 		return nil, err
@@ -268,6 +289,11 @@ func WriteCombosDyn(root, lang string, files map[string][]byte) error {
 	return writeCombosTree(root, lang, setDyn, files)
 }
 
+// WriteCombosNest writes the files of TakeCombosNest to combos/<lang>/nest/truth; with no tree it writes nothing.
+func WriteCombosNest(root, lang string, files map[string][]byte) error {
+	return writeCombosTree(root, lang, setNest, files)
+}
+
 func writeCombosTree(root, lang, set string, files map[string][]byte) error {
 	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
 		return nil
@@ -281,6 +307,9 @@ func CheckComboAsyncFiles(root, lang string) []string { return checkComboTree(ro
 
 // CheckComboDynFiles is CheckComboAsyncFiles for combos/<lang>/dyn/truth: every row has a dyn ctx.
 func CheckComboDynFiles(root, lang string) []string { return checkComboTree(root, lang, setDyn) }
+
+// CheckComboNestFiles is CheckComboAsyncFiles for combos/<lang>/nest/truth: every row has a nest ctx (<outer>+<inner>).
+func CheckComboNestFiles(root, lang string) []string { return checkComboTree(root, lang, setNest) }
 
 func checkComboTree(root, lang, set string) []string {
 	if _, err := os.Stat(filepath.Join(root, comboBase(lang, set))); os.IsNotExist(err) {
@@ -786,10 +815,23 @@ func rustStarts(vs []ComboVariant) map[string]bool {
 	return out
 }
 
-// checkRet is the check of a return-direction variant: its hops are the ones of its context in the order of retHops, and its sink is
+// retHopsOf is the order of the hops of a return-direction variant of the context ctx. A nest context <outer>+<inner> (G23) has the inner
+// context's hops, then the outer's: the value comes back through the inner call first.
+func retHopsOf(ctx string) ([]string, bool) {
+	outer, inner, nested := strings.Cut(ctx, "+")
+	if !nested {
+		want, ok := retHops[ctx]
+		return want, ok
+	}
+	o, okO := retHops[outer]
+	i, okI := retHops[inner]
+	return append(slices.Clone(i), o...), okO && okI
+}
+
+// checkRet is the check of a return-direction variant: its hops are the ones of its context in the order of retHopsOf, and its sink is
 // called at most once per run(the rewrite keeps one result, which a second call would lose).
 func checkRet(v ComboVariant, obs FlowObs, strs FlowStrObs) string {
-	want, ok := retHops[v.Ctx]
+	want, ok := retHopsOf(v.Ctx)
 	if !ok {
 		return fmt.Sprintf("variant %s: the context %q has no return direction", v.Func, v.Ctx)
 	}
