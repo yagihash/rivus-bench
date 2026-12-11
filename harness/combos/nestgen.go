@@ -25,7 +25,7 @@ func nestTemplate(root, lang, pair string, ret bool) (*Template, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Nest(o, i, ret)
+	return nestIn(lang == "rust", o, i, ret)
 }
 
 // nestGoDir is the Go nest set: combos/go/nest/fixtures, one package like a base fixture, in the argument direction or (ret) the return
@@ -42,5 +42,45 @@ func nestGoDir(root string, ret bool) (goDir, error) {
 	d.ctxs = NestContexts("go")
 	d.load = func(root, lang, ctx string) (*Template, error) { return nestTemplate(root, lang, ctx, ret) }
 	d.hopOrder = nil // the composed template has the order of its hops (Marker.Rank)
+	return d, nil
+}
+
+// nestDartDir is the Dart nest set: combos/dart/nest/fixtures. The cells of templates/dart/combos/nest/na.json and todo.json are read as
+// in the other trees; the `ref` pairs are not contexts of Dart (NestContexts), whose reason is the one of `ref` in na.json.
+func nestDartDir(root string, ret bool) (dartDir, error) {
+	d, err := treeDartDir(root, TreeNest, ret)
+	if err != nil {
+		return d, err
+	}
+	if d.pick, err = NestFixtures(root, "dart"); err != nil {
+		return d, err
+	}
+	d.ctxs = d.ctxs[:0]
+	for _, c := range NestContexts("dart") {
+		if d.na[c] == "" {
+			d.ctxs = append(d.ctxs, c)
+		}
+	}
+	d.load = func(root, lang, ctx string) (*Template, error) { return nestTemplate(root, lang, ctx, ret) }
+	d.hopOrder, d.imports, d.onceLoop = nil, "", false // sync contexts only; the composed template has the order of its hops (Marker.Rank)
+	return d, nil
+}
+
+// nestRustDir is the Rust nest set: combos/rust/nest/fixtures, a crate per fixture.
+func nestRustDir(root string, ret bool) (rustDir, error) {
+	d, err := treeRustDir(root, TreeNest, ret)
+	if err != nil {
+		return d, err
+	}
+	if d.pick, err = NestFixtures(root, "rust"); err != nil {
+		return d, err
+	}
+	d.ctxs = d.ctxs[:0]
+	for _, c := range NestContexts("rust") {
+		if d.na[c] == "" && d.todo[c] == "" {
+			d.ctxs = append(d.ctxs, c)
+		}
+	}
+	d.load = func(root, lang, ctx string) (*Template, error) { return nestTemplate(root, lang, ctx, ret) }
 	return d, nil
 }

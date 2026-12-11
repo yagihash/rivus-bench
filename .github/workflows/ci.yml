@@ -40,6 +40,8 @@ jobs:
       combos-dyn-dart: ${{ steps.filter.outputs.combos-dyn-dart }}
       combos-dyn-rust: ${{ steps.filter.outputs.combos-dyn-rust }}
       combos-nest-go: ${{ steps.filter.outputs.combos-nest-go }}
+      combos-nest-dart: ${{ steps.filter.outputs.combos-nest-dart }}
+      combos-nest-rust: ${{ steps.filter.outputs.combos-nest-rust }}
       stdlib-go: ${{ steps.filter.outputs.stdlib-go }}
       stdlib-dart: ${{ steps.filter.outputs.stdlib-dart }}
       stdlib-rust: ${{ steps.filter.outputs.stdlib-rust }}
@@ -233,6 +235,18 @@ jobs:
               - 'scripts/ci/go.sh'
               - 'combos/go/nest/**'
               - 'templates/go/combos/**'
+            combos-nest-dart:
+              - *common
+              - 'scripts/ci/dart.sh'
+              - 'grammar/dart/**'
+              - 'combos/dart/nest/**'
+              - 'templates/dart/combos/**'
+            combos-nest-rust:
+              - *common
+              - 'scripts/ci/rust.sh'
+              - 'rust-toolchain.toml'
+              - 'combos/rust/nest/**'
+              - 'templates/rust/combos/**'
 
             # G16, G20: the std functions of the language (stdlib/<lang>, templates/<lang>/stdlib) and their truth, one job per language in 2 shards.
             stdlib-go:
@@ -717,7 +731,7 @@ jobs:
       - name: Run the Go dyn combos checks
         run: ./scripts/ci/go.sh dyn
 
-  # G23: the combinations with a context inside a context (Go). The `nest` mode of scripts/ci/go.sh (nothing while combos/go/nest does not exist).
+  # G23: the combinations with a context inside a context. The `nest` mode of scripts/ci/<lang>.sh.
   combos-nest-go:
     needs: changes
     if: needs.changes.outputs.combos-nest-go == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
@@ -740,6 +754,66 @@ jobs:
 
       - name: Run the Go nest combos checks
         run: ./scripts/ci/go.sh nest
+
+  combos-nest-dart:
+    needs: changes
+    if: needs.changes.outputs.combos-nest-dart == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.1 # renovate: datasource=dart-version depName=dart
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('grammar/dart/pubspec.lock') }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Dart nest combos checks
+        run: ./scripts/ci/dart.sh nest
+
+  combos-nest-rust:
+    needs: changes
+    if: needs.changes.outputs.combos-nest-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the toolchain of rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run the Rust nest combos checks
+        run: ./scripts/ci/rust.sh nest
 
   combos-dyn-dart:
     needs: changes
@@ -978,7 +1052,7 @@ jobs:
   # The user's order for splitting jobs that near the 6 minute line: go (done: go + truth-go) -> combos-async-go -> combos-rust -> combos-go -> dart.
   ci-ok:
     if: always()
-    needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, stdlib-go, stdlib-dart, stdlib-rust]
+    needs: [changes, check-actions-security, ghmint-test, dart, go, truth-go, rust, combos-go, combos-dart, combos-rust, programs-go, programs-dart, programs-rust, combos-xmod-go, combos-xmod-dart, combos-xmod-rust, combos-async-go, combos-async-dart, combos-async-rust, combos-dyn-go, combos-dyn-dart, combos-dyn-rust, combos-nest-go, combos-nest-dart, combos-nest-rust, stdlib-go, stdlib-dart, stdlib-rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -987,4 +1061,4 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           filter-job: changes
-          filter-outputs: workflows ghmint go truth-go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust combos-dyn-go combos-dyn-dart combos-dyn-rust combos-nest-go stdlib-go stdlib-dart stdlib-rust
+          filter-outputs: workflows ghmint go truth-go dart rust combos-go combos-dart combos-rust programs-go programs-dart programs-rust combos-xmod-go combos-xmod-dart combos-xmod-rust combos-async-go combos-async-dart combos-async-rust combos-dyn-go combos-dyn-dart combos-dyn-rust combos-nest-go combos-nest-dart combos-nest-rust stdlib-go stdlib-dart stdlib-rust

@@ -1,0 +1,10 @@
+{
+  "ref+closure": "n/a: Dart has no reference arguments",
+  "ref+closure:ret": "n/a: Dart has no reference arguments",
+  "closure+ref": "n/a: Dart has no reference arguments",
+  "closure+ref:ret": "n/a: Dart has no reference arguments",
+  "ref+iface": "n/a: Dart has no reference arguments",
+  "ref+iface:ret": "n/a: Dart has no reference arguments",
+  "iface+ref": "n/a: Dart has no reference arguments",
+  "iface+ref:ret": "n/a: Dart has no reference arguments"
+}

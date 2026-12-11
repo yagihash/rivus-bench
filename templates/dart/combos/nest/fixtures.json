@@ -1,0 +1,12 @@
+{
+  "asexpression": "cast",
+  "assignmentexpression--eq": "assignment",
+  "binaryexpression--plus": "binary operator",
+  "forstatement--for-in": "range loop",
+  "ifstatement--if": "conditional",
+  "indexexpression": "index",
+  "listliteral": "collection literal",
+  "methodinvocation--method": "call",
+  "propertyaccess--getter": "selector",
+  "trystatement--catch": "exception handling"
+}

@@ -15,6 +15,10 @@ if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` job (G22: the callee is reac
   COMBOS_BATCH=30 dyn_mode rust "${2:-1}" "${3:-1}" # `dyn <shard> <shards>`: the job is a matrix of two shards
   exit 0
 fi
+if [ "${1:-}" = nest ]; then # the `combos-nest-rust` job (G23: a context inside a context)
+  COMBOS_BATCH=30 nest_mode rust
+  exit 0
+fi
 if [ "${1:-}" = xmod ]; then
   COMBOS_BATCH=30 xmod_mode rust
   exit 0

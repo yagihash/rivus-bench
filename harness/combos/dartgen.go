@@ -60,6 +60,7 @@ type dartDir struct {
 	onceLoop   bool                                            // G18: the `await for` of a template runs its body once (a stream of one element), so the d() count does not multiply it
 	suffix     string                                          // G18: the fixture directory is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	imports    string                                          // G18: import lines that fixture.dart has besides the runtime's (dart:async for StreamSubscription)
+	pick       map[string]string                               // G23: only these fixtures, each with its E representative and its control (no I)
 }
 
 // retDartDir is the return direction: combos/dart/return/fixtures from templates/dart/combos/ret. The n/a cells of the argument
@@ -164,6 +165,17 @@ func generateDartFixtures(root string, d dartDir) error {
 	if d.intOnly {
 		for id := range reps {
 			delete(reps[id], table.TypeString)
+		}
+	}
+	if d.pick != nil {
+		for id := range reps {
+			if _, ok := d.pick[id]; !ok {
+				delete(reps, id)
+				continue
+			}
+			for typ, r := range reps[id] {
+				reps[id][typ] = Rep{E: r.E, C: r.C}
+			}
 		}
 	}
 	ms, err := table.LoadMeaningDir(filepath.Join(root, "templates", "dart", "meaning"))
@@ -452,7 +464,7 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name
 			}
-			fn += "__" + strings.ReplaceAll(c, "-", "_") // a context name may have a hyphen (G22)
+			fn += "__" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
 			var declLines []string
 			for _, l := range append(append([]string{}, m.Decls...), m.Body...) {
 				declLines = append(declLines, dartFill(m, l, fn, rv.from, rv.val, rv.sink))
@@ -484,6 +496,9 @@ func dartFixtureFiles(m table.Meaning, repsOf map[string]Rep, ctxs []string, tmp
 			}
 			vars := map[string]string{"TYPE": dartType(rv.src), "SOURCE": sourceFn(rv.src), "ZERO": map[bool]string{true: `""`, false: "0"}[rv.src == table.TypeString], "PARAM": dartParam, "K": rv.k, "FUNC": fn,
 				"RET": rtype, "ASYNC": async, "AWAIT": await}
+			if d.pick != nil { // G23: the helpers of a pair are its own, as the contexts' are
+				vars["K"] += nestK(c)
+			}
 			decl := ""
 			if d.rewrite {
 				rw, err := RewriteBody("dart", body)

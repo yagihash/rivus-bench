@@ -138,7 +138,7 @@ func TestNestContexts(t *testing.T) {
 		}
 		seen[p] = true
 	}
-	for lang, want := range map[string]int{"go": 23, "rust": 23, "dart": 19} {
+	for lang, want := range map[string]int{"go": 23, "rust": 23, "dart": 23} {
 		if got := len(NestContexts(lang)); got != want {
 			t.Errorf("%s: %d nest contexts, want %d", lang, got, want)
 		}
@@ -146,5 +146,28 @@ func TestNestContexts(t *testing.T) {
 	fx, err := NestFixtures(repoRoot, "go")
 	if err != nil || len(fx) != 10 {
 		t.Errorf("go nest fixtures: %d %v", len(fx), err)
+	}
+}
+
+// A Rust nest names what it makes in snake case (rustc denies the rest), and Dart's probe of the inner function is not kept.
+func TestNestRustAndDartNames(t *testing.T) {
+	for _, ret := range []bool{false, true} {
+		n, err := nestTemplate(repoRoot, "rust", "call+closure", ret)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(n.Text, "ctx_arg") || !strings.Contains(n.Text, "_in") || strings.Contains(n.Text, "ctxArg") || strings.Contains(n.Text, "In") {
+			t.Errorf("rust call+closure (ret %v) is not in snake case:\n%s", ret, n.Text)
+		}
+	}
+	n, err := nestTemplate(repoRoot, "dart", "iface+iface", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Count(n.Text, "@@PROBE {FUNC}|"); got != 1 {
+		t.Errorf("dart iface+iface has %d probes of {FUNC}, want the outer's only:\n%s", got, n.Text)
+	}
+	if !strings.Contains(n.Text, "CtxRunner{K}In") || !strings.Contains(n.Text, "CtxRunner{K} ") {
+		t.Errorf("dart iface+iface: the two interfaces have one name:\n%s", n.Text)
 	}
 }

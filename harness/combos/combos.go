@@ -447,18 +447,9 @@ func article(typ string) string {
 	return "a " + typ
 }
 
-// NestContexts are the nest contexts of a language: NestPairs, without the pairs of `ref` for Dart, which has no reference argument (those
-// cells are n/a, see Contexts).
-func NestContexts(lang string) []string {
-	var out []string
-	for _, p := range NestPairs() {
-		if lang == "dart" && strings.Contains(p, "ref") {
-			continue
-		}
-		out = append(out, p)
-	}
-	return out
-}
+// NestContexts are the nest contexts of a language: NestPairs. A pair a language cannot build (the pairs of `ref` for Dart) is an n/a cell
+// of templates/<lang>/combos/nest/na.json, so that the coverage shows it.
+func NestContexts(lang string) []string { return NestPairs() }
 
 // NestFixtures reads templates/<lang>/combos/nest/fixtures.json: the fixtures of the nest tree, each with the syntax family it stands for.
 // A nest fixture is one E representative of reps.json (its control with it, and no I): nest does not widen the representatives.

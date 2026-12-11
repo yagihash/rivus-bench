@@ -42,6 +42,7 @@ type rustDir struct {
 	suffix   string                                          // G18: the crate is <id><suffix> ("--ret": the return direction of the async tree, which shares its directory)
 	retNA    map[string]string                               // ret/na.json: the fixtures (form X) that have no return direction, by id
 	xmod     bool                                            // G17: a workspace of the crates app and lib, for the E and C representatives (xmodRustDir)
+	pick     map[string]string                               // G23: only these fixtures, each with its E representative and its control (no I)
 }
 
 // rustAsmUse is the import of the `asm!` macro, which exists for x86_64 only (as the template part of the base row).
@@ -101,6 +102,17 @@ func generateRustFixtures(root string, d rustDir) error {
 	reps, err := readAllReps(root, lang)
 	if err != nil {
 		return err
+	}
+	if d.pick != nil {
+		for id := range reps {
+			if _, ok := d.pick[id]; !ok {
+				delete(reps, id)
+				continue
+			}
+			for typ, r := range reps[id] {
+				reps[id][typ] = Rep{E: r.E, C: r.C}
+			}
+		}
 	}
 	tmpls := map[string]*Template{}
 	for _, c := range ctxs {
@@ -331,7 +343,7 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 			if rv.role == "C" {
 				fn = ctrls[rv.base].Name
 			}
-			fn += "_" + strings.ReplaceAll(c, "-", "_") // a context name may have a hyphen (G22)
+			fn += "_" + strings.NewReplacer("-", "_", "+", "_").Replace(c) // a context name may have a hyphen (G22) or a plus (G23)
 			var body []string
 			sinkIdx := -1
 			for _, l := range m.Body {
@@ -368,6 +380,10 @@ func rustFixtureFiles(id string, m table.Meaning, repsOf map[string]Rep, ctxs []
 				body[i] = rustAsyncRename(fn, body[i])
 			}
 			vars := map[string]string{"TYPE": rustType(rv.src), "SOURCE": rustSourceFn(rv.src), "ZERO": rustZero(rv.src), "ELEM_LET": rustElemLet(rv.src), "ELEM_IDX": rustElemIdx(rv.src), "PARAM": RustParam, "K": rv.k, "k": strings.ToLower(rv.k), "FUNC": fn}
+			if d.pick != nil { // G23: the helpers of a pair are its own, as the contexts' are
+				vars["K"] += nestK(c)
+				vars["k"] = strings.ToLower(vars["K"])
+			}
 			if d.ret {
 				vars["RET"] = rustAsyncRename(fn, ret)
 			}

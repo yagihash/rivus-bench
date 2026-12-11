@@ -647,7 +647,7 @@ func TestCombosNestMatrix(t *testing.T) {
 	if r := got["go-basiclit@closure+call"]; r.State != "todo" {
 		t.Errorf("a pair with no rows = %+v", r)
 	}
-	if sum.CombosNest["dart"] != nil || len(combos.NestContexts("dart")) != 19 {
-		t.Error("a language without the tree has a matrix, or Dart has the pairs of ref")
+	if sum.CombosNest["dart"] != nil {
+		t.Error("a language without the tree has a matrix")
 	}
 }
