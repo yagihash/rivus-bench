@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:26:4 pick_string","fixture":"branch--call","implicit":false,"site":"fixture.rs:37:13"}
+{"callee":"fixture.rs:26:4 pick_string","fixture":"branch--call","implicit":false,"site":"fixture.rs:43:13"}
+{"callee":"fixture.rs:5:4 pick_int","fixture":"branch--call","implicit":false,"site":"fixture.rs:16:13"}
+{"callee":"fixture.rs:5:4 pick_int","fixture":"branch--call","implicit":false,"site":"fixture.rs:22:13"}

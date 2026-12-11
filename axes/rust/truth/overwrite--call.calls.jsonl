@@ -1,0 +1,4 @@
+{"callee":"fixture.rs:28:4 replace_string","fixture":"overwrite--call","implicit":false,"site":"fixture.rs:37:9"}
+{"callee":"fixture.rs:28:4 replace_string","fixture":"overwrite--call","implicit":false,"site":"fixture.rs:46:9"}
+{"callee":"fixture.rs:5:4 replace_int","fixture":"overwrite--call","implicit":false,"site":"fixture.rs:14:9"}
+{"callee":"fixture.rs:5:4 replace_int","fixture":"overwrite--call","implicit":false,"site":"fixture.rs:23:9"}

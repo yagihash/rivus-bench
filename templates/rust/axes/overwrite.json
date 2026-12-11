@@ -1,0 +1,22 @@
+{
+  "axis": "overwrite",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["let mut x = {SRC};", "let mut y = {K};", "y = {K2};", "{SINK}(x);", "let _ = y;"],
+      "ctrl": ["let mut x = {SRC};", "let mut y = {K};", "x = {K2};", "{SINK}(x);", "let _ = y;"]
+    },
+    {
+      "name": "call",
+      "decls": ["fn replace_{L}(old: {T}, v: {T}) -> {T} {", "    @@PROBE replace_{L}|replace_{L}@@", "    v", "}"],
+      "flow": ["let mut x = {SRC};", "let mut y = {K};", "y = replace_{L}(y, {K2});", "{SINK}(x);", "let _ = y;"],
+      "ctrl": ["let mut x = {SRC};", "let mut y = {K};", "x = replace_{L}(x, {K2});", "{SINK}(x);", "let _ = y;"]
+    },
+    {
+      "name": "ref",
+      "decls": ["fn set_{L}(r: &mut {T}, v: {T}) {", "    @@PROBE set_{L}|set_{L}@@", "    *r = v;", "}"],
+      "flow": ["let mut x = {SRC};", "let mut y = {K};", "set_{L}(&mut y, {K2});", "{SINK}(x);", "let _ = y;"],
+      "ctrl": ["let mut x = {SRC};", "let mut y = {K};", "set_{L}(&mut x, {K2});", "{SINK}(x);", "let _ = y;"]
+    }
+  ]
+}

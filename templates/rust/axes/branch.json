@@ -1,0 +1,21 @@
+{
+  "axis": "branch",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["let x: {T};", "if true {", "    x = {SRC};", "} else {", "    x = {K};", "}", "{SINK}(x);"],
+      "ctrl": ["let x: {T};", "if false {", "    x = {SRC};", "} else {", "    x = {K};", "}", "{SINK}(x);"]
+    },
+    {
+      "name": "call",
+      "decls": ["fn pick_{L}(c: bool, a: {T}, b: {T}) -> {T} {", "    @@PROBE pick_{L}|pick_{L}@@", "    if c {", "        a", "    } else {", "        b", "    }", "}"],
+      "flow": ["let x = pick_{L}(true, {SRC}, {K});", "{SINK}(x);"],
+      "ctrl": ["let x = pick_{L}(false, {SRC}, {K});", "{SINK}(x);"]
+    },
+    {
+      "name": "switch",
+      "flow": ["let x: {T};", "match 1 {", "    1 => x = {SRC},", "    _ => x = {K},", "}", "{SINK}(x);"],
+      "ctrl": ["let x: {T};", "match 2 {", "    1 => x = {SRC},", "    _ => x = {K},", "}", "{SINK}(x);"]
+    }
+  ]
+}

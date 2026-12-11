@@ -1,0 +1,16 @@
+{
+  "axis": "closure",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["let f = || {", "    @@PROBE closure||@@", "    {SRC}", "};", "let g = || {", "    @@PROBE closure||@@", "    {K}", "};", "{SINK}(f());"],
+      "ctrl": ["let f = || {", "    @@PROBE closure||@@", "    {SRC}", "};", "let g = || {", "    @@PROBE closure||@@", "    {K}", "};", "{SINK}(g());"]
+    },
+    {
+      "name": "call",
+      "decls": ["fn capture_{L}(v: {T}) -> Box<dyn Fn() -> {T}> {", "    @@PROBE capture_{L}|capture_{L}@@", "    Box::new(move || {", "        @@PROBE closure||@@", "        v.clone()", "    })", "}"],
+      "flow": ["let f: Box<dyn Fn() -> {T}> = capture_{L}({SRC});", "let g: Box<dyn Fn() -> {T}> = capture_{L}({K});", "{SINK}(f());"],
+      "ctrl": ["let f: Box<dyn Fn() -> {T}> = capture_{L}({SRC});", "let g: Box<dyn Fn() -> {T}> = capture_{L}({K});", "{SINK}(g());"]
+    }
+  ]
+}
