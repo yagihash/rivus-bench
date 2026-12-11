@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:24:6 putString","fixture":"index--call","implicit":false,"site":"fixture.dart:32:3"}
+{"callee":"fixture.dart:24:6 putString","fixture":"index--call","implicit":false,"site":"fixture.dart:39:3"}
+{"callee":"fixture.dart:5:6 putInt","fixture":"index--call","implicit":false,"site":"fixture.dart:13:3"}
+{"callee":"fixture.dart:5:6 putInt","fixture":"index--call","implicit":false,"site":"fixture.dart:20:3"}

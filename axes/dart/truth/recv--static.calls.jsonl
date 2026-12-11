@@ -1,0 +1,4 @@
+{"callee":"fixture.dart:27:17 UtilString.pass","fixture":"recv--static","implicit":false,"site":"fixture.dart:36:24"}
+{"callee":"fixture.dart:27:17 UtilString.pass","fixture":"recv--static","implicit":false,"site":"fixture.dart:43:24"}
+{"callee":"fixture.dart:6:14 UtilInt.pass","fixture":"recv--static","implicit":false,"site":"fixture.dart:15:21"}
+{"callee":"fixture.dart:6:14 UtilInt.pass","fixture":"recv--static","implicit":false,"site":"fixture.dart:22:21"}

@@ -1,0 +1,21 @@
+{
+  "axis": "index",
+  "variants": [
+    {
+      "name": "local",
+      "flow": ["final l = [{K}, {K2}];", "l[0] = {SRC};", "{SINK}(l[0]);"],
+      "ctrl": ["final l = [{K}, {K2}];", "l[0] = {SRC};", "{SINK}(l[1]);"]
+    },
+    {
+      "name": "call",
+      "decls": ["void put{N}(List<{T}> l, {T} v) {", "  @@PROBE put{N}|put{N}@@", "  l[0] = v;", "}"],
+      "flow": ["final l = [{K}, {K2}];", "put{N}(l, {SRC});", "{SINK}(l[0]);"],
+      "ctrl": ["final l = [{K}, {K2}];", "put{N}(l, {SRC});", "{SINK}(l[1]);"]
+    },
+    {
+      "name": "map",
+      "flow": ["final m = {'a': {K}, 'b': {K2}};", "m['a'] = {SRC};", "{SINK}(m['a']!);"],
+      "ctrl": ["final m = {'a': {K}, 'b': {K2}};", "m['a'] = {SRC};", "{SINK}(m['b']!);"]
+    }
+  ]
+}

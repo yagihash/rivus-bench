@@ -1,0 +1,17 @@
+{
+  "axis": "alloc",
+  "variants": [
+    {
+      "name": "local",
+      "decls": ["class Box{N} {", "  {T} v = {K2};", "}"],
+      "flow": ["final a = Box{N}();", "final b = Box{N}();", "a.v = {SRC};", "b.v = {K};", "{SINK}(a.v);"],
+      "ctrl": ["final a = Box{N}();", "final b = Box{N}();", "a.v = {SRC};", "b.v = {K};", "{SINK}(b.v);"]
+    },
+    {
+      "name": "call",
+      "decls": ["class Box{N} {", "  {T} v = {K2};", "}", "", "Box{N} make{N}({T} v) {", "  @@PROBE make{N}|make{N}@@", "  final o = Box{N}();", "  o.v = v;", "  return o;", "}"],
+      "flow": ["final a = make{N}({SRC});", "final b = make{N}({K});", "{SINK}(a.v);"],
+      "ctrl": ["final a = make{N}({SRC});", "final b = make{N}({K});", "{SINK}(b.v);"]
+    }
+  ]
+}
