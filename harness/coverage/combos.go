@@ -422,7 +422,7 @@ func combosAsyncSection(sum Summary) string {
 
 // combosDynSection renders the "Contexts, dynamic call (G22)" section, in the same shape.
 func combosDynSection(sum Summary) string {
-	return matrixSection(sum.CombosDyn, "Contexts, dynamic call (G22)", "The callee is reached by a dynamic call (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/dyn; Go `reflect-call`, `reflect-method`, `reflect-index`).")
+	return matrixSection(sum.CombosDyn, "Contexts, dynamic call (G22)", "The callee is reached by a dynamic call (cells `<fixture>@<ctx>` and `<fixture>@<ctx>:ret`, from combos/<lang>/dyn; Dart `dynamic-call`, `dynamic-fn`, `fn-apply`, Go `reflect-call`, `reflect-method`, `reflect-index`, Rust `any-downcast`, `any-method`).")
 }
 
 func matrixSection(m map[string]*ComboLang, title, intro string) string {
