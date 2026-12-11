@@ -8,7 +8,9 @@ printf '#!/usr/bin/env bash\ncat "$STUB_REPORT"\n' > "$tmp/harness"
 chmod +x "$tmp/harness"
 export HARNESS="$tmp/harness" STUB_REPORT="$tmp/report"
 event() { printf '{"pull_request":{"head":{"ref":"%s"},"title":"%s"}}' "$1" "$2" > "$tmp/event"; }
-changed='{"changes":[{"kind":"flow"}]}'
+changed='{"changes":[{"kind":"flow","class":"added"}]}'
+metaonly='{"changes":[{"kind":"meta","class":"fields"},{"kind":"perf-meta","class":"fields"}]}'
+metarow='{"changes":[{"kind":"meta","class":"fields"},{"kind":"calls","class":"added"}]}'
 same='{"changes":[]}'
 fail=0
 want() { # <what> <report> <ref> <title> <expected status>
@@ -31,5 +33,9 @@ want "stray version before the real one uses the real one" "$changed" tagpr-from
 want "stray version before a patch fails" "$changed" tagpr-from-v0.5.0 "Bump 0.6.0: Release for v0.5.1" 1
 want "version not at the end fails" "$same" tagpr-from-v0.5.0 "Release for v0.5.1 extra" 1
 want "no Release for prefix fails" "$same" tagpr-from-v0.5.0 "v0.5.1" 1
+want "patch with only meta fields changes passes" "$metaonly" tagpr-from-v0.5.0 "Release for v0.5.1" 0
+want "minor with only meta fields changes fails" "$metaonly" tagpr-from-v0.5.0 "Release for v0.6.0" 1
+want "patch with a row change beside meta fails" "$metarow" tagpr-from-v0.5.0 "Release for v0.5.1" 1
+want "minor with a row change beside meta passes" "$metarow" tagpr-from-v0.5.0 "Release for v0.6.0" 0
 [ "$fail" = 0 ] && echo "release-version_test: ok"
 exit "$fail"
