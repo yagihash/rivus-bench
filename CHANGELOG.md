@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.38.0](https://github.com/yagihash/rivus-bench/compare/v0.37.0...v0.38.0) - 2026-12-12
+
+### Other changes
+- fix(stdlib): implicit flows decided only by comparing the source (Go) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/738
+- fix(stdlib): implicit flows decided only by comparing the source (Dart) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/739
+- fix(stdlib): implicit flows decided only by comparing the source (Rust) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/740
+
 ## [v0.37.0](https://github.com/yagihash/rivus-bench/compare/v0.36.0...v0.37.0) - 2026-12-11
 
 ### Other changes
