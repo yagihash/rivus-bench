@@ -277,7 +277,9 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 				}
 			}
 		}
-		row, err := flowRow(kind, l.File, lines, nil, false, fn, table.StdlibID(l.Name, m.Row), table.FlowType(f), sinkT, "", got != "none", false)
+		// the row's implicit is the entry's claim, as in the base set: a flow decided only by comparing the source (an equality, an order or a
+		// predicate test, in the body or inside the std function) is implicit (docs/SPEC.md §10). The run cannot see it, so the table says it.
+		row, err := flowRow(kind, l.File, lines, nil, false, fn, table.StdlibID(l.Name, m.Row), table.FlowType(f), sinkT, "", got != "none", f.Implicit)
 		if err != nil {
 			return fail("%v", err)
 		}
