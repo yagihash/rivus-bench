@@ -78,6 +78,25 @@ func TestTakeStdlib(t *testing.T) {
 	}
 }
 
+// A row's implicit is the table's: an entry with "implicit": true gives implicit:true, and an entry without it gives false.
+func TestTakeStdlibImplicitFromTable(t *testing.T) {
+	files, err := takeStdlib(t, stdlibRoot(t, func(s string) string {
+		return strings.Replace(s, `"id": "to-upper",`, `"id": "to-upper", "implicit": true,`, 1)
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(files["strings.flow.jsonl"])), "\n") {
+		want := strings.Contains(line, `"id":"go-stdlib-strings.ToUpper@s"`)
+		if got := strings.Contains(line, `"implicit":true`); got != want {
+			t.Errorf("implicit:true is %v, want %v in %s", got, want, line)
+		}
+		if !want && !strings.Contains(line, `"implicit":false`) {
+			t.Errorf("no implicit:false in %s", line)
+		}
+	}
+}
+
 // A claim that the run does not say fails the take, in both directions, and so does a variant whose sink is never called.
 func TestTakeStdlibClaimMismatch(t *testing.T) {
 	for name, c := range map[string]struct{ from, to, want string }{
