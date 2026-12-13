@@ -109,7 +109,14 @@ func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table
 	var hits []model.Hit
 	var posts []model.Posting = root.Match(ix)
 	for _, post := range posts {
-		hits = append(hits, model.Hit{Doc: post.Doc, Score: len(post.Pos), Title: ix.Doc(post.Doc).Title})
+		d := ix.Doc(post.Doc)
+		h := model.Hit{Doc: post.Doc, Score: len(post.Pos)}
+		h.Title = rank.Highlight(d.Title, words)
+		h.Author = rank.Highlight(d.Author, words)
+		h.File = rank.Highlight(d.File, words)
+		h.Lang = rank.Highlight(d.Lang, words)
+		h.Snip = rank.Snippet(d.Body, words[1], 2)
+		hits = append(hits, h)
 	}
 	var top []model.Hit = rank.Top(hits, clamp(m.Size, 3, 50), boost)
 	for _, h := range top {
@@ -119,8 +126,7 @@ func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table
 		tag := plain(h)
 		recency := soon(h)
 		lg.Recent(tag + " " + strconv.Itoa(recency))
-		snip := rank.Snippet(ix.Doc(h.Doc).Body, words[1], 2)
-		lg.Snippet(snip)
+		lg.Snippet(h.Snip)
 	}
 	pg := model.Page{Hits: top, Total: len(hits)}
 	c.Put(key, pg)

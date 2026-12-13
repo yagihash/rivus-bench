@@ -6,6 +6,14 @@ import (
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/query"
 )
 
+func title() string {
+	return sourceString("s-title") + " Guides"
+}
+
+func author() string {
+	return sourceString("s-author")
+}
+
 func fileName() string {
 	return sourceString("s-file") + ".txt"
 }
@@ -13,10 +21,10 @@ func fileName() string {
 // article is the document of a scenario: its fields are the sources.
 func article() model.Doc {
 	return model.Doc{
-		Title:  sourceString("s-title") + " Guides",
+		Title:  title(),
 		Body:   sourceString("s-body") + " the engine",
 		Tags:   []string{"docs", sourceString("s-tags")},
-		Author: sourceString("s-author"),
+		Author: author(),
 		File:   fileName(),
 		Lang:   sourceString("s-lang"),
 	}
@@ -30,6 +38,27 @@ func note() model.Doc {
 // manual is the second document of the search scenarios: it holds no source.
 func manual() model.Doc {
 	return model.Doc{Title: "Search Manual", Body: "the search engine", Tags: []string{"docs"}, Author: "nobody", File: "manual.txt"}
+}
+
+// revision is the document that replaces the note in dsUpdate: its title and its author are sources.
+func revision() model.Doc {
+	return model.Doc{
+		Title:  title(),
+		Body:   "the engine",
+		Tags:   []string{"docs"},
+		Author: author(),
+		File:   "guides.txt",
+	}
+}
+
+// primer and faq are the third and fourth documents that match the search scenarios' query: they hold no source, and the query ranks
+// them after the manual and the article; a page of at most 3 hits leaves the faq out.
+func primer() model.Doc {
+	return model.Doc{Title: "Search Engine Primer", Body: "the engine", Tags: []string{"docs"}, Author: "nobody", File: "primer.txt"}
+}
+
+func faq() model.Doc {
+	return model.Doc{Title: "Manual FAQ", Body: "to do", Tags: []string{"docs"}, Author: "nobody", File: "faq.txt"}
 }
 
 // request is the query of a client: its words, filter, page size, sort key, boost and cursor are sources.

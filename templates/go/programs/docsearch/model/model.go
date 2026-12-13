@@ -19,11 +19,12 @@ type Posting struct {
 	Pos []int
 }
 
-// Hit is a document that matched a query, with its score.
+// Hit is a document that matched a query, with its score and the stored fields that the page shows: the title, the author, the file and
+// the language hint with the words of the query highlighted, and the snippet of the body.
 type Hit struct {
-	Doc   int
-	Score int
-	Title string
+	Doc                             int
+	Score                           int
+	Title, Author, File, Lang, Snip string
 }
 
 // Query is a search as a client sends it: the words, a filter on the author that drops its documents, the page size, the key to sort by,

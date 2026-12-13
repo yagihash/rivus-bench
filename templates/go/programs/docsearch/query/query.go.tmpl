@@ -56,7 +56,7 @@ func synonyms(words []string, table []Pair, an text.Analyzer) []Node {
 // Plan reads a query into its tree and the words of the tree, in order. The synonym table adds a term for each word that it lists.
 func Plan(m model.Query, table []Pair) (Node, []string) {
 	stem := text.For("stem")
-	nodes := {{layer "qparse"}}Parse(m.Text, stem)
+	nodes := {{layer "qparse"}}Parse({{layer "qpt"}}m.Text, stem)
 	nodes = append(nodes, synonyms(Words(Any{nodes}), table, stem)...)
 	root := Filter{In: Any{nodes}, Skip: m.Filter}
 	return root, {{layer "qwords"}}Words(root)
@@ -88,30 +88,37 @@ func (c *Cache) Put(key string, pg model.Page) {
 // page has at least 3 hits.
 func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table []Pair) model.Page {
 	root, words := {{layer "splan"}}Plan(m, table)
-	raw := {{layer "qnorm"}}Norm(m.Text)
-	cursor := {{layer "qnormc"}}Norm(m.Cursor)
-	user := {{layer "qlow"}}text.For("lower").Apply(m.User)
+	raw := {{layer "qnorm"}}Norm({{layer "qmt"}}m.Text)
+	cursor := {{layer "qnormc"}}Norm({{layer "qmc"}}m.Cursor)
+	user := {{layer "qlow"}}text.For("lower").Apply({{layer "qmu"}}m.User)
 	order := m.Sort
 	order = "score" // Top orders by score only: the sort key is read and put aside
-	{{layer "slog"}}lg.Query("user=" + user + " q=" + raw + " f=" + m.Filter)
-	{{layer "spage"}}lg.Page("size=" + strconv.Itoa(m.Size) + " cursor=" + cursor + " sort=" + order)
+	{{layer "slog"}}lg.Query("user=" + user + " q=" + raw + " f=" + {{layer "qmf"}}m.Filter)
+	{{layer "spage"}}lg.Page("size=" + strconv.Itoa({{layer "qms"}}m.Size) + " cursor=" + cursor + " sort=" + order)
 	if opt.Slow {
 		lg.Slow("slow q=" + m.Text + " size=" + strconv.Itoa(m.Size) + " user=" + m.User)
 	}
-	key := {{layer "qfold"}}text.For("fold").Apply(m.Tenant) + "/" + strconv.Itoa(m.Salt) + "/" + strings.Join(words, " ")
+	key := {{layer "qfold"}}text.For("fold").Apply({{layer "qmn"}}m.Tenant) + "/" + strconv.Itoa({{layer "qmsa"}}m.Salt) + "/" + strings.Join(words, " ")
 	if pg, ok := {{layer "sget"}}c.Get(key); ok {
 		return pg
 	}
-	boost := rank.Boost(m.Boost)
+	boost := rank.Boost({{layer "qmb"}}m.Boost)
 	soon := rank.Boost(3)
-	tagged := rank.Label(m.Tenant)
+	tagged := rank.Label({{layer "qmn2"}}m.Tenant)
 	plain := rank.Label("rank")
 	var hits []model.Hit
 	var posts []model.Posting = {{layer "smatch"}}root.Match(ix)
 	for _, post := range posts {
-		hits = append(hits, model.Hit{Doc: post.Doc, Score: len(post.Pos), Title: ix.Doc(post.Doc).Title})
+		d := {{layer "sdoc"}}ix.Doc(post.Doc)
+		h := model.Hit{Doc: post.Doc, Score: len(post.Pos)}
+		{{layer "hti"}}h.Title = {{layer "hhl"}}rank.Highlight(d.Title, words)
+		{{layer "hau"}}h.Author = {{layer "hhla"}}rank.Highlight(d.Author, words)
+		{{layer "hfi"}}h.File = {{layer "hhlf"}}rank.Highlight(d.File, words)
+		{{layer "hla"}}h.Lang = {{layer "hhll"}}rank.Highlight(d.Lang, words)
+		{{layer "hsn"}}h.Snip = {{layer "ssn"}}rank.Snippet(d.Body, words[1], 2)
+		hits = append(hits, h)
 	}
-	var top []model.Hit = {{layer "stop"}}rank.Top(hits, clamp(m.Size, 3, 50), boost)
+	var top []model.Hit = {{layer "stop"}}rank.Top(hits, clamp({{layer "qmsk"}}m.Size, 3, 50), boost)
 	for _, h := range top {
 		label := {{layer "ssort"}}tagged(h)
 		score := {{layer "sprim"}}boost(h)
@@ -119,8 +126,7 @@ func Search(ix *index.Index, c *Cache, lg Log, opt Options, m model.Query, table
 		tag := {{layer "splain"}}plain(h)
 		recency := soon(h)
 		{{layer "srec"}}lg.Recent(tag + " " + strconv.Itoa(recency))
-		snip := {{layer "ssn"}}rank.Snippet(ix.Doc(h.Doc).Body, words[1], 2)
-		{{layer "ssnl"}}lg.Snippet(snip)
+		{{layer "ssnl"}}lg.Snippet({{layer "hsl"}}h.Snip)
 	}
 	pg := model.Page{Hits: top, Total: len(hits)}
 	c.Put(key, pg)
