@@ -4,6 +4,7 @@
 package index
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -215,19 +216,33 @@ func (x *Index) Flush() {
 func (x *Index) Postings(field, term string) []model.Posting {
 	var out []model.Posting
 	for _, s := range x.shards {
-		m := s.terms
-		switch field {
-		case "tags":
-			m = s.tags
-		case "names":
-			m = s.names
-		}
-		out = append(out, m[term]...)
+		out = append(out, s.pick(field)[term]...)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		return out[i].Doc < out[j].Doc
 	})
 	return out
+}
+
+// pick is the dictionary of a field: "terms" (also for a name that is none of them), "tags" or "names".
+func (s *shard) pick(field string) dict {
+	switch field {
+	case "tags":
+		return s.tags
+	case "names":
+		return s.names
+	}
+	return s.terms
+}
+
+// Terms lists the terms of the dictionary of a field, once each and in order.
+func (x *Index) Terms(field string) []string {
+	var all []string
+	for _, s := range x.shards {
+		all = append(all, keys(s.pick(field))...)
+	}
+	sort.Strings(all)
+	return slices.Compact(all)
 }
 
 // Doc is the stored document with the id.

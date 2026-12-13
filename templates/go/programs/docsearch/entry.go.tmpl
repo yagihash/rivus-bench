@@ -4,6 +4,7 @@ import (
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/index"
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/model"
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/query"
+	"github.com/yagihash/rivus-bench/programs/go/docsearch/report"
 )
 
 // dsIngest feeds the primary index a document with the sources and a note, and the mirror a ghost; both flush when it returns. The
@@ -70,4 +71,44 @@ func dsRepeat() {
 	{{layer "sr1"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
 	{{layer "sr2"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
 	query.Search(ix, cold, lg2, query.Options{}, model.Query{Text: "engine", Size: 5, Tenant: "acme", User: "guest"}, nil)
+}
+
+// dsReport reports the page of one query of the primary tenant (the page, the export, the metric and the audit line), and of a constant
+// query of the second tenant, whose out keeps only the metric and the audit line. The trace switch is off.
+func dsReport() {
+	ix := index.New(muted{}, index.Options{})
+	defer ix.Flush()
+	load(ix)
+	q := session(request())
+	pg := {{layer "rpsearch"}}query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, q, synonyms())
+	{{layer "rprender"}}report.Render(ix, newOutbox(), report.Options{Trace: false}, q, pg)
+	second := model.Query{Text: "manual", Size: 5, Tenant: "acme", User: "guest"}
+	pg2 := query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, second, nil)
+	report.Render(ix, newSidebox(), report.Options{}, second, pg2)
+}
+
+// dsMiss asks an index with no document: the page is empty, and the report is the error text.
+func dsMiss() {
+	ix := index.New(muted{}, index.Options{})
+	defer ix.Flush()
+	q := session(request())
+	pg := query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, q, nil)
+	{{layer "rpmiss"}}report.Render(ix, newOutbox(), report.Options{}, q, pg)
+}
+
+// dsSuggest lists the terms of the primary index, and of the mirror, which holds only the ghost.
+func dsSuggest() {
+	ix := index.New(muted{}, index.Options{})
+	defer ix.Flush()
+	load(ix)
+	mx := index.New(muted{}, index.Options{})
+	defer mx.Flush()
+	mx.Add(ghost())
+	{{layer "rpsg"}}report.Suggest(ix, newOutbox(), "terms", 20)
+	report.Suggest(mx, newReplica(), "terms", 20)
+}
+
+// dsSlow raises the alert of a slow query: the switch is on, and nothing else is run.
+func dsSlow() {
+	{{layer "rpslow"}}report.Slow(newOutbox(), report.Options{Alert: true}, session(request()))
 }

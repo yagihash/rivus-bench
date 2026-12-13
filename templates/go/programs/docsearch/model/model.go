@@ -10,6 +10,7 @@ type Doc struct {
 	Tags   []string
 	Author string
 	File   string
+	Lang   string
 }
 
 // Posting says that a term occurs in a document, at these token positions.
