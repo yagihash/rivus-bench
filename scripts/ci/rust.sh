@@ -36,8 +36,9 @@ if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functi
   exit 0
 fi
 if [ "${1:-}" = combos ]; then
-  COMBOS_BATCH=30 combos_mode rust
-  COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
+  # `combos [base|ret]`: the job is a matrix of the two parts (the probe pass of the control rows made the whole job pass 6 minutes)
+  [ "${2:-base}" = ret ] || COMBOS_BATCH=30 combos_mode rust
+  [ "${2:-ret}" = base ] || COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"
