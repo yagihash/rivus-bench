@@ -640,7 +640,13 @@ pub fn driver_flows(args: &[String], fixture: &str, entry: &dyn Fn(), variants: 
 pub fn driver_flows_in(args: &[String], fixture: &str, files: &[&str], entry: &dyn Fn(), variants: &[(&str, &dyn Fn())]) -> Result<String, String> {
     *lock(&EXTRA_FILES) = files.iter().map(|f| f.to_string()).collect();
     match args.iter().position(|a| a == "--flows") {
-        Some(i) => run_flows_calls(fixture, variants, &parse_sources(args.get(i + 1).map_or("", |s| s))?, args.iter().any(|a| a == "--flow-calls")),
+        Some(i) => {
+            // "--flows 1,2:ctrl_a,ctrl_b" runs the listed variants only, with all the source values (the probe pass of the control rows)
+            let spec = args.get(i + 1).map_or("", |s| s);
+            let (srcs, only) = spec.split_once(':').unwrap_or((spec, ""));
+            let vs: Vec<(&str, &dyn Fn())> = variants.iter().filter(|v| only.is_empty() || only.split(',').any(|n| n == v.0)).copied().collect();
+            run_flows_calls(fixture, &vs, &parse_sources(srcs)?, args.iter().any(|a| a == "--flow-calls"))
+        }
         None => driver(args, fixture, entry),
     }
 }

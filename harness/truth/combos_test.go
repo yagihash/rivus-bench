@@ -899,6 +899,8 @@ func TestTakeCombosValueDependentControl(t *testing.T) {
 		t.Fatal(err)
 	}
 	edited := strings.Replace(string(b), "\t\tx = 10\n\t}\n\tsink(x)", "\t\tx = 10\n\t}; if src > 100000 && src%2 == 1 { x = 11 }\n\tsink(x)", 1) // on the line of the `}`: the lines of the fixture stay
+	// a flow variant that does not survive a probe source: the probe pass runs the controls only, so the take is not affected
+	edited = strings.Replace(edited, "func ctxCall(src int) {rt.P(\"fixture.go:9:6 ctxCall\")\n\tx := 20", "func ctxCall(src int) {rt.P(\"fixture.go:9:6 ctxCall\")\n\tx := 20; if src > 100000 { panic(\"probe\") }", 1)
 	if edited == string(b) {
 		t.Fatal("the control of the fixture is not where the test edits it")
 	}
