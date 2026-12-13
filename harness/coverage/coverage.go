@@ -491,9 +491,13 @@ func BuildSummary(root string) (Summary, error) {
 		}
 		sum.Categories = append(sum.Categories, c)
 		names := map[string][2]string{}
+		arch := map[string]string{}
 		for _, r := range c.Rows {
 			if r.Fixture != "" {
 				names[r.Fixture] = [2]string{r.Kind, r.Variant}
+				if r.Arch != "" {
+					arch[r.Fixture] = r.Arch
+				}
 			}
 		}
 		if sum.Combos[l.Lang], err = buildCombos(root, l.Lang, names); err != nil {
@@ -533,6 +537,9 @@ func BuildSummary(root string) (Summary, error) {
 				sum.CombosNest = map[string]*ComboLang{}
 			}
 			sum.CombosNest[l.Lang] = cn
+		}
+		for _, cl := range []*ComboLang{sum.Combos[l.Lang], sum.CombosRet[l.Lang], sum.CombosXmod[l.Lang], sum.CombosAsync[l.Lang], sum.CombosDyn[l.Lang], sum.CombosNest[l.Lang]} {
+			markComboArch(cl, arch)
 		}
 	}
 	for _, l := range Langs { // a programs/<lang> tree does not need the language's rows

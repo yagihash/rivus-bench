@@ -14,13 +14,15 @@ import (
 
 // ComboRow is one cell of the matrix: a base row in one context.
 type ComboRow struct {
-	ID        string `json:"id"` // <lang>-<fixture>@<ctx>
-	Kind      string `json:"kind"`
-	Variant   string `json:"variant"`
-	Fixture   string `json:"fixture"`
-	Ctx       string `json:"ctx"`
-	State     string `json:"state"` // template | n/a | todo
-	Reason    string `json:"reason"`
+	ID      string `json:"id"` // <lang>-<fixture>@<ctx>
+	Kind    string `json:"kind"`
+	Variant string `json:"variant"`
+	Fixture string `json:"fixture"`
+	Ctx     string `json:"ctx"`
+	State   string `json:"state"` // template | n/a | todo
+	Reason  string `json:"reason"`
+	// Arch is the machine the cell's truth is taken on: the `arch` of its base row (docs/SPEC.md §3), for a fixture that has `asm!(`.
+	Arch      string `json:"arch,omitempty"`
 	Reps      int    `json:"reps"`
 	FlowRows  int    `json:"flow_rows"`
 	CallsRows int    `json:"calls_rows"`
@@ -46,6 +48,16 @@ type ComboLang struct {
 	NotBuilt []string    `json:"not_built,omitempty"`
 	Rows     []ComboRow  `json:"rows"`
 	Counts   ComboCounts `json:"counts"`
+}
+
+// markComboArch sets Arch on the cells of the fixtures whose base row has one (arch maps a fixture id to it). A nil matrix is left alone.
+func markComboArch(cl *ComboLang, arch map[string]string) {
+	if cl == nil {
+		return
+	}
+	for i := range cl.Rows {
+		cl.Rows[i].Arch = arch[cl.Rows[i].Fixture]
+	}
 }
 
 // naReasons reads templates/<lang>/combos/na.json: {"<ctx>": "reason"} for a whole context, or

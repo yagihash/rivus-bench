@@ -158,7 +158,7 @@ func comboCoverage(id string) (ctx string, ret, ok bool) {
 }
 
 // comboFields are the compared fields of a coverage cell of combos.
-var comboFields = []string{"state", "reason", "reps", "flow_rows", "calls_rows"}
+var comboFields = []string{"state", "reason", "arch", "reps", "flow_rows", "calls_rows"}
 
 // fillCtx sets the context of the changes of combo rows (the pairing does not carry it).
 func fillCtx(cs []Change, ctxs map[string]string) {

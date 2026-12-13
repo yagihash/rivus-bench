@@ -83,6 +83,24 @@ func TestComboCallsAndCoverageCells(t *testing.T) {
 	}
 }
 
+// A combos cell's `arch` is compared as a field: a cell that gains it is a fields change, not an added or removed row.
+func TestComboCellArchIsAField(t *testing.T) {
+	doc := func(arch string) []byte {
+		return []byte(`{"combos":{"rust":{"contexts":["closure"],"rows":[{"id":"rust-f@closure","kind":"k","variant":"v","fixture":"f","ctx":"closure","state":"template",` + arch + `"reps":3,"flow_rows":9,"calls_rows":4}]}}}`)
+	}
+	oldRows, err := rowsOfJSON(doc(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	newRows, err := rowsOfJSON(doc(`"arch":"x86_64",`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if newRows[0].Fields["arch"] != "x86_64" || oldRows[0].Fields["arch"] != nil {
+		t.Errorf("arch is not a compared field: old %v, new %v", oldRows[0].Fields, newRows[0].Fields)
+	}
+}
+
 func TestComboCheckKeys(t *testing.T) {
 	o := map[string]string{"combos/go/truth/f.flow.jsonl": cfFlow}
 	n := map[string]string{"combos/go/truth/f.flow.jsonl": ""}
