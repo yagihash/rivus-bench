@@ -24,182 +24,182 @@
       "kind": "sink",
       "id": "k-terms",
       "file": "effects.go",
-      "line": 14,
+      "line": 64,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-tags",
       "file": "effects.go",
-      "line": 19,
+      "line": 69,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-names",
       "file": "effects.go",
-      "line": 24,
+      "line": 74,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-docs",
       "file": "effects.go",
-      "line": 29,
+      "line": 79,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-audit",
       "file": "effects.go",
-      "line": 34,
+      "line": 84,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-err",
       "file": "effects.go",
-      "line": 39,
+      "line": 89,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-mirror",
       "file": "effects.go",
-      "line": 51,
+      "line": 104,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qlog",
       "file": "effects.go",
-      "line": 106,
+      "line": 135,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qpage",
       "file": "effects.go",
-      "line": 111,
+      "line": 140,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qhits",
       "file": "effects.go",
-      "line": 116,
+      "line": 145,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qrec",
       "file": "effects.go",
-      "line": 121,
+      "line": 150,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qsnip",
       "file": "effects.go",
-      "line": 126,
+      "line": 155,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qslow",
       "file": "effects.go",
-      "line": 131,
+      "line": 160,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-ckey",
       "file": "effects.go",
-      "line": 136,
+      "line": 165,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-qlog2",
       "file": "effects.go",
-      "line": 148,
+      "line": 180,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-ckey2",
       "file": "effects.go",
-      "line": 153,
+      "line": 185,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rpage",
       "file": "effects.go",
-      "line": 209,
+      "line": 205,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rexport",
       "file": "effects.go",
-      "line": 214,
+      "line": 210,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rmetric",
       "file": "effects.go",
-      "line": 219,
+      "line": 215,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-raudit",
       "file": "effects.go",
-      "line": 224,
+      "line": 220,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rerr",
       "file": "effects.go",
-      "line": 229,
+      "line": 225,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rsuggest",
       "file": "effects.go",
-      "line": 234,
+      "line": 230,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-ralert",
       "file": "effects.go",
-      "line": 239,
+      "line": 235,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rmetric2",
       "file": "effects.go",
-      "line": 254,
+      "line": 251,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-raudit2",
       "file": "effects.go",
-      "line": 259,
+      "line": 256,
       "col": 2
     },
     {
       "kind": "sink",
       "id": "k-rsuggest2",
       "file": "effects.go",
-      "line": 286,
+      "line": 271,
       "col": 2
     },
     {
