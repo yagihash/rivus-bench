@@ -1,0 +1,305 @@
+{
+  "program": "docsearch",
+  "lang": "go",
+  "files": [
+    "effects.go",
+    "entry.go",
+    "feed.go",
+    "index/index.go",
+    "model/model.go",
+    "stubs.go",
+    "text/text.go"
+  ],
+  "fakes": [
+    "conn.go",
+    "db.go",
+    "fs.go"
+  ],
+  "markers": [
+    {
+      "kind": "sink",
+      "id": "k-terms",
+      "file": "effects.go",
+      "line": 14,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-tags",
+      "file": "effects.go",
+      "line": 19,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-names",
+      "file": "effects.go",
+      "line": 24,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-docs",
+      "file": "effects.go",
+      "line": 29,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-audit",
+      "file": "effects.go",
+      "line": 34,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-err",
+      "file": "effects.go",
+      "line": 39,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-mirror",
+      "file": "effects.go",
+      "line": 51,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "fd",
+      "file": "entry.go",
+      "line": 12,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "add",
+      "file": "entry.go",
+      "line": 13,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "adda",
+      "file": "entry.go",
+      "line": 22,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "fu",
+      "file": "entry.go",
+      "line": 23,
+      "col": 20
+    },
+    {
+      "kind": "layer",
+      "id": "upd",
+      "file": "entry.go",
+      "line": 24,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "addd",
+      "file": "entry.go",
+      "line": 33,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rmf",
+      "file": "entry.go",
+      "line": 35,
+      "col": 2
+    },
+    {
+      "kind": "source",
+      "id": "s-file",
+      "file": "feed.go",
+      "line": 9,
+      "col": 9
+    },
+    {
+      "kind": "source",
+      "id": "s-title",
+      "file": "feed.go",
+      "line": 15,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-body",
+      "file": "feed.go",
+      "line": 16,
+      "col": 11
+    },
+    {
+      "kind": "source",
+      "id": "s-tags",
+      "file": "feed.go",
+      "line": 17,
+      "col": 28
+    },
+    {
+      "kind": "source",
+      "id": "s-author",
+      "file": "feed.go",
+      "line": 18,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "ana",
+      "file": "index/index.go",
+      "line": 70,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "pst",
+      "file": "index/index.go",
+      "line": 72,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "ixt",
+      "file": "index/index.go",
+      "line": 79,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "ixb",
+      "file": "index/index.go",
+      "line": 80,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "ixg",
+      "file": "index/index.go",
+      "line": 81,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "ixa",
+      "file": "index/index.go",
+      "line": 82,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "dput",
+      "file": "index/index.go",
+      "line": 83,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "aud",
+      "file": "index/index.go",
+      "line": 100,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "adf",
+      "file": "index/index.go",
+      "line": 100,
+      "col": 50
+    },
+    {
+      "kind": "layer",
+      "id": "er",
+      "file": "index/index.go",
+      "line": 127,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "raud",
+      "file": "index/index.go",
+      "line": 130,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rdget",
+      "file": "index/index.go",
+      "line": 130,
+      "col": 51
+    },
+    {
+      "kind": "layer",
+      "id": "pget",
+      "file": "index/index.go",
+      "line": 191,
+      "col": 16
+    },
+    {
+      "kind": "layer",
+      "id": "dw",
+      "file": "index/index.go",
+      "line": 192,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "dget",
+      "file": "index/index.go",
+      "line": 209,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "dd",
+      "file": "index/index.go",
+      "line": 210,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "dtit",
+      "file": "index/index.go",
+      "line": 210,
+      "col": 39
+    },
+    {
+      "kind": "layer",
+      "id": "an",
+      "file": "text/text.go",
+      "line": 75,
+      "col": 8
+    }
+  ],
+  "uses": {
+    "kinds": [
+      "FuncLit",
+      "DeferStmt",
+      "CompositeLit",
+      "SelectorExpr",
+      "IndexExpr",
+      "RangeStmt",
+      "IfStmt",
+      "ReturnStmt",
+      "SwitchStmt",
+      "InterfaceType",
+      "MapType",
+      "CallExpr"
+    ],
+    "ctxs": [
+      "call",
+      "closure",
+      "elem",
+      "field",
+      "iface",
+      "pkg",
+      "return"
+    ]
+  },
+  "uses_kinds": "source"
+}
