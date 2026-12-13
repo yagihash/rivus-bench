@@ -1,5 +1,24 @@
 # Changelog
 
+## [v0.39.0](https://github.com/yagihash/rivus-bench/compare/v0.38.0...v0.39.0) - 2026-12-13
+
+### Features
+- feat: mark combos cells of asm! fixtures with arch by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/748
+- feat: add docsearch to Go programs (stack A: model, text, index, feed) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/749
+- feat: add the rank and query layers to the Go docsearch program by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/750
+- feat: add the report layer and 100 rows to the Go docsearch program (stack C) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/751
+### Other changes
+- ci: split combos-async-rust into 3 shards by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/743
+- feat: mark value-dependent control rows of combos by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/744
+- feat: mark value-dependent control rows of programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/745
+- feat: add four control reasons, distinct_pairs and the holdout mark to programs by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/747
+- feat: remove the empty-method boilerplate of the Go docsearch effects (G25-4b, 1/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/752
+- feat: make every control of the Go docsearch a control of its own axis (G25-4b, 2/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/753
+- feat: reshape the flows of the Go docsearch to meet the plan (G25-4b, 3/3) by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/754
+- ci: keep truth-describing perf meta keys as a minor reason; reject unknown rust.sh combos parts by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/755
+- fix: judge a value inside a count loop explicit and check none stdlib entries by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/756
+- test: pin the arch of asm combos cells in the coverage tests by @yagihash-cage-developer[bot] in https://github.com/yagihash/rivus-bench/pull/757
+
 ## [v0.38.0](https://github.com/yagihash/rivus-bench/compare/v0.37.0...v0.38.0) - 2026-12-12
 
 ### Other changes
