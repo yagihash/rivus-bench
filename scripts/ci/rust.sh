@@ -8,7 +8,7 @@ set -euo pipefail
 # `rust.sh xmod` is the `combos-xmod-rust` job (G17: a callee in another module); `rust.sh combos` is the `combos-rust` job; no argument is
 # the `rust` job.
 if [ "${1:-}" = async ]; then # the `combos-async-rust` job (G18: the body runs in an async or concurrent callee)
-  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of two shards (about 4 minutes each)
+  COMBOS_BATCH=30 async_mode rust "${2:-1}" "${3:-1}" # `async <shard> <shards>`: the job is a matrix of three shards
   exit 0
 fi
 if [ "${1:-}" = dyn ]; then # the `combos-dyn-rust` job (G22: the callee is reached through `dyn Any`)
@@ -36,8 +36,9 @@ if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functi
   exit 0
 fi
 if [ "${1:-}" = combos ]; then
-  COMBOS_BATCH=30 combos_mode rust
-  COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
+  # `combos [base|ret]`: the job is a matrix of the two parts (the probe pass of the control rows made the whole job pass 6 minutes)
+  [ "${2:-base}" = ret ] || COMBOS_BATCH=30 combos_mode rust
+  [ "${2:-ret}" = base ] || COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
   exit 0
 fi
 . "$(dirname "$0")/rust-mode.sh"
