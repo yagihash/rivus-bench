@@ -39,9 +39,6 @@ func init() {
 				src, name, _ := strings.Cut(v, ":")
 				flowOnly = name
 				os.Args[i] = p + src
-				// With a list of source values (-flows=SRCS:V1,V2, the probe pass of the control rows) Atoi fails and sourceValue stays -1
-				// during the package initialization: the probe pass relies on the controls not reading the source at init (a package-level
-				// `var x = source()`); RunFlows sets the value of each pass before it runs a variant.
 				if n, err := strconv.Atoi(src); err == nil { // one source value: set before the package initialization of the fixture
 					sourceValue = n
 				}
