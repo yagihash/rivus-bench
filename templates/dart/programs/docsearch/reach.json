@@ -1,0 +1,400 @@
+{
+ "scenarios": [
+  "ds-ingest",
+  "ds-update",
+  "ds-delete"
+ ],
+ "uses": {
+  "kinds": [
+   "FunctionExpression",
+   "TryStatement",
+   "ListLiteral",
+   "IfStatement",
+   "ForStatement",
+   "MethodDeclaration",
+   "ClassDeclaration",
+   "StringInterpolation",
+   "ReturnStatement",
+   "SwitchStatement"
+  ],
+  "ctxs": [
+   "call",
+   "closure",
+   "elem",
+   "field",
+   "iface",
+   "pkg",
+   "return"
+  ]
+ },
+ "distinct_pairs": true,
+ "role": "holdout",
+ "layers": {
+  "fd": "return-result",
+  "fu": "return-result",
+  "add": "arg-param",
+  "adda": "arg-param",
+  "addd": "arg-param",
+  "upd": "arg-param",
+  "rmf": "arg-param",
+  "ixt": "arg-param",
+  "ixb": "arg-param",
+  "ixg": "arg-param",
+  "ixa": "arg-param",
+  "ana": "arg-param",
+  "an": "dispatch",
+  "pst": "elem-store",
+  "dw": "closure-call",
+  "dput": "elem-store",
+  "dget": "elem-load",
+  "dtit": "field-load",
+  "dd": "dispatch",
+  "adf": "field-load",
+  "aud": "dispatch",
+  "er": "dispatch",
+  "raud": "dispatch",
+  "rdget": "elem-load",
+  "alo": "elem-store",
+  "afo": "elem-store",
+  "ast": "elem-store",
+  "avo": "dispatch",
+  "fst": "field-store",
+  "fsb": "field-store",
+  "fsa": "field-store",
+  "fsf": "field-store",
+  "fsl": "field-store"
+ },
+ "implicit_calls": [
+  "call",
+  "std-callback"
+ ],
+ "reach": [
+  {
+   "scenario": "ds-ingest",
+   "from": "s-title",
+   "to": "k-terms",
+   "reached": true,
+   "via": [
+    "fst",
+    "fd",
+    "add",
+    "ixt",
+    "ana",
+    "an=Stem.apply",
+    "ast",
+    "avo=Stem.vocab",
+    "dw=Effects.terms"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-body",
+   "to": "k-terms",
+   "reached": true,
+   "via": [
+    "fsb",
+    "fd",
+    "add",
+    "ixb",
+    "ana",
+    "an=Stem.apply",
+    "ast",
+    "avo=Stem.vocab",
+    "dw=Effects.terms"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-tags",
+   "to": "k-tags",
+   "reached": true,
+   "via": [
+    "fd",
+    "add",
+    "ixg",
+    "ana",
+    "an=Lower.apply",
+    "alo",
+    "avo=Lower.vocab",
+    "dw=Effects.tags"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-author",
+   "to": "k-names",
+   "reached": true,
+   "via": [
+    "fsa",
+    "fd",
+    "add",
+    "ixa",
+    "ana",
+    "an=Fold.apply",
+    "afo",
+    "avo=Fold.vocab",
+    "dw=Effects.names"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-title",
+   "to": "k-docs",
+   "reached": true,
+   "via": [
+    "fst",
+    "fd",
+    "add",
+    "dput",
+    "dget",
+    "dtit",
+    "dd=Effects.docs"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-author",
+   "to": "k-docs",
+   "reached": true,
+   "via": [
+    "fsa",
+    "fd",
+    "add",
+    "dput",
+    "dget",
+    "dd=Effects.docs"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-file",
+   "to": "k-audit",
+   "reached": true,
+   "via": [
+    "fsf",
+    "fd",
+    "add",
+    "adf",
+    "aud=Effects.audit"
+   ],
+   "ctxs": [
+    "call",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-update",
+   "from": "s-title",
+   "to": "k-terms",
+   "reached": true,
+   "via": [
+    "fst",
+    "fu",
+    "upd",
+    "ixt",
+    "ana",
+    "an=Stem.apply",
+    "ast",
+    "avo=Stem.vocab",
+    "dw=Effects.terms"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-update",
+   "from": "s-title",
+   "to": "k-docs",
+   "reached": true,
+   "via": [
+    "fst",
+    "fu",
+    "upd",
+    "dput",
+    "dget",
+    "dtit",
+    "dd"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-delete",
+   "from": "s-file",
+   "to": "k-audit",
+   "reached": true,
+   "via": [
+    "addd",
+    "dput",
+    "rdget",
+    "raud"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-delete",
+   "from": "s-file",
+   "to": "k-err",
+   "reached": true,
+   "via": [
+    "rmf",
+    "er"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-body",
+   "to": "k-docs",
+   "reached": false,
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-tags",
+   "to": "k-docs",
+   "reached": false,
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-author",
+   "to": "k-terms",
+   "reached": false,
+   "reason": "other-receiver",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-title",
+   "to": "k-names",
+   "reached": false,
+   "reason": "other-receiver",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-title",
+   "to": "k-mirror",
+   "reached": false,
+   "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-author",
+   "to": "k-mirror",
+   "reached": false,
+   "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-title",
+   "to": "k-audit",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-body",
+   "to": "k-err",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-ingest",
+   "from": "s-tags",
+   "to": "k-audit",
+   "reached": false,
+   "reason": "other-element"
+  },
+  {
+   "scenario": "ds-update",
+   "from": "s-author",
+   "to": "k-audit",
+   "reached": false,
+   "reason": "overwritten"
+  }
+ ]
+}
