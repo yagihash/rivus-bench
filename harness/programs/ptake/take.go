@@ -180,6 +180,28 @@ func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 	return truth.ChangesString(traces), explicit
 }
 
+// ProbeMarks is the probe pass of the controls (docs/SPEC.md §8, §10): run drives the built program with the given source values. The pairs
+// whose sink traces change over the probe strings are true in the result (the take marks a control with it; a flow row never has the mark).
+// The pass runs twice and fails when the two results differ.
+func (p *Program) ProbeMarks(run func(vals []int) (prog.Obs, error)) (map[string]bool, error) {
+	return truth.StableMarks(func() (map[string]bool, error) {
+		o, err := run(truth.ProbeSources())
+		if err != nil {
+			return nil, fmt.Errorf("probe pass: %w", err)
+		}
+		marks := map[string]bool{}
+		for _, s := range p.Reach.Scenarios {
+			for _, src := range p.IDs("source") {
+				for _, snk := range p.IDs("sink") {
+					changed, _ := reaches(o.Flows[s][src], snk)
+					marks[s+"--"+src+"--"+snk] = changed
+				}
+			}
+		}
+		return marks, nil
+	})
+}
+
 type unit struct {
 	flow, calls []byte
 	unrelated   int
@@ -256,7 +278,7 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	var maps []map[string]any
 	var prs []pairs.Row
 	for _, e := range p.Reach.Reach {
-		row, err := p.row(l, e, hops[e.Scenario])
+		row, err := p.row(l, e, hops[e.Scenario], obs.Marks[e.Scenario+"--"+e.From+"--"+e.To])
 		if err != nil {
 			return nil, fmt.Errorf("program %s: %w", p.Name, err)
 		}
@@ -287,7 +309,7 @@ type hop struct {
 	Callee string `json:"callee,omitempty"`
 }
 
-func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (map[string]any, error) {
+func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, valueDependent bool) (map[string]any, error) {
 	id := e.Scenario + "--" + e.From + "--" + e.To
 	so, st, err := p.callAt("source", e.From)
 	if err != nil {
@@ -311,6 +333,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string) (map[
 		row["implicit"] = false
 		if axis, ok := pairs.Axis(e.Reason); ok {
 			row["axis"] = axis
+		}
+		if valueDependent {
+			row["value_dependent"] = true
 		}
 		return row, nil
 	}

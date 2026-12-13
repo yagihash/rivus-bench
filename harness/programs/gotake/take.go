@@ -161,12 +161,12 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 	return bin, nil
 }
 
-func run(bin string) (obs prog.Obs, err error) {
+func run(bin string, vals []int) (obs prog.Obs, err error) {
 	var out, errb bytes.Buffer
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 	defer cancel()
 	var vs []string
-	for _, v := range truth.FlowSources {
+	for _, v := range vals {
 		vs = append(vs, fmt.Sprint(v))
 	}
 	cmd := exec.CommandContext(ctx, bin, "-flows="+strings.Join(vs, ","))
@@ -183,7 +183,12 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 	if err != nil {
 		return prog.Obs{}, err
 	}
-	return run(bin)
+	o, err := run(bin, truth.FlowSources)
+	if err != nil {
+		return o, err
+	}
+	o.Marks, err = p.ProbeMarks(func(vals []int) (prog.Obs, error) { return run(bin, vals) })
+	return o, err
 }
 
 // resolve resolves the calls the runs of a scenario saw.

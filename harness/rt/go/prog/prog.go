@@ -30,6 +30,9 @@ type PassRun struct {
 type Obs struct {
 	Flows map[string]map[string][][]PassRun `json:"flows"`
 	Calls map[string][]rt.Call              `json:"calls"`
+	// Marks is set by the take, not the driver: the pairs (scenario--source--sink) whose sink takes more than one value over the probe
+	// strings (ptake.Program.ProbeMarks).
+	Marks map[string]bool `json:"-"`
 }
 
 var (
@@ -133,7 +136,7 @@ func explore(f func()) ([]PassRun, []rt.Call, error) {
 func Run(scenarios map[string]func(), sources []string, vals []int) (Obs, error) {
 	ids = append([]string{}, sources...)
 	sort.Strings(ids)
-	o := Obs{map[string]map[string][][]PassRun{}, map[string][]rt.Call{}}
+	o := Obs{map[string]map[string][][]PassRun{}, map[string][]rt.Call{}, nil}
 	var names []string
 	for n := range scenarios {
 		names = append(names, n)
