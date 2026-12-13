@@ -22,13 +22,13 @@ func dsIngest() {
 	mx.Add(ghost())
 }
 
-// dsUpdate indexes the document and then replaces it by a revision.
+// dsUpdate indexes a note and then replaces it by a revision, whose title and author are sources.
 func dsUpdate() {
 	ix := &index.Index{}
 	ix.Open(newEffects(), index.Options{})
 	defer ix.Flush()
-	id := ix.Add(article())
-	for _, d := range feed(wire(article())) {
+	id := ix.Add(note())
+	for _, d := range feed(wire(revision())) {
 		ix.Update(id, d)
 	}
 }
@@ -46,7 +46,14 @@ func dsDelete() {
 
 // load indexes the documents of the search scenarios; they come over the fake connection, like those of dsIngest.
 func load(ix *index.Index) {
-	for _, d := range feed(wire(article(), manual(), note())) {
+	for _, d := range feed(wire(article(), manual(), note(), primer(), faq())) {
+		ix.Add(d)
+	}
+}
+
+// loadPlain indexes the same documents with none that holds a source: the repeat scenario asks about the cache, not about the documents.
+func loadPlain(ix *index.Index) {
+	for _, d := range feed(wire(ghost(), manual(), note(), primer(), faq())) {
 		ix.Add(d)
 	}
 }
@@ -68,7 +75,7 @@ func dsRepeat() {
 	ix := &index.Index{}
 	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
-	load(ix)
+	loadPlain(ix)
 	lg := newQlog()
 	lg2 := newQuiet()
 	warm := &query.Cache{Out: lg.CacheKey}

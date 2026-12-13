@@ -42,7 +42,7 @@ func Words(s string) string {
 // error text. The sort key and the cursor that the client sent are put aside: the page lists by score, and its next cursor is its length.
 func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page) {
 	if len(pg.Hits) == 0 {
-		out.Err("no hits for " + Words(q.Text) + " filter=" + q.Filter)
+		out.Err("no hits for " + Words(q.Text))
 		return
 	}
 	by := rank.Boost(q.Boost)
@@ -62,10 +62,10 @@ func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page)
 	for i, h := range hits {
 		label := plain(h)
 		score := by(h)
-		rows = append(rows, strconv.Itoa(i+1)+". "+label+" "+strconv.Itoa(score))
+		rows = append(rows, strconv.Itoa(i+1)+". "+label+" "+strconv.Itoa(score)+" by "+h.Author+": "+h.Snip+" ("+h.File+" "+h.Lang+")")
 		d := ix.Doc(h.Doc)
 		weight := heavy(h)
-		out.Export(strconv.Itoa(d.ID) + " " + d.File + " " + d.Lang + " #" + d.Tags[0] + " " + strconv.Itoa(weight))
+		out.Export(strconv.Itoa(d.ID) + " " + h.Title + " " + h.File + " " + h.Lang + " #" + d.Tags[0] + " " + strconv.Itoa(weight))
 	}
 	out.Page(head + ": " + strings.Join(rows, "; ") + " order=" + order + " next=" + next)
 	first := pg.Hits[0]
@@ -93,6 +93,6 @@ func Suggest(ix *index.Index, out Out, field string, n int) {
 // Slow raises the alert of a slow query, when the switch is on.
 func Slow(out Out, opt Options, q model.Query) {
 	if opt.Alert {
-		out.Alert("slow q=" + Words(q.Text) + " size=" + strconv.Itoa(q.Size) + " user=" + q.User)
+		out.Alert("slow q=" + Words(q.Text))
 	}
 }

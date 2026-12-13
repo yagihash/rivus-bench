@@ -3,6 +3,7 @@
 package rank
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -30,8 +31,21 @@ func Boost(by int) Scorer {
 // Label makes the function that shows a hit as its title under a tag.
 func Label(tag string) func(h model.Hit) string {
 	return func(h model.Hit) string {
-		return tag + ":" + h.Title
+		return tag + ":" + {{layer "rlt"}}h.Title
 	}
+}
+
+// Highlight is the words of s, with the ones that stem to a word of the query in brackets.
+func Highlight(s string, words []string) string {
+	var out []string
+	var toks []string = {{layer "rhtok"}}text.Tokens(s)
+	for _, t := range toks {
+		if slices.Contains(words, text.For("stem").Apply(t)) {
+			t = "[" + t + "]"
+		}
+		out = append(out, t)
+	}
+	return strings.Join(out, " ")
 }
 
 // Top keeps the k best hits by sc, the lower document first among equals.
@@ -50,7 +64,7 @@ func Top(hs []model.Hit, k int, sc Scorer) []model.Hit {
 
 // Snippet is the words of body around the first word that stems to w, width words on each side; a body without w starts at its first word.
 func Snippet(body, w string, width int) string {
-	var ws []string = text.Tokens(body)
+	var ws []string = {{layer "rtok"}}text.Tokens(body)
 	at := 0
 	for i, t := range ws {
 		if {{layer "rsn"}}text.For("stem").Apply(t) == w {

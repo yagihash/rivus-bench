@@ -3,6 +3,7 @@
 package rank
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -32,6 +33,19 @@ func Label(tag string) func(h model.Hit) string {
 	return func(h model.Hit) string {
 		return tag + ":" + h.Title
 	}
+}
+
+// Highlight is the words of s, with the ones that stem to a word of the query in brackets.
+func Highlight(s string, words []string) string {
+	var out []string
+	var toks []string = text.Tokens(s)
+	for _, t := range toks {
+		if slices.Contains(words, text.For("stem").Apply(t)) {
+			t = "[" + t + "]"
+		}
+		out = append(out, t)
+	}
+	return strings.Join(out, " ")
 }
 
 // Top keeps the k best hits by sc, the lower document first among equals.
