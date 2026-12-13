@@ -651,6 +651,10 @@ jobs:
     if: needs.changes.outputs.combos-rust == 'true' || github.event_name != 'pull_request' || startsWith(github.head_ref, 'tagpr-from-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [base, ret] # the argument direction and the return direction, to stay under 6 minutes
     permissions:
       contents: read
 
@@ -671,8 +675,8 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run the Rust combos checks
-        run: ./scripts/ci/rust.sh combos
+      - name: Run the Rust combos checks (${{ matrix.part }})
+        run: ./scripts/ci/rust.sh combos ${{ matrix.part }}
 
   programs-rust:
     needs: changes
