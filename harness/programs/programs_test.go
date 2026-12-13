@@ -172,3 +172,23 @@ func TestCheckDataDependent(t *testing.T) {
 		t.Errorf("a marked control: %v", errs)
 	}
 }
+
+// also_axes is for a control, and holds only known axes, each once.
+func TestCheckAlsoAxes(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "sink", ID: "b"}}
+	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
+		{Scenario: "s", From: "a", To: "b", Reached: true, AlsoAxes: []string{"lookup"}},
+		{Scenario: "s", From: "a2", To: "b", Reason: "other-field", AlsoAxes: []string{"index"}},
+		{Scenario: "s", From: "a3", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup", "lookup"}},
+	}}
+	got := strings.Join(r.Check("go", ms), "\n")
+	for _, w := range []string{"also_axes is for a control", "reach s--a2--b: also_axes", "reach s--a3--b: also_axes"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("no %q in\n%s", w, got)
+		}
+	}
+	ok := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup"}}}}
+	if errs := ok.Check("go", ms); len(errs) != 0 {
+		t.Errorf("a marked control: %v", errs)
+	}
+}

@@ -306,7 +306,10 @@
    "from": "s-email",
    "to": "k-pub",
    "reached": false,
-   "reason": "overwritten"
+   "reason": "overwritten",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "repo-users",
