@@ -36,7 +36,9 @@ if [ "${1:-}" = stdlib ]; then # the `stdlib-rust` job (G16, G20: the std functi
   exit 0
 fi
 if [ "${1:-}" = combos ]; then
-  # `combos [base|ret]`: the job is a matrix of the two parts (the probe pass of the control rows made the whole job pass 6 minutes)
+  # `combos [base|ret]`: the job is a matrix of the two parts. The split was made ahead of the probe pass of the control rows (#744),
+  # which would have put the whole job past 6 minutes; each part now takes about 3-4 minutes. No argument runs both.
+  case "${2:-}" in base | ret | "") ;; *) echo "rust.sh combos: unknown part '$2' (want base or ret)" >&2; exit 2 ;; esac
   [ "${2:-base}" = ret ] || COMBOS_BATCH=30 combos_mode rust
   [ "${2:-ret}" = base ] || COMBOS_BATCH=30 combos_ret_mode rust # the return direction (CI choice A)
   exit 0
