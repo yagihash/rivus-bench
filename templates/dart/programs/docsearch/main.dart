@@ -3,6 +3,8 @@
 import 'effects.dart';
 import 'feed.dart';
 import 'index.dart';
+import 'model.dart';
+import 'query.dart' as query;
 
 /// dsIngest feeds the primary index a document with the sources and a note, and the mirror a ghost; both flush when it returns (the
 /// mirror first). The switches of the index are off.
@@ -52,6 +54,58 @@ void dsDelete() {
     ix.{{layer "addd"}}add(article());
     ix.removeFile(fileName());
     ix.{{layer "rmf"}}removeFile(fileName());
+  } finally {
+    ix.flush();
+  }
+}
+
+/// Indexes the documents of the search scenarios; they come over the fake connection, like those of dsIngest.
+void load(Index ix) {
+  {{probe}}
+  for (final d in {{layer "ld"}}feed(wire([article(), manual(), note(), primer(), faq()]))) {
+    ix.{{layer "lda"}}add(d);
+  }
+}
+
+/// Indexes the same documents with none that holds a source: the repeat scenario asks about the cache, not about the documents.
+void loadPlain(Index ix) {
+  {{probe}}
+  for (final d in feed(wire([ghost(), manual(), note(), primer(), faq()]))) {
+    ix.add(d);
+  }
+}
+
+/// dsSearch runs one query of a client against the index, and the cache reports its key to the query log. The slow-query switch is off.
+void dsSearch() {
+  {{probe}}
+  final ix = Index();
+  ix.open(Muted(), Options());
+  try {
+    load(ix);
+    final lg = Qlog();
+    final c = query.Cache.logTo(lg);
+    query.{{layer "se"}}search(ix, c, lg, query.Options(slow: false), session(request()), synonyms());
+  } finally {
+    ix.flush();
+  }
+}
+
+/// dsRepeat asks one query twice of the primary tenant (the second answer is the cache's), and a constant query of the second tenant,
+/// which has a cache and a log of its own.
+void dsRepeat() {
+  {{probe}}
+  final ix = Index();
+  ix.open(Muted(), Options());
+  try {
+    loadPlain(ix);
+    final lg = Qlog();
+    final lg2 = Quiet();
+    final warm = query.Cache.logTo(lg);
+    final cold = query.Cache.logTo(lg2);
+    final q = session(Query(text: 'guides manual "search engine"', size: 5));
+    query.{{layer "sr1"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
+    query.{{layer "sr2"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
+    query.search(ix, cold, lg2, query.Options(), Query(text: 'search engine', size: 5, tenant: 'acme', user: 'guest'), const <query.Pair>[]);
   } finally {
     ix.flush();
   }

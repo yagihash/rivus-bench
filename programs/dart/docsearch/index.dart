@@ -120,6 +120,28 @@ class Index {
     _docs.remove(id);
   }
 
+  /// The postings of a term, shard by shard and sorted by document. A document has one posting of a term, so no two are equal.
+  List<Posting> postings(String term) {
+    
+    final List<Posting> out = <Posting>[];
+    for (final s in _shards) {
+      out.addAll(s[term] ?? const <Posting>[]);
+    }
+    int byDoc(Posting a, Posting b) {
+      
+      return a.doc.compareTo(b.doc);
+    }
+
+    out.sort(byDoc);
+    return out;
+  }
+
+  /// The stored document with the id.
+  Doc doc(int id) {
+    
+    return _docs[id] ?? Doc.empty;
+  }
+
   /// Writes the snapshot: the terms of each analyzer, shard by shard, and then the stored documents by id. The caller runs it in a finally.
   void flush() {
     

@@ -39,15 +39,15 @@ class Posting {
 /// A hit is a document that matched a query, with its score and the stored fields that the page shows: the title, the author, the file
 /// and the language hint with the words of the query highlighted, and the snippet of the body.
 class Hit {
-  final int doc;
-  final int score;
-  final String title;
-  final String author;
-  final String file;
-  final String lang;
-  final String snip;
+  int doc;
+  int score;
+  String title;
+  String author;
+  String file;
+  String lang;
+  String snip;
 
-  Hit(this.doc, this.score, this.title, this.author, this.file, this.lang, this.snip) {
+  Hit({this.doc = 0, this.score = 0, this.title = '', this.author = '', this.file = '', this.lang = '', this.snip = ''}) {
     
   }
 }
