@@ -8,49 +8,69 @@ import (
 	"unicode"
 )
 
-// Analyzer normalises one token.
+// Analyzer normalises tokens, and remembers the ones it has produced: its vocabulary, which the index writes to the snapshot and the
+// suggestions list.
 type Analyzer interface {
 	Apply(tok string) string
+	Vocab() []string
 }
 
 // Lower keeps the token as it is, in lower case.
-type Lower struct{}
+type Lower struct{ seen []string }
 
 // Fold lower-cases and strips the accents of a token.
-type Fold struct{}
+type Fold struct{ seen []string }
 
 // Stem lower-cases a token and cuts a plural or an -ing ending.
-type Stem struct{}
+type Stem struct{ seen []string }
 
 var accents = strings.NewReplacer("é", "e", "è", "e", "ü", "u", "ö", "o", "ñ", "n")
 
-func (Lower) Apply(tok string) string {
-	return strings.ToLower(tok)
+func (l *Lower) Apply(tok string) string {
+	t := strings.ToLower(tok)
+	l.seen = append(l.seen, t)
+	return t
 }
 
-func (Fold) Apply(tok string) string {
-	return accents.Replace(strings.ToLower(tok))
+func (l *Lower) Vocab() []string {
+	return l.seen
 }
 
-func (Stem) Apply(tok string) string {
+func (f *Fold) Apply(tok string) string {
+	t := accents.Replace(strings.ToLower(tok))
+	f.seen = append(f.seen, t)
+	return t
+}
+
+func (f *Fold) Vocab() []string {
+	return f.seen
+}
+
+func (s *Stem) Apply(tok string) string {
 	t := strings.ToLower(tok)
 	for _, suf := range []string{"ing", "es", "s"} {
 		if len(t) > len(suf)+2 && strings.HasSuffix(t, suf) {
-			return t[:len(t)-len(suf)]
+			t = t[:len(t)-len(suf)]
+			break
 		}
 	}
+	s.seen = append(s.seen, t)
 	return t
+}
+
+func (s *Stem) Vocab() []string {
+	return s.seen
 }
 
 // For is the analyzer called name; an unknown name gets Lower.
 func For(name string) Analyzer {
 	switch name {
 	case "stem":
-		return Stem{}
+		return &Stem{}
 	case "fold":
-		return Fold{}
+		return &Fold{}
 	}
-	return Lower{}
+	return &Lower{}
 }
 
 var stop = []string{"a", "an", "and", "of", "the", "to"}

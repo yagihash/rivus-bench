@@ -31,12 +31,12 @@ type Filter struct {
 }
 
 func (t Term) Match(ix *index.Index) []model.Posting {
-	return ix.Postings("terms", t.Text)
+	return ix.Postings(t.Text)
 }
 
 func (p Phrase) Match(ix *index.Index) []model.Posting {
 	var out []model.Posting
-	var firsts []model.Posting = ix.Postings("terms", p.Terms[0].Text)
+	var firsts []model.Posting = ix.Postings(p.Terms[0].Text)
 	for _, first := range firsts {
 		var at []int
 		var poss []int = first.Pos
@@ -55,7 +55,7 @@ func (p Phrase) Match(ix *index.Index) []model.Posting {
 // follows says whether the other words of the phrase come after the first one at pos, in the document.
 func (p Phrase) follows(ix *index.Index, doc, pos int) bool {
 	for _, t := range p.Terms[1:] {
-		if !has(ix.Postings("terms", t.Text), doc, pos+t.Pos-p.Terms[0].Pos) {
+		if !has(ix.Postings(t.Text), doc, pos+t.Pos-p.Terms[0].Pos) {
 			return false
 		}
 	}
@@ -129,7 +129,7 @@ func Walk(n Node, visit func(Node)) {
 	}
 }
 
-// Words lists the words of the terms and phrases of a tree, in order and once.
+// Words lists the words of the terms and phrases of a tree, in the order of the query.
 func Words(n Node) []string {
 	var ws []string
 	Walk(n, func(m Node) {
@@ -142,6 +142,5 @@ func Words(n Node) []string {
 			}
 		}
 	})
-	sort.Strings(ws)
-	return slices.Compact(ws)
+	return ws
 }

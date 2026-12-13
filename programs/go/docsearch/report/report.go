@@ -74,7 +74,7 @@ func Render(ix *index.Index, out Out, opt Options, q model.Query, pg model.Page)
 	out.Metric("tenant=" + q.Tenant + " hits=" + strconv.Itoa(pg.Total) + " score=" + strconv.Itoa(base) + " unit=" + strconv.Itoa(extra) + " salt=" + strconv.Itoa(salt))
 	who := named(first)
 	words := Words(q.Text)
-	file := ix.Doc(first.Doc).File
+	file := ix.Doc(1).File
 	out.Audit(who + " q=" + words + " filter=" + filter + " score=" + strconv.Itoa(base) + " file=" + file)
 	if opt.Trace {
 		out.Audit("trace tenant=" + q.Tenant)
