@@ -20,7 +20,7 @@ func TestShared(t *testing.T) {
 }
 
 func TestAxis(t *testing.T) {
-	for r, want := range map[string]string{"other-field": "field", "overwritten": "overwrite", "dead-branch": "branch", "wrong-instance": "alloc", "other-request": "ctx"} {
+	for r, want := range map[string]string{"other-field": "field", "overwritten": "overwrite", "dead-branch": "branch", "wrong-instance": "alloc", "other-request": "ctx", "other-call": "ctx", "other-element": "index", "other-receiver": "recv", "other-closure": "closure"} {
 		if got, ok := Axis(r); !ok || got != want {
 			t.Errorf("Axis(%s) = %q, %v", r, got, ok)
 		}

@@ -206,6 +206,7 @@ type unit struct {
 	flow, calls []byte
 	unrelated   int
 	pairs       int
+	role        string
 }
 
 // Runs is how many times a program is taken: 3 when its uses.ctxs has an async context (G18: a goroutine, a Stream listener or a thread
@@ -286,10 +287,21 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 		prs = append(prs, pairs.Row{ID: fmt.Sprint(len(prs)), Pair: pairs.Pair{Source: row["source"].(string), Sink: row["sink"].(string)}, Flow: e.Reached})
 	}
 	// shared_pair is derived: a control with the positions of a flow row of the program (docs/SPEC.md §8).
+	var shared []string
 	for _, i := range pairs.Shared(prs) {
 		n, _ := strconv.Atoi(i)
 		maps[n]["shared_pair"] = true
+		for m, r := range prs { // the first flow row with the control's positions
+			if r.Flow && r.Pair == prs[n].Pair {
+				shared = append(shared, fmt.Sprintf("control %v has the positions of flow row %v", maps[n]["id"], maps[m]["id"]))
+				break
+			}
+		}
 	}
+	if err := checkDistinct(p.Reach.DistinctPairs, shared); err != nil {
+		return nil, fmt.Errorf("program %s: %w", p.Name, err)
+	}
+	u.role = p.Reach.Role
 	var rows []string
 	for _, m := range maps {
 		r, err := line(m)
@@ -301,6 +313,14 @@ func (p *Program) takeOnce(l Lang, root, tmp string) (*unit, error) {
 	sort.Strings(rows)
 	u.flow = []byte(strings.Join(rows, ""))
 	return u, nil
+}
+
+// checkDistinct is the distinct_pairs rule of a program's reach.json: no control may share its (source, sink) positions with a flow row.
+func checkDistinct(distinct bool, shared []string) error {
+	if !distinct || len(shared) == 0 {
+		return nil
+	}
+	return fmt.Errorf("distinct_pairs: %s", strings.Join(shared, "; "))
 }
 
 type hop struct {
@@ -521,6 +541,9 @@ func Take(root string, l Lang, only []string) (map[string][]byte, error) {
 		}
 		files["truth/"+name+".flow.jsonl"], files["truth/"+name+".calls.jsonl"] = u.flow, u.calls
 		progs[name] = map[string]any{"pairs": u.pairs, "unrelated": u.unrelated}
+		if u.role != "" {
+			progs[name].(map[string]any)["role"] = u.role
+		}
 	}
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("%s", strings.Join(errs, "\n"))

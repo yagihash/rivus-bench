@@ -137,3 +137,18 @@ func TestCheckAsyncAndEdges(t *testing.T) {
 		}
 	}
 }
+
+// The four reasons of G25 are in the closed set, and a role other than holdout is refused.
+func TestNewReasonsAndRole(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "sink", ID: "b"}}
+	for _, reason := range []string{"other-call", "other-element", "other-receiver", "other-closure"} {
+		r := &Reach{Scenarios: []string{"s"}, Role: RoleHoldout, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: reason}}}
+		if errs := r.Check("go", ms); len(errs) != 0 {
+			t.Errorf("%s: %v", reason, errs)
+		}
+	}
+	r := &Reach{Role: "tune"}
+	if got := strings.Join(r.Check("go", nil), "\n"); !strings.Contains(got, `role "tune"`) {
+		t.Errorf("role not refused: %q", got)
+	}
+}

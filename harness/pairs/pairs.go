@@ -54,6 +54,10 @@ var reasonAxis = map[string]string{
 	"dead-branch":    "branch",
 	"wrong-instance": "alloc",
 	"other-request":  "ctx",
+	"other-call":     "ctx",
+	"other-element":  "index",
+	"other-receiver": "recv",
+	"other-closure":  "closure",
 }
 
 // Axis is the axis of a control's reason; ok is false for a reason that has none.
