@@ -498,4 +498,9 @@ func TestValueDependentIsAFieldChange(t *testing.T) {
 	if err != nil || len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "prog-flow" {
 		t.Errorf("programs: %v %+v", err, cs)
 	}
+	pdata := strings.Replace(pctrl, `"flow":false`, `"flow":false,"data_dependent":true`, 1)
+	cs, err = Diff(progTree(t, pctrl, progCall), progTree(t, pdata, progCall), progKinds)
+	if err != nil || len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "prog-flow" {
+		t.Errorf("programs, data_dependent: %v %+v", err, cs)
+	}
 }

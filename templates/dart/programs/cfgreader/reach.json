@@ -28,7 +28,7 @@
     {"scenario": "cfg-ok", "from": "c-alias", "to": "k-port", "reached": false, "reason": "other-field"},
     {"scenario": "cfg-ok", "from": "c-rev", "to": "k-sum", "reached": false, "reason": "other-field"},
     {"scenario": "cfg-ok", "from": "c-def", "to": "k-sum", "reached": false, "reason": "sanitised"},
-    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file reads and parses, so the error branch of the configuration is never taken"},
     {"scenario": "cfg-merge", "from": "c-over", "to": "k-sum", "reached": false, "reason": "sanitised"},
     {"scenario": "cfg-merge", "from": "c-def", "to": "k-file", "reached": false, "reason": "overwritten"},
     {"scenario": "cfg-merge", "from": "c-def", "to": "k-mode", "reached": false, "reason": "overwritten"},
