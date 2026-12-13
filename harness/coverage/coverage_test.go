@@ -204,12 +204,26 @@ func TestCombosCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	cl := sum.Combos["go"]
-	if cl == nil || sum.Combos["rust"] == nil || len(sum.Combos["rust"].Rows) != 0 {
+	if cl == nil || sum.Combos["rust"] == nil {
 		t.Fatalf("combos = %+v", sum.Combos)
 	}
 	got := map[string]ComboRow{}
 	for _, r := range cl.Rows {
 		got[r.ID] = r
+	}
+	// a cell of a base row with `arch` (its combos fixture has `asm!(`) carries the arch; a Go cell does not
+	for _, r := range sum.Combos["rust"].Rows {
+		if r.Ctx == "call" && (r.Fixture != "inline-assembly-regoperand" || r.State != "template" || r.Arch != "x86_64") {
+			t.Errorf("asm cell = %+v", r)
+		}
+		if r.Ctx != "call" && r.State == "template" && r.Arch != "x86_64" {
+			t.Errorf("asm cell without arch = %+v", r)
+		}
+	}
+	for _, r := range cl.Rows {
+		if r.Arch != "" {
+			t.Errorf("a Go cell has arch: %+v", r)
+		}
 	}
 	if r := got["go-ifstmt--if@call"]; r.State != "template" || r.FlowRows != 2 || r.CallsRows != 1 || r.Reps != 3 {
 		t.Errorf("call cell = %+v", r)
@@ -240,7 +254,7 @@ func TestCombosRetCells(t *testing.T) {
 		t.Fatal(err)
 	}
 	cl := sum.CombosRet["go"]
-	if cl == nil || len(sum.CombosRet["rust"].Rows) != 0 {
+	if cl == nil || sum.CombosRet["rust"] == nil {
 		t.Fatalf("combos_ret = %+v", sum.CombosRet)
 	}
 	got := map[string]ComboRow{}

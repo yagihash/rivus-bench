@@ -62,6 +62,14 @@ Each base row of combos/<lang>/reps.json in each context. A cell is `template` (
 | `BasicLit` | todo | todo | todo | n/a: the fixture has no second package | todo | todo | todo | todo | todo | n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit) |
 | `IfStmt if` | template | template | template | n/a: the fixture has no second package | template | template | template | template | template | n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit) |
 
+### Rust
+
+1 base rows, 14 cells: 13 template, 1 n/a, 0 todo; 2 reps, 1 flow rows, 1 calls rows.
+
+| Row | call | generic | file | pkg | closure | iface | field | elem | ref | bound | impl-arg | impl-ret | bound-dyn | mixin |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `inline-assembly.RegOperand` | template | template | template | template | template | template | template | template | template | template | template | template | template | n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit) |
+
 ## Contexts, return direction (G14)
 
 The same cells in the return direction: the callee returns the value and the caller passes it to the sink (cells `<fixture>@<ctx>:ret`, from combos/<lang>/return). A cell is `template` (fixture and truth are committed), `n/a: <reason>` or `todo`.
@@ -78,3 +86,11 @@ Contexts not built yet (no return template; they are not in the matrix below):
 |---|---|---|---|---|---|---|---|---|---|---|
 | `BasicLit` | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the fixture has no second package | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the sink is in a nested item | n/a: the sink is in a nested item |
 | `IfStmt if` | template | template | template | n/a: the fixture has no second package | template | template | template | template | template | n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit) |
+
+### Rust
+
+1 base rows, 1 cells: 0 template, 1 n/a, 0 todo; 2 reps, 0 flow rows, 0 calls rows.
+
+| Row | mixin |
+|---|---|
+| `inline-assembly.RegOperand` | n/a: the language has no mixin: Go has no class and Rust has no class to mix a mixin into (a trait with default methods is the `iface` context, and its impl is explicit) |
