@@ -520,6 +520,26 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	for _, c := range table.Controls(m) {
 		bases[c.ID] = base{false, false, table.ControlSource(m, c), c.Sink}
 	}
+	// the probe pass of the control rows (docs/SPEC.md §10): the controls whose sink takes more than one value over the probe strings
+	fns := map[string]bool{}
+	for _, v := range rec.Variants {
+		if bs, ok := bases[v.Base]; ok && !bs.flow {
+			fns[v.Func] = bs.sink == table.TypeString
+		}
+	}
+	marks, err := StableMarks(func() (map[string]bool, error) {
+		if len(fns) == 0 {
+			return nil, nil
+		}
+		o, s, _, err := l.FlowCalls(art, ProbeSources())
+		if err != nil {
+			return nil, fmt.Errorf("probe pass: %w", err)
+		}
+		return sinkMarks(o, s, fns), nil
+	})
+	if err != nil {
+		return fail("%v", err)
+	}
 	lines := strings.Split(string(src), "\n")
 	otherLines := map[string][]string{}
 	for n, b := range srcs {
@@ -553,6 +573,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			return fail("%v", err)
 		}
 		row["ctx"], row["combo"] = v.Ctx, combo
+		if marks[v.Func] {
+			row["value_dependent"] = true
+		}
 		if ret {
 			row["dir"] = RetDir
 		}

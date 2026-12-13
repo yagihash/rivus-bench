@@ -313,13 +313,28 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 // probeMarks is the probe pass: the functions of the variants of ms (the ones with a none carry) whose sink takes more than one value over
 // the probe strings. It runs twice and fails when the two passes differ (a mark has to be stable).
 func probeMarks(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
+	return StableMarks(func() (map[string]bool, error) { return probePass(l, art, ms) })
+}
+
+// ProbeSources are the source values of the probe pass: rt.ProbeBase+i makes a runtime's source_string return probe string i.
+func ProbeSources() []int {
+	var srcs []int
+	for i := range rt.ProbeStrings {
+		srcs = append(srcs, rt.ProbeBase+i)
+	}
+	return srcs
+}
+
+// StableMarks runs a probe pass twice and fails when the marks of the two runs differ. The control rows of the combos and programs sets
+// use it as the stdlib set does (docs/SPEC.md §10).
+func StableMarks(pass func() (map[string]bool, error)) (map[string]bool, error) {
 	var first map[string]bool
-	for pass := 0; pass < 2; pass++ {
-		got, err := probePass(l, art, ms)
+	for i := 0; i < 2; i++ {
+		got, err := pass()
 		if err != nil {
 			return nil, err
 		}
-		if pass == 0 {
+		if i == 0 {
 			first = got
 		} else if fmt.Sprint(first) != fmt.Sprint(got) {
 			return nil, fmt.Errorf("the probe marks are not stable: %v then %v", first, got)
@@ -328,28 +343,30 @@ func probeMarks(l Lang, art string, ms []table.Meaning) (map[string]bool, error)
 	return first, nil
 }
 
-func probePass(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
-	var srcs []int
-	for i := range rt.ProbeStrings {
-		srcs = append(srcs, rt.ProbeBase+i)
+// sinkMarks reads the marks of the functions fns (name -> whether the sink is a string) from the runs of the probe pass: the sink takes more
+// than one value.
+func sinkMarks(obs FlowObs, strs FlowStrObs, fns map[string]bool) map[string]bool {
+	marks := map[string]bool{}
+	for fn, isString := range fns {
+		if isString {
+			marks[fn] = distinctSinks(strs[fn]) > 1
+		} else {
+			marks[fn] = distinctSinks(obs[fn]) > 1
+		}
 	}
-	obs, strs, err := l.Flows(art, srcs, "")
+	return marks
+}
+
+func probePass(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
+	obs, strs, err := l.Flows(art, ProbeSources(), "")
 	if err != nil {
 		return nil, fmt.Errorf("probe pass: %w", err)
 	}
-	marks := map[string]bool{}
+	fns := map[string]bool{}
 	for _, m := range ms {
-		f := m.Flows[0]
-		if f.Carry != "none" {
-			continue
+		if f := m.Flows[0]; f.Carry == "none" {
+			fns[table.FuncName(f.ID)] = table.SinkType(f) == table.TypeString
 		}
-		fn, n := table.FuncName(f.ID), 0
-		if table.SinkType(f) == table.TypeString {
-			n = distinctSinks(strs[fn])
-		} else {
-			n = distinctSinks(obs[fn])
-		}
-		marks[fn] = n > 1
 	}
-	return marks, nil
+	return sinkMarks(obs, strs, fns), nil
 }
