@@ -19,7 +19,7 @@ import (
 )
 
 // Reasons is the closed set of §3.2 for an unreached control.
-var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instance", "before-write", "dead-branch", "other-request"}
+var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instance", "before-write", "dead-branch", "other-request", "other-call", "other-element", "other-receiver", "other-closure"}
 
 // Edges is the closed set of the edges a {{layer}} marker may have in reach.json layers: the edges of the combos (docs/SPEC.md §8), with the
 // G18 edges of the async contexts, which a program (G19) may use: chan-send, chan-recv, stream-add, stream-event, then-callback,
@@ -74,7 +74,14 @@ type Reach struct {
 	// entry lists in via, and ImplicitCalls the implicit-call kinds of the program (the row's implicit_calls): the take's call check.
 	Layers        map[string]string `json:"layers,omitempty"`
 	ImplicitCalls []string          `json:"implicit_calls,omitempty"`
+	// DistinctPairs makes the take fail when a control of the program has shared_pair (docs/SPEC.md §8).
+	DistinctPairs bool `json:"distinct_pairs,omitempty"`
+	// Role marks the program in _meta.json: "" (a program to tune on) or RoleHoldout.
+	Role string `json:"role,omitempty"`
 }
+
+// RoleHoldout is the Role of a program that is only for checking a tool's fixes on a program they were not tuned on.
+const RoleHoldout = "holdout"
 
 // Meta is program.json.
 type Meta struct {
@@ -146,6 +153,9 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 		if !slices.Contains(Edges, r.Layers[l]) {
 			add("layers: %q has the edge %q, which is not one of %v", l, r.Layers[l], Edges)
 		}
+	}
+	if r.Role != "" && r.Role != RoleHoldout {
+		add("role %q is not %q", r.Role, RoleHoldout)
 	}
 	scen := map[string]bool{}
 	for _, s := range r.Scenarios {

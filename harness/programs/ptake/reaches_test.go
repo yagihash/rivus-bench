@@ -1,6 +1,7 @@
 package ptake
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/rt/go/prog"
@@ -34,5 +35,20 @@ func TestReaches(t *testing.T) {
 		if changed != c.changed || explicit != c.explicit {
 			t.Errorf("%s: got changed=%v explicit=%v, want %v %v", c.name, changed, explicit, c.changed, c.explicit)
 		}
+	}
+}
+
+// distinct_pairs fails the take of a program with a shared pair, naming the control and the flow row; without it the take goes on.
+func TestCheckDistinct(t *testing.T) {
+	shared := []string{"control s--a--b has the positions of flow row s--a--c"}
+	if err := checkDistinct(false, shared); err != nil {
+		t.Errorf("without distinct_pairs: %v", err)
+	}
+	if err := checkDistinct(true, nil); err != nil {
+		t.Errorf("no shared pair: %v", err)
+	}
+	err := checkDistinct(true, shared)
+	if err == nil || !strings.Contains(err.Error(), "control s--a--b") {
+		t.Errorf("shared pair not named: %v", err)
 	}
 }
