@@ -520,18 +520,21 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	for _, c := range table.Controls(m) {
 		bases[c.ID] = base{false, false, table.ControlSource(m, c), c.Sink}
 	}
-	// the probe pass of the control rows (docs/SPEC.md §10): the controls whose sink takes more than one value over the probe strings
-	fns := map[string]bool{}
+	// the probe pass of the control rows (docs/SPEC.md §8): the controls whose sink takes more than one value over the probe strings. It runs
+	// the controls only (-flows=SRCS:v1,v2): a flow variant may not survive a probe string (an index of len(s)-1 on the empty one), and the
+	// mark is not for it. A control that does not survive fails the take.
+	fns, ctrls := map[string]bool{}, []string{}
 	for _, v := range rec.Variants {
 		if bs, ok := bases[v.Base]; ok && !bs.flow {
 			fns[v.Func] = bs.sink == table.TypeString
+			ctrls = append(ctrls, v.Func)
 		}
 	}
 	marks, err := StableMarks(func() (map[string]bool, error) {
 		if len(fns) == 0 {
 			return nil, nil
 		}
-		o, s, _, err := l.FlowCalls(art, ProbeSources())
+		o, s, err := l.Flows(art, ProbeSources(), strings.Join(ctrls, ","))
 		if err != nil {
 			return nil, fmt.Errorf("probe pass: %w", err)
 		}

@@ -435,11 +435,12 @@ Future<void> runDriver(List<String> args, FutureOr<void> Function() entry,
     final fi = args.indexOf('--flows');
     if (fi >= 0) {
       final strings = <String, Object>{};
-      // "--flows 6:flow_x" is the fresh-process form (docs/SPEC.md §4): one source value and one variant.
+      // "--flows 6:flow_x" is the fresh-process form (docs/SPEC.md §4): one source value and one variant. "--flows 1,2:ctrl_a,ctrl_b" runs
+      // the listed variants only, with all the source values (the probe pass of the control rows).
       final spec = args[fi + 1].split(':');
       var variants = flows ?? {};
       if (spec.length == 2) {
-        variants = {for (final e in variants.entries) if (e.key == spec[1]) e.key: e.value};
+        variants = {for (final e in variants.entries) if (spec[1].split(',').contains(e.key)) e.key: e.value};
       }
       // "--flow-calls" also prints the calls the probes saw in each variant's runs (the combos set).
       final calls = args.contains('--flow-calls') ? <String, Object>{} : null;
