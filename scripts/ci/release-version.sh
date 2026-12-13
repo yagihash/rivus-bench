@@ -22,10 +22,11 @@ if [ "${new[0]}" != "${BASH_REMATCH[1]}" ]; then
 fi
 # shellcheck disable=SC2086
 report=$(${HARNESS:-go run ./harness/cmd/harness} truth-diff -old "$tag" -new WORKTREE -format json)
-# The label rule: only rows added, removed or changed make the truth change. A `fields` change of a `meta` or
-# `perf-meta` row (a toolchain bump in _meta.json, a perf meta.json) is a patch.
+# The label rule: only rows added, removed or changed make the truth change. A `fields` change of a `meta` row (a toolchain bump
+# in _meta.json) is a patch. So is a `fields` change of a `perf-meta` row (a perf meta.json) that touches only the toolchain-style
+# keys (`toolchain`, `lang_version`); the other keys (`complete`, `types`, `counts`, ...) describe the truth and make it minor.
 changed=0
-[ "$(jq '[.changes[] | select((.class == "fields" and (.kind == "meta" or .kind == "perf-meta")) | not)] | length' <<<"$report")" = 0 ] || changed=1
+[ "$(jq '[.changes[] | select((.class == "fields" and (.kind == "meta" or (.kind == "perf-meta" and (([(.old // {}), (.new // {})] | add | keys) - ["toolchain", "lang_version"] | length) == 0))) | not)] | length' <<<"$report")" = 0 ] || changed=1
 if [ "${new[0]}.${new[1]}" = "${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" ]; then kind="patch"; else kind="minor"; fi
 if [ "$kind" = patch ] && [ "$changed" = 1 ]; then
   echo "::error::$title is a patch over $tag, but the truth changed: a tag that changes the truth is minor. Add the minor label to a PR of the release." >&2

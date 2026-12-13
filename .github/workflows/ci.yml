@@ -654,7 +654,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [base, ret] # the argument direction and the return direction, to stay under 6 minutes
+        part: [base, ret] # the argument direction and the return direction, split ahead of the probe pass (#744); about 3-4 minutes each
     permissions:
       contents: read
 
