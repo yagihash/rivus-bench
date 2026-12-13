@@ -29,6 +29,7 @@ func TestReaches(t *testing.T) {
 		{"count of changing values", [][]prog.PassRun{{run("0")}, {run("0", "1")}, {run("0", "1", "2")}}, true, false},
 		{"value arrives, a cap cuts one value", [][]prog.PassRun{{run("1")}, {run("2")}, {run("3")}, {run()}}, true, true},
 		{"count only, two values share a length", [][]prog.PassRun{{run("c")}, {run("c", "c")}, {run("c")}, {run("c", "c", "c")}}, true, false},
+		{"value arrives in a count loop", [][]prog.PassRun{{run("1")}, {run("2", "2")}, {run("3", "3", "3")}}, true, true},
 		{"no change", [][]prog.PassRun{{run("c")}, {run("c")}, {run("c")}}, false, false},
 	} {
 		changed, explicit := reaches(c.perVal, "k")

@@ -97,6 +97,16 @@ func TestTakeStdlibImplicitFromTable(t *testing.T) {
 	}
 }
 
+// A row without flow is not implicit (docs/SPEC.md §10): an entry the run says none, marked implicit, fails the take.
+func TestTakeStdlibNoneImplicit(t *testing.T) {
+	_, err := takeStdlib(t, stdlibRoot(t, func(s string) string {
+		return strings.Replace(s, `"id": "has-prefix",`, `"id": "has-prefix", "implicit": true,`, 1)
+	}))
+	if err == nil || !strings.Contains(err.Error(), "marked implicit, but the runs say none") {
+		t.Errorf("got %v", err)
+	}
+}
+
 // A claim that the run does not say fails the take, in both directions, and so does a variant whose sink is never called.
 func TestTakeStdlibClaimMismatch(t *testing.T) {
 	for name, c := range map[string]struct{ from, to, want string }{

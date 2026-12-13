@@ -268,6 +268,10 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 		if got != f.Carry {
 			return fail("%s: carry is claimed %s, the runs say %s (%d distinct sink values of %d; fix the constants of the body or the claim)", m.Row, f.Carry, got, n, len(FlowSources))
 		}
+		// a row without flow is not implicit (docs/SPEC.md §10): a none entry marked implicit is a wrong claim, not something to fix silently
+		if got == "none" && f.Implicit {
+			return fail("%s: marked implicit, but the runs say none (no flow, so nothing is implicit; drop \"implicit\")", m.Row)
+		}
 		// the control of the entry: its sink is called and does not change with the source
 		ctrl := "ctrl_1_" + strings.TrimPrefix(fn, "flow_")
 		for _, c := range table.Controls(m) {

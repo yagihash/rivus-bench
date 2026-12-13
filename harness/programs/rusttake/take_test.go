@@ -85,6 +85,15 @@ func TestTake(t *testing.T) {
 			t.Errorf("flow lines lack %s:\n%s", w, flow)
 		}
 	}
+	// the control r-id2 -> k-ow is constant over the four sources and takes two values over the probe strings: it alone is marked
+	if n := strings.Count(flow, `"value_dependent":true`); n != 1 || !strings.Contains(flow, `"id":"req-ow--r-id2--k-ow"`) {
+		t.Errorf("want one value_dependent control (req-ow--r-id2--k-ow), got %d:\n%s", n, flow)
+	}
+	for _, l := range strings.Split(flow, "\n") {
+		if strings.Contains(l, `"flow":true`) && strings.Contains(l, "value_dependent") {
+			t.Errorf("a flow row has the mark: %s", l)
+		}
+	}
 	calls := string(files["truth/tiny.calls.jsonl"])
 	for _, w := range []string{`"scenario":"req-ok"`, `"prog":"rust-prog-tiny"`, `fakes/boxes.rs`, `"callee":"main.rs:12:4 handle"`, `"callee":"fakes/boxes.rs:12:12 Boxed::put"`, `"kind":"fmt"`} {
 		if !strings.Contains(calls, w) {
