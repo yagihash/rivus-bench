@@ -132,3 +132,32 @@ func TestTakeFails(t *testing.T) {
 		})
 	}
 }
+
+// role reaches _meta.json from reach.json, and distinct_pairs decides what a shared pair does: the control req-ow--r-id--k-out has the
+// positions of the flow row req-ok--r-id--k-out (the sink is never reached in req-ow, so the take lists it as a control).
+func TestTakeRoleAndSharedPair(t *testing.T) {
+	add := func(distinct string) func(string) string {
+		return func(s string) string {
+			s = strings.Replace(s, `"scenarios": ["req-ok", "req-ow"],`, `"scenarios": ["req-ok", "req-ow"], `+distinct+`"role": "holdout",`, 1)
+			return strings.Replace(s, `{"scenario": "req-ow", "from": "r-san"`,
+				`{"scenario": "req-ow", "from": "r-id", "to": "k-out", "reached": false, "reason": "overwritten"},`+"\n    "+`{"scenario": "req-ow", "from": "r-san"`, 1)
+		}
+	}
+	files, err := Take(root(t, add("")), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := string(files["_meta.json"]); !strings.Contains(m, `"role":"holdout"`) {
+		t.Errorf("role not in _meta.json: %s", m)
+	}
+	flow := string(files["truth/tiny.flow.jsonl"])
+	for _, l := range strings.Split(flow, "\n") {
+		if shared := strings.Contains(l, `"shared_pair":true`); shared != strings.Contains(l, `"id":"req-ow--r-id--k-out"`) {
+			t.Errorf("shared_pair on the wrong row: %s", l)
+		}
+	}
+	_, err = Take(root(t, add(`"distinct_pairs": true, `)), nil)
+	if err == nil || !strings.Contains(err.Error(), "distinct_pairs: control req-ow--r-id--k-out has the positions of flow row req-ok--r-id--k-out") {
+		t.Errorf("distinct_pairs did not fail the take: %v", err)
+	}
+}

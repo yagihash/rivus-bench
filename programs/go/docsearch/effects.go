@@ -2,6 +2,56 @@ package main
 
 import "github.com/yagihash/rivus-bench/programs/go/docsearch/fakes"
 
+// nopOut, nopLog and nopBox keep nothing: the outs below embed the one of their interface and write only the lines they keep.
+type nopOut struct{}
+
+func (nopOut) Terms(line string) {
+}
+func (nopOut) Tags(line string) {
+}
+func (nopOut) Names(line string) {
+}
+func (nopOut) Docs(line string) {
+}
+func (nopOut) Audit(line string) {
+}
+func (nopOut) Err(text string) {
+}
+
+type nopLog struct{}
+
+func (nopLog) Query(line string) {
+}
+func (nopLog) Page(line string) {
+}
+func (nopLog) Hit(line string) {
+}
+func (nopLog) Recent(line string) {
+}
+func (nopLog) Snippet(line string) {
+}
+func (nopLog) Slow(line string) {
+}
+func (nopLog) CacheKey(key string) {
+}
+
+type nopBox struct{}
+
+func (nopBox) Page(body string) {
+}
+func (nopBox) Export(line string) {
+}
+func (nopBox) Metric(line string) {
+}
+func (nopBox) Audit(line string) {
+}
+func (nopBox) Err(text string) {
+}
+func (nopBox) Suggest(list string) {
+}
+func (nopBox) Alert(line string) {
+}
+
 // effects are the fake writes of the primary index: the snapshot, the audit file and the error log.
 type effects struct{ fs *fakes.FS }
 
@@ -40,7 +90,10 @@ func (e *effects) Err(text string) {
 }
 
 // mirror is the replica's out: one snapshot file for every section, and nothing else.
-type mirror struct{ fs *fakes.FS }
+type mirror struct {
+	nopOut
+	fs *fakes.FS
+}
 
 func newMirror() *mirror {
 	return &mirror{fs: &fakes.FS{}}
@@ -67,32 +120,8 @@ func (m *mirror) Docs(line string) {
 	m.write(line)
 }
 
-func (m *mirror) Audit(line string) {
-}
-
-func (m *mirror) Err(text string) {
-}
-
 // muted is the out of the index in the search scenarios: nothing of the snapshot is kept.
-type muted struct{}
-
-func (muted) Terms(line string) {
-}
-
-func (muted) Tags(line string) {
-}
-
-func (muted) Names(line string) {
-}
-
-func (muted) Docs(line string) {
-}
-
-func (muted) Audit(line string) {
-}
-
-func (muted) Err(text string) {
-}
+type muted struct{ nopOut }
 
 // qlog is the query log of the primary tenant: one file, and a sink for each kind of line.
 type qlog struct{ fs *fakes.FS }
@@ -137,7 +166,10 @@ func (l *qlog) CacheKey(key string) {
 }
 
 // quiet is the log of the second tenant: it keeps its query lines and cache keys, and nothing else.
-type quiet struct{ fs *fakes.FS }
+type quiet struct {
+	nopLog
+	fs *fakes.FS
+}
 
 func newQuiet() *quiet {
 	return &quiet{fs: &fakes.FS{}}
@@ -153,44 +185,8 @@ func (l *quiet) CacheKey(key string) {
 	sinkString("k-ckey2", key)
 }
 
-func (l *quiet) Page(line string) {
-}
-
-func (l *quiet) Hit(line string) {
-}
-
-func (l *quiet) Recent(line string) {
-}
-
-func (l *quiet) Snippet(line string) {
-}
-
-func (l *quiet) Slow(line string) {
-}
-
 // silent is the query log of the report scenarios: the search that they run keeps no line.
-type silent struct{}
-
-func (silent) Query(line string) {
-}
-
-func (silent) Page(line string) {
-}
-
-func (silent) Hit(line string) {
-}
-
-func (silent) Recent(line string) {
-}
-
-func (silent) Snippet(line string) {
-}
-
-func (silent) Slow(line string) {
-}
-
-func (silent) CacheKey(key string) {
-}
+type silent struct{ nopLog }
 
 // outbox is the fake writes of the report of the primary tenant: the page, the suggestions and the alert go over the network, the export
 // and the audit line into files, and the metric into the database.
@@ -241,6 +237,7 @@ func (o *outbox) Alert(line string) {
 
 // sidebox is the report out of the second tenant: it keeps its metric and its audit line, and nothing else.
 type sidebox struct {
+	nopBox
 	fs *fakes.FS
 	db *fakes.DB
 }
@@ -259,23 +256,11 @@ func (s *sidebox) Audit(line string) {
 	sinkString("k-raudit2", line)
 }
 
-func (s *sidebox) Page(body string) {
-}
-
-func (s *sidebox) Export(line string) {
-}
-
-func (s *sidebox) Err(text string) {
-}
-
-func (s *sidebox) Suggest(list string) {
-}
-
-func (s *sidebox) Alert(line string) {
-}
-
 // replica is the report out of the mirror: it keeps the suggestion list, and nothing else.
-type replica struct{ conn *fakes.Conn }
+type replica struct {
+	nopBox
+	conn *fakes.Conn
+}
 
 func newReplica() *replica {
 	return &replica{conn: &fakes.Conn{}}
@@ -284,22 +269,4 @@ func newReplica() *replica {
 func (r *replica) Suggest(list string) {
 	r.conn.Write(fakes.Frame{Kind: 2, Text: list})
 	sinkString("k-rsuggest2", list)
-}
-
-func (r *replica) Page(body string) {
-}
-
-func (r *replica) Export(line string) {
-}
-
-func (r *replica) Metric(line string) {
-}
-
-func (r *replica) Audit(line string) {
-}
-
-func (r *replica) Err(text string) {
-}
-
-func (r *replica) Alert(line string) {
 }
