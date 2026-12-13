@@ -33,8 +33,8 @@
     {"scenario": "repo-orders", "from": "s-email", "to": "k-audit", "reached": false, "reason": "other-field"},
     {"scenario": "repo-orders", "from": "s-tenant", "to": "k-ckey", "reached": false, "reason": "sanitised"},
     {"scenario": "repo-orders", "from": "s-tenant", "to": "k-row", "reached": false, "reason": "other-field"},
-    {"scenario": "repo-miss", "from": "s-key", "to": "k-row", "reached": false, "reason": "dead-branch"},
-    {"scenario": "repo-miss", "from": "s-key", "to": "k-pub", "reached": false, "reason": "dead-branch"},
+    {"scenario": "repo-miss", "from": "s-key", "to": "k-row", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the key is absent from the store, so there is no row to write or publish"},
+    {"scenario": "repo-miss", "from": "s-key", "to": "k-pub", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the key is absent from the store, so there is no row to write or publish"},
     {"scenario": "repo-miss", "from": "s-tenant", "to": "k-ckey", "reached": false, "reason": "sanitised"}
   ]
 }

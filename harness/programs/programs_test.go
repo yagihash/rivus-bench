@@ -152,3 +152,23 @@ func TestNewReasonsAndRole(t *testing.T) {
 		t.Errorf("role not refused: %q", got)
 	}
 }
+
+// data_dependent is for a control with a reason: a reached row, a mark without a reason and a reason without a mark are refused.
+func TestCheckDataDependent(t *testing.T) {
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "sink", ID: "b"}}
+	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
+		{Scenario: "s", From: "a", To: "b", Reached: true, DataDependent: true, DataReason: "r"},
+		{Scenario: "s", From: "a2", To: "b", Reason: "dead-branch", DataDependent: true},
+		{Scenario: "s", From: "a3", To: "b", Reason: "dead-branch", DataReason: "r"},
+	}}
+	got := strings.Join(r.Check("go", ms), "\n")
+	for _, w := range []string{"is for a control", "needs a data_reason", "data_reason without data_dependent"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("no %q in\n%s", w, got)
+		}
+	}
+	ok := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "dead-branch", DataDependent: true, DataReason: "r"}}}
+	if errs := ok.Check("go", ms); len(errs) != 0 {
+		t.Errorf("a marked control: %v", errs)
+	}
+}

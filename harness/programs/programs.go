@@ -51,6 +51,10 @@ type Entry struct {
 	Via      []string `json:"via,omitempty"`
 	Ctxs     []string `json:"ctxs,omitempty"` // the contexts on the path of a reached entry
 	Reason   string   `json:"reason,omitempty"`
+	// DataDependent marks a control whose branch is decided by the data the program holds at run time (docs/SPEC.md §8), and DataReason
+	// is the one-line claim why. The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
+	DataDependent bool   `json:"data_dependent,omitempty"`
+	DataReason    string `json:"data_reason,omitempty"`
 }
 
 // SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
@@ -193,6 +197,12 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("reach %s: reason %q is not one of %v", key, e.Reason, Reasons)
 		case !e.Reached && len(e.Via) > 0:
 			add("reach %s: unreached, so no via", key)
+		case e.DataDependent && e.Reached:
+			add("reach %s: data_dependent is for a control, and this row is reached", key)
+		case e.DataDependent && e.DataReason == "":
+			add("reach %s: data_dependent needs a data_reason", key)
+		case !e.DataDependent && e.DataReason != "":
+			add("reach %s: data_reason without data_dependent", key)
 		}
 	}
 	ctxs := map[string]bool{"return": true} // the G14 return direction

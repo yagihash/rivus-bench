@@ -372,6 +372,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, value
 		if valueDependent {
 			row["value_dependent"] = true
 		}
+		if e.DataDependent {
+			row["data_dependent"] = true
+		}
 		return row, nil
 	}
 	hops := []hop{}

@@ -31,7 +31,7 @@
     {"scenario": "cfg-base", "from": "c-retry", "to": "k-file", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-base", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-bad", "from": "c-name", "to": "k-log", "reached": false, "reason": "other-request"},
-    {"scenario": "cfg-bad", "from": "c-ver", "to": "k-mode", "reached": false, "reason": "dead-branch"},
-    {"scenario": "cfg-bad", "from": "c-host", "to": "k-addr", "reached": false, "reason": "dead-branch"}
+    {"scenario": "cfg-bad", "from": "c-ver", "to": "k-mode", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the overlay has a character that is no token, so the merge fails and nothing is emitted"},
+    {"scenario": "cfg-bad", "from": "c-host", "to": "k-addr", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the overlay has a character that is no token, so the merge fails and nothing is emitted"}
   ]
 }

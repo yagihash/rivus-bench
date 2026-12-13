@@ -20,7 +20,7 @@
     {"scenario": "cfg-bad", "from": "c-bad", "to": "k-err", "reached": true, "via": ["read", "lex", "parse", "report"], "ctxs": ["call", "field", "file", "pkg", "return"]},
     {"scenario": "cfg-ok", "from": "c-def", "to": "k-name", "reached": false, "reason": "overwritten"},
     {"scenario": "cfg-ok", "from": "c-mode", "to": "k-mode", "reached": false, "reason": "sanitised"},
-    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-ok", "from": "c-name", "to": "k-err", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file reads and parses, so the error branch of the configuration is never taken"},
     {"scenario": "cfg-ok", "from": "c-oport", "to": "k-port", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-ok", "from": "c-bad", "to": "k-err", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-ok", "from": "c-host", "to": "k-name", "reached": false, "reason": "other-field"},
@@ -30,8 +30,8 @@
     {"scenario": "cfg-merge", "from": "c-bad", "to": "k-err", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-def", "from": "c-name", "to": "k-name", "reached": false, "reason": "other-request"},
     {"scenario": "cfg-def", "from": "c-ttl", "to": "k-ttl", "reached": false, "reason": "other-request"},
-    {"scenario": "cfg-bad", "from": "c-host", "to": "k-host", "reached": false, "reason": "dead-branch"},
-    {"scenario": "cfg-bad", "from": "c-def", "to": "k-name", "reached": false, "reason": "dead-branch"},
+    {"scenario": "cfg-bad", "from": "c-host", "to": "k-host", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file's port is not a number, so the parse fails and nothing is emitted"},
+    {"scenario": "cfg-bad", "from": "c-def", "to": "k-name", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the file's port is not a number, so the parse fails and nothing is emitted"},
     {"scenario": "cfg-bad", "from": "c-port", "to": "k-port", "reached": false, "reason": "other-request"}
   ]
 }

@@ -21,7 +21,7 @@
     {"scenario": "ev-click", "from": "e-n", "to": "k-code", "reached": false, "reason": "sanitised"},
     {"scenario": "ev-click", "from": "e-tick", "to": "k-total", "reached": false, "reason": "other-field"},
     {"scenario": "ev-click", "from": "e-tick", "to": "k-flush", "reached": false, "reason": "other-field"},
-    {"scenario": "ev-click", "from": "e-tick", "to": "k-label", "reached": false, "reason": "dead-branch"},
+    {"scenario": "ev-click", "from": "e-tick", "to": "k-label", "reached": false, "reason": "dead-branch", "data_dependent": true, "data_reason": "the tick's own value is checked against a magic number (4242), which the pass values never equal"},
     {"scenario": "ev-click", "from": "e-text", "to": "k-total", "reached": false, "reason": "other-field"},
     {"scenario": "ev-click", "from": "e-text", "to": "k-log", "reached": false, "reason": "other-field"},
     {"scenario": "ev-click", "from": "e-conf", "to": "k-log", "reached": false, "reason": "other-field"},
