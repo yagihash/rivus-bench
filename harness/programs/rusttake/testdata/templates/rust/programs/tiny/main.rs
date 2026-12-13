@@ -38,7 +38,7 @@ pub fn req_ow() {
     {{probe}}
     let mut id = {{source "r-id2"}}source_at("r-id2");
     let _w = id;
-    id = 7;
+    id = 7 + id / 1000000 * (id % 2); // 7 for the four sources, 8 for an odd probe source
     {{sink "k-ow"}}sink_at("k-ow", id);
     if {{source "r-san"}}source_at("r-san") > 0 {
         {{sink "k-san"}}sink_at("k-san", 5);

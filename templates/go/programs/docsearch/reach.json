@@ -77,7 +77,7 @@
     {"scenario": "ds-report", "from": "s-lang", "to": "k-rpage", "reached": true, "via": ["fsl", "ld", "lda", "sdoc", "hhll", "rhtok", "hla", "stop", "rprender", "rppl", "rppage=outbox.Page"], "ctxs": ["call", "elem", "field", "iface", "pkg", "return"]},
     {"scenario": "ds-report", "from": "s-title", "to": "k-rexport", "reached": true, "via": ["fst", "ld", "lda", "sdoc", "hhl", "rhtok", "hti", "stop", "rprender", "rpti", "rpexp=outbox.Export"], "ctxs": ["call", "elem", "field", "iface", "pkg", "return"]},
     {"scenario": "ds-report", "from": "s-size", "to": "k-rpage", "reached": true, "implicit": true, "via": ["rpsearch", "qmsk", "stop", "rprender", "rppage=outbox.Page"], "ctxs": ["call", "iface", "pkg"]},
-    {"scenario": "ds-report", "from": "s-size", "to": "k-rexport", "reached": true, "implicit": true, "via": ["rprender", "rqs", "rpheavyc", "rpheavy", "rpexp=outbox.Export"], "ctxs": ["call", "closure", "iface", "pkg"]},
+    {"scenario": "ds-report", "from": "s-size", "to": "k-rexport", "reached": true, "via": ["rprender", "rqs", "rpheavyc", "rpheavy", "rpexp=outbox.Export"], "ctxs": ["call", "closure", "iface", "pkg"]},
     {"scenario": "ds-report", "from": "s-tenant", "to": "k-rmetric", "reached": true, "via": ["rprender", "rqn", "rpmet=outbox.Metric"], "ctxs": ["call", "iface", "pkg"]},
     {"scenario": "ds-report", "from": "s-user", "to": "k-raudit", "reached": true, "via": ["rprender", "rqu", "rpnamedc", "rpnamed", "rpaud=outbox.Audit"], "ctxs": ["call", "closure", "iface", "pkg"]},
     {"scenario": "ds-report", "from": "s-query", "to": "k-raudit", "reached": true, "via": ["rprender", "rqtq", "rpwq", "rpwa", "an=Lower.Apply", "rpaud=outbox.Audit"], "ctxs": ["call", "iface", "pkg"]},

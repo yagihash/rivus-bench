@@ -140,7 +140,7 @@ func (p *Program) callAt(kind, id string) (pos, typ string, err error) {
 // reaches says whether the sink's traces change with the source's value, and, if so, whether the value itself reaches it: in some
 // decision sequence that every value answers, at least three values (all of them, if there are fewer) give traces of the same length
 // that differ from each other. A count that the value sets (a loop that runs as often as the value says, a sink called that many times)
-// tells the values apart by its length alone and says nothing of the value arriving: that is only a branch deciding (implicit). A value
+// tells the values apart by its length alone and says nothing of the value arriving: that is only a branch deciding (implicit), unless the elements themselves differ among the values at the same position. A value
 // that arrives can still change the length for some values (a cap that it passes), so the length is compared among the values only.
 func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 	var traces [][][]string
@@ -175,6 +175,21 @@ func reaches(perVal [][]prog.PassRun, sink string) (changed, explicit bool) {
 				set[v] = true
 			}
 			explicit = explicit || (len(vs) >= need && len(set) == len(vs))
+		}
+		// a count that the value sets whose sink also gets the value ([v]*n(v)) has traces of different lengths: compare the elements at
+		// the same position across the lengths. A pure count ([c], [0,1,..]) has the same element at each position for every value.
+		for i := 0; !explicit; i++ {
+			set, n := map[string]bool{}, 0
+			for _, t := range ts {
+				if i < len(t) {
+					set[t[i]] = true
+					n++
+				}
+			}
+			if n == 0 {
+				break
+			}
+			explicit = n >= need && len(set) == n
 		}
 	}
 	return truth.ChangesString(traces), explicit
