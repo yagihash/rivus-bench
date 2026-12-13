@@ -173,27 +173,37 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		return prog.Obs{}, err
 	}
 	dill := filepath.Join(tmp, p.Name+".dill")
-	var out, errb bytes.Buffer
+	var errb bytes.Buffer
 	cmd := exec.Command("dart", "compile", "kernel", "-o", dill, filepath.Join(dir, "zz_driver.dart"))
 	cmd.Stdout, cmd.Stderr = &errb, &errb
 	if err := cmd.Run(); err != nil {
 		return prog.Obs{}, fmt.Errorf("compile: %w\n%s", err, errb.Bytes())
 	}
-	var vs []string
-	for _, v := range truth.FlowSources {
-		vs = append(vs, fmt.Sprint(v))
+	run := func(vals []int) (prog.Obs, error) {
+		var vs []string
+		for _, v := range vals {
+			vs = append(vs, fmt.Sprint(v))
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+		defer cancel()
+		var out, errb bytes.Buffer
+		cmd := exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(vs, ","))
+		cmd.Stdout, cmd.Stderr = &out, &errb
+		if err := cmd.Run(); err != nil {
+			return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
+		}
+		var o prog.Obs
+		if err := json.Unmarshal(out.Bytes(), &o); err != nil {
+			return o, fmt.Errorf("driver output: %w", err)
+		}
+		return o, nil
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
-	defer cancel()
-	errb.Reset()
-	cmd = exec.CommandContext(ctx, "dart", "run", "--enable-asserts", dill, "--flows", strings.Join(vs, ","))
-	cmd.Stdout, cmd.Stderr = &out, &errb
-	if err := cmd.Run(); err != nil {
-		return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
+	o, err := run(truth.FlowSources)
+	if err != nil {
+		return o, err
 	}
-	var o prog.Obs
-	if err := json.Unmarshal(out.Bytes(), &o); err != nil {
-		return o, fmt.Errorf("driver output: %w", err)
+	if o.Marks, err = p.ProbeMarks(run); err != nil {
+		return o, err
 	}
 	for s, cs := range o.Calls { // the columns of the wrapped copy back to the program
 		for i, c := range cs {

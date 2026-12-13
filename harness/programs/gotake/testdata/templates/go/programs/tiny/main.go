@@ -26,7 +26,7 @@ func reqOk() {
 // reqOw overwrites the value before the sink; req-san writes one constant on both arms.
 func reqOw() {
 	id := {{source "r-id2"}}source("r-id2")
-	id = 7
+	id = 7 + id/1000000*(id%2) // 7 for the four sources, 8 for an odd probe source
 	{{sink "k-ow"}}sink("k-ow", id)
 	if {{source "r-san"}}source("r-san") > 0 {
 		{{sink "k-san"}}sink("k-san", 5)
