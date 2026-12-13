@@ -375,6 +375,9 @@ func (p *Program) row(l Lang, e programs.Entry, calls map[string][]string, value
 		if e.DataDependent {
 			row["data_dependent"] = true
 		}
+		if len(e.AlsoAxes) > 0 {
+			row["also_axes"] = e.AlsoAxes
+		}
 		return row, nil
 	}
 	hops := []hop{}

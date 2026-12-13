@@ -55,7 +55,12 @@ type Entry struct {
 	// is the one-line claim why. The mark is designed, not observed: the take copies it into the flow truth as data_dependent.
 	DataDependent bool   `json:"data_dependent,omitempty"`
 	DataReason    string `json:"data_reason,omitempty"`
+	// AlsoAxes lists the axes a control needs besides its own axis (docs/SPEC.md §8); today only "lookup". Designed, not observed.
+	AlsoAxes []string `json:"also_axes,omitempty"`
 }
+
+// AlsoAxisValues are the values also_axes may hold.
+var AlsoAxisValues = []string{"lookup"}
 
 // SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
 func SplitVia(v string) (layer, callee string) {
@@ -197,6 +202,10 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 			add("reach %s: reason %q is not one of %v", key, e.Reason, Reasons)
 		case !e.Reached && len(e.Via) > 0:
 			add("reach %s: unreached, so no via", key)
+		case len(e.AlsoAxes) > 0 && e.Reached:
+			add("reach %s: also_axes is for a control, and this row is reached", key)
+		case !validAlsoAxes(e.AlsoAxes):
+			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, AlsoAxisValues)
 		case e.DataDependent && e.Reached:
 			add("reach %s: data_dependent is for a control, and this row is reached", key)
 		case e.DataDependent && e.DataReason == "":
@@ -417,4 +426,16 @@ func CheckTree(root, lang string) []string {
 	}
 	sort.Strings(errs)
 	return errs
+}
+
+// validAlsoAxes reports whether every value is allowed and none is repeated.
+func validAlsoAxes(a []string) bool {
+	seen := map[string]bool{}
+	for _, v := range a {
+		if seen[v] || !slices.Contains(AlsoAxisValues, v) {
+			return false
+		}
+		seen[v] = true
+	}
+	return true
 }

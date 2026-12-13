@@ -323,14 +323,20 @@
    "from": "s-tok",
    "to": "k-log",
    "reached": false,
-   "reason": "sanitised"
+   "reason": "sanitised",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "rt-ok",
    "from": "s-tok",
    "to": "k-resp",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "rt-ok",
@@ -393,7 +399,10 @@
    "from": "s-tok",
    "to": "k-log",
    "reached": false,
-   "reason": "sanitised"
+   "reason": "sanitised",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "rt-deny",
@@ -407,21 +416,30 @@
    "from": "s-hdr",
    "to": "k-log",
    "reached": false,
-   "reason": "overwritten"
+   "reason": "overwritten",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "rt-limit",
    "from": "s-hdr",
    "to": "k-resp",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   },
   {
    "scenario": "rt-limit",
    "from": "s-body",
    "to": "k-resp",
    "reached": false,
-   "reason": "other-field"
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
   }
  ]
 }

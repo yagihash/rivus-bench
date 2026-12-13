@@ -22,7 +22,7 @@
     {"scenario": "repo-miss", "from": "s-key", "to": "k-audit", "reached": true, "via": ["cache", "load", "gk"], "ctxs": ["call", "closure", "generic"]},
     {"scenario": "repo-miss", "from": "s-tenant", "to": "k-audit", "reached": true, "via": ["tset", "tload"], "ctxs": ["call", "field", "generic"]},
     {"scenario": "repo-users", "from": "s-name", "to": "k-audit", "reached": false, "reason": "other-field"},
-    {"scenario": "repo-users", "from": "s-email", "to": "k-pub", "reached": false, "reason": "overwritten"},
+    {"scenario": "repo-users", "from": "s-email", "to": "k-pub", "reached": false, "reason": "overwritten", "also_axes": ["lookup"]},
     {"scenario": "repo-users", "from": "s-email", "to": "k-audit", "reached": false, "reason": "other-field"},
     {"scenario": "repo-users", "from": "s-tenant", "to": "k-row", "reached": false, "reason": "other-field"},
     {"scenario": "repo-users", "from": "s-tenant", "to": "k-pub", "reached": false, "reason": "other-field"},
