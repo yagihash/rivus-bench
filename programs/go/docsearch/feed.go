@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/fakes"
 	"github.com/yagihash/rivus-bench/programs/go/docsearch/model"
+	"github.com/yagihash/rivus-bench/programs/go/docsearch/query"
 )
 
 func fileName() string {
@@ -23,6 +24,36 @@ func article() model.Doc {
 // note is a document that holds no source.
 func note() model.Doc {
 	return model.Doc{Title: "Notes", Body: "to do", Tags: []string{"docs"}, Author: "nobody", File: "note.txt"}
+}
+
+// manual is the second document of the search scenarios: it holds no source.
+func manual() model.Doc {
+	return model.Doc{Title: "Search Manual", Body: "the search engine", Tags: []string{"docs"}, Author: "nobody", File: "manual.txt"}
+}
+
+// request is the query of a client: its words, filter, page size, sort key, boost and cursor are sources.
+func request() model.Query {
+	return model.Query{
+		Text:   sourceString("s-query") + " guides manual \"search engine\"",
+		Filter: sourceString("s-filter"),
+		Size:   source("s-size"),
+		Sort:   sourceString("s-sort"),
+		Boost:  source("s-boost"),
+		Cursor: sourceString("s-cursor"),
+	}
+}
+
+// session adds who asks and the cache salt to a query: the tenant, the user and the salt are sources.
+func session(q model.Query) model.Query {
+	q.Tenant = sourceString("s-tenant")
+	q.User = sourceString("s-user")
+	q.Salt = source("s-salt")
+	return q
+}
+
+// synonyms is the synonym table of the search: a query word "manual" is searched with an entry that is a source.
+func synonyms() []query.Pair {
+	return []query.Pair{{From: "manual", To: sourceString("s-syn")}}
 }
 
 // ghost is the document of the mirror: no source reaches the replica.

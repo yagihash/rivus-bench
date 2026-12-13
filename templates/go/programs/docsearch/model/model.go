@@ -25,11 +25,18 @@ type Hit struct {
 	Title string
 }
 
-// Query is a parsed search: the words, an optional filter on the author, and the page size.
+// Query is a search as a client sends it: the words, a filter on the author that drops its documents, the page size, the key to sort by,
+// a boost for the score, the tenant and the user who ask, the cursor of the page and a salt for the cache.
 type Query struct {
 	Text   string
 	Filter string
 	Size   int
+	Sort   string
+	Boost  int
+	Tenant string
+	User   string
+	Cursor string
+	Salt   int
 }
 
 // Page is one page of hits.
