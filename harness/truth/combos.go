@@ -520,6 +520,33 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	for _, c := range table.Controls(m) {
 		bases[c.ID] = base{false, false, table.ControlSource(m, c), c.Sink}
 	}
+	// the probe pass of the control rows (docs/SPEC.md §8): the controls whose sink takes more than one value over the probe strings. It runs
+	// the controls only (-flows=SRCS:v1,v2): a flow variant may not survive a probe string (an index of len(s)-1 on the empty one), and the
+	// mark is not for it. A control that does not survive fails the take.
+	// For Go the driver sees a list of source values (-flows=SRCS:v1,v2): harness/rt/go/flow.go init sets sourceValue before the package
+	// initialization only for one value, so here it stays -1 at init, and the probe pass relies on the controls not reading the source at init
+	// (a package-level `var x = source()`); RunFlows sets the value of each pass before it runs a variant. (The comment is here, not in
+	// flow.go: a file of the Go runtime is part of the Rust input hash of the fixtures with flow.)
+	fns, ctrls := map[string]bool{}, []string{}
+	for _, v := range rec.Variants {
+		if bs, ok := bases[v.Base]; ok && !bs.flow {
+			fns[v.Func] = bs.sink == table.TypeString
+			ctrls = append(ctrls, v.Func)
+		}
+	}
+	marks, err := StableMarks(func() (map[string]bool, error) {
+		if len(fns) == 0 {
+			return nil, nil
+		}
+		o, s, err := l.Flows(art, ProbeSources(), strings.Join(ctrls, ","))
+		if err != nil {
+			return nil, fmt.Errorf("probe pass: %w", err)
+		}
+		return sinkMarks(o, s, fns), nil
+	})
+	if err != nil {
+		return fail("%v", err)
+	}
 	lines := strings.Split(string(src), "\n")
 	otherLines := map[string][]string{}
 	for n, b := range srcs {
@@ -553,6 +580,9 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 			return fail("%v", err)
 		}
 		row["ctx"], row["combo"] = v.Ctx, combo
+		if marks[v.Func] {
+			row["value_dependent"] = true
+		}
 		if ret {
 			row["dir"] = RetDir
 		}

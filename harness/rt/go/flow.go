@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,7 +25,8 @@ var (
 // variable unset nothing is written, so the driver's output and a fixture's text are the same as before.
 const FlowCallsEnv = "RIVUS_BENCH_FLOW_CALLS"
 
-// flowOnly is the one variant that a fresh-process run (-flows=SRC:VARIANT, §4.3) runs; "" runs them all.
+// flowOnly is the variants that a restricted run (-flows=SRC:VARIANT, §4.3, or -flows=SRCS:V1,V2,... for the probe pass of the control
+// rows) runs, comma-separated; "" runs them all.
 var flowOnly string
 
 // init reads the fresh-process form of -flows before the package initialization of the fixture: a package-level
@@ -35,9 +37,10 @@ func init() {
 		for _, p := range []string{"-flows=", "--flows="} {
 			if v, ok := strings.CutPrefix(a, p); ok && strings.Contains(v, ":") {
 				src, name, _ := strings.Cut(v, ":")
-				if n, err := strconv.Atoi(src); err == nil {
-					sourceValue, flowOnly = n, name
-					os.Args[i] = p + src
+				flowOnly = name
+				os.Args[i] = p + src
+				if n, err := strconv.Atoi(src); err == nil { // one source value: set before the package initialization of the fixture
+					sourceValue = n
 				}
 			}
 		}
@@ -104,7 +107,7 @@ func ParseSources(s string) ([]int, error) {
 func RunFlows(variants map[string]func(), sources []int) (map[string][][][]int, error) {
 	var names []string
 	for n := range variants {
-		if flowOnly == "" || n == flowOnly {
+		if flowOnly == "" || slices.Contains(strings.Split(flowOnly, ","), n) {
 			names = append(names, n)
 		}
 	}

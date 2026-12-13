@@ -464,3 +464,20 @@ func TestComboNestKinds(t *testing.T) {
 		t.Error("a return cell of G14 is no nest cell")
 	}
 }
+
+// value_dependent on a control row of combos/ or programs/ is compared as a field (not a verdict, not a move): the mark says how the take
+// found the row's verdict, and the verdict itself is the same.
+func TestValueDependentIsAFieldChange(t *testing.T) {
+	ctrl := strings.Replace(cfFlow, `"flow":true`, `"flow":false`, 1)
+	marked := strings.Replace(ctrl, `"flow":false`, `"flow":false,"value_dependent":true`, 1)
+	cs := comboDiff(t, comboTree(t, ctrl), comboTree(t, marked))
+	if len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "combo-flow" {
+		t.Errorf("combo: %+v", cs)
+	}
+	pctrl := strings.Replace(progRow, `"flow":true`, `"flow":false`, 1)
+	pmarked := strings.Replace(pctrl, `"flow":false`, `"flow":false,"value_dependent":true`, 1)
+	cs, err := Diff(progTree(t, pctrl, progCall), progTree(t, pmarked, progCall), progKinds)
+	if err != nil || len(cs) != 1 || cs[0].Class != Fields || cs[0].Kind != "prog-flow" {
+		t.Errorf("programs: %v %+v", err, cs)
+	}
+}

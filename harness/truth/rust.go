@@ -594,19 +594,16 @@ func rustFlowMain(path string, fixture []byte, files []string, shared bool) erro
 // rustFlows runs the value-flow variants of a built fixture with each source value (§4): the driver explores and
 // prints the sink traces.
 func rustFlows(bin string, sources []int, only string) (FlowObs, FlowStrObs, error) {
-	if only != "" {
-		return nil, nil, fmt.Errorf("flow check: the fresh-process mode is not implemented for Rust (no Rust row has fresh_process in its meaning entry)")
-	}
-	obs, strs, _, err := rustFlowsCalls(bin, sources, false)
+	obs, strs, _, err := rustFlowsCalls(bin, sources, only, false)
 	return obs, strs, err
 }
 
 // rustFlowCalls is rustFlows that also returns the call log of each variant (`--flow-calls`), over all its runs and source values.
 func rustFlowCalls(bin string, sources []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
-	return rustFlowsCalls(bin, sources, true)
+	return rustFlowsCalls(bin, sources, "", true)
 }
 
-func rustFlowsCalls(bin string, sources []int, calls bool) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+func rustFlowsCalls(bin string, sources []int, only string, calls bool) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 	var ss []string
 	for _, v := range sources {
 		ss = append(ss, strconv.Itoa(v))
@@ -614,7 +611,11 @@ func rustFlowsCalls(bin string, sources []int, calls bool) (FlowObs, FlowStrObs,
 	var stdout, stderr bytes.Buffer
 	ctx, cancel := context.WithTimeout(context.Background(), driveTimeout)
 	defer cancel()
-	args := []string{"--flows", strings.Join(ss, ",")}
+	arg := strings.Join(ss, ",")
+	if only != "" { // the variants to run (comma-separated), with every source value: the fresh-process form (§4.3) or the probe pass
+		arg += ":" + only
+	}
+	args := []string{"--flows", arg}
 	if calls {
 		args = append(args, "--flow-calls")
 	}

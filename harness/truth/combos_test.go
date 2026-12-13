@@ -888,3 +888,42 @@ func TestRetHopsOfMixin(t *testing.T) {
 		t.Errorf("mixin: %v %v, want %s", got, ok, w)
 	}
 }
+
+// A control row whose sink is constant over the four sources but takes more than one value over the probe sources is marked
+// value_dependent; the flow rows and the controls that do not vary have no mark (docs/SPEC.md §8).
+func TestTakeCombosValueDependentControl(t *testing.T) {
+	root := comboRoot(t, nil)
+	p := filepath.Join(root, "combos", "go", "fixtures", "ifstmt", "fixture.go")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited := strings.Replace(string(b), "\t\tx = 10\n\t}\n\tsink(x)", "\t\tx = 10\n\t}; if src > 100000 && src%2 == 1 { x = 11 }\n\tsink(x)", 1) // on the line of the `}`: the lines of the fixture stay
+	// a flow variant that does not survive a probe source: the probe pass runs the controls only, so the take is not affected
+	edited = strings.Replace(edited, "func ctxCall(src int) {rt.P(\"fixture.go:9:6 ctxCall\")\n\tx := 20", "func ctxCall(src int) {rt.P(\"fixture.go:9:6 ctxCall\")\n\tx := 20; if src > 100000 { panic(\"probe\") }", 1)
+	if edited == string(b) {
+		t.Fatal("the control of the fixture is not where the test edits it")
+	}
+	if err := os.WriteFile(p, []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	files, err := takeCombos(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var marked, flows int
+	for _, l := range strings.Split(strings.TrimSpace(string(files["ifstmt.flow.jsonl"])), "\n") {
+		if strings.Contains(l, `"flow":true`) && strings.Contains(l, "value_dependent") {
+			t.Errorf("a flow row has the mark: %s", l)
+		}
+		if strings.Contains(l, `"flow":true`) {
+			flows++
+		}
+		if strings.Contains(l, `"id":"ctrl-1--call"`) && strings.Contains(l, `"value_dependent":true`) {
+			marked++
+		}
+	}
+	if marked != 1 || flows == 0 {
+		t.Errorf("marked controls %d (want 1), flow rows %d", marked, flows)
+	}
+}
