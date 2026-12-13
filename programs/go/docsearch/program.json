@@ -10,6 +10,7 @@
     "query/node.go",
     "query/query.go",
     "rank/rank.go",
+    "report/report.go",
     "stubs.go",
     "text/text.go"
   ],
@@ -132,87 +133,192 @@
       "col": 2
     },
     {
+      "kind": "sink",
+      "id": "k-rpage",
+      "file": "effects.go",
+      "line": 209,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rexport",
+      "file": "effects.go",
+      "line": 214,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rmetric",
+      "file": "effects.go",
+      "line": 219,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-raudit",
+      "file": "effects.go",
+      "line": 224,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rerr",
+      "file": "effects.go",
+      "line": 229,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rsuggest",
+      "file": "effects.go",
+      "line": 234,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-ralert",
+      "file": "effects.go",
+      "line": 239,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rmetric2",
+      "file": "effects.go",
+      "line": 254,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-raudit2",
+      "file": "effects.go",
+      "line": 259,
+      "col": 2
+    },
+    {
+      "kind": "sink",
+      "id": "k-rsuggest2",
+      "file": "effects.go",
+      "line": 286,
+      "col": 2
+    },
+    {
       "kind": "layer",
       "id": "fd",
       "file": "entry.go",
-      "line": 16,
+      "line": 17,
       "col": 20
     },
     {
       "kind": "layer",
       "id": "add",
       "file": "entry.go",
-      "line": 17,
+      "line": 18,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "adda",
       "file": "entry.go",
-      "line": 26,
+      "line": 27,
       "col": 8
     },
     {
       "kind": "layer",
       "id": "fu",
       "file": "entry.go",
-      "line": 27,
+      "line": 28,
       "col": 20
     },
     {
       "kind": "layer",
       "id": "upd",
       "file": "entry.go",
-      "line": 28,
+      "line": 29,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "addd",
       "file": "entry.go",
-      "line": 37,
+      "line": 38,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "rmf",
       "file": "entry.go",
-      "line": 39,
+      "line": 40,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "ld",
       "file": "entry.go",
-      "line": 44,
+      "line": 45,
       "col": 20
     },
     {
       "kind": "layer",
       "id": "lda",
       "file": "entry.go",
-      "line": 45,
+      "line": 46,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "se",
       "file": "entry.go",
-      "line": 56,
+      "line": 57,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "sr1",
       "file": "entry.go",
-      "line": 70,
+      "line": 71,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "sr2",
       "file": "entry.go",
-      "line": 71,
+      "line": 72,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpsearch",
+      "file": "entry.go",
+      "line": 83,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rprender",
+      "file": "entry.go",
+      "line": 84,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpmiss",
+      "file": "entry.go",
+      "line": 96,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpsg",
+      "file": "entry.go",
+      "line": 107,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpslow",
+      "file": "entry.go",
+      "line": 113,
       "col": 2
     },
     {
@@ -252,191 +358,198 @@
     },
     {
       "kind": "source",
-      "id": "s-query",
+      "id": "s-lang",
       "file": "feed.go",
-      "line": 37,
+      "line": 21,
       "col": 11
     },
     {
       "kind": "source",
-      "id": "s-filter",
+      "id": "s-query",
       "file": "feed.go",
       "line": 38,
       "col": 11
     },
     {
       "kind": "source",
-      "id": "s-size",
+      "id": "s-filter",
       "file": "feed.go",
       "line": 39,
       "col": 11
     },
     {
       "kind": "source",
-      "id": "s-sort",
+      "id": "s-size",
       "file": "feed.go",
       "line": 40,
       "col": 11
     },
     {
       "kind": "source",
-      "id": "s-boost",
+      "id": "s-sort",
       "file": "feed.go",
       "line": 41,
       "col": 11
     },
     {
       "kind": "source",
-      "id": "s-cursor",
+      "id": "s-boost",
       "file": "feed.go",
       "line": 42,
       "col": 11
     },
     {
       "kind": "source",
+      "id": "s-cursor",
+      "file": "feed.go",
+      "line": 43,
+      "col": 11
+    },
+    {
+      "kind": "source",
       "id": "s-tenant",
       "file": "feed.go",
-      "line": 48,
+      "line": 49,
       "col": 13
     },
     {
       "kind": "source",
       "id": "s-user",
       "file": "feed.go",
-      "line": 49,
+      "line": 50,
       "col": 11
     },
     {
       "kind": "source",
       "id": "s-salt",
       "file": "feed.go",
-      "line": 50,
+      "line": 51,
       "col": 11
     },
     {
       "kind": "source",
       "id": "s-syn",
       "file": "feed.go",
-      "line": 56,
+      "line": 57,
       "col": 43
     },
     {
       "kind": "layer",
       "id": "ana",
       "file": "index/index.go",
-      "line": 70,
+      "line": 71,
       "col": 26
     },
     {
       "kind": "layer",
       "id": "pst",
       "file": "index/index.go",
-      "line": 72,
+      "line": 73,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "ixt",
       "file": "index/index.go",
-      "line": 79,
+      "line": 80,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "ixb",
       "file": "index/index.go",
-      "line": 80,
+      "line": 81,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "ixg",
       "file": "index/index.go",
-      "line": 81,
+      "line": 82,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "ixa",
       "file": "index/index.go",
-      "line": 82,
+      "line": 83,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "dput",
       "file": "index/index.go",
-      "line": 83,
+      "line": 84,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "aud",
       "file": "index/index.go",
-      "line": 100,
+      "line": 101,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "adf",
       "file": "index/index.go",
-      "line": 100,
+      "line": 101,
       "col": 50
     },
     {
       "kind": "layer",
       "id": "er",
       "file": "index/index.go",
-      "line": 127,
+      "line": 128,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "raud",
       "file": "index/index.go",
-      "line": 130,
+      "line": 131,
       "col": 2
     },
     {
       "kind": "layer",
       "id": "rdget",
       "file": "index/index.go",
-      "line": 130,
+      "line": 131,
       "col": 51
     },
     {
       "kind": "layer",
       "id": "pget",
       "file": "index/index.go",
-      "line": 191,
+      "line": 192,
       "col": 16
     },
     {
       "kind": "layer",
       "id": "dw",
       "file": "index/index.go",
-      "line": 192,
+      "line": 193,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "dget",
       "file": "index/index.go",
-      "line": 209,
+      "line": 210,
       "col": 8
     },
     {
       "kind": "layer",
       "id": "dd",
       "file": "index/index.go",
-      "line": 210,
+      "line": 211,
       "col": 3
     },
     {
       "kind": "layer",
       "id": "dtit",
       "file": "index/index.go",
-      "line": 210,
+      "line": 211,
       "col": 39
     },
     {
@@ -634,6 +747,167 @@
       "file": "rank/rank.go",
       "line": 66,
       "col": 6
+    },
+    {
+      "kind": "layer",
+      "id": "rpwa",
+      "file": "report/report.go",
+      "line": 34,
+      "col": 26
+    },
+    {
+      "kind": "layer",
+      "id": "rperr",
+      "file": "report/report.go",
+      "line": 45,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rpwe",
+      "file": "report/report.go",
+      "line": 45,
+      "col": 28
+    },
+    {
+      "kind": "layer",
+      "id": "rpboost",
+      "file": "report/report.go",
+      "line": 48,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rpnamedc",
+      "file": "report/report.go",
+      "line": 50,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "rpheavyc",
+      "file": "report/report.go",
+      "line": 52,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "rpwh",
+      "file": "report/report.go",
+      "line": 59,
+      "col": 10
+    },
+    {
+      "kind": "layer",
+      "id": "rpplain",
+      "file": "report/report.go",
+      "line": 63,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "rpby",
+      "file": "report/report.go",
+      "line": 64,
+      "col": 12
+    },
+    {
+      "kind": "layer",
+      "id": "rpdoc",
+      "file": "report/report.go",
+      "line": 66,
+      "col": 8
+    },
+    {
+      "kind": "layer",
+      "id": "rpheavy",
+      "file": "report/report.go",
+      "line": 67,
+      "col": 13
+    },
+    {
+      "kind": "layer",
+      "id": "rpexp",
+      "file": "report/report.go",
+      "line": 68,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rpfile",
+      "file": "report/report.go",
+      "line": 68,
+      "col": 41
+    },
+    {
+      "kind": "layer",
+      "id": "rplang",
+      "file": "report/report.go",
+      "line": 68,
+      "col": 56
+    },
+    {
+      "kind": "layer",
+      "id": "rppage",
+      "file": "report/report.go",
+      "line": 70,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpmet",
+      "file": "report/report.go",
+      "line": 74,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpnamed",
+      "file": "report/report.go",
+      "line": 75,
+      "col": 9
+    },
+    {
+      "kind": "layer",
+      "id": "rpwq",
+      "file": "report/report.go",
+      "line": 76,
+      "col": 11
+    },
+    {
+      "kind": "layer",
+      "id": "rpaud",
+      "file": "report/report.go",
+      "line": 78,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpterms",
+      "file": "report/report.go",
+      "line": 86,
+      "col": 23
+    },
+    {
+      "kind": "layer",
+      "id": "rpsug",
+      "file": "report/report.go",
+      "line": 90,
+      "col": 2
+    },
+    {
+      "kind": "layer",
+      "id": "rpalert",
+      "file": "report/report.go",
+      "line": 96,
+      "col": 3
+    },
+    {
+      "kind": "layer",
+      "id": "rpws",
+      "file": "report/report.go",
+      "line": 96,
+      "col": 25
     },
     {
       "kind": "layer",

@@ -18,6 +18,7 @@ func article() model.Doc {
 		Tags:   []string{"docs", sourceString("s-tags")},
 		Author: sourceString("s-author"),
 		File:   fileName(),
+		Lang:   sourceString("s-lang"),
 	}
 }
 
@@ -61,7 +62,7 @@ func ghost() model.Doc {
 	return model.Doc{Title: "Ghost", Body: "the copy", Tags: []string{"copy"}, Author: "nobody", File: "ghost.txt"}
 }
 
-// wire sends documents over a fake connection as frames: 1 title, 2 body, 3 tag, 4 author, 5 file, and 0 to end a document.
+// wire sends documents over a fake connection as frames: 1 title, 2 body, 3 tag, 4 author, 5 file, 6 language hint, and 0 to end a document.
 func wire(docs ...model.Doc) *fakes.Conn {
 	c := &fakes.Conn{}
 	for _, d := range docs {
@@ -70,6 +71,7 @@ func wire(docs ...model.Doc) *fakes.Conn {
 		tagFrames(c, d.Tags)
 		c.Push(fakes.Frame{Kind: 4, Text: d.Author})
 		c.Push(fakes.Frame{Kind: 5, Text: d.File})
+		c.Push(fakes.Frame{Kind: 6, Text: d.Lang})
 		c.Push(fakes.Frame{Kind: 0})
 	}
 	return c
@@ -98,6 +100,8 @@ func feed(c *fakes.Conn) []model.Doc {
 			d.Author = f.Text
 		case 5:
 			d.File = f.Text
+		case 6:
+			d.Lang = f.Text
 		default:
 			docs = append(docs, d)
 			d = model.Doc{}
