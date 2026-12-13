@@ -1,6 +1,7 @@
 // Package index is the inverted index of docsearch. A document is analysed into terms, and the terms go into the shard of the document as
-// postings: the documents that have the term, and the positions in them. Each analyzer has its own dictionary, and the store keeps the
-// documents. The caller defers Flush, which writes the snapshot.
+// postings: the documents that have the term, and the positions in them. A shard has one dictionary for every field; the analyzers
+// remember which terms they produced, so the snapshot has a section for each analyzer. The store keeps the documents. The caller defers
+// Flush, which writes the snapshot.
 package index
 
 import (
@@ -32,29 +33,27 @@ const Editor = "editor"
 
 type dict map[string][]model.Posting
 
-// shard has a dictionary for each analyzer: the terms of title and body (Stem), the tags (Lower) and the author names (Fold).
-type shard struct{ terms, tags, names dict }
-
 // Index is a set of shards and the store of the documents; a document lives in the shard that its id picks.
 type Index struct {
 	opt               Options
 	out               Out
-	shards            []*shard
+	shards            []dict
 	docs              map[int]model.Doc
 	files             map[string]int
 	next              int
 	stem, lower, fold text.Analyzer
 }
 
-func New(out Out, opt Options) *Index {
-	x := &Index{opt: opt, out: out, docs: map[int]model.Doc{}, files: map[string]int{}}
+// Open makes the zero Index ready: it reports to out, and has two empty shards.
+func (x *Index) Open(out Out, opt Options) {
+	x.opt, x.out = opt, out
+	x.docs, x.files = map[int]model.Doc{}, map[string]int{}
 	x.stem = text.For("stem")
 	x.lower = text.For("lower")
 	x.fold = text.For("fold")
 	for i := 0; i < 2; i++ {
-		x.shards = append(x.shards, &shard{dict{}, dict{}, dict{}})
+		x.shards = append(x.shards, dict{})
 	}
-	return x
 }
 
 // post records that a term occurs in doc at pos: a new posting, or one more position of the last posting when it is of the same document.
@@ -77,10 +76,10 @@ func fill(dst dict, a text.Analyzer, doc int, s string) {
 // put indexes the text of d into its shard, and keeps the document and its file name.
 func (x *Index) put(d model.Doc) {
 	s := x.shards[d.ID%len(x.shards)]
-	{{layer "ixt"}}fill(s.terms, x.stem, d.ID, d.Title)
-	{{layer "ixb"}}fill(s.terms, x.stem, d.ID, d.Body)
-	{{layer "ixg"}}fill(s.tags, x.lower, d.ID, strings.Join(d.Tags, " "))
-	{{layer "ixa"}}fill(s.names, x.fold, d.ID, d.Author)
+	{{layer "ixt"}}fill(s, x.stem, d.ID, d.Title)
+	{{layer "ixb"}}fill(s, x.stem, d.ID, d.Body)
+	{{layer "ixg"}}fill(s, x.lower, d.ID, strings.Join(d.Tags, " "))
+	{{layer "ixa"}}fill(s, x.fold, d.ID, d.Author)
 	{{layer "dput"}}x.docs[d.ID] = d
 	x.files[d.File] = d.ID
 }
@@ -136,9 +135,7 @@ func (x *Index) RemoveFile(file string) bool {
 // drop removes the postings, the stored document and the file entry of a document.
 func (x *Index) drop(id int) {
 	for _, s := range x.shards {
-		for _, m := range []dict{s.terms, s.tags, s.names} {
-			strip(m, id)
-		}
+		strip(s, id)
 	}
 	delete(x.files, x.docs[id].File)
 	delete(x.docs, id)
@@ -187,19 +184,29 @@ func line(t string, ps []model.Posting) string {
 	return t
 }
 
-func dump(m dict, w func(string)) {
-	for _, t := range keys(m) {
-		l := line(t, {{layer "pget"}}m[t])
-		{{layer "dw"}}w(l)
+// vocab is the terms that an analyzer produced, once each and in order.
+func vocab(a text.Analyzer) []string {
+	vs := slices.Clone({{layer "avo"}}a.Vocab())
+	sort.Strings(vs)
+	return slices.Compact(vs)
+}
+
+// dump writes the terms of an analyzer that the dictionary still has.
+func dump(m dict, a text.Analyzer, w func(string)) {
+	for _, t := range vocab(a) {
+		if ps, ok := m[t]; ok {
+			l := line(t, ps)
+			{{layer "dw"}}w(l)
+		}
 	}
 }
 
-// Flush writes the snapshot: the three dictionaries shard by shard, and then the stored documents by id. The caller defers it.
+// Flush writes the snapshot: the terms of each analyzer, shard by shard, and then the stored documents by id. The caller defers it.
 func (x *Index) Flush() {
 	for _, s := range x.shards {
-		dump(s.terms, x.out.Terms)
-		dump(s.tags, x.out.Tags)
-		dump(s.names, x.out.Names)
+		dump(s, x.stem, x.out.Terms)
+		dump(s, x.lower, x.out.Tags)
+		dump(s, x.fold, x.out.Names)
 	}
 	var ids []int
 	for id := range x.docs {
@@ -212,11 +219,11 @@ func (x *Index) Flush() {
 	}
 }
 
-// Postings is the postings of a term in the dictionary of a field ("terms", "tags" or "names"), shard by shard and sorted by document.
-func (x *Index) Postings(field, term string) []model.Posting {
+// Postings is the postings of a term, shard by shard and sorted by document.
+func (x *Index) Postings(term string) []model.Posting {
 	var out []model.Posting
 	for _, s := range x.shards {
-		out = append(out, s.pick(field)[term]...)
+		out = append(out, {{layer "pget"}}s[term]...)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		return out[i].Doc < out[j].Doc
@@ -224,25 +231,26 @@ func (x *Index) Postings(field, term string) []model.Posting {
 	return out
 }
 
-// pick is the dictionary of a field: "terms" (also for a name that is none of them), "tags" or "names".
-func (s *shard) pick(field string) dict {
+// Terms lists the terms that the analyzer of a field ("terms": Stem, "tags": Lower or "names": Fold) produced and that the index still
+// has, once each and in order.
+func (x *Index) Terms(field string) []string {
+	a := x.stem
 	switch field {
 	case "tags":
-		return s.tags
+		a = x.lower
 	case "names":
-		return s.names
+		a = x.fold
 	}
-	return s.terms
-}
-
-// Terms lists the terms of the dictionary of a field, once each and in order.
-func (x *Index) Terms(field string) []string {
-	var all []string
-	for _, s := range x.shards {
-		all = append(all, keys(s.pick(field))...)
+	var live []string
+	for _, t := range vocab(a) {
+		for _, s := range x.shards {
+			if _, ok := s[t]; ok {
+				live = append(live, t)
+				break
+			}
+		}
 	}
-	sort.Strings(all)
-	return slices.Compact(all)
+	return live
 }
 
 // Doc is the stored document with the id.

@@ -10,9 +10,11 @@ import (
 // dsIngest feeds the primary index a document with the sources and a note, and the mirror a ghost; both flush when it returns. The
 // switches of the index are off.
 func dsIngest() {
-	ix := index.New(newEffects(), index.Options{Verbose: false, Dump: false})
+	ix := &index.Index{}
+	ix.Open(newEffects(), index.Options{Verbose: false, Dump: false})
 	defer ix.Flush()
-	mx := index.New(newMirror(), index.Options{})
+	mx := &index.Index{}
+	mx.Open(newMirror(), index.Options{})
 	defer mx.Flush()
 	for _, d := range feed(wire(article(), note())) {
 		ix.Add(d)
@@ -22,7 +24,8 @@ func dsIngest() {
 
 // dsUpdate indexes the document and then replaces it by a revision.
 func dsUpdate() {
-	ix := index.New(newEffects(), index.Options{})
+	ix := &index.Index{}
+	ix.Open(newEffects(), index.Options{})
 	defer ix.Flush()
 	id := ix.Add(article())
 	for _, d := range feed(wire(article())) {
@@ -32,7 +35,8 @@ func dsUpdate() {
 
 // dsDelete adds a note and the document, removes the document by its file name, and removes it again: the second time the file is unknown.
 func dsDelete() {
-	ix := index.New(newEffects(), index.Options{})
+	ix := &index.Index{}
+	ix.Open(newEffects(), index.Options{})
 	defer ix.Flush()
 	ix.Add(note())
 	ix.Add(article())
@@ -49,59 +53,65 @@ func load(ix *index.Index) {
 
 // dsSearch runs one query of a client against the index, and the cache reports its key to the query log. The slow-query switch is off.
 func dsSearch() {
-	ix := index.New(muted{}, index.Options{})
+	ix := &index.Index{}
+	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
 	load(ix)
 	lg := newQlog()
-	c := query.NewCache(lg.CacheKey)
+	c := &query.Cache{Out: lg.CacheKey}
 	query.Search(ix, c, lg, query.Options{Slow: false}, session(request()), synonyms())
 }
 
 // dsRepeat asks one query twice of the primary tenant (the second answer is the cache's), and a constant query of the second tenant, which
 // has a cache and a log of its own.
 func dsRepeat() {
-	ix := index.New(muted{}, index.Options{})
+	ix := &index.Index{}
+	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
 	load(ix)
 	lg := newQlog()
 	lg2 := newQuiet()
-	warm := query.NewCache(lg.CacheKey)
-	cold := query.NewCache(lg2.CacheKey)
+	warm := &query.Cache{Out: lg.CacheKey}
+	cold := &query.Cache{Out: lg2.CacheKey}
 	q := session(model.Query{Text: "guides manual \"search engine\"", Size: 5})
 	query.Search(ix, warm, lg, query.Options{}, q, nil)
 	query.Search(ix, warm, lg, query.Options{}, q, nil)
-	query.Search(ix, cold, lg2, query.Options{}, model.Query{Text: "engine", Size: 5, Tenant: "acme", User: "guest"}, nil)
+	query.Search(ix, cold, lg2, query.Options{}, model.Query{Text: "search engine", Size: 5, Tenant: "acme", User: "guest"}, nil)
 }
 
 // dsReport reports the page of one query of the primary tenant (the page, the export, the metric and the audit line), and of a constant
 // query of the second tenant, whose out keeps only the metric and the audit line. The trace switch is off.
 func dsReport() {
-	ix := index.New(muted{}, index.Options{})
+	ix := &index.Index{}
+	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
 	load(ix)
 	q := session(request())
-	pg := query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, q, synonyms())
+	pg := query.Search(ix, &query.Cache{Out: silent{}.CacheKey}, silent{}, query.Options{}, q, synonyms())
 	report.Render(ix, newOutbox(), report.Options{Trace: false}, q, pg)
-	second := model.Query{Text: "manual", Size: 5, Tenant: "acme", User: "guest"}
-	pg2 := query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, second, nil)
+	second := model.Query{Text: "manual engine", Size: 5, Tenant: "acme", User: "guest"}
+	pg2 := query.Search(ix, &query.Cache{Out: silent{}.CacheKey}, silent{}, query.Options{}, second, nil)
 	report.Render(ix, newSidebox(), report.Options{}, second, pg2)
 }
 
 // dsMiss asks an index with no document: the page is empty, and the report is the error text.
 func dsMiss() {
-	ix := index.New(muted{}, index.Options{})
+	ix := &index.Index{}
+	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
 	q := session(request())
-	pg := query.Search(ix, query.NewCache(silent{}.CacheKey), silent{}, query.Options{}, q, nil)
+	pg := query.Search(ix, &query.Cache{Out: silent{}.CacheKey}, silent{}, query.Options{}, q, nil)
 	report.Render(ix, newOutbox(), report.Options{}, q, pg)
 }
 
 // dsSuggest lists the terms of the primary index, and of the mirror, which holds only the ghost.
 func dsSuggest() {
-	ix := index.New(muted{}, index.Options{})
+	ix := &index.Index{}
+	ix.Open(muted{}, index.Options{})
 	defer ix.Flush()
 	load(ix)
-	mx := index.New(muted{}, index.Options{})
+	mx := &index.Index{}
+	mx.Open(muted{}, index.Options{})
 	defer mx.Flush()
 	mx.Add(ghost())
 	report.Suggest(ix, newOutbox(), "terms", 20)

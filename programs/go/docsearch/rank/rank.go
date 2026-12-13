@@ -27,16 +27,6 @@ func Boost(by int) Scorer {
 	}
 }
 
-// Chain applies the scorers in order, each to the score that the one before it gave.
-func Chain(ss ...Scorer) Scorer {
-	return func(h model.Hit) int {
-		for _, s := range ss {
-			h.Score = s(h)
-		}
-		return h.Score
-	}
-}
-
 // Label makes the function that shows a hit as its title under a tag.
 func Label(tag string) func(h model.Hit) string {
 	return func(h model.Hit) string {
