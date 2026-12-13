@@ -1,6 +1,10 @@
 package main
 
-import "github.com/yagihash/rivus-bench/programs/go/docsearch/index"
+import (
+	"github.com/yagihash/rivus-bench/programs/go/docsearch/index"
+	"github.com/yagihash/rivus-bench/programs/go/docsearch/model"
+	"github.com/yagihash/rivus-bench/programs/go/docsearch/query"
+)
 
 // dsIngest feeds the primary index a document with the sources and a note, and the mirror a ghost; both flush when it returns. The
 // switches of the index are off.
@@ -33,4 +37,37 @@ func dsDelete() {
 	{{layer "addd"}}ix.Add(article())
 	ix.RemoveFile(fileName())
 	{{layer "rmf"}}ix.RemoveFile(fileName())
+}
+
+// load indexes the documents of the search scenarios; they come over the fake connection, like those of dsIngest.
+func load(ix *index.Index) {
+	for _, d := range {{layer "ld"}}feed(wire(article(), manual(), note())) {
+		{{layer "lda"}}ix.Add(d)
+	}
+}
+
+// dsSearch runs one query of a client against the index, and the cache reports its key to the query log. The slow-query switch is off.
+func dsSearch() {
+	ix := index.New(muted{}, index.Options{})
+	defer ix.Flush()
+	load(ix)
+	lg := newQlog()
+	c := query.NewCache(lg.CacheKey)
+	{{layer "se"}}query.Search(ix, c, lg, query.Options{Slow: false}, session(request()), synonyms())
+}
+
+// dsRepeat asks one query twice of the primary tenant (the second answer is the cache's), and a constant query of the second tenant, which
+// has a cache and a log of its own.
+func dsRepeat() {
+	ix := index.New(muted{}, index.Options{})
+	defer ix.Flush()
+	load(ix)
+	lg := newQlog()
+	lg2 := newQuiet()
+	warm := query.NewCache(lg.CacheKey)
+	cold := query.NewCache(lg2.CacheKey)
+	q := session(model.Query{Text: "guides manual \"search engine\"", Size: 5})
+	{{layer "sr1"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
+	{{layer "sr2"}}query.Search(ix, warm, lg, query.Options{}, q, nil)
+	query.Search(ix, cold, lg2, query.Options{}, model.Query{Text: "engine", Size: 5, Tenant: "acme", User: "guest"}, nil)
 }

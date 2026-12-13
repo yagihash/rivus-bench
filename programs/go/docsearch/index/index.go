@@ -210,3 +210,27 @@ func (x *Index) Flush() {
 		x.out.Docs(strconv.Itoa(id) + " " + d.Title + " by " + d.Author)
 	}
 }
+
+// Postings is the postings of a term in the dictionary of a field ("terms", "tags" or "names"), shard by shard and sorted by document.
+func (x *Index) Postings(field, term string) []model.Posting {
+	var out []model.Posting
+	for _, s := range x.shards {
+		m := s.terms
+		switch field {
+		case "tags":
+			m = s.tags
+		case "names":
+			m = s.names
+		}
+		out = append(out, m[term]...)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].Doc < out[j].Doc
+	})
+	return out
+}
+
+// Doc is the stored document with the id.
+func (x *Index) Doc(id int) model.Doc {
+	return x.docs[id]
+}
