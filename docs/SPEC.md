@@ -265,6 +265,8 @@ A user who keeps a baseline needs to know which row of the new version is a row 
 
 Versions are semver. **A version that changes the truth is at least minor; any other version is a patch. The major version is not raised for now** (the project stays at `v0.x`).
 
+A change that only bumps the toolchain does not change the truth: a `fields` change of a `_meta.json` row, or of a perf `meta.json` row that touches only `toolchain` and `lang_version`, is a patch. Any other perf `meta.json` key (`complete`, `types`, `counts`, ...) describes the truth, and a change of it is minor.
+
 What changed between two versions is computed from git, not written by hand:
 
 ```
