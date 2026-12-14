@@ -1,4 +1,13 @@
 [
   {"kind": "flow", "lang": "dart", "fixture": "adjacentstrings", "id": "joined", "class": "template-fix"},
-  {"lang": "dart", "fixture": "catchclauseparameter", "class": "new-variant"}
+  {"lang": "dart", "fixture": "catchclauseparameter", "class": "new-variant"},
+  {"kind": "coverage", "lang": "go", "fixture": "encoding", "class": "template-fix"},
+  {"kind": "coverage", "lang": "rust", "fixture": "encoding", "class": "template-fix"},
+  {"kind": "coverage", "lang": "rust", "fixture": "items-enumerations-enumeration--discriminant", "class": "template-fix"},
+  {"kind": "perf-meta", "lang": "go", "fixture": "chain/n12-p3", "class": "method-change"},
+  {"kind": "perf-meta", "lang": "go", "fixture": "dispatch/n12-p3", "class": "method-change"},
+  {"kind": "perf-meta", "lang": "dart", "fixture": "chain/n12-p3", "class": "method-change"},
+  {"kind": "perf-meta", "lang": "dart", "fixture": "dispatch/n12-p3", "class": "method-change"},
+  {"kind": "perf-meta", "lang": "rust", "fixture": "chain/n12-p3", "class": "method-change"},
+  {"kind": "perf-meta", "lang": "rust", "fixture": "dispatch/n12-p3", "class": "method-change"}
 ]
