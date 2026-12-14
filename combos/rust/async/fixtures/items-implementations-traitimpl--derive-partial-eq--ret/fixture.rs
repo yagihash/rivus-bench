@@ -12,10 +12,15 @@ use crate::rt::{sink, source};
 pub fn ctx_thread_e(ctx_src: i64) -> i64 {
     let _a = p("fixture.rs:12:8 ctx_thread_e");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:16:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:17:12 FlKey::fl_key");
+            let _a = p("fixture.rs:22:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -25,7 +30,7 @@ pub fn ctx_thread_e(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:27:12 eq");
+            let _a = p("fixture.rs:32:12 eq");
             true
         }
     }
@@ -46,10 +51,10 @@ pub fn ctx_thread_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_left_thread() {
-    let _a = p("fixture.rs:48:8 flow_left_thread");
+    let _a = p("fixture.rs:53:8 flow_left_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || -> i64 {
-        let _a = p("fixture.rs:51:36 closure");
+        let _a = p("fixture.rs:56:36 closure");
         ctx_thread_e(ctx_s)
     });
     let ctx_j = ctx_h.join();
@@ -58,12 +63,17 @@ pub fn flow_left_thread() {
 }
 
 pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:60:8 ctx_mpsc_e");
+    let _a = p("fixture.rs:65:8 ctx_mpsc_e");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:69:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:65:12 FlKey::fl_key");
+            let _a = p("fixture.rs:75:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -73,7 +83,7 @@ pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:75:12 eq");
+            let _a = p("fixture.rs:85:12 eq");
             true
         }
     }
@@ -94,13 +104,13 @@ pub fn ctx_mpsc_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_left_mpsc() {
-    let _a = p("fixture.rs:96:8 flow_left_mpsc");
+    let _a = p("fixture.rs:106:8 flow_left_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:102:36 closure");
+        let _a = p("fixture.rs:112:36 closure");
         let ctx_v = ctx_mpsc_e(ctx_s);
         let ctx_sent = ctx_tx.send(ctx_v);
         ctx_sent.unwrap();
@@ -113,12 +123,17 @@ pub fn flow_left_mpsc() {
 }
 
 pub fn ctx_scope_e(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:115:8 ctx_scope_e");
+    let _a = p("fixture.rs:125:8 ctx_scope_e");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:129:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:120:12 FlKey::fl_key");
+            let _a = p("fixture.rs:135:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -128,7 +143,7 @@ pub fn ctx_scope_e(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:130:12 eq");
+            let _a = p("fixture.rs:145:12 eq");
             true
         }
     }
@@ -149,12 +164,12 @@ pub fn ctx_scope_e(ctx_src: i64) -> i64 {
 }
 
 pub fn flow_left_scope() {
-    let _a = p("fixture.rs:151:8 flow_left_scope");
+    let _a = p("fixture.rs:166:8 flow_left_scope");
     let ctx_s = source();
     let ctx_r = std::thread::scope(|s| -> i64 {
-        let _a = p("fixture.rs:154:37 closure");
+        let _a = p("fixture.rs:169:37 closure");
         let ctx_h = s.spawn(|| -> i64 {
-            let _a = p("fixture.rs:156:29 closure");
+            let _a = p("fixture.rs:171:29 closure");
             ctx_scope_e(ctx_s)
         });
         let ctx_j = ctx_h.join();
@@ -164,12 +179,17 @@ pub fn flow_left_scope() {
 }
 
 pub fn ctx_thread_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:166:8 ctx_thread_c");
+    let _a = p("fixture.rs:181:8 ctx_thread_c");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:185:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:171:12 FlKey::fl_key");
+            let _a = p("fixture.rs:191:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -179,7 +199,7 @@ pub fn ctx_thread_c(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:181:12 eq");
+            let _a = p("fixture.rs:201:12 eq");
             true
         }
     }
@@ -200,10 +220,10 @@ pub fn ctx_thread_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_thread() {
-    let _a = p("fixture.rs:202:8 ctrl_1_thread");
+    let _a = p("fixture.rs:222:8 ctrl_1_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || -> i64 {
-        let _a = p("fixture.rs:205:36 closure");
+        let _a = p("fixture.rs:225:36 closure");
         ctx_thread_c(ctx_s)
     });
     let ctx_j = ctx_h.join();
@@ -212,12 +232,17 @@ pub fn ctrl_1_thread() {
 }
 
 pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:214:8 ctx_mpsc_c");
+    let _a = p("fixture.rs:234:8 ctx_mpsc_c");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:238:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:219:12 FlKey::fl_key");
+            let _a = p("fixture.rs:244:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -227,7 +252,7 @@ pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:229:12 eq");
+            let _a = p("fixture.rs:254:12 eq");
             true
         }
     }
@@ -248,13 +273,13 @@ pub fn ctx_mpsc_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_mpsc() {
-    let _a = p("fixture.rs:250:8 ctrl_1_mpsc");
+    let _a = p("fixture.rs:275:8 ctrl_1_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:256:36 closure");
+        let _a = p("fixture.rs:281:36 closure");
         let ctx_v = ctx_mpsc_c(ctx_s);
         let ctx_sent = ctx_tx.send(ctx_v);
         ctx_sent.unwrap();
@@ -267,12 +292,17 @@ pub fn ctrl_1_mpsc() {
 }
 
 pub fn ctx_scope_c(ctx_src: i64) -> i64 {
-    let _a = p("fixture.rs:269:8 ctx_scope_c");
+    let _a = p("fixture.rs:294:8 ctx_scope_c");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("fixture.rs:298:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("fixture.rs:274:12 FlKey::fl_key");
+            let _a = p("fixture.rs:304:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -282,7 +312,7 @@ pub fn ctx_scope_c(ctx_src: i64) -> i64 {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("fixture.rs:284:12 eq");
+            let _a = p("fixture.rs:314:12 eq");
             true
         }
     }
@@ -303,12 +333,12 @@ pub fn ctx_scope_c(ctx_src: i64) -> i64 {
 }
 
 pub fn ctrl_1_scope() {
-    let _a = p("fixture.rs:305:8 ctrl_1_scope");
+    let _a = p("fixture.rs:335:8 ctrl_1_scope");
     let ctx_s = source();
     let ctx_r = std::thread::scope(|s| -> i64 {
-        let _a = p("fixture.rs:308:37 closure");
+        let _a = p("fixture.rs:338:37 closure");
         let ctx_h = s.spawn(|| -> i64 {
-            let _a = p("fixture.rs:310:29 closure");
+            let _a = p("fixture.rs:340:29 closure");
             ctx_scope_c(ctx_s)
         });
         let ctx_j = ctx_h.join();

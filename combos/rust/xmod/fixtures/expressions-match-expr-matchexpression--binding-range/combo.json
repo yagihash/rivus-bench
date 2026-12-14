@@ -4,7 +4,7 @@
    "func": "flow_range_value_xmod",
    "base": "range-value",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:18:5",
+   "sink": "lib/src/lib.rs:13:5",
    "hops": [
     {
      "edge": "arg-param",
@@ -17,12 +17,12 @@
    "func": "ctrl_1_xmod",
    "base": "ctrl-1",
    "ctx": "xmod",
-   "sink": "lib/src/lib.rs:33:5",
+   "sink": "lib/src/lib.rs:23:5",
    "hops": [
     {
      "edge": "arg-param",
      "site": "app/fixture.rs:21:5",
-     "callee": "lib/src/lib.rs:21:8 ctx_xmod_c"
+     "callee": "lib/src/lib.rs:16:8 ctx_xmod_c"
     }
    ]
   }

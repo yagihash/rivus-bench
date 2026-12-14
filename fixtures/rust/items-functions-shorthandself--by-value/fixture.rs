@@ -29,11 +29,14 @@ use crate::rt::{sink, sink_string, source, source_string};
 struct FlCell<T> { v: T }
 
 impl<T> FlCell<T> {
-    fn fl_take(self) -> T { self.v }
+    fn fl_take(self) -> T {
+        let _a = p("fixture.rs:32:8 FlCell::fl_take");
+        self.v
+    }
 }
 
 pub fn flow_field() {
-    let _a = p("fixture.rs:35:8 flow_field");
+    let _a = p("fixture.rs:38:8 flow_field");
     let c = FlCell { v: source() };
     let u: i64 = 20;
     let r = c.fl_take();
@@ -41,7 +44,7 @@ pub fn flow_field() {
 }
 
 pub fn flow_field_string() {
-    let _a = p("fixture.rs:43:8 flow_field_string");
+    let _a = p("fixture.rs:46:8 flow_field_string");
     let c = FlCell { v: source_string() };
     let u: String = "c20".to_string();
     let r = c.fl_take();
@@ -49,7 +52,7 @@ pub fn flow_field_string() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:51:8 ctrl_1");
+    let _a = p("fixture.rs:54:8 ctrl_1");
     let c = FlCell { v: 10 };
     let u: i64 = source();
     let r = c.fl_take();
@@ -57,7 +60,7 @@ pub fn ctrl_1() {
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:59:8 ctrl_2");
+    let _a = p("fixture.rs:62:8 ctrl_2");
     let c = FlCell { v: "c10".to_string() };
     let u: String = source_string();
     let r = c.fl_take();

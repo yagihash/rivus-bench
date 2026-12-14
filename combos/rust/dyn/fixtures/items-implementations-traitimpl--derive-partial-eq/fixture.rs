@@ -17,10 +17,15 @@ pub fn flow_left_any_downcast() {
     let ctx_b: CtxFne = Box::new(|ctx_src: i64| {
         let _a = p("fixture.rs:17:34 closure");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:21:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:22:16 FlKey::fl_key");
+                let _a = p("fixture.rs:27:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -30,7 +35,7 @@ pub fn flow_left_any_downcast() {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:32:16 eq");
+                let _a = p("fixture.rs:37:16 eq");
                 true
             }
         }
@@ -60,12 +65,17 @@ struct CtxObjE;
 
 impl CtxObjE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:62:8 CtxObjE::run");
+        let _a = p("fixture.rs:67:8 CtxObjE::run");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:71:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:67:16 FlKey::fl_key");
+                let _a = p("fixture.rs:77:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -75,7 +85,7 @@ impl CtxObjE {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:77:16 eq");
+                let _a = p("fixture.rs:87:16 eq");
                 true
             }
         }
@@ -97,7 +107,7 @@ impl CtxObjE {
 }
 
 pub fn flow_left_any_method() {
-    let _a = p("fixture.rs:99:8 flow_left_any_method");
+    let _a = p("fixture.rs:109:8 flow_left_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
     let ctx_d = ctx_a.downcast::<CtxObjE>();
@@ -108,15 +118,20 @@ pub fn flow_left_any_method() {
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:110:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:120:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:113:34 closure");
+        let _a = p("fixture.rs:123:34 closure");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:127:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:118:16 FlKey::fl_key");
+                let _a = p("fixture.rs:133:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -126,7 +141,7 @@ pub fn ctrl_1_any_downcast() {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:128:16 eq");
+                let _a = p("fixture.rs:143:16 eq");
                 true
             }
         }
@@ -156,12 +171,17 @@ struct CtxObjC;
 
 impl CtxObjC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:158:8 CtxObjC::run");
+        let _a = p("fixture.rs:173:8 CtxObjC::run");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:177:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:163:16 FlKey::fl_key");
+                let _a = p("fixture.rs:183:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -171,7 +191,7 @@ impl CtxObjC {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:173:16 eq");
+                let _a = p("fixture.rs:193:16 eq");
                 true
             }
         }
@@ -193,7 +213,7 @@ impl CtxObjC {
 }
 
 pub fn ctrl_1_any_method() {
-    let _a = p("fixture.rs:195:8 ctrl_1_any_method");
+    let _a = p("fixture.rs:215:8 ctrl_1_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
     let ctx_d = ctx_a.downcast::<CtxObjC>();
@@ -204,15 +224,20 @@ pub fn ctrl_1_any_method() {
 type CtxFnse = Box<dyn Fn(String)>;
 
 pub fn flow_left_string_any_downcast() {
-    let _a = p("fixture.rs:206:8 flow_left_string_any_downcast");
+    let _a = p("fixture.rs:226:8 flow_left_string_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnse = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:209:35 closure");
+        let _a = p("fixture.rs:229:35 closure");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:233:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:214:16 FlKey::fl_key");
+                let _a = p("fixture.rs:239:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -222,7 +247,7 @@ pub fn flow_left_string_any_downcast() {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:224:16 eq");
+                let _a = p("fixture.rs:249:16 eq");
                 true
             }
         }
@@ -252,12 +277,17 @@ struct CtxObjSE;
 
 impl CtxObjSE {
     fn run(&self, ctx_src: String) {
-        let _a = p("fixture.rs:254:8 CtxObjSE::run");
+        let _a = p("fixture.rs:279:8 CtxObjSE::run");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:283:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:259:16 FlKey::fl_key");
+                let _a = p("fixture.rs:289:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -267,7 +297,7 @@ impl CtxObjSE {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:269:16 eq");
+                let _a = p("fixture.rs:299:16 eq");
                 true
             }
         }
@@ -289,7 +319,7 @@ impl CtxObjSE {
 }
 
 pub fn flow_left_string_any_method() {
-    let _a = p("fixture.rs:291:8 flow_left_string_any_method");
+    let _a = p("fixture.rs:321:8 flow_left_string_any_method");
     let ctx_s = source_string();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSE);
     let ctx_d = ctx_a.downcast::<CtxObjSE>();
@@ -300,15 +330,20 @@ pub fn flow_left_string_any_method() {
 type CtxFnsc = Box<dyn Fn(String)>;
 
 pub fn ctrl_2_any_downcast() {
-    let _a = p("fixture.rs:302:8 ctrl_2_any_downcast");
+    let _a = p("fixture.rs:332:8 ctrl_2_any_downcast");
     let ctx_s = source_string();
     let ctx_b: CtxFnsc = Box::new(|ctx_src: String| {
-        let _a = p("fixture.rs:305:35 closure");
+        let _a = p("fixture.rs:335:35 closure");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:339:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:310:16 FlKey::fl_key");
+                let _a = p("fixture.rs:345:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -318,7 +353,7 @@ pub fn ctrl_2_any_downcast() {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:320:16 eq");
+                let _a = p("fixture.rs:355:16 eq");
                 true
             }
         }
@@ -348,12 +383,17 @@ struct CtxObjSC;
 
 impl CtxObjSC {
     fn run(&self, ctx_src: String) {
-        let _a = p("fixture.rs:350:8 CtxObjSC::run");
+        let _a = p("fixture.rs:385:8 CtxObjSC::run");
         trait FlKey { fn fl_key(self) -> Self; }
-        impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+        impl FlKey for i64 {
+            fn fl_key(self) -> i64 {
+                let _a = p("fixture.rs:389:16 FlKey::fl_key");
+                self & 1
+            }
+        }
         impl FlKey for String {
             fn fl_key(self) -> String {
-                let _a = p("fixture.rs:355:16 FlKey::fl_key");
+                let _a = p("fixture.rs:395:16 FlKey::fl_key");
                 let n = self.len() - 1;
                 self[n..].to_string()
             }
@@ -363,7 +403,7 @@ impl CtxObjSC {
         
         impl<T> PartialEq for FlIgn<T> {
             fn eq(&self, _o: &FlIgn<T>) -> bool {
-                let _a = p("fixture.rs:365:16 eq");
+                let _a = p("fixture.rs:405:16 eq");
                 true
             }
         }
@@ -385,7 +425,7 @@ impl CtxObjSC {
 }
 
 pub fn ctrl_2_any_method() {
-    let _a = p("fixture.rs:387:8 ctrl_2_any_method");
+    let _a = p("fixture.rs:427:8 ctrl_2_any_method");
     let ctx_s = source_string();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjSC);
     let ctx_d = ctx_a.downcast::<CtxObjSC>();

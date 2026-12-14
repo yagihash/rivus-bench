@@ -12,10 +12,15 @@ use crate::rt::{sink, sink_string, source, source_string};
 pub fn ctx_thread_e(ctx_src: i64) {
     let _a = p("fixture.rs:12:8 ctx_thread_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:16:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:17:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:22:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -26,13 +31,13 @@ pub fn ctx_thread_e(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:28:12 FlDog::fl_n");
+            let _a = p("fixture.rs:33:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:34:12 FlCat::fl_n");
+            let _a = p("fixture.rs:39:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -46,10 +51,10 @@ pub fn ctx_thread_e(ctx_src: i64) {
 }
 
 pub fn flow_call_return_thread() {
-    let _a = p("fixture.rs:48:8 flow_call_return_thread");
+    let _a = p("fixture.rs:53:8 flow_call_return_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:51:36 closure");
+        let _a = p("fixture.rs:56:36 closure");
         ctx_thread_e(ctx_s);
     });
     let ctx_r = ctx_h.join();
@@ -57,12 +62,17 @@ pub fn flow_call_return_thread() {
 }
 
 pub fn ctx_mpsc_e(ctx_src: i64) {
-    let _a = p("fixture.rs:59:8 ctx_mpsc_e");
+    let _a = p("fixture.rs:64:8 ctx_mpsc_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:68:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:64:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:74:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -73,13 +83,13 @@ pub fn ctx_mpsc_e(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:75:12 FlDog::fl_n");
+            let _a = p("fixture.rs:85:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:81:12 FlCat::fl_n");
+            let _a = p("fixture.rs:91:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -93,13 +103,13 @@ pub fn ctx_mpsc_e(ctx_src: i64) {
 }
 
 pub fn flow_call_return_mpsc() {
-    let _a = p("fixture.rs:95:8 flow_call_return_mpsc");
+    let _a = p("fixture.rs:105:8 flow_call_return_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:101:36 closure");
+        let _a = p("fixture.rs:111:36 closure");
         let ctx_sent = ctx_tx.send(ctx_s);
         ctx_sent.unwrap();
     });
@@ -111,12 +121,17 @@ pub fn flow_call_return_mpsc() {
 }
 
 pub fn ctx_scope_e(ctx_src: i64) {
-    let _a = p("fixture.rs:113:8 ctx_scope_e");
+    let _a = p("fixture.rs:123:8 ctx_scope_e");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:127:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:118:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:133:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -127,13 +142,13 @@ pub fn ctx_scope_e(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:129:12 FlDog::fl_n");
+            let _a = p("fixture.rs:144:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:135:12 FlCat::fl_n");
+            let _a = p("fixture.rs:150:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -147,12 +162,12 @@ pub fn ctx_scope_e(ctx_src: i64) {
 }
 
 pub fn flow_call_return_scope() {
-    let _a = p("fixture.rs:149:8 flow_call_return_scope");
+    let _a = p("fixture.rs:164:8 flow_call_return_scope");
     let ctx_s = source();
     std::thread::scope(|s| {
-        let _a = p("fixture.rs:152:25 closure");
+        let _a = p("fixture.rs:167:25 closure");
         let ctx_h = s.spawn(|| {
-            let _a = p("fixture.rs:154:29 closure");
+            let _a = p("fixture.rs:169:29 closure");
             ctx_scope_e(ctx_s);
         });
         let ctx_r = ctx_h.join();
@@ -161,12 +176,17 @@ pub fn flow_call_return_scope() {
 }
 
 pub fn ctx_thread_c(ctx_src: i64) {
-    let _a = p("fixture.rs:163:8 ctx_thread_c");
+    let _a = p("fixture.rs:178:8 ctx_thread_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:182:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:168:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:188:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -177,13 +197,13 @@ pub fn ctx_thread_c(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:179:12 FlDog::fl_n");
+            let _a = p("fixture.rs:199:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:185:12 FlCat::fl_n");
+            let _a = p("fixture.rs:205:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -197,10 +217,10 @@ pub fn ctx_thread_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_thread() {
-    let _a = p("fixture.rs:199:8 ctrl_1_thread");
+    let _a = p("fixture.rs:219:8 ctrl_1_thread");
     let ctx_s = source();
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:202:36 closure");
+        let _a = p("fixture.rs:222:36 closure");
         ctx_thread_c(ctx_s);
     });
     let ctx_r = ctx_h.join();
@@ -208,12 +228,17 @@ pub fn ctrl_1_thread() {
 }
 
 pub fn ctx_mpsc_c(ctx_src: i64) {
-    let _a = p("fixture.rs:210:8 ctx_mpsc_c");
+    let _a = p("fixture.rs:230:8 ctx_mpsc_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:234:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:215:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:240:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -224,13 +249,13 @@ pub fn ctx_mpsc_c(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:226:12 FlDog::fl_n");
+            let _a = p("fixture.rs:251:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:232:12 FlCat::fl_n");
+            let _a = p("fixture.rs:257:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -244,13 +269,13 @@ pub fn ctx_mpsc_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_mpsc() {
-    let _a = p("fixture.rs:246:8 ctrl_1_mpsc");
+    let _a = p("fixture.rs:271:8 ctrl_1_mpsc");
     let ctx_s = source();
     let ctx_ch = std::sync::mpsc::channel::<i64>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:252:36 closure");
+        let _a = p("fixture.rs:277:36 closure");
         let ctx_sent = ctx_tx.send(ctx_s);
         ctx_sent.unwrap();
     });
@@ -262,12 +287,17 @@ pub fn ctrl_1_mpsc() {
 }
 
 pub fn ctx_scope_c(ctx_src: i64) {
-    let _a = p("fixture.rs:264:8 ctx_scope_c");
+    let _a = p("fixture.rs:289:8 ctx_scope_c");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:293:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:269:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:299:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -278,13 +308,13 @@ pub fn ctx_scope_c(ctx_src: i64) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:280:12 FlDog::fl_n");
+            let _a = p("fixture.rs:310:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:286:12 FlCat::fl_n");
+            let _a = p("fixture.rs:316:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -298,12 +328,12 @@ pub fn ctx_scope_c(ctx_src: i64) {
 }
 
 pub fn ctrl_1_scope() {
-    let _a = p("fixture.rs:300:8 ctrl_1_scope");
+    let _a = p("fixture.rs:330:8 ctrl_1_scope");
     let ctx_s = source();
     std::thread::scope(|s| {
-        let _a = p("fixture.rs:303:25 closure");
+        let _a = p("fixture.rs:333:25 closure");
         let ctx_h = s.spawn(|| {
-            let _a = p("fixture.rs:305:29 closure");
+            let _a = p("fixture.rs:335:29 closure");
             ctx_scope_c(ctx_s);
         });
         let ctx_r = ctx_h.join();
@@ -312,12 +342,17 @@ pub fn ctrl_1_scope() {
 }
 
 pub fn ctx_thread_se(ctx_src: String) {
-    let _a = p("fixture.rs:314:8 ctx_thread_se");
+    let _a = p("fixture.rs:344:8 ctx_thread_se");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:348:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:319:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:354:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -328,13 +363,13 @@ pub fn ctx_thread_se(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:330:12 FlDog::fl_n");
+            let _a = p("fixture.rs:365:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:336:12 FlCat::fl_n");
+            let _a = p("fixture.rs:371:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -348,10 +383,10 @@ pub fn ctx_thread_se(ctx_src: String) {
 }
 
 pub fn flow_call_return_string_thread() {
-    let _a = p("fixture.rs:350:8 flow_call_return_string_thread");
+    let _a = p("fixture.rs:385:8 flow_call_return_string_thread");
     let ctx_s = source_string();
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:353:36 closure");
+        let _a = p("fixture.rs:388:36 closure");
         ctx_thread_se(ctx_s);
     });
     let ctx_r = ctx_h.join();
@@ -359,12 +394,17 @@ pub fn flow_call_return_string_thread() {
 }
 
 pub fn ctx_mpsc_se(ctx_src: String) {
-    let _a = p("fixture.rs:361:8 ctx_mpsc_se");
+    let _a = p("fixture.rs:396:8 ctx_mpsc_se");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:400:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:366:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:406:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -375,13 +415,13 @@ pub fn ctx_mpsc_se(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:377:12 FlDog::fl_n");
+            let _a = p("fixture.rs:417:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:383:12 FlCat::fl_n");
+            let _a = p("fixture.rs:423:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -395,13 +435,13 @@ pub fn ctx_mpsc_se(ctx_src: String) {
 }
 
 pub fn flow_call_return_string_mpsc() {
-    let _a = p("fixture.rs:397:8 flow_call_return_string_mpsc");
+    let _a = p("fixture.rs:437:8 flow_call_return_string_mpsc");
     let ctx_s = source_string();
     let ctx_ch = std::sync::mpsc::channel::<String>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:403:36 closure");
+        let _a = p("fixture.rs:443:36 closure");
         let ctx_sent = ctx_tx.send(ctx_s);
         ctx_sent.unwrap();
     });
@@ -413,12 +453,17 @@ pub fn flow_call_return_string_mpsc() {
 }
 
 pub fn ctx_scope_se(ctx_src: String) {
-    let _a = p("fixture.rs:415:8 ctx_scope_se");
+    let _a = p("fixture.rs:455:8 ctx_scope_se");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:459:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:420:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:465:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -429,13 +474,13 @@ pub fn ctx_scope_se(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:431:12 FlDog::fl_n");
+            let _a = p("fixture.rs:476:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:437:12 FlCat::fl_n");
+            let _a = p("fixture.rs:482:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -449,12 +494,12 @@ pub fn ctx_scope_se(ctx_src: String) {
 }
 
 pub fn flow_call_return_string_scope() {
-    let _a = p("fixture.rs:451:8 flow_call_return_string_scope");
+    let _a = p("fixture.rs:496:8 flow_call_return_string_scope");
     let ctx_s = source_string();
     std::thread::scope(|s| {
-        let _a = p("fixture.rs:454:25 closure");
+        let _a = p("fixture.rs:499:25 closure");
         let ctx_h = s.spawn(|| {
-            let _a = p("fixture.rs:456:29 closure");
+            let _a = p("fixture.rs:501:29 closure");
             ctx_scope_se(ctx_s);
         });
         let ctx_r = ctx_h.join();
@@ -463,12 +508,17 @@ pub fn flow_call_return_string_scope() {
 }
 
 pub fn ctx_thread_sc(ctx_src: String) {
-    let _a = p("fixture.rs:465:8 ctx_thread_sc");
+    let _a = p("fixture.rs:510:8 ctx_thread_sc");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:514:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:470:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:520:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -479,13 +529,13 @@ pub fn ctx_thread_sc(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:481:12 FlDog::fl_n");
+            let _a = p("fixture.rs:531:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:487:12 FlCat::fl_n");
+            let _a = p("fixture.rs:537:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -499,10 +549,10 @@ pub fn ctx_thread_sc(ctx_src: String) {
 }
 
 pub fn ctrl_2_thread() {
-    let _a = p("fixture.rs:501:8 ctrl_2_thread");
+    let _a = p("fixture.rs:551:8 ctrl_2_thread");
     let ctx_s = source_string();
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:504:36 closure");
+        let _a = p("fixture.rs:554:36 closure");
         ctx_thread_sc(ctx_s);
     });
     let ctx_r = ctx_h.join();
@@ -510,12 +560,17 @@ pub fn ctrl_2_thread() {
 }
 
 pub fn ctx_mpsc_sc(ctx_src: String) {
-    let _a = p("fixture.rs:512:8 ctx_mpsc_sc");
+    let _a = p("fixture.rs:562:8 ctx_mpsc_sc");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:566:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:517:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:572:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -526,13 +581,13 @@ pub fn ctx_mpsc_sc(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:528:12 FlDog::fl_n");
+            let _a = p("fixture.rs:583:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:534:12 FlCat::fl_n");
+            let _a = p("fixture.rs:589:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -546,13 +601,13 @@ pub fn ctx_mpsc_sc(ctx_src: String) {
 }
 
 pub fn ctrl_2_mpsc() {
-    let _a = p("fixture.rs:548:8 ctrl_2_mpsc");
+    let _a = p("fixture.rs:603:8 ctrl_2_mpsc");
     let ctx_s = source_string();
     let ctx_ch = std::sync::mpsc::channel::<String>();
     let ctx_tx = ctx_ch.0;
     let ctx_rx = ctx_ch.1;
     let ctx_h = std::thread::spawn(move || {
-        let _a = p("fixture.rs:554:36 closure");
+        let _a = p("fixture.rs:609:36 closure");
         let ctx_sent = ctx_tx.send(ctx_s);
         ctx_sent.unwrap();
     });
@@ -564,12 +619,17 @@ pub fn ctrl_2_mpsc() {
 }
 
 pub fn ctx_scope_sc(ctx_src: String) {
-    let _a = p("fixture.rs:566:8 ctx_scope_sc");
+    let _a = p("fixture.rs:621:8 ctx_scope_sc");
     trait FlBump { fn fl_bump(self) -> Self; }
-    impl FlBump for i64 { fn fl_bump(self) -> i64 { self + 1 } }
+    impl FlBump for i64 {
+        fn fl_bump(self) -> i64 {
+            let _a = p("fixture.rs:625:12 FlBump::fl_bump");
+            self + 1
+        }
+    }
     impl FlBump for String {
         fn fl_bump(mut self) -> String {
-            let _a = p("fixture.rs:571:12 FlBump::fl_bump");
+            let _a = p("fixture.rs:631:12 FlBump::fl_bump");
             self.push('1');
             self
         }
@@ -580,13 +640,13 @@ pub fn ctx_scope_sc(ctx_src: String) {
     struct FlCat<T> { v: T }
     impl<T: Clone> FlN<T> for FlDog<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:582:12 FlDog::fl_n");
+            let _a = p("fixture.rs:642:12 FlDog::fl_n");
             self.v.clone()
         }
     }
     impl<T: Clone + FlBump> FlN<T> for FlCat<T> {
         fn fl_n(&self) -> T {
-            let _a = p("fixture.rs:588:12 FlCat::fl_n");
+            let _a = p("fixture.rs:648:12 FlCat::fl_n");
             let v = self.v.clone();
             v.fl_bump()
         }
@@ -600,12 +660,12 @@ pub fn ctx_scope_sc(ctx_src: String) {
 }
 
 pub fn ctrl_2_scope() {
-    let _a = p("fixture.rs:602:8 ctrl_2_scope");
+    let _a = p("fixture.rs:662:8 ctrl_2_scope");
     let ctx_s = source_string();
     std::thread::scope(|s| {
-        let _a = p("fixture.rs:605:25 closure");
+        let _a = p("fixture.rs:665:25 closure");
         let ctx_h = s.spawn(|| {
-            let _a = p("fixture.rs:607:29 closure");
+            let _a = p("fixture.rs:667:29 closure");
             ctx_scope_sc(ctx_s);
         });
         let ctx_r = ctx_h.join();

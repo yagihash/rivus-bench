@@ -8,7 +8,10 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:11:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: ctx_src };
     let u: i64 = 20;
@@ -17,11 +20,14 @@ pub fn ctx_pkg_e(ctx_src: i64) -> i64 {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) -> i64 {
-    let _a = p("ext/src/lib.rs:19:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:22:8 ctx_pkg_c");
     struct FlCell<T> { v: T }
     
     impl<T> FlCell<T> {
-        fn fl_take(self) -> T { self.v }
+        fn fl_take(self) -> T {
+            let _a = p("ext/src/lib.rs:27:12 FlCell::fl_take");
+            self.v
+        }
     }
     let c = FlCell { v: 10 };
     let u: i64 = ctx_src;

@@ -17,10 +17,15 @@ pub fn flow_receiver_any_downcast() {
     let ctx_b: CtxFne = Box::new(|ctx_src: i64| -> i64 {
         let _a = p("fixture.rs:17:34 closure");
         trait FlDbl { fn fl_dbl(self) -> Self; }
-        impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+        impl FlDbl for i64 {
+            fn fl_dbl(self) -> i64 {
+                let _a = p("fixture.rs:21:16 FlDbl::fl_dbl");
+                self * 2
+            }
+        }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:22:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:27:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -28,7 +33,7 @@ pub fn flow_receiver_any_downcast() {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:30:16 FlG::fl_twice");
+                let _a = p("fixture.rs:35:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -36,7 +41,7 @@ pub fn flow_receiver_any_downcast() {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:38:16 FlCell::fl_v");
+                let _a = p("fixture.rs:43:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -57,12 +62,17 @@ struct CtxObjE;
 
 impl CtxObjE {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:59:8 CtxObjE::run");
+        let _a = p("fixture.rs:64:8 CtxObjE::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
-        impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+        impl FlDbl for i64 {
+            fn fl_dbl(self) -> i64 {
+                let _a = p("fixture.rs:68:16 FlDbl::fl_dbl");
+                self * 2
+            }
+        }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:64:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:74:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -70,7 +80,7 @@ impl CtxObjE {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:72:16 FlG::fl_twice");
+                let _a = p("fixture.rs:82:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -78,7 +88,7 @@ impl CtxObjE {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:80:16 FlCell::fl_v");
+                let _a = p("fixture.rs:90:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -90,7 +100,7 @@ impl CtxObjE {
 }
 
 pub fn flow_receiver_any_method() {
-    let _a = p("fixture.rs:92:8 flow_receiver_any_method");
+    let _a = p("fixture.rs:102:8 flow_receiver_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
     let ctx_d = ctx_a.downcast::<CtxObjE>();
@@ -102,15 +112,20 @@ pub fn flow_receiver_any_method() {
 type CtxFnc = Box<dyn Fn(i64) -> i64>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:104:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:114:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| -> i64 {
-        let _a = p("fixture.rs:107:34 closure");
+        let _a = p("fixture.rs:117:34 closure");
         trait FlDbl { fn fl_dbl(self) -> Self; }
-        impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+        impl FlDbl for i64 {
+            fn fl_dbl(self) -> i64 {
+                let _a = p("fixture.rs:121:16 FlDbl::fl_dbl");
+                self * 2
+            }
+        }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:112:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:127:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -118,7 +133,7 @@ pub fn ctrl_1_any_downcast() {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:120:16 FlG::fl_twice");
+                let _a = p("fixture.rs:135:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -126,7 +141,7 @@ pub fn ctrl_1_any_downcast() {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:128:16 FlCell::fl_v");
+                let _a = p("fixture.rs:143:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -147,12 +162,17 @@ struct CtxObjC;
 
 impl CtxObjC {
     fn run(&self, ctx_src: i64) -> i64 {
-        let _a = p("fixture.rs:149:8 CtxObjC::run");
+        let _a = p("fixture.rs:164:8 CtxObjC::run");
         trait FlDbl { fn fl_dbl(self) -> Self; }
-        impl FlDbl for i64 { fn fl_dbl(self) -> i64 { self * 2 } }
+        impl FlDbl for i64 {
+            fn fl_dbl(self) -> i64 {
+                let _a = p("fixture.rs:168:16 FlDbl::fl_dbl");
+                self * 2
+            }
+        }
         impl FlDbl for String {
             fn fl_dbl(self) -> String {
-                let _a = p("fixture.rs:154:16 FlDbl::fl_dbl");
+                let _a = p("fixture.rs:174:16 FlDbl::fl_dbl");
                 format!("{}{}", self, self)
             }
         }
@@ -160,7 +180,7 @@ impl CtxObjC {
         trait FlG<T: FlDbl> {
             fn fl_v(&self) -> T;
             fn fl_twice(&self) -> T {
-                let _a = p("fixture.rs:162:16 FlG::fl_twice");
+                let _a = p("fixture.rs:182:16 FlG::fl_twice");
                 let v = self.fl_v();
                 v.fl_dbl()
             }
@@ -168,7 +188,7 @@ impl CtxObjC {
         struct FlCell<T> { v: T }
         impl<T: Clone + FlDbl> FlG<T> for FlCell<T> {
             fn fl_v(&self) -> T {
-                let _a = p("fixture.rs:170:16 FlCell::fl_v");
+                let _a = p("fixture.rs:190:16 FlCell::fl_v");
                 self.v.clone()
             }
         }
@@ -180,7 +200,7 @@ impl CtxObjC {
 }
 
 pub fn ctrl_1_any_method() {
-    let _a = p("fixture.rs:182:8 ctrl_1_any_method");
+    let _a = p("fixture.rs:202:8 ctrl_1_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
     let ctx_d = ctx_a.downcast::<CtxObjC>();

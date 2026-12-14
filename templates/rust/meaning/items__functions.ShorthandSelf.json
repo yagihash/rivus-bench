@@ -5,7 +5,10 @@
       "struct FlCell<T> { v: T }",
       "",
       "impl<T> FlCell<T> {",
-      "    fn fl_take(self) -> T { self.v }",
+      "    fn fl_take(self) -> T {",
+      "        @@PROBE FlCell::fl_take|fl_take@@",
+      "        self.v",
+      "    }",
       "}"
     ],
     "body": [

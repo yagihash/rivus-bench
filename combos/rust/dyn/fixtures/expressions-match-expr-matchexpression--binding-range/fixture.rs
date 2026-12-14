@@ -7,7 +7,7 @@ pub fn fixture() {
 
 // --- value-flow variants (templates/<lang>/meaning.json) ---
 
-use crate::rt::{d, sink, source};
+use crate::rt::{sink, source};
 
 type CtxFne = Box<dyn Fn(i64)>;
 
@@ -16,13 +16,8 @@ pub fn flow_range_value_any_downcast() {
     let ctx_s = source();
     let ctx_b: CtxFne = Box::new(|ctx_src: i64| {
         let _a = p("fixture.rs:17:34 closure");
-        let c: i64 = if d() {
-            ctx_src
-        } else {
-            -5
-        };
-        let x: i64 = match c {
-            n @ 0.. => n,
+        let x: i64 = match ctx_src {
+            n @ 100.. => n,
             _ => 10,
         };
         let _u: i64 = 30;
@@ -39,14 +34,9 @@ struct CtxObjE;
 
 impl CtxObjE {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:41:8 CtxObjE::run");
-        let c: i64 = if d() {
-            ctx_src
-        } else {
-            -5
-        };
-        let x: i64 = match c {
-            n @ 0.. => n,
+        let _a = p("fixture.rs:36:8 CtxObjE::run");
+        let x: i64 = match ctx_src {
+            n @ 100.. => n,
             _ => 10,
         };
         let _u: i64 = 30;
@@ -55,7 +45,7 @@ impl CtxObjE {
 }
 
 pub fn flow_range_value_any_method() {
-    let _a = p("fixture.rs:57:8 flow_range_value_any_method");
+    let _a = p("fixture.rs:47:8 flow_range_value_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjE);
     let ctx_d = ctx_a.downcast::<CtxObjE>();
@@ -66,17 +56,12 @@ pub fn flow_range_value_any_method() {
 type CtxFnc = Box<dyn Fn(i64)>;
 
 pub fn ctrl_1_any_downcast() {
-    let _a = p("fixture.rs:68:8 ctrl_1_any_downcast");
+    let _a = p("fixture.rs:58:8 ctrl_1_any_downcast");
     let ctx_s = source();
     let ctx_b: CtxFnc = Box::new(|ctx_src: i64| {
-        let _a = p("fixture.rs:71:34 closure");
-        let c: i64 = if d() {
-            20
-        } else {
-            -5
-        };
-        let x: i64 = match c {
-            n @ 0.. => n,
+        let _a = p("fixture.rs:61:34 closure");
+        let x: i64 = match 20 {
+            n @ 100.. => n,
             _ => 10,
         };
         let _u: i64 = ctx_src;
@@ -93,14 +78,9 @@ struct CtxObjC;
 
 impl CtxObjC {
     fn run(&self, ctx_src: i64) {
-        let _a = p("fixture.rs:95:8 CtxObjC::run");
-        let c: i64 = if d() {
-            20
-        } else {
-            -5
-        };
-        let x: i64 = match c {
-            n @ 0.. => n,
+        let _a = p("fixture.rs:80:8 CtxObjC::run");
+        let x: i64 = match 20 {
+            n @ 100.. => n,
             _ => 10,
         };
         let _u: i64 = ctx_src;
@@ -109,7 +89,7 @@ impl CtxObjC {
 }
 
 pub fn ctrl_1_any_method() {
-    let _a = p("fixture.rs:111:8 ctrl_1_any_method");
+    let _a = p("fixture.rs:91:8 ctrl_1_any_method");
     let ctx_s = source();
     let ctx_a: Box<dyn std::any::Any> = Box::new(CtxObjC);
     let ctx_d = ctx_a.downcast::<CtxObjC>();

@@ -6,10 +6,15 @@ use rivus_bench_rt::rt::{p, sink};
 pub fn ctx_xmod_e(ctx_src: i64) {
     let _a = p("lib/src/lib.rs:6:8 ctx_xmod_e");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("lib/src/lib.rs:10:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("lib/src/lib.rs:11:12 FlKey::fl_key");
+            let _a = p("lib/src/lib.rs:16:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -19,7 +24,7 @@ pub fn ctx_xmod_e(ctx_src: i64) {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("lib/src/lib.rs:21:12 eq");
+            let _a = p("lib/src/lib.rs:26:12 eq");
             true
         }
     }
@@ -40,12 +45,17 @@ pub fn ctx_xmod_e(ctx_src: i64) {
 }
 
 pub fn ctx_xmod_c(ctx_src: i64) {
-    let _a = p("lib/src/lib.rs:42:8 ctx_xmod_c");
+    let _a = p("lib/src/lib.rs:47:8 ctx_xmod_c");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("lib/src/lib.rs:51:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("lib/src/lib.rs:47:12 FlKey::fl_key");
+            let _a = p("lib/src/lib.rs:57:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -55,7 +65,7 @@ pub fn ctx_xmod_c(ctx_src: i64) {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("lib/src/lib.rs:57:12 eq");
+            let _a = p("lib/src/lib.rs:67:12 eq");
             true
         }
     }
@@ -76,12 +86,17 @@ pub fn ctx_xmod_c(ctx_src: i64) {
 }
 
 pub fn ctx_xmod_se(ctx_src: String) {
-    let _a = p("lib/src/lib.rs:78:8 ctx_xmod_se");
+    let _a = p("lib/src/lib.rs:88:8 ctx_xmod_se");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("lib/src/lib.rs:92:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("lib/src/lib.rs:83:12 FlKey::fl_key");
+            let _a = p("lib/src/lib.rs:98:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -91,7 +106,7 @@ pub fn ctx_xmod_se(ctx_src: String) {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("lib/src/lib.rs:93:12 eq");
+            let _a = p("lib/src/lib.rs:108:12 eq");
             true
         }
     }
@@ -112,12 +127,17 @@ pub fn ctx_xmod_se(ctx_src: String) {
 }
 
 pub fn ctx_xmod_sc(ctx_src: String) {
-    let _a = p("lib/src/lib.rs:114:8 ctx_xmod_sc");
+    let _a = p("lib/src/lib.rs:129:8 ctx_xmod_sc");
     trait FlKey { fn fl_key(self) -> Self; }
-    impl FlKey for i64 { fn fl_key(self) -> i64 { self & 1 } }
+    impl FlKey for i64 {
+        fn fl_key(self) -> i64 {
+            let _a = p("lib/src/lib.rs:133:12 FlKey::fl_key");
+            self & 1
+        }
+    }
     impl FlKey for String {
         fn fl_key(self) -> String {
-            let _a = p("lib/src/lib.rs:119:12 FlKey::fl_key");
+            let _a = p("lib/src/lib.rs:139:12 FlKey::fl_key");
             let n = self.len() - 1;
             self[n..].to_string()
         }
@@ -127,7 +147,7 @@ pub fn ctx_xmod_sc(ctx_src: String) {
     
     impl<T> PartialEq for FlIgn<T> {
         fn eq(&self, _o: &FlIgn<T>) -> bool {
-            let _a = p("lib/src/lib.rs:129:12 eq");
+            let _a = p("lib/src/lib.rs:149:12 eq");
             true
         }
     }

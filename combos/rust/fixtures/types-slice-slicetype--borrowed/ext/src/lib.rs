@@ -6,10 +6,15 @@ use rivus_bench_rt::rt::{p, sink, sink_string};
 pub fn ctx_pkg_e(ctx_src: i64) {
     let _a = p("ext/src/lib.rs:6:8 ctx_pkg_e");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("ext/src/lib.rs:10:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("ext/src/lib.rs:11:12 FlMix::fl_mix");
+            let _a = p("ext/src/lib.rs:16:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -25,12 +30,17 @@ pub fn ctx_pkg_e(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_c(ctx_src: i64) {
-    let _a = p("ext/src/lib.rs:27:8 ctx_pkg_c");
+    let _a = p("ext/src/lib.rs:32:8 ctx_pkg_c");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("ext/src/lib.rs:36:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("ext/src/lib.rs:32:12 FlMix::fl_mix");
+            let _a = p("ext/src/lib.rs:42:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -46,12 +56,17 @@ pub fn ctx_pkg_c(ctx_src: i64) {
 }
 
 pub fn ctx_pkg_se(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:48:8 ctx_pkg_se");
+    let _a = p("ext/src/lib.rs:58:8 ctx_pkg_se");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("ext/src/lib.rs:62:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("ext/src/lib.rs:53:12 FlMix::fl_mix");
+            let _a = p("ext/src/lib.rs:68:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }
@@ -67,12 +82,17 @@ pub fn ctx_pkg_se(ctx_src: String) {
 }
 
 pub fn ctx_pkg_sc(ctx_src: String) {
-    let _a = p("ext/src/lib.rs:69:8 ctx_pkg_sc");
+    let _a = p("ext/src/lib.rs:84:8 ctx_pkg_sc");
     trait FlMix { fn fl_mix(self, o: Self) -> Self; }
-    impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }
+    impl FlMix for i64 {
+        fn fl_mix(self, o: i64) -> i64 {
+            let _a = p("ext/src/lib.rs:88:12 FlMix::fl_mix");
+            self - o
+        }
+    }
     impl FlMix for String {
         fn fl_mix(self, o: String) -> String {
-            let _a = p("ext/src/lib.rs:74:12 FlMix::fl_mix");
+            let _a = p("ext/src/lib.rs:94:12 FlMix::fl_mix");
             format!("{}{}", self, o)
         }
     }

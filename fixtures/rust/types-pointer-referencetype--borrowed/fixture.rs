@@ -43,16 +43,21 @@ pub fn fixture() {
 use crate::rt::{sink, sink_string, source, source_string};
 
 trait FlAcc { fn fl_acc(&mut self, o: &Self); }
-impl FlAcc for i64 { fn fl_acc(&mut self, o: &i64) { *self += *o; } }
+impl FlAcc for i64 {
+    fn fl_acc(&mut self, o: &i64) {
+        let _a = p("fixture.rs:47:8 FlAcc::fl_acc");
+        *self += *o;
+    }
+}
 impl FlAcc for String {
     fn fl_acc(&mut self, o: &String) {
-        let _a = p("fixture.rs:48:8 FlAcc::fl_acc");
+        let _a = p("fixture.rs:53:8 FlAcc::fl_acc");
         self.push_str(o);
     }
 }
 
 pub fn flow_read_shared() {
-    let _a = p("fixture.rs:54:8 flow_read_shared");
+    let _a = p("fixture.rs:59:8 flow_read_shared");
     let a: i64 = source();
     let mut m: i64 = 20;
     let u: i64 = 30;
@@ -63,7 +68,7 @@ pub fn flow_read_shared() {
 }
 
 pub fn flow_write_mut() {
-    let _a = p("fixture.rs:65:8 flow_write_mut");
+    let _a = p("fixture.rs:70:8 flow_write_mut");
     let a: i64 = 10;
     let mut m: i64 = source();
     let u: i64 = 30;
@@ -74,7 +79,7 @@ pub fn flow_write_mut() {
 }
 
 pub fn flow_read_shared_string() {
-    let _a = p("fixture.rs:76:8 flow_read_shared_string");
+    let _a = p("fixture.rs:81:8 flow_read_shared_string");
     let a: String = source_string();
     let mut m: String = "c20".to_string();
     let u: String = "c30".to_string();
@@ -85,7 +90,7 @@ pub fn flow_read_shared_string() {
 }
 
 pub fn flow_write_mut_string() {
-    let _a = p("fixture.rs:87:8 flow_write_mut_string");
+    let _a = p("fixture.rs:92:8 flow_write_mut_string");
     let a: String = "c10".to_string();
     let mut m: String = source_string();
     let u: String = "c30".to_string();
@@ -96,7 +101,7 @@ pub fn flow_write_mut_string() {
 }
 
 pub fn ctrl_1() {
-    let _a = p("fixture.rs:98:8 ctrl_1");
+    let _a = p("fixture.rs:103:8 ctrl_1");
     let a: i64 = 10;
     let mut m: i64 = 20;
     let u: i64 = source();
@@ -107,7 +112,7 @@ pub fn ctrl_1() {
 }
 
 pub fn ctrl_2() {
-    let _a = p("fixture.rs:109:8 ctrl_2");
+    let _a = p("fixture.rs:114:8 ctrl_2");
     let a: String = "c10".to_string();
     let mut m: String = "c20".to_string();
     let u: String = source_string();

@@ -3,7 +3,12 @@
     "row": "types/slice.SliceType#borrowed", "slots": ["A", "B", "U", "SINK"], "control": "U",
     "decls": [
       "trait FlMix { fn fl_mix(self, o: Self) -> Self; }",
-      "impl FlMix for i64 { fn fl_mix(self, o: i64) -> i64 { self - o } }",
+      "impl FlMix for i64 {",
+      "    fn fl_mix(self, o: i64) -> i64 {",
+      "        @@PROBE FlMix::fl_mix|fl_mix@@",
+      "        self - o",
+      "    }",
+      "}",
       "impl FlMix for String {",
       "    fn fl_mix(self, o: String) -> String {",
       "        @@PROBE FlMix::fl_mix|fl_mix@@",
