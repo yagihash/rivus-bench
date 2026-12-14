@@ -142,6 +142,27 @@ class Index {
     return _docs[id] ?? Doc.empty;
   }
 
+  /// The terms that the analyzer of a field ("terms": stem, "tags": lower or "names": fold) produced and that the index still has, once each
+  /// and in order.
+  List<String> terms(String field) {
+    {{probe}}
+    final a = switch (field) {
+      'tags' => _lower,
+      'names' => _fold,
+      _ => _stem,
+    };
+    final live = <String>[];
+    for (final t in _vocab(a)) {
+      for (final s in _shards) {
+        if (s.containsKey(t)) {
+          live.add(t);
+          break;
+        }
+      }
+    }
+    return live;
+  }
+
   /// Writes the snapshot: the terms of each analyzer, shard by shard, and then the stored documents by id. The caller runs it in a finally.
   void flush() {
     {{probe}}

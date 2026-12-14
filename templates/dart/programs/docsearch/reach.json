@@ -4,7 +4,11 @@
   "ds-update",
   "ds-delete",
   "ds-search",
-  "ds-repeat"
+  "ds-repeat",
+  "ds-report",
+  "ds-miss",
+  "ds-suggest",
+  "ds-slow"
  ],
  "uses": {
   "kinds": [
@@ -123,7 +127,47 @@
   "ssn": "arg-param",
   "ssnl": "dispatch",
   "ssort": "closure-call",
-  "stop": "arg-param"
+  "stop": "arg-param",
+  "rpsearch": "return-result",
+  "rprender": "arg-param",
+  "rpmiss": "arg-param",
+  "rpsg": "arg-param",
+  "rpslow": "arg-param",
+  "rpwa": "arg-param",
+  "rpwe": "arg-param",
+  "rpwq": "arg-param",
+  "rpws": "arg-param",
+  "rpboost": "arg-param",
+  "rpnamedc": "arg-param",
+  "rpheavyc": "arg-param",
+  "rpplain": "closure-call",
+  "rpby": "closure-call",
+  "rpnamed": "closure-call",
+  "rpheavy": "closure-call",
+  "rpdoc": "return-result",
+  "rpfile": "field-load",
+  "rplang": "field-load",
+  "rpterms": "return-result",
+  "rppage": "dispatch",
+  "rpexp": "dispatch",
+  "rpmet": "dispatch",
+  "rpaud": "dispatch",
+  "rperr": "dispatch",
+  "rpsug": "dispatch",
+  "rpalert": "dispatch",
+  "rpwh": "arg-param",
+  "rpau": "field-load",
+  "rpsn": "field-load",
+  "rppf": "field-load",
+  "rppl": "field-load",
+  "rpti": "field-load",
+  "rqb": "field-load",
+  "rqu": "field-load",
+  "rqs": "field-load",
+  "rqn": "field-load",
+  "rqte": "field-load",
+  "rqtq": "field-load",
+  "rqts": "field-load"
  },
  "implicit_calls": [
   "call",
@@ -1057,6 +1101,583 @@
    "to": "k-ckey2",
    "reached": false,
    "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-title",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "fst",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhl",
+    "rhtok",
+    "hti",
+    "stop",
+    "rpplain",
+    "rlt",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-boost",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "rprender",
+    "rqb",
+    "rpboost",
+    "rpby",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-file",
+   "to": "k-rexport",
+   "reached": true,
+   "via": [
+    "fsf",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhlf",
+    "rhtok",
+    "hfi",
+    "stop",
+    "rprender",
+    "rpfile",
+    "rpexp=Outbox.export"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-lang",
+   "to": "k-rexport",
+   "reached": true,
+   "via": [
+    "fsl",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhll",
+    "rhtok",
+    "hla",
+    "stop",
+    "rprender",
+    "rplang",
+    "rpexp=Outbox.export"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-body",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "fsb",
+    "ld",
+    "lda",
+    "sdoc",
+    "ssn",
+    "rtok",
+    "hsn",
+    "stop",
+    "rprender",
+    "rpsn",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-author",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "fsa",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhla",
+    "rhtok",
+    "hau",
+    "stop",
+    "rprender",
+    "rpau",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-file",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "fsf",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhlf",
+    "rhtok",
+    "hfi",
+    "stop",
+    "rprender",
+    "rppf",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-lang",
+   "to": "k-rpage",
+   "reached": true,
+   "via": [
+    "fsl",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhll",
+    "rhtok",
+    "hla",
+    "stop",
+    "rprender",
+    "rppl",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-title",
+   "to": "k-rexport",
+   "reached": true,
+   "via": [
+    "fst",
+    "ld",
+    "lda",
+    "sdoc",
+    "hhl",
+    "rhtok",
+    "hti",
+    "stop",
+    "rprender",
+    "rpti",
+    "rpexp=Outbox.export"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "field",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-size",
+   "to": "k-rpage",
+   "reached": true,
+   "implicit": true,
+   "via": [
+    "rpsearch",
+    "qmsk",
+    "stop",
+    "rprender",
+    "rppage=Outbox.page"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-size",
+   "to": "k-rexport",
+   "reached": true,
+   "via": [
+    "rprender",
+    "rqs",
+    "rpheavyc",
+    "rpheavy",
+    "rpexp=Outbox.export"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-tenant",
+   "to": "k-rmetric",
+   "reached": true,
+   "via": [
+    "rprender",
+    "rqn",
+    "rpmet=Outbox.metric"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-user",
+   "to": "k-raudit",
+   "reached": true,
+   "via": [
+    "rprender",
+    "rqu",
+    "rpnamedc",
+    "rpnamed",
+    "rpaud=Outbox.audit"
+   ],
+   "ctxs": [
+    "call",
+    "closure",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-query",
+   "to": "k-raudit",
+   "reached": true,
+   "via": [
+    "rprender",
+    "rqtq",
+    "rpwq",
+    "rpwa",
+    "an=Lower.apply",
+    "rpaud=Outbox.audit"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-miss",
+   "from": "s-query",
+   "to": "k-rerr",
+   "reached": true,
+   "via": [
+    "rpmiss",
+    "rqte",
+    "rpwe",
+    "rpwa",
+    "an=Lower.apply",
+    "rperr=Outbox.err"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-title",
+   "to": "k-rsuggest",
+   "reached": true,
+   "via": [
+    "fst",
+    "ld",
+    "lda",
+    "ixt",
+    "ana",
+    "an=Stem.apply",
+    "ast",
+    "avo=Stem.vocab",
+    "rpsg",
+    "rpterms",
+    "rpsug=Outbox.suggest"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-body",
+   "to": "k-rsuggest",
+   "reached": true,
+   "via": [
+    "fsb",
+    "ld",
+    "lda",
+    "ixb",
+    "ana",
+    "an=Stem.apply",
+    "ast",
+    "avo=Stem.vocab",
+    "rpsg",
+    "rpterms",
+    "rpsug=Outbox.suggest"
+   ],
+   "ctxs": [
+    "call",
+    "elem",
+    "iface",
+    "pkg",
+    "return"
+   ]
+  },
+  {
+   "scenario": "ds-slow",
+   "from": "s-query",
+   "to": "k-ralert",
+   "reached": true,
+   "via": [
+    "rpslow",
+    "rqts",
+    "rpws",
+    "rpwa",
+    "an=Lower.apply",
+    "rpalert=Outbox.alert"
+   ],
+   "ctxs": [
+    "call",
+    "iface",
+    "pkg"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-boost",
+   "to": "k-rmetric",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-boost",
+   "to": "k-raudit",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-user",
+   "to": "k-rpage",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-size",
+   "to": "k-rmetric",
+   "reached": false,
+   "reason": "other-closure"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-author",
+   "to": "k-rexport",
+   "reached": false,
+   "reason": "other-field",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-tags",
+   "to": "k-rexport",
+   "reached": false,
+   "reason": "other-element"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-title",
+   "to": "k-raudit",
+   "reached": false,
+   "reason": "other-element",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-file",
+   "to": "k-raudit",
+   "reached": false,
+   "reason": "other-element"
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-tags",
+   "to": "k-rsuggest",
+   "reached": false,
+   "reason": "other-receiver",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-author",
+   "to": "k-rsuggest",
+   "reached": false,
+   "reason": "other-receiver",
+   "also_axes": [
+    "lookup"
+   ]
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-title",
+   "to": "k-rsuggest2",
+   "reached": false,
+   "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-suggest",
+   "from": "s-body",
+   "to": "k-rsuggest2",
+   "reached": false,
+   "reason": "wrong-instance"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-sort",
+   "to": "k-rpage",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-cursor",
+   "to": "k-rpage",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-salt",
+   "to": "k-rmetric",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-filter",
+   "to": "k-raudit",
+   "reached": false,
+   "reason": "overwritten"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-tenant",
+   "to": "k-raudit",
+   "reached": false,
+   "reason": "dead-branch"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-query",
+   "to": "k-rpage",
+   "reached": false,
+   "reason": "other-call"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-user",
+   "to": "k-raudit2",
+   "reached": false,
+   "reason": "other-request"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-tenant",
+   "to": "k-rmetric2",
+   "reached": false,
+   "reason": "other-request"
+  },
+  {
+   "scenario": "ds-report",
+   "from": "s-query",
+   "to": "k-raudit2",
+   "reached": false,
+   "reason": "other-request"
   }
  ]
 }

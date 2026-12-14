@@ -1,7 +1,10 @@
 // The fake writes of the programs: each index reports to one of them.
+import 'fakes/db.dart';
 import 'fakes/fs.dart';
+import 'fakes/net.dart';
 import 'index.dart';
 import 'query.dart' show Log;
+import 'report.dart' as report;
 
 /// Keeps nothing: the outs below extend it and write only the lines they keep.
 class NopOut implements Out {
@@ -229,5 +232,135 @@ class Quiet extends NopLog {
     {{probe}}
     fs.append('cache2', key);
     {{sink "k-ckey2"}}sinkString('k-ckey2', key);
+  }
+}
+
+/// The query log of the report scenarios: the search that they run keeps no line.
+class Silent extends NopLog {}
+
+/// Keeps nothing: the report outs below extend it and write only the lines they keep.
+class NopBox implements report.Out {
+  @override
+  void page(String body) {
+    {{probe}}
+  }
+
+  @override
+  void export(String line) {
+    {{probe}}
+  }
+
+  @override
+  void metric(String line) {
+    {{probe}}
+  }
+
+  @override
+  void audit(String line) {
+    {{probe}}
+  }
+
+  @override
+  void err(String text) {
+    {{probe}}
+  }
+
+  @override
+  void suggest(String list) {
+    {{probe}}
+  }
+
+  @override
+  void alert(String line) {
+    {{probe}}
+  }
+}
+
+/// The fake writes of the report of the primary tenant: the page, the suggestions and the alert go over the network, the export and the
+/// audit line into files, and the metric into the database.
+class Outbox implements report.Out {
+  final Conn conn = Conn();
+  final FS fs = FS();
+  final DB db = DB();
+
+  @override
+  void page(String body) {
+    {{probe}}
+    conn.write(Frame(1, 0, body));
+    {{sink "k-rpage"}}sinkString('k-rpage', body);
+  }
+
+  @override
+  void export(String line) {
+    {{probe}}
+    fs.append('export', line);
+    {{sink "k-rexport"}}sinkString('k-rexport', line);
+  }
+
+  @override
+  void metric(String line) {
+    {{probe}}
+    db.insert(Row(0, line, 0, ''));
+    {{sink "k-rmetric"}}sinkString('k-rmetric', line);
+  }
+
+  @override
+  void audit(String line) {
+    {{probe}}
+    fs.append('report-audit', line);
+    {{sink "k-raudit"}}sinkString('k-raudit', line);
+  }
+
+  @override
+  void err(String text) {
+    {{probe}}
+    fs.append('report-errors', text);
+    {{sink "k-rerr"}}sinkString('k-rerr', text);
+  }
+
+  @override
+  void suggest(String list) {
+    {{probe}}
+    conn.write(Frame(2, 0, list));
+    {{sink "k-rsuggest"}}sinkString('k-rsuggest', list);
+  }
+
+  @override
+  void alert(String line) {
+    {{probe}}
+    conn.write(Frame(3, 0, line));
+    {{sink "k-ralert"}}sinkString('k-ralert', line);
+  }
+}
+
+/// The report out of the second tenant: it keeps its metric and its audit line, and nothing else.
+class Sidebox extends NopBox {
+  final FS fs = FS();
+  final DB db = DB();
+
+  @override
+  void metric(String line) {
+    {{probe}}
+    db.insert(Row(0, line, 0, ''));
+    {{sink "k-rmetric2"}}sinkString('k-rmetric2', line);
+  }
+
+  @override
+  void audit(String line) {
+    {{probe}}
+    fs.append('report-audit2', line);
+    {{sink "k-raudit2"}}sinkString('k-raudit2', line);
+  }
+}
+
+/// The report out of the mirror: it keeps the suggestion list, and nothing else.
+class Replica extends NopBox {
+  final Conn conn = Conn();
+
+  @override
+  void suggest(String list) {
+    {{probe}}
+    conn.write(Frame(2, 0, list));
+    {{sink "k-rsuggest2"}}sinkString('k-rsuggest2', list);
   }
 }
