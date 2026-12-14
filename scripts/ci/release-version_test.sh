@@ -11,6 +11,8 @@ event() { printf '{"pull_request":{"head":{"ref":"%s"},"title":"%s"}}' "$1" "$2"
 changed='{"changes":[{"kind":"flow","class":"added"}]}'
 metaonly='{"changes":[{"kind":"meta","class":"fields"},{"kind":"perf-meta","class":"fields","old":{"toolchain":"go1.27.4"},"new":{"toolchain":"go1.27.5"}},{"kind":"perf-meta","class":"fields","old":{"lang_version":"go1.26"},"new":{"lang_version":"go1.27"}}]}'
 perftruth='{"changes":[{"kind":"perf-meta","class":"fields","old":{"toolchain":"go1.27.4","complete":false},"new":{"toolchain":"go1.27.5","complete":true}}]}'
+perfnew='{"changes":[{"kind":"perf-meta","class":"fields","new":{"toolchain":"go1.27.5"}},{"kind":"perf-meta","class":"fields","new":{"counts":{"rows":50}}}]}'
+perfnewok='{"changes":[{"kind":"perf-meta","class":"fields","new":{"toolchain":"go1.27.5"}}]}'
 perfrows='{"changes":[{"kind":"perf-meta","class":"fields","old":{"counts":{"rows":48}},"new":{"counts":{"rows":50}}}]}'
 metarow='{"changes":[{"kind":"meta","class":"fields"},{"kind":"calls","class":"added"}]}'
 same='{"changes":[]}'
@@ -42,5 +44,7 @@ want "minor with a row change beside meta passes" "$metarow" tagpr-from-v0.5.0 "
 want "patch with a truth-describing perf-meta key fails" "$perftruth" tagpr-from-v0.5.0 "Release for v0.5.1" 1
 want "minor with a truth-describing perf-meta key passes" "$perftruth" tagpr-from-v0.5.0 "Release for v0.6.0" 0
 want "patch with a perf-meta counts change fails" "$perfrows" tagpr-from-v0.5.0 "Release for v0.5.1" 1
+want "patch with a perf-meta change with no old, only a toolchain key, passes" "$perfnewok" tagpr-from-v0.5.0 "Release for v0.5.1" 0
+want "patch with a perf-meta change with no old, a counts key, fails" "$perfnew" tagpr-from-v0.5.0 "Release for v0.5.1" 1
 [ "$fail" = 0 ] && echo "release-version_test: ok"
 exit "$fail"

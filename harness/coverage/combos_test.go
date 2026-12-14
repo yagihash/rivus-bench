@@ -57,6 +57,7 @@ func TestComboArchIsAsmFixtures(t *testing.T) {
 		}
 		if best == "" {
 			t.Errorf("%s: no base fixture", p)
+			return nil
 		}
 		asm[best] = true
 		return nil

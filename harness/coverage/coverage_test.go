@@ -273,6 +273,12 @@ func TestCombosRetCells(t *testing.T) {
 	if r := got["go-basiclit@call:ret"]; r.State != "n/a" || r.Reason != "the sink is in a nested item" {
 		t.Errorf("form X cell = %+v", r)
 	}
+	// the Rust return cell of an asm fixture carries the arch of its base row, as the base matrix does
+	for _, r := range sum.CombosRet["rust"].Rows {
+		if r.Arch != "x86_64" {
+			t.Errorf("Rust return cell without arch = %+v", r)
+		}
+	}
 	if c := cl.Counts; c.Template != 8 || c.Todo != 0 || c.NA != 12 || c.Cells != 20 {
 		t.Errorf("counts = %+v", c)
 	}
