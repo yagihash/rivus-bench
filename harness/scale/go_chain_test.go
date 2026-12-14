@@ -131,6 +131,15 @@ func TestGoPkgs(t *testing.T) {
 	if u := text(d, "p1/u0000.go"); !strings.Contains(u, "var o api.Op = A4{c: 14}") {
 		t.Errorf("p1/u0000.go:\n%s", u)
 	}
+	if m, c := p.Meta, p.Meta.Counts; m.Pkgs != 3 || c.Packages != 3 || c.ImportEdges != 2 {
+		t.Errorf("chain meta: pkgs %d, %+v", m.Pkgs, c)
+	}
+	if m, c := d.Meta, d.Meta.Counts; m.Pkgs != 3 || c.Packages != 4 || c.ImportEdges != 3 {
+		t.Errorf("dispatch meta: pkgs %d, %+v", m.Pkgs, c)
+	}
+	if m := goShape(t, "chain", Options{N: 12, PerFile: 5}).Meta; m.Pkgs != 0 || m.Counts.Packages != 0 || strings.Contains(string(MetaJSON(m)), "pkgs") {
+		t.Errorf("an unsplit program has no pkgs: %s", MetaJSON(m))
+	}
 	// -per-file below N/P: p0 holds units 0 to 3 in two files; only the file with the last unit (unit 3, in u0001.go) imports p1.
 	q := goShape(t, "chain", Options{N: 12, PerFile: 2, Pkgs: 3, Types: "int"})
 	if u := text(q, "p0/u0000.go"); strings.Contains(u, "scalebench/p") {
