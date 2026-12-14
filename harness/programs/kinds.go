@@ -26,8 +26,11 @@ type kindsJob struct {
 // check is deferred: it returns a job for checkDartKinds.
 func checkKinds(lang, name string, m *Meta, files map[string][]byte) ([]string, *kindsJob) {
 	ext := map[string]string{"go": ".go", "dart": ".dart"}[lang]
-	if ext == "" || len(m.Uses.Kinds) == 0 {
+	if ext == "" {
 		return nil, nil
+	}
+	if len(m.Uses.Kinds) == 0 {
+		return []string{"uses.kinds: empty (a program lists the syntax kinds it contains)"}, nil
 	}
 	text := map[string][]byte{} // the program's own files, not the fakes
 	for _, f := range m.Files {
