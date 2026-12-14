@@ -503,7 +503,7 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 	}
 	obs, strs, log, err := l.FlowCalls(art, FlowSources)
 	if err == nil && twoDir(set) { // G18, G22: the async forms are deterministic by design; the take proves it
-		err = checkRepeat(l.FlowCalls, art, obs, strs)
+		err = checkRepeat(l.FlowCalls, art, obs, strs, log)
 	}
 	if err != nil {
 		return fail("%v", err)
@@ -679,15 +679,11 @@ func takeCombo(root string, l Lang, id string, row table.Row, m table.Meaning, t
 		for _, e := range union {
 			kinds := row.ComboKinds()
 			seen[e.Callee] = true
-			if add, ok := declared[e.Callee]; ok && set == setDyn {
-				kinds = add // a reflect call is claimed by the context's std-callback alone: the row's own kinds (tostring, std-callback) match the same call node and would make it ambiguous
-			} else if ok {
-				kinds = slices.Clone(kinds) // a callback of `Future.then` shows its suspended caller at the `await` (await-std); one of `Stream.listen` the call of the SDK that delivers the event (std-callback)
-				for _, k := range add {
-					if !slices.Contains(kinds, k) {
-						kinds = append(kinds, k)
-					}
-				}
+			add, ok := declared[e.Callee]
+			if ok {
+				kinds = declaredKinds(set, kinds, add)
+			}
+			if ok && set != setDyn {
 				if l.Name == "dart" && e.Via == "" { // the stack holds only the caller of the SDK, which called the callback
 					e.Via = "std"
 				}
@@ -1090,15 +1086,65 @@ const asyncRuns = 3
 
 // checkRepeat runs the fixture asyncRuns-1 more times and fails when the sink sequences (ints and strings) of any variant differ from the
 // first run's. A flaky row is fixed in its template, never dropped or accepted.
-func checkRepeat(flowCalls func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error), art string, obs FlowObs, strs FlowStrObs) error {
+func checkRepeat(flowCalls func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error), art string, obs FlowObs, strs FlowStrObs, log map[string][]rt.Call) error {
 	for i := 1; i < asyncRuns; i++ {
-		o, s, _, err := flowCalls(art, FlowSources)
+		o, s, lg, err := flowCalls(art, FlowSources)
 		if err != nil {
 			return fmt.Errorf("run %d of %d: %w", i+1, asyncRuns, err)
 		}
-		if !reflect.DeepEqual(obs, o) || !reflect.DeepEqual(strs, s) {
-			return fmt.Errorf("determinism: the sink sequence of run %d differs from run 1 (%d runs per source value)", i+1, asyncRuns)
+		if fn := firstDiff(obs, o, strs, s, log, lg); fn != "" {
+			return fmt.Errorf("determinism: %s: the sinks or calls of run %d differ from run 1 (%d runs per source value)", fn, i+1, asyncRuns)
 		}
 	}
 	return nil
+}
+
+// firstDiff names the first variant (by name) whose sink sequences or calls differ between two runs, or "" when none does. The calls are
+// compared as a multiset: the order of two calls on different goroutines is not part of the truth, but a call that appears or vanishes is.
+func firstDiff(o1, o2 FlowObs, s1, s2 FlowStrObs, l1, l2 map[string][]rt.Call) string {
+	names := map[string]bool{}
+	for _, m := range []map[string]bool{keysOf(o1), keysOf(o2), keysOf(s1), keysOf(s2), keysOf(l1), keysOf(l2)} {
+		for k := range m {
+			names[k] = true
+		}
+	}
+	for _, fn := range sortedKeys(names) {
+		if !reflect.DeepEqual(o1[fn], o2[fn]) || !reflect.DeepEqual(s1[fn], s2[fn]) || !reflect.DeepEqual(callSet(l1[fn]), callSet(l2[fn])) {
+			return fn
+		}
+	}
+	return ""
+}
+
+func keysOf[V any](m map[string]V) map[string]bool {
+	out := map[string]bool{}
+	for k := range m {
+		out[k] = true
+	}
+	return out
+}
+
+func callSet(cs []rt.Call) map[rt.Call]int {
+	out := map[rt.Call]int{}
+	for _, c := range cs {
+		out[c]++
+	}
+	return out
+}
+
+// declaredKinds is how the kinds that a context declares for a callee combine with the row's own kinds: in the dyn set they replace them (a
+// reflect call is claimed by the context's std-callback alone: the row's own kinds, tostring and std-callback, match the same call node and
+// would make it ambiguous); in the others they are added (a callback of `Future.then` shows its suspended caller at the `await`: await-std;
+// one of `Stream.listen` the call of the SDK that delivers the event: std-callback).
+func declaredKinds(set string, row, add []string) []string {
+	if set == setDyn {
+		return add
+	}
+	kinds := slices.Clone(row)
+	for _, k := range add {
+		if !slices.Contains(kinds, k) {
+			kinds = append(kinds, k)
+		}
+	}
+	return kinds
 }

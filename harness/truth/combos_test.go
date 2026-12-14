@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -660,25 +661,25 @@ func TestCheckRepeat(t *testing.T) {
 		calls++
 		return FlowObs{"f": {{{1}}, {{2}}}}, nil, nil, nil
 	}
-	if err := checkRepeat(same, "x", obs, nil); err != nil || calls != asyncRuns-1 {
+	if err := checkRepeat(same, "x", obs, nil, nil); err != nil || calls != asyncRuns-1 {
 		t.Fatalf("same: %v after %d runs", err, calls)
 	}
 	flaky := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 		return FlowObs{"f": {{{1}}, {{3}}}}, nil, nil, nil
 	}
-	if err := checkRepeat(flaky, "x", obs, nil); err == nil || !strings.Contains(err.Error(), "determinism") {
+	if err := checkRepeat(flaky, "x", obs, nil, nil); err == nil || !strings.Contains(err.Error(), "determinism") {
 		t.Errorf("a differing run passed: %v", err)
 	}
 	strs := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 		return obs, FlowStrObs{"f": {{{"a"}}}}, nil, nil
 	}
-	if err := checkRepeat(strs, "x", obs, nil); err == nil {
+	if err := checkRepeat(strs, "x", obs, nil, nil); err == nil {
 		t.Error("a differing string sequence passed")
 	}
 	bad := func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
 		return nil, nil, nil, fmt.Errorf("boom")
 	}
-	if err := checkRepeat(bad, "x", obs, nil); err == nil {
+	if err := checkRepeat(bad, "x", obs, nil, nil); err == nil {
 		t.Error("a failing run passed")
 	}
 }
@@ -925,5 +926,36 @@ func TestTakeCombosValueDependentControl(t *testing.T) {
 	}
 	if marked != 1 || flows == 0 {
 		t.Errorf("marked controls %d (want 1), flow rows %d", marked, flows)
+	}
+}
+
+// G22: in the dyn set the declared kinds replace the row's own; in the async set they are added once.
+func TestDeclaredKinds(t *testing.T) {
+	row := []string{"tostring", "std-callback"}
+	if got := declaredKinds(setDyn, row, []string{"std-callback"}); !slices.Equal(got, []string{"std-callback"}) {
+		t.Errorf("dyn: %v, want the declared kinds alone", got)
+	}
+	if got := declaredKinds(setAsync, row, []string{"await-std", "std-callback"}); !slices.Equal(got, []string{"tostring", "std-callback", "await-std"}) {
+		t.Errorf("async: %v", got)
+	}
+	if !slices.Equal(row, []string{"tostring", "std-callback"}) {
+		t.Errorf("the row's kinds were changed: %v", row)
+	}
+}
+
+// checkRepeat names the variant that differs, and sees a call that appears or vanishes between runs, but not a reordered one.
+func TestCheckRepeatCalls(t *testing.T) {
+	obs := FlowObs{"f": {{{1}}}, "g": {{{2}}}}
+	a, b := rt.Call{Callee: "a"}, rt.Call{Callee: "b"}
+	run := func(lg map[string][]rt.Call) func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) {
+		return func(string, []int) (FlowObs, FlowStrObs, map[string][]rt.Call, error) { return obs, nil, lg, nil }
+	}
+	first := map[string][]rt.Call{"f": {a, b}, "g": {a}}
+	if err := checkRepeat(run(map[string][]rt.Call{"f": {b, a}, "g": {a}}), "x", obs, nil, first); err != nil {
+		t.Errorf("a reordered call log failed: %v", err)
+	}
+	err := checkRepeat(run(map[string][]rt.Call{"f": {a, b}, "g": {a, b}}), "x", obs, nil, first)
+	if err == nil || !strings.Contains(err.Error(), "determinism: g:") {
+		t.Errorf("an extra call in g: %v", err)
 	}
 }

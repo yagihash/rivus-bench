@@ -428,7 +428,10 @@ func (p *Program) pickCallee(seen []string, want string) (string, error) {
 		for _, c := range seen {
 			var f string
 			var l, col int
-			if _, err := fmt.Sscanf(strings.ReplaceAll(strings.SplitN(c, " ", 2)[0], ":", " "), "%s %d %d", &f, &l, &col); err != nil || f != m.File {
+			if _, err := fmt.Sscanf(strings.ReplaceAll(strings.SplitN(c, " ", 2)[0], ":", " "), "%s %d %d", &f, &l, &col); err != nil {
+				return "", fmt.Errorf("the callee %q has no <file>:<line>:<col> position: %v", c, err)
+			}
+			if f != m.File {
 				continue
 			}
 			if l < m.Line || l == m.Line && col <= m.Col {

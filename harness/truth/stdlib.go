@@ -317,6 +317,9 @@ func takeStdKind(root string, l Lang, kind, tmp string, builds *Builds) (flow []
 // probeMarks is the probe pass: the functions of the variants of ms (the ones with a none carry) whose sink takes more than one value over
 // the probe strings. It runs twice and fails when the two passes differ (a mark has to be stable).
 func probeMarks(l Lang, art string, ms []table.Meaning) (map[string]bool, error) {
+	if !hasNone(ms) { // no row to mark: the two passes would only be run to be thrown away
+		return map[string]bool{}, nil
+	}
 	return StableMarks(func() (map[string]bool, error) { return probePass(l, art, ms) })
 }
 
@@ -373,4 +376,14 @@ func probePass(l Lang, art string, ms []table.Meaning) (map[string]bool, error) 
 		}
 	}
 	return sinkMarks(obs, strs, fns), nil
+}
+
+// hasNone reports whether a meaning has a flow with the none carry, the only rows the probe pass marks.
+func hasNone(ms []table.Meaning) bool {
+	for _, m := range ms {
+		if m.Flows[0].Carry == "none" {
+			return true
+		}
+	}
+	return false
 }
