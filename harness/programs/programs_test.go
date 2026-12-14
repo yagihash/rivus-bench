@@ -167,6 +167,14 @@ func TestCheckDataDependent(t *testing.T) {
 			t.Errorf("no %q in\n%s", w, got)
 		}
 	}
+	// Errors of an earlier case of the reason checks must not hide these: a row with both is reported twice.
+	both := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "dead-branch", Via: []string{"x"}, DataDependent: true}}}
+	gb := strings.Join(both.Check("go", ms), "\n")
+	for _, w := range []string{"unreached, so no via", "needs a data_reason"} {
+		if !strings.Contains(gb, w) {
+			t.Errorf("both errors: no %q in\n%s", w, gb)
+		}
+	}
 	ok := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "dead-branch", DataDependent: true, DataReason: "r"}}}
 	if errs := ok.Check("go", ms); len(errs) != 0 {
 		t.Errorf("a marked control: %v", errs)

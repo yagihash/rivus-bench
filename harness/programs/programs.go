@@ -59,8 +59,8 @@ type Entry struct {
 	AlsoAxes []string `json:"also_axes,omitempty"`
 }
 
-// AlsoAxisValues are the values also_axes may hold.
-var AlsoAxisValues = []string{"lookup"}
+// alsoAxisValues are the values also_axes may hold.
+var alsoAxisValues = []string{"lookup"}
 
 // SplitVia splits a via entry "layer" or "layer=Callee": the callee's name, for a layer whose call site has several callees.
 func SplitVia(v string) (layer, callee string) {
@@ -205,12 +205,16 @@ func (r *Reach) Check(lang string, ms []Marker) []string {
 		case len(e.AlsoAxes) > 0 && e.Reached:
 			add("reach %s: also_axes is for a control, and this row is reached", key)
 		case !validAlsoAxes(e.AlsoAxes):
-			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, AlsoAxisValues)
-		case e.DataDependent && e.Reached:
+			add("reach %s: also_axes %v is not a set of %v", key, e.AlsoAxes, alsoAxisValues)
+		}
+		// Not cases of the switch above: an earlier match must not hide them.
+		if e.DataDependent && e.Reached {
 			add("reach %s: data_dependent is for a control, and this row is reached", key)
-		case e.DataDependent && e.DataReason == "":
+		}
+		if e.DataDependent && e.DataReason == "" {
 			add("reach %s: data_dependent needs a data_reason", key)
-		case !e.DataDependent && e.DataReason != "":
+		}
+		if !e.DataDependent && e.DataReason != "" {
 			add("reach %s: data_reason without data_dependent", key)
 		}
 	}
@@ -432,7 +436,7 @@ func CheckTree(root, lang string) []string {
 func validAlsoAxes(a []string) bool {
 	seen := map[string]bool{}
 	for _, v := range a {
-		if seen[v] || !slices.Contains(AlsoAxisValues, v) {
+		if seen[v] || !slices.Contains(alsoAxisValues, v) {
 			return false
 		}
 		seen[v] = true
