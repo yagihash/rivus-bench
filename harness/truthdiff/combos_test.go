@@ -527,3 +527,11 @@ func TestTreeKeyKeepsContext(t *testing.T) {
 		t.Errorf("two contexts share the key %s", a.treeKey())
 	}
 }
+
+func TestPerfRowChangesCountUnderPerf(t *testing.T) {
+	for _, k := range []string{"perf-flow", "perf-meta"} {
+		if got := SummaryKind(Change{Kind: k}); got != "perf" {
+			t.Errorf("%s is counted under %q", k, got)
+		}
+	}
+}
