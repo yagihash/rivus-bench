@@ -61,7 +61,8 @@ func (e KeyChange) covers(c Change) bool {
 
 // RemovedKeys returns the keys that the new tree lost, after pairing. Where a
 // calls or cfg shape has fewer rows than before, the surplus counts as removed
-// (the pairing cannot say which rows); the entries of allow are subtracted.
+// (the pairing cannot say which rows, so only the count is certain and the
+// keys named are an arbitrary choice); the entries of allow are subtracted.
 func RemovedKeys(changes []Change, allow []KeyChange) []Change {
 	type group struct{ removed, added []Change }
 	groups := map[string]*group{}

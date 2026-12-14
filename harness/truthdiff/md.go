@@ -287,6 +287,9 @@ func writeMDGroup(b *strings.Builder, kind string, g *mdGroup, where string) {
 
 func rowLine(c Change) string {
 	s := strings.TrimSpace(c.Lang+" "+c.Fixture) + " " + c.Key
+	if c.Kind == "coverage" { // the key of a coverage row is <lang>-<fixture>: it already says both
+		s = c.Key
+	}
 	var names []string
 	for f := range c.Old {
 		names = append(names, f)
