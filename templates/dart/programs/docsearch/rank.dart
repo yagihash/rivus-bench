@@ -6,76 +6,31 @@ import 'dart:math';
 import 'model.dart';
 import 'text.dart';
 
-/// A scorer gives the score of a hit. A scorer is an object with a call method, and its maker captures the weight or the boost in a
-/// field: the take names a closure only when it takes no parameter, and reads a function value that is made in one file and called in
-/// another as an explicit call only when the caller's file names it, so a closure of a hit cannot be made here (Go: a func literal).
-abstract class Scorer {
-  int call(Hit h);
-}
-
-class _Weight implements Scorer {
-  final int w;
-
-  _Weight(this.w) {
-    {{probe}}
-  }
-
-  @override
-  int call(Hit h) {
+/// Scores a hit as its term frequency times [w].
+int Function(Hit) weight(int w) {
+  {{probe}}
+  return (Hit h) {
     {{probe}}
     return h.score * w;
-  }
-}
-
-class _Boost implements Scorer {
-  final int by;
-
-  _Boost(this.by) {
-    {{probe}}
-  }
-
-  @override
-  int call(Hit h) {
-    {{probe}}
-    return h.score + by;
-  }
-}
-
-/// Scores a hit as its term frequency times [w].
-Scorer weight(int w) {
-  {{probe}}
-  return _Weight(w);
+  };
 }
 
 /// Scores a hit as its term frequency plus [by].
-Scorer boost(int by) {
+int Function(Hit) boost(int by) {
   {{probe}}
-  return _Boost(by);
-}
-
-/// A labeller shows a hit as a line of text.
-abstract class Labeller {
-  String call(Hit h);
-}
-
-class _Label implements Labeller {
-  final String tag;
-
-  _Label(this.tag) {
+  return (Hit h) {
     {{probe}}
-  }
-
-  @override
-  String call(Hit h) {
-    {{probe}}
-    return tag + ':' + {{layer "rlt"}}h.title;
-  }
+    return h.score + by;
+  };
 }
 
 /// Makes the labeller that shows a hit as its title under a tag.
-Labeller label(String tag) {
+String Function(Hit) label(String tag) {
   {{probe}}
-  return _Label(tag);
+  return (Hit h) {
+    {{probe}}
+    return tag + ':' + {{layer "rlt"}}h.title;
+  };
 }
 
 /// The words of [s], with the ones that stem to a word of the query in brackets.
@@ -93,7 +48,7 @@ String highlight(String s, List<String> words) {
 }
 
 /// Keeps the [k] best hits by [sc], the lower document first among equals.
-List<Hit> top(List<Hit> hs, int k, Scorer sc) {
+List<Hit> top(List<Hit> hs, int k, int Function(Hit) sc) {
   {{probe}}
   final List<Hit> out = List<Hit>.of(hs);
   int better(Hit x, Hit y) {
