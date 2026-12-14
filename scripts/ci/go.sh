@@ -136,8 +136,8 @@ truth_mode() {
   # The scale programs: stale or hand-edited output shows as a diff, and the committed programs are built and run.
   group "Check the scale programs"
   "$HARNESS" gen-scale -committed -lang go
-  git add -N perf/
-  git diff --exit-code perf/
+  git add -N perf/go/
+  git diff --exit-code perf/go/
 
   group "Check the scale truth by running"
   "$HARNESS" check-scale -lang go

@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read # actions/checkout does not depend on the repository being public
       id-token: write # ghmint
     outputs:
       tag: ${{ steps.tagpr.outputs.tag }}
