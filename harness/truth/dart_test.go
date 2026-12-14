@@ -2,6 +2,7 @@ package truth
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -283,6 +284,12 @@ func TestDartGeneratorConstructs(t *testing.T) {
 		if err != nil || !res[0].Implicit || res[0].Kind != c.kind {
 			t.Errorf("%s: %+v %v", c.kind, res, err)
 		}
+	}
+	// the natural shape `for (x in f(a))` with std-callback also listed: the for-in context picks sync-star-iterate
+	res, err := ResolveDart(src, []string{"std-callback", "sync-star-iterate"}, []Edge{cases[0].e})
+	var notObserved *NotObservedError // a listed kind that is not observed is allowed
+	if err != nil && !errors.As(err, &notObserved) || len(res) != 1 || res[0].Kind != "sync-star-iterate" {
+		t.Errorf("for-in iterable with std-callback listed: %+v %v", res, err)
 	}
 	// an edge that no listed kind claims fails
 	if _, err := ResolveDart(src, []string{"yield-star"}, []Edge{cases[1].e}); err == nil {

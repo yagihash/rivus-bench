@@ -34,8 +34,9 @@ type dartConstruct func(text string, e Edge) bool
 
 var dartConstructs = map[string]dartConstruct{
 	// std-callback: a function of the fixture that the SDK calls (List.forEach, List.sort's
-	// comparator); the site is the call of the SDK function in the fixture.
-	"std-callback": func(text string, e Edge) bool { return e.Via == "std" && sdkCallRe.MatchString(text) },
+	// comparator); the site is the call of the SDK function in the fixture. The iterable of a for-in (`for (x in f(a))`) is
+	// not one: that site is sync-star-iterate's.
+	"std-callback": func(text string, e Edge) bool { return e.Via == "std" && !e.ForIn && sdkCallRe.MatchString(text) },
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
 	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
