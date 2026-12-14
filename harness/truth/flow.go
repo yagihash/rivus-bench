@@ -17,7 +17,7 @@ import (
 // block of lines above the function that mention its name (an entry with fresh_process sets its source in an initializer there, §4.3).
 func variantSpan(lines []string, name string, decls bool) (from, to int, err error) {
 	name = regexp.QuoteMeta(name)
-	word := regexp.MustCompile(`\b` + name + `\b`) // the name as a word: `ctrl_1` is not in `ctrl_10`
+	word := regexp.MustCompile(name + `\b`) // the name ends a word, a declaration may prefix it (`pkg_` + name): `ctrl_1` is not in `ctrl_10`
 	decl := regexp.MustCompile(`\b` + name + `\(\) (?:async )?\{(?:rt\.P\("[^"]*"\))?$`)
 	for i, l := range lines {
 		if decl.MatchString(l) {
