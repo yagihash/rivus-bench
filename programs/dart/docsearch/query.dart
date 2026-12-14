@@ -264,11 +264,10 @@ class Cache {
     
   }
 
-  /// A cache that reports its keys to the cacheKey of [lg]. The tear-off is written here, in the library that calls it: the take reads a
-  /// call of a function value as explicit only when the library refers to the callee as a value.
-  factory Cache.logTo(Log lg) {
+  /// A cache that reports its keys to [out]; the caller names the tear-off.
+  factory Cache.logTo(void Function(String key) out) {
     
-    return Cache(lg.cacheKey);
+    return Cache(out);
   }
 
   Page? get(String key) {

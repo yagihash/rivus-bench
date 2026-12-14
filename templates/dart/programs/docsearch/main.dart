@@ -84,7 +84,7 @@ void dsSearch() {
   try {
     load(ix);
     final lg = Qlog();
-    final c = query.Cache.logTo(lg);
+    final c = query.Cache.logTo(lg.cacheKey);
     query.{{layer "se"}}search(ix, c, lg, query.Options(slow: false), session(request()), synonyms());
   } finally {
     ix.flush();
@@ -101,8 +101,8 @@ void dsRepeat() {
     loadPlain(ix);
     final lg = Qlog();
     final lg2 = Quiet();
-    final warm = query.Cache.logTo(lg);
-    final cold = query.Cache.logTo(lg2);
+    final warm = query.Cache.logTo(lg.cacheKey);
+    final cold = query.Cache.logTo(lg2.cacheKey);
     final q = session(Query(text: 'guides manual "search engine"', size: 5));
     query.{{layer "sr1"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
     query.{{layer "sr2"}}search(ix, warm, lg, query.Options(), q, const <query.Pair>[]);
@@ -122,10 +122,10 @@ void dsReport() {
     load(ix);
     final q = session(request());
     final lg = Silent();
-    final pg = query.{{layer "rpsearch"}}search(ix, query.Cache.logTo(lg), lg, query.Options(), q, synonyms());
+    final pg = query.{{layer "rpsearch"}}search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), q, synonyms());
     report.{{layer "rprender"}}render(ix, Outbox(), report.Options(trace: false), q, pg);
     final second = Query(text: 'manual engine', size: 5, tenant: 'acme', user: 'guest');
-    final pg2 = query.search(ix, query.Cache.logTo(lg), lg, query.Options(), second, const <query.Pair>[]);
+    final pg2 = query.search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), second, const <query.Pair>[]);
     report.render(ix, Sidebox(), report.Options(), second, pg2);
   } finally {
     ix.flush();
@@ -140,7 +140,7 @@ void dsMiss() {
   try {
     final q = session(request());
     final lg = Silent();
-    final pg = query.search(ix, query.Cache.logTo(lg), lg, query.Options(), q, const <query.Pair>[]);
+    final pg = query.search(ix, query.Cache.logTo(lg.cacheKey), lg, query.Options(), q, const <query.Pair>[]);
     report.{{layer "rpmiss"}}render(ix, Outbox(), report.Options(), q, pg);
   } finally {
     ix.flush();
