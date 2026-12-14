@@ -125,6 +125,13 @@ truth_mode() {
     "$HARNESS" truth-diff -check-keys -old "$tag" -new WORKTREE -allow release/key-changes.json
   fi
 
+  # The reason rule: every truth change since the latest tag has a reason (the PR title, a `Truth-Reason` trailer,
+  # or release/reasons.json). Pull requests only: main's own push must not fail on what a PR let through.
+  if [ "${GITHUB_EVENT_NAME:-}" = pull_request ] && [ -n "$tag" ]; then
+    group "Check the reasons of the truth changes"
+    "$HARNESS" truth-diff -check-reasons -old "$tag" -new HEAD -reasons release/reasons.json
+  fi
+
   # The release PR of tagpr (Release for vX.Y.Z): a patch version fails when the truth changed. Other PRs pass.
   group "Check the version of the release PR"
   ./scripts/ci/release-version.sh "${GITHUB_EVENT_PATH:-/dev/null}" "$tag"
