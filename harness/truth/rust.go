@@ -363,8 +363,31 @@ func rustExtras(dir string) ([]string, error) {
 // runtime, and one thread-local state, with the crates it brings (`ext/`).
 const rustRtCrate = "rivus-bench-rt"
 
+// rustProfile is what the rustc build of a fixture without a dependency takes from its [profile.dev]: the opt-level and the debuginfo.
+// The overflow checks and the debug assertions are on in both, because the fixtures rely on a panic at an overflow.
+type rustProfile struct{ optLevel, debuginfo, codegenUnits string }
+
+var (
+	// rustDevProfile is the one of every fixture: the committed [profile.dev] (opt-level = 0, debug = 1).
+	rustDevProfile = rustProfile{"0", rustDebuginfo, ""}
+	// rustOptProfile is the one of the programs' driver (G25), whose probe pass runs many scenarios: a debug build took 6 minutes of CI.
+	// One codegen unit: with several, the frame of a callee in the backtrace of the probe lost its source position (rt: "known position").
+	rustOptProfile = rustProfile{"3", "1", "1"}
+)
+
+// RustBuildOptimized is the BuildExtra of the programs (harness/programs/rusttake): rustBuildExtra with rustOptProfile, so that its
+// Cargo.toml says opt-level = 3, debug = 1, codegen-units = 1 (the runtime finds the caller's position in the debug info) and rustc is given those with the overflow checks and the debug assertions on.
+// The build of every fixture of the sets stays as it was (rustDevProfile).
+func RustBuildOptimized(root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+	return rustBuildWith(rustOptProfile, filepath.Join("combos", "rust", "fixtures"), root, id, tmp, wrapped, extra)
+}
+
 // rustBuildIn is rustBuild for the fixture in dir0/<id> of the repository.
 func rustBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
+	return rustBuildWith(rustDevProfile, dir0, root, id, tmp, wrapped, extra)
+}
+
+func rustBuildWith(prof rustProfile, dir0, root, id, tmp string, wrapped []byte, extra map[string][]byte) (string, error) {
 	dir := filepath.Join(tmp, id+".src")
 	fx := filepath.Join(dir, "fixtures", "rust", id)
 	if err := os.MkdirAll(fx, 0o755); err != nil {
@@ -428,7 +451,7 @@ func rustBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 	var cmd *exec.Cmd
 	withCargo := bytes.Contains(cargoToml, []byte("[dependencies]"))
 	if !withCargo {
-		if err := rustCheckManifest(cargoToml, id); err != nil {
+		if err := rustCheckManifest(cargoToml, id, prof); err != nil {
 			return "", fmt.Errorf("fixture %s: Cargo.toml: %w", id, err)
 		}
 	}
@@ -440,7 +463,7 @@ func rustBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 		if err := os.MkdirAll(filepath.Join(target, "debug"), 0o755); err != nil {
 			return "", err
 		}
-		cmd = exec.Command("rustc", rustcArgs(id, filepath.Join(fx, "main.rs"), filepath.Join(target, "debug", id))...)
+		cmd = exec.Command("rustc", rustcArgs(prof, id, filepath.Join(fx, "main.rs"), filepath.Join(target, "debug", id))...)
 		cmd.Env = append(os.Environ(), linkEnv...)
 	}
 	cmd.Dir = filepath.Dir(abs) // the repository: its rust-toolchain.toml says which toolchain builds
@@ -458,13 +481,13 @@ func rustBuildIn(dir0, root, id, tmp string, wrapped []byte, extra map[string][]
 var rustManifestKeys = map[string]map[string]string{
 	"package":     {"name": "", "version": "", "edition": `"2024"`, "publish": ""},
 	"[bin]":       {"name": "", "path": `"main.rs"`},
-	"profile.dev": {"opt-level": "0", "debug": "1", "incremental": "false", "panic": `"unwind"`},
+	"profile.dev": {"opt-level": "0", "debug": "1", "incremental": "false", "panic": `"unwind"`, "codegen-units": ""},
 }
 
 // rustCheckManifest fails on a section or key of the Cargo.toml that rustcArgs does not mirror, or a value it does not use: the
 // take picks rustc when there is no `[dependencies]`, and a manifest that asks for more (`[lints]`, `[features]`, `lto`, `opt-level = 1`, ..)
 // would be built differently by cargo than by the take, without a failure. Line based: the manifests are generated, one `key = value` per line.
-func rustCheckManifest(toml []byte, id string) error {
+func rustCheckManifest(toml []byte, id string, prof rustProfile) error {
 	sec := ""
 	for _, line := range strings.Split(string(toml), "\n") {
 		line = strings.TrimSpace(line)
@@ -483,6 +506,17 @@ func rustCheckManifest(toml []byte, id string) error {
 			k, v = strings.TrimSpace(k), strings.TrimSpace(v)
 			want, known := rustManifestKeys[sec][k]
 			switch {
+			case sec == "profile.dev" && k == "opt-level":
+				want = prof.optLevel
+			case sec == "profile.dev" && k == "debug":
+				want = prof.debuginfo
+			case sec == "profile.dev" && k == "codegen-units":
+				want = prof.codegenUnits
+				if want == "" {
+					return fmt.Errorf("codegen-units in [profile.dev]: this build leaves it at the default")
+				}
+			}
+			switch {
 			case !ok || !known:
 				return fmt.Errorf("the key %q of [%s] is not mirrored by rustcArgs", line, sec)
 			case want != "" && v != want:
@@ -500,13 +534,16 @@ const rustDebuginfo = "1"
 
 // rustcArgs is the command line of rustc for a fixture with no dependency: what cargo passes for its Cargo.toml (edition 2024, a bin
 // crate named like the package with `_` for `-`, opt-level 0, debuginfo, debug assertions and overflow checks on, panic=unwind) and the warnings of rustFlags.
-func rustcArgs(id, main, out string) []string {
+func rustcArgs(prof rustProfile, id, main, out string) []string {
 	args := []string{"--edition=2024", "--crate-type=bin", "--crate-name=" + strings.ReplaceAll(id, "-", "_"),
-		"-C", "opt-level=0", "-C", "debuginfo=" + rustDebuginfo, "-C", "debug-assertions=on", "-C", "overflow-checks=on",
+		"-C", "opt-level=" + prof.optLevel, "-C", "debuginfo=" + prof.debuginfo, "-C", "debug-assertions=on", "-C", "overflow-checks=on",
 		"-C", "panic=unwind", "--color=never", "-o", out}
 	if runtime.GOOS == "darwin" {
 		// rustc's default on macOS is `packed` (dsymutil, which the sandbox cannot run); cargo's dev profile uses `unpacked`
 		args = append(args, "-C", "split-debuginfo=unpacked")
+	}
+	if prof.codegenUnits != "" {
+		args = append(args, "-C", "codegen-units="+prof.codegenUnits)
 	}
 	args = append(args, strings.Fields(rustFlags(id))...)
 	return append(args, main)

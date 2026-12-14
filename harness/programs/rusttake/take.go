@@ -74,8 +74,9 @@ name = %q
 path = "main.rs"
 
 [profile.dev]
-opt-level = 0
+opt-level = 3
 debug = 1
+codegen-units = 1
 incremental = false
 panic = "unwind"
 `
@@ -234,7 +235,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 			return prog.Obs{}, err
 		}
 	}
-	bin, err := truth.RustLang.BuildExtra(filepath.Join(tmp, p.Name+".root"), p.Name, tmp, main, extra)
+	bin, err := truth.RustBuildOptimized(filepath.Join(tmp, p.Name+".root"), p.Name, tmp, main, extra)
 	if err != nil {
 		return prog.Obs{}, err
 	}

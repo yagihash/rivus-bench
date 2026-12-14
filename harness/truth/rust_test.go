@@ -1033,7 +1033,7 @@ func TestRustcArgsMirrorProfileDev(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := strings.Join(rustcArgs("write", "main.rs", "out"), " ")
+	args := strings.Join(rustcArgs(rustDevProfile, "write", "main.rs", "out"), " ")
 	in := false
 	n := 0
 	for _, l := range strings.Split(string(b), "\n") {
@@ -1082,7 +1082,7 @@ func TestRustcArgsMirrorProfileDev(t *testing.T) {
 
 func TestRustCheckManifest(t *testing.T) {
 	const ok = "[package]\nname = \"x-y\"\nversion = \"0.0.0\"\nedition = \"2024\"\npublish = false\n\n[[bin]]\nname = \"x-y\"\npath = \"main.rs\"\n\n[profile.dev]\nopt-level = 0\ndebug = 1\nincremental = false\npanic = \"unwind\"\n"
-	if err := rustCheckManifest([]byte("# c\n"+ok), "x-y"); err != nil {
+	if err := rustCheckManifest([]byte("# c\n"+ok), "x-y", rustDevProfile); err != nil {
 		t.Fatal(err)
 	}
 	for name, toml := range map[string]string{
@@ -1101,7 +1101,7 @@ func TestRustCheckManifest(t *testing.T) {
 		"bin as a table":    strings.Replace(ok, "[[bin]]", "[bin]", 1),
 		"workspace":         "[workspace]\n" + ok,
 	} {
-		if err := rustCheckManifest([]byte(toml), "x-y"); err == nil {
+		if err := rustCheckManifest([]byte(toml), "x-y", rustDevProfile); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}
@@ -1121,7 +1121,7 @@ func TestRustCheckManifestCommitted(t *testing.T) {
 		if bytes.Contains(b, []byte("[dependencies]")) {
 			continue
 		}
-		if err := rustCheckManifest(b, filepath.Base(filepath.Dir(m))); err != nil {
+		if err := rustCheckManifest(b, filepath.Base(filepath.Dir(m)), rustDevProfile); err != nil {
 			t.Errorf("%s: %v", m, err)
 		}
 	}
@@ -1284,5 +1284,22 @@ func TestResolveRustDowncastCalls(t *testing.T) {
 	untyped := strings.Replace(string(b), "let f: &Box<dyn Fn(i32) -> i32> = ", "let f = ", 1)
 	if _, err := RustLang.Resolve([]byte(untyped), nil, edges[:1]); err == nil {
 		t.Error("an untyped downcast_ref closure call passed")
+	}
+}
+
+// The optimized profile of the programs' driver keeps the overflow checks and the debug assertions on, and the manifest is checked against it.
+func TestRustOptProfile(t *testing.T) {
+	args := strings.Join(rustcArgs(rustOptProfile, "write", "main.rs", "out"), " ")
+	for _, w := range []string{"-C opt-level=3", "-C debuginfo=1", "-C codegen-units=1", "-C debug-assertions=on", "-C overflow-checks=on"} {
+		if !strings.Contains(args, w) {
+			t.Errorf("%q not in %s", w, args)
+		}
+	}
+	toml := "[package]\nname = \"x-y\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[[bin]]\nname = \"x-y\"\npath = \"main.rs\"\n\n[profile.dev]\nopt-level = 3\ndebug = 1\ncodegen-units = 1\nincremental = false\npanic = \"unwind\"\n"
+	if err := rustCheckManifest([]byte(toml), "x-y", rustOptProfile); err != nil {
+		t.Error(err)
+	}
+	if err := rustCheckManifest([]byte(toml), "x-y", rustDevProfile); err == nil {
+		t.Error("a dev build accepted the optimized manifest")
 	}
 }
