@@ -48,28 +48,16 @@ impl Registry {
 pub fn setup(out: &Shared) -> Registry {
     {{probe}}
     let o = out.clone();
-    let default: Factory = Box::new(move |_c: &Cfg| {
-        {{probe}}
-        bind(FilePlug::new(o.clone(), &Cfg::new("default.log", "")))
-    });
+    let default: Factory = Box::new(move |_c: &Cfg| bind(FilePlug::new(o.clone(), &Cfg::new("default.log", ""))));
     let mut r = Registry::new(default);
     let o = out.clone();
-    let file: Factory = Box::new(move |c: &Cfg| {
-        {{probe}}
-        bind(FilePlug::new(o.clone(), c))
-    });
+    let file: Factory = Box::new(move |c: &Cfg| bind(FilePlug::new(o.clone(), c)));
     r.register("file", file);
     let o = out.clone();
-    let net: Factory = Box::new(move |c: &Cfg| {
-        {{probe}}
-        bind(NetPlug::new(o.clone(), c))
-    });
+    let net: Factory = Box::new(move |c: &Cfg| bind(NetPlug::new(o.clone(), c)));
     r.register("net", net);
     let o = out.clone();
-    let db: Factory = Box::new(move |_c: &Cfg| {
-        {{probe}}
-        bind(DbPlug::new(o.clone()))
-    });
+    let db: Factory = Box::new(move |_c: &Cfg| bind(DbPlug::new(o.clone())));
     r.register("db", db);
     r
 }

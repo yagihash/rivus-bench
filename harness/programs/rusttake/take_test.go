@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/yagihash/rivus-bench/harness/programs"
+	"github.com/yagihash/rivus-bench/harness/wrap"
 )
 
 // root makes a repository in a temporary directory: the real runtime and toolchain file (linked), and the template of
@@ -168,5 +169,29 @@ func TestDeclName(t *testing.T) {
 	}
 	if _, _, err := declName("{", "", nil); err == nil {
 		t.Error("no name: want an error")
+	}
+}
+
+// A closure written with an expression body becomes a block with the probe on the copy, named as a block closure is, and a column of
+// the copy maps back to the program.
+func TestWrapExprs(t *testing.T) {
+	src := "// no call\nfn f() {\n    let g = Box::new(move |c: &Cfg| bind(c.clone()));\n}\n"
+	w, m, err := wrap.Rust([]byte(imports + src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, em, err := wrapExprs("a.rs", w, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "let g = Box::new(move |c: &Cfg| { let _a = p(\"a.rs:3:22 closure\").guard(); bind(c.clone()) });"; !strings.Contains(string(out), want) {
+		t.Errorf("missing %q in\n%s", want, out)
+	}
+	line := strings.Split(string(out), "\n")[2]
+	if col, err := (back{m, em}).Back(3, strings.Index(line, "bind(")+1); err != nil || col != strings.Index("    let g = Box::new(move |c: &Cfg| bind(c.clone()));", "bind(")+1 {
+		t.Errorf("Back = %d, %v", col, err)
+	}
+	if _, _, err := wrapExprs("a.rs", []byte("let g = |x| x;\n"), nil); err == nil {
+		t.Error("a closure on the first line: want an error")
 	}
 }
