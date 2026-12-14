@@ -777,7 +777,8 @@ func runBodilessScript(root, what string, flags ...string) ([]byte, error) {
 }
 
 // DerivedStatic is the value of the `derived` field of a calls row that is read from the source and not observed by running (§3).
-// It is the only value there is.
+// The calls of the combos trees also have DerivedSite (the site of a listener, §3); CheckDerived checks the fixtures tree, where static
+// is the only value.
 const DerivedStatic = "static"
 
 // DartDerivedCalls derives, for each fixture under root, the calls to the constructors of BodilessCtorsFile from the source
@@ -821,7 +822,7 @@ func CheckDerived(name string, calls []byte) error {
 			return fmt.Errorf("%s:%d: %w", name, i+1, err)
 		}
 		if r.Derived != nil && *r.Derived != DerivedStatic {
-			return fmt.Errorf("%s:%d: derived is %q, the only value is %q", name, i+1, *r.Derived, DerivedStatic)
+			return fmt.Errorf("%s:%d: derived is %q, the only value of the fixtures tree is %q", name, i+1, *r.Derived, DerivedStatic)
 		}
 	}
 	return nil
