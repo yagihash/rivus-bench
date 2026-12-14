@@ -28,6 +28,9 @@ type Shape struct {
 	Sinks     func(n int) int
 	Units     func(n int) []Unit  // the things that grow with N, in order
 	Reach     func(n int) []Reach // every pair that flows; the list is complete
+	// Pkgs is the packages form (-pkgs P, P > 1): how many packages the program has besides its root (the P unit packages and, for
+	// dispatch, the api package) and how many imports run between them. Nil for a shape that cannot be split.
+	Pkgs func(p int) (packages, edges int)
 }
 
 func fixed(v int) func(int) int { return func(int) int { return v } }
@@ -59,11 +62,14 @@ func mkDiagonal(name string, functions, types, count func(int) int) Shape {
 	return Shape{Name: name, Functions: functions, Types: types, Sources: count, Sinks: count, Units: u, Reach: r}
 }
 
+func withPkgs(s Shape, f func(p int) (int, int)) Shape { s.Pkgs = f; return s }
+
 // ShapeTables are the six shapes, in the order of the plan.
 var ShapeTables = []Shape{
 	// chain (§1.3): c0..c(N-1) call each other in a line. Source 0 travels the line (sinks 0..N-1) and reaches sink N+1 by a
 	// branch (implicit); source 1 is a second parameter that reaches sink N, recorded by the last function.
-	{Name: "chain", Functions: plus(0), Types: fixed(0), Sources: fixed(2), Sinks: plus(2),
+	// Split, package k calls package k+1: P packages, P-1 imports.
+	{Name: "chain", Pkgs: func(p int) (int, int) { return p, p - 1 }, Functions: plus(0), Types: fixed(0), Sources: fixed(2), Sinks: plus(2),
 		Units: func(n int) (u []Unit) {
 			for i := 0; i < n; i++ {
 				u = append(u, Unit{Sinks: []int{i}})
@@ -97,7 +103,8 @@ var ShapeTables = []Shape{
 	// nest (§1.6): types T0..TN, level i holds source i; read sinks level i's value as sink i. Functions are build and read.
 	mkDiagonal("nest", fixed(2), plus(1), plus(1)),
 	// dispatch (§1.7): N implementations of one interface, unit i calls implementation i with source i.
-	mkDiagonal("dispatch", plus(0), plus(1), func(n int) int { return n }),
+	// Split, every unit package imports the api package: P+1 packages, P imports.
+	withPkgs(mkDiagonal("dispatch", plus(0), plus(1), func(n int) int { return n }), func(p int) (int, int) { return p + 1, p }),
 	// closure (§1.8): one helper and N functions, function i passes a closure over source i to it.
 	mkDiagonal("closure", plus(1), fixed(0), func(n int) int { return n }),
 }
