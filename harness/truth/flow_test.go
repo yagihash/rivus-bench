@@ -63,3 +63,16 @@ func TestCheckFlowRows(t *testing.T) {
 		t.Error("a string variant that calls source()/sink() instead must fail")
 	}
 }
+
+// A variant's own declarations are the block above it that mentions its name as a word: ctrl_10's block is not ctrl_1's.
+func TestVariantSpanDeclsNameIsAWord(t *testing.T) {
+	lines := strings.Split("var ctrl_10 = 1\n\nfunc ctrl_1() {\n}\n", "\n")
+	from, to, err := variantSpan(lines, "ctrl_1", true)
+	if err != nil || from != 2 || to != 3 {
+		t.Errorf("span of ctrl_1 = %d..%d, %v; want the function alone, 2..3", from, to, err)
+	}
+	lines = strings.Split("var pkg_ctrl_1 = 1\n\nfunc ctrl_1() {\n}\n", "\n")
+	if from, _, err := variantSpan(lines, "ctrl_1", true); err != nil || from != 0 {
+		t.Errorf("a declaration that has the variant name at its end starts at %d, %v; want 0", from, err)
+	}
+}

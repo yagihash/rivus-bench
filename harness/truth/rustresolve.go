@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/yagihash/rivus-bench/harness/gen"
@@ -494,6 +495,8 @@ func rustCallRe(name string) *regexp.Regexp {
 // name, but a parameter is not (the function it holds is what the caller passes, which this function alone does not show), so the
 // call of a parameter is explicit whatever its callee is; and the parameter is looked for in the signature of the nearest `fn`
 // above the site, which may span several lines (up to its `{` or `;`), so a closure or nested fn between the two is read as the enclosing one.
+// A `let` written over several lines is joined up to its first `;`, so an `if` arm that holds a statement (`{ g(); fl_inc }`) ends
+// the join early and is not read: that only misses a match (the take then fails loudly), it is not unsound.
 func rustFnPointerCall(before []string, text, name string) bool {
 	m := rustFnPtrCallRe.FindStringSubmatch(text)
 	if m == nil {
@@ -522,7 +525,8 @@ func rustFnPointerCall(before []string, text, name string) bool {
 // so a closure or nested fn between the two is read as the enclosing one, or a parameter of a closure above it (`|a, next: T|`, typed or not,
 // see rustClosureParamOf).
 func rustParamOf(before []string, name string) bool {
-	param := regexp.MustCompile(`[(,]\s*(?:mut\s+)?` + name + `\s*:`)
+	name = regexp.QuoteMeta(name)
+	param := rustRe(`[(,]\s*(?:mut\s+)?` + name + `\s*:`)
 	for i := len(before) - 1; i >= 0; i-- {
 		if rustFnLineRe.MatchString(before[i]) {
 			sig := ""
@@ -549,7 +553,7 @@ var rustClosureHeadRe = regexp.MustCompile(`(?:^|[(,={]|\bmove|\breturn)\s*\|([^
 // a pattern `name`, `mut name`, `&name` or `name: T`. As for the other bindings, the scope is not tracked: a closure above counts.
 func rustClosureParamOf(before []string, name string) bool {
 	text := strings.Join(before, "\n")
-	pat := regexp.MustCompile(`^\s*(?:&\s*)*(?:mut\s+)?` + name + `\s*(?::.*)?$`)
+	pat := rustRe(`^\s*(?:&\s*)*(?:mut\s+)?` + regexp.QuoteMeta(name) + `\s*(?::.*)?$`)
 	for _, m := range rustClosureHeadRe.FindAllStringSubmatch(text, -1) {
 		depth, from := 0, 0
 		for i := 0; i <= len(m[1]); i++ {
@@ -647,17 +651,35 @@ func rustValueCallee(files map[string][]string, callee string) bool {
 		if strings.TrimSpace(lines[i]) == "" || indent(lines[i]) >= in {
 			continue
 		}
-		return !rustImplLineRe.MatchString(lines[i])
+		return !rustImplLineRe.MatchString(rustBlockHeader(lines, i))
 	}
 	return true
 }
 
-var rustImplLineRe = regexp.MustCompile(`^\s*(?:unsafe\s+)?(?:impl|trait)\b`)
+// rustBlockHeader returns the line that opens the block whose opener is lines[i]: when the `{` is on a line of its own (after a `where`
+// clause), the header is the nearest line above it at the same indentation that is not the `where` of that clause.
+func rustBlockHeader(lines []string, i int) string {
+	if strings.TrimSpace(lines[i]) != "{" {
+		return lines[i]
+	}
+	in := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
+	for k := i - 1; k >= 0; k-- {
+		t := strings.TrimSpace(lines[k])
+		if t == "" || len(lines[k])-len(strings.TrimLeft(lines[k], " \t")) > in || strings.HasPrefix(t, "where") {
+			continue
+		}
+		return lines[k]
+	}
+	return lines[i]
+}
+
+// rustImplLineRe is the header of an `impl` or `trait` block, with the modifiers that can come before the keyword.
+var rustImplLineRe = regexp.MustCompile(`^\s*(?:(?:pub(?:\([^)]*\))?|unsafe|default|auto)\s+)*(?:impl|trait)\b`)
 
 // rustFieldIsFn tells whether a struct declares a field called name of a closure, `Box<dyn Fn..>` or `fn(..)` type: the type has `fn(` or
 // `Fn`, or is a type parameter bound by `Fn` (`F` with `F: Fn(..)`).
 func rustFieldIsFn(files map[string][]string, name string) bool {
-	field := regexp.MustCompile(`^\s*(?:pub(?:\([^)]*\))?\s+)?` + name + `\s*:\s*(.*?),?\s*$`)
+	field := rustRe(`^\s*(?:pub(?:\([^)]*\))?\s+)?` + regexp.QuoteMeta(name) + `\s*:\s*(.*?),?\s*$`)
 	for _, lines := range files {
 		for _, l := range lines {
 			m := field.FindStringSubmatch(l)
@@ -667,7 +689,7 @@ func rustFieldIsFn(files map[string][]string, name string) bool {
 			if rustFnTypeRe.MatchString(m[1]) || rustAliasIsFn(files, m[1]) {
 				return true
 			}
-			if rustTypeParamRe.MatchString(m[1]) && regexp.MustCompile(`\b`+m[1]+`\s*:\s*(?:\w+\s*\+\s*)*Fn`).MatchString(strings.Join(lines, "\n")) {
+			if rustTypeParamRe.MatchString(m[1]) && rustRe(`\b`+m[1]+`\s*:\s*(?:\w+\s*\+\s*)*Fn`).MatchString(strings.Join(lines, "\n")) {
 				return true
 			}
 		}
@@ -682,7 +704,7 @@ func rustAliasIsFn(files map[string][]string, typ string) bool {
 	if m == nil {
 		return false
 	}
-	alias := regexp.MustCompile(`(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?type\s+` + m[1] + `\b[^=;]*=([^;]*);`)
+	alias := rustRe(`(?m)^\s*(?:pub(?:\([^)]*\))?\s+)?type\s+` + m[1] + `\b[^=;]*=([^;]*);`)
 	for _, lines := range files {
 		if am := alias.FindStringSubmatch(strings.Join(lines, "\n")); am != nil && rustFnTypeRe.MatchString(am[1]) {
 			return true
@@ -699,11 +721,14 @@ var (
 
 // rustVarIsValue tells whether an earlier line (or the text before the site) binds the variable name to a value that is called: a `let` that
 // binds it to a closure (`= move |x| ..`, `= Box::new(|x| ..)`, `= vec![|x| ..]`) or whose type has `fn(` or `Fn`, a `for` pattern that
-// binds it, or a parameter of the enclosing function. When closure is set (the observed callee is a closure), any `let` of the name counts. The scope is not tracked: a binding anywhere above counts.
+// binds it, or a parameter of the enclosing function. When closure is set (the observed callee is a closure), any `let` of the name counts.
+// The search is limited to the function that encloses the site (rustEnclosingFn); inside it the scope of a block is not tracked.
 func rustVarIsValue(before []string, name string, closure bool) bool {
-	let := regexp.MustCompile(`(?s)\blet\s+(?:mut\s+)?` + name + `\b(.*?)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
-	start := regexp.MustCompile(`\blet\s+(?:mut\s+)?` + name + `\b`)
-	for_ := regexp.MustCompile(`\bfor\b[^;{}]*\b` + name + `\b[^;{}]*\bin\b`)
+	before = rustEnclosingFn(before)
+	qn := regexp.QuoteMeta(name)
+	let := rustRe(`(?s)\blet\s+(?:mut\s+)?` + qn + `\b(.*?)=\s*(?:vec!\[|\[|Box::new\(\s*)?(?:move\s+)?(\|)?`)
+	start := rustRe(`\blet\s+(?:mut\s+)?` + qn + `\b`)
+	for_ := rustRe(`\bfor\b[^;{}]*\b` + qn + `\b[^;{}]*\bin\b`)
 	for i, l := range before {
 		if for_.MatchString(l) {
 			return true
@@ -722,6 +747,37 @@ func rustVarIsValue(before []string, name string, closure bool) bool {
 		}
 	}
 	return rustParamOf(before, name)
+}
+
+// rustRes caches the regexps that are built from a name of the source: the same few names are looked up for every edge of a fixture.
+var rustRes sync.Map
+
+// rustRe is regexp.MustCompile with a cache.
+func rustRe(pattern string) *regexp.Regexp {
+	if re, ok := rustRes.Load(pattern); ok {
+		return re.(*regexp.Regexp)
+	}
+	re := regexp.MustCompile(pattern)
+	rustRes.Store(pattern, re)
+	return re
+}
+
+// rustEnclosingFn returns the lines of before from the `fn` that encloses the site (the last line of before): the nearest `fn` line above
+// whose block has not been closed by a line that starts with `}` at its own indentation. A binding of another function is not in scope
+// at the site, and a closure is part of its function. With no such `fn` (a snippet), it returns before unchanged.
+func rustEnclosingFn(before []string) []string {
+	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
+	closed := map[int]bool{}
+	for i := len(before) - 2; i >= 0; i-- {
+		l := before[i]
+		if strings.HasPrefix(strings.TrimLeft(l, " \t"), "}") {
+			closed[indent(l)] = true
+		}
+		if rustFnLineRe.MatchString(l) && !closed[indent(l)] && strings.HasSuffix(strings.TrimSpace(l), "{") {
+			return before[i:]
+		}
+	}
+	return before
 }
 
 // rustClosureIDRe is the id of a closure: its file, and the line and column of its first `|`. rustClosureIIFERe matches the text of a closure that is called where it is written.

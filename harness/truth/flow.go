@@ -16,6 +16,8 @@ import (
 // the line that closes it (a lone "}" at the start of the line). With decls, the span starts at the variant's own declarations, the
 // block of lines above the function that mention its name (an entry with fresh_process sets its source in an initializer there, §4.3).
 func variantSpan(lines []string, name string, decls bool) (from, to int, err error) {
+	name = regexp.QuoteMeta(name)
+	word := regexp.MustCompile(name + `\b`) // the name ends a word, a declaration may prefix it (`pkg_` + name): `ctrl_1` is not in `ctrl_10`
 	decl := regexp.MustCompile(`\b` + name + `\(\) (?:async )?\{(?:rt\.P\("[^"]*"\))?$`)
 	for i, l := range lines {
 		if decl.MatchString(l) {
@@ -30,7 +32,7 @@ func variantSpan(lines []string, name string, decls bool) (from, to int, err err
 						for start > 0 && lines[start-1] != "" {
 							start--
 						}
-						if k < i && strings.Contains(strings.Join(lines[start:k], "\n"), name) {
+						if k < i && word.MatchString(strings.Join(lines[start:k], "\n")) {
 							return start, j, nil
 						}
 					}
