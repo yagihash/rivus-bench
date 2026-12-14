@@ -256,17 +256,27 @@ func readDir(dir string) (map[string][]byte, error) {
 				if f.IsDir() {
 					return nil, fmt.Errorf("%s: a package of a program is flat: no directory %s/%s", dir, e.Name(), f.Name())
 				}
-				if out[strings.TrimSuffix(e.Name()+"/"+f.Name(), ".tmpl")], err = os.ReadFile(filepath.Join(dir, e.Name(), f.Name())); err != nil {
+				if err := put(out, dir, strings.TrimSuffix(e.Name()+"/"+f.Name(), ".tmpl"), filepath.Join(dir, e.Name(), f.Name())); err != nil {
 					return nil, err
 				}
 			}
 			continue
 		}
-		if out[strings.TrimSuffix(e.Name(), ".tmpl")], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil {
+		if err := put(out, dir, strings.TrimSuffix(e.Name(), ".tmpl"), filepath.Join(dir, e.Name())); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
+}
+
+// put reads path into out[key]; two files that map to one key (x.go and x.go.tmpl) are an error, not an overwrite.
+func put(out map[string][]byte, dir, key, path string) error {
+	if _, dup := out[key]; dup {
+		return fmt.Errorf("%s: two files make %s (x.go and x.go.tmpl)", dir, key)
+	}
+	b, err := os.ReadFile(path)
+	out[key] = b
+	return err
 }
 
 // Generate expands every program of templates/<lang>/programs and returns the files of programs/<lang>/<name>, by path relative to
@@ -313,6 +323,14 @@ func genOne(root, lang, name string, fakes map[string][]byte, files map[string][
 	src, err := readDir(filepath.Join(root, "templates", lang, "programs", name))
 	if err != nil {
 		return nil, nil, err
+	}
+	if name == "truth" { // programs/<lang>/truth/ holds the truth
+		return nil, nil, fmt.Errorf("templates/%s/programs/truth: a program cannot be named truth", lang)
+	}
+	for f := range src {
+		if strings.HasPrefix(f, "fakes/") {
+			return nil, nil, fmt.Errorf("templates/%s/programs/%s/%s: the fakes of a program are in _fakes", lang, name, f)
+		}
 	}
 	_, ok := src["reach.json"]
 	if !ok {

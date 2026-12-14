@@ -222,3 +222,46 @@ func TestCheckEmptyID(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateRejects(t *testing.T) {
+	for name, tc := range map[string]struct {
+		prog  string
+		files map[string]string
+		want  string
+	}{
+		"truth":     {"truth", nil, "cannot be named truth"},
+		"dup":       {"p", map[string]string{"x.go": "package p", "x.go.tmpl": "package p"}, "two files make x.go"},
+		"own fakes": {"p", map[string]string{"fakes/f.go": "package fakes"}, "_fakes"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			dir := filepath.Join(root, "templates", "go", "programs", tc.prog)
+			files := map[string]string{"reach.json": "{}"}
+			for k, v := range tc.files {
+				files[k] = v
+			}
+			for k, v := range files {
+				if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, k)), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, k), []byte(v), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			_, _, err := Generate(root, "go")
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("got %v, want %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestCheckKindsEmpty(t *testing.T) {
+	errs, _ := checkKinds("go", "p", &Meta{}, nil)
+	if len(errs) != 1 || !strings.Contains(errs[0], "uses.kinds: empty") {
+		t.Fatal(errs)
+	}
+	if errs, job := checkKinds("rust", "p", &Meta{}, nil); errs != nil || job != nil {
+		t.Fatal(errs, job)
+	}
+}
