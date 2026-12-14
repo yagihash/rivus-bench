@@ -208,9 +208,9 @@ impl Index {
                 out.extend(ps.iter().cloned());
             }
         }
-        out.sort_by_key(|po| {
+        out.sort_by(|x, y| {
             {{probe}}
-            po.doc
+            x.doc.cmp(&y.doc)
         });
         out
     }
