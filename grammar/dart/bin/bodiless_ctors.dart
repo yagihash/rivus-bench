@@ -378,7 +378,6 @@ class _Shadows extends RecursiveAstVisitor<void> {
     names.add(n.name.lexeme);
     super.visitDeclaredVariablePattern(n);
   }
-
 }
 
 class _Creations extends RecursiveAstVisitor<void> {
