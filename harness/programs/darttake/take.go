@@ -192,7 +192,7 @@ func obs(p *ptake.Program, root, tmp string) (prog.Obs, error) {
 		}
 		// The driver runs every scenario with each value one after the other, so the pass takes as long as it has values: the 9 values
 		// of the probe pass of a program with 9 scenarios (docsearch) took more than a fixed 120 s on a busy machine.
-		// A pass with one value now gets 60 s, not the old 120 s.
+		// A pass gets 60 s per value.
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(len(vals))*60*time.Second)
 		defer cancel()
 		var out, errb bytes.Buffer

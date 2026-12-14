@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -155,7 +156,7 @@ func TestNewReasonsAndRole(t *testing.T) {
 
 // data_dependent is for a control with a reason: a reached row, a mark without a reason and a reason without a mark are refused.
 func TestCheckDataDependent(t *testing.T) {
-	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "source", ID: "a4"}, {Kind: "sink", ID: "b"}}
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "sink", ID: "b"}}
 	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
 		{Scenario: "s", From: "a", To: "b", Reached: true, DataDependent: true, DataReason: "r"},
 		{Scenario: "s", From: "a2", To: "b", Reason: "dead-branch", DataDependent: true},
@@ -183,7 +184,7 @@ func TestCheckDataDependent(t *testing.T) {
 
 // also_axes is for a control, and holds only known axes, each once.
 func TestCheckAlsoAxes(t *testing.T) {
-	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "sink", ID: "b"}}
+	ms := []Marker{{Kind: "source", ID: "a"}, {Kind: "source", ID: "a2"}, {Kind: "source", ID: "a3"}, {Kind: "source", ID: "a4"}, {Kind: "sink", ID: "b"}}
 	r := &Reach{Scenarios: []string{"s"}, Reach: []Entry{
 		{Scenario: "s", From: "a", To: "b", Reached: true, AlsoAxes: []string{"lookup"}},
 		{Scenario: "s", From: "a2", To: "b", Reason: "other-field", AlsoAxes: []string{"index"}},
@@ -191,16 +192,16 @@ func TestCheckAlsoAxes(t *testing.T) {
 		// a reason error comes first, and must not hide the two also_axes errors
 		{Scenario: "s", From: "a4", To: "b", Reached: true, Reason: "x", AlsoAxes: []string{"index"}},
 	}}
-	got := strings.Join(r.Check("go", ms), "\n")
-	for _, w := range []string{"also_axes is for a control", "reach s--a2--b: also_axes", "reach s--a3--b: also_axes"} {
-		if !strings.Contains(got, w) {
-			t.Errorf("no %q in\n%s", w, got)
-		}
+	want := []string{
+		"reach s--a--b: also_axes is for a control, and this row is reached",
+		"reach s--a2--b: also_axes [index] is not a set of [lookup]",
+		"reach s--a3--b: also_axes [lookup lookup] is not a set of [lookup]",
+		"reach s--a4--b: also_axes [index] is not a set of [lookup]",
+		"reach s--a4--b: also_axes is for a control, and this row is reached",
+		"reach s--a4--b: reached, so no reason",
 	}
-	for _, w := range []string{"reach s--a4--b: reached, so no reason", "reach s--a4--b: also_axes is for a control", "reach s--a4--b: also_axes [index]"} {
-		if !strings.Contains(got, w) {
-			t.Errorf("no %q in\n%s", w, got)
-		}
+	if errs := r.Check("go", ms); !reflect.DeepEqual(errs, want) {
+		t.Errorf("errors:\n%s\nwant:\n%s", strings.Join(errs, "\n"), strings.Join(want, "\n"))
 	}
 	ok := &Reach{Scenarios: []string{"s"}, Reach: []Entry{{Scenario: "s", From: "a", To: "b", Reason: "other-field", AlsoAxes: []string{"lookup"}}}}
 	if errs := ok.Check("go", ms); len(errs) != 0 {
