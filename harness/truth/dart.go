@@ -30,45 +30,56 @@ import (
 // A dartConstruct says whether the source text from a call site's position on (the rest
 // of the line) is the construct that makes the implicit call of one kind. A kind is
 // added here together with the template that needs it (like `constructs` for Go).
-type dartConstruct func(text string, e Edge) bool
+type dartConstruct func(text string, e dartEdge) bool
+
+// A dartEdge is an observed edge with what the resolver learns from the source (not in Edge: that file is in the Rust input hash).
+type dartEdge struct {
+	Edge
+	SyncStar bool // the callee is declared `sync*`
+}
 
 var dartConstructs = map[string]dartConstruct{
 	// std-callback: a function of the fixture that the SDK calls (List.forEach, List.sort's
 	// comparator); the site is the call of the SDK function in the fixture. The iterable of a for-in (`for (x in f(a))`) is
-	// not one: that site is sync-star-iterate's.
-	"std-callback": func(text string, e Edge) bool { return e.Via == "std" && !e.ForIn && sdkCallRe.MatchString(text) },
+	// not one when the callee is a sync* generator: that site is sync-star-iterate's. `for (x in xs.map(f))` is one: f is an
+	// ordinary function that the SDK calls.
+	"std-callback": func(text string, e dartEdge) bool {
+		return e.Via == "std" && !(e.ForIn && e.SyncStar) && sdkCallRe.MatchString(text)
+	},
 	// the callee ran in the lazy initializer of a `late` variable, a top-level variable or a static field: the run says so (Stmt), the
 	// site is the read that triggered it (§2.3)
-	"lazy-init": func(_ string, e Edge) bool { return e.Stmt != 0 },
+	"lazy-init": func(_ string, e dartEdge) bool { return e.Stmt != 0 },
 	// the body of a sync* generator, which runs when a for-in loop asks its iterator for the first element: the site is the
 	// iterable of the loop, the caller the SDK's iterator of sync*
-	"sync-star-iterate": func(_ string, e Edge) bool {
-		return e.Stmt == 0 && e.Via == "std" && e.ForIn
+	"sync-star-iterate": func(_ string, e dartEdge) bool {
+		return e.Stmt == 0 && e.Via == "std" && e.ForIn && e.SyncStar
 	},
 	// the body of an async* generator, which runs when an `await for` listens to its stream: the site is the `await` of the loop
-	"await-for": func(text string, e Edge) bool {
+	"await-for": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "await for")
 	},
 	// the body of a generator that a `yield*` of another generator runs: the site is the `yield*`
-	"yield-star": func(text string, e Edge) bool { return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "yield*") },
+	"yield-star": func(text string, e dartEdge) bool {
+		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, "yield*")
+	},
 	// the body of an async* generator that an SDK stream consumer (`await s.toList()`) starts: the stack of the run ends at
 	// the `await` where the function is suspended, so that is the site
-	"await-std": func(text string, e Edge) bool {
+	"await-std": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "std" && strings.HasPrefix(text, "await ")
 	},
 	// a getter call: the name at the site, not called
-	"getter": func(text string, e Edge) bool {
+	"getter": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && wordAt(strings.TrimPrefix(text, "."), calleeName(e.Callee)) && !e.Setter && !explicitCall("", text, e.Callee, "", "")
 	},
 	// a setter call (the callee is declared `set`): the name at the site, assigned (`v = 1`,
 	// `x.v += 1`), or the operator of a compound assignment (`v += 1` on a variable). A probe may name the setter `s=`: the `=` is
 	// not part of the name written at the site.
-	"setter": func(text string, e Edge) bool {
+	"setter": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && e.Setter && (wordAt(text, strings.TrimSuffix(calleeName(e.Callee), "=")) && assignRe.MatchString(text) || compoundRe.MatchString(text))
 	},
 	// an operator method: the operator token at the site (`+`, `+=`, `[` for `[]` and `[]=`); a
 	// constant pattern's == is reported at the constant (`case const Num(5)`), which is not the token
-	"operator": func(text string, e Edge) bool {
+	"operator": func(text string, e dartEdge) bool {
 		n := calleeName(e.Callee)
 		if strings.HasPrefix(n, "[]") {
 			n = "["
@@ -76,26 +87,26 @@ var dartConstructs = map[string]dartConstruct{
 		return e.Stmt == 0 && e.Via == "" && !wordChar(n[0]) && (strings.HasPrefix(text, n) || n == "==")
 	},
 	// call() of an object called like a function: the "(" of the arguments is the site
-	"call": func(text string, e Edge) bool {
+	"call": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && calleeName(e.Callee) == "call" && argListRe.MatchString(text)
 	},
 	// the implicit super() of a generative constructor: the stack has no position for the subclass
 	// constructor, only its name (Ctor); the site is that constructor's name in its declaration, found by ctorSite
-	"super-ctor": func(_ string, e Edge) bool { return e.Ctor != "" },
+	"super-ctor": func(_ string, e dartEdge) bool { return e.Ctor != "" },
 	// a constructor called because another constructor of the object redirects to it: the
 	// target of a redirecting factory, `this(...)`. The runtime gives the site of the creation
 	// expression that started it: the constructor's name, the part after the dot of a named one.
-	"redirect-ctor": func(text string, e Edge) bool {
+	"redirect-ctor": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && ctorSiteRe.MatchString(text)
 	},
 	// a getter called by a field of an object pattern (`A(x: var v)`, `A(:var v)`): the
 	// stack reports the colon of the field, not its name
-	"pattern-getter": func(text string, e Edge) bool {
+	"pattern-getter": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "" && strings.HasPrefix(text, ":")
 	},
 	// toString() called by string interpolation: the site is the string literal, the
 	// caller is the standard library's interpolation
-	"tostring": func(text string, e Edge) bool {
+	"tostring": func(text string, e dartEdge) bool {
 		return e.Stmt == 0 && e.Via == "std" && calleeName(e.Callee) == "toString" && (strings.HasPrefix(text, "'") || strings.HasPrefix(text, `"`))
 	},
 }
@@ -115,6 +126,42 @@ func declaredSet(files map[string][]string, callee string) bool {
 		return false
 	}
 	return strings.HasSuffix(strings.TrimSpace(lines[l-1][:c-1]), "set")
+}
+
+var syncStarRe = regexp.MustCompile(`^\s*sync\s*\*`)
+
+// declaredSyncStar reports whether the callee id "<file>:L:C name" is a function declared `sync*`: the text after the
+// parameter list (the parentheses that follow the name, balanced) starts with `sync*`.
+func declaredSyncStar(files map[string][]string, callee string) bool {
+	m := calleeAtRe.FindStringSubmatch(callee)
+	if m == nil {
+		return false
+	}
+	lines := files[m[1]]
+	l, _ := strconv.Atoi(m[2])
+	c, _ := strconv.Atoi(m[3])
+	if l < 1 || l > len(lines) || c < 1 || c > len(lines[l-1])+1 {
+		return false
+	}
+	text := strings.Join(lines[l-1:], "\n")[c-1:]
+	depth, started := 0, false
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '(':
+			depth++
+			started = true
+		case ')':
+			depth--
+			if started && depth == 0 {
+				return syncStarRe.MatchString(text[i+1:])
+			}
+		case '{', ';':
+			if !started {
+				return false
+			}
+		}
+	}
+	return false
 }
 
 // wordChar reports whether c can be part of a word.
@@ -341,7 +388,7 @@ func ResolveDartFiles(srcs map[string][]byte, main string, kinds []string, edges
 			r.Implicit = true
 			var ks []string
 			for _, k := range kinds {
-				if dartConstructs[k](text, e) && (e.Ctor == "") == (k != "super-ctor") {
+				if dartConstructs[k](text, dartEdge{e, declaredSyncStar(all, e.Callee)}) && (e.Ctor == "") == (k != "super-ctor") {
 					ks = append(ks, k)
 				}
 			}
