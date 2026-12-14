@@ -166,7 +166,7 @@ func Assigns(body []string, name string) bool {
 type Placed struct {
 	Lines    []string
 	BodyLine int      // the 0-based index in Lines of the first line of the body
-	Hops     []Marker // Callee is the display name of the callee, "" on an edge that is not a call
+	Hops     []Marker // in rank order (Marker.Rank), then in the order of the text; Callee is the display name of the callee, "" on an edge that is not a call
 	CalleeAt map[string]Marker
 }
 

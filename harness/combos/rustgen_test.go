@@ -127,11 +127,11 @@ func TestRustReadErrors(t *testing.T) {
 	// a todo.json that is not JSON is an error, and so is one that cannot be read (a directory)
 	for name, f := range map[string]func(root string){
 		"parse": func(root string) {
-			os.WriteFile(filepath.Join(root, "templates/rust/combos/todo.json"), []byte("{"), 0o644)
+			must(t, os.WriteFile(filepath.Join(root, "templates/rust/combos/todo.json"), []byte("{"), 0o644))
 		},
 		"read": func(root string) {
-			os.Remove(filepath.Join(root, "templates/rust/combos/na.json"))
-			os.Mkdir(filepath.Join(root, "templates/rust/combos/na.json"), 0o755)
+			must(t, os.Remove(filepath.Join(root, "templates/rust/combos/na.json")))
+			must(t, os.Mkdir(filepath.Join(root, "templates/rust/combos/na.json"), 0o755))
 		},
 	} {
 		root := rustTestRoot(t, rustTestMeaning, map[string]string{"templates/rust/combos/todo.json": "{}", "templates/rust/combos/na.json": "{}"})

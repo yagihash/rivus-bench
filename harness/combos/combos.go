@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -316,6 +317,8 @@ func MergeOf(root, lang, typ string, recorded, computed map[string]Rep) (map[str
 			out[id] = r
 		} else if _, err := readTruth(filepath.Join(root, "truth", lang, id+".flow.jsonl")); err == nil {
 			errs = append(errs, noFlowMsg(lang, id, typ))
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			errs = append(errs, err.Error()) // a truth file that cannot be read or parsed is not a row that is gone
 		} // else: an entry is removed only with its row
 	}
 	if len(errs) > 0 {
