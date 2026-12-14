@@ -190,7 +190,7 @@ combos_take() {
   fi
   local failed=0 batch n=0 rc
   while [ -n "$ids" ]; do
-    batch=$(echo "$ids" | head -n "$COMBOS_BATCH" | paste -sd, -)
+    batch=$(echo "$ids" | sed -n "1,${COMBOS_BATCH}p" | paste -sd, -)
     ids=$(echo "$ids" | tail -n +"$((COMBOS_BATCH + 1))")
     n=$((n + 1))
     # The log of each batch (start, end, status, memory and process count) shows where a killed job (exit 143) stopped.
