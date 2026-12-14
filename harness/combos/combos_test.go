@@ -1,14 +1,15 @@
 package combos
 
 import (
-	"github.com/yagihash/rivus-bench/harness/gen"
-	"github.com/yagihash/rivus-bench/harness/table"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/yagihash/rivus-bench/harness/gen"
+	"github.com/yagihash/rivus-bench/harness/table"
 )
 
 const repoRoot = "../.."

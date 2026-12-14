@@ -21,9 +21,8 @@ import (
 // Reasons is the closed set of §3.2 for an unreached control.
 var Reasons = []string{"sanitised", "overwritten", "other-field", "wrong-instance", "before-write", "dead-branch", "other-request", "other-call", "other-element", "other-receiver", "other-closure"}
 
-// Edges is the closed set of the edges a {{layer}} marker may have in reach.json layers: the edges of the combos (docs/SPEC.md §8), with the
-// G18 edges of the async contexts, which a program (G19) may use: chan-send, chan-recv, stream-add, stream-event, then-callback,
-// return-result and generic-bind.
+// Edges is the closed set of the edges a {{layer}} marker may have in reach.json layers: the edges of the combos (combos.HopEdges, docs/SPEC.md §8)
+// that a program may use, all but the static dispatch.
 var Edges = slices.DeleteFunc(slices.Clone(combos.HopEdges), func(e string) bool { return e == "static-dispatch" }) // a compiler-resolved call is no layer of a program
 
 var (

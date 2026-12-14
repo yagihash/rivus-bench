@@ -132,6 +132,12 @@ func hasReturnTruth(dir, ctx string) (bool, error) {
 
 func exists(path string) bool { _, err := os.Stat(path); return err == nil }
 
+// pkgBuilt tells whether the fixture id has a committed fixture and flow truth in the tree at base (combos/<lang> for the argument direction,
+// combos/<lang>/return for the return one): the test of a `pkg` cell being a template, which every matrix uses.
+func pkgBuilt(base, id string) bool {
+	return exists(filepath.Join(base, "fixtures", id)) && exists(filepath.Join(base, "truth", id+".flow.jsonl"))
+}
+
 // buildCombos computes the matrix of one language from combos/<lang>/reps.json and the committed tree.
 // names maps a fixture id to the kind and variant of its row.
 func buildCombos(root, lang string, names map[string][2]string) (*ComboLang, error) {
@@ -230,7 +236,7 @@ func buildMatrix(root, lang string, names map[string][2]string, ret bool) (*Comb
 			case isNA:
 				cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
 				c.NA++
-			case exists(filepath.Join(base, "fixtures", id)) && exists(flowPath):
+			case pkgBuilt(base, id):
 				cr.State = "template"
 				if cr.FlowRows, err = countRows(flowPath, ctx.Name); err != nil {
 					return nil, err
@@ -356,8 +362,10 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 		c.BaseRows++
 		c.Reps += nr
 		flowPath := filepath.Join(base, "truth", id+".flow.jsonl")
-		// A fixture whose pkg cell is todo is todo in every context of the tree, as one whose pkg cell is n/a is n/a (SPEC §7).
-		pkgTodo := !exists(filepath.Join(root, "combos", lang, "fixtures", id)) || !exists(filepath.Join(root, "combos", lang, "truth", id+".flow.jsonl"))
+		// A fixture whose pkg cell is todo is todo in every context of the tree, as one whose pkg cell is n/a is n/a (SPEC §7): the
+		// argument cells follow the pkg cell of combos/<lang>, the :ret cells the pkg cell of combos/<lang>/return.
+		pkgTodo := !pkgBuilt(filepath.Join(root, "combos", lang), id)
+		pkgRetTodo := !pkgBuilt(filepath.Join(root, "combos", lang, "return"), id)
 		for _, ctx := range out.Contexts {
 			for _, sfx := range suffixes {
 				if sfx == ":ret" && (tree == "async" || tree == "dyn") && !exists(combos.TreeTemplatePath(root, lang, tree, ctx, true)) {
@@ -385,7 +393,7 @@ func buildComboTree(root, lang string, names map[string][2]string, tree string, 
 				} else if isNA {
 					cr.State, cr.Reason = "n/a", strings.TrimPrefix(reason, "n/a: ")
 					c.NA++
-				} else if cr.FlowRows = n; n > 0 && !pkgTodo {
+				} else if cr.FlowRows = n; n > 0 && !(sfx == "" && pkgTodo || sfx != "" && pkgRetTodo) {
 					cr.State = "template"
 					if cr.CallsRows, err = countRowsDir(filepath.Join(base, "truth", id+".calls.jsonl"), ctx, retFlag(both, sfx)); err != nil {
 						return nil, err
