@@ -323,6 +323,18 @@ Each row's state is `template` (a fixture and truth exist), `nondeterministic` (
 - **Async contexts (§8).** A fixture whose `pkg` cell is `n/a` or `todo` has the same state and reason in every async context, in both directions (the representatives are those of `reps.json`, nothing new). An async context of another language is `n/a` with the reason of the language: Dart has no goroutine, channel, `WaitGroup`, OS thread, mpsc channel or scoped thread (its concurrency is isolates, excluded); Go has no async/await, `Future`, `Stream` or `await for`; Rust async needs a third-party runtime (tokio, excluded), so it has no `await`, `Future`, `Stream` or `await for`. Further `n/a` only for a cause of the language (a goroutine panic ends the process; a `!Send` or `!Sync` capture for `thread`, `mpsc` and `scope`; a base fixture that is nondeterministic itself is `n/a: nondeterministic base`). A limit of the harness is `todo` with its reason. An async cell that is `todo` is a failure of `check-grammar --no-todo`, like any other combo cell.
 - A program that another language has and this one has no template for is `not_built: <reason>` in the programs matrix, not `todo`.
 
+### Shapes the language forces
+
+A template may keep a shape that looks unlike the others when the language needs it. These are not bends of the harness (the shape stays if the harness changes), and none of them changes a verdict.
+
+| Shape | Language, set | Why the language forces it | Rows it affects |
+|---|---|---|---|
+| Typed bindings `let ctx_b: CtxFn<k> = ...`, `let ctx_f: &Box<dyn Fn(..)>` | Rust, `combos/dyn`, `any-downcast` (`any-downcast.tmpl`, `.ret.tmpl`) | `Any::downcast_ref::<T>` needs the type `T` named, so the closure's type is spelled out | the `any-downcast` rows of every context |
+| `let [ctx_src] = ctx_e;` (a pattern) instead of `ctx_e[0]` for a `String` | Rust, `combos/elem` (`rustElemLet` in `harness/combos/rustgen.go`) | a `String` cannot move out of an index (E0508) | the String variants of `elem`; the loop rows whose String variant would be moved twice (E0382) are `n/a` in `templates/rust/combos/na-string.json`, with that reason |
+| `NopOut` (Dart) and the default methods of `trait Out` (Rust) with an empty body | `programs/*` | an empty-body method is what real code writes for a sink that keeps nothing | none (a program's own scaffolding; no row names it) |
+| `darttake` cannot name a closure whose parameter list holds a function type (`(void Function() f) {`) | Dart, `programs/*` | a limit of the take (see `closureRE` in `harness/programs/darttake/take.go`), not of the language; a program does not use that shape | none today |
+| The edge mix of `docsearch`: `elem-*` 3-5 % (planned about 15 %), `dispatch` plus `closure-call` about 25 % (planned about 10 %) | `programs/*/docsearch` | a property of the program: its sinks and analyzers sit behind interfaces, and its postings are structs and maps | none |
+
 ## 8. Combos, return direction and programs
 
 **Combos** (`combos/<lang>/`) are one base row's value flow written **inside a context**. The body is inside the context; the source becomes the parameter (or the loaded value) and the sink stays in the body. For each base row with flow truth, `combos/<lang>/reps.json` records the representatives `{"<fixture>": {"E": "<flow id>", "I": "<flow id>", "C": "ctrl-1"}}`: `E` the first explicit `int` flow, `I` the first implicit one, `C` the control. A recorded entry is never recomputed, so a flow added to a base row later changes no combination or key. Flow rows are `<flow id>--<ctx>`.
