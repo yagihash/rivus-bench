@@ -31,6 +31,8 @@ func TestTruthDiffRefusals(t *testing.T) {
 		{"digest with old", []string{"-digest", "-new", "WORKTREE", "-old", "WORKTREE"}, 2, "-digest cannot be combined with -old"},
 		{"digest with check-keys", []string{"-digest", "-new", "WORKTREE", "-check-keys"}, 2, "-digest cannot be combined with -check-keys"},
 		{"digest with allow", []string{"-digest", "-new", "WORKTREE", "-allow", "x.json"}, 2, "-digest cannot be combined with -allow"},
+		{"max-bytes with json", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "json", "-max-bytes", "100"}, 2, "need -format md"},
+		{"trim-note with json", []string{"-old", "WORKTREE", "-new", "WORKTREE", "-format", "json", "-trim-note", "x"}, 2, "need -format md"},
 		{"digest without new", []string{"-digest"}, 2, "-digest needs -new"},
 	} {
 		code, _, stderr := runTD(c.args...)

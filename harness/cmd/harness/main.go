@@ -4,9 +4,9 @@
 //	harness check-experiments -lang dart [-root .]
 //	harness generate -lang go|dart|rust [-root .]
 //	harness coverage [-o dir | -site dir] [-root .]
-//	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L  
+//	harness gen-scale -lang go|dart|rust -shape S -n N -out dir | -committed -lang L
 //	harness check-scale -lang L [-only globs] | -dir dir
-//	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]  
+//	harness truth-diff -old ref -new ref [-root .] [-format json] [-o file] [-kinds k,..] [-lang l,..]
 //	harness gen-axes -lang go|dart|rust [-root .]  ; the fixtures of the axes set (G24)
 //	harness gen-programs -lang go|dart|rust [-root .]  ; check-grammar -set programs checks it
 //	harness take-truth -lang go|dart|rust [-root .] [-twice=true] [-j n] [-only globs] [-skip-unchanged] [-arch-only] [-verify-inputs] [-timings file|-]

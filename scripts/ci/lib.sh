@@ -7,7 +7,8 @@
 # only triggers, permissions, toolchains and actions need .github/workflows/ (which needs the user's approval). A script must not need a
 # secret or token the job does not give it: nothing that uses one moves into a script.
 #
-# The three jobs (go, dart, rust; ubuntu-latest, in parallel) each do, in this order:
+# The three jobs that take the truth of the base set (`truth-go`, `dart` and `rust`; the `go` job only vets and runs the tests; ubuntu-latest,
+# in parallel) each do, in this order. The other jobs (combos, programs, axes, stdlib, ...) use the `*_mode` functions below:
 #  1. `harness check-grammar` (with --no-todo, on in CI): run the lister, diff kinds.txt, check that the table covers it, and that no `todo`
 #     remains (neither a `todo` row nor a `no: todo` flow column); also that every row of the committed truth/<lang>/*.flow.jsonl has a
 #     `type` of `int` or `string`.
@@ -52,8 +53,9 @@
 # still shows which check failed. The group is closed when the script ends, also on a failure.
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-# Build the harness once; the steps call this binary instead of `go run`, which links it again each time. RUNNER_TEMP is unset locally.
-HARNESS="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/harness"
+# Build the harness once; the steps call this binary instead of `go run`, which links it again each time. RUNNER_TEMP is unset locally: there
+# the binary goes to a directory of its own, so that two worktrees running these scripts do not overwrite each other's binary.
+HARNESS="${RUNNER_TEMP:-$(mktemp -d "${TMPDIR:-/tmp}/harness-ci.XXXXXX")}/harness"
 go build -o "$HARNESS" ./harness/cmd/harness
 
 _open=0
@@ -86,10 +88,14 @@ check_clean() {
 }
 
 # `latest_tag`: prints the newest `v*` tag of origin and fetches it (depth 1), so that `git archive <tag>` works in a shallow checkout.
-# Prints nothing when there is no tag (a fork).
+# Prints nothing when there is no tag (a fork). Fails when origin cannot be asked (network, auth): that is not "no tag".
 latest_tag() {
-  local tag
-  tag=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -1)
+  local tag tags
+  tags=$(git ls-remote --tags --refs origin 'v*') || {
+    echo "::error::git ls-remote origin failed: cannot tell the latest tag" >&2
+    return 1
+  }
+  tag=$(sed 's|.*refs/tags/||' <<<"$tags" | sort -V | tail -1)
   if [ -z "$tag" ]; then
     return 0
   fi
@@ -98,17 +104,27 @@ latest_tag() {
 }
 
 # `fetch_tags <tag>...`: fetches the given tags of origin (depth 1: the tests of harness/truthdiff read only their trees). Prints the ones
-# that origin does not have (a fork) on stderr and returns 1 when any is missing.
+# that origin does not have (a fork) on stderr and returns 1 when any is missing. Git's own message stays on stderr, so that a network error
+# is told from a missing tag.
 fetch_tags() {
   local tag missing=0
   for tag in "$@"; do
-    if git fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag" 2>/dev/null; then
+    if git fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag"; then
       continue
     fi
-    echo "tag $tag is not on origin" >&2
+    echo "tag $tag could not be fetched from origin (not there, or see git's message above)" >&2
     missing=1
   done
   return "$missing"
+}
+
+# Whether /usr/bin/time is GNU time (`-v`), asked once per run.
+_gnu_time=
+gnu_time() {
+  if [ -z "$_gnu_time" ]; then
+    if [ -x /usr/bin/time ] && /usr/bin/time -v true >/dev/null 2>&1; then _gnu_time=yes; else _gnu_time=no; fi
+  fi
+  [ "$_gnu_time" = yes ]
 }
 
 # `timed_take <label> <args...>`: run the harness with the given arguments. Under GNU time (when /usr/bin/time is the GNU one) it then logs the
@@ -117,7 +133,7 @@ fetch_tags() {
 timed_take() {
   local label=$1 rc=0 tf
   shift
-  if [ -x /usr/bin/time ] && /usr/bin/time -v true >/dev/null 2>&1; then
+  if gnu_time; then
     tf=$(mktemp)
     /usr/bin/time -v -o "$tf" "$HARNESS" "$@" || rc=$?
     awk -v l="$label" -F': ' '/Maximum resident set size/ {rss = int($2 / 1024)} /Elapsed \(wall clock\)/ {wall = $2} END {print l " peak RSS MB: " rss "; wall: " wall}' "$tf"
@@ -128,9 +144,44 @@ timed_take() {
   return "$rc"
 }
 
+# `scale_smoke <lang> <build-fn>`: the smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
+# generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
+# <build-fn> is a function of the calling script, called as `<build-fn> <name> <smoke dir>` inside the generated directory.
+scale_smoke() {
+  local lang=$1 build=$2 smoke="$RUNNER_TEMP/scale-smoke-$1" shape i failed=0
+  local pids=() names=()
+  group "Scale smoke: build every shape at N = 1000"
+  rm -rf "$smoke"
+  mkdir -p "$smoke"
+  go build -o "$smoke/harness" ./harness/cmd/harness
+  _smoke_one() { # <name> <gen-scale flags>
+    local name=$1
+    shift
+    "$smoke/harness" gen-scale -lang "$lang" -n 1000 -type int -out "$smoke/$name" "$@" && (cd "$smoke/$name" && "$build" "$name" "$smoke")
+  }
+  for shape in chain scc callsites nest dispatch closure; do
+    _smoke_one "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
+    pids+=($!)
+    names+=("$shape")
+  done
+  for shape in chain dispatch; do
+    _smoke_one "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
+    pids+=($!)
+    names+=("$shape-p100")
+  done
+  for i in "${!pids[@]}"; do
+    if ! wait "${pids[$i]}"; then
+      echo "::error::scale smoke: ${names[$i]} does not build at N = 1000"
+      tail -n 40 "$smoke/${names[$i]}.log"
+      failed=1
+    fi
+  done
+  [ "$failed" = 0 ]
+}
+
 # `combos_take <lang> <set> <ids>`: take the truth of a combos set (`combos`, `combos-ret` or `combos-xmod`); <ids> is the fixture ids, one per line.
-# With COMBOS_BATCH set the take runs in batches of that many ids: it starts one build per fixture at once, and for Dart that is too
-# many processes for a runner (it is killed). Every batch runs, so that one run shows all the failures; the status fails if any failed.
+# With COMBOS_BATCH set the take runs in batches of that many ids: it starts one build per fixture at once, and that is too many
+# processes for a runner (Dart was killed; Go and Rust batch too, with exit 143 seen for Go, whose cause the batch log is there to show). Every batch runs, so that one run shows all the failures; the status fails if any failed.
 combos_take() {
   local lang=$1 set=$2 ids=$3
   if [ -z "${COMBOS_BATCH:-}" ]; then
@@ -146,13 +197,13 @@ combos_take() {
     echo "combos batch $n ($lang $set) start $(date +%T); $(free -m 2>/dev/null | awk '/^Mem:/ {print "mem used/total MB: " $3 "/" $2}')"
     rc=0
     timed_take "combos batch $n ($lang $set)" take-truth -lang "$lang" -set "$set" -twice=false -only "$batch" || rc=$?
-    echo "combos batch $n ($lang $set) end $(date +%T) status $rc; processes: $(ps -e 2>/dev/null | wc -l)"
+    echo "combos batch $n ($lang $set) end $(date +%T) status $rc; processes: $(ps -e 2>/dev/null | tail -n +2 | wc -l)"
     [ "$rc" = 0 ] || failed=1
   done
   [ "$failed" = 0 ]
 }
 
-# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job;). The generated combos
+# `combos_mode <lang>`: the `combos` mode of scripts/ci/<lang>.sh (the `combos-<lang>` job). The generated combos
 # files are compared with the commit, then the truth of the combos set is taken and compared. With no `combos/<lang>/fixtures` tree
 # (no combination is committed yet) only reps.json is checked, so the mode passes trivially.
 combos_mode() {
@@ -282,7 +333,7 @@ programs_mode() {
   local d name start
   for d in programs/"$lang"/*/; do
     name=$(basename "$d")
-    [ "$name" = truth ] && continue
+    case "$name" in truth | _*) continue ;; esac # the rule of ptake.Take (harness/programs/ptake): not programs
     [ "$part" = docsearch ] && [ "$name" != docsearch ] && continue
     [ "$part" = rest ] && [ "$name" = docsearch ] && continue
     start=$SECONDS
@@ -335,7 +386,7 @@ stdlib_mode() {
   group "Check the stdlib files ($lang)"
   "$HARNESS" gen-stdlib -lang "$lang"
   check_clean "stdlib/$lang"
-  kinds=$(ls "templates/$lang/stdlib" | sed -n 's/\.json$//p' | grep -v '^na$' | awk -v s="$shard" -v n="$shards" 'NR % n == s % n' | paste -sd, -)
+  kinds=$(ls "templates/$lang/stdlib" | sed -n 's/\.json$//p' | { grep -v '^na$' || true; } | awk -v s="$shard" -v n="$shards" 'NR % n == s % n' | paste -sd, -)
   group "Check the stdlib truth ($lang, shard $shard of $shards: $kinds)"
   if [ -n "$kinds" ]; then
     "$HARNESS" take-truth -lang "$lang" -set stdlib -only "$kinds" -twice=false

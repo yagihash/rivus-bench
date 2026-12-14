@@ -46,6 +46,9 @@ fi
 group "dart pub get"
 (cd grammar/dart && dart pub get)
 
+group "Check that _meta.json agrees with the pins"
+./scripts/ci/check-meta-pins.sh dart
+
 group "List the Dart kinds"
 (cd grammar/dart && dart run bin/list_kinds.dart > kinds.txt)
 
@@ -80,40 +83,8 @@ git diff --exit-code perf/dart/
 group "Check the Dart scale truth by running"
 "$HARNESS" check-scale -lang dart
 
-# The smoke build: every shape at N = 1000 (int lane), and chain and dispatch at -n 1000 -pkgs 100, are
-# generated and built in parallel, not run. A shape that does not build at 1000 gets a cap in scale.Limits, with the reason.
-group "Scale smoke: build every shape at N = 1000"
-smoke="$RUNNER_TEMP/scale-smoke-dart"
-rm -rf "$smoke"
-mkdir -p "$smoke"
-go build -o "$smoke/harness" ./harness/cmd/harness
-smoke_build() { # smoke_build <name> <gen-scale flags>: generate into $smoke/<name> and build it
-  local name=$1
-  shift
-  "$smoke/harness" gen-scale -lang dart -n 1000 -type int -out "$smoke/$name" "$@" &&
-    (cd "$smoke/$name" && dart compile kernel -o "$smoke/$name.dill" bench.dart)
-}
-smoke_pids=()
-smoke_names=()
-for shape in chain scc callsites nest dispatch closure; do
-  smoke_build "$shape" -shape "$shape" >"$smoke/$shape.log" 2>&1 &
-  smoke_pids+=($!)
-  smoke_names+=("$shape")
-done
-for shape in chain dispatch; do
-  smoke_build "$shape-p100" -shape "$shape" -pkgs 100 >"$smoke/$shape-p100.log" 2>&1 &
-  smoke_pids+=($!)
-  smoke_names+=("$shape-p100")
-done
-smoke_failed=0
-for i in "${!smoke_pids[@]}"; do
-  if ! wait "${smoke_pids[$i]}"; then
-    echo "::error::scale smoke: ${smoke_names[$i]} does not build at N = 1000"
-    tail -n 40 "$smoke/${smoke_names[$i]}.log"
-    smoke_failed=1
-  fi
-done
-[ "$smoke_failed" = 0 ]
+dart_smoke_build() { dart compile kernel -o "$2/$1.dill" bench.dart; }
+scale_smoke dart dart_smoke_build
 
 # The fixtures read the runtime through package:rivus_bench_rt (a path dependency, so pub get needs no download). An analyzer
 # run on one fixture shows that the import resolves, as a tool with fixtures/dart as its root sees it. A warning of the fixture itself (an unused variable) is not fatal; an unresolved import is an error.

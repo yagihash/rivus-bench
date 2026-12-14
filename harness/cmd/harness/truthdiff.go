@@ -64,6 +64,8 @@ func runTruthDiff(args []string, stdout, stderr io.Writer) int {
 		return usage("-check-reasons cannot be combined with -check-keys or -digest")
 	case *allow != "" && !*checkKeys:
 		return usage("-allow needs -check-keys")
+	case (*maxBytes != 0 || *where != "") && *format != "md":
+		return usage("-max-bytes and -trim-note need -format md")
 	case *format != "json" && *format != "md":
 		return usage("-format must be json or md")
 	case *digest && *newRef == "":
