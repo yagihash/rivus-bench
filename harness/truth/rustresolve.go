@@ -645,6 +645,7 @@ func rustValueCallee(files map[string][]string, callee string) bool {
 	if l < 1 || l > len(lines) {
 		return false
 	}
+	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
 	in := indent(lines[l-1])
 	for i := l - 2; i >= 0 && in > 0; i-- {
 		if strings.TrimSpace(lines[i]) == "" || indent(lines[i]) >= in {
@@ -661,22 +662,16 @@ func rustBlockHeader(lines []string, i int) string {
 	if strings.TrimSpace(lines[i]) != "{" {
 		return lines[i]
 	}
-	in := indent(lines[i])
+	in := len(lines[i]) - len(strings.TrimLeft(lines[i], " \t"))
 	for k := i - 1; k >= 0; k-- {
 		t := strings.TrimSpace(lines[k])
-		if t == "" || indent(lines[k]) > in || rustWhereRe.MatchString(t) {
+		if t == "" || len(lines[k])-len(strings.TrimLeft(lines[k], " \t")) > in || strings.HasPrefix(t, "where") {
 			continue
 		}
 		return lines[k]
 	}
 	return lines[i]
 }
-
-// rustWhereRe matches a line that starts with the word `where` (not an identifier that begins with it).
-var rustWhereRe = regexp.MustCompile(`^where\b`)
-
-// indent is the width of the leading blanks of a line.
-func indent(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
 
 // rustImplLineRe is the header of an `impl` or `trait` block, with the modifiers that can come before the keyword.
 var rustImplLineRe = regexp.MustCompile(`^\s*(?:(?:pub(?:\([^)]*\))?|unsafe|default|auto)\s+)*(?:impl|trait)\b`)
@@ -768,16 +763,17 @@ func rustRe(pattern string) *regexp.Regexp {
 }
 
 // rustEnclosingFn returns the lines of before from the `fn` that encloses the site (the last line of before): the nearest `fn` line above
-// whose block has not been closed by a line that starts with `}` at its own indentation (a signature over several lines, or with a `where` clause, counts; a declaration ending with `;` has no body). A binding of another function is not in scope
+// whose block has not been closed by a line that starts with `}` at its own indentation. A binding of another function is not in scope
 // at the site, and a closure is part of its function. With no such `fn` (a snippet), it returns before unchanged.
 func rustEnclosingFn(before []string) []string {
+	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " \t")) }
 	closed := map[int]bool{}
 	for i := len(before) - 2; i >= 0; i-- {
 		l := before[i]
 		if strings.HasPrefix(strings.TrimLeft(l, " \t"), "}") {
 			closed[indent(l)] = true
 		}
-		if rustFnLineRe.MatchString(l) && !closed[indent(l)] && !strings.HasSuffix(strings.TrimSpace(l), ";") { // a signature may go on over lines; `fn f();` has no body
+		if rustFnLineRe.MatchString(l) && !closed[indent(l)] && strings.HasSuffix(strings.TrimSpace(l), "{") {
 			return before[i:]
 		}
 	}

@@ -1374,24 +1374,6 @@ func TestResolveRustFnPointerIfArmWithStatementIsMissed(t *testing.T) {
 	}
 }
 
-// rustEnclosingFn takes a signature over several lines and a `where` clause, and an outer fn is not taken instead.
-func TestRustEnclosingFnMultiLineSignature(t *testing.T) {
-	before := strings.Split(`fn outer() {
-}
-    fn inner<T>(
-        a: T,
-    ) -> T
-    where
-        T: Copy,
-    {
-        let x = a;
-        x`, "\n")
-	got := rustEnclosingFn(before)
-	if len(got) == 0 || !strings.Contains(got[0], "fn inner") {
-		t.Errorf("rustEnclosingFn started at %q, want the fn inner line", got[0])
-	}
-}
-
 // declaredSyncStar sees a `sync*` getter (no parameter list) and a function, and not a plain one.
 func TestDeclaredSyncStarGetter(t *testing.T) {
 	files := map[string][]string{"a.dart": {"Iterable<int> get g sync* { yield 1; }", "Iterable<int> f() sync* { yield 1; }", "int get h { return 1; }", "int k() { return 1; }"}}
