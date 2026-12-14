@@ -218,11 +218,8 @@ func CheckProgramsNoTodo(root, lang string) []string {
 	var errs []string
 	if pl := sum.Programs[lang]; pl != nil {
 		for _, r := range pl.Rows {
-			switch reason := strings.TrimSpace(r.Reason); {
-			case r.State == "todo":
-				errs = append(errs, fmt.Sprintf("programs cell %s: state todo (%s)", r.ID, r.Reason))
-			case r.State == "n/a" && (reason == "" || strings.EqualFold(reason, "hard")):
-				errs = append(errs, fmt.Sprintf("programs cell %s: n/a without a real reason (%q)", r.ID, r.Reason))
+			if m := noTodoProblem("programs", r.ID, r.State, r.Reason, true); m != "" {
+				errs = append(errs, m)
 			}
 		}
 	}

@@ -1,6 +1,7 @@
 package coverage
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -102,4 +103,18 @@ func buildRows(root, lang string, rows []table.Row, has map[string]bool, flows m
 		return a.Variant < b.Variant
 	})
 	return out, nil
+}
+
+// noTodoProblem is the --no-todo problem of one cell of a matrix (kind names the matrix: combos, programs, axes), or "" when the cell is fine:
+// a todo cell, or an n/a without a real reason. withReason adds a todo cell's reason to its message.
+func noTodoProblem(kind, id, state, reason string, withReason bool) string {
+	switch trimmed := strings.TrimSpace(reason); {
+	case state == "todo" && withReason:
+		return fmt.Sprintf("%s cell %s: state todo (%s)", kind, id, reason)
+	case state == "todo":
+		return fmt.Sprintf("%s cell %s: state todo", kind, id)
+	case state == "n/a" && (trimmed == "" || strings.EqualFold(trimmed, "hard")):
+		return fmt.Sprintf("%s cell %s: n/a without a real reason (%q)", kind, id, reason)
+	}
+	return ""
 }

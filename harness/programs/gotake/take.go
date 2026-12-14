@@ -161,20 +161,10 @@ func build(p *ptake.Program, root, tmp string) (string, error) {
 	return bin, nil
 }
 
-func run(bin string, vals []int) (obs prog.Obs, err error) {
-	var out, errb bytes.Buffer
-	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
-	defer cancel()
-	var vs []string
-	for _, v := range vals {
-		vs = append(vs, fmt.Sprint(v))
-	}
-	cmd := exec.CommandContext(ctx, bin, "-flows="+strings.Join(vs, ","))
-	cmd.Stdout, cmd.Stderr = &out, &errb
-	if err := cmd.Run(); err != nil {
-		return obs, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
-	}
-	return obs, json.Unmarshal(out.Bytes(), &obs)
+func run(bin string, vals []int) (prog.Obs, error) {
+	return ptake.RunDriver(120*time.Second, vals, func(ctx context.Context, flows string) *exec.Cmd {
+		return exec.CommandContext(ctx, bin, "-flows="+flows)
+	})
 }
 
 // obs builds the program and runs the pass loop with the values of truth.FlowSources.

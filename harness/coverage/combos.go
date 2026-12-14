@@ -524,11 +524,8 @@ func checkComboCells(cl *ComboLang) []string {
 		return nil
 	}
 	for _, r := range cl.Rows {
-		switch reason := strings.TrimSpace(r.Reason); {
-		case r.State == "todo":
-			errs = append(errs, fmt.Sprintf("combos cell %s: state todo", r.ID))
-		case r.State == "n/a" && (reason == "" || strings.EqualFold(reason, "hard")):
-			errs = append(errs, fmt.Sprintf("combos cell %s: n/a without a real reason (%q)", r.ID, r.Reason))
+		if m := noTodoProblem("combos", r.ID, r.State, r.Reason, false); m != "" {
+			errs = append(errs, m)
 		}
 	}
 	return errs

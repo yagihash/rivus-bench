@@ -6,10 +6,12 @@ package ptake
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -17,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/yagihash/rivus-bench/harness/combos"
 	"github.com/yagihash/rivus-bench/harness/pairs"
@@ -627,4 +630,26 @@ func Write(root string, l Lang, files map[string][]byte) error {
 		}
 	}
 	return nil
+}
+
+// RunDriver is one pass of a built program's driver, the same in every language: it runs the command that command builds for the
+// comma-separated values (the driver's `--flows` argument), within timeout, and reads the JSON of the pass loop from its standard output.
+func RunDriver(timeout time.Duration, vals []int, command func(ctx context.Context, flows string) *exec.Cmd) (prog.Obs, error) {
+	vs := make([]string, len(vals))
+	for i, v := range vals {
+		vs[i] = fmt.Sprint(v)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	var out, errb bytes.Buffer
+	cmd := command(ctx, strings.Join(vs, ","))
+	cmd.Stdout, cmd.Stderr = &out, &errb
+	if err := cmd.Run(); err != nil {
+		return prog.Obs{}, fmt.Errorf("driver: %w: %s", err, strings.TrimSpace(errb.String()))
+	}
+	var o prog.Obs
+	if err := json.Unmarshal(bytes.TrimSpace(out.Bytes()), &o); err != nil {
+		return o, fmt.Errorf("driver output: %w", err)
+	}
+	return o, nil
 }
